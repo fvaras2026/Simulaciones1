@@ -1,5 +1,3 @@
-set foreign_key_checks=0;
-
 /* Drop Tables */
 
 drop table if exists area_homogenea cascade;
@@ -44,7 +42,7 @@ drop table if exists tasa_comuna cascade;
 
 create table area_homogenea
 (
-    eac decimal(4,0) not null,
+    eac varchar(10) not null,
     simulacion decimal(4,0) not null,
     cod_ah varchar(5) not null,
     nombre_ah varchar(100) not null,
@@ -54,7 +52,7 @@ create table area_homogenea
 
 create table beneficio_adulto_mayor
 (
-    eac decimal(4,0) not null,
+    eac varchar(10) not null,
     simulacion decimal(4,0) not null,
     cod_comuna decimal(4,0) not null,
     manzana decimal(3,0) not null,
@@ -67,7 +65,7 @@ create table beneficio_adulto_mayor
 
 create table calidad
 (
-    eac decimal(4,0) not null,
+    eac varchar(10) not null,
     simulacion decimal(4,0) not null,
     cod_clase varchar(5) not null,
     calidad decimal(2,0) not null,
@@ -78,7 +76,7 @@ create table calidad
 
 create table calidad_linea
 (
-    eac decimal(4,0) not null,
+    eac varchar(10) not null,
     simulacion decimal(4,0) not null,
     cod_comuna decimal(4,0) not null,
     manzana decimal(5,0) not null,
@@ -90,7 +88,7 @@ create table calidad_linea
 
 create table clase
 (
-    eac decimal(4,0) not null,
+    eac varchar(10) not null,
     simulacion decimal(4,0) not null,
     cod_clase varchar(5) not null,
     tipo varchar(1) not null check (tipo in ('C','S')) comment 'C (construccion), S (suelo)',
@@ -109,7 +107,7 @@ create table comuna
 
 create table comuna_area_homogenea
 (
-    eac decimal(4,0) not null,
+    eac varchar(10) not null,
     simulacion decimal(4,0) not null,
     cod_ah varchar(5) not null,
     cod_comuna decimal(4,0) not null,
@@ -120,7 +118,7 @@ create table comuna_area_homogenea
 
 create table comuna_grupo_comunal
 (
-    eac decimal(4,0) not null,
+    eac varchar(10) not null,
     simulacion decimal(4,0) not null,
     cod_grupo_comunal varchar(5) not null,
     cod_comuna decimal(4,0) not null,
@@ -129,7 +127,7 @@ create table comuna_grupo_comunal
 
 create table condicion_linea_construccion
 (
-    eac decimal(4,0) not null,
+    eac varchar(10) not null,
     simulacion decimal(4,0) not null,
     cod_condicion varchar(5) not null,
     descripcion varchar(50),
@@ -146,7 +144,7 @@ create table destino
 
 create table eac
 (
-    eac decimal(4,0) not null,
+    eac varchar(10) not null,
     serie varchar(1) not null check (serie in ('A','N')) comment 'A (agricola), N (no agricola)',
     ano decimal(4,0) not null,
     descripcion varchar(100) null,
@@ -155,8 +153,8 @@ create table eac
 
 create table eac_base
 (
-    eac decimal(4,0) not null,
-    eac_base decimal(4,0) not null,
+    eac varchar(10) not null,
+    eac_base varchar(10) not null,
     tasa_menor decimal(5,3) not null,
     tasa_mayor decimal(5,3) not null,
     ipc decimal(8,2) not null,
@@ -173,7 +171,7 @@ create table exencion
 
 create table exencion_predio
 (
-    eac decimal(4,0) not null,
+    eac varchar(10) not null,
     simulacion decimal(4,0) not null,
     rol decimal(8,0) not null,
     cod_exencion varchar(5) not null,
@@ -183,7 +181,7 @@ create table exencion_predio
 
 create table factor_altura
 (
-    eac decimal(4,0) not null,
+    eac varchar(10) not null,
     simulacion decimal(4,0) not null,
     cod_comuna decimal(4,0) not null,
     cod_ah varchar(5) not null,
@@ -194,16 +192,16 @@ create table factor_altura
 
 create table factor_avaluo_global
 (
-    eac decimal(4,0) not null,
+    eac varchar(10) not null,
     simulacion decimal(4,0) not null,
-    eac_origen decimal(4,0) not null,
+    eac_origen varchar(10) not null,
     factor decimal(5,2) not null,
     primary key (eac, simulacion, eac_origen)
 );
 
 create table factor_comercial
 (
-    eac decimal(4,0) not null,
+    eac varchar(10) not null,
     simulacion decimal(4,0) not null,
     cod_comuna decimal(4,0) not null,
     manzana decimal(5,0) not null,
@@ -216,7 +214,7 @@ create table factor_comercial
 
 create table factor_frente_fondo
 (
-    eac decimal(4,0) not null,
+    eac varchar(10) not null,
     simulacion decimal(4,0) not null,
     inicio_cuo decimal(8,3) not null,
     fin_cuo decimal(8,3),
@@ -226,7 +224,7 @@ create table factor_frente_fondo
 
 create table factor_predio_ah
 (
-    eac decimal(4,0) not null,
+    eac varchar(10) not null,
     simulacion decimal(4,0) not null,
     cod_comuna decimal(4,0) not null,
     manzana decimal(5,0) not null,
@@ -240,7 +238,7 @@ create table factor_predio_ah
 
 create table factor_superficie
 (
-    eac decimal(4,0) not null,
+    eac varchar(10) not null,
     simulacion decimal(4,0) not null,
     cod_ah varchar(5) not null,
     cod_comuna decimal(4,0) not null,
@@ -251,7 +249,7 @@ create table factor_superficie
 
 create table grupo_comunal
 (
-    eac decimal(4,0) not null,
+    eac varchar(10) not null,
     simulacion decimal(4,0) not null,
     cod_grupo_comunal varchar(5) not null,
     factor decimal(5,2) not null,
@@ -260,7 +258,7 @@ create table grupo_comunal
 
 create table linea
 (
-    eac decimal(4,0) not null,
+    eac varchar(10) not null,
     rol decimal(8,0) not null,
     num_linea decimal(4,0) not null,
     tipo varchar(5) not null check (tipo in ('CO','TA','TN')) comment 'CO (construccion), TA (terreno agricola), TN (terreno no agricola)',
@@ -277,10 +275,10 @@ create table linea
 
 create table mapeo_clase_calidad
 (
-    eac_origen decimal(4,0) not null,
+    eac_origen varchar(10) not null,
     cod_clase_origen varchar(5) not null,
     calidad_origen decimal(2,0) not null,
-    eac decimal(4,0) not null,
+    eac varchar(10) not null,
     simulacion decimal(4,0) not null,
     cod_clase varchar(5) not null,
     calidad decimal(2,0) not null,
@@ -289,7 +287,7 @@ create table mapeo_clase_calidad
 
 create table participacion_bien_comun
 (
-    eac decimal(4,0) not null,
+    eac varchar(10) not null,
     rol_predio decimal(8,0) not null,
     rol_bien_comun decimal(8,0) not null,
     factor_prorrateo decimal(5,3) not null,
@@ -298,7 +296,7 @@ create table participacion_bien_comun
 
 create table piso_comuna
 (
-    eac decimal(4,0) not null,
+    eac varchar(10) not null,
     simulacion decimal(4,0) not null,
     cod_comuna decimal(4,0) not null,
     piso decimal(3,0) not null,
@@ -315,7 +313,7 @@ create table predio
 
 create table predio_compuesto
 (
-    eac decimal(4,0) not null,
+    eac varchar(10) not null,
     rol_predio decimal(8,0) not null,
     rol_parte decimal(8,0) not null,
     primary key (eac, rol_predio, rol_parte)
@@ -323,7 +321,7 @@ create table predio_compuesto
 
 create table predio_eac
 (
-    eac decimal(4,0) not null,
+    eac varchar(10) not null,
     rol decimal(8,0) not null,
     tipo varchar(5) check (tipo is null or tipo in ('BC','CO','PA','PL','RP')) comment 'BC (bien comun), CO (copropiedad: asociado a bienes comunes), RP (rol padre: rol con subdivision logica), PA (parte de una subdivision logica), PL (pozo lastrero)',
     cod_destino varchar(5),
@@ -332,7 +330,7 @@ create table predio_eac
     superficie decimal(10,0),
     anulacion_sobretasa varchar(5) check (anulacion_sobretasa is null or anulacion_sobretasa in ('PE','SI')) comment 'PE (prohibicion de edificar), SI (siniestro)',
     esta_abandonado decimal(1,0),
-    eac_base decimal(8,2),
+    eac_base varchar(10),
     ano_vigencia_desde decimal(4,0),
     ano_vigencia_hasta decimal(4,0),
     piso_maximo decimal(3,0),
@@ -357,7 +355,7 @@ create table propiedad
 
 create table sim_contribucion
 (
-    eac decimal(4,0) not null,
+    eac varchar(10) not null,
     simulacion decimal(4,0) not null,
     rol decimal(8,0) not null,
     ano decimal(4,0) not null,
@@ -374,7 +372,7 @@ create table sim_contribucion
 
 create table sim_linea
 (
-    eac decimal(4,0) not null,
+    eac varchar(10) not null,
     simulacion decimal(4,0) not null,
     rol decimal(8,0) not null,
     num_linea decimal(4,0) not null,
@@ -408,7 +406,7 @@ create table sim_linea
 
 create table sim_participacion_bien_comun
 (
-    eac decimal(4,0) not null,
+    eac varchar(10) not null,
     simulacion decimal(4,0) not null,
     rol_predio decimal(8,0) not null,
     rol_bien_comun decimal(8,0) not null,
@@ -418,7 +416,7 @@ create table sim_participacion_bien_comun
 
 create table sim_predio
 (
-    eac decimal(4,0) not null,
+    eac varchar(10) not null,
     simulacion decimal(4,0) not null,
     rol decimal(8,0) not null,
     cod_destino varchar(5) not null,
@@ -449,7 +447,7 @@ create table sim_predio
 
 create table sim_predio_compuesto
 (
-    eac decimal(4,0) not null,
+    eac varchar(10) not null,
     simulacion decimal(4,0) not null,
     rol_predio decimal(8,0) not null,
     rol_parte decimal(8,0) not null,
@@ -458,7 +456,7 @@ create table sim_predio_compuesto
 
 create table simulacion
 (
-    eac decimal(4,0) not null,
+    eac varchar(10) not null,
     simulacion decimal(4,0) not null,
     tipo varchar(5) not null check (tipo in ('P','R','T')) comment 'P (con poblamiento), R (con refresco), T (solo modificacion de tasas)',
     es_final decimal(1,0) not null,
@@ -486,7 +484,7 @@ create table simulacion
 
 create table sobretasa_predio
 (
-    eac decimal(4,0) not null,
+    eac varchar(10) not null,
     simulacion decimal(4,0) not null,
     rol decimal(8,0) not null,
     primary key (eac, simulacion, rol)
@@ -494,11 +492,10 @@ create table sobretasa_predio
 
 create table tasa_comuna
 (
-    eac decimal(4,0) not null,
+    eac varchar(10) not null,
     simulacion decimal(4,0) not null,
     cod_comuna decimal(4,0) not null,
     tasa decimal(5,3) not null,
     primary key (eac, simulacion, cod_comuna)
 );
 
-set foreign_key_checks=1;
