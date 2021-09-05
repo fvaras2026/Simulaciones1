@@ -1,18 +1,16 @@
 /* Drop Tables */
 
-drop table if exists area_homogenea cascade;
+drop table if exists sim_contribucion cascade;
+drop table if exists sim_linea cascade;
+drop table if exists sim_participacion_bien_comun cascade;
+drop table if exists sim_predio_compuesto cascade;
+drop table if exists sim_predio cascade;
+
 drop table if exists beneficio_adulto_mayor cascade;
-drop table if exists calidad cascade;
-drop table if exists calidad_linea cascade;
-drop table if exists clase cascade;
-drop table if exists comuna cascade;
 drop table if exists comuna_area_homogenea cascade;
+drop table if exists calidad_linea cascade;
 drop table if exists comuna_grupo_comunal cascade;
 drop table if exists condicion_linea_construccion cascade;
-drop table if exists destino cascade;
-drop table if exists eac cascade;
-drop table if exists eac_base cascade;
-drop table if exists exencion cascade;
 drop table if exists exencion_predio cascade;
 drop table if exists factor_altura cascade;
 drop table if exists factor_avaluo_global cascade;
@@ -20,23 +18,29 @@ drop table if exists factor_comercial cascade;
 drop table if exists factor_frente_fondo cascade;
 drop table if exists factor_predio_ah cascade;
 drop table if exists factor_superficie cascade;
-drop table if exists grupo_comunal cascade;
-drop table if exists linea cascade;
 drop table if exists mapeo_clase_calidad cascade;
-drop table if exists participacion_bien_comun cascade;
 drop table if exists piso_comuna cascade;
-drop table if exists predio cascade;
+drop table if exists sobretasa_predio cascade;
+drop table if exists tasa_comuna cascade;
+
+drop table if exists area_homogenea cascade;
+drop table if exists calidad cascade;
+drop table if exists clase cascade;
+drop table if exists grupo_comunal cascade;
+drop table if exists simulacion cascade;
+
+drop table if exists linea cascade;
+drop table if exists participacion_bien_comun cascade;
 drop table if exists predio_compuesto cascade;
 drop table if exists predio_eac cascade;
 drop table if exists propiedad cascade;
-drop table if exists sim_contribucion cascade;
-drop table if exists sim_linea cascade;
-drop table if exists sim_participacion_bien_comun cascade;
-drop table if exists sim_predio cascade;
-drop table if exists sim_predio_compuesto cascade;
-drop table if exists simulacion cascade;
-drop table if exists sobretasa_predio cascade;
-drop table if exists tasa_comuna cascade;
+drop table if exists predio cascade;
+drop table if exists eac_base cascade;
+drop table if exists eac cascade;
+
+drop table if exists comuna cascade;
+drop table if exists destino cascade;
+drop table if exists exencion cascade;
 
 /* Create Tables */
 
@@ -78,12 +82,12 @@ create table calidad_linea
 (
     eac varchar(10) not null,
     simulacion decimal(4,0) not null,
-    cod_comuna decimal(4,0) not null,
-    manzana decimal(5,0) not null,
+    -- cod_comuna decimal(4,0) not null,
+    -- manzana decimal(5,0) not null,
     rol decimal(8,0) not null,
     num_linea decimal(4,0) not null,
     calidad decimal(2,0) not null,
-    primary key (eac, simulacion, cod_comuna, manzana, rol, num_linea)
+    primary key (eac, simulacion, /* cod_comuna, manzana, */ rol, num_linea)
 );
 
 create table clase
@@ -127,12 +131,12 @@ create table comuna_grupo_comunal
 
 create table condicion_linea_construccion
 (
-    eac varchar(10) not null,
-    simulacion decimal(4,0) not null,
+    -- eac varchar(10) not null,
+    -- simulacion decimal(4,0) not null,
     cod_condicion varchar(5) not null,
     descripcion varchar(50),
     factor decimal(4,2) not null,
-    primary key (eac, simulacion, cod_condicion)
+    primary key (/* eac, simulacion, */ cod_condicion)
 );
 
 create table destino
@@ -183,11 +187,11 @@ create table factor_altura
 (
     eac varchar(10) not null,
     simulacion decimal(4,0) not null,
-    cod_comuna decimal(4,0) not null,
     cod_ah varchar(5) not null,
-    cod_ubicacion varchar(5) not null,
+    cod_comuna decimal(4,0) not null,
+    cod_ubicacion varchar(5) not null, -- falta constraint con valores (o tabla codigos)
     factor decimal(5,2) not null,
-    primary key (eac, simulacion, cod_comuna, cod_ah, cod_ubicacion)
+    primary key (eac, simulacion, cod_ah, cod_comuna, cod_ubicacion)
 );
 
 create table factor_avaluo_global
@@ -203,13 +207,13 @@ create table factor_comercial
 (
     eac varchar(10) not null,
     simulacion decimal(4,0) not null,
-    cod_comuna decimal(4,0) not null,
-    manzana decimal(5,0) not null,
+    -- cod_comuna decimal(4,0) not null,
+    -- manzana decimal(5,0) not null,
     rol decimal(8,0) not null,
     num_linea decimal(4,0) not null,
     factor_guia decimal(5,2),
     factor_corrector decimal(5,2),
-    primary key (eac, simulacion, cod_comuna, manzana, rol, num_linea)
+    primary key (eac, simulacion, /* cod_comuna, manzana, */ rol, num_linea)
 );
 
 create table factor_frente_fondo
@@ -226,14 +230,14 @@ create table factor_predio_ah
 (
     eac varchar(10) not null,
     simulacion decimal(4,0) not null,
-    cod_comuna decimal(4,0) not null,
-    manzana decimal(5,0) not null,
+    -- cod_comuna decimal(4,0) not null,
+    -- manzana decimal(5,0) not null,
     rol decimal(8,0) not null,
-    cod_ah varchar(5) not null,
+    -- cod_ah varchar(5) not null,
     cod_excepcion varchar(5),
     factor_excepcion decimal(4,2),
     factor_guia_terreno decimal(4,2),
-    primary key (eac, simulacion, cod_comuna, manzana, rol, cod_ah)
+    primary key (eac, simulacion, /* cod_comuna, manzana, */ rol /* , cod_ah */)
 );
 
 create table factor_superficie
