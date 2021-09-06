@@ -1,4 +1,4 @@
-/* Drop Tables */
+/* drop tables */
 
 drop table if exists sim_contribucion cascade;
 drop table if exists sim_linea cascade;
@@ -42,7 +42,7 @@ drop table if exists comuna cascade;
 drop table if exists destino cascade;
 drop table if exists exencion cascade;
 
-/* Create Tables */
+/* create tables */
 
 create table area_homogenea
 (
@@ -82,12 +82,19 @@ create table calidad_linea
 (
     eac varchar(10) not null,
     simulacion decimal(4,0) not null,
-    -- cod_comuna varchar(5) not null,
-    -- manzana decimal(5,0) not null,
-    rol varchar(15) not null,
-    num_linea decimal(4,0) not null,
+    cod_comuna varchar(5),
+    manzana decimal(5,0),
+    rol varchar(15),
+    num_linea decimal(4,0),
     calidad decimal(2,0) not null,
-    primary key (eac, simulacion, /* cod_comuna, manzana, */ rol, num_linea)
+
+    -- columnas virtuales para definicion de indice unico
+    _cod_comuna varchar(5) generated always as (coalesce(cod_comuna, '_')),
+    _manzana varchar(5) generated always as (coalesce(manzana, '_')),
+    _rol varchar(15) generated always as (coalesce(rol, '_')),
+    _num_linea decimal(4,0) generated always as (coalesce(num_linea, -1)),
+    
+    unique(eac, simulacion, _cod_comuna, _manzana, _rol, _num_linea)
 );
 
 create table clase
@@ -207,13 +214,20 @@ create table factor_comercial
 (
     eac varchar(10) not null,
     simulacion decimal(4,0) not null,
-    -- cod_comuna varchar(5) not null,
-    -- manzana decimal(5,0) not null,
-    rol varchar(15) not null,
-    num_linea decimal(4,0) not null,
+    cod_comuna varchar(5),
+    manzana decimal(5,0),
+    rol varchar(15),
+    num_linea decimal(4,0),
     factor_guia decimal(5,2),
     factor_corrector decimal(5,2),
-    primary key (eac, simulacion, /* cod_comuna, manzana, */ rol, num_linea)
+
+    -- columnas virtuales para definicion de indice unico
+    _cod_comuna varchar(5) generated always as (coalesce(cod_comuna, '_')),
+    _manzana varchar(5) generated always as (coalesce(manzana, '_')),
+    _rol varchar(15) generated always as (coalesce(rol, '_')),
+    _num_linea decimal(4,0) generated always as (coalesce(num_linea, -1)),
+    
+    unique(eac, simulacion, _cod_comuna, _manzana, _rol, _num_linea)
 );
 
 create table factor_frente_fondo
@@ -230,14 +244,21 @@ create table factor_predio_ah
 (
     eac varchar(10) not null,
     simulacion decimal(4,0) not null,
-    -- cod_comuna varchar(5) not null,
-    -- manzana decimal(5,0) not null,
+    cod_comuna varchar(5) not null,
+    manzana decimal(5,0) not null,
     rol varchar(15) not null,
-    -- cod_ah varchar(5) not null,
+    cod_ah varchar(5) not null,
     cod_excepcion varchar(5),
     factor_excepcion decimal(4,2),
     factor_guia_terreno decimal(4,2),
-    primary key (eac, simulacion, /* cod_comuna, manzana, */ rol /* , cod_ah */)
+
+    -- columnas virtuales para definicion de indice unico
+    _cod_comuna varchar(5) generated always as (coalesce(cod_comuna, '_')),
+    _manzana varchar(5) generated always as (coalesce(manzana, '_')),
+    _rol varchar(15) generated always as (coalesce(rol, '_')),
+    _cod_ah decimal(4,0) generated always as (coalesce(cod_ah, -1)),
+    
+    unique(eac, simulacion, _cod_comuna, _manzana, _rol, _cod_ah)
 );
 
 create table factor_superficie
@@ -313,7 +334,7 @@ create table predio
     cod_comuna varchar(5) not null,
     manzana varchar(5) not null,
     num_predio varchar(5) not null,
-    direccion varchar(100) null,
+    direccion varchar(100),
     primary key (rol)
 );
 
@@ -504,4 +525,3 @@ create table tasa_comuna
     tasa decimal(5,3) not null,
     primary key (eac, simulacion, cod_comuna)
 );
-
