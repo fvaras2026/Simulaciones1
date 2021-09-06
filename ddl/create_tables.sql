@@ -1,5 +1,7 @@
 /* Drop Tables */
 
+-- pendiente: correcciones en rol
+
 drop table if exists sim_contribucion cascade;
 drop table if exists sim_linea cascade;
 drop table if exists sim_participacion_bien_comun cascade;
