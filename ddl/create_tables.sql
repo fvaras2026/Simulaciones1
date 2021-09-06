@@ -153,7 +153,7 @@ create table eac
     eac varchar(10) not null,
     serie varchar(1) not null check (serie in ('A','N')) comment 'A (agricola), N (no agricola)',
     ano decimal(4,0) not null,
-    descripcion varchar(100) null,
+    descripcion varchar(100),
     primary key (eac)
 );
 
