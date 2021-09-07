@@ -359,6 +359,9 @@ begin
            eac,
            simulacion,
            rol,
+           cod_comuna,
+           manzana,
+           num_predio,
            cod_destino,
            superficie,
            ano_vigencia_desde,
@@ -372,24 +375,30 @@ begin
            avaluo_exento_anterior,
            hay_reavaluo,
            hay_sobretasa)
-    select eac,
-           p_simulacion,
-           rol,
-           cod_destino,
-           superficie,
-           ano_vigencia_desde,
-           ano_vigencia_hasta,
-           piso_maximo,
-           cod_exencion1,
-           ano_exencion1,
-           cod_exencion2,
-           ano_exencion2,
-           avaluo_total_anterior,
-           avaluo_exento_anterior,
-           hay_reavaluo,
-           hay_sobretasa
-      from predio_eac
-     where eac = p_eac;
+    select pea.eac,
+           pea.p_simulacion,
+           pea.rol,
+           pre.cod_comuna,
+           pre.manzana,
+           pre.num_predio,
+           pea.cod_destino,
+           pea.superficie,
+           pea.ano_vigencia_desde,
+           pea.ano_vigencia_hasta,
+           pea.piso_maximo,
+           pea.cod_exencion1,
+           pea.ano_exencion1,
+           pea.cod_exencion2,
+           pea.ano_exencion2,
+           pea.avaluo_total_anterior,
+           pea.avaluo_exento_anterior,
+           pea.hay_reavaluo,
+           pea.hay_sobretasa
+      from predio_eac pea
+      join predio pre
+            on pre.eac = pea.eac
+           and pre.rol = pea.rol
+     where pea.eac = p_eac;
 
     insert into sim_linea(
            eac,
