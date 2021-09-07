@@ -7,18 +7,30 @@ create procedure calcula_avaluo_lineas_terreno(
     p_simulacion decimal(4,0)
 ) modifies sql data
 begin
-    -- Calcula avalúo de línea de terreno, AVALUO_LINEA.AVALUO:
+    -- Calcula avaluo de linea de terreno, AVALUO_LINEA.AVALUO:
     --   SIM_LINEA.VALOR_UNITARIO = COMUNA_AREA_HOMOGENEA.VALOR_UF * AREA_HOMOGENEA.FACTOR * SIMULACION.FACTOR_LINEA_TERRENO * SIMULACION.UF
-    --   SIM_LINEA.AVALUO = SUPERFICIE * VALOR_UNITARIO * FACTOR_GUIA_TERRENO * FACTOR_TERRENO
+    --   SIM_LINEA.AVALUO         = VALOR_UNITARIO * SUPERFICIE * FACTOR_GUIA_TERRENO * FACTOR_TERRENO
+
     update sim_linea lin
       join sim_predio pre
             on pre.eac = p_eac
            and pre.simulacion = p_simulacion
            and pre.rol = lin.rol
-      left join comuna_area_homogenea cah
+      join simulacion sim
+            on sim.eac = p_eac
+           and sim.simulacion = p_simulacion
+      join comuna_area_homogenea cah
             on cah.eac = p_eac
            and cah.simulacion = p_simulacion
-           and ...
+           and cah.cod_comuna = pre.cod_comuna
+           and (cah.cod_ah is null or cah.cod_ah = lin.cod_ah)
+      left join area_homogenea aho
+            on aho.eac = p_eac
+           and aho.simulacion = p_simulacion
+           and aho.cod_ah = lin.cod_ah
+       set lin.valor_unitario = cah.valor_uf * coalesce(aho.factor, 1) * sim.factor_linea_terreno * sim.uf,
+           lin.avaluo         = cah.valor_uf * coalesce(aho.factor, 1) * sim.factor_linea_terreno * sim.uf 
+                              * lin.superficie * lin.factor_guia_terreno * lin.factor_terreno
      where lin.eac = p.eac
        and lin.simulacion = p_simulacion
        and lin.tipo in ('TA', 'TN');
