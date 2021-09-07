@@ -17,15 +17,17 @@ create procedure crea_simulacion(
     p_uf decimal(8,2),
     p_avaluo_exento_hab_anterior decimal(20,2),
     p_avaluo_cambio_tasa_anterior decimal(20,2),
-    out p_simulacion int
+    inout p_simulacion int
 ) modifies sql data
 begin
     declare l_simulacion int;
     
-	select coalesce(max(simulacion), 0) + 1
-      into p_simulacion
-      from simulacion
-     where eac = p_eac;
+    if p_simulacion is null then
+        select coalesce(max(simulacion), 0) + 1
+          into p_simulacion
+          from simulacion
+         where eac = p_eac;
+    end if;
 
     -- se agrega registro correspondiente a simulacion
     insert into simulacion(
@@ -84,7 +86,7 @@ begin
            factor
       from area_homogenea
      where eac = p_eac
-       and simulacion is null;
+       and simulacion = -1;
 
     insert into comuna_area_homogenea(
            eac,
@@ -101,7 +103,7 @@ begin
            valor_uf
       from comuna_area_homogenea
      where eac = p_eac
-       and simulacion is null;
+       and simulacion = -1;
 
     insert into grupo_comunal(
            eac,
@@ -114,7 +116,7 @@ begin
            cod_comuna
       from grupo_comunal
      where eac = p_eac
-       and simulacion is null;
+       and simulacion = -1;
 
     insert into comuna_grupo_comunal(
            eac,
@@ -127,7 +129,7 @@ begin
            factor
       from comuna_grupo_comunal
      where eac = p_eac
-       and simulacion is null;
+       and simulacion = -1;
 
     insert into clase(
            eac,
@@ -146,7 +148,7 @@ begin
            descripcion
       from clase
      where eac = p_eac
-       and simulacion is null;
+       and simulacion = -1;
 
     insert into calidad(
            eac,
@@ -163,7 +165,7 @@ begin
            descripcion
       from calidad
      where eac = p_eac
-       and simulacion is null;
+       and simulacion = -1;
 
     insert into mapeo_clase_calidad(
            eac_origen,
@@ -184,7 +186,7 @@ begin
            descripcion
       from mapeo_clase_calidad
      where eac = p_eac
-       and simulacion is null;
+       and simulacion = -1;
 
     insert into calidad_linea(
            eac,
@@ -203,7 +205,7 @@ begin
            calidad
       from calidad_linea
      where eac = p_eac
-       and simulacion is null;
+       and simulacion = -1;
 
     insert into exencion_predio(
            eac,
@@ -218,7 +220,7 @@ begin
            factor_exencion
       from exencion_predio
      where eac = p_eac
-       and simulacion is null;
+       and simulacion = -1;
 
     insert into sobretasa_predio(
            eac,
@@ -229,7 +231,7 @@ begin
            rol
       from sobretasa_predio
      where eac = p_eac
-       and simulacion is null;
+       and simulacion = -1;
 
     insert into factor_altura(
            eac,
@@ -247,7 +249,7 @@ begin
            factor
       from factor_altura
      where eac = p_eac
-       and simulacion is null;
+       and simulacion = -1;
     
     insert into factor_avaluo_global(
            eac,
@@ -260,7 +262,7 @@ begin
            factor
       from factor_avaluo_global
      where eac = p_eac
-       and simulacion is null;
+       and simulacion = -1;
     
     insert into factor_comercial(
            eac,
@@ -281,7 +283,7 @@ begin
            factor_corrector
       from factor_comercial
      where eac = p_eac
-       and simulacion is null;
+       and simulacion = -1;
     
     insert into factor_frente_fondo(
            eac,
@@ -296,7 +298,7 @@ begin
            factor
       from factor_frente_fondo
      where eac = p_eac
-       and simulacion is null;
+       and simulacion = -1;
 
     insert into factor_predio_ah(
            eac,
@@ -319,7 +321,7 @@ begin
            factor_guia_terreno
       from factor_predio_ah
      where eac = p_eac
-       and simulacion is null;
+       and simulacion = -1;
     
     insert into factor_superficie(
            eac,
@@ -336,7 +338,7 @@ begin
            factor
       from factor_frente_fondo
      where eac = p_eac
-       and simulacion is null;
+       and simulacion = -1;
 
     insert into tasa_comuna(
            eac,
@@ -349,7 +351,7 @@ begin
            tasa
       from tasa_comuna
      where eac = p_eac
-       and simulacion is null;
+       and simulacion = -1;
 
     -- replicacion salidas
 
@@ -471,9 +473,9 @@ prueba:
         40000000,
         @simulacion);
         
-	select *
+    select *
       from simulacion;
-	
+    
     select *
       from factor_comercial;
 */
