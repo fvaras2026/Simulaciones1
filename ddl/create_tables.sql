@@ -47,41 +47,55 @@ drop table if exists exencion cascade;
 create table area_homogenea
 (
     eac varchar(10) not null,
-    simulacion decimal(4,0) not null,
+    simulacion decimal(4,0),
     cod_ah varchar(5) not null,
     nombre_ah varchar(100) not null,
     factor decimal(8,2) not null,
-    primary key (eac, simulacion, cod_ah)
+
+    -- columnas virtuales para definicion de indice unico
+    _simulacion decimal(4,0) generated always as (coalesce(simulacion, -1)),
+
+    unique (eac, simulacion, cod_ah),
+    unique (eac, _simulacion, cod_ah)
 );
 
 create table beneficio_adulto_mayor
 (
     eac varchar(10) not null,
-    simulacion decimal(4,0) not null,
+    simulacion decimal(4,0),
     cod_comuna varchar(5) not null,
     manzana varchar(5) not null,
     rol varchar(15) not null,
     contribucion_neta decimal(20,0) not null,
     contribucion_adicional decimal(20,0) not null,
     contribucion_sobretasa decimal(20,0) not null,
-    primary key (eac, simulacion, cod_comuna, manzana, rol)
+
+    -- columnas virtuales para definicion de indice unico
+    _simulacion decimal(4,0) generated always as (coalesce(simulacion, -1)),
+
+    unique (eac, _simulacion, cod_comuna, manzana, rol)
 );
 
 create table calidad
 (
     eac varchar(10) not null,
-    simulacion decimal(4,0) not null,
+    simulacion decimal(4,0),
     cod_clase varchar(5) not null,
     calidad decimal(2,0) not null,
     valor_uf decimal(8,2) not null,
     descripcion varchar(100) not null,
-    primary key (eac, simulacion, cod_clase, calidad)
+
+    -- columnas virtuales para definicion de indice unico
+    _simulacion decimal(4,0) generated always as (coalesce(simulacion, -1)),
+
+    unique (eac, simulacion, cod_clase, calidad),
+    unique (eac, _simulacion, cod_clase, calidad)
 );
 
 create table calidad_linea
 (
     eac varchar(10) not null,
-    simulacion decimal(4,0) not null,
+    simulacion decimal(4,0),
     cod_comuna varchar(5),
     manzana decimal(5,0),
     rol varchar(15),
@@ -89,24 +103,30 @@ create table calidad_linea
     calidad decimal(2,0) not null,
 
     -- columnas virtuales para definicion de indice unico
+    _simulacion decimal(4,0) generated always as (coalesce(simulacion, -1)),
     _cod_comuna varchar(5) generated always as (coalesce(cod_comuna, '_')),
     _manzana varchar(5) generated always as (coalesce(manzana, '_')),
     _rol varchar(15) generated always as (coalesce(rol, '_')),
     _num_linea decimal(4,0) generated always as (coalesce(num_linea, -1)),
     
-    unique(eac, simulacion, _cod_comuna, _manzana, _rol, _num_linea)
+    unique (eac, _simulacion, _cod_comuna, _manzana, _rol, _num_linea)
 );
 
 create table clase
 (
     eac varchar(10) not null,
-    simulacion decimal(4,0) not null,
+    simulacion decimal(4,0),
     cod_clase varchar(5) not null,
     tipo varchar(1) not null check (tipo in ('C','S')) comment 'C (construccion), S (suelo)',
     depreciacion decimal(8,4) not null,
     max_depreciacion decimal(8,4) not null,
     descripcion varchar(100) not null,
-    primary key (eac, simulacion, cod_clase)
+
+    -- columnas virtuales para definicion de indice unico
+    _simulacion decimal(4,0) generated always as (coalesce(simulacion, -1)),
+
+    unique (eac, simulacion, cod_clase),
+    unique (eac, _simulacion, cod_clase)
 );
 
 create table comuna
@@ -119,21 +139,29 @@ create table comuna
 create table comuna_area_homogenea
 (
     eac varchar(10) not null,
-    simulacion decimal(4,0) not null,
+    simulacion decimal(4,0),
     cod_ah varchar(5) not null,
     cod_comuna varchar(5) not null,
     superficie_maxima decimal(8,2) not null,
     valor_uf decimal(8,2) not null,
-    primary key (eac, simulacion, cod_ah, cod_comuna)
+
+    -- columnas virtuales para definicion de indice unico
+    _simulacion decimal(4,0) generated always as (coalesce(simulacion, -1)),
+
+    unique (eac, _simulacion, cod_ah, cod_comuna)
 );
 
 create table comuna_grupo_comunal
 (
     eac varchar(10) not null,
-    simulacion decimal(4,0) not null,
+    simulacion decimal(4,0),
     cod_grupo_comunal varchar(5) not null,
     cod_comuna varchar(5) not null,
-    primary key (eac, simulacion, cod_grupo_comunal, cod_comuna)
+
+    -- columnas virtuales para definicion de indice unico
+    _simulacion decimal(4,0) generated always as (coalesce(simulacion, -1)),
+
+    unique (eac, _simulacion, cod_grupo_comunal, cod_comuna)
 );
 
 create table condicion_linea_construccion
@@ -183,37 +211,49 @@ create table exencion
 create table exencion_predio
 (
     eac varchar(10) not null,
-    simulacion decimal(4,0) not null,
+    simulacion decimal(4,0),
     rol varchar(15) not null,
     cod_exencion varchar(5) not null,
     factor_exencion decimal(4,2) not null,
-    primary key (eac, simulacion, rol, cod_exencion)
+
+    -- columnas virtuales para definicion de indice unico
+    _simulacion decimal(4,0) generated always as (coalesce(simulacion, -1)),
+
+    unique (eac, _simulacion, rol, cod_exencion)
 );
 
 create table factor_altura
 (
     eac varchar(10) not null,
-    simulacion decimal(4,0) not null,
+    simulacion decimal(4,0),
     cod_ah varchar(5) not null,
     cod_comuna varchar(5) not null,
     cod_ubicacion varchar(5) not null, -- falta constraint con valores (o tabla codigos)
     factor decimal(5,2) not null,
-    primary key (eac, simulacion, cod_ah, cod_comuna, cod_ubicacion)
+
+    -- columnas virtuales para definicion de indice unico
+    _simulacion decimal(4,0) generated always as (coalesce(simulacion, -1)),
+
+    unique (eac, _simulacion, cod_ah, cod_comuna, cod_ubicacion)
 );
 
 create table factor_avaluo_global
 (
     eac varchar(10) not null,
-    simulacion decimal(4,0) not null,
+    simulacion decimal(4,0),
     eac_origen varchar(10) not null,
     factor decimal(5,2) not null,
-    primary key (eac, simulacion, eac_origen)
+
+    -- columnas virtuales para definicion de indice unico
+    _simulacion decimal(4,0) generated always as (coalesce(simulacion, -1)),
+
+    unique (eac, _simulacion, eac_origen)
 );
 
 create table factor_comercial
 (
     eac varchar(10) not null,
-    simulacion decimal(4,0) not null,
+    simulacion decimal(4,0),
     cod_comuna varchar(5),
     manzana decimal(5,0),
     rol varchar(15),
@@ -222,28 +262,33 @@ create table factor_comercial
     factor_corrector decimal(5,2),
 
     -- columnas virtuales para definicion de indice unico
+    _simulacion decimal(4,0) generated always as (coalesce(simulacion, -1)),
     _cod_comuna varchar(5) generated always as (coalesce(cod_comuna, '_')),
     _manzana varchar(5) generated always as (coalesce(manzana, '_')),
     _rol varchar(15) generated always as (coalesce(rol, '_')),
     _num_linea decimal(4,0) generated always as (coalesce(num_linea, -1)),
     
-    unique(eac, simulacion, _cod_comuna, _manzana, _rol, _num_linea)
+    unique (eac, _simulacion, _cod_comuna, _manzana, _rol, _num_linea)
 );
 
 create table factor_frente_fondo
 (
     eac varchar(10) not null,
-    simulacion decimal(4,0) not null,
+    simulacion decimal(4,0),
     inicio_cuo decimal(8,3) not null,
     fin_cuo decimal(8,3),
     factor decimal(5,2) not null,
-    primary key (eac, simulacion, inicio_cuo)
+
+    -- columnas virtuales para definicion de indice unico
+    _simulacion decimal(4,0) generated always as (coalesce(simulacion, -1)),
+
+    unique (eac, _simulacion, inicio_cuo)
 );
 
 create table factor_predio_ah
 (
     eac varchar(10) not null,
-    simulacion decimal(4,0) not null,
+    simulacion decimal(4,0),
     cod_comuna varchar(5) not null,
     manzana decimal(5,0) not null,
     rol varchar(15) not null,
@@ -253,32 +298,42 @@ create table factor_predio_ah
     factor_guia_terreno decimal(4,2),
 
     -- columnas virtuales para definicion de indice unico
+    _simulacion decimal(4,0) generated always as (coalesce(simulacion, -1)),
     _cod_comuna varchar(5) generated always as (coalesce(cod_comuna, '_')),
     _manzana varchar(5) generated always as (coalesce(manzana, '_')),
     _rol varchar(15) generated always as (coalesce(rol, '_')),
     _cod_ah decimal(4,0) generated always as (coalesce(cod_ah, -1)),
     
-    unique(eac, simulacion, _cod_comuna, _manzana, _rol, _cod_ah)
+    unique (eac, _simulacion, _cod_comuna, _manzana, _rol, _cod_ah)
 );
 
 create table factor_superficie
 (
     eac varchar(10) not null,
-    simulacion decimal(4,0) not null,
+    simulacion decimal(4,0),
     cod_ah varchar(5) not null,
     cod_comuna varchar(5) not null,
     superficie decimal(8,3) not null,
     factor decimal(5,2) not null,
-    primary key (eac, simulacion, cod_ah, cod_comuna, superficie)
+
+    -- columnas virtuales para definicion de indice unico
+    _simulacion decimal(4,0) generated always as (coalesce(simulacion, -1)),
+
+    unique (eac, _simulacion, cod_ah, cod_comuna, superficie)
 );
 
 create table grupo_comunal
 (
     eac varchar(10) not null,
-    simulacion decimal(4,0) not null,
+    simulacion decimal(4,0),
     cod_grupo_comunal varchar(5) not null,
     factor decimal(5,2) not null,
-    primary key (eac, simulacion, cod_grupo_comunal)
+
+    -- columnas virtuales para definicion de indice unico
+    _simulacion decimal(4,0) generated always as (coalesce(simulacion, -1)),
+
+    unique (eac, simulacion, cod_grupo_comunal),
+    unique (eac, _simulacion, cod_grupo_comunal)
 );
 
 create table linea
@@ -304,10 +359,14 @@ create table mapeo_clase_calidad
     cod_clase_origen varchar(5) not null,
     calidad_origen decimal(2,0) not null,
     eac varchar(10) not null,
-    simulacion decimal(4,0) not null,
+    simulacion decimal(4,0),
     cod_clase varchar(5) not null,
     calidad decimal(2,0) not null,
-    primary key (eac_origen, cod_clase_origen, calidad_origen, eac, simulacion)
+
+    -- columnas virtuales para definicion de indice unico
+    _simulacion decimal(4,0) generated always as (coalesce(simulacion, -1)),
+
+    unique (eac_origen, cod_clase_origen, calidad_origen, eac, _simulacion)
 );
 
 create table participacion_bien_comun
@@ -322,10 +381,14 @@ create table participacion_bien_comun
 create table piso_comuna
 (
     eac varchar(10) not null,
-    simulacion decimal(4,0) not null,
+    simulacion decimal(4,0),
     cod_comuna varchar(5) not null,
     piso decimal(3,0) not null,
-    primary key (eac, simulacion, cod_comuna)
+
+    -- columnas virtuales para definicion de indice unico
+    _simulacion decimal(4,0) generated always as (coalesce(simulacion, -1)),
+
+    unique (eac, _simulacion, cod_comuna)
 );
 
 create table predio
@@ -484,7 +547,7 @@ create table sim_predio_compuesto
 create table simulacion
 (
     eac varchar(10) not null,
-    simulacion decimal(4,0) not null,
+    simulacion decimal(4,0),
     tipo varchar(5) not null check (tipo in ('P','R','T')) comment 'P (con poblamiento), R (con refresco), T (solo modificacion de tasas)',
     es_final decimal(1,0) not null,
     descripcion varchar(100) not null,
@@ -506,22 +569,35 @@ create table simulacion
     variacion_avaluo decimal(5,3),
     avaluo_exento_hab_proyectado decimal(20,2),
     avaluo_cambio_tasa_proyectado decimal(20,2),
-    primary key (eac, simulacion)
+
+    -- columnas virtuales para definicion de indice unico
+    _simulacion decimal(4,0) generated always as (coalesce(simulacion, -1)),
+
+    unique (eac, simulacion),
+    unique (eac, _simulacion)
 );
 
 create table sobretasa_predio
 (
     eac varchar(10) not null,
-    simulacion decimal(4,0) not null,
+    simulacion decimal(4,0),
     rol varchar(15) not null,
-    primary key (eac, simulacion, rol)
+
+    -- columnas virtuales para definicion de indice unico
+    _simulacion decimal(4,0) generated always as (coalesce(simulacion, -1)),
+
+    unique (eac, _simulacion, rol)
 );
 
 create table tasa_comuna
 (
     eac varchar(10) not null,
-    simulacion decimal(4,0) not null,
+    simulacion decimal(4,0),
     cod_comuna varchar(5) not null,
     tasa decimal(5,3) not null,
-    primary key (eac, simulacion, cod_comuna)
+
+    -- columnas virtuales para definicion de indice unico
+    _simulacion decimal(4,0) generated always as (coalesce(simulacion, -1)),
+
+    unique (eac, _simulacion, cod_comuna)
 );

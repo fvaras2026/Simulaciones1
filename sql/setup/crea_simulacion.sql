@@ -27,6 +27,7 @@ begin
       from simulacion
      where eac = p_eac;
 
+    -- se agrega registro correspondiente a simulacion
     insert into simulacion(
         eac,
         simulacion,
@@ -68,7 +69,385 @@ begin
         p_avaluo_cambio_tasa_anterior
     );
     
-    -- TODO: replicar entradas, catastro, salidas
+    -- replicacion entradas
+
+    insert into area_homogenea(
+           eac,
+           simulacion,
+           cod_ah,
+           nombre_ah,
+           factor)
+    select eac,
+           p_simulacion,
+           cod_ah,
+           nombre_ah,
+           factor
+      from area_homogenea
+     where eac = p_eac
+       and simulacion is null;
+
+    insert into comuna_area_homogenea(
+           eac,
+           simulacion,
+           cod_ah,
+           cod_comuna,
+           superficie_maxima,
+           valor_uf)
+    select eac,
+           p_simulacion,
+           cod_ah,
+           cod_comuna,
+           superficie_maxima,
+           valor_uf
+      from comuna_area_homogenea
+     where eac = p_eac
+       and simulacion is null;
+
+    insert into grupo_comunal(
+           eac,
+           simulacion,
+           cod_grupo_comunal,
+           cod_comuna)
+    select eac,
+           p_simulacion,
+           cod_grupo_comunal,
+           cod_comuna
+      from grupo_comunal
+     where eac = p_eac
+       and simulacion is null;
+
+    insert into comuna_grupo_comunal(
+           eac,
+           simulacion,
+           cod_grupo_comunal,
+           factor)
+    select eac,
+           p_simulacion,
+           cod_grupo_comunal,
+           factor
+      from comuna_grupo_comunal
+     where eac = p_eac
+       and simulacion is null;
+
+    insert into clase(
+           eac,
+           simulacion,
+           cod_clase,
+           tipo,
+           depreciacion,
+           max_depreciacion,
+           descripcion)
+    select eac,
+           p_simulacion,
+           cod_clase,
+           tipo,
+           depreciacion,
+           max_depreciacion,
+           descripcion
+      from clase
+     where eac = p_eac
+       and simulacion is null;
+
+    insert into calidad(
+           eac,
+           simulacion,
+           cod_clase,
+           calidad,
+           valor_uf,
+           descripcion)
+    select eac,
+           p_simulacion,
+           cod_clase,
+           calidad,
+           valor_uf,
+           descripcion
+      from calidad
+     where eac = p_eac
+       and simulacion is null;
+
+    insert into mapeo_clase_calidad(
+           eac_origen,
+           cod_clase_origen,
+           calidad_origen,
+           eac,
+           simulacion,
+           cod_clase,
+           calidad)
+    select eac_origen,
+           cod_clase_origen,
+           calidad_origen,
+           eac,
+           p_simulacion,
+           cod_clase,
+           calidad,
+           valor_uf,
+           descripcion
+      from mapeo_clase_calidad
+     where eac = p_eac
+       and simulacion is null;
+
+    insert into calidad_linea(
+           eac,
+           simulacion,
+           cod_comuna,
+           manzana,
+           rol,
+           num_linea,
+           calidad)
+    select eac,
+           p_simulacion,
+           cod_comuna,
+           manzana,
+           rol,
+           num_linea,
+           calidad
+      from calidad_linea
+     where eac = p_eac
+       and simulacion is null;
+
+    insert into exencion_predio(
+           eac,
+           simulacion,
+           rol,
+           cod_exencion,
+           factor_exencion)
+    select eac,
+           p_simulacion,
+           rol,
+           cod_exencion,
+           factor_exencion
+      from exencion_predio
+     where eac = p_eac
+       and simulacion is null;
+
+    insert into sobretasa_predio(
+           eac,
+           simulacion,
+           rol)
+    select eac,
+           p_simulacion,
+           rol
+      from sobretasa_predio
+     where eac = p_eac
+       and simulacion is null;
+
+    insert into factor_altura(
+           eac,
+           simulacion,
+           cod_ah,
+           cod_comuna,
+           cod_ubicacion,
+           factor)
+    select eac,
+           p_simulacion,
+           eac_origen,
+           cod_ah,
+           cod_comuna,
+           cod_ubicacion,
+           factor
+      from factor_altura
+     where eac = p_eac
+       and simulacion is null;
+    
+    insert into factor_avaluo_global(
+           eac,
+           simulacion,
+           eac_origen,
+           factor)
+    select eac,
+           p_simulacion,
+           eac_origen,
+           factor
+      from factor_avaluo_global
+     where eac = p_eac
+       and simulacion is null;
+    
+    insert into factor_comercial(
+           eac,
+           simulacion,
+           cod_comuna,
+           manzana,
+           rol,
+           num_linea,
+           factor_guia,
+           factor_corrector)
+    select eac,
+           p_simulacion,
+           cod_comuna,
+           manzana,
+           rol,
+           num_linea,
+           factor_guia,
+           factor_corrector
+      from factor_comercial
+     where eac = p_eac
+       and simulacion is null;
+    
+    insert into factor_frente_fondo(
+           eac,
+           simulacion,
+           inicio_cuo,
+           fin_cuo,
+           factor)
+    select eac,
+           p_simulacion,
+           inicio_cuo,
+           fin_cuo,
+           factor
+      from factor_frente_fondo
+     where eac = p_eac
+       and simulacion is null;
+
+    insert into factor_predio_ah(
+           eac,
+           simulacion,
+           cod_comuna,
+           manzana,
+           rol,
+           cod_ah,
+           cod_excepcion,
+           factor_excepcion,
+           factor_guia_terreno)
+    select eac,
+           p_simulacion,
+           cod_comuna,
+           manzana,
+           rol,
+           cod_ah,
+           cod_excepcion,
+           factor_excepcion,
+           factor_guia_terreno
+      from factor_predio_ah
+     where eac = p_eac
+       and simulacion is null;
+    
+    insert into factor_superficie(
+           eac,
+           simulacion,
+           cod_ah,
+           cod_comuna,
+           superficie,
+           factor)
+    select eac,
+           p_simulacion,
+           cod_ah,
+           cod_comuna,
+           superficie,
+           factor
+      from factor_frente_fondo
+     where eac = p_eac
+       and simulacion is null;
+
+    insert into tasa_comuna(
+           eac,
+           simulacion,
+           cod_comuna,
+           tasa)
+    select eac,
+           p_simulacion,
+           cod_comuna,
+           tasa
+      from tasa_comuna
+     where eac = p_eac
+       and simulacion is null;
+
+    -- replicacion salidas
+
+    insert into sim_predio(
+           eac,
+           simulacion,
+           rol,
+           cod_destino,
+           superficie,
+           ano_vigencia_desde,
+           ano_vigencia_hasta,
+           piso_maximo,
+           cod_exencion1,
+           ano_exencion1,
+           cod_exencion2,
+           ano_exencion2,
+           avaluo_total_anterior,
+           avaluo_exento_anterior,
+           hay_reavaluo,
+           hay_sobretasa)
+    select eac,
+           p_simulacion,
+           rol,
+           cod_destino,
+           superficie,
+           ano_vigencia_desde,
+           ano_vigencia_hasta,
+           piso_maximo,
+           cod_exencion1,
+           ano_exencion1,
+           cod_exencion2,
+           ano_exencion2,
+           avaluo_total_anterior,
+           avaluo_exento_anterior,
+           hay_reavaluo,
+           hay_sobretasa
+      from predio_eac
+     where eac = p_eac;
+
+    insert into sim_linea(
+           eac,
+           simulacion,
+           rol,
+           num_linea,
+           tipo,
+           cod_ah,
+           cod_clase,
+           calidad,
+           superficie,
+           frente,
+           cod_excepcion,
+           factor_otros,
+           cod_condicion,
+           factor_condicion)
+    select eac,
+           p_simulacion,
+           rol,
+           num_linea,
+           tipo,
+           cod_ah,
+           cod_clase,
+           calidad,
+           superficie,
+           frente,
+           cod_excepcion,
+           factor_otros,
+           cod_condicion,
+           factor_condicion
+      from linea
+     where eac = p_eac;
+
+    insert into sim_participacion_bien_comun(
+           eac,
+           simulacion,
+           rol_predio,
+           rol_bien_comun,
+           factor_prorrateo)
+    select eac,
+           p_simulacion,
+           rol_predio,
+           rol_bien_comun,
+           factor_prorrateo
+      from participacion_bien_comun
+     where eac = p_eac;
+
+    insert into sim_predio_compuesto(
+           eac,
+           simulacion,
+           rol_predio,
+           rol_parte)
+    select eac,
+           p_simulacion,
+           rol_predio,
+           rol_parte
+      from predio_compuesto
+     where eac = p_eac;
+
+    -- la insercion de contribuciones se deja para cuando se calculen
 end;
 //
 delimiter ;
@@ -91,4 +470,10 @@ prueba:
         10000000,
         40000000,
         @simulacion);
+        
+	select *
+      from simulacion;
+	
+    select *
+      from factor_comercial;
 */
