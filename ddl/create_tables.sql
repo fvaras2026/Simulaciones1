@@ -291,10 +291,14 @@ create table linea
     superficie decimal(10,0),
     frente decimal(8,2) comment 'frente en metros',
     numero_piso decimal(3,0),
+    cod_ah varchar(5),
     cod_excepcion varchar(5) comment 'cod excepcion terreno',
-    factor_excepcion decimal(5,2) comment 'factor excepcion terreno',
+    factor_excepcion decimal(5,2) not null default 1 comment 'factor excepcion terreno',
+    factor_otros decimal(5,2) not null default 1,
     cod_clase varchar(5),
     calidad decimal(2,0),
+    cod_condicion varchar(5),
+    factor_condicion decimal(5,2) not null default 1,
     primary key (eac, rol, num_linea)
 );
 
@@ -364,7 +368,7 @@ create table predio_eac
     cod_exencion1 varchar(5),
     ano_exencion1 decimal(4,0),
     cod_exencion2 varchar(5),
-    ano_excencion2 decimal(4,0),
+    ano_exencion2 decimal(4,0),
     avaluo_total_anterior decimal(20,2),
     avaluo_exento_anterior decimal(20,2),
     primary key (eac, rol)

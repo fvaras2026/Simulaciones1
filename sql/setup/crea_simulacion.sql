@@ -108,12 +108,10 @@ begin
     insert into grupo_comunal(
            eac,
            simulacion,
-           cod_grupo_comunal,
-           cod_comuna)
+           cod_grupo_comunal)
     select eac,
            p_simulacion,
-           cod_grupo_comunal,
-           cod_comuna
+           cod_grupo_comunal
       from grupo_comunal
      where eac = p_eac
        and simulacion = -1;
@@ -122,11 +120,11 @@ begin
            eac,
            simulacion,
            cod_grupo_comunal,
-           factor)
+           cod_comuna)
     select eac,
            p_simulacion,
            cod_grupo_comunal,
-           factor
+           cod_comuna
       from comuna_grupo_comunal
      where eac = p_eac
        and simulacion = -1;
@@ -181,9 +179,7 @@ begin
            eac,
            p_simulacion,
            cod_clase,
-           calidad,
-           valor_uf,
-           descripcion
+           calidad
       from mapeo_clase_calidad
      where eac = p_eac
        and simulacion = -1;
@@ -242,7 +238,6 @@ begin
            factor)
     select eac,
            p_simulacion,
-           eac_origen,
            cod_ah,
            cod_comuna,
            cod_ubicacion,
@@ -336,7 +331,7 @@ begin
            cod_comuna,
            superficie,
            factor
-      from factor_frente_fondo
+      from factor_superficie
      where eac = p_eac
        and simulacion = -1;
 
@@ -376,7 +371,7 @@ begin
            hay_reavaluo,
            hay_sobretasa)
     select pea.eac,
-           pea.p_simulacion,
+           p_simulacion,
            pea.rol,
            pre.cod_comuna,
            pre.manzana,
@@ -392,12 +387,11 @@ begin
            pea.ano_exencion2,
            pea.avaluo_total_anterior,
            pea.avaluo_exento_anterior,
-           pea.hay_reavaluo,
-           pea.hay_sobretasa
+           0, -- hay_reavaluo,
+           0  -- hay_sobretasa
       from predio_eac pea
       join predio pre
-            on pre.eac = pea.eac
-           and pre.rol = pea.rol
+            on pre.rol = pea.rol
      where pea.eac = p_eac;
 
     insert into sim_linea(
