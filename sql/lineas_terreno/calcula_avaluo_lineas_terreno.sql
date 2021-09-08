@@ -36,30 +36,10 @@ begin
        and lin.tipo in ('TA', 'TN');
 end;
 //
+
 delimiter ;
 
 /*
 prueba:
-    call crea_simulacion(
-        12,
-        'P',
-        'prueba',
-        0.8,
-        0.9,
-        0.7,
-        2.1,
-        0.75,
-        0.68,
-        0.63,
-        5,
-        30000.05,
-        10000000,
-        40000000,
-        @simulacion);
-        
-    select *
-      from simulacion;
-    
-    select *
-      from factor_comercial;
+    call calcula_avaluo_lineas_terreno(12, 1);
 */
