@@ -20,18 +20,18 @@ begin
     update sim_predio pre
       join (select l.rol,
                    sum(case when l.tipo in ('TA','TN') then l.avaluo else 0 end) avaluo_lineas_terreno,
-                   sum(case when l.tipo = 'CO' then l.avaluo else 0 end)         avaluo_lineas_construccion,
-                   sum(l.avaluo)                                                 avaluo
+                   sum(case when l.tipo = 'CO' then l.avaluo else 0 end)         avaluo_lineas_construccion
               from sim_linea l
              where l.eac = p_eac
                and l.simulacion = p_simulacion 
              group by l.rol) lin 
             on lin.rol = pre.rol
        set pre.avaluo_lineas_terreno      = coalesce(lin.avaluo_lineas_terreno, 0),
-           pre.avaluo_lineas_construccion = coalesce(lin.avaluo_lineas_construccion, 0),
-           pre.avaluo_total               = coalesce(lin.avaluo, 0)
+           pre.avaluo_lineas_construccion = coalesce(lin.avaluo_lineas_construccion, 0)
      where pre.eac = p_eac
        and pre.simulacion = p_simulacion;
+
+    -- TODO: pendiente incorporar avaluo global!
 
     -- se incrementa avaluo_total con bienes comunes
     update sim_predio pre
@@ -46,7 +46,7 @@ begin
                and c.simulacion = p_simulacion
              group by c.rol_predio) bco
             on bco.rol_predio = pre.rol
-       set pre.avaluo_total = coalesce(pre.avaluo_total, 0) + bco.avaluo_bienes_comunes
+       set pre.avaluo_bienes_comunes = bco.avaluo_bienes_comunes
      where pre.eac = p_eac
        and pre.simulacion = p_simulacion;
 
@@ -63,7 +63,7 @@ begin
                and c.simulacion = p_simulacion
              group by c.rol_predio) par
             on par.rol_predio = pre.rol
-       set pre.avaluo_total = coalesce(pre.avaluo_total, 0) + par.avaluo_partes
+       set pre.avaluo_partes = par.avaluo_partes
      where pre.eac = p_eac
        and pre.simulacion = p_simulacion;
 end;
@@ -73,5 +73,5 @@ delimiter ;
 
 /*
 prueba:
-    call calcula_avaluo_predios('14', 1);
+    call calcula_avaluo_predios('14', 0);
 */

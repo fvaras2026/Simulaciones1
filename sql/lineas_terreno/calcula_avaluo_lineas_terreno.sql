@@ -28,9 +28,9 @@ begin
             on aho.eac = p_eac
            and aho.simulacion = p_simulacion
            and aho.cod_ah = lin.cod_ah
-       set lin.valor_unitario = cah.valor_uf * coalesce(aho.factor, 1) * sim.factor_linea_terreno * sim.uf,
-           lin.avaluo         = cah.valor_uf * coalesce(aho.factor, 1) * sim.factor_linea_terreno * sim.uf 
-                              * lin.superficie * lin.factor_guia_terreno * lin.factor_terreno
+       set lin.valor_unitario_uf = cah.valor_uf,
+           lin.factor_comuna_ah  = coalesce(aho.factor, 1),
+           lin.valor_unitario    = cah.valor_uf * coalesce(aho.factor, 1) * sim.factor_linea_terreno * sim.uf
      where lin.eac = p_eac
        and lin.simulacion = p_simulacion
        and lin.tipo in ('TA', 'TN');
@@ -41,5 +41,5 @@ delimiter ;
 
 /*
 prueba:
-    call calcula_avaluo_lineas_terreno('14', 1);    
+    call calcula_avaluo_lineas_terreno('14', 1);
 */

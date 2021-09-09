@@ -421,6 +421,7 @@ create table sim_linea
     cod_excepcion varchar(5),
     factor_excepcion decimal(4,2) not null default 1,
     factor_altura decimal(5,2) not null default 1,
+    factor_comuna_ah decimal(5,2) not null default 1,
     factor_guia_terreno decimal(5,2) not null default 1,
     factor_terreno decimal(5,2) not null default 1 comment 'Se calcula como funcion de coef frente fondo, coef superficie, coef caso excepcional, coef altura',
     factor_depreciacion decimal(5,3) not null default 1,
@@ -430,8 +431,21 @@ create table sim_linea
     factor_otros decimal(5,2) not null default 1,
     cod_condicion varchar(5),
     factor_condicion decimal(5,2) not null default 1,
+    valor_unitario_uf decimal(10,2),
     valor_unitario decimal(10,2),
-    avaluo decimal(20,2),
+    avaluo decimal(20,2) as (case when tipo = 'CO' then valor_unitario
+                                                      * superficie
+                                                      * factor_depreciacion
+                                                      * factor_guia_comercial
+                                                      * factor_corrector_comercial
+                                                      * factor_comunal
+                                                      * factor_condicion
+                                                      * factor_otros
+                                                   else valor_unitario 
+                                                      * superficie 
+                                                      * factor_guia_terreno 
+                                                      * factor_terreno 
+							end),
     primary key (eac, simulacion, rol, num_linea)
 );
 
@@ -465,10 +479,18 @@ create table sim_predio
     avaluo_total_anterior decimal(20,2) not null,
     avaluo_exento_anterior decimal(20,2) not null,
     avaluo_exento_anterior_ajustado decimal(20,2),
-    avaluo_lineas_terreno decimal(20,2),
-    avaluo_lineas_construccion decimal(20,2),
-    avaluo_global decimal(20,2),
-    avaluo_total decimal(20,2),
+    avaluo_lineas_terreno decimal(20,2) not null default 0,
+    avaluo_lineas_construccion decimal(20,2) not null default 0,
+    avaluo_global decimal(20,2) not null default 0,
+    factor_avaluo_global decimal(5,2) not null default 0,
+    avaluo_partes decimal(20,2) not null default 0,
+    avaluo_bienes_comunes decimal(20,2) not null default 0,
+    avaluo_total decimal(20,2) as (
+          avaluo_lineas_terreno 
+        + avaluo_lineas_construccion
+        + avaluo_global * factor_avaluo_global
+        + avaluo_partes
+        + avaluo_bienes_comunes),
     avaluo_exento decimal(20,2),
     avaluo_afecto decimal(20,2),
     hay_reavaluo decimal(1,0) not null,
