@@ -2,7 +2,9 @@ delimiter ;
 drop procedure if exists calcula_avaluo_lineas_terreno;
 
 delimiter //
-create procedure calcula_avaluo_lineas_terreno(
+create 
+definer = jnavarro 
+procedure calcula_avaluo_lineas_terreno(
     p_eac varchar(10),
     p_simulacion decimal(4,0)
 ) modifies sql data
@@ -41,5 +43,9 @@ delimiter ;
 
 /*
 prueba:
-    call calcula_avaluo_lineas_terreno('14', 1);
+    call calcula_avaluo_lineas_terreno('14', 0);
+    select *
+      from sim_linea
+	 where eac = '14'
+       and simulacion = 0;
 */

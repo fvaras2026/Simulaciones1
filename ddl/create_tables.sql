@@ -354,6 +354,7 @@ create table predio_eac
 (
     eac varchar(10) not null,
     rol varchar(15) not null,
+    eac_base varchar(10),
     tipo varchar(5) check (tipo is null or tipo in ('BC','CO','PA','PL','RP')) comment 'BC (bien comun), CO (copropiedad: asociado a bienes comunes), RP (rol padre: rol con subdivision logica), PA (parte de una subdivision logica), PL (pozo lastrero)',
     cod_destino varchar(5),
     cod_ubicacion varchar(5) check (cod_ubicacion is null or cod_ubicacion in ('E','R','U')) comment 'R (rural), U (urbana), E (extension urbana)',
@@ -361,7 +362,6 @@ create table predio_eac
     superficie decimal(10,0),
     anulacion_sobretasa varchar(5) check (anulacion_sobretasa is null or anulacion_sobretasa in ('PE','SI')) comment 'PE (prohibicion de edificar), SI (siniestro)',
     esta_abandonado decimal(1,0),
-    eac_base varchar(10),
     ano_vigencia_desde decimal(4,0),
     ano_vigencia_hasta decimal(4,0),
     piso_maximo decimal(3,0),
@@ -445,7 +445,7 @@ create table sim_linea
                                                       * superficie 
                                                       * factor_guia_terreno 
                                                       * factor_terreno 
-							end),
+                            end),
     primary key (eac, simulacion, rol, num_linea)
 );
 
@@ -464,6 +464,7 @@ create table sim_predio
     eac varchar(10) not null,
     simulacion decimal(4,0) not null,
     rol varchar(15) not null,
+    eac_base varchar(10),
     cod_comuna varchar(5) not null,
     manzana varchar(5) not null,
     num_predio varchar(5) not null,

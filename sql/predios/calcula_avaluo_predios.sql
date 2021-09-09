@@ -2,7 +2,9 @@ delimiter ;
 drop procedure if exists calcula_avaluo_predios;
 
 delimiter //
-create procedure calcula_avaluo_predios(
+create 
+definer = jnavarro 
+procedure calcula_avaluo_predios(
     p_eac varchar(10),
     p_simulacion decimal(4,0)
 ) modifies sql data
@@ -16,7 +18,7 @@ begin
     --                         + suma(SIM_PREDIO[parte].AVALUO_TOTAL) 
     --                         + suma(SIM_PREDIO[bien comun].(AVALUO_TOTAL * FACTOR_PRORRATEO))
 
-    -- se calcula avaluo_lineas_*, avaluo_total en funcion de las lineas
+    -- se calcula avaluo de lineas (terreno y construccion)
     update sim_predio pre
       join (select l.rol,
                    sum(case when l.tipo in ('TA','TN') then l.avaluo else 0 end) avaluo_lineas_terreno,
@@ -31,9 +33,17 @@ begin
      where pre.eac = p_eac
        and pre.simulacion = p_simulacion;
 
-    -- TODO: pendiente incorporar avaluo global!
+    -- se registra factor avaluo global
+    update sim_predio pre
+      join factor_avaluo_global fag
+            on fag.eac = p_eac
+           and fag.simulacion = p_simulacion
+           and fag.eac_origen = pre.eac_base
+       set pre.factor_avaluo_global = fag.factor
+     where pre.eac = p_eac
+       and pre.simulacion = p_simulacion;
 
-    -- se incrementa avaluo_total con bienes comunes
+    -- se calcula avaluo de bienes comunes
     update sim_predio pre
       join (select c.rol_predio,
                    sum(coalesce(b.avaluo_total, 0) * c.factor_prorrateo) avaluo_bienes_comunes
@@ -50,7 +60,7 @@ begin
      where pre.eac = p_eac
        and pre.simulacion = p_simulacion;
 
-    -- se incrementa avaluo_total con partes
+    -- se calcula avaluo de partes
     update sim_predio pre
       join (select c.rol_predio,
                    sum(coalesce(p.avaluo_total, 0)) avaluo_partes
