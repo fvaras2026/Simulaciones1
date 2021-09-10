@@ -4,7 +4,7 @@ drop procedure if exists crea_simulacion_particular;
 
 delimiter //
 create 
-definer = jnavarro
+-- definer = jnavarro
 procedure crea_simulacion(
     p_eac varchar(10),
     p_tipo varchar(5), -- 'P (con poblamiento), R (con refresco), T (solo modificacion de tasas)'
@@ -348,6 +348,7 @@ begin
            simulacion,
            rol,
            eac_base,
+           tipo,
            cod_comuna,
            manzana,
            num_predio,
@@ -368,6 +369,7 @@ begin
            p_simulacion,
            pea.rol,
            pea.eac_base,
+           pea.tipo,
            pre.cod_comuna,
            pre.manzana,
            pre.num_predio,

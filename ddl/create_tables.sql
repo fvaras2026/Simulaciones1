@@ -355,7 +355,7 @@ create table predio_eac
     eac varchar(10) not null,
     rol varchar(15) not null,
     eac_base varchar(10),
-    tipo varchar(5) check (tipo is null or tipo in ('BC','CO','PA','PL','RP')) comment 'BC (bien comun), CO (copropiedad: asociado a bienes comunes), RP (rol padre: rol con subdivision logica), PA (parte de una subdivision logica), PL (pozo lastrero)',
+    tipo varchar(5) check (tipo is null or tipo in ('BC','CO','PA','PL','RI','RP')) comment 'BC (bien comun), CO (copropiedad: asociado a bienes comunes), RI (rol individual, sin subdivision), RP (rol padre: rol con subdivision logica), PA (parte de una subdivision logica), PL (pozo lastrero)',
     cod_destino varchar(5),
     cod_ubicacion varchar(5) check (cod_ubicacion is null or cod_ubicacion in ('E','R','U')) comment 'R (rural), U (urbana), E (extension urbana)',
     cod_afecto varchar(5) check (cod_afecto is null or cod_afecto in ('A','N')) comment 'A (afecto), N (no afecto)',
@@ -465,6 +465,7 @@ create table sim_predio
     simulacion decimal(4,0) not null,
     rol varchar(15) not null,
     eac_base varchar(10),
+    tipo varchar(5) check (tipo is null or tipo in ('BC','CO','PA','PL','RI','RP')) comment 'BC (bien comun), CO (copropiedad: asociado a bienes comunes), RI (rol individual, sin subdivision), RP (rol padre: rol con subdivision logica), PA (parte de una subdivision logica), PL (pozo lastrero)',
     cod_comuna varchar(5) not null,
     manzana varchar(5) not null,
     num_predio varchar(5) not null,
@@ -533,9 +534,9 @@ create table simulacion
     avaluo_cambio_tasa_anterior decimal(20,2) not null,
     avaluo_total_anterior decimal(20,2),
     avaluo_total decimal(20,2),
-    variacion_avaluo decimal(5,3),
-    avaluo_exento_hab_proyectado decimal(20,2),
-    avaluo_cambio_tasa_proyectado decimal(20,2),
+    variacion_avaluo decimal(5,3) as (case when avaluo_total_anterior = 0 then 0 else avaluo_total / avaluo_total_anterior end),
+    avaluo_exento_hab_proyectado decimal(20,2) as (variacion_avaluo * avaluo_exento_hab_anterior),
+    avaluo_cambio_tasa_proyectado decimal(20,2) as (variacion_avaluo * avaluo_cambio_tasa_anterior),
     primary key (eac, simulacion)
 );
 
