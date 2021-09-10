@@ -476,8 +476,22 @@ create table sim_predio
     piso_maximo decimal(3,0) not null,
     cod_exencion1 varchar(5),
     ano_exencion1 decimal(4,0),
+    factor_exencion1 decimal(4,2) not null default 0,
     cod_exencion2 varchar(5),
     ano_exencion2 decimal(4,0),
+    factor_exencion2 decimal(4,2) not null default 0,
+    cod_exencion varchar(5), -- se obtiene de exencion_predio
+    factor_exencion decimal(4,2), -- se obtiene de exencion_predio
+    factor_exencion_max decimal(4,2) as (
+        greatest(factor_exencion1, factor_exencion2, factor_exencion)),
+    cod_exencion_max varchar(5) as (
+        case factor_exencion_max
+             when 0 then null
+             when factor_exencion1 then cod_exencion1
+             when factor_exencion2 then cod_exencion2
+             when factor_exencion then cod_exencion
+             else null
+        end),
     avaluo_total_anterior decimal(20,2) not null,
     avaluo_exento_anterior decimal(20,2) not null,
     avaluo_exento_anterior_ajustado decimal(20,2),
@@ -493,8 +507,9 @@ create table sim_predio
         + avaluo_global * factor_avaluo_global
         + avaluo_partes
         + avaluo_bienes_comunes),
-    avaluo_exento decimal(20,2),
-    avaluo_afecto decimal(20,2),
+    avaluo_exento_factor decimal(20,2) not null default 0,
+    avaluo_exento decimal(20,2) not null default 0,
+    avaluo_afecto decimal(20,2) as (avaluo_total - avaluo_exento),
     hay_reavaluo decimal(1,0) not null,
     hay_sobretasa decimal(1,0) not null,
     cuota_comparacion decimal(8,2),
