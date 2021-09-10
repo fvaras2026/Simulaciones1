@@ -89,10 +89,10 @@ create table calidad_linea
     calidad decimal(2,0) not null,
 
     -- columnas virtuales para definicion de indice unico
-    _cod_comuna varchar(5) generated always as (coalesce(cod_comuna, '_')),
-    _manzana varchar(5) generated always as (coalesce(manzana, '_')),
-    _rol varchar(15) generated always as (coalesce(rol, '_')),
-    _num_linea decimal(4,0) generated always as (coalesce(num_linea, -1)),
+    _cod_comuna varchar(5) as (coalesce(cod_comuna, '_')),
+    _manzana varchar(5) as (coalesce(manzana, '_')),
+    _rol varchar(15) as (coalesce(rol, '_')),
+    _num_linea decimal(4,0) as (coalesce(num_linea, -1)),
     
     unique (eac, simulacion, _cod_comuna, _manzana, _rol, _num_linea)
 );
@@ -222,10 +222,10 @@ create table factor_comercial
     factor_corrector decimal(5,2),
 
     -- columnas virtuales para definicion de indice unico
-    _cod_comuna varchar(5) generated always as (coalesce(cod_comuna, '_')),
-    _manzana varchar(5) generated always as (coalesce(manzana, '_')),
-    _rol varchar(15) generated always as (coalesce(rol, '_')),
-    _num_linea decimal(4,0) generated always as (coalesce(num_linea, -1)),
+    _cod_comuna varchar(5) as (coalesce(cod_comuna, '_')),
+    _manzana varchar(5) as (coalesce(manzana, '_')),
+    _rol varchar(15) as (coalesce(rol, '_')),
+    _num_linea decimal(4,0) as (coalesce(num_linea, -1)),
     
     unique (eac, simulacion, _cod_comuna, _manzana, _rol, _num_linea)
 );
@@ -253,10 +253,10 @@ create table factor_predio_ah
     factor_guia_terreno decimal(4,2),
 
     -- columnas virtuales para definicion de indice unico
-    _cod_comuna varchar(5) generated always as (coalesce(cod_comuna, '_')),
-    _manzana varchar(5) generated always as (coalesce(manzana, '_')),
-    _rol varchar(15) generated always as (coalesce(rol, '_')),
-    _cod_ah decimal(4,0) generated always as (coalesce(cod_ah, -1)),
+    _cod_comuna varchar(5) as (coalesce(cod_comuna, '_')),
+    _manzana varchar(5) as (coalesce(manzana, '_')),
+    _rol varchar(15) as (coalesce(rol, '_')),
+    _cod_ah decimal(4,0) as (coalesce(cod_ah, -1)),
     
     unique (eac, simulacion, _cod_comuna, _manzana, _rol, _cod_ah)
 );
