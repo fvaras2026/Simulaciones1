@@ -3,7 +3,7 @@ drop procedure if exists calcula_avaluo_lineas_terreno;
 
 delimiter //
 create 
-definer = jnavarro 
+-- definer = jnavarro 
 procedure calcula_avaluo_lineas_terreno(
     p_eac varchar(10),
     p_simulacion decimal(4,0)

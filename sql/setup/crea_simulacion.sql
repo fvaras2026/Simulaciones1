@@ -4,7 +4,7 @@ drop procedure if exists crea_simulacion_particular;
 
 delimiter //
 create 
-definer = jnavarro
+-- definer = jnavarro
 procedure crea_simulacion(
     p_eac varchar(10),
     p_tipo varchar(5), -- 'P (con poblamiento), R (con refresco), T (solo modificacion de tasas)'
@@ -30,6 +30,9 @@ begin
            descripcion,
            fecha_creacion,
            fecha_proceso,
+           max_incremento_cuota_1,
+           max_incremento_cuota_anual,
+           contribucion_sobretasa,
            tasa_menor,
            tasa_mayor,
            cuota_base_minima,
@@ -49,6 +52,9 @@ begin
            p_descripcion,
            now(),
            sysdate(), -- revisar esto!
+           max_incremento_cuota_1,
+           max_incremento_cuota_anual,
+           contribucion_sobretasa,
            tasa_menor,
            tasa_mayor,
            cuota_base_minima,
@@ -348,6 +354,7 @@ begin
            simulacion,
            rol,
            eac_base,
+           tipo,
            cod_comuna,
            manzana,
            num_predio,
@@ -360,6 +367,10 @@ begin
            ano_exencion1,
            cod_exencion2,
            ano_exencion2,
+           tasa_menor_anterior,
+           tasa_mayor_anterior,
+           tasa_menor,
+           tasa_mayor,
            avaluo_total_anterior,
            avaluo_exento_anterior,
            hay_reavaluo,
@@ -368,6 +379,7 @@ begin
            p_simulacion,
            pea.rol,
            pea.eac_base,
+           pea.tipo,
            pre.cod_comuna,
            pre.manzana,
            pre.num_predio,
@@ -380,6 +392,14 @@ begin
            pea.ano_exencion1,
            pea.cod_exencion2,
            pea.ano_exencion2,
+           case when pea.cod_destino = 'H' then coalesce(t.tasa, sant.tasa_menor)
+                                           else coalesce(t.tasa, sant.tasa_mayor)
+           end,
+           coalesce(t.tasa, sant.tasa_mayor),
+           case when cod_destino = 'H' then coalesce(t.tasa, s.tasa_menor)
+                                       else coalesce(t.tasa, s.tasa_mayor)
+           end,
+           coalesce(t.tasa, s.tasa_mayor),
            pea.avaluo_total_anterior,
            pea.avaluo_exento_anterior,
            0, -- hay_reavaluo,
@@ -387,6 +407,16 @@ begin
       from predio_eac pea
       join predio pre
             on pre.rol = pea.rol
+      join simulacion sant
+            on sant.eac = pea.eac_base
+           and sant.es_final = 1 
+      join simulacion s
+            on s.eac = p_eac
+           and s.simulacion = p_simulacion
+      left join tasa_comuna t 
+            on t.eac = p_eac
+           and t.simulacion = p_simulacion
+           and t.cod_comuna = pre.cod_comuna 
      where pea.eac = p_eac;
 
     insert into sim_linea(

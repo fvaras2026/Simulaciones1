@@ -89,10 +89,10 @@ create table calidad_linea
     calidad decimal(2,0) not null,
 
     -- columnas virtuales para definicion de indice unico
-    _cod_comuna varchar(5) generated always as (coalesce(cod_comuna, '_')),
-    _manzana varchar(5) generated always as (coalesce(manzana, '_')),
-    _rol varchar(15) generated always as (coalesce(rol, '_')),
-    _num_linea decimal(4,0) generated always as (coalesce(num_linea, -1)),
+    _cod_comuna varchar(5) as (coalesce(cod_comuna, '_')),
+    _manzana varchar(5) as (coalesce(manzana, '_')),
+    _rol varchar(15) as (coalesce(rol, '_')),
+    _num_linea decimal(4,0) as (coalesce(num_linea, -1)),
     
     unique (eac, simulacion, _cod_comuna, _manzana, _rol, _num_linea)
 );
@@ -166,8 +166,8 @@ create table eac_base
 (
     eac varchar(10) not null,
     eac_base varchar(10) not null,
-    tasa_menor decimal(5,3) not null,
-    tasa_mayor decimal(5,3) not null,
+    -- tasa_menor decimal(5,3) not null, -- se toma de simulacion (es_final=1)
+    -- tasa_mayor decimal(5,3) not null, -- se toma de simulacion (es_final=1)
     ipc decimal(8,2) not null,
     primary key (eac, eac_base)
 );
@@ -222,10 +222,10 @@ create table factor_comercial
     factor_corrector decimal(5,2),
 
     -- columnas virtuales para definicion de indice unico
-    _cod_comuna varchar(5) generated always as (coalesce(cod_comuna, '_')),
-    _manzana varchar(5) generated always as (coalesce(manzana, '_')),
-    _rol varchar(15) generated always as (coalesce(rol, '_')),
-    _num_linea decimal(4,0) generated always as (coalesce(num_linea, -1)),
+    _cod_comuna varchar(5) as (coalesce(cod_comuna, '_')),
+    _manzana varchar(5) as (coalesce(manzana, '_')),
+    _rol varchar(15) as (coalesce(rol, '_')),
+    _num_linea decimal(4,0) as (coalesce(num_linea, -1)),
     
     unique (eac, simulacion, _cod_comuna, _manzana, _rol, _num_linea)
 );
@@ -253,10 +253,10 @@ create table factor_predio_ah
     factor_guia_terreno decimal(4,2),
 
     -- columnas virtuales para definicion de indice unico
-    _cod_comuna varchar(5) generated always as (coalesce(cod_comuna, '_')),
-    _manzana varchar(5) generated always as (coalesce(manzana, '_')),
-    _rol varchar(15) generated always as (coalesce(rol, '_')),
-    _cod_ah decimal(4,0) generated always as (coalesce(cod_ah, -1)),
+    _cod_comuna varchar(5) as (coalesce(cod_comuna, '_')),
+    _manzana varchar(5) as (coalesce(manzana, '_')),
+    _rol varchar(15) as (coalesce(rol, '_')),
+    _cod_ah decimal(4,0) as (coalesce(cod_ah, -1)),
     
     unique (eac, simulacion, _cod_comuna, _manzana, _rol, _cod_ah)
 );
@@ -355,7 +355,7 @@ create table predio_eac
     eac varchar(10) not null,
     rol varchar(15) not null,
     eac_base varchar(10),
-    tipo varchar(5) check (tipo is null or tipo in ('BC','CO','PA','PL','RP')) comment 'BC (bien comun), CO (copropiedad: asociado a bienes comunes), RP (rol padre: rol con subdivision logica), PA (parte de una subdivision logica), PL (pozo lastrero)',
+    tipo varchar(5) check (tipo is null or tipo in ('BC','CO','PA','PL','RI','RP')) comment 'BC (bien comun), CO (copropiedad: asociado a bienes comunes), RI (rol individual, sin subdivision), RP (rol padre: rol con subdivision logica), PA (parte de una subdivision logica), PL (pozo lastrero)',
     cod_destino varchar(5),
     cod_ubicacion varchar(5) check (cod_ubicacion is null or cod_ubicacion in ('E','R','U')) comment 'R (rural), U (urbana), E (extension urbana)',
     cod_afecto varchar(5) check (cod_afecto is null or cod_afecto in ('A','N')) comment 'A (afecto), N (no afecto)',
@@ -389,16 +389,23 @@ create table sim_contribucion
     eac varchar(10) not null,
     simulacion decimal(4,0) not null,
     rol varchar(15) not null,
-    ano decimal(4,0) not null,
-    semestre decimal(1,0) not null,
+    ano_eac decimal(4,0) not null,
+    cuota decimal(3,0) not null,
+    ano decimal(4,0) as (ano_eac + truncate((cuota - 1) / 2, 0)),
+    semestre decimal(1,0) as (mod(cuota - 1, 2) + 1),
+    contribucion_sin_benef_alza_gradual decimal(20,2) not null,
     contribucion_neta decimal(20,0) not null,
     contribucion_adicional decimal(20,0) not null,
     contribucion_sobretasa decimal(20,0) not null,
     contribucion_neta_bam decimal(20,0),
     contribucion_adicional_bam decimal(20,0),
     contribucion_sobretasa_bam decimal(20,0),
-    contribucion_total decimal(20,2),
-    primary key (eac, simulacion, rol, ano, semestre)
+    contribucion_total decimal(20,2) as (
+        least(coalesce(contribucion_neta_bam, contribucion_neta), contribucion_neta)
+      + least(coalesce(contribucion_adicional_bam, contribucion_adicional), contribucion_adicional)
+      + least(coalesce(contribucion_sobretasa_bam, contribucion_sobretasa), contribucion_sobretasa)
+      ),
+    primary key (eac, simulacion, rol, cuota)
 );
 
 create table sim_linea
@@ -465,6 +472,7 @@ create table sim_predio
     simulacion decimal(4,0) not null,
     rol varchar(15) not null,
     eac_base varchar(10),
+    tipo varchar(5) check (tipo is null or tipo in ('BC','CO','PA','PL','RI','RP')) comment 'BC (bien comun), CO (copropiedad: asociado a bienes comunes), RI (rol individual, sin subdivision), RP (rol padre: rol con subdivision logica), PA (parte de una subdivision logica), PL (pozo lastrero)',
     cod_comuna varchar(5) not null,
     manzana varchar(5) not null,
     num_predio varchar(5) not null,
@@ -475,8 +483,26 @@ create table sim_predio
     piso_maximo decimal(3,0) not null,
     cod_exencion1 varchar(5),
     ano_exencion1 decimal(4,0),
+    factor_exencion1 decimal(4,2) not null default 0,
     cod_exencion2 varchar(5),
     ano_exencion2 decimal(4,0),
+    factor_exencion2 decimal(4,2) not null default 0,
+    cod_exencion varchar(5), -- se obtiene de exencion_predio
+    factor_exencion decimal(4,2), -- se obtiene de exencion_predio
+    factor_exencion_max decimal(4,2) as (
+        greatest(factor_exencion1, factor_exencion2, factor_exencion)),
+    cod_exencion_max varchar(5) as (
+        case factor_exencion_max
+             when 0 then null
+             when factor_exencion1 then cod_exencion1
+             when factor_exencion2 then cod_exencion2
+             when factor_exencion then cod_exencion
+             else null
+        end),
+    tasa_menor_anterior decimal(5,3) not null,
+    tasa_mayor_anterior decimal(5,3) not null,
+    tasa_menor decimal(5,3) not null,
+    tasa_mayor decimal(5,3) not null,
     avaluo_total_anterior decimal(20,2) not null,
     avaluo_exento_anterior decimal(20,2) not null,
     avaluo_exento_anterior_ajustado decimal(20,2),
@@ -492,13 +518,14 @@ create table sim_predio
         + avaluo_global * factor_avaluo_global
         + avaluo_partes
         + avaluo_bienes_comunes),
-    avaluo_exento decimal(20,2),
-    avaluo_afecto decimal(20,2),
+    avaluo_exento_factor decimal(20,2) not null default 0,
+    avaluo_exento decimal(20,2) not null default 0,
+    avaluo_afecto decimal(20,2) as (avaluo_total - avaluo_exento),
     hay_reavaluo decimal(1,0) not null,
     hay_sobretasa decimal(1,0) not null,
-    cuota_comparacion decimal(8,2),
-    cuota_base decimal(8,2),
-    cuota_sin_benef_alza_gradual decimal(8,2),
+    cuota_comparacion decimal(20,2),
+    cuota_base decimal(20,2),
+    cuota_sin_benef_alza_gradual decimal(20,2),
     primary key (eac, simulacion, rol)
 );
 
@@ -520,6 +547,9 @@ create table simulacion
     descripcion varchar(100) not null,
     fecha_creacion datetime not null,
     fecha_proceso datetime not null,
+    max_incremento_cuota_1 decimal(5,3) not null,     -- 0.25
+    max_incremento_cuota_anual decimal(5,3) not null, -- 0.1
+    contribucion_sobretasa decimal(7,5) not null,     -- 0.00025
     tasa_menor decimal(5,3) not null,
     tasa_mayor decimal(5,3) not null,
     cuota_base_minima decimal(8,2) not null,
@@ -533,9 +563,10 @@ create table simulacion
     avaluo_cambio_tasa_anterior decimal(20,2) not null,
     avaluo_total_anterior decimal(20,2),
     avaluo_total decimal(20,2),
-    variacion_avaluo decimal(5,3),
-    avaluo_exento_hab_proyectado decimal(20,2),
-    avaluo_cambio_tasa_proyectado decimal(20,2),
+    variacion_avaluo decimal(5,3) as (case when avaluo_total_anterior = 0 then 0 else avaluo_total / avaluo_total_anterior end),
+    avaluo_exento_hab_proyectado decimal(20,2) as (variacion_avaluo * avaluo_exento_hab_anterior),
+    avaluo_cambio_tasa_proyectado decimal(20,2) as (variacion_avaluo * avaluo_cambio_tasa_anterior),
+    avaluo_cambio_tasa decimal(20,2) as (avaluo_cambio_tasa_proyectado), -- TODO: revisar si esto es correcto! (por ahora se usa en contribuciones)
     primary key (eac, simulacion)
 );
 
