@@ -60,6 +60,11 @@ begin
        and p.simulacion = p_simulacion;
     */
 
+    -- TODO: corregir avaluo_exento_anterior_ajustado (por ahora, igual a avaluo_exento_anterior)
+    update sim_predio
+       set avaluo_exento_anterior_ajustado = avaluo_exento_anterior
+     where avaluo_exento_anterior_ajustado is null;
+
     -- se calcula cuota de comparacion (inicial) y cuota sin beneficio alza gradual (tope)
     update sim_predio p
       join simulacion s
