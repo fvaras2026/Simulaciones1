@@ -166,8 +166,8 @@ create table eac_base
 (
     eac varchar(10) not null,
     eac_base varchar(10) not null,
-    tasa_menor decimal(5,3) not null,
-    tasa_mayor decimal(5,3) not null,
+    -- tasa_menor decimal(5,3) not null, -- se toma de simulacion (es_final=1)
+    -- tasa_mayor decimal(5,3) not null, -- se toma de simulacion (es_final=1)
     ipc decimal(8,2) not null,
     primary key (eac, eac_base)
 );
@@ -389,16 +389,23 @@ create table sim_contribucion
     eac varchar(10) not null,
     simulacion decimal(4,0) not null,
     rol varchar(15) not null,
-    ano decimal(4,0) not null,
-    semestre decimal(1,0) not null,
+    ano_eac decimal(4,0) not null,
+    cuota decimal(3,0) not null,
+    ano decimal(4,0) as (ano_eac + truncate((cuota - 1) / 2, 0)),
+    semestre decimal(1,0) as (mod(cuota - 1, 2) + 1),
+    contribucion_sin_benef_alza_gradual decimal(20,2) not null,
     contribucion_neta decimal(20,0) not null,
     contribucion_adicional decimal(20,0) not null,
     contribucion_sobretasa decimal(20,0) not null,
     contribucion_neta_bam decimal(20,0),
     contribucion_adicional_bam decimal(20,0),
     contribucion_sobretasa_bam decimal(20,0),
-    contribucion_total decimal(20,2),
-    primary key (eac, simulacion, rol, ano, semestre)
+    contribucion_total decimal(20,2) as (
+        least(coalesce(contribucion_neta_bam, contribucion_neta), contribucion_neta)
+      + least(coalesce(contribucion_adicional_bam, contribucion_adicional), contribucion_adicional)
+      + least(coalesce(contribucion_sobretasa_bam, contribucion_sobretasa), contribucion_sobretasa)
+      ),
+    primary key (eac, simulacion, rol, cuota)
 );
 
 create table sim_linea
@@ -492,6 +499,10 @@ create table sim_predio
              when factor_exencion then cod_exencion
              else null
         end),
+    tasa_menor_anterior decimal(5,3) not null,
+    tasa_mayor_anterior decimal(5,3) not null,
+    tasa_menor decimal(5,3) not null,
+    tasa_mayor decimal(5,3) not null,
     avaluo_total_anterior decimal(20,2) not null,
     avaluo_exento_anterior decimal(20,2) not null,
     avaluo_exento_anterior_ajustado decimal(20,2),
@@ -512,9 +523,9 @@ create table sim_predio
     avaluo_afecto decimal(20,2) as (avaluo_total - avaluo_exento),
     hay_reavaluo decimal(1,0) not null,
     hay_sobretasa decimal(1,0) not null,
-    cuota_comparacion decimal(8,2),
-    cuota_base decimal(8,2),
-    cuota_sin_benef_alza_gradual decimal(8,2),
+    cuota_comparacion decimal(20,2),
+    cuota_base decimal(20,2),
+    cuota_sin_benef_alza_gradual decimal(20,2),
     primary key (eac, simulacion, rol)
 );
 
@@ -536,6 +547,9 @@ create table simulacion
     descripcion varchar(100) not null,
     fecha_creacion datetime not null,
     fecha_proceso datetime not null,
+    max_incremento_cuota_1 decimal(5,3) not null,     -- 0.25
+    max_incremento_cuota_anual decimal(5,3) not null, -- 0.1
+    contribucion_sobretasa decimal(7,5) not null,     -- 0.00025
     tasa_menor decimal(5,3) not null,
     tasa_mayor decimal(5,3) not null,
     cuota_base_minima decimal(8,2) not null,
@@ -552,6 +566,7 @@ create table simulacion
     variacion_avaluo decimal(5,3) as (case when avaluo_total_anterior = 0 then 0 else avaluo_total / avaluo_total_anterior end),
     avaluo_exento_hab_proyectado decimal(20,2) as (variacion_avaluo * avaluo_exento_hab_anterior),
     avaluo_cambio_tasa_proyectado decimal(20,2) as (variacion_avaluo * avaluo_cambio_tasa_anterior),
+    avaluo_cambio_tasa decimal(20,2) as (avaluo_cambio_tasa_proyectado), -- TODO: revisar si esto es correcto! (por ahora se usa en contribuciones)
     primary key (eac, simulacion)
 );
 

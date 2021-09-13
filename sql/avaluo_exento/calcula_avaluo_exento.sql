@@ -101,6 +101,4 @@ delimiter ;
 /*
 prueba:
     call calcula_avaluo_exento('14', 0);
-12:59:37	call calcula_avaluo_exento('14', 0)	Error Code: 1048. Column 'avaluo_exento' cannot be null	0.0014 sec
-
 */
