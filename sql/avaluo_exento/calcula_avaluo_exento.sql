@@ -87,7 +87,7 @@ begin
       join simulacion s
             on s.eac = p_eac
            and s.simulacion = p_simulacion
-       set p.avaluo_exento = s.avaluo_exento_hab_proyectado
+       set p.avaluo_exento = least(s.avaluo_exento_hab_proyectado, p.avaluo_total)
      where p.eac = p_eac
        and p.simulacion = p_simulacion
        and p.tipo in ('RI', 'RP')

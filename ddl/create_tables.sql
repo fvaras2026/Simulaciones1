@@ -488,7 +488,7 @@ create table sim_predio
     ano_exencion2 decimal(4,0),
     factor_exencion2 decimal(4,2) not null default 0,
     cod_exencion varchar(5), -- se obtiene de exencion_predio
-    factor_exencion decimal(4,2), -- se obtiene de exencion_predio
+    factor_exencion decimal(4,2) not null default 0, -- se obtiene de exencion_predio
     factor_exencion_max decimal(4,2) as (
         greatest(factor_exencion1, factor_exencion2, factor_exencion)),
     cod_exencion_max varchar(5) as (
