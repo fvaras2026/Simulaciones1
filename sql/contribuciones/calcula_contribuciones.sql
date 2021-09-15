@@ -36,34 +36,12 @@ begin
     declare l_cuota int;
     declare l_max_incremento_cuota_anual decimal(5,3);
 
-    /* tasa menor y mayor (anterior y simulacion) se crean en crea_simulacion
-    -- se calcula tasa menor, tasa mayor (anterior y simulacion)
-    update sim_predio p
-      left join eac e 
-            on e.eac = p.eac_base
-      left join simulacion s
-            on s.eac = p_eac
-           and s.simulacion = p_simulacion
-      left join tasa_comuna t 
-            on t.eac = p_eac
-           and t.simulacion = p_simulacion
-           and t.cod_comuna = p.cod_comuna 
-       set p.tasa_menor_anterior = case when cod_destino = 'H' then coalesce(t.tasa, e.tasa_menor)
-                                                               else coalesce(t.tasa, e.tasa_mayor)
-                                   end,
-           p.tasa_mayor_anterior = coalesce(t.tasa, e.tasa_mayor),
-           p.tasa_menor = case when cod_destino = 'H' then coalesce(t.tasa, s.tasa_menor)
-                                                      else coalesce(t.tasa, s.tasa_mayor)
-                          end,
-           p.tasa_mayor = coalesce(t.tasa, s.tasa_mayor)
-     where p.eac = p_eac
-       and p.simulacion = p_simulacion;
-    */
-
     -- TODO: corregir avaluo_exento_anterior_ajustado (por ahora, igual a avaluo_exento_anterior)
     update sim_predio
        set avaluo_exento_anterior_ajustado = avaluo_exento_anterior
-     where avaluo_exento_anterior_ajustado is null;
+     where avaluo_exento_anterior_ajustado is null
+       and eac = p_eac
+       and simulacion = p_simulacion;
 
     -- se calcula cuota de comparacion (inicial) y cuota sin beneficio alza gradual (tope)
     update sim_predio p
@@ -109,8 +87,6 @@ begin
            rol,
            ano_eac,
            cuota,
-           -- ano,
-           -- semestre,
            contribucion_sin_benef_alza_gradual,
            contribucion_neta,
            contribucion_adicional,
@@ -124,12 +100,10 @@ begin
            p.rol,
            e.ano,
            1,
-           -- e.ano,
-           -- 1,
            p.cuota_sin_benef_alza_gradual,
-           least(p.cuota_sin_benef_alza_gradual, p.cuota_base * (1 + s.max_incremento_cuota_1 /* 0.25 */)),
-           s.contribucion_sobretasa -- 0.00025
-               * 0.5              -- cuota semestral
+           least(p.cuota_sin_benef_alza_gradual, p.cuota_base * (1 + coalesce(s.max_incremento_cuota_1, 0.25))),
+           coalesce(s.contribucion_sobretasa, 0.00025)
+               * 0.5                -- cuota semestral
                * case when p.cod_destino = 'H' then
                      greatest(0, p.avaluo_total - greatest(p.avaluo_exento, s.avaluo_cambio_tasa))
                  else

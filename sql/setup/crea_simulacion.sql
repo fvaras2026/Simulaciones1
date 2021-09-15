@@ -396,8 +396,8 @@ begin
                                            else coalesce(t.tasa, sant.tasa_mayor)
            end,
            coalesce(t.tasa, sant.tasa_mayor),
-           case when cod_destino = 'H' then coalesce(t.tasa, s.tasa_menor)
-                                       else coalesce(t.tasa, s.tasa_mayor)
+           case when pea.cod_destino = 'H' then coalesce(t.tasa, s.tasa_menor)
+                                           else coalesce(t.tasa, s.tasa_mayor)
            end,
            coalesce(t.tasa, s.tasa_mayor),
            pea.avaluo_total_anterior,
