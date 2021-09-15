@@ -19,11 +19,4 @@ source sql/setup/setup.sql;
 source sql/setup/pruebas.sql;
 
 -- proceso
-call crea_simulacion('14', 'P', 'prueba', @simulacion);
-call calcula_avaluo_lineas_terreno('14', 0);
-call calcula_avaluo_predios('14', 0);
-call calcula_avaluo_proyectado('14', 0);
-call calcula_factor_exencion('14', 0);
-call calcula_avaluo_exento_anterior('14', 0);
-call calcula_avaluo_exento('14', 0);
-call calcula_contribuciones('14', 0);
+call procesa_simulacion('14', 'P', 'prueba', @simulacion);
