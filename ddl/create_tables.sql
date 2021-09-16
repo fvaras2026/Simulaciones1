@@ -48,7 +48,7 @@ create table area_homogenea
 (
     eac varchar(10) not null,
     simulacion decimal(4,0) not null default -1,
-    cod_ah varchar(5) not null,
+    cod_ah varchar(6) not null,
     nombre_ah varchar(100) not null,
     factor decimal(8,2) not null,
     primary key (eac, simulacion, cod_ah)
@@ -120,7 +120,7 @@ create table comuna_area_homogenea
 (
     eac varchar(10) not null,
     simulacion decimal(4,0) not null default -1,
-    cod_ah varchar(5) not null,
+    cod_ah varchar(6) not null,
     cod_comuna varchar(5) not null,
     superficie_maxima decimal(8,2) not null,
     valor_uf decimal(8,2) not null,
@@ -194,7 +194,7 @@ create table factor_altura
 (
     eac varchar(10) not null,
     simulacion decimal(4,0) not null default -1,
-    cod_ah varchar(5) not null,
+    cod_ah varchar(6) not null,
     cod_comuna varchar(5) not null,
     cod_ubicacion varchar(5) not null, -- falta constraint con valores (o tabla codigos)
     factor decimal(5,2) not null,
@@ -247,7 +247,7 @@ create table factor_predio_ah
     cod_comuna varchar(5) not null,
     manzana decimal(5,0) not null,
     rol varchar(15) not null,
-    cod_ah varchar(5) not null,
+    cod_ah varchar(6) not null,
     cod_excepcion varchar(5),
     factor_excepcion decimal(4,2),
     factor_guia_terreno decimal(4,2),
@@ -256,7 +256,7 @@ create table factor_predio_ah
     _cod_comuna varchar(5) as (coalesce(cod_comuna, '_')),
     _manzana varchar(5) as (coalesce(manzana, '_')),
     _rol varchar(15) as (coalesce(rol, '_')),
-    _cod_ah decimal(4,0) as (coalesce(cod_ah, -1)),
+    _cod_ah varchar(6) as (coalesce(cod_ah, '_')),
     
     unique (eac, simulacion, _cod_comuna, _manzana, _rol, _cod_ah)
 );
@@ -265,7 +265,7 @@ create table factor_superficie
 (
     eac varchar(10) not null,
     simulacion decimal(4,0) not null default -1,
-    cod_ah varchar(5) not null,
+    cod_ah varchar(6) not null,
     cod_comuna varchar(5) not null,
     superficie decimal(8,3) not null,
     factor decimal(5,2) not null,
@@ -291,7 +291,7 @@ create table linea
     superficie decimal(10,0),
     frente decimal(8,2) comment 'frente en metros',
     numero_piso decimal(3,0),
-    cod_ah varchar(5),
+    cod_ah varchar(6),
     cod_excepcion varchar(5) comment 'cod excepcion terreno',
     factor_excepcion decimal(5,2) not null default 1 comment 'factor excepcion terreno',
     factor_otros decimal(5,2) not null default 1,
@@ -299,7 +299,7 @@ create table linea
     calidad decimal(2,0),
     cod_condicion varchar(5),
     factor_condicion decimal(5,2) not null default 1,
-    primary key (eac, rol, num_linea)
+    primary key (eac, rol, num_linea, tipo)
 );
 
 create table mapeo_clase_calidad
@@ -319,7 +319,7 @@ create table participacion_bien_comun
     eac varchar(10) not null,
     rol_predio varchar(15) not null,
     rol_bien_comun varchar(15) not null,
-    factor_prorrateo decimal(5,3) not null,
+    factor_prorrateo decimal(8,6) not null,
     primary key (eac, rol_predio, rol_bien_comun)
 );
 
@@ -358,7 +358,7 @@ create table predio_eac
     tipo varchar(5) check (tipo is null or tipo in ('BC','CO','PA','PL','RI','RP')) comment 'BC (bien comun), CO (copropiedad: asociado a bienes comunes), RI (rol individual, sin subdivision), RP (rol padre: rol con subdivision logica), PA (parte de una subdivision logica), PL (pozo lastrero)',
     cod_destino varchar(5),
     cod_ubicacion varchar(5) check (cod_ubicacion is null or cod_ubicacion in ('E','R','U')) comment 'R (rural), U (urbana), E (extension urbana)',
-    cod_afecto varchar(5) check (cod_afecto is null or cod_afecto in ('A','N')) comment 'A (afecto), N (no afecto)',
+    afecto decimal(1,0),
     superficie decimal(10,0),
     anulacion_sobretasa varchar(5) check (anulacion_sobretasa is null or anulacion_sobretasa in ('PE','SI')) comment 'PE (prohibicion de edificar), SI (siniestro)',
     esta_abandonado decimal(1,0),
@@ -415,13 +415,13 @@ create table sim_linea
     rol varchar(15) not null,
     num_linea decimal(4,0) not null,
     tipo varchar(5) not null,
-    cod_ah varchar(5),
+    cod_ah varchar(6),
     cod_clase varchar(5),
     calidad decimal(2,0),
     superficie decimal(10,0) not null,
     frente decimal(8,2),
-    fondo decimal(8,0) as (case when frente > 0 then superficie / frente else 0 end),
-    cuoc_frente_fondo decimal(8,3) as (case when fondo > 0 then frente / fondo else 0 end),
+    fondo decimal(8,0),
+    cuoc_frente_fondo decimal(8,3),
     factor_frente_fondo decimal(5,2) not null default 1,
     factor_superficie decimal(5,2) not null default 1,
     factor_frente_fondo_sup decimal(5,2) not null default 1,
@@ -453,7 +453,7 @@ create table sim_linea
                                                       * factor_guia_terreno 
                                                       * factor_terreno 
                             end),
-    primary key (eac, simulacion, rol, num_linea)
+    primary key (eac, simulacion, rol, num_linea, tipo)
 );
 
 create table sim_participacion_bien_comun
@@ -462,7 +462,7 @@ create table sim_participacion_bien_comun
     simulacion decimal(4,0) not null,
     rol_predio varchar(15) not null,
     rol_bien_comun varchar(15) not null,
-    factor_prorrateo decimal(5,3) not null,
+    factor_prorrateo decimal(8,6) not null,
     primary key (eac, simulacion, rol_predio, rol_bien_comun)
 );
 
@@ -488,7 +488,7 @@ create table sim_predio
     ano_exencion2 decimal(4,0),
     factor_exencion2 decimal(4,2) not null default 0,
     cod_exencion varchar(5), -- se obtiene de exencion_predio
-    factor_exencion decimal(4,2) not null default 0, -- se obtiene de exencion_predio
+    factor_exencion decimal(4,2), -- se obtiene de exencion_predio
     factor_exencion_max decimal(4,2) as (
         greatest(factor_exencion1, factor_exencion2, factor_exencion)),
     cod_exencion_max varchar(5) as (
