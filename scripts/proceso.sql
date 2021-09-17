@@ -11,9 +11,11 @@ source sql/avaluo_exento/calcula_factor_exencion.sql;
 source sql/contribuciones/calcula_contribuciones.sql;
 source sql/lineas_terreno/calcula_avaluo_lineas_terreno.sql;
 source sql/lineas_terreno/calcula_factor_frente_fondo.sql;
+source sql/lineas_terreno/calcula_factor_superficie.sql;
 source sql/montos_proyectados/calcula_avaluo_proyectado.sql;
 source sql/predios/calcula_avaluo_predios.sql;
-source sql/setup/crea_simulacion.sql;
+source sql/simulacion/crea_simulacion.sql;
+source sql/simulacion/procesa_simulacion.sql;
 
 -- carga inicial
 source sql/setup/setup.sql;

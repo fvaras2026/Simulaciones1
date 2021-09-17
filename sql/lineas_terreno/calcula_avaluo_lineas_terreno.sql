@@ -14,6 +14,7 @@ begin
     --   SIM_LINEA.AVALUO         = VALOR_UNITARIO * SUPERFICIE * FACTOR_GUIA_TERRENO * FACTOR_TERRENO
     
     call calcula_factor_frente_fondo(p_eac, p_simulacion);
+    call calcula_factor_superficie(  p_eac, p_simulacion);
 
     update sim_linea lin
       join sim_predio pre

@@ -28,20 +28,20 @@ values(
     'area de trabajo',
     now(),
     sysdate(), -- revisar esto!
-    0.25,
-    0.1,
-    0.00025,
-    0.8,
-    0.9,
-    0.7,
-    2.1,
-    0.75,
-    0.68,
-    0.63,
-    5,
-    30000.05,
-    10000000,
-    40000000
+    0.25,      -- max incremento cuota 1
+    0.1,       -- max incremento cuota anual
+    0.00025,   -- contribucion sobretasa
+    0.8,       -- tasa menor
+    0.9,       -- tasa mayor
+    0.7,       -- cuota base minima
+    2.1,       -- ipc desde creacion
+    1.33,      -- factor pc
+    0.68,      -- factor linea terreno
+    0.63,      -- factor linea construccion
+    5,         -- piso ref
+    30000.05,  -- uf 
+    10000000,  -- avaluo exento hab anterior
+    40000000   -- avaluo cambio tasa anterior
 );
 
 insert into comuna(cod_comuna, nombre_comuna) values('00001','00001');
@@ -58,6 +58,21 @@ values('14', '002', '00002', 200, 0.3);
 insert into comuna_area_homogenea(eac, cod_ah, cod_comuna, superficie_maxima, valor_uf) 
 values('14', '002', '00003', 300, 0.4);
 
+insert into factor_superficie(eac, cod_ah, cod_comuna, superficie_desde, superficie_hasta, factor)
+values('14', '001', '00001',     0,   600, 1);
+insert into factor_superficie(eac, cod_ah, cod_comuna, superficie_desde, superficie_hasta, factor)
+values('14', '001', '00001',   600,  1200, 0.65);
+insert into factor_superficie(eac, cod_ah, cod_comuna, superficie_desde, superficie_hasta, factor)
+values('14', '001', '00001',  1200,  2000, 0.44);
+insert into factor_superficie(eac, cod_ah, cod_comuna, superficie_desde, superficie_hasta, factor)
+values('14', '001', '00001',  2000,  6000, 0.24);
+insert into factor_superficie(eac, cod_ah, cod_comuna, superficie_desde, superficie_hasta, factor)
+values('14', '001', '00001',  6000,  9000, 0.08);
+insert into factor_superficie(eac, cod_ah, cod_comuna, superficie_desde, superficie_hasta, factor)
+values('14', '001', '00001',  9000, 12000, 0.05);
+insert into factor_superficie(eac, cod_ah, cod_comuna, superficie_desde, superficie_hasta, factor)
+values('14', '001', '00001', 12000, null,  0.03);
+
 insert into predio(rol, cod_comuna, manzana, num_predio)
 values('000010000100001', '00001', '00001', '00001');
 insert into predio(rol, cod_comuna, manzana, num_predio)
@@ -66,11 +81,11 @@ insert into predio(rol, cod_comuna, manzana, num_predio)
 values('000030000100001', '00003', '00001', '00001');
 
 insert into predio_eac(eac, eac_base, rol, tipo, cod_destino, superficie, ano_vigencia_desde, piso_maximo, avaluo_total_anterior, avaluo_exento_anterior)
-values('14', '12', '000010000100001', 'RI', 'H', 100, 2018, 4, 100000000, 30000000);
+values('14', '12', '000010000100001', 'RI', 'H', 1000, 2018, 4, 100000000, 30000000);
 insert into linea(eac, rol, num_linea, tipo, superficie, cod_ah)
 values('14', '000010000100001', 1, 'TA', 100, '001');
 insert into linea(eac, rol, num_linea, tipo, superficie, cod_ah)
-values('14', '000010000100001', 2, 'TN', 200, '002');
+values('14', '000010000100001', 2, 'CO', 200, '002');
 insert into linea(eac, rol, num_linea, tipo, superficie, cod_ah)
 values('14', '000010000100001', 3, 'CO', 300, '001');
 

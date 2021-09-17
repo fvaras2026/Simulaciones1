@@ -267,9 +267,10 @@ create table factor_superficie
     simulacion decimal(4,0) not null default -1,
     cod_ah varchar(5) not null,
     cod_comuna varchar(5) not null,
-    superficie decimal(8,3) not null,
+    superficie_desde decimal(8,3) not null,
+    superficie_hasta decimal(8,3),
     factor decimal(5,2) not null,
-    primary key (eac, simulacion, cod_ah, cod_comuna, superficie)
+    primary key (eac, simulacion, cod_ah, cod_comuna, superficie_desde)
 );
 
 create table grupo_comunal
@@ -423,7 +424,9 @@ create table sim_linea
     fondo decimal(8,0) as (case when frente > 0 then superficie / frente else 0 end),
     cuoc_frente_fondo decimal(8,3) as (case when fondo > 0 then frente / fondo else 0 end),
     factor_frente_fondo decimal(5,2) not null default 1,
-    factor_superficie decimal(5,2) not null default 1,
+    factor_superficie_general decimal(5,2) not null default 1,
+    factor_superficie_particular decimal(5,2),
+    factor_superficie decimal(5,2) as (coalesce(factor_superficie_particular, factor_superficie_general)),
     factor_frente_fondo_sup decimal(5,2) not null default 1,
     cod_excepcion varchar(5),
     factor_excepcion decimal(4,2) not null default 1,

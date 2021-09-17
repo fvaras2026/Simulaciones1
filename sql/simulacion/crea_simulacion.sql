@@ -322,13 +322,15 @@ begin
            simulacion,
            cod_ah,
            cod_comuna,
-           superficie,
+           superficie_desde,
+           superficie_hasta,
            factor)
     select eac,
            p_simulacion,
            cod_ah,
            cod_comuna,
-           superficie,
+           superficie_desde,
+           superficie_hasta,
            factor
       from factor_superficie
      where eac = p_eac
