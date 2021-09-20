@@ -430,7 +430,7 @@ create table sim_linea
     factor_superficie_general decimal(5,2) not null default 1,
     factor_superficie_particular decimal(5,2),
     factor_superficie decimal(5,2) as (coalesce(factor_superficie_particular, factor_superficie_general)),
-    factor_frente_fondo_sup decimal(5,2) not null default 1,
+    factor_frente_fondo_sup decimal(5,2) as (factor_frente_fondo * factor_superficie),
     cod_excepcion_catastro varchar(5),
     factor_excepcion_catastro decimal(4,2) not null default 1,
     cod_excepcion_catastro_rev varchar(5) as (
@@ -450,7 +450,9 @@ create table sim_linea
     factor_altura decimal(5,2) not null default 1,
     factor_comuna_ah decimal(5,2) not null default 1,
     factor_guia_terreno decimal(5,2) not null default 1,
-    factor_terreno decimal(5,2) not null default 1 comment 'Se calcula como funcion de coef frente fondo, coef superficie, coef caso excepcional, coef altura',
+    factor_terreno decimal(5,2) as (case when factor_excepcion > 1 
+                                         then factor_excepcion * factor_altura 
+                                         else least(factor_excepcion, factor_frente_fondo_sup) * factor_altura end),
     factor_depreciacion decimal(5,3) not null default 1,
     factor_guia_comercial decimal(5,2) not null default 1,
     factor_corrector_comercial decimal(5,2) not null default 1,
