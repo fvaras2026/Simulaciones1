@@ -106,6 +106,6 @@ values('14', '12', '000030000100001', 'RI', 'H', 300, 2020, 3, 200000000, 500000
 insert into linea(eac, rol, num_linea, tipo, superficie, cod_ah)
 values('14', '000030000100001', 1, 'TA', 250, '002');
 
-insert into factor_predio_ah(eac, cod_ah, cod_comuna, manzana, rol, cod_excepcion, factor_excepcion)
-values('14', '001', '00001', '00001', '000010000100001', '07', 0.35);
+insert into factor_predio_ah(eac, cod_ah, cod_comuna, manzana, rol, cod_excepcion, factor_excepcion, factor_guia_terreno)
+values('14', '001', '00001', '00001', '000010000100001', '07', 0.35, 0.85);
 

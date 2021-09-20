@@ -13,6 +13,7 @@ source sql/lineas_terreno/calcula_avaluo_lineas_terreno.sql;
 source sql/lineas_terreno/calcula_factor_altura.sql;
 source sql/lineas_terreno/calcula_factor_excepcional.sql;
 source sql/lineas_terreno/calcula_factor_frente_fondo.sql;
+source sql/lineas_terreno/calcula_factor_guia_terreno.sql;
 source sql/lineas_terreno/calcula_factor_superficie.sql;
 source sql/montos_proyectados/calcula_avaluo_proyectado.sql;
 source sql/predios/calcula_avaluo_predios.sql;

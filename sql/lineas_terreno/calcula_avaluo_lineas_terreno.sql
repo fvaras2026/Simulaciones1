@@ -16,6 +16,7 @@ begin
     call calcula_factor_altura(      p_eac, p_simulacion);
     call calcula_factor_excepcional( p_eac, p_simulacion);
     call calcula_factor_frente_fondo(p_eac, p_simulacion);
+    call calcula_factor_guia_terreno(p_eac, p_simulacion);
     call calcula_factor_superficie(  p_eac, p_simulacion);
 
     update sim_linea lin
