@@ -428,8 +428,22 @@ create table sim_linea
     factor_superficie_particular decimal(5,2),
     factor_superficie decimal(5,2) as (coalesce(factor_superficie_particular, factor_superficie_general)),
     factor_frente_fondo_sup decimal(5,2) not null default 1,
-    cod_excepcion varchar(5),
-    factor_excepcion decimal(4,2) not null default 1,
+    cod_excepcion_catastro varchar(5),
+    factor_excepcion_catastro decimal(4,2) not null default 1,
+    cod_excepcion_catastro_rev varchar(5) as (
+        case when cod_excepcion_catastro in ('19','20','25','26','27','28','29','30','31','32','33','34','35','36','37','38',
+                                             '55','56','57','58','59','60','61','62','63','66','67','68','69','70','74',
+                                             '81','82','83','84','91','92')
+            then '99' else cod_excepcion_catastro end),
+    factor_excepcion_catastro_rev decimal(4,2) as (
+        case when cod_excepcion_catastro in ('19','20','25','26','27','28','29','30','31','32','33','34','35','36','37','38',
+                                             '55','56','57','58','59','60','61','62','63','66','67','68','69','70','74',
+                                             '81','82','83','84','91','92')
+            then 1 else factor_excepcion_catastro end),
+    cod_excepcion_particular varchar(5),
+    factor_excepcion_particular decimal(4,2),
+    cod_excepcion varchar(5) as (coalesce(cod_excepcion_particular, cod_excepcion_catastro_rev)),
+    factor_excepcion decimal(4,2) as (coalesce(factor_excepcion_particular, factor_excepcion_catastro_rev)),
     factor_altura decimal(5,2) not null default 1,
     factor_comuna_ah decimal(5,2) not null default 1,
     factor_guia_terreno decimal(5,2) not null default 1,

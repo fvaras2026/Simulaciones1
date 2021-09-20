@@ -432,7 +432,8 @@ begin
            calidad,
            superficie,
            frente,
-           cod_excepcion,
+           cod_excepcion_catastro,
+           factor_excepcion_catastro,
            factor_otros,
            cod_condicion,
            factor_condicion)
@@ -447,6 +448,7 @@ begin
            superficie,
            frente,
            cod_excepcion,
+           factor_excepcion,
            factor_otros,
            cod_condicion,
            factor_condicion
