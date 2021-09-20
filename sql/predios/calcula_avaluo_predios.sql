@@ -80,8 +80,3 @@ end;
 //
 
 delimiter ;
-
-/*
-prueba:
-    call calcula_avaluo_predios('14', 0);
-*/
