@@ -61,17 +61,24 @@ values('14', '002', '00003', 300, 0.4);
 insert into factor_superficie(eac, cod_ah, cod_comuna, superficie_desde, superficie_hasta, factor)
 values('14', '001', '00001',     0,   600, 1);
 insert into factor_superficie(eac, cod_ah, cod_comuna, superficie_desde, superficie_hasta, factor)
-values('14', '001', '00001',   600,  1200, 0.65);
+values('14', '001', '00001',   601,  1200, 0.65);
 insert into factor_superficie(eac, cod_ah, cod_comuna, superficie_desde, superficie_hasta, factor)
-values('14', '001', '00001',  1200,  2000, 0.44);
+values('14', '001', '00001',  1201,  2000, 0.44);
 insert into factor_superficie(eac, cod_ah, cod_comuna, superficie_desde, superficie_hasta, factor)
-values('14', '001', '00001',  2000,  6000, 0.24);
+values('14', '001', '00001',  2001,  6000, 0.24);
 insert into factor_superficie(eac, cod_ah, cod_comuna, superficie_desde, superficie_hasta, factor)
-values('14', '001', '00001',  6000,  9000, 0.08);
+values('14', '001', '00001',  6001,  9000, 0.08);
 insert into factor_superficie(eac, cod_ah, cod_comuna, superficie_desde, superficie_hasta, factor)
-values('14', '001', '00001',  9000, 12000, 0.05);
+values('14', '001', '00001',  9001, 12000, 0.05);
 insert into factor_superficie(eac, cod_ah, cod_comuna, superficie_desde, superficie_hasta, factor)
-values('14', '001', '00001', 12000, null,  0.03);
+values('14', '001', '00001', 12001, null,  0.03);
+
+insert into factor_altura(eac, cod_ah, cod_comuna, piso_desde, piso_hasta, factor)
+values('14', '001', '00001', 3, 10, 0.8);
+insert into factor_altura(eac, cod_ah, cod_comuna, piso_desde, piso_hasta, factor)
+values('14', '001', '00001', 11, 15, 0.7);
+insert into factor_altura(eac, cod_ah, cod_comuna, piso_desde, piso_hasta, factor)
+values('14', '001', '00001', 16, null, 0.5);
 
 insert into predio(rol, cod_comuna, manzana, num_predio)
 values('000010000100001', '00001', '00001', '00001');
@@ -81,7 +88,7 @@ insert into predio(rol, cod_comuna, manzana, num_predio)
 values('000030000100001', '00003', '00001', '00001');
 
 insert into predio_eac(eac, eac_base, rol, tipo, cod_destino, superficie, ano_vigencia_desde, piso_maximo, avaluo_total_anterior, avaluo_exento_anterior)
-values('14', '12', '000010000100001', 'RI', 'H', 1000, 2018, 4, 100000000, 30000000);
+values('14', '12', '000010000100001', 'RI', 'H', 1000, 2018, 20, 100000000, 30000000);
 insert into linea(eac, rol, num_linea, tipo, superficie, cod_ah, cod_excepcion, factor_excepcion)
 values('14', '000010000100001', 1, 'TA', 100, '001', '10', 0.6);
 insert into linea(eac, rol, num_linea, tipo, superficie, cod_ah)
@@ -90,12 +97,12 @@ insert into linea(eac, rol, num_linea, tipo, superficie, cod_ah)
 values('14', '000010000100001', 3, 'CO', 300, '001');
 
 insert into predio_eac(eac, eac_base, rol, tipo, cod_destino, superficie, ano_vigencia_desde, piso_maximo, avaluo_total_anterior, avaluo_exento_anterior)
-values('14', '12', '000020000100001', 'RI', 'H', 200, 2019, 3, 50000000, 25000000);
+values('14', '12', '000020000100001', 'RI', 'H', 200, 2019, 2, 50000000, 25000000);
 insert into linea(eac, rol, num_linea, tipo, superficie, cod_ah, cod_excepcion, factor_excepcion)
 values('14', '000020000100001', 1, 'TA', 150, '001', '20', 0.7);
 
 insert into predio_eac(eac, eac_base, rol, tipo, cod_destino, superficie, ano_vigencia_desde, piso_maximo, avaluo_total_anterior, avaluo_exento_anterior)
-values('14', '12', '000030000100001', 'RI', 'H', 300, 2020, 5, 200000000, 50000000);
+values('14', '12', '000030000100001', 'RI', 'H', 300, 2020, 3, 200000000, 50000000);
 insert into linea(eac, rol, num_linea, tipo, superficie, cod_ah)
 values('14', '000030000100001', 1, 'TA', 250, '002');
 

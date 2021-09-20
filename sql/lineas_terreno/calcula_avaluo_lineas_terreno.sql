@@ -13,6 +13,7 @@ begin
     --   SIM_LINEA.VALOR_UNITARIO = COMUNA_AREA_HOMOGENEA.VALOR_UF * AREA_HOMOGENEA.FACTOR * SIMULACION.FACTOR_LINEA_TERRENO * SIMULACION.UF
     --   SIM_LINEA.AVALUO         = VALOR_UNITARIO * SUPERFICIE * FACTOR_GUIA_TERRENO * FACTOR_TERRENO
     
+    call calcula_factor_altura(      p_eac, p_simulacion);
     call calcula_factor_excepcional( p_eac, p_simulacion);
     call calcula_factor_frente_fondo(p_eac, p_simulacion);
     call calcula_factor_superficie(  p_eac, p_simulacion);

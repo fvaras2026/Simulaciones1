@@ -196,9 +196,12 @@ create table factor_altura
     simulacion decimal(4,0) not null default -1,
     cod_ah varchar(6) not null,
     cod_comuna varchar(5) not null,
-    cod_ubicacion varchar(5) not null, -- falta constraint con valores (o tabla codigos)
+    -- cod_ubicacion varchar(5) not null, -- falta constraint con valores (o tabla codigos)
+    piso_desde decimal(3,0) not null,
+    piso_hasta decimal(3,0),
     factor decimal(5,2) not null,
-    primary key (eac, simulacion, cod_ah, cod_comuna, cod_ubicacion)
+    -- primary key (eac, simulacion, cod_ah, cod_comuna, cod_ubicacion)
+    primary key (eac, simulacion, cod_ah, cod_comuna, piso_desde)
 );
 
 create table factor_avaluo_global

@@ -233,13 +233,17 @@ begin
            simulacion,
            cod_ah,
            cod_comuna,
-           cod_ubicacion,
+           -- cod_ubicacion,
+           piso_desde,
+           piso_hasta,
            factor)
     select eac,
            p_simulacion,
            cod_ah,
            cod_comuna,
-           cod_ubicacion,
+           -- cod_ubicacion,
+           piso_desde,
+           piso_hasta,
            factor
       from factor_altura
      where eac = p_eac

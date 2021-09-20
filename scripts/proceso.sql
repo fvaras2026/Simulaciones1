@@ -10,6 +10,7 @@ source sql/avaluo_exento/calcula_avaluo_exento_anterior.sql;
 source sql/avaluo_exento/calcula_factor_exencion.sql;
 source sql/contribuciones/calcula_contribuciones.sql;
 source sql/lineas_terreno/calcula_avaluo_lineas_terreno.sql;
+source sql/lineas_terreno/calcula_factor_altura.sql;
 source sql/lineas_terreno/calcula_factor_excepcional.sql;
 source sql/lineas_terreno/calcula_factor_frente_fondo.sql;
 source sql/lineas_terreno/calcula_factor_superficie.sql;

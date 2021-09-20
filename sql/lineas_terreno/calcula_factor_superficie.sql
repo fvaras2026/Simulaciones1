@@ -16,7 +16,7 @@ begin
     --         R = COMUNA_AREA_HOMOGENEA.SUPERFICIE_MAXIMA
     --         S = SIM_PREDIO.SUPERFICIE
     -- si hay match con tabla FACTOR_SUPERFICIE (FS) se sobre-escribe SIM_LINEA.FACTOR_SUPERFICIE (logica de calculo pág 28):
-    --     FACTOR_SUPERFICIE = suma(FS.FACTOR * (min(FS.SUPERFICIE_HASTA, SIM_PREDIO.SUPERFICIE) - FS.SUPERFICIE_DESDE)) / SIM_PREDIO.SUPERFICIE
+    --     FACTOR_SUPERFICIE = suma(FS.FACTOR * (min(FS.SUPERFICIE_HASTA, SIM_PREDIO.SUPERFICIE) - FS.SUPERFICIE_DESDE + 1)) / SIM_PREDIO.SUPERFICIE
     -- (el ultimo bloque de la tabla debe tener superficie null)
     
     -- lin.factor_superficie_general = 1 + (1 - C) * (R - S) * (R + S)
@@ -42,7 +42,9 @@ begin
        and lin.tipo in ('TA', 'TN')
        and pre.superficie > cah.superficie_maxima;
     
-    -- lin.factor_superficie_particular = sum(factor * (min(superficie_hasta, predio.superficie) - superficie_desde)) / predio.superficie
+    -- lin.factor_superficie_particular = sum(factor * (min(superficie_hasta, predio.superficie) - superficie_desde + 1)) / predio.superficie
+    -- TODO: chequear que la superficie no tenga decimales (si tuviese, los límites de los rangos
+    -- deberian coincidir, y habria que usar condicion: min < superficie <= max)
     update sim_linea lin
       join sim_predio pre
             on pre.eac = p_eac
@@ -50,7 +52,7 @@ begin
            and pre.rol = lin.rol
       join (select l.rol,
                    l.num_linea,
-                   sum(f.factor * (least(coalesce(f.superficie_hasta, p.superficie), p.superficie) - f.superficie_desde)) suma
+                   sum(f.factor * (least(coalesce(f.superficie_hasta, p.superficie), p.superficie) - f.superficie_desde + 1)) suma
               from sim_linea l
               join sim_predio p
                     on p.eac = p_eac
@@ -61,7 +63,7 @@ begin
                    and f.simulacion = p_simulacion
                    and f.cod_ah = l.cod_ah
                    and f.cod_comuna = p.cod_comuna
-                   and f.superficie_desde < p.superficie
+                   and f.superficie_desde <= p.superficie
              where l.eac = p_eac
                and l.simulacion = p_simulacion
                and l.tipo in ('TA', 'TN')
