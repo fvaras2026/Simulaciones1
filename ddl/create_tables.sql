@@ -5,6 +5,9 @@ drop table if exists sim_linea cascade;
 drop table if exists sim_participacion_bien_comun cascade;
 drop table if exists sim_predio_compuesto cascade;
 drop table if exists sim_predio cascade;
+drop table if exists sim_res_comuna_ah_destino cascade;
+drop table if exists sim_res_comuna_ah_ubicacion cascade;
+drop table if exists sim_res_comuna_ah cascade;
 
 drop table if exists beneficio_adulto_mayor cascade;
 drop table if exists comuna_area_homogenea cascade;
@@ -247,10 +250,10 @@ create table factor_predio_ah
 (
     eac varchar(10) not null,
     simulacion decimal(4,0) not null default -1,
-    cod_comuna varchar(5) not null,
-    manzana varchar(5) not null,
-    rol varchar(15) not null,
-    cod_ah varchar(6) not null,
+    cod_comuna varchar(5),
+    manzana varchar(5),
+    rol varchar(15),
+    cod_ah varchar(6),
     cod_excepcion varchar(5),
     factor_excepcion decimal(4,2),
     factor_guia_terreno decimal(4,2),
@@ -397,14 +400,14 @@ create table sim_contribucion
     cuota decimal(3,0) not null,
     ano decimal(4,0) as (ano_eac + truncate((cuota - 1) / 2, 0)),
     semestre decimal(1,0) as (mod(cuota - 1, 2) + 1),
-    contribucion_sin_benef_alza_gradual decimal(20,2) not null,
+    contribucion_sin_benef_alza_gradual decimal(20,0) not null,
     contribucion_neta decimal(20,0) not null,
     contribucion_adicional decimal(20,0) not null,
     contribucion_sobretasa decimal(20,0) not null,
     contribucion_neta_bam decimal(20,0),
     contribucion_adicional_bam decimal(20,0),
     contribucion_sobretasa_bam decimal(20,0),
-    contribucion_total decimal(20,2) as (
+    contribucion_total decimal(20,0) as (
         least(coalesce(contribucion_neta_bam, contribucion_neta), contribucion_neta)
       + least(coalesce(contribucion_adicional_bam, contribucion_adicional), contribucion_adicional)
       + least(coalesce(contribucion_sobretasa_bam, contribucion_sobretasa), contribucion_sobretasa)
@@ -462,7 +465,7 @@ create table sim_linea
     factor_condicion decimal(5,2) not null default 1,
     valor_unitario_uf decimal(10,2),
     valor_unitario decimal(10,2),
-    avaluo decimal(20,2) as (case when tipo = 'CO' then valor_unitario
+    avaluo decimal(20,0) as (case when tipo = 'CO' then valor_unitario
                                                       * superficie
                                                       * factor_depreciacion
                                                       * factor_guia_comercial
@@ -525,29 +528,29 @@ create table sim_predio
     tasa_mayor_anterior decimal(5,3) not null,
     tasa_menor decimal(5,3) not null,
     tasa_mayor decimal(5,3) not null,
-    avaluo_total_anterior decimal(20,2) not null,
-    avaluo_exento_anterior decimal(20,2) not null,
-    avaluo_exento_anterior_ajustado decimal(20,2),
-    avaluo_lineas_terreno decimal(20,2) not null default 0,
-    avaluo_lineas_construccion decimal(20,2) not null default 0,
-    avaluo_global decimal(20,2) not null default 0,
+    avaluo_total_anterior decimal(20,0) not null,
+    avaluo_exento_anterior decimal(20,0) not null,
+    avaluo_exento_anterior_ajustado decimal(20,0),
+    avaluo_lineas_terreno decimal(20,0) not null default 0,
+    avaluo_lineas_construccion decimal(20,0) not null default 0,
+    avaluo_global decimal(20,0) not null default 0,
     factor_avaluo_global decimal(5,2) not null default 0,
-    avaluo_partes decimal(20,2) not null default 0,
-    avaluo_bienes_comunes decimal(20,2) not null default 0,
-    avaluo_total decimal(20,2) as (
+    avaluo_partes decimal(20,0) not null default 0,
+    avaluo_bienes_comunes decimal(20,0) not null default 0,
+    avaluo_total decimal(20,0) as (
           avaluo_lineas_terreno 
         + avaluo_lineas_construccion
         + avaluo_global * factor_avaluo_global
         + avaluo_partes
         + avaluo_bienes_comunes),
     avaluo_exento_factor decimal(20,2) not null default 0,
-    avaluo_exento decimal(20,2) not null default 0,
-    avaluo_afecto decimal(20,2) as (avaluo_total - avaluo_exento),
+    avaluo_exento decimal(20,0) not null default 0,
+    avaluo_afecto decimal(20,0) as (avaluo_total - avaluo_exento),
     hay_reavaluo decimal(1,0) not null,
     hay_sobretasa decimal(1,0) not null,
-    cuota_comparacion decimal(20,2),
-    cuota_base decimal(20,2),
-    cuota_sin_benef_alza_gradual decimal(20,2),
+    cuota_comparacion decimal(20,0),
+    cuota_base decimal(20,0),
+    cuota_sin_benef_alza_gradual decimal(20,0),
     primary key (eac, simulacion, rol)
 );
 
@@ -558,6 +561,75 @@ create table sim_predio_compuesto
     rol_predio varchar(15) not null,
     rol_parte varchar(15) not null,
     primary key (eac, simulacion, rol_predio, rol_parte)
+);
+
+create table sim_res_comuna_ah
+(
+    eac varchar(10) not null,
+    simulacion decimal(4,0) not null, -- simulacion -2 corresponde a valores anteriores
+    cod_comuna varchar(5),
+    cod_ah varchar(6),
+    factor_altura decimal(5,2),
+    num_predios_afectos decimal(10,0) not null,
+    num_predios_exentos decimal(10,0) not null,
+    num_predios decimal(10,0) as (num_predios_afectos + num_predios_exentos),
+    num_predios_benef_alza_gradual decimal(10,0),
+    num_predios_ajuste_automatico decimal(10,0), -- que es?
+    num_predios_ajuste_excepcional decimal(10,0),
+    num_predios_coeficiente_guia decimal(10,0),
+    num_predios_rango_ah decimal(10,0), -- que es?
+    num_predios_afectos_f_altura decimal(10,0),
+    avaluo_terreno decimal(20,0) not null,
+    avaluo_construccion decimal(20,0) not null,
+    avaluo_total decimal(20,0) not null,
+    avaluo_exento decimal(20,0) not null,
+    avaluo decimal(20,0) as (avaluo_total - avaluo_exento),
+    avaluo_desc_ajuste_excepcional decimal(20,0),
+    avaluo_desc_ajuste_centralizado decimal(20,0), -- que es?
+    contribucion decimal(20,0) not null,
+    cuota_promedio_afectos decimal(10,0) not null,
+    cuota_promedio decimal(10,0) not null,
+
+    -- numero de pisos maximo y minimo de las construcciones del area homogenea
+    -- numero de predios sobre y bajo el parametro de numero de pisos definido
+
+    -- columnas virtuales para definicion de indice unico
+    _cod_comuna varchar(5) as (coalesce(cod_comuna, '_')),
+    _cod_ah varchar(6) as (coalesce(cod_ah, '_')),
+    
+    unique (eac, simulacion, _cod_comuna, _cod_ah)
+);
+
+create table sim_res_comuna_ah_destino
+(
+    eac varchar(10) not null,
+    simulacion decimal(4,0) not null, -- simulacion -2 corresponde a valores anteriores
+    cod_comuna varchar(5),
+    cod_ah varchar(6),
+    cod_destino varchar(5) not null, -- se requiere para destinos C, H, I, W
+    num_predios decimal(10,0),
+
+    -- columnas virtuales para definicion de indice unico
+    _cod_comuna varchar(5) as (coalesce(cod_comuna, '_')),
+    _cod_ah varchar(6) as (coalesce(cod_ah, '_')),
+    
+    unique (eac, simulacion, _cod_comuna, _cod_ah, cod_destino)
+);
+
+create table sim_res_comuna_ah_ubicacion
+(
+    eac varchar(10) not null,
+    simulacion decimal(4,0) not null, -- simulacion -2 corresponde a valores anteriores
+    cod_comuna varchar(5),
+    cod_ah varchar(6),
+    cod_ubicacion varchar(5) check (cod_ubicacion is null or cod_ubicacion in ('E','R','U')) comment 'R (rural), U (urbana), E (extension urbana)',
+    num_predios decimal(10,0),
+
+    -- columnas virtuales para definicion de indice unico
+    _cod_comuna varchar(5) as (coalesce(cod_comuna, '_')),
+    _cod_ah varchar(6) as (coalesce(cod_ah, '_')),
+    
+    unique (eac, simulacion, _cod_comuna, _cod_ah, cod_ubicacion)
 );
 
 create table simulacion
