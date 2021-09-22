@@ -46,18 +46,6 @@ alter table clase
     references simulacion (eac, simulacion) 
     on delete cascade on update no action;
 
-alter table comuna_area_homogenea 
- add constraint fk_cahcmn
-    foreign key (cod_comuna) 
-    references comuna (cod_comuna) 
-    on delete no action on update no action;
-
-alter table comuna_area_homogenea 
- add constraint fk_cahaho
-    foreign key (eac, simulacion, cod_ah) 
-    references area_homogenea (eac, simulacion, cod_ah) 
-    on delete cascade on update no action;
-
 alter table comuna_grupo_comunal 
  add constraint fk_cgccmn
     foreign key (cod_comuna) 
@@ -110,8 +98,8 @@ alter table exencion_predio
 
 alter table factor_altura 
  add constraint fk_falaho
-    foreign key (eac, simulacion, cod_ah) 
-    references area_homogenea (eac, simulacion, cod_ah) 
+    foreign key (eac, simulacion, cod_comuna, cod_ah) 
+    references area_homogenea (eac, simulacion, cod_comuna, cod_ah) 
     on delete cascade on update no action;
 
 alter table factor_altura 
@@ -151,6 +139,12 @@ alter table factor_frente_fondo
     on delete cascade on update no action;
 
 alter table factor_predio_ah 
+ add constraint fk_fpaaho
+    foreign key (eac, simulacion, cod_comuna, cod_ah) 
+    references area_homogenea (eac, simulacion, cod_comuna, cod_ah) 
+    on delete cascade on update no action;
+
+alter table factor_predio_ah 
  add constraint fk_fpapea
     foreign key (eac, rol) 
     references predio_eac (eac, rol) 
@@ -160,6 +154,12 @@ alter table factor_predio_ah
  add constraint fk_fpasim
     foreign key (eac, simulacion) 
     references simulacion (eac, simulacion) 
+    on delete cascade on update no action;
+
+alter table factor_superficie 
+ add constraint fk_fsuaho
+    foreign key (eac, simulacion, cod_comuna, cod_ah) 
+    references area_homogenea (eac, simulacion, cod_comuna, cod_ah) 
     on delete cascade on update no action;
 
 alter table factor_superficie 
@@ -278,8 +278,8 @@ alter table sim_contribucion
 
 alter table sim_linea 
  add constraint fk_sliaho
-    foreign key (eac, simulacion, cod_ah) 
-    references area_homogenea (eac, simulacion, cod_ah) 
+    foreign key (eac, simulacion, cod_comuna, cod_ah) 
+    references area_homogenea (eac, simulacion, cod_comuna, cod_ah) 
     on delete cascade on update no action;
 
 alter table sim_linea 

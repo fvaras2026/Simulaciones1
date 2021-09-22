@@ -75,32 +75,21 @@ begin
     insert into area_homogenea(
            eac,
            simulacion,
-           cod_ah,
-           nombre_ah,
-           factor)
-    select eac,
-           p_simulacion,
-           cod_ah,
-           nombre_ah,
-           factor
-      from area_homogenea
-     where eac = p_eac
-       and simulacion = -1;
-
-    insert into comuna_area_homogenea(
-           eac,
-           simulacion,
-           cod_ah,
            cod_comuna,
+           cod_ah,
+           nombre_ah,
+           factor,
            superficie_maxima,
            valor_uf)
     select eac,
            p_simulacion,
-           cod_ah,
            cod_comuna,
+           cod_ah,
+           nombre_ah,
+           factor,
            superficie_maxima,
            valor_uf
-      from comuna_area_homogenea
+      from area_homogenea
      where eac = p_eac
        and simulacion = -1;
 
@@ -231,16 +220,16 @@ begin
     insert into factor_altura(
            eac,
            simulacion,
-           cod_ah,
            cod_comuna,
+           cod_ah,
            -- cod_ubicacion,
            piso_desde,
            piso_hasta,
            factor)
     select eac,
            p_simulacion,
-           cod_ah,
            cod_comuna,
+           cod_ah,
            -- cod_ubicacion,
            piso_desde,
            piso_hasta,
@@ -302,18 +291,18 @@ begin
            eac,
            simulacion,
            cod_comuna,
+           cod_ah,
            manzana,
            rol,
-           cod_ah,
            cod_excepcion,
            factor_excepcion,
            factor_guia_terreno)
     select eac,
            p_simulacion,
            cod_comuna,
+           cod_ah,
            manzana,
            rol,
-           cod_ah,
            cod_excepcion,
            factor_excepcion,
            factor_guia_terreno
@@ -324,15 +313,15 @@ begin
     insert into factor_superficie(
            eac,
            simulacion,
-           cod_ah,
            cod_comuna,
+           cod_ah,
            superficie_desde,
            superficie_hasta,
            factor)
     select eac,
            p_simulacion,
-           cod_ah,
            cod_comuna,
+           cod_ah,
            superficie_desde,
            superficie_hasta,
            factor

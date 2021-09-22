@@ -27,18 +27,14 @@ begin
       join simulacion sim
             on sim.eac = p_eac
            and sim.simulacion = p_simulacion
-      join comuna_area_homogenea cah
-            on cah.eac = p_eac
-           and cah.simulacion = p_simulacion
-           and cah.cod_comuna = pre.cod_comuna
-           and (cah.cod_ah is null or cah.cod_ah = lin.cod_ah)
       left join area_homogenea aho
             on aho.eac = p_eac
            and aho.simulacion = p_simulacion
+           and aho.cod_comuna = pre.cod_comuna
            and aho.cod_ah = lin.cod_ah
-       set lin.valor_unitario_uf = cah.valor_uf,
+       set lin.valor_unitario_uf = aho.valor_uf,
            lin.factor_comuna_ah  = coalesce(aho.factor, 1),
-           lin.valor_unitario    = cah.valor_uf * coalesce(aho.factor, 1) * sim.factor_linea_terreno * sim.uf
+           lin.valor_unitario    = aho.valor_uf * coalesce(aho.factor, 1) * sim.factor_linea_terreno * sim.uf
      where lin.eac = p_eac
        and lin.simulacion = p_simulacion
        and lin.tipo in ('TA', 'TN');

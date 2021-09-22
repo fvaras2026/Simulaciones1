@@ -48,15 +48,12 @@ insert into comuna(cod_comuna, nombre_comuna) values('00001','00001');
 insert into comuna(cod_comuna, nombre_comuna) values('00002','00002');
 insert into comuna(cod_comuna, nombre_comuna) values('00003','00003');
 
-insert into area_homogenea(eac, cod_ah, nombre_ah, factor) values('14', '001', '001', 0.6);
-insert into area_homogenea(eac, cod_ah, nombre_ah, factor) values('14', '002', '002', 0.7);
-
-insert into comuna_area_homogenea(eac, cod_ah, cod_comuna, superficie_maxima, valor_uf) 
-values('14', '001', '00001', 100, 0.2);
-insert into comuna_area_homogenea(eac, cod_ah, cod_comuna, superficie_maxima, valor_uf) 
-values('14', '002', '00002', 200, 0.3);
-insert into comuna_area_homogenea(eac, cod_ah, cod_comuna, superficie_maxima, valor_uf) 
-values('14', '002', '00003', 300, 0.4);
+insert into area_homogenea(eac, cod_comuna, cod_ah, nombre_ah, factor, superficie_maxima, valor_uf) 
+values('14', '00001', '001', '001', 0.6, 100, 0.2);
+insert into area_homogenea(eac, cod_comuna, cod_ah, nombre_ah, factor, superficie_maxima, valor_uf) 
+values('14', '00002', '002', '002', 0.7, 200, 0.3);
+insert into area_homogenea(eac, cod_comuna, cod_ah, nombre_ah, factor, superficie_maxima, valor_uf) 
+values('14', '00003', '002', '002', 0.7, 300, 0.4);
 
 insert into factor_superficie(eac, cod_ah, cod_comuna, superficie_desde, superficie_hasta, factor)
 values('14', '001', '00001',     0,   600, 1);

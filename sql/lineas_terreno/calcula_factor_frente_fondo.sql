@@ -27,13 +27,13 @@ begin
            and pre.simulacion = p_simulacion
            and pre.rol = lin.rol
            and pre.tipo not in ('BC', 'CO', 'PA')
-      join comuna_area_homogenea cah
+      join area_homogenea aho
       -- TODO: verificar que esta bien que sea inner y no outer
-            on cah.eac = p_eac
-           and cah.simulacion = p_simulacion
-           and cah.cod_ah = lin.cod_ah
-           and cah.cod_comuna = pre.cod_comuna
-           and pre.superficie <= 2 * cah.superficie_maxima
+            on aho.eac = p_eac
+           and aho.simulacion = p_simulacion
+           and aho.cod_comuna = pre.cod_comuna
+           and aho.cod_ah = lin.cod_ah
+           and pre.superficie <= 2 * aho.superficie_maxima
       join factor_frente_fondo fff
             on fff.eac = p_eac
            and fff.simulacion = p_simulacion

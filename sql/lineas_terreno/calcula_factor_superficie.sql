@@ -25,22 +25,22 @@ begin
             on pre.eac = p_eac
            and pre.simulacion = p_simulacion
            and pre.rol = lin.rol
-      join comuna_area_homogenea cah
-            on cah.eac = p_eac
-           and cah.simulacion = p_simulacion
-           and cah.cod_ah = lin.cod_ah
-           and cah.cod_comuna = pre.cod_comuna
+      join area_homogenea aho
+            on aho.eac = p_eac
+           and aho.simulacion = p_simulacion
+           and aho.cod_comuna = pre.cod_comuna
+           and aho.cod_ah = lin.cod_ah
       join simulacion sim
             on sim.eac = p_eac
            and sim.simulacion = p_simulacion
        set lin.factor_superficie_general = 1
                                          + (1 - sim.factor_pc)
-                                         * (cah.superficie_maxima - pre.superficie)
-                                         / (cah.superficie_maxima + pre.superficie)
+                                         * (aho.superficie_maxima - pre.superficie)
+                                         / (aho.superficie_maxima + pre.superficie)
      where lin.eac = p_eac
        and lin.simulacion = p_simulacion
        and lin.tipo in ('TA', 'TN')
-       and pre.superficie > cah.superficie_maxima;
+       and pre.superficie > aho.superficie_maxima;
     
     -- lin.factor_superficie_particular = sum(factor * (min(superficie_hasta, predio.superficie) - superficie_desde + 1)) / predio.superficie
     -- TODO: chequear que la superficie no tenga decimales (si tuviese, los límites de los rangos
@@ -61,8 +61,8 @@ begin
               join factor_superficie f
                     on f.eac = p_eac
                    and f.simulacion = p_simulacion
-                   and f.cod_ah = l.cod_ah
                    and f.cod_comuna = p.cod_comuna
+                   and f.cod_ah = l.cod_ah
                    and f.superficie_desde <= p.superficie
              where l.eac = p_eac
                and l.simulacion = p_simulacion

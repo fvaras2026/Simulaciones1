@@ -24,9 +24,9 @@ begin
             on fpa.eac = p_eac
            and fpa.simulacion = p_simulacion
            and fpa.cod_comuna = pre.cod_comuna
+           and fpa.cod_ah = lin.cod_ah
            and fpa.manzana = pre.manzana
            and fpa.rol = pre.rol
-           and fpa.cod_ah = lin.cod_ah
        set lin.cod_excepcion_particular = fpa.cod_excepcion,
            lin.factor_excepcion_particular = fpa.factor_excepcion
      where lin.eac = p_eac

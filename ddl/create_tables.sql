@@ -10,7 +10,6 @@ drop table if exists sim_res_comuna_ah_ubicacion cascade;
 drop table if exists sim_res_comuna_ah cascade;
 
 drop table if exists beneficio_adulto_mayor cascade;
-drop table if exists comuna_area_homogenea cascade;
 drop table if exists calidad_linea cascade;
 drop table if exists comuna_grupo_comunal cascade;
 drop table if exists condicion_linea_construccion cascade;
@@ -51,10 +50,13 @@ create table area_homogenea
 (
     eac varchar(10) not null,
     simulacion decimal(4,0) not null default -1,
+    cod_comuna varchar(5) not null,
     cod_ah varchar(6) not null,
     nombre_ah varchar(100) not null,
     factor decimal(8,2) not null,
-    primary key (eac, simulacion, cod_ah)
+    superficie_maxima decimal(8,2) not null,
+    valor_uf decimal(8,2) not null,
+    primary key (eac, simulacion, cod_comuna, cod_ah)
 );
 
 create table beneficio_adulto_mayor
@@ -117,17 +119,6 @@ create table comuna
     cod_comuna varchar(5) not null,
     nombre_comuna varchar(100) not null,
     primary key (cod_comuna)
-);
-
-create table comuna_area_homogenea
-(
-    eac varchar(10) not null,
-    simulacion decimal(4,0) not null default -1,
-    cod_ah varchar(6) not null,
-    cod_comuna varchar(5) not null,
-    superficie_maxima decimal(8,2) not null,
-    valor_uf decimal(8,2) not null,
-    primary key (eac, simulacion, cod_ah, cod_comuna)
 );
 
 create table comuna_grupo_comunal
@@ -197,14 +188,14 @@ create table factor_altura
 (
     eac varchar(10) not null,
     simulacion decimal(4,0) not null default -1,
-    cod_ah varchar(6) not null,
     cod_comuna varchar(5) not null,
+    cod_ah varchar(6) not null,
     -- cod_ubicacion varchar(5) not null, -- falta constraint con valores (o tabla codigos)
     piso_desde decimal(3,0) not null,
     piso_hasta decimal(3,0),
     factor decimal(5,2) not null,
-    -- primary key (eac, simulacion, cod_ah, cod_comuna, cod_ubicacion)
-    primary key (eac, simulacion, cod_ah, cod_comuna, piso_desde)
+    -- primary key (eac, simulacion, cod_comuna, cod_ah, cod_ubicacion)
+    primary key (eac, simulacion, cod_comuna, cod_ah, piso_desde)
 );
 
 create table factor_avaluo_global
@@ -251,32 +242,32 @@ create table factor_predio_ah
     eac varchar(10) not null,
     simulacion decimal(4,0) not null default -1,
     cod_comuna varchar(5),
+    cod_ah varchar(6),
     manzana varchar(5),
     rol varchar(15),
-    cod_ah varchar(6),
     cod_excepcion varchar(5),
     factor_excepcion decimal(4,2),
     factor_guia_terreno decimal(4,2),
 
     -- columnas virtuales para definicion de indice unico
     _cod_comuna varchar(5) as (coalesce(cod_comuna, '_')),
+    _cod_ah varchar(6) as (coalesce(cod_ah, '_')),
     _manzana varchar(5) as (coalesce(manzana, '_')),
     _rol varchar(15) as (coalesce(rol, '_')),
-    _cod_ah varchar(6) as (coalesce(cod_ah, '_')),
     
-    unique (eac, simulacion, _cod_comuna, _manzana, _rol, _cod_ah)
+    unique (eac, simulacion, _cod_comuna, _cod_ah, _manzana, _rol)
 );
 
 create table factor_superficie
 (
     eac varchar(10) not null,
     simulacion decimal(4,0) not null default -1,
-    cod_ah varchar(6) not null,
     cod_comuna varchar(5) not null,
+    cod_ah varchar(6) not null,
     superficie_desde decimal(8,3) not null,
     superficie_hasta decimal(8,3),
     factor decimal(5,2) not null,
-    primary key (eac, simulacion, cod_ah, cod_comuna, superficie_desde)
+    primary key (eac, simulacion, cod_comuna, cod_ah, superficie_desde)
 );
 
 create table grupo_comunal
@@ -422,6 +413,7 @@ create table sim_linea
     rol varchar(15) not null,
     num_linea decimal(4,0) not null,
     tipo varchar(5) not null,
+    cod_comuna varchar(5),
     cod_ah varchar(6),
     cod_clase varchar(5),
     calidad decimal(2,0),
