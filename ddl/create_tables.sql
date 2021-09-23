@@ -453,7 +453,7 @@ create table sim_linea
     factor_otros decimal(5,2) not null default 1,
     cod_condicion varchar(5),
     factor_condicion decimal(5,2) not null default 1,
-    valor_unitario_uf decimal(10,2),
+    -- valor_unitario_uf decimal(10,2),
     valor_unitario decimal(10,2),
     avaluo decimal(20,0) as (case when tipo = 'CO' then valor_unitario
                                                       * superficie

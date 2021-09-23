@@ -32,7 +32,7 @@ begin
            and aho.simulacion = p_simulacion
            and aho.cod_comuna = pre.cod_comuna
            and aho.cod_ah = lin.cod_ah
-       set lin.valor_unitario_uf = aho.valor_uf,
+       set -- lin.valor_unitario_uf = aho.valor_uf,
            lin.factor_comuna_ah  = coalesce(aho.factor, 1),
            lin.valor_unitario    = aho.valor_uf * coalesce(aho.factor, 1) * sim.factor_linea_terreno * sim.uf
      where lin.eac = p_eac
