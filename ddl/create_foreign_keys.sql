@@ -11,12 +11,6 @@ alter table beneficio_adulto_mayor
     on delete cascade on update no action;
 
 alter table beneficio_adulto_mayor 
- add constraint fk_bamcmn
-    foreign key (cod_comuna) 
-    references comuna (cod_comuna) 
-    on delete no action on update no action;
-
-alter table beneficio_adulto_mayor 
  add constraint fk_bampea
     foreign key (eac, rol) 
     references predio_eac (eac, rol) 

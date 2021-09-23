@@ -27,18 +27,17 @@ begin
            and pre.simulacion = p_simulacion
            and pre.rol = lin.rol
            and pre.tipo not in ('BC', 'CO', 'PA')
-      join area_homogenea aho
-      -- TODO: verificar que esta bien que sea inner y no outer
-            on aho.eac = p_eac
-           and aho.simulacion = p_simulacion
-           and aho.cod_comuna = pre.cod_comuna
-           and aho.cod_ah = lin.cod_ah
-           and pre.superficie <= 2 * aho.superficie_maxima
       join factor_frente_fondo fff
             on fff.eac = p_eac
            and fff.simulacion = p_simulacion
            and fff.inicio_cuo <= lin.cuoc_frente_fondo
            and (lin.cuoc_frente_fondo < fff.fin_cuo or fff.fin_cuo is null) 
+
+      left join area_homogenea aho
+            on aho.eac = p_eac
+           and aho.simulacion = p_simulacion
+           and aho.cod_comuna = pre.cod_comuna
+           and aho.cod_ah = lin.cod_ah
 
       -- otras lineas de terreno, para verificar que no haya
       left join sim_linea lin2
@@ -49,10 +48,14 @@ begin
            and lin2.num_linea != lin.num_linea
 
        set lin.factor_frente_fondo = fff.factor
+
      where lin.eac = p_eac
        and lin.simulacion = p_simulacion
        and lin.tipo in ('TA', 'TN')
        and lin.frente > 0
+       -- se verifica que superficie del predio no sobrepase el doble 
+       -- de la superficie maxima definida para el area homogenea
+       and (aho.eac is null or pre.superficie <= 2 * aho.superficie_maxima)
        -- se verifica que predio tenga solo una linea de terreno
        and lin2.eac is null;
 end;

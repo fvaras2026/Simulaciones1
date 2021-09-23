@@ -63,13 +63,11 @@ create table beneficio_adulto_mayor
 (
     eac varchar(10) not null,
     simulacion decimal(4,0) not null default -1,
-    cod_comuna varchar(5) not null,
-    manzana varchar(5) not null,
     rol varchar(15) not null,
     contribucion_neta decimal(20,0) not null,
     contribucion_adicional decimal(20,0) not null,
     contribucion_sobretasa decimal(20,0) not null,
-    primary key (eac, simulacion, cod_comuna, manzana, rol)
+    primary key (eac, simulacion, rol)
 );
 
 create table calidad
@@ -189,7 +187,7 @@ create table factor_altura
     eac varchar(10) not null,
     simulacion decimal(4,0) not null default -1,
     cod_comuna varchar(5) not null,
-    cod_ah varchar(6) not null,
+    cod_ah varchar(6),
     -- cod_ubicacion varchar(5) not null, -- falta constraint con valores (o tabla codigos)
     piso_desde decimal(3,0) not null,
     piso_hasta decimal(3,0),
