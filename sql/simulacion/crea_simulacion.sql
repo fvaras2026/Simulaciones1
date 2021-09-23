@@ -420,9 +420,10 @@ begin
            rol,
            num_linea,
            tipo,
+           cod_comuna,
            cod_ah,
-           cod_clase,
-           calidad,
+           cod_clase_catastro,
+           calidad_catastro,
            superficie,
            frente,
            cod_excepcion_catastro,
@@ -430,23 +431,26 @@ begin
            factor_otros,
            cod_condicion,
            factor_condicion)
-    select eac,
+    select lin.eac,
            p_simulacion,
-           rol,
-           num_linea,
-           tipo,
-           cod_ah,
-           cod_clase,
-           calidad,
-           superficie,
-           frente,
-           cod_excepcion,
-           factor_excepcion,
-           factor_otros,
-           cod_condicion,
-           factor_condicion
-      from linea
-     where eac = p_eac;
+           lin.rol,
+           lin.num_linea,
+           lin.tipo,
+           pre.cod_comuna,
+           lin.cod_ah,
+           lin.cod_clase,
+           lin.calidad,
+           lin.superficie,
+           lin.frente,
+           lin.cod_excepcion,
+           lin.factor_excepcion,
+           lin.factor_otros,
+           lin.cod_condicion,
+           lin.factor_condicion
+      from linea lin
+      join predio pre
+            on pre.rol = lin.rol
+     where lin.eac = p_eac;
 
     insert into sim_participacion_bien_comun(
            eac,

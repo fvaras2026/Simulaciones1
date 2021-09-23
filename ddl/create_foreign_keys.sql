@@ -277,8 +277,14 @@ alter table sim_linea
     on delete cascade on update no action;
 
 alter table sim_linea 
- add constraint fk_slical
-    foreign key (eac, simulacion, cod_clase, calidad) 
+ add constraint fk_slicac
+    foreign key (eac, simulacion, cod_clase_catastro, calidad_catastro) 
+    references calidad (eac, simulacion, cod_clase, calidad) 
+    on delete cascade on update no action;
+
+alter table sim_linea 
+ add constraint fk_slicam
+    foreign key (eac, simulacion, cod_clase_mapeo, calidad_mapeo) 
     references calidad (eac, simulacion, cod_clase, calidad) 
     on delete cascade on update no action;
 

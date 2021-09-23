@@ -13,13 +13,15 @@ procedure procesa_simulacion(
 begin
     call crea_simulacion(p_eac, p_tipo, p_descripcion, p_simulacion);
     
-    call calcula_avaluo_lineas_terreno( p_eac, p_simulacion);
-    call calcula_avaluo_predios(        p_eac, p_simulacion);
-    call calcula_avaluo_proyectado(     p_eac, p_simulacion);
-    call calcula_factor_exencion(       p_eac, p_simulacion);
-    call calcula_avaluo_exento_anterior(p_eac, p_simulacion);
-    call calcula_avaluo_exento(         p_eac, p_simulacion);
-    call calcula_contribuciones(        p_eac, p_simulacion);
+    call modifica_clase_calidad(            p_eac, p_simulacion);
+    call calcula_avaluo_lineas_construccion(p_eac, p_simulacion);
+    call calcula_avaluo_lineas_terreno(     p_eac, p_simulacion);
+    call calcula_avaluo_predios(            p_eac, p_simulacion);
+    call calcula_avaluo_proyectado(         p_eac, p_simulacion);
+    call calcula_factor_exencion(           p_eac, p_simulacion);
+    call calcula_avaluo_exento_anterior(    p_eac, p_simulacion);
+    call calcula_avaluo_exento(             p_eac, p_simulacion);
+    call calcula_contribuciones(            p_eac, p_simulacion);
 end;
 //
 
