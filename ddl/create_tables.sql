@@ -504,16 +504,16 @@ create table sim_predio
     cod_exencion2 varchar(5),
     ano_exencion2 decimal(4,0),
     factor_exencion2 decimal(4,2) not null default 0,
-    cod_exencion varchar(5), -- se obtiene de exencion_predio
-    factor_exencion decimal(4,2), -- se obtiene de exencion_predio
-    factor_exencion_max decimal(4,2) as (
-        greatest(factor_exencion1, factor_exencion2, factor_exencion)),
-    cod_exencion_max varchar(5) as (
-        case factor_exencion_max
+    cod_exencion_particular varchar(5), -- se obtiene de exencion_predio
+    factor_exencion_particular decimal(4,2), -- se obtiene de exencion_predio
+    factor_exencion decimal(4,2) as (
+        greatest(factor_exencion1, factor_exencion2, coalesce(factor_exencion_particular, 0))),
+    cod_exencion varchar(5) as (
+        case factor_exencion
              when 0 then null
              when factor_exencion1 then cod_exencion1
              when factor_exencion2 then cod_exencion2
-             when factor_exencion then cod_exencion
+             when factor_exencion_particular then cod_exencion_particular
              else null
         end),
     tasa_menor_anterior decimal(5,3) not null,

@@ -9,8 +9,8 @@ procedure calcula_factor_exencion(
     p_simulacion decimal(4,0)
 ) modifies sql data
 begin
-    -- Calculo de factores de exencion: factor_exencion1, factor_exencion2, factor_exencion
-    -- (factor_exencion_max es una columna calculada)
+    -- Calculo de factores de exencion: factor_exencion1, factor_exencion2, factor_exencion_particular
+    -- (factor_exencion es una columna calculada)
 
     -- exencion por codigos de exencion
     update sim_predio p
@@ -33,8 +33,8 @@ begin
             on e.eac = p_eac
            and e.simulacion = p_simulacion
            and e.rol = p.rol 
-       set p.cod_exencion = e.cod_exencion,
-           p.factor_exencion = e.factor_exencion
+       set p.cod_exencion_particular = e.cod_exencion,
+           p.factor_exencion_particular = e.factor_exencion
      where p.eac = p_eac
        and p.simulacion = p_simulacion;    
 end;
