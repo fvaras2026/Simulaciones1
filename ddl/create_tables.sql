@@ -367,8 +367,8 @@ create table predio_eac
     ano_exencion1 decimal(4,0),
     cod_exencion2 varchar(5),
     ano_exencion2 decimal(4,0),
-    avaluo_total_anterior decimal(20,2),
-    avaluo_exento_anterior decimal(20,2),
+    avaluo_total_anterior decimal(20,0),
+    avaluo_exento_anterior decimal(20,0),
     primary key (eac, rol)
 );
 
