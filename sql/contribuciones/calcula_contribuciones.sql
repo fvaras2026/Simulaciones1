@@ -126,7 +126,7 @@ begin
       left join beneficio_adulto_mayor bam
             on bam.eac = p_eac
            and bam.simulacion = p_simulacion
-           and bam.rol = p.rol -- TODO: revisar la logica de join, ver si puede aplicar a toda una manzana o comuna
+           and bam.rol = p.rol
      where p.eac = p_eac
        and p.simulacion = p_simulacion;
     

@@ -13,11 +13,10 @@ begin
     --   SIM_LINEA.VALOR_UNITARIO = COMUNA_AREA_HOMOGENEA.VALOR_UF * AREA_HOMOGENEA.FACTOR * SIMULACION.FACTOR_LINEA_TERRENO * SIMULACION.UF
     --   SIM_LINEA.AVALUO         = VALOR_UNITARIO * SUPERFICIE * FACTOR_GUIA_TERRENO * FACTOR_TERRENO
     
-    call calcula_factor_altura(      p_eac, p_simulacion);
-    call calcula_factor_excepcional( p_eac, p_simulacion);
-    call calcula_factor_frente_fondo(p_eac, p_simulacion);
-    call calcula_factor_guia_terreno(p_eac, p_simulacion);
-    call calcula_factor_superficie(  p_eac, p_simulacion);
+    call calcula_factor_altura(            p_eac, p_simulacion);
+    call calcula_factor_frente_fondo(      p_eac, p_simulacion);
+    call calcula_factor_superficie(        p_eac, p_simulacion);
+    call calcula_factores_excepcion_y_guia(p_eac, p_simulacion);
 
     update sim_linea lin
       join sim_predio pre
@@ -32,7 +31,7 @@ begin
            and aho.simulacion = p_simulacion
            and aho.cod_comuna = pre.cod_comuna
            and aho.cod_ah = lin.cod_ah
-       set lin.valor_unitario_uf = aho.valor_uf,
+       set -- lin.valor_unitario_uf = aho.valor_uf,
            lin.factor_comuna_ah  = coalesce(aho.factor, 1),
            lin.valor_unitario    = aho.valor_uf * coalesce(aho.factor, 1) * sim.factor_linea_terreno * sim.uf
      where lin.eac = p_eac

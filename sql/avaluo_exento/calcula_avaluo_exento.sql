@@ -32,7 +32,7 @@ begin
     
     -- exencion por excepciones, para partes (PA) y predios no compuestos (RI)
     update sim_predio p
-       set p.avaluo_exento = coalesce(p.factor_exencion_max * p.avaluo_total, 0)
+       set p.avaluo_exento = coalesce(p.factor_exencion * p.avaluo_total, 0)
      where p.eac = p_eac
        and p.simulacion = p_simulacion
        and p.tipo in ('PA', 'RI');

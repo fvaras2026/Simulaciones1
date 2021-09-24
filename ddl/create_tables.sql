@@ -63,13 +63,11 @@ create table beneficio_adulto_mayor
 (
     eac varchar(10) not null,
     simulacion decimal(4,0) not null default -1,
-    cod_comuna varchar(5) not null,
-    manzana varchar(5) not null,
     rol varchar(15) not null,
     contribucion_neta decimal(20,0) not null,
     contribucion_adicional decimal(20,0) not null,
     contribucion_sobretasa decimal(20,0) not null,
-    primary key (eac, simulacion, cod_comuna, manzana, rol)
+    primary key (eac, simulacion, rol)
 );
 
 create table calidad
@@ -189,7 +187,7 @@ create table factor_altura
     eac varchar(10) not null,
     simulacion decimal(4,0) not null default -1,
     cod_comuna varchar(5) not null,
-    cod_ah varchar(6) not null,
+    cod_ah varchar(6),
     -- cod_ubicacion varchar(5) not null, -- falta constraint con valores (o tabla codigos)
     piso_desde decimal(3,0) not null,
     piso_hasta decimal(3,0),
@@ -413,14 +411,22 @@ create table sim_linea
     rol varchar(15) not null,
     num_linea decimal(4,0) not null,
     tipo varchar(5) not null,
+    ano_construccion decimal(4,0),
     cod_comuna varchar(5),
     cod_ah varchar(6),
-    cod_clase varchar(5),
-    calidad decimal(2,0),
+    cod_clase_catastro varchar(5),
+    calidad_catastro decimal(2,0),
+    cod_clase_mapeo varchar(5),
+    calidad_mapeo decimal(2,0),
+    calidad_particular decimal(2,0),
+    cod_clase varchar(5) as (coalesce(cod_clase_mapeo, cod_clase_catastro)),
+    calidad decimal(2,0) as (coalesce(calidad_particular, calidad_mapeo, calidad_catastro)),
     superficie decimal(10,0) not null,
     frente decimal(8,2),
     fondo decimal(8,0),
     cuoc_frente_fondo decimal(8,3),
+    
+    -- factores lineas terreno
     factor_frente_fondo decimal(5,2) not null default 1,
     factor_superficie_general decimal(5,2) not null default 1,
     factor_superficie_particular decimal(5,2),
@@ -448,6 +454,8 @@ create table sim_linea
     factor_terreno decimal(5,2) as (case when factor_excepcion > 1 
                                          then factor_excepcion * factor_altura 
                                          else least(factor_excepcion, factor_frente_fondo_sup) * factor_altura end),
+
+    -- factores lineas construccion
     factor_depreciacion decimal(5,3) not null default 1,
     factor_guia_comercial decimal(5,2) not null default 1,
     factor_corrector_comercial decimal(5,2) not null default 1,
@@ -455,7 +463,7 @@ create table sim_linea
     factor_otros decimal(5,2) not null default 1,
     cod_condicion varchar(5),
     factor_condicion decimal(5,2) not null default 1,
-    valor_unitario_uf decimal(10,2),
+    -- valor_unitario_uf decimal(10,2),
     valor_unitario decimal(10,2),
     avaluo decimal(20,0) as (case when tipo = 'CO' then valor_unitario
                                                       * superficie
@@ -504,16 +512,16 @@ create table sim_predio
     cod_exencion2 varchar(5),
     ano_exencion2 decimal(4,0),
     factor_exencion2 decimal(4,2) not null default 0,
-    cod_exencion varchar(5), -- se obtiene de exencion_predio
-    factor_exencion decimal(4,2), -- se obtiene de exencion_predio
-    factor_exencion_max decimal(4,2) as (
-        greatest(factor_exencion1, factor_exencion2, factor_exencion)),
-    cod_exencion_max varchar(5) as (
-        case factor_exencion_max
+    cod_exencion_particular varchar(5), -- se obtiene de exencion_predio
+    factor_exencion_particular decimal(4,2), -- se obtiene de exencion_predio
+    factor_exencion decimal(4,2) as (
+        greatest(factor_exencion1, factor_exencion2, coalesce(factor_exencion_particular, 0))),
+    cod_exencion varchar(5) as (
+        case factor_exencion
              when 0 then null
              when factor_exencion1 then cod_exencion1
              when factor_exencion2 then cod_exencion2
-             when factor_exencion then cod_exencion
+             when factor_exencion_particular then cod_exencion_particular
              else null
         end),
     tasa_menor_anterior decimal(5,3) not null,
