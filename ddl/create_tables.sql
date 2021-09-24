@@ -411,6 +411,7 @@ create table sim_linea
     rol varchar(15) not null,
     num_linea decimal(4,0) not null,
     tipo varchar(5) not null,
+    ano_construccion decimal(4,0),
     cod_comuna varchar(5),
     cod_ah varchar(6),
     cod_clase_catastro varchar(5),
@@ -424,6 +425,8 @@ create table sim_linea
     frente decimal(8,2),
     fondo decimal(8,0),
     cuoc_frente_fondo decimal(8,3),
+    
+    -- factores lineas terreno
     factor_frente_fondo decimal(5,2) not null default 1,
     factor_superficie_general decimal(5,2) not null default 1,
     factor_superficie_particular decimal(5,2),
@@ -451,6 +454,8 @@ create table sim_linea
     factor_terreno decimal(5,2) as (case when factor_excepcion > 1 
                                          then factor_excepcion * factor_altura 
                                          else least(factor_excepcion, factor_frente_fondo_sup) * factor_altura end),
+
+    -- factores lineas construccion
     factor_depreciacion decimal(5,3) not null default 1,
     factor_guia_comercial decimal(5,2) not null default 1,
     factor_corrector_comercial decimal(5,2) not null default 1,

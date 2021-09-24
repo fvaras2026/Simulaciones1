@@ -15,7 +15,11 @@ begin
     -- else
     --     SIM_LINEA.FACTOR_FRENTE_FONDO_SUP = FACTOR_FRENTE_FONDO * FACTOR_SUPERFICIE
     --     SIM_LINEA.FACTOR_TERRENO = min(FACTOR_FRENTE_FONDO_SUP, FACTOR_EXCEPCION) * FACTOR_ALTURA
-    null;
+    
+    -- sim_linea.factor_terreno esta definido como columna calculada,
+    -- por eso este procedimiento no tiene codigo
+    -- (se mantiene la definicion por consistencia con el resto,
+    -- como lugar de especificacion)
 end;
 //
 

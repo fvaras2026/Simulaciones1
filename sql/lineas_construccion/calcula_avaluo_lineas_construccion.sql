@@ -7,19 +7,21 @@ create procedure calcula_avaluo_lineas_construccion(
     p_simulacion decimal(4,0)
 ) modifies sql data
 begin
--- Calcula avaluo de linea (de construccion), SIM_LINEA.AVALUO
---   SIM_LINEA.VALOR_UNITARIO = CALIDAD.VALOR_UF 
---                            * SIMULACION.FACTOR_LINEA_CONSTRUCCION 
---                            * SIMULACION.UF
---   SIM_LINEA.AVALUO = SUPERFICIE 
---                    * VALOR_UNITARIO 
---                    * FACTOR_DEPRECIACION 
---                    * FACTOR_GUIA_COMERCIAL 
---                    * FACTOR_CORRECTOR_COMERCIAL 
---                    * FACTOR_COMUNAL 
---                    * FACTOR_CONDICION 
---                    * FACTOR_OTROS
---   SIM_LINEA.AVALUO es una columna calculada
+    -- Calcula avaluo de linea (de construccion), SIM_LINEA.AVALUO
+    --   SIM_LINEA.VALOR_UNITARIO = CALIDAD.VALOR_UF 
+    --                            * SIMULACION.FACTOR_LINEA_CONSTRUCCION 
+    --                            * SIMULACION.UF
+    --   SIM_LINEA.AVALUO = SUPERFICIE 
+    --                    * VALOR_UNITARIO 
+    --                    * FACTOR_DEPRECIACION 
+    --                    * FACTOR_GUIA_COMERCIAL 
+    --                    * FACTOR_CORRECTOR_COMERCIAL 
+    --                    * FACTOR_COMUNAL 
+    --                    * FACTOR_CONDICION 
+    --                    * FACTOR_OTROS
+    --   SIM_LINEA.AVALUO es una columna calculada
+
+    call calcula_factor_depreciacion(p_eac, p_simulacion);
 
     update sim_linea lin
       join sim_predio pre
