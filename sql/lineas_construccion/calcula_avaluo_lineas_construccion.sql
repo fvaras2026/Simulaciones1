@@ -21,6 +21,7 @@ begin
     --                    * FACTOR_OTROS
     --   SIM_LINEA.AVALUO es una columna calculada
 
+    call calcula_factor_comercial(   p_eac, p_simulacion);
     call calcula_factor_depreciacion(p_eac, p_simulacion);
 
     update sim_linea lin
