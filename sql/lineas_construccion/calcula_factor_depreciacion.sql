@@ -10,7 +10,7 @@ begin
     -- Calcula factor de depreciacion, SIM_LINEA.FACTOR_DEPRECIACION (default 1)
     -- si LINEA.ANO_CONSTRUCCION < EAC.ANO
     --    SIM_LINEA.FACTOR_DEPRECIACION = 1 - min(CLASE.MAX_DEPRECIACION, (EAC.ANO - LINEA.ANO_CONSTRUCCION) * CLASE.DEPRECIACION)
-    
+
     update sim_linea lin
       join eac
             on eac.eac = p_eac
