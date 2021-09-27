@@ -15,15 +15,15 @@ begin
 
     -- (se calcula primero para partes) (se omiten bienes comunes)
     --   Para predios en comunas en TASA_COMUNA, con tasa = 0
-    --     SIM_PREDIO.AVALUO_EXENTO = AVALUO_TOTAL
+    --     SIM_PREDIO.AVALUO_EXENTO_ANTERIOR_AJUSTADO = AVALUO_TOTAL
     --   Para predios con TIPO = 'PA'
-    --     SIM_PREDIO.AVALUO_EXENTO = max(EXENCION[COD_EXENCIONn].FACTOR, EXENCION_PREDIO.FACTOR) * AVALUO_TOTAL (con ANO_EXENCIONn >= EAC.ANO)
-    --   Para predios compuestos
-    --     SIM_PREDIO.AVALUO_EXENTO = sum(SIM_PREDIO[parte].AVALUO_EXENTO)
+    --     SIM_PREDIO.AVALUO_EXENTO_ANTERIOR_AJUSTADO = max(EXENCION[COD_EXENCIONn].FACTOR, EXENCION_PREDIO.FACTOR) * AVALUO_TOTAL (con ANO_EXENCIONn >= EAC.ANO)
+    --   Para predios compuestos (TODO: ver nota de mas abajo)
+    --     SIM_PREDIO.AVALUO_EXENTO_ANTERIOR_AJUSTADO = sum(SIM_PREDIO[parte].AVALUO_EXENTO)
     --   Para predios no compuestos
-    --     SIM_PREDIO.AVALUO_EXENTO = max(EXENCION[COD_EXENCIONn].FACTOR, EXENCION_PREDIO.FACTOR) * AVALUO_TOTAL (con ANO_EXENCIONn >= EAC.ANO)
+    --     SIM_PREDIO.AVALUO_EXENTO_ANTERIOR_AJUSTADO = max(EXENCION[COD_EXENCIONn].FACTOR, EXENCION_PREDIO.FACTOR) * AVALUO_TOTAL (con ANO_EXENCIONn >= EAC.ANO)
     --   Para predios habitacionales (COD_DESTINO = 'H', compuestos o no)
-    --     SIM_PREDIO.AVALUO_EXENTO = max(AVALUO_EXENTO, SIMULACION.AVALUO_EXENTO_HAB_PROYECTADO)
+    --     SIM_PREDIO.AVALUO_EXENTO_ANTERIOR_AJUSTADO = max(AVALUO_EXENTO_ANTERIOR_AJUSTADO, SIMULACION.AVALUO_EXENTO_HAB_ANTERIOR)
 
     -- exencion total para predios en comunas en TASA_COMUNA, con tasa 0
     update sim_predio p
@@ -32,12 +32,12 @@ begin
      where p.eac = p_eac
        and p.simulacion = p_simulacion;
     
-    -- exencion por excepciones, para partes (PA) y predios no compuestos (RI)
+    -- exencion por excepciones, para copropiedades (CO), partes (PA) y predios no compuestos (RI)
     update sim_predio p
        set p.avaluo_exento_anterior_ajustado = coalesce(p.factor_exencion * p.avaluo_total_anterior, 0)
      where p.eac = p_eac
        and p.simulacion = p_simulacion
-       and p.tipo in ('PA', 'RI');
+       and p.tipo in ('CO', 'PA', 'RI');
     
     -- exencion para predios compuestos
     update sim_predio p
@@ -57,13 +57,16 @@ begin
        and p.simulacion = p_simulacion
        and p.tipo = 'RP';
     
+    -- TODO: falta comparar una eventual exencion en el predio compuesto con la exencion de sus partes,
+    --       si la exencion del predio compuesto fuese mayor nos quedamos con ella
+
     -- para predios habitacionales, se asigna avaluo exento habitacional proyectado,
     -- si el calculado fuese menor
     update sim_predio p
       join simulacion s
             on s.eac = p_eac
            and s.simulacion = p_simulacion
-       set p.avaluo_exento_anterior_ajustado = least(s.avaluo_exento_hab_anterior, p.avaluo_total_anterior)
+       set p.avaluo_exento_anterior_ajustado = least(s.avaluo_exento_hab_anterior, p.avaluo_total_anterior) -- least para no excederse del monto del predio
      where p.eac = p_eac
        and p.simulacion = p_simulacion
        and p.tipo in ('RI', 'RP')

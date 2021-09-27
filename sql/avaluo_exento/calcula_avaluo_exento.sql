@@ -30,12 +30,14 @@ begin
      where p.eac = p_eac
        and p.simulacion = p_simulacion;
     
-    -- exencion por excepciones, para partes (PA) y predios no compuestos (RI)
+    -- exencion por excepciones, para copropiedades (CO), partes (PA) y predios no compuestos (RI)
     update sim_predio p
        set p.avaluo_exento = coalesce(p.factor_exencion * p.avaluo_total, 0)
      where p.eac = p_eac
        and p.simulacion = p_simulacion
-       and p.tipo in ('PA', 'RI');
+       and p.tipo in ('CO', 'PA', 'RI');
+
+-- lo anterior deberia ser para tipo not in (BC, RP)
     
     -- exencion para predios compuestos
     update sim_predio p
@@ -55,6 +57,8 @@ begin
        and p.simulacion = p_simulacion
        and p.tipo = 'RP';
     
+    -- TODO: revisar exencion de predios compuestos!
+ 
     -- para predios habitacionales, se asigna avaluo exento habitacional proyectado,
     -- si el calculado fuese menor
     update sim_predio p

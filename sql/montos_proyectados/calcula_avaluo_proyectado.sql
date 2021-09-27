@@ -10,7 +10,7 @@ procedure calcula_avaluo_proyectado(
 ) modifies sql data
 begin
     -- Calcula SIMULACION.AVALUO_EXENTO_HAB_PROYECTADO y SIMULACION.AVALUO_CAMBIO_TASA_PROYECTADO:
-    --   SIMULACION.AVALUO_TOTAL_ANTERIOR = sum(PREDIO_EAC.AVALUO_TOTAL_ANTERIOR), omitiendo partes, 
+    --   SIMULACION.AVALUO_TOTAL_ANTERIOR = sum(SIM_PREDIO.AVALUO_TOTAL_ANTERIOR), omitiendo partes, 
     --       bienes comunes, y predios con ANO_VIGENCIA_DESDE (confirmar) >= EAC.ANO
     --   SIMULACION.AVALUO_TOTAL = sum(SIM_PREDIO.AVALUO_TOTAL), omitiendo partes, 
     --       bienes comunes, y predios con ANO_VIGENCIA_DESDE (confirmar) >= EAC.ANO
