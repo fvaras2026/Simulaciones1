@@ -26,23 +26,21 @@ begin
     -- exencion total para predios en comunas en TASA_COMUNA, con tasa 0
     update sim_predio p
       join tasa_comuna c on c.cod_comuna = p.cod_comuna and c.tasa = 0
-       set p.avaluo_exento = coalesce(p.avaluo_total, 0)
+       set p.avaluo_exento_comuna = coalesce(p.avaluo_total, 0)
      where p.eac = p_eac
        and p.simulacion = p_simulacion;
     
-    -- exencion por excepciones, para copropiedades (CO), partes (PA) y predios no compuestos (RI)
+    -- exencion por excepciones, omitiendo bienes comunes (no tienen exencion)
     update sim_predio p
-       set p.avaluo_exento = coalesce(p.factor_exencion * p.avaluo_total, 0)
+       set p.avaluo_exento_factor = coalesce(p.factor_exencion * p.avaluo_total, 0)
      where p.eac = p_eac
        and p.simulacion = p_simulacion
-       and p.tipo in ('CO', 'PA', 'RI');
+       and p.tipo != 'BC';
 
--- lo anterior deberia ser para tipo not in (BC, RP)
-    
     -- exencion para predios compuestos
     update sim_predio p
       join (select pc.rol_predio,
-                   sum(pa.avaluo_exento) avaluo_exento
+                   sum(pa.avaluo_exento_partes) avaluo_exento
               from sim_predio_compuesto pc
               join sim_predio pa
                     on pa.eac = p_eac
@@ -52,25 +50,22 @@ begin
                and pc.simulacion = p_simulacion
              group by pc.rol_predio) partes
             on partes.rol_predio = p.rol 
-       set p.avaluo_exento = coalesce(partes.avaluo_exento, 0)
+       set p.avaluo_exento_partes = coalesce(partes.avaluo_exento, 0)
      where p.eac = p_eac
        and p.simulacion = p_simulacion
        and p.tipo = 'RP';
     
-    -- TODO: revisar exencion de predios compuestos!
- 
-    -- para predios habitacionales, se asigna avaluo exento habitacional proyectado,
-    -- si el calculado fuese menor
+    -- para predios habitacionales, se asigna avaluo exento habitacional proyectado
     update sim_predio p
       join simulacion s
             on s.eac = p_eac
            and s.simulacion = p_simulacion
-       set p.avaluo_exento = least(s.avaluo_exento_hab_proyectado, p.avaluo_total)
+       set p.avaluo_exento_habitacional = least(s.avaluo_exento_hab_proyectado, p.avaluo_total)
+                                        -- least para no excederse del monto del predio
      where p.eac = p_eac
        and p.simulacion = p_simulacion
        and p.tipo in ('RI', 'RP')
-       and p.cod_destino = 'H'
-       and p.avaluo_exento < s.avaluo_exento_hab_proyectado;
+       and p.cod_destino = 'H';
 end;
 //
 

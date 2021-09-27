@@ -530,7 +530,15 @@ create table sim_predio
     tasa_mayor decimal(5,3) not null,
     avaluo_total_anterior decimal(20,0) not null,
     avaluo_exento_anterior decimal(20,0) not null,
-    avaluo_exento_anterior_ajustado decimal(20,0),
+    avaluo_exento_comuna_anterior decimal(20,0) not null default 0,
+    avaluo_exento_factor_anterior decimal(20,0) not null default 0,
+    avaluo_exento_partes_anterior decimal(20,0) not null default 0,
+    avaluo_exento_habita_anterior decimal(20,0) not null default 0,
+    avaluo_exento_anterior_ajustado decimal(20,0) as (
+        greatest(avaluo_exento_comuna_anterior,
+                 avaluo_exento_factor_anterior,
+                 avaluo_exento_partes_anterior,
+                 avaluo_exento_habita_anterior)),
     avaluo_lineas_terreno decimal(20,0) not null default 0,
     avaluo_lineas_construccion decimal(20,0) not null default 0,
     avaluo_global decimal(20,0) not null default 0,
@@ -543,8 +551,15 @@ create table sim_predio
         + avaluo_global * factor_avaluo_global
         + avaluo_partes
         + avaluo_bienes_comunes),
-    avaluo_exento_factor decimal(20,2) not null default 0,
-    avaluo_exento decimal(20,0) not null default 0,
+    avaluo_exento_comuna decimal(20,0) not null default 0,
+    avaluo_exento_factor decimal(20,0) not null default 0,
+    avaluo_exento_partes decimal(20,0) not null default 0,
+    avaluo_exento_habitacional decimal(20,0) not null default 0,
+    avaluo_exento decimal(20,0) as (
+        greatest(avaluo_exento_comuna,
+                 avaluo_exento_factor,
+                 avaluo_exento_partes,
+                 avaluo_exento_habitacional)),
     avaluo_afecto decimal(20,0) as (avaluo_total - avaluo_exento),
     hay_reavaluo decimal(1,0) not null,
     hay_sobretasa decimal(1,0) not null,
@@ -660,7 +675,6 @@ create table simulacion
     variacion_avaluo decimal(5,3) as (case when avaluo_total_anterior = 0 then 0 else avaluo_total / avaluo_total_anterior end),
     avaluo_exento_hab_proyectado decimal(20,2) as (variacion_avaluo * avaluo_exento_hab_anterior),
     avaluo_cambio_tasa_proyectado decimal(20,2) as (variacion_avaluo * avaluo_cambio_tasa_anterior),
-    avaluo_cambio_tasa decimal(20,2) as (avaluo_cambio_tasa_proyectado), -- TODO: revisar si esto es correcto! (por ahora se usa en contribuciones) SI ES CORRECTO, EL VALOR QUE SE USA ES EL PROYECTADO
     primary key (eac, simulacion)
 );
 
