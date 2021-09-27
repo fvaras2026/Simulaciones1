@@ -30,73 +30,47 @@ begin
        and lin.simulacion = p_simulacion
        and lin.tipo = 'CO';
 
-    -- se registra sim_linea.calidad particular a partir de calidad_linea, a nivel de comuna
+    -- se registra sim_linea.calidad_particular a partir de calidad_linea
     update sim_linea lin
       join sim_predio pre
             on pre.eac = p_eac
            and pre.simulacion = p_simulacion
            and pre.rol = lin.rol
-      join calidad_linea cli
-            on cli.eac = p_eac
-           and cli.simulacion = p_simulacion
-           and cli.cod_comuna = pre.cod_comuna
-           and cli.manzana is null
-           and cli.rol is null
-           and cli.num_linea is null
-       set lin.calidad_particular = cli.calidad
+      left join calidad_linea cli_lin -- calidad configurada a nivel de linea
+            on cli_lin.eac = p_eac
+           and cli_lin.simulacion = p_simulacion
+           and cli_lin.rol = lin.rol
+           and cli_lin.num_linea = lin.num_linea
+      left join calidad_linea cli_pre -- calidad configurada a nivel de predio
+            on cli_pre.eac = p_eac
+           and cli_pre.simulacion = p_simulacion
+           and cli_pre.rol = lin.rol
+           and cli_pre.num_linea is null
+      left join calidad_linea cli_man -- calidad configurada a nivel de manzana
+            on cli_man.eac = p_eac
+           and cli_man.simulacion = p_simulacion
+           and cli_man.cod_comuna = pre.cod_comuna
+           and cli_man.manzana = pre.manzana
+           and cli_man.rol is null
+           and cli_man.num_linea is null
+      left join calidad_linea cli_com -- calidad configurada a nivel de comuna
+            on cli_com.eac = p_eac
+           and cli_com.simulacion = p_simulacion
+           and cli_com.cod_comuna = pre.cod_comuna
+           and cli_com.manzana is null
+           and cli_com.rol is null
+           and cli_com.num_linea is null
+       set lin.calidad_particular = coalesce(cli_lin.calidad,
+                                             cli_pre.calidad,
+                                             cli_man.calidad,
+                                             cli_com.calidad)
      where lin.eac = p_eac
        and lin.simulacion = p_simulacion
-       and lin.tipo = 'CO';
-
-    -- se registra sim_linea.calidad particular a partir de calidad_linea, a nivel de manzana
-    update sim_linea lin
-      join sim_predio pre
-            on pre.eac = p_eac
-           and pre.simulacion = p_simulacion
-           and pre.rol = lin.rol
-      join calidad_linea cli
-            on cli.eac = p_eac
-           and cli.simulacion = p_simulacion
-           and cli.cod_comuna = pre.cod_comuna
-           and cli.manzana = pre.manzana
-           and cli.rol is null
-           and cli.num_linea is null
-       set lin.calidad_particular = cli.calidad
-     where lin.eac = p_eac
-       and lin.simulacion = p_simulacion
-       and lin.tipo = 'CO';
-
-    -- se registra sim_linea.calidad particular a partir de calidad_linea, a nivel de rol
-    update sim_linea lin
-      join sim_predio pre
-            on pre.eac = p_eac
-           and pre.simulacion = p_simulacion
-           and pre.rol = lin.rol
-      join calidad_linea cli
-            on cli.eac = p_eac
-           and cli.simulacion = p_simulacion
-           and cli.rol = lin.rol
-           and cli.num_linea is null
-       set lin.calidad_particular = cli.calidad
-     where lin.eac = p_eac
-       and lin.simulacion = p_simulacion
-       and lin.tipo = 'CO';
-
-    -- se registra sim_linea.calidad particular a partir de calidad_linea, a nivel de linea
-    update sim_linea lin
-      join sim_predio pre
-            on pre.eac = p_eac
-           and pre.simulacion = p_simulacion
-           and pre.rol = lin.rol
-      join calidad_linea cli
-            on cli.eac = p_eac
-           and cli.simulacion = p_simulacion
-           and cli.rol = lin.rol
-           and cli.num_linea = lin.num_linea
-       set lin.calidad_particular = cli.calidad
-     where lin.eac = p_eac
-       and lin.simulacion = p_simulacion
-       and lin.tipo = 'CO';
+       and lin.tipo = 'CO'
+       and (cli_lin.eac is not null or
+            cli_pre.eac is not null or
+            cli_man.eac is not null or
+            cli_com.eac is not null);
 end;
 //
 

@@ -20,83 +20,59 @@ begin
     
     -- COD_EXCEPCION, FACTOR_EXCEPCION y FACTOR_GUIA_TERRENO se sobre-escriben desde 
     -- FACTOR_PREDIO_AH, con match (comuna,manzana,predio,ah)
-    
-    -- se registra el factor excepcional configurado a nivel de comuna
+
+    -- se registra el factor excepcional desde factor_predio_ah
     update sim_linea lin
       join sim_predio pre
             on pre.eac = p_eac
            and pre.simulacion = p_simulacion
            and pre.rol = lin.rol
-      join factor_predio_ah fpa
-            on fpa.eac = p_eac
-           and fpa.simulacion = p_simulacion
-           and fpa.cod_comuna = pre.cod_comuna
-           and fpa.cod_ah is null
-           and fpa.manzana is null
-           and fpa.rol is null
-       set lin.cod_excepcion_particular = fpa.cod_excepcion,
-           lin.factor_excepcion_particular = fpa.factor_excepcion,
-           lin.factor_guia_terreno = fpa.factor_guia_terreno
+      left join factor_predio_ah fpa_pre -- factor excepcional configurado a nivel de predio
+            on fpa_pre.eac = p_eac
+           and fpa_pre.simulacion = p_simulacion
+           and fpa_pre.rol = pre.rol
+      left join factor_predio_ah fpa_man -- factor excepcional configurado a nivel de manzana
+            on fpa_man.eac = p_eac
+           and fpa_man.simulacion = p_simulacion
+           and fpa_man.cod_comuna = pre.cod_comuna
+           and fpa_man.cod_ah = lin.cod_ah
+           and fpa_man.manzana = pre.manzana
+           and fpa_man.rol is null
+      left join factor_predio_ah fpa_arh -- factor excepcional configurado a nivel de area homogenea
+            on fpa_arh.eac = p_eac
+           and fpa_arh.simulacion = p_simulacion
+           and fpa_arh.cod_comuna = pre.cod_comuna
+           and fpa_arh.cod_ah = lin.cod_ah
+           and fpa_arh.manzana is null
+           and fpa_arh.rol is null
+      left join factor_predio_ah fpa_com -- factor excepcional configurado a nivel de comuna
+            on fpa_com.eac = p_eac
+           and fpa_com.simulacion = p_simulacion
+           and fpa_com.cod_comuna = pre.cod_comuna
+           and fpa_com.cod_ah is null
+           and fpa_com.manzana is null
+           and fpa_com.rol is null
+       set lin.cod_excepcion_particular    = coalesce(fpa_pre.cod_excepcion,
+                                                      fpa_man.cod_excepcion,
+                                                      fpa_arh.cod_excepcion,
+                                                      fpa_com.cod_excepcion),
+           lin.factor_excepcion_particular = coalesce(fpa_pre.factor_excepcion, 
+                                                      fpa_man.factor_excepcion, 
+                                                      fpa_arh.factor_excepcion, 
+                                                      fpa_com.factor_excepcion, 
+                                                      1),
+           lin.factor_guia_terreno         = coalesce(fpa_pre.factor_guia_terreno, 
+                                                      fpa_man.factor_guia_terreno, 
+                                                      fpa_arh.factor_guia_terreno, 
+                                                      fpa_com.factor_guia_terreno, 
+                                                      1)
      where lin.eac = p_eac
        and lin.simulacion = p_simulacion
-       and lin.tipo in ('TA', 'TN');
-    
-    -- se registra el factor excepcional configurado a nivel de area homogenea
-    update sim_linea lin
-      join sim_predio pre
-            on pre.eac = p_eac
-           and pre.simulacion = p_simulacion
-           and pre.rol = lin.rol
-      join factor_predio_ah fpa
-            on fpa.eac = p_eac
-           and fpa.simulacion = p_simulacion
-           and fpa.cod_comuna = pre.cod_comuna
-           and fpa.cod_ah = lin.cod_ah
-           and fpa.manzana is null
-           and fpa.rol is null
-       set lin.cod_excepcion_particular = coalesce(fpa.cod_excepcion, lin.cod_excepcion_particular),
-           lin.factor_excepcion_particular = coalesce(fpa.factor_excepcion, lin.factor_excepcion_particular),
-           lin.factor_guia_terreno = coalesce(fpa.factor_guia_terreno, lin.factor_guia_terreno)
-     where lin.eac = p_eac
-       and lin.simulacion = p_simulacion
-       and lin.tipo in ('TA', 'TN');
-    
-    -- se registra el factor excepcional configurado a nivel de manzana
-    update sim_linea lin
-      join sim_predio pre
-            on pre.eac = p_eac
-           and pre.simulacion = p_simulacion
-           and pre.rol = lin.rol
-      join factor_predio_ah fpa
-            on fpa.eac = p_eac
-           and fpa.simulacion = p_simulacion
-           and fpa.cod_comuna = pre.cod_comuna
-           and fpa.cod_ah = lin.cod_ah
-           and fpa.manzana = pre.manzana
-           and fpa.rol is null
-       set lin.cod_excepcion_particular = coalesce(fpa.cod_excepcion, lin.cod_excepcion_particular),
-           lin.factor_excepcion_particular = coalesce(fpa.factor_excepcion, lin.factor_excepcion_particular),
-           lin.factor_guia_terreno = coalesce(fpa.factor_guia_terreno, lin.factor_guia_terreno)
-     where lin.eac = p_eac
-       and lin.simulacion = p_simulacion
-       and lin.tipo in ('TA', 'TN');
-    
-    -- se registra el factor excepcional configurado a nivel de rol
-    update sim_linea lin
-      join sim_predio pre
-            on pre.eac = p_eac
-           and pre.simulacion = p_simulacion
-           and pre.rol = lin.rol
-      join factor_predio_ah fpa
-            on fpa.eac = p_eac
-           and fpa.simulacion = p_simulacion
-           and fpa.rol = pre.rol
-       set lin.cod_excepcion_particular = coalesce(fpa.cod_excepcion, lin.cod_excepcion_particular),
-           lin.factor_excepcion_particular = coalesce(fpa.factor_excepcion, lin.factor_excepcion_particular),
-           lin.factor_guia_terreno = coalesce(fpa.factor_guia_terreno, lin.factor_guia_terreno)
-     where lin.eac = p_eac
-       and lin.simulacion = p_simulacion
-       and lin.tipo in ('TA', 'TN');
+       and lin.tipo in ('TA', 'TN')
+       and (fpa_pre.eac is not null or
+            fpa_man.eac is not null or
+            fpa_arh.eac is not null or
+            fpa_com.eac is not null);
 end;
 //
 
