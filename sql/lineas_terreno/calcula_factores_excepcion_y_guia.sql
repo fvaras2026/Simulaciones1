@@ -5,8 +5,7 @@ delimiter //
 create 
 -- definer = jnavarro 
 procedure calcula_factores_excepcion_y_guia(
-    p_eac varchar(10),
-    p_simulacion decimal(4,0)
+    p_id_simulacion int
 ) modifies sql data
 begin
     -- Calcula factor caso excepcional, SIM_LINEA.COD_EXCEPCION, SIM_LINEA.FACTOR_EXCEPCION 
@@ -24,30 +23,25 @@ begin
     -- se registra el factor excepcional desde factor_predio_ah
     update sim_linea lin
       join sim_predio pre
-            on pre.eac = p_eac
-           and pre.simulacion = p_simulacion
+            on pre.id_simulacion = p_id_simulacion
            and pre.rol = lin.rol
       left join factor_predio_ah fpa_pre -- factor excepcional configurado a nivel de predio
-            on fpa_pre.eac = p_eac
-           and fpa_pre.simulacion = p_simulacion
+            on fpa_pre.id_simulacion = p_id_simulacion
            and fpa_pre.rol = pre.rol
       left join factor_predio_ah fpa_man -- factor excepcional configurado a nivel de manzana
-            on fpa_man.eac = p_eac
-           and fpa_man.simulacion = p_simulacion
+            on fpa_man.id_simulacion = p_id_simulacion
            and fpa_man.cod_comuna = pre.cod_comuna
            and fpa_man.cod_ah = lin.cod_ah
            and fpa_man.manzana = pre.manzana
            and fpa_man.rol is null
       left join factor_predio_ah fpa_arh -- factor excepcional configurado a nivel de area homogenea
-            on fpa_arh.eac = p_eac
-           and fpa_arh.simulacion = p_simulacion
+            on fpa_arh.id_simulacion = p_id_simulacion
            and fpa_arh.cod_comuna = pre.cod_comuna
            and fpa_arh.cod_ah = lin.cod_ah
            and fpa_arh.manzana is null
            and fpa_arh.rol is null
       left join factor_predio_ah fpa_com -- factor excepcional configurado a nivel de comuna
-            on fpa_com.eac = p_eac
-           and fpa_com.simulacion = p_simulacion
+            on fpa_com.id_simulacion = p_id_simulacion
            and fpa_com.cod_comuna = pre.cod_comuna
            and fpa_com.cod_ah is null
            and fpa_com.manzana is null
@@ -66,13 +60,12 @@ begin
                                                       fpa_arh.factor_guia_terreno, 
                                                       fpa_com.factor_guia_terreno, 
                                                       1)
-     where lin.eac = p_eac
-       and lin.simulacion = p_simulacion
+     where lin.id_simulacion = p_id_simulacion
        and lin.tipo in ('TA', 'TN')
-       and (fpa_pre.eac is not null or
-            fpa_man.eac is not null or
-            fpa_arh.eac is not null or
-            fpa_com.eac is not null);
+       and (fpa_pre.id_simulacion is not null or
+            fpa_man.id_simulacion is not null or
+            fpa_arh.id_simulacion is not null or
+            fpa_com.id_simulacion is not null);
 end;
 //
 

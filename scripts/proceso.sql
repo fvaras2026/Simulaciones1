@@ -30,4 +30,4 @@ source sql/setup/setup.sql;
 source sql/setup/pruebas.sql;
 
 -- proceso
-call procesa_simulacion('14', 'P', 'prueba', @simulacion);
+call procesa_simulacion('14', 'A', 'P', 'prueba', @simulacion, @id_simulacion);

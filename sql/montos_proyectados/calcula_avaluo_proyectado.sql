@@ -5,8 +5,7 @@ delimiter //
 create 
 -- definer = jnavarro 
 procedure calcula_avaluo_proyectado(
-    p_eac varchar(10),
-    p_simulacion decimal(4,0)
+    p_id_simulacion int
 ) modifies sql data
 begin
     -- Calcula SIMULACION.AVALUO_EXENTO_HAB_PROYECTADO y SIMULACION.AVALUO_CAMBIO_TASA_PROYECTADO:
@@ -24,18 +23,17 @@ begin
     select sum(p.avaluo_total_anterior), sum(p.avaluo_total)
       into l_avaluo_total_anterior, l_avaluo_total
       from sim_predio p
-      join eac e on e.eac = p_eac
-     where p.eac = p_eac
-       and p.simulacion = p_simulacion
+      join simulacion s on s.id = p_id_simulacion
+      join eac e on e.eac = s.eac
+     where p.id_simulacion = p_id_simulacion
        and p.tipo not in ('BC', 'PA')
        and p.ano_vigencia_desde < e.ano;
 
     update simulacion sim
-      join eac e on e.eac = p_eac
+      join eac e on e.eac = sim.eac
        set sim.avaluo_total_anterior = l_avaluo_total_anterior,
            sim.avaluo_total = l_avaluo_total
-     where sim.eac = p_eac
-       and sim.simulacion = p_simulacion;
+     where sim.id = p_id_simulacion;
 end;
 //
 

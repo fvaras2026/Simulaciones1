@@ -7,12 +7,14 @@ create
 -- definer = jnavarro
 procedure crea_simulacion(
     p_eac varchar(10),
+    p_origen varchar(5),
     p_tipo varchar(5), -- 'P (con poblamiento), R (con refresco), T (solo modificacion de tasas)'
     p_descripcion varchar(100),
-    inout p_simulacion int
+    inout p_simulacion int,
+    out p_id_simulacion int
 ) modifies sql data
 begin
-    declare l_simulacion int;
+    -- declare l_simulacion int;
     
     if p_simulacion is null then
         select coalesce(max(simulacion), 0) + 1
@@ -24,6 +26,7 @@ begin
     -- se agrega registro correspondiente a simulacion
     insert into simulacion(
            eac,
+           origen,
            simulacion,
            tipo,
            es_final,
@@ -45,7 +48,8 @@ begin
            avaluo_exento_hab_anterior,
            avaluo_cambio_tasa_anterior
     )
-    select eac,
+    select p_eac,
+           p_origen,
            p_simulacion,
            p_tipo,
            0,
@@ -67,22 +71,27 @@ begin
            avaluo_exento_hab_anterior,
            avaluo_cambio_tasa_anterior
       from simulacion
-     where eac = p_eac
-       and simulacion = -1;
+     where id = -1;
     
+    -- TODO: ver si esto puede obtenerse directamente en el insert anterior
+    select id
+      into p_id_simulacion
+      from simulacion
+     where eac = p_eac
+       and origen = p_origen
+       and simulacion = p_simulacion;
+  
     -- replicacion entradas
 
     insert into area_homogenea(
-           eac,
-           simulacion,
+           id_simulacion,
            cod_comuna,
            cod_ah,
            nombre_ah,
            factor,
            superficie_maxima,
            valor_uf)
-    select eac,
-           p_simulacion,
+    select p_id_simulacion,
            cod_comuna,
            cod_ah,
            nombre_ah,
@@ -90,144 +99,117 @@ begin
            superficie_maxima,
            valor_uf
       from area_homogenea
-     where eac = p_eac
-       and simulacion = -1;
+     where id_simulacion = -1;
 
     insert into grupo_comunal(
-           eac,
-           simulacion,
+           id_simulacion,
            cod_grupo_comunal)
-    select eac,
-           p_simulacion,
+    select p_id_simulacion,
            cod_grupo_comunal
       from grupo_comunal
-     where eac = p_eac
-       and simulacion = -1;
+     where id_simulacion = -1;
 
     insert into comuna_grupo_comunal(
-           eac,
-           simulacion,
+           id_simulacion,
            cod_grupo_comunal,
            cod_comuna)
-    select eac,
-           p_simulacion,
+    select p_id_simulacion,
            cod_grupo_comunal,
            cod_comuna
       from comuna_grupo_comunal
-     where eac = p_eac
-       and simulacion = -1;
+     where id_simulacion = -1;
 
     insert into clase(
-           eac,
-           simulacion,
+           id_simulacion,
            cod_clase,
            tipo,
            depreciacion,
            max_depreciacion,
            descripcion)
-    select eac,
-           p_simulacion,
+    select p_id_simulacion,
            cod_clase,
            tipo,
            depreciacion,
            max_depreciacion,
            descripcion
       from clase
-     where eac = p_eac
-       and simulacion = -1;
+     where id_simulacion = -1;
 
     insert into calidad(
-           eac,
-           simulacion,
+           id_simulacion,
            cod_clase,
            calidad,
            valor_uf,
            descripcion)
-    select eac,
-           p_simulacion,
+    select p_id_simulacion,
            cod_clase,
            calidad,
            valor_uf,
            descripcion
       from calidad
-     where eac = p_eac
-       and simulacion = -1;
+     where id_simulacion = -1;
 
     insert into mapeo_clase_calidad(
-           eac_origen,
+           id_simulacion_origen,
            cod_clase_origen,
            calidad_origen,
-           eac,
-           simulacion,
+           id_simulacion,
            cod_clase,
            calidad)
-    select eac_origen,
+    select id_simulacion_origen,
            cod_clase_origen,
            calidad_origen,
-           eac,
-           p_simulacion,
+           p_id_simulacion,
            cod_clase,
            calidad
       from mapeo_clase_calidad
-     where eac = p_eac
-       and simulacion = -1;
+     where id_simulacion = -1;
 
     insert into calidad_linea(
-           eac,
-           simulacion,
+           id_simulacion,
            cod_comuna,
            manzana,
            rol,
            num_linea,
            calidad)
-    select eac,
-           p_simulacion,
+    select p_id_simulacion,
            cod_comuna,
            manzana,
            rol,
            num_linea,
            calidad
       from calidad_linea
-     where eac = p_eac
-       and simulacion = -1;
+     where id_simulacion = -1;
 
     insert into exencion_predio(
-           eac,
-           simulacion,
+           id_simulacion,
            rol,
            cod_exencion,
            factor_exencion)
-    select eac,
-           p_simulacion,
+    select p_id_simulacion,
            rol,
            cod_exencion,
            factor_exencion
       from exencion_predio
-     where eac = p_eac
-       and simulacion = -1;
+     where id_simulacion = -1;
 
     insert into sobretasa_predio(
-           eac,
-           simulacion,
+           id_simulacion,
            rol)
-    select eac,
-           p_simulacion,
+    select p_simulacion,
            rol
       from sobretasa_predio
-     where eac = p_eac
-       and simulacion = -1;
+     where id_simulacion = -1;
 
     insert into factor_altura(
-           eac,
-           simulacion,
+           id_simulacion,
            cod_comuna,
            cod_ah,
            -- cod_ubicacion,
            piso_desde,
            piso_hasta,
            factor)
-    select eac,
-           p_simulacion,
+    select p_id_simulacion,
            cod_comuna,
            cod_ah,
            -- cod_ubicacion,
@@ -235,33 +217,27 @@ begin
            piso_hasta,
            factor
       from factor_altura
-     where eac = p_eac
-       and simulacion = -1;
+     where id_simulacion = -1;
     
     insert into factor_avaluo_global(
-           eac,
-           simulacion,
+           id_simulacion,
            eac_origen,
            factor)
-    select eac,
-           p_simulacion,
+    select p_id_simulacion,
            eac_origen,
            factor
       from factor_avaluo_global
-     where eac = p_eac
-       and simulacion = -1;
+     where id_simulacion = -1;
     
     insert into factor_comercial(
-           eac,
-           simulacion,
+           id_simulacion,
            cod_comuna,
            manzana,
            rol,
            num_linea,
            factor_guia,
            factor_corrector)
-    select eac,
-           p_simulacion,
+    select p_id_simulacion,
            cod_comuna,
            manzana,
            rol,
@@ -269,27 +245,22 @@ begin
            factor_guia,
            factor_corrector
       from factor_comercial
-     where eac = p_eac
-       and simulacion = -1;
+     where id_simulacion = -1;
     
     insert into factor_frente_fondo(
-           eac,
-           simulacion,
+           id_simulacion,
            inicio_cuo,
            fin_cuo,
            factor)
-    select eac,
-           p_simulacion,
+    select p_id_simulacion,
            inicio_cuo,
            fin_cuo,
            factor
       from factor_frente_fondo
-     where eac = p_eac
-       and simulacion = -1;
+     where id_simulacion = -1;
 
     insert into factor_predio_ah(
-           eac,
-           simulacion,
+           id_simulacion,
            cod_comuna,
            cod_ah,
            manzana,
@@ -297,8 +268,7 @@ begin
            cod_excepcion,
            factor_excepcion,
            factor_guia_terreno)
-    select eac,
-           p_simulacion,
+    select p_id_simulacion,
            cod_comuna,
            cod_ah,
            manzana,
@@ -307,46 +277,38 @@ begin
            factor_excepcion,
            factor_guia_terreno
       from factor_predio_ah
-     where eac = p_eac
-       and simulacion = -1;
+     where id_simulacion = -1;
     
     insert into factor_superficie(
-           eac,
-           simulacion,
+           id_simulacion,
            cod_comuna,
            cod_ah,
            superficie_desde,
            superficie_hasta,
            factor)
-    select eac,
-           p_simulacion,
+    select p_id_simulacion,
            cod_comuna,
            cod_ah,
            superficie_desde,
            superficie_hasta,
            factor
       from factor_superficie
-     where eac = p_eac
-       and simulacion = -1;
+     where id_simulacion = -1;
 
     insert into tasa_comuna(
-           eac,
-           simulacion,
+           id_simulacion,
            cod_comuna,
            tasa)
-    select eac,
-           p_simulacion,
+    select p_id_simulacion,
            cod_comuna,
            tasa
       from tasa_comuna
-     where eac = p_eac
-       and simulacion = -1;
+     where id_simulacion = -1;
 
     -- replicacion salidas
 
     insert into sim_predio(
-           eac,
-           simulacion,
+           id_simulacion,
            rol,
            eac_base,
            tipo,
@@ -370,8 +332,7 @@ begin
            avaluo_exento_anterior,
            hay_reavaluo,
            hay_sobretasa)
-    select pea.eac,
-           p_simulacion,
+    select p_id_simulacion,
            pea.rol,
            pea.eac_base,
            pea.tipo,
@@ -406,17 +367,15 @@ begin
             on sant.eac = pea.eac_base
            and sant.es_final = 1 
       join simulacion s
-            on s.eac = p_eac
-           and s.simulacion = p_simulacion
+            on s.id = p_id_simulacion
       left join tasa_comuna t 
-            on t.eac = p_eac
-           and t.simulacion = p_simulacion
+            on t.id_simulacion = p_id_simulacion
            and t.cod_comuna = pre.cod_comuna 
      where pea.eac = p_eac;
 
     insert into sim_linea(
+           id_simulacion,
            eac,
-           simulacion,
            rol,
            num_linea,
            tipo,
@@ -432,8 +391,8 @@ begin
            factor_otros,
            cod_condicion,
            factor_condicion)
-    select lin.eac,
-           p_simulacion,
+    select p_id_simulacion,
+           lin.eac,
            lin.rol,
            lin.num_linea,
            lin.tipo,
@@ -455,13 +414,11 @@ begin
      where lin.eac = p_eac;
 
     insert into sim_participacion_bien_comun(
-           eac,
-           simulacion,
+           id_simulacion,
            rol_predio,
            rol_bien_comun,
            factor_prorrateo)
-    select eac,
-           p_simulacion,
+    select p_id_simulacion,
            rol_predio,
            rol_bien_comun,
            factor_prorrateo
@@ -469,12 +426,10 @@ begin
      where eac = p_eac;
 
     insert into sim_predio_compuesto(
-           eac,
-           simulacion,
+           id_simulacion,
            rol_predio,
            rol_parte)
-    select eac,
-           p_simulacion,
+    select p_id_simulacion,
            rol_predio,
            rol_parte
       from predio_compuesto
@@ -486,6 +441,7 @@ end;
 
 create procedure crea_simulacion_particular(
     p_eac varchar(10),
+    p_origen varchar(5),
     p_tipo varchar(5), -- 'P (con poblamiento), R (con refresco), T (solo modificacion de tasas)'
     p_descripcion varchar(100),
     p_tasa_menor decimal(5,3),
@@ -499,7 +455,8 @@ create procedure crea_simulacion_particular(
     p_uf decimal(8,2),
     p_avaluo_exento_hab_anterior decimal(20,2),
     p_avaluo_cambio_tasa_anterior decimal(20,2),
-    inout p_simulacion int
+    inout p_simulacion int,
+    out p_id_simulacion int
 ) modifies sql data
 begin
     declare l_simulacion int;
@@ -514,6 +471,7 @@ begin
     -- se agrega registro correspondiente a simulacion
     insert into simulacion(
         eac,
+        origen,
         simulacion,
         tipo,
         es_final,
@@ -534,6 +492,7 @@ begin
     )
     values(
         p_eac,
+        p_origen,
         p_simulacion,
         p_tipo,
         0,
@@ -552,6 +511,14 @@ begin
         p_avaluo_exento_hab_anterior,
         p_avaluo_cambio_tasa_anterior
     );
+
+    -- TODO: ver si esto puede obtenerse directamente en el insert anterior
+    select id
+      into p_id_simulacion
+      from simulacion
+     where eac = p_eac
+       and origen = p_origen
+       and simulacion = p_simulacion;
 end;
 //
 

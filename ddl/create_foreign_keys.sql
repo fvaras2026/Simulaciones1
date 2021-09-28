@@ -1,43 +1,43 @@
 alter table area_homogenea 
  add constraint fk_ahosim 
-    foreign key (eac, simulacion) 
-    references simulacion (eac, simulacion) 
+    foreign key (id_simulacion) 
+    references simulacion (id) 
     on delete cascade on update no action;
 
 alter table beneficio_adulto_mayor 
  add constraint fk_bamsim
-    foreign key (eac, simulacion) 
-    references simulacion (eac, simulacion) 
+    foreign key (id_simulacion) 
+    references simulacion (id) 
     on delete cascade on update no action;
 
 alter table beneficio_adulto_mayor 
- add constraint fk_bampea
-    foreign key (eac, rol) 
-    references predio_eac (eac, rol) 
+ add constraint fk_bampre
+    foreign key (rol) 
+    references predio (rol) 
     on delete cascade on update no action;
 
 alter table calidad 
  add constraint fk_calcla
-    foreign key (eac, simulacion, cod_clase) 
-    references clase (eac, simulacion, cod_clase) 
+    foreign key (id_simulacion, cod_clase) 
+    references clase (id_simulacion, cod_clase) 
     on delete cascade on update no action;
 
 alter table calidad_linea 
- add constraint fk_calpea
-    foreign key (eac, rol) 
-    references predio_eac (eac, rol) 
+ add constraint fk_calpre
+    foreign key (rol) 
+    references predio (rol) 
     on delete cascade on update no action;
 
 alter table calidad_linea 
  add constraint fk_calsim
-    foreign key (eac, simulacion) 
-    references simulacion (eac, simulacion) 
+    foreign key (id_simulacion) 
+    references simulacion (id) 
     on delete cascade on update no action;
 
 alter table clase 
  add constraint fk_clasim
-    foreign key (eac, simulacion) 
-    references simulacion (eac, simulacion) 
+    foreign key (id_simulacion) 
+    references simulacion (id) 
     on delete cascade on update no action;
 
 alter table comuna_grupo_comunal 
@@ -48,8 +48,8 @@ alter table comuna_grupo_comunal
 
 alter table comuna_grupo_comunal 
  add constraint fk_cgcgcm
-    foreign key (eac, simulacion, cod_grupo_comunal) 
-    references grupo_comunal (eac, simulacion, cod_grupo_comunal) 
+    foreign key (id_simulacion, cod_grupo_comunal) 
+    references grupo_comunal (id_simulacion, cod_grupo_comunal) 
     on delete cascade on update no action;
 
 /*
@@ -79,21 +79,21 @@ alter table exencion_predio
     on delete no action on update no action;
 
 alter table exencion_predio 
- add constraint fk_exppea
-    foreign key (eac, rol) 
-    references predio_eac (eac, rol) 
+ add constraint fk_exppre
+    foreign key (rol) 
+    references predio (rol) 
     on delete cascade on update no action;
 
 alter table exencion_predio 
  add constraint fk_expsim
-    foreign key (eac, simulacion) 
-    references simulacion (eac, simulacion) 
+    foreign key (id_simulacion) 
+    references simulacion (id) 
     on delete cascade on update no action;
 
 alter table factor_altura 
  add constraint fk_falaho
-    foreign key (eac, simulacion, cod_comuna, cod_ah) 
-    references area_homogenea (eac, simulacion, cod_comuna, cod_ah) 
+    foreign key (id_simulacion, cod_comuna, cod_ah) 
+    references area_homogenea (id_simulacion, cod_comuna, cod_ah) 
     on delete cascade on update no action;
 
 alter table factor_altura 
@@ -110,50 +110,50 @@ alter table factor_avaluo_global
 
 alter table factor_avaluo_global 
  add constraint fk_fagsim
-    foreign key (eac, simulacion) 
-    references simulacion (eac, simulacion) 
+    foreign key (id_simulacion) 
+    references simulacion (id) 
     on delete cascade on update no action;
 
 alter table factor_comercial 
- add constraint fk_fcmpea
-    foreign key (eac, rol) 
-    references predio_eac (eac, rol) 
+ add constraint fk_fcmpre
+    foreign key (rol) 
+    references predio (rol) 
     on delete cascade on update no action;
 
 alter table factor_comercial 
  add constraint fk_fcmsim
-    foreign key (eac, simulacion) 
-    references simulacion (eac, simulacion) 
+    foreign key (id_simulacion) 
+    references simulacion (id) 
     on delete cascade on update no action;
 
 alter table factor_frente_fondo 
  add constraint fk_fffsim
-    foreign key (eac, simulacion) 
-    references simulacion (eac, simulacion) 
+    foreign key (id_simulacion) 
+    references simulacion (id) 
     on delete cascade on update no action;
 
 alter table factor_predio_ah 
  add constraint fk_fpaaho
-    foreign key (eac, simulacion, cod_comuna, cod_ah) 
-    references area_homogenea (eac, simulacion, cod_comuna, cod_ah) 
+    foreign key (id_simulacion, cod_comuna, cod_ah) 
+    references area_homogenea (id_simulacion, cod_comuna, cod_ah) 
     on delete cascade on update no action;
 
 alter table factor_predio_ah 
- add constraint fk_fpapea
-    foreign key (eac, rol) 
-    references predio_eac (eac, rol) 
+ add constraint fk_fpapre
+    foreign key (rol) 
+    references predio (rol) 
     on delete cascade on update no action;
 
 alter table factor_predio_ah 
  add constraint fk_fpasim
-    foreign key (eac, simulacion) 
-    references simulacion (eac, simulacion) 
+    foreign key (id_simulacion) 
+    references simulacion (id) 
     on delete cascade on update no action;
 
 alter table factor_superficie 
  add constraint fk_fsuaho
-    foreign key (eac, simulacion, cod_comuna, cod_ah) 
-    references area_homogenea (eac, simulacion, cod_comuna, cod_ah) 
+    foreign key (id_simulacion, cod_comuna, cod_ah) 
+    references area_homogenea (id_simulacion, cod_comuna, cod_ah) 
     on delete cascade on update no action;
 
 alter table factor_superficie 
@@ -164,14 +164,14 @@ alter table factor_superficie
 
 alter table factor_superficie 
  add constraint fk_fsusim
-    foreign key (eac, simulacion) 
-    references simulacion (eac, simulacion) 
+    foreign key (id_simulacion) 
+    references simulacion (id) 
     on delete cascade on update no action;
 
 alter table grupo_comunal 
  add constraint fk_gcosim
-    foreign key (eac, simulacion) 
-    references simulacion (eac, simulacion) 
+    foreign key (id_simulacion) 
+    references simulacion (id) 
     on delete cascade on update no action;
 
 alter table linea 
@@ -181,15 +181,15 @@ alter table linea
     on delete cascade on update no action;
 
 alter table mapeo_clase_calidad 
- add constraint fk_mcceac
-    foreign key (eac_origen) 
-    references eac (eac) 
+ add constraint fk_mccsim
+    foreign key (id_simulacion_origen) 
+    references simulacion (id) 
     on delete no action on update no action;
 
 alter table mapeo_clase_calidad 
  add constraint fk_mcccal
-    foreign key (eac, simulacion, cod_clase, calidad) 
-    references calidad (eac, simulacion, cod_clase, calidad) 
+    foreign key (id_simulacion, cod_clase, calidad) 
+    references calidad (id_simulacion, cod_clase, calidad) 
     on delete cascade on update no action;
 
 alter table participacion_bien_comun 
@@ -212,8 +212,8 @@ alter table piso_comuna
 
 alter table piso_comuna 
  add constraint fk_picsim
-    foreign key (eac, simulacion) 
-    references simulacion (eac, simulacion) 
+    foreign key (id_simulacion) 
+    references simulacion (id) 
     on delete cascade on update no action;
 
 alter table predio 
@@ -266,26 +266,26 @@ alter table propiedad
 
 alter table sim_contribucion 
  add constraint fk_cntspr
-    foreign key (eac, simulacion, rol) 
-    references sim_predio (eac, simulacion, rol) 
+    foreign key (id_simulacion, rol) 
+    references sim_predio (id_simulacion, rol) 
     on delete cascade on update no action;
 
 alter table sim_linea 
  add constraint fk_sliaho
-    foreign key (eac, simulacion, cod_comuna, cod_ah) 
-    references area_homogenea (eac, simulacion, cod_comuna, cod_ah) 
+    foreign key (id_simulacion, cod_comuna, cod_ah) 
+    references area_homogenea (id_simulacion, cod_comuna, cod_ah) 
     on delete cascade on update no action;
 
 alter table sim_linea 
  add constraint fk_slicac
-    foreign key (eac, simulacion, cod_clase_catastro, calidad_catastro) 
-    references calidad (eac, simulacion, cod_clase, calidad) 
+    foreign key (id_simulacion, cod_clase_catastro, calidad_catastro) 
+    references calidad (id_simulacion, cod_clase, calidad) 
     on delete cascade on update no action;
 
 alter table sim_linea 
  add constraint fk_slicam
-    foreign key (eac, simulacion, cod_clase_mapeo, calidad_mapeo) 
-    references calidad (eac, simulacion, cod_clase, calidad) 
+    foreign key (id_simulacion, cod_clase_mapeo, calidad_mapeo) 
+    references calidad (id_simulacion, cod_clase, calidad) 
     on delete cascade on update no action;
 
 alter table sim_linea 
@@ -296,26 +296,26 @@ alter table sim_linea
 
 alter table sim_linea 
  add constraint fk_slilin
-    foreign key (eac, rol, num_linea) 
-    references linea (eac, rol, num_linea) 
+    foreign key (eac, rol, tipo, num_linea) 
+    references linea (eac, rol, tipo, num_linea) 
     on delete cascade on update no action;
 
 alter table sim_linea 
  add constraint fk_slispr
-    foreign key (eac, simulacion, rol) 
-    references sim_predio (eac, simulacion, rol) 
+    foreign key (id_simulacion, rol) 
+    references sim_predio (id_simulacion, rol) 
     on delete cascade on update no action;
 
 alter table sim_participacion_bien_comun 
  add constraint fk_spbspr_biencomun
-    foreign key (eac, simulacion, rol_bien_comun) 
-    references sim_predio (eac, simulacion, rol) 
+    foreign key (id_simulacion, rol_bien_comun) 
+    references sim_predio (id_simulacion, rol) 
     on delete cascade on update no action;
 
 alter table sim_participacion_bien_comun 
  add constraint fk_spbspr_predio
-    foreign key (eac, simulacion, rol_predio) 
-    references sim_predio (eac, simulacion, rol) 
+    foreign key (id_simulacion, rol_predio) 
+    references sim_predio (id_simulacion, rol) 
     on delete cascade on update no action;
 
 alter table sim_predio 
@@ -338,26 +338,26 @@ alter table sim_predio
 
 alter table sim_predio 
  add constraint fk_sprsim
-    foreign key (eac, simulacion) 
-    references simulacion (eac, simulacion) 
+    foreign key (id_simulacion) 
+    references simulacion (id) 
     on delete cascade on update no action;
 
 alter table sim_predio 
- add constraint fk_sprpea
-    foreign key (eac, rol) 
-    references predio_eac (eac, rol) 
+ add constraint fk_sprpre
+    foreign key (rol) 
+    references predio (rol) 
     on delete cascade on update no action;
 
 alter table sim_predio_compuesto 
  add constraint fk_spcspr_parte
-    foreign key (eac, simulacion, rol_parte) 
-    references sim_predio (eac, simulacion, rol) 
+    foreign key (id_simulacion, rol_parte) 
+    references sim_predio (id_simulacion, rol) 
     on delete cascade on update no action;
 
 alter table sim_predio_compuesto 
  add constraint fk_spcspr_predio
-    foreign key (eac, simulacion, rol_predio) 
-    references sim_predio (eac, simulacion, rol) 
+    foreign key (id_simulacion, rol_predio) 
+    references sim_predio (id_simulacion, rol) 
     on delete cascade on update no action;
 
 alter table simulacion 
@@ -366,15 +366,15 @@ alter table simulacion
     on delete cascade on update no action;
 
 alter table sobretasa_predio 
- add constraint fk_stppea
-    foreign key (eac, rol) 
-    references predio_eac (eac, rol) 
+ add constraint fk_stppre
+    foreign key (rol) 
+    references predio (rol) 
     on delete cascade on update no action;
 
 alter table sobretasa_predio 
  add constraint fk_stpsim
-    foreign key (eac, simulacion) 
-    references simulacion (eac, simulacion) 
+    foreign key (id_simulacion) 
+    references simulacion (id) 
     on delete cascade on update no action;
 
 alter table tasa_comuna 
@@ -385,6 +385,6 @@ alter table tasa_comuna
 
 alter table tasa_comuna 
  add constraint fk_tcosim
-    foreign key (eac, simulacion) 
-    references simulacion (eac, simulacion) 
+    foreign key (id_simulacion) 
+    references simulacion (id) 
     on delete cascade on update no action;

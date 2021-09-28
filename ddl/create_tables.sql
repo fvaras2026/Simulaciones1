@@ -48,43 +48,39 @@ drop table if exists exencion cascade;
 
 create table area_homogenea
 (
-    eac varchar(10) not null,
-    simulacion decimal(4,0) not null default -1,
+    id_simulacion mediumint not null default -1,
     cod_comuna varchar(5) not null,
     cod_ah varchar(6) not null,
     nombre_ah varchar(100) not null,
     factor decimal(8,2) not null,
     superficie_maxima decimal(8,2) not null,
     valor_uf decimal(8,2) not null,
-    primary key (eac, simulacion, cod_comuna, cod_ah)
+    primary key (id_simulacion, cod_comuna, cod_ah)
 );
 
 create table beneficio_adulto_mayor
 (
-    eac varchar(10) not null,
-    simulacion decimal(4,0) not null default -1,
+    id_simulacion mediumint not null default -1,
     rol varchar(15) not null,
     contribucion_neta decimal(20,0) not null,
     contribucion_adicional decimal(20,0) not null,
     contribucion_sobretasa decimal(20,0) not null,
-    primary key (eac, simulacion, rol)
+    primary key (id_simulacion, rol)
 );
 
 create table calidad
 (
-    eac varchar(10) not null,
-    simulacion decimal(4,0) not null default -1,
+    id_simulacion mediumint not null default -1,
     cod_clase varchar(5) not null,
     calidad decimal(2,0) not null,
     valor_uf decimal(8,2) not null,
     descripcion varchar(100) not null,
-    primary key (eac, simulacion, cod_clase, calidad)
+    primary key (id_simulacion, cod_clase, calidad)
 );
 
 create table calidad_linea
 (
-    eac varchar(10) not null,
-    simulacion decimal(4,0) not null default -1,
+    id_simulacion mediumint not null default -1,
     cod_comuna varchar(5),
     manzana varchar(5),
     rol varchar(15),
@@ -97,19 +93,18 @@ create table calidad_linea
     _rol varchar(15) as (coalesce(rol, '_')),
     _num_linea decimal(4,0) as (coalesce(num_linea, -1)),
     
-    unique (eac, simulacion, _cod_comuna, _manzana, _rol, _num_linea)
+    unique (id_simulacion, _cod_comuna, _manzana, _rol, _num_linea)
 );
 
 create table clase
 (
-    eac varchar(10) not null,
-    simulacion decimal(4,0) not null default -1,
+    id_simulacion mediumint not null default -1,
     cod_clase varchar(5) not null,
     tipo varchar(1) not null check (tipo in ('C','S')) comment 'C (construccion), S (suelo)',
     depreciacion decimal(8,4) not null,
     max_depreciacion decimal(8,4) not null,
     descripcion varchar(100) not null,
-    primary key (eac, simulacion, cod_clase)
+    primary key (id_simulacion, cod_clase)
 );
 
 create table comuna
@@ -121,11 +116,10 @@ create table comuna
 
 create table comuna_grupo_comunal
 (
-    eac varchar(10) not null,
-    simulacion decimal(4,0) not null default -1,
+    id_simulacion mediumint not null default -1,
     cod_grupo_comunal varchar(5) not null,
     cod_comuna varchar(5) not null,
-    primary key (eac, simulacion, cod_grupo_comunal, cod_comuna)
+    primary key (id_simulacion, cod_grupo_comunal, cod_comuna)
 );
 
 create table condicion_linea_construccion
@@ -174,18 +168,16 @@ create table exencion
 
 create table exencion_predio
 (
-    eac varchar(10) not null,
-    simulacion decimal(4,0) not null default -1,
+    id_simulacion mediumint not null default -1,
     rol varchar(15) not null,
     cod_exencion varchar(5) not null,
     factor_exencion decimal(4,2) not null,
-    primary key (eac, simulacion, rol, cod_exencion)
+    primary key (id_simulacion, rol, cod_exencion)
 );
 
 create table factor_altura
 (
-    eac varchar(10) not null,
-    simulacion decimal(4,0) not null default -1,
+    id_simulacion mediumint not null default -1,
     cod_comuna varchar(5) not null,
     cod_ah varchar(6),
     -- cod_ubicacion varchar(5) not null, -- falta constraint con valores (o tabla codigos)
@@ -193,22 +185,20 @@ create table factor_altura
     piso_hasta decimal(3,0),
     factor decimal(5,2) not null,
     -- primary key (eac, simulacion, cod_comuna, cod_ah, cod_ubicacion)
-    primary key (eac, simulacion, cod_comuna, cod_ah, piso_desde)
+    primary key (id_simulacion, cod_comuna, cod_ah, piso_desde)
 );
 
 create table factor_avaluo_global
 (
-    eac varchar(10) not null,
-    simulacion decimal(4,0) not null default -1,
+    id_simulacion mediumint not null default -1,
     eac_origen varchar(10) not null,
     factor decimal(5,2) not null,
-    primary key (eac, simulacion, eac_origen)
+    primary key (id_simulacion, eac_origen)
 );
 
 create table factor_comercial
 (
-    eac varchar(10) not null,
-    simulacion decimal(4,0) not null default -1,
+    id_simulacion mediumint not null default -1,
     cod_comuna varchar(5),
     manzana varchar(5),
     rol varchar(15),
@@ -222,23 +212,21 @@ create table factor_comercial
     _rol varchar(15) as (coalesce(rol, '_')),
     _num_linea decimal(4,0) as (coalesce(num_linea, -1)),
     
-    unique (eac, simulacion, _cod_comuna, _manzana, _rol, _num_linea)
+    unique (id_simulacion, _cod_comuna, _manzana, _rol, _num_linea)
 );
 
 create table factor_frente_fondo
 (
-    eac varchar(10) not null,
-    simulacion decimal(4,0) not null default -1,
+    id_simulacion mediumint not null default -1,
     inicio_cuo decimal(8,3) not null,
     fin_cuo decimal(8,3),
     factor decimal(5,2) not null,
-    primary key (eac, simulacion, inicio_cuo)
+    primary key (id_simulacion, inicio_cuo)
 );
 
 create table factor_predio_ah
 (
-    eac varchar(10) not null,
-    simulacion decimal(4,0) not null default -1,
+    id_simulacion mediumint not null default -1,
     cod_comuna varchar(5),
     cod_ah varchar(6),
     manzana varchar(5),
@@ -253,36 +241,34 @@ create table factor_predio_ah
     _manzana varchar(5) as (coalesce(manzana, '_')),
     _rol varchar(15) as (coalesce(rol, '_')),
     
-    unique (eac, simulacion, _cod_comuna, _cod_ah, _manzana, _rol)
+    unique (id_simulacion, _cod_comuna, _cod_ah, _manzana, _rol)
 );
 
 create table factor_superficie
 (
-    eac varchar(10) not null,
-    simulacion decimal(4,0) not null default -1,
+    id_simulacion mediumint not null default -1,
     cod_comuna varchar(5) not null,
     cod_ah varchar(6) not null,
     superficie_desde decimal(8,3) not null,
     superficie_hasta decimal(8,3),
     factor decimal(5,2) not null,
-    primary key (eac, simulacion, cod_comuna, cod_ah, superficie_desde)
+    primary key (id_simulacion, cod_comuna, cod_ah, superficie_desde)
 );
 
 create table grupo_comunal
 (
-    eac varchar(10) not null,
-    simulacion decimal(4,0) not null default -1,
+    id_simulacion mediumint not null default -1,
     cod_grupo_comunal varchar(5) not null,
     factor decimal(5,2) not null,
-    primary key (eac, simulacion, cod_grupo_comunal)
+    primary key (id_simulacion, cod_grupo_comunal)
 );
 
 create table linea
 (
     eac varchar(10) not null,
     rol varchar(15) not null,
-    num_linea decimal(4,0) not null,
     tipo varchar(5) not null check (tipo in ('CO','TA','TN')) comment 'CO (construccion), TA (terreno agricola), TN (terreno no agricola)',
+    num_linea decimal(4,0) not null,
     ano_construccion decimal(4,0),
     superficie decimal(10,0),
     frente decimal(8,2) comment 'frente en metros',
@@ -295,19 +281,18 @@ create table linea
     calidad decimal(2,0),
     cod_condicion varchar(5),
     factor_condicion decimal(5,2) not null default 1,
-    primary key (eac, rol, num_linea, tipo)
+    primary key (eac, rol, tipo, num_linea)
 );
 
 create table mapeo_clase_calidad
 (
-    eac_origen varchar(10) not null,
+    id_simulacion_origen mediumint not null,
     cod_clase_origen varchar(5) not null,
     calidad_origen decimal(2,0) not null,
-    eac varchar(10) not null,
-    simulacion decimal(4,0) not null default -1,
+    id_simulacion mediumint not null default -1,
     cod_clase varchar(5) not null,
     calidad decimal(2,0) not null,
-    primary key (eac_origen, cod_clase_origen, calidad_origen, eac, simulacion)
+    primary key (id_simulacion_origen, cod_clase_origen, calidad_origen, id_simulacion)
 );
 
 create table participacion_bien_comun
@@ -321,11 +306,10 @@ create table participacion_bien_comun
 
 create table piso_comuna
 (
-    eac varchar(10) not null,
-    simulacion decimal(4,0) not null default -1,
+    id_simulacion mediumint not null default -1,
     cod_comuna varchar(5) not null,
     piso decimal(3,0) not null,
-    primary key (eac, simulacion, cod_comuna)
+    primary key (id_simulacion, cod_comuna)
 );
 
 create table predio
@@ -382,8 +366,7 @@ create table propiedad
 
 create table sim_contribucion
 (
-    eac varchar(10) not null,
-    simulacion decimal(4,0) not null,
+    id_simulacion mediumint not null default -1,
     rol varchar(15) not null,
     ano_eac decimal(4,0) not null,
     cuota decimal(3,0) not null,
@@ -401,16 +384,16 @@ create table sim_contribucion
       + least(coalesce(contribucion_adicional_bam, contribucion_adicional), contribucion_adicional)
       + least(coalesce(contribucion_sobretasa_bam, contribucion_sobretasa), contribucion_sobretasa)
       ),
-    primary key (eac, simulacion, rol, cuota)
+    primary key (id_simulacion, rol, cuota)
 );
 
 create table sim_linea
 (
+    id_simulacion mediumint not null default -1,
     eac varchar(10) not null,
-    simulacion decimal(4,0) not null,
     rol varchar(15) not null,
+    tipo varchar(5) not null check (tipo in ('CO','TA','TN')) comment 'CO (construccion), TA (terreno agricola), TN (terreno no agricola)',
     num_linea decimal(4,0) not null,
-    tipo varchar(5) not null,
     ano_construccion decimal(4,0),
     cod_comuna varchar(5),
     cod_ah varchar(6),
@@ -478,23 +461,21 @@ create table sim_linea
                                                       * factor_guia_terreno 
                                                       * factor_terreno 
                             end),
-    primary key (eac, simulacion, rol, num_linea, tipo)
+    primary key (id_simulacion, rol, num_linea, tipo)
 );
 
 create table sim_participacion_bien_comun
 (
-    eac varchar(10) not null,
-    simulacion decimal(4,0) not null,
+    id_simulacion mediumint not null default -1,
     rol_predio varchar(15) not null,
     rol_bien_comun varchar(15) not null,
     factor_prorrateo decimal(8,6) not null,
-    primary key (eac, simulacion, rol_predio, rol_bien_comun)
+    primary key (id_simulacion, rol_predio, rol_bien_comun)
 );
 
 create table sim_predio
 (
-    eac varchar(10) not null,
-    simulacion decimal(4,0) not null,
+    id_simulacion mediumint not null default -1,
     rol varchar(15) not null,
     eac_base varchar(10),
     tipo varchar(5) check (tipo is null or tipo in ('BC','CO','PA','PL','RI','RP')) comment 'BC (bien comun), CO (copropiedad: asociado a bienes comunes), RI (rol individual, sin subdivision), RP (rol padre: rol con subdivision logica), PA (parte de una subdivision logica), PL (pozo lastrero)',
@@ -566,22 +547,21 @@ create table sim_predio
     cuota_comparacion decimal(20,0),
     cuota_base decimal(20,0),
     cuota_sin_benef_alza_gradual decimal(20,0),
-    primary key (eac, simulacion, rol)
+    primary key (id_simulacion, rol)
 );
 
 create table sim_predio_compuesto
 (
-    eac varchar(10) not null,
-    simulacion decimal(4,0) not null,
+    id_simulacion mediumint not null default -1,
     rol_predio varchar(15) not null,
     rol_parte varchar(15) not null,
-    primary key (eac, simulacion, rol_predio, rol_parte)
+    primary key (id_simulacion, rol_predio, rol_parte)
 );
 
 create table sim_res_comuna_ah
 (
-    eac varchar(10) not null,
-    simulacion decimal(4,0) not null, -- simulacion -2 corresponde a valores anteriores
+    id_simulacion mediumint not null default -1,
+    tipo varchar(1) not null default 'S' check (tipo in ('A', 'S')), -- Anterior, Simulacion
     cod_comuna varchar(5),
     cod_ah varchar(6),
     factor_altura decimal(5,2),
@@ -612,13 +592,13 @@ create table sim_res_comuna_ah
     _cod_comuna varchar(5) as (coalesce(cod_comuna, '_')),
     _cod_ah varchar(6) as (coalesce(cod_ah, '_')),
     
-    unique (eac, simulacion, _cod_comuna, _cod_ah)
+    unique (id_simulacion, tipo, _cod_comuna, _cod_ah)
 );
 
 create table sim_res_comuna_ah_destino
 (
-    eac varchar(10) not null,
-    simulacion decimal(4,0) not null, -- simulacion -2 corresponde a valores anteriores
+    id_simulacion mediumint not null default -1,
+    tipo varchar(1) not null default 'S' check (tipo in ('A', 'S')), -- Anterior, Simulacion
     cod_comuna varchar(5),
     cod_ah varchar(6),
     cod_destino varchar(5) not null, -- se requiere para destinos C, H, I, W
@@ -628,13 +608,13 @@ create table sim_res_comuna_ah_destino
     _cod_comuna varchar(5) as (coalesce(cod_comuna, '_')),
     _cod_ah varchar(6) as (coalesce(cod_ah, '_')),
     
-    unique (eac, simulacion, _cod_comuna, _cod_ah, cod_destino)
+    unique (id_simulacion, tipo, _cod_comuna, _cod_ah, cod_destino)
 );
 
 create table sim_res_comuna_ah_ubicacion
 (
-    eac varchar(10) not null,
-    simulacion decimal(4,0) not null, -- simulacion -2 corresponde a valores anteriores
+    id_simulacion mediumint not null default -1,
+    tipo varchar(1) not null default 'S' check (tipo in ('A', 'S')), -- Anterior, Simulacion
     cod_comuna varchar(5),
     cod_ah varchar(6),
     cod_ubicacion varchar(5) check (cod_ubicacion is null or cod_ubicacion in ('E','R','U')) comment 'R (rural), U (urbana), E (extension urbana)',
@@ -644,12 +624,14 @@ create table sim_res_comuna_ah_ubicacion
     _cod_comuna varchar(5) as (coalesce(cod_comuna, '_')),
     _cod_ah varchar(6) as (coalesce(cod_ah, '_')),
     
-    unique (eac, simulacion, _cod_comuna, _cod_ah, cod_ubicacion)
+    unique (id_simulacion, tipo, _cod_comuna, _cod_ah, cod_ubicacion)
 );
 
 create table simulacion
 (
+    id mediumint not null auto_increment,
     eac varchar(10) not null,
+    origen varchar(5) not null default 'A' check (origen in ('A','I')), -- Avaluaciones, Informatica
     simulacion decimal(4,0) not null default -1,
     tipo varchar(5) not null check (tipo in ('P','R','T')) comment 'P (con poblamiento), R (con refresco), T (solo modificacion de tasas)',
     es_final decimal(1,0) not null,
@@ -675,22 +657,21 @@ create table simulacion
     variacion_avaluo decimal(5,3) as (case when avaluo_total_anterior = 0 then 0 else avaluo_total / avaluo_total_anterior end),
     avaluo_exento_hab_proyectado decimal(20,2) as (variacion_avaluo * avaluo_exento_hab_anterior),
     avaluo_cambio_tasa_proyectado decimal(20,2) as (variacion_avaluo * avaluo_cambio_tasa_anterior),
-    primary key (eac, simulacion)
+    primary key (id),
+    unique (eac, origen, simulacion)
 );
 
 create table sobretasa_predio
 (
-    eac varchar(10) not null,
-    simulacion decimal(4,0) not null default -1,
+    id_simulacion mediumint not null default -1,
     rol varchar(15) not null,
-    primary key (eac, simulacion, rol)
+    primary key (id_simulacion, rol)
 );
 
 create table tasa_comuna
 (
-    eac varchar(10) not null,
-    simulacion decimal(4,0) not null default -1,
+    id_simulacion mediumint not null default -1,
     cod_comuna varchar(5) not null,
     tasa decimal(5,3) not null,
-    primary key (eac, simulacion, cod_comuna)
+    primary key (id_simulacion, cod_comuna)
 );

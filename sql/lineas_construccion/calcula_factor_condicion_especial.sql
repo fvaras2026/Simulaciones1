@@ -3,8 +3,7 @@ drop procedure if exists calcula_factor_condicion_especial;
 
 delimiter //
 create procedure calcula_factor_condicion_especial(
-    p_eac varchar(10),
-    p_simulacion decimal(4,0)
+    p_id_simulacion int
 ) modifies sql data
 begin
     -- Registra factor de condicion especial (default 1)
@@ -14,8 +13,7 @@ begin
       join condicion_linea_construccion clc
             on clc.cod_condicion = lin.cod_condicion
        set lin.factor_condicion = clc.factor
-     where lin.eac = p_eac
-       and lin.simulacion = p_simulacion
+     where lin.id_simulacion = p_id_simulacion
        and lin.tipo = 'CO';
 end;
 //

@@ -3,8 +3,7 @@ drop procedure if exists calcula_factor_depreciacion;
 
 delimiter //
 create procedure calcula_factor_depreciacion(
-    p_eac varchar(10),
-    p_simulacion decimal(4,0)
+    p_id_simulacion int
 ) modifies sql data
 begin
     -- Calcula factor de depreciacion, SIM_LINEA.FACTOR_DEPRECIACION (default 1)
@@ -12,15 +11,15 @@ begin
     --    SIM_LINEA.FACTOR_DEPRECIACION = 1 - min(CLASE.MAX_DEPRECIACION, (EAC.ANO - LINEA.ANO_CONSTRUCCION) * CLASE.DEPRECIACION)
 
     update sim_linea lin
+      join simulacion sim
+            on sim.id = p_id_simulacion
       join eac
-            on eac.eac = p_eac
+            on eac.eac = sim.eac
       join clase cla
-            on cla.eac = p_eac
-           and cla.simulacion = p_simulacion
+            on cla.id_simulacion = p_id_simulacion
            and cla.cod_clase = lin.cod_clase
        set lin.factor_depreciacion = 1 - least(cla.max_depreciacion, (eac.ano - lin.ano_construccion) * cla.depreciacion)
-     where lin.eac = p_eac
-       and lin.simulacion = p_simulacion
+     where lin.id_simulacion = p_id_simulacion
        and lin.tipo = 'CO'
        and lin.ano_construccion < eac.ano;
 end;

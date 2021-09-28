@@ -3,8 +3,7 @@ drop procedure if exists calcula_avaluo_lineas_construccion;
 
 delimiter //
 create procedure calcula_avaluo_lineas_construccion(
-    p_eac varchar(10),
-    p_simulacion decimal(4,0)
+    p_id_simulacion int
 ) modifies sql data
 begin
     -- Calcula avaluo de linea (de construccion), SIM_LINEA.AVALUO
@@ -21,30 +20,26 @@ begin
     --                    * FACTOR_OTROS
     --   SIM_LINEA.AVALUO es una columna calculada
 
-    call calcula_factor_comercial(         p_eac, p_simulacion);
-    call calcula_factor_comunal(           p_eac, p_simulacion);
-    call calcula_factor_condicion_especial(p_eac, p_simulacion);
-    call calcula_factor_depreciacion(      p_eac, p_simulacion);
+    call calcula_factor_comercial(         p_id_simulacion);
+    call calcula_factor_comunal(           p_id_simulacion);
+    call calcula_factor_condicion_especial(p_id_simulacion);
+    call calcula_factor_depreciacion(      p_id_simulacion);
 
     update sim_linea lin
       join sim_predio pre
-            on pre.eac = p_eac
-           and pre.simulacion = p_simulacion
+            on pre.id_simulacion = p_id_simulacion
            and pre.rol = lin.rol
       join simulacion sim
-            on sim.eac = p_eac
-           and sim.simulacion = p_simulacion
+            on sim.id = p_id_simulacion
            
       join calidad cal
-            on cal.eac = p_eac
-           and cal.simulacion = p_simulacion
+            on cal.id_simulacion = p_id_simulacion
            and cal.cod_clase = lin.cod_clase
            and cal.calidad = lin.calidad
 
        set lin.valor_unitario = cal.valor_uf * sim.factor_linea_construccion * sim.uf
 
-     where lin.eac = p_eac
-       and lin.simulacion = p_simulacion
+     where lin.id_simulacion = p_id_simulacion
        and lin.tipo = 'CO';
 
 end;

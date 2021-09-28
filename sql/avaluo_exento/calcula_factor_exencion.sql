@@ -5,8 +5,7 @@ delimiter //
 create 
 -- definer = jnavarro 
 procedure calcula_factor_exencion(
-    p_eac varchar(10),
-    p_simulacion decimal(4,0)
+    p_id_simulacion int
 ) modifies sql data
 begin
     -- Calculo de factores de exencion: factor_exencion1, factor_exencion2, factor_exencion_particular
@@ -14,8 +13,10 @@ begin
 
     -- exencion por codigos de exencion
     update sim_predio p
+      join simulacion s
+            on s.id = p_id_simulacion
       join eac 
-            on eac.eac = p_eac
+            on eac.eac = s.eac
       left join exencion e1 
             on e1.cod_exencion = p.cod_exencion1
            and (p.ano_exencion1 is null or p.ano_exencion1 >= eac.ano) 
@@ -24,19 +25,16 @@ begin
            and (p.ano_exencion2 is null or p.ano_exencion2 >= eac.ano) 
        set p.factor_exencion1 = coalesce(e1.factor, 0),
            p.factor_exencion2 = coalesce(e2.factor, 0)
-     where p.eac = p_eac
-       and p.simulacion = p_simulacion;
+     where p.id_simulacion = p_id_simulacion;
     
     -- exencion configurada
     update sim_predio p
       join exencion_predio e 
-            on e.eac = p_eac
-           and e.simulacion = p_simulacion
+            on e.id_simulacion = p_id_simulacion
            and e.rol = p.rol 
        set p.cod_exencion_particular = e.cod_exencion,
            p.factor_exencion_particular = e.factor_exencion
-     where p.eac = p_eac
-       and p.simulacion = p_simulacion;    
+     where p.id_simulacion = p_id_simulacion;    
 end;
 //
 

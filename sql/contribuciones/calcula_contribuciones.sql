@@ -5,8 +5,7 @@ delimiter //
 create 
 -- definer = jnavarro 
 procedure calcula_contribuciones(
-    p_eac varchar(10),
-    p_simulacion decimal(4,0)
+    p_id_simulacion int
 ) modifies sql data
 begin
     -- AT (avaluo total) = {SIM_PREDIO.AVALUO_TOTAL_ANTERIOR, SIM_PREDIO.AVALUO_TOTAL}
@@ -39,8 +38,7 @@ begin
     -- se calcula cuota de comparacion (inicial) y cuota sin beneficio alza gradual (tope)
     update sim_predio p
       join simulacion s
-            on s.eac = p_eac
-           and s.simulacion = p_simulacion
+            on s.id = p_id_simulacion
        set p.cuota_comparacion = 
                case when cod_destino = 'H' then
                         p.tasa_menor_anterior * greatest(0, least(p.avaluo_total_anterior, s.avaluo_cambio_tasa_anterior)
@@ -61,22 +59,18 @@ begin
                         p.tasa_mayor * p.avaluo_total - p.avaluo_exento
                     end
                     * 0.5 -- cuota semestral
-     where p.eac = p_eac
-       and p.simulacion = p_simulacion;
+     where p.id_simulacion = p_id_simulacion;
 
     -- se calcula cuota base = max(cuota_comparacion, cuota_base_minima)
     update sim_predio p
       join simulacion s
-            on s.eac = p_eac
-           and s.simulacion = p_simulacion
+            on s.id = p_id_simulacion
        set p.cuota_base = greatest(p.cuota_comparacion, s.cuota_base_minima)
-     where p.eac = p_eac
-       and p.simulacion = p_simulacion;
+     where p.id_simulacion = p_id_simulacion;
     
     -- cuota 1
     insert into sim_contribucion(
-           eac,
-           simulacion,
+           id_simulacion,
            rol,
            ano_eac,
            cuota,
@@ -88,8 +82,7 @@ begin
            contribucion_adicional_bam,
            contribucion_sobretasa_bam
            )
-    select p.eac,
-           p.simulacion,
+    select p.id_simulacion,
            p.rol,
            e.ano,
            1,
@@ -107,28 +100,23 @@ begin
            bam.contribucion_adicional,
            bam.contribucion_sobretasa           
       from sim_predio p
-      join eac e 
-            on e.eac = p.eac
       join simulacion s
-            on s.eac = p_eac
-           and s.simulacion = p_simulacion
+            on s.id = p_id_simulacion
+      join eac e 
+            on e.eac = s.eac
       left join sobretasa_predio sp
-            on sp.eac = p_eac
-           and sp.simulacion = p_simulacion
+            on sp.id_simulacion = p_id_simulacion
            and sp.rol = p.rol
       left join beneficio_adulto_mayor bam
-            on bam.eac = p_eac
-           and bam.simulacion = p_simulacion
+            on bam.id_simulacion = p_id_simulacion
            and bam.rol = p.rol
-     where p.eac = p_eac
-       and p.simulacion = p_simulacion;
+     where p.id_simulacion = p_id_simulacion;
     
     -- se obtiene maximo incremento de cuota anual
     select coalesce(max_incremento_cuota_anual, 0.1)
       into l_max_incremento_cuota_anual
       from simulacion s
-     where s.eac = p_eac
-       and s.simulacion = p_simulacion;
+     where s.id = p_id_simulacion;
 
     -- se calculan cuotas 2 a 8 (TODO: confirmar que beneficio de alza maxima = 1.1
     --                                 es solo para contribucion neta, y no aplica para
@@ -136,8 +124,7 @@ begin
     set l_cuota = 2;
     while l_cuota <= 8 do
         insert into sim_contribucion(
-               eac,
-               simulacion,
+               id_simulacion,
                rol,
                ano_eac,
                cuota,
@@ -148,8 +135,7 @@ begin
                contribucion_neta_bam,
                contribucion_adicional_bam,
                contribucion_sobretasa_bam)
-        select c.eac,
-               c.simulacion,
+        select c.id_simulacion,
                c.rol,
                c.ano_eac,
                l_cuota,
@@ -161,8 +147,7 @@ begin
                c.contribucion_adicional_bam,
                c.contribucion_sobretasa_bam
           from sim_contribucion c
-         where c.eac = p_eac
-           and c.simulacion = p_simulacion
+         where c.id_simulacion = p_id_simulacion
            and c.cuota = l_cuota - 1;
         
         set l_cuota = l_cuota + 1;
