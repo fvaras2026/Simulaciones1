@@ -16,13 +16,14 @@ begin
       join sim_predio pre
             on pre.id_simulacion = p_id_simulacion
            and pre.rol = lin.rol
+      join simulacion sim
+            on sim.eac = pre.eac_base
+           and sim.es_final = 1 
       join mapeo_clase_calidad mcc
-            on mcc.id_simulacion = p_id_simulacion
+            on mcc.id_simulacion_origen = sim.id
            and mcc.cod_clase_origen = lin.cod_clase_catastro
            and mcc.calidad_origen = lin.calidad_catastro
-      join simulacion sim
-            on sim.id = mcc.id_simulacion_origen
-           and sim.eac = pre.eac_base
+           and mcc.id_simulacion = p_id_simulacion
        set lin.cod_clase_mapeo = mcc.cod_clase,
            lin.calidad_mapeo = mcc.calidad
      where lin.id_simulacion = p_id_simulacion

@@ -118,9 +118,9 @@ create table comuna
 create table comuna_grupo_comunal
 (
     id_simulacion mediumint not null default -1,
-    cod_grupo_comunal varchar(5) not null,
     cod_comuna varchar(5) not null,
-    primary key (id_simulacion, cod_grupo_comunal, cod_comuna)
+    cod_grupo_comunal varchar(5) not null,
+    primary key (id_simulacion, cod_comuna, cod_grupo_comunal)
 );
 
 create table condicion_linea_construccion

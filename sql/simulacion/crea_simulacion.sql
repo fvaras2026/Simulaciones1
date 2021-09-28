@@ -14,8 +14,6 @@ procedure crea_simulacion(
     out p_id_simulacion int
 ) modifies sql data
 begin
-    -- declare l_simulacion int;
-    
     if p_simulacion is null then
         select coalesce(max(simulacion), 0) + 1
           into p_simulacion
@@ -73,14 +71,9 @@ begin
       from simulacion
      where id = -1;
     
-    -- TODO: ver si esto puede obtenerse directamente en el insert anterior
-    select id
-      into p_id_simulacion
-      from simulacion
-     where eac = p_eac
-       and origen = p_origen
-       and simulacion = p_simulacion;
-  
+    -- se obtiene id simulacion insertada
+    set p_id_simulacion = last_insert_id();
+     
     -- replicacion entradas
 
     insert into area_homogenea(
@@ -434,8 +427,6 @@ begin
            rol_parte
       from predio_compuesto
      where eac = p_eac;
-
-    -- la insercion de contribuciones se deja para cuando se calculen
 end;
 //
 

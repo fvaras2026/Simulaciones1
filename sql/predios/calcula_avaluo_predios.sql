@@ -25,7 +25,8 @@ begin
               from sim_linea l
              where l.id_simulacion = p_id_simulacion 
              group by l.rol) lin 
-            on lin.rol = pre.rol
+            on pre.id_simulacion = p_id_simulacion and
+               pre.rol = lin.rol
        set pre.avaluo_lineas_terreno      = coalesce(lin.avaluo_lineas_terreno, 0),
            pre.avaluo_lineas_construccion = coalesce(lin.avaluo_lineas_construccion, 0)
      where pre.id_simulacion = p_id_simulacion;
@@ -48,7 +49,8 @@ begin
                    and b.rol = c.rol_bien_comun
              where c.id_simulacion = p_id_simulacion
              group by c.rol_predio) bco
-            on bco.rol_predio = pre.rol
+            on pre.id_simulacion = p_id_simulacion and
+               pre.rol = bco.rol_predio
        set pre.avaluo_bienes_comunes = bco.avaluo_bienes_comunes
      where pre.id_simulacion = p_id_simulacion;
 
@@ -62,7 +64,8 @@ begin
                    and p.rol = c.rol_parte
              where c.id_simulacion = p_id_simulacion
              group by c.rol_predio) par
-            on par.rol_predio = pre.rol
+            on pre.id_simulacion = p_id_simulacion and
+               pre.rol = par.rol_predio
        set pre.avaluo_partes = par.avaluo_partes
      where pre.id_simulacion = p_id_simulacion;
 end;

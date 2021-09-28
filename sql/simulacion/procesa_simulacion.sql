@@ -13,17 +13,37 @@ procedure procesa_simulacion(
     out p_id_simulacion int
 ) modifies sql data
 begin
+    -- TODO: agregar log!
+
     call crea_simulacion(p_eac, p_origen, p_tipo, p_descripcion, p_simulacion, p_id_simulacion);
+    commit;
     
-    call modifica_clase_calidad(            p_id_simulacion);
+    call modifica_clase_calidad(p_id_simulacion);
+    commit;
+
     call calcula_avaluo_lineas_construccion(p_id_simulacion);
-    call calcula_avaluo_lineas_terreno(     p_id_simulacion);
-    call calcula_avaluo_predios(            p_id_simulacion);
-    call calcula_avaluo_proyectado(         p_id_simulacion);
-    call calcula_factor_exencion(           p_id_simulacion);
-    call calcula_avaluo_exento_anterior(    p_id_simulacion);
-    call calcula_avaluo_exento(             p_id_simulacion);
-    call calcula_contribuciones(            p_id_simulacion);
+    commit;
+
+    call calcula_avaluo_lineas_terreno(p_id_simulacion);
+    commit;
+
+    call calcula_avaluo_predios(p_id_simulacion);
+    commit;
+
+    call calcula_avaluo_proyectado(p_id_simulacion);
+    commit;
+
+    call calcula_factor_exencion(p_id_simulacion);
+    commit;
+
+    call calcula_avaluo_exento_anterior(p_id_simulacion);
+    commit;
+
+    call calcula_avaluo_exento(p_id_simulacion);
+    commit;
+
+    call calcula_contribuciones(p_id_simulacion);
+    commit;
 end;
 //
 

@@ -1,11 +1,25 @@
-alter table calidad_linea
-  add index idx_callin_pk(id_simulacion, rol, num_linea);
-
-alter table comuna_grupo_comunal 
-  add index idx_comgrc_cmn (id_simulacion, cod_comuna);
-
-alter table factor_comercial 
-  add index idx_faccom_pk(id_simulacion, rol, num_linea);
-
-alter table factor_predio_ah 
-  add index idx_facpah(id_simulacion, rol);
+alter table area_homogenea           add index idx_arehmg_sim(id_simulacion);
+alter table calidad                  add index idx_calida_sim(id_simulacion);
+alter table calidad_linea            add index idx_callin_lin(id_simulacion, rol, num_linea);
+alter table clase                    add index idx_clase__sim(id_simulacion);
+alter table comuna_grupo_comunal     add index idx_comgrc_cmn(id_simulacion, cod_comuna);
+alter table exencion_predio          add index idx_exnpre_sim(id_simulacion);
+alter table factor_altura            add index idx_faltur_sim(id_simulacion);
+alter table factor_avaluo_global     add index idx_favglo_sim(id_simulacion);
+alter table factor_comercial         add index idx_fcomer_lin(id_simulacion, rol, num_linea);
+alter table factor_frente_fondo      add index idx_ffrfnd_sim(id_simulacion);
+alter table factor_predio_ah         add index idx_fpreah_rol(id_simulacion, rol);
+alter table factor_superficie        add index idx_fsuper_sim(id_simulacion);
+alter table grupo_comunal            add index idx_grpcmn_sim(id_simulacion);
+alter table linea                    add index idx_linea_eac(eac);
+alter table mapeo_clase_calidad      add index idx_mpclca_sim(id_simulacion);
+alter table participacion_bien_comun add index idx_parbco_eac(eac);
+alter table predio_compuesto         add index idx_precmp_eac(eac);
+alter table predio_eac               add index idx_preeac_eac(eac);
+alter table sim_contribucion         add index idx_scntrb_cuo(id_simulacion, cuota);
+alter table sim_linea                add index idx_slinea_tip(id_simulacion, tipo);
+alter table sim_predio               add index idx_sprdio_tip(id_simulacion, tipo);
+alter table sim_predio               add index idx_sprdio_dst(id_simulacion, cod_destino);
+alter table simulacion               add index idx_simula_eac(eac, es_final);
+alter table sobretasa_predio         add index idx_sbtspr_sim(id_simulacion);
+alter table tasa_comuna              add index idx_tascmn_cmn(id_simulacion, cod_comuna);

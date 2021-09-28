@@ -287,6 +287,12 @@ alter table predio_eac
     on delete no action on update no action;
 
 alter table predio_eac 
+ add constraint fk_preeac
+    foreign key (eac) 
+    references eac (eac) 
+    on delete no action on update no action;
+
+alter table predio_eac 
  add constraint fk_peaexn_exencion1
     foreign key (cod_exencion1) 
     references exencion (cod_exencion) 
