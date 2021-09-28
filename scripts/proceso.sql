@@ -3,6 +3,7 @@ use avaluo;
 -- ddl estructura
 source ddl/create_tables.sql;
 source ddl/create_foreign_keys.sql;
+source ddl/create_indexes.sql;
 
 -- ddl programas
 source sql/avaluo_exento/calcula_avaluo_exento.sql;
