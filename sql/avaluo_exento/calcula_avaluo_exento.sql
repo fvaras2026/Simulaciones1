@@ -39,7 +39,7 @@ begin
     -- exencion para predios compuestos
     update sim_predio p
       join (select pc.rol_predio,
-                   sum(pa.avaluo_exento_partes) avaluo_exento
+                   sum(pa.avaluo_exento) avaluo_exento
               from sim_predio_compuesto pc
               join sim_predio pa
                     on pa.id_simulacion = p_id_simulacion

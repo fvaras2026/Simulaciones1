@@ -88,7 +88,7 @@ begin
            1,
            p.cuota_sin_benef_alza_gradual,
            least(p.cuota_sin_benef_alza_gradual, p.cuota_base * (1 + coalesce(s.max_incremento_cuota_1, 0.25))),
-           coalesce(s.contribucion_sobretasa, 0.00025)
+           coalesce(s.factor_contribucion_adicional, 0.00025)
                * 0.5                -- cuota semestral
                * case when p.cod_destino = 'H' then
                      greatest(0, p.avaluo_total - greatest(p.avaluo_exento, s.avaluo_cambio_tasa_proyectado))

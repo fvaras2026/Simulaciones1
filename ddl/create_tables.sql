@@ -639,9 +639,9 @@ create table simulacion
     descripcion varchar(100) not null,
     fecha_creacion datetime not null,
     fecha_proceso datetime not null,
-    max_incremento_cuota_1 decimal(5,3) not null,     -- 0.25
-    max_incremento_cuota_anual decimal(5,3) not null, -- 0.1
-    contribucion_sobretasa decimal(7,5) not null,     -- 0.00025
+    max_incremento_cuota_1 decimal(5,3) not null,         -- 0.25
+    max_incremento_cuota_anual decimal(5,3) not null,     -- 0.1
+    factor_contribucion_adicional decimal(7,5) not null,  -- 0.00025
     tasa_menor decimal(5,3) not null,
     tasa_mayor decimal(5,3) not null,
     cuota_base_minima decimal(8,2) not null,

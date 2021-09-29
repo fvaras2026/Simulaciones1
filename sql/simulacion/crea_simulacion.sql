@@ -7,7 +7,7 @@ create
 -- definer = jnavarro
 procedure crea_simulacion(
     p_eac varchar(10),
-    p_origen varchar(5),
+    p_origen varchar(5), -- 'A' (avaluaciones), 'I' (informatica)
     p_tipo varchar(5), -- 'P (con poblamiento), R (con refresco), T (solo modificacion de tasas)'
     p_descripcion varchar(100),
     inout p_simulacion int,
@@ -33,7 +33,7 @@ begin
            fecha_proceso,
            max_incremento_cuota_1,
            max_incremento_cuota_anual,
-           contribucion_sobretasa,
+           factor_contribucion_adicional,
            tasa_menor,
            tasa_mayor,
            cuota_base_minima,
@@ -56,7 +56,7 @@ begin
            sysdate(), -- revisar esto!
            max_incremento_cuota_1,
            max_incremento_cuota_anual,
-           contribucion_sobretasa,
+           factor_contribucion_adicional,
            tasa_menor,
            tasa_mayor,
            cuota_base_minima,

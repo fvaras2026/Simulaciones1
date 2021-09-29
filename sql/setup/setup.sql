@@ -17,7 +17,7 @@ insert into simulacion(
     fecha_proceso,
     max_incremento_cuota_1,
     max_incremento_cuota_anual,
-    contribucion_sobretasa,
+    factor_contribucion_adicional,
     tasa_menor,
     tasa_mayor,
     cuota_base_minima,
@@ -32,7 +32,7 @@ insert into simulacion(
 values(
     '12',
     1,
-	'P',
+    'P',
     1,
     'simulacion definitiva',
     now(),
