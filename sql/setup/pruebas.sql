@@ -9,7 +9,7 @@ insert into simulacion(
     fecha_proceso,
     max_incremento_cuota_1,
     max_incremento_cuota_anual,
-    contribucion_sobretasa,
+    factor_contribucion_adicional,
     tasa_menor,
     tasa_mayor,
     cuota_base_minima,
@@ -32,7 +32,7 @@ values(
     sysdate(), -- revisar esto!
     0.25,      -- max incremento cuota 1
     0.1,       -- max incremento cuota anual
-    0.00025,   -- contribucion sobretasa
+    0.00025,   -- factor contribucion adicional
     0.8,       -- tasa menor
     0.9,       -- tasa mayor
     0.7,       -- cuota base minima
