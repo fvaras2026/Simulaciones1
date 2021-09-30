@@ -323,6 +323,7 @@ begin
            tasa_mayor,
            avaluo_total_anterior,
            avaluo_exento_anterior,
+           avaluo_global,
            hay_reavaluo,
            hay_sobretasa)
     select p_id_simulacion,
@@ -351,6 +352,7 @@ begin
            coalesce(t.tasa, s.tasa_mayor),
            pea.avaluo_total_anterior,
            pea.avaluo_exento_anterior,
+           pea.avaluo_global,
            0, -- hay_reavaluo,
            0  -- hay_sobretasa
       from predio_eac pea

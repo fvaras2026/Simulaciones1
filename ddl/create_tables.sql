@@ -352,6 +352,7 @@ create table predio_eac
     ano_exencion2 decimal(4,0),
     avaluo_total_anterior decimal(20,0),
     avaluo_exento_anterior decimal(20,0),
+    avaluo_global decimal(20,0) not null default 0,
     primary key (eac, rol)
 );
 
@@ -462,7 +463,7 @@ create table sim_linea
                                                       * factor_guia_terreno 
                                                       * factor_terreno 
                             end),
-    primary key (id_simulacion, rol, num_linea, tipo)
+    primary key (id_simulacion, rol, tipo, num_linea)
 );
 
 create table sim_participacion_bien_comun
