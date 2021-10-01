@@ -215,6 +215,12 @@ alter table grupo_comunal
     on delete cascade on update no action;
 
 alter table linea 
+ add constraint fk_lindes
+    foreign key (cod_destino) 
+    references destino (cod_destino) 
+    on delete no action on update no action;
+
+alter table linea 
  add constraint fk_linpea
     foreign key (eac, rol) 
     references predio_eac (eac, rol) 
@@ -344,6 +350,12 @@ alter table sim_linea
  add constraint fk_sliclc
     foreign key (/* eac, simulacion, */ cod_condicion) 
     references condicion_linea_construccion (/* eac, simulacion, */ cod_condicion) 
+    on delete no action on update no action;
+
+alter table sim_linea 
+ add constraint fk_slides
+    foreign key (cod_destino) 
+    references destino (cod_destino) 
     on delete no action on update no action;
 
 alter table sim_linea 

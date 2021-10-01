@@ -124,9 +124,9 @@ insert into linea(eac, rol, num_linea, tipo, superficie, cod_ah)
 values('14', '000010000200001', 3, 'CO', 300, '001');
 
 insert into predio_eac(eac, eac_base, rol, tipo, cod_destino, superficie, ano_vigencia_desde, piso_maximo, avaluo_total_anterior, avaluo_exento_anterior)
-values('14', '12', '000010000200002', 'RI', 'H', 1000, 2018, 20, 100000000, 30000000);
-insert into linea(eac, rol, num_linea, tipo, superficie, cod_ah, cod_excepcion, factor_excepcion)
-values('14', '000010000200002', 1, 'TA', 100, '001', '10', 0.6);
+values('14', '12', '000010000200002', 'RI', 'H', 100, 2018, 20, 100000000, 30000000);
+insert into linea(eac, rol, num_linea, tipo, superficie, frente, cod_ah, cod_excepcion, factor_excepcion)
+values('14', '000010000200002', 1, 'TA', 100, 20, '001', '10', 0.6);
 insert into linea(eac, rol, num_linea, tipo, superficie, cod_ah)
 values('14', '000010000200002', 2, 'CO', 200, '002');
 insert into linea(eac, rol, num_linea, tipo, superficie, cod_ah)
@@ -155,3 +155,10 @@ insert into factor_comercial(cod_comuna, manzana, factor_guia, factor_corrector)
 values('00001', '00001', 0.6, 0.65);
 insert into factor_comercial(rol, factor_guia, factor_corrector)
 values('000010000200002', 0.2, 0.25);
+
+insert into factor_frente_fondo(inicio_cuo, fin_cuo, factor)
+values(0, 2, 0.2);
+insert into factor_frente_fondo(inicio_cuo, fin_cuo, factor)
+values(2, 4, 0.4);
+insert into factor_frente_fondo(inicio_cuo, factor)
+values(4, 0.6);

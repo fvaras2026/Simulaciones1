@@ -271,10 +271,12 @@ create table linea
     tipo varchar(5) not null check (tipo in ('CO','TA','TN')) comment 'CO (construccion), TA (terreno agricola), TN (terreno no agricola)',
     num_linea decimal(4,0) not null,
     ano_construccion decimal(4,0),
-    superficie decimal(10,0),
+    superficie decimal(11,2),
     frente decimal(8,2) comment 'frente en metros',
+    fondo decimal(9,0),
     numero_piso decimal(3,0),
     cod_ah varchar(6),
+    cod_destino varchar(5),
     cod_excepcion varchar(5) comment 'cod excepcion terreno',
     factor_excepcion decimal(5,2) not null default 1 comment 'factor excepcion terreno',
     factor_otros decimal(5,2) not null default 1,
@@ -399,6 +401,7 @@ create table sim_linea
     ano_construccion decimal(4,0),
     cod_comuna varchar(5),
     cod_ah varchar(6),
+    cod_destino varchar(5),
     cod_clase_catastro varchar(5),
     calidad_catastro decimal(2,0),
     cod_clase_mapeo varchar(5),
@@ -406,10 +409,12 @@ create table sim_linea
     calidad_particular decimal(2,0),
     cod_clase varchar(5) as (coalesce(cod_clase_mapeo, cod_clase_catastro)),
     calidad decimal(2,0) as (coalesce(calidad_particular, calidad_mapeo, calidad_catastro)),
-    superficie decimal(10,0) not null,
+    superficie decimal(11,2) not null,
+    numero_piso decimal(3,0),
     frente decimal(8,2),
-    fondo decimal(8,0),
-    cuoc_frente_fondo decimal(8,3),
+    fondo decimal(9,0) as (case when tipo in ('TA', 'TN') and frente > 0 then superficie / frente else 0 end),
+    fondo_externo decimal(9,0),
+    cuoc_frente_fondo decimal(8,3) as (case when tipo in ('TA', 'TN') and fondo > 0 then frente / fondo else 0 end),
     
     -- factores lineas terreno
     factor_frente_fondo decimal(5,2) not null default 1,
@@ -463,6 +468,7 @@ create table sim_linea
                                                       * factor_guia_terreno 
                                                       * factor_terreno 
                             end),
+    avaluo_externo decimal(20,0),
     primary key (id_simulacion, rol, tipo, num_linea)
 );
 
@@ -652,13 +658,13 @@ create table simulacion
     factor_linea_construccion decimal(5,2) not null,
     piso_ref decimal(3,0) not null,
     uf decimal(8,2) not null,
-    avaluo_exento_hab_anterior decimal(20,2) not null,
-    avaluo_cambio_tasa_anterior decimal(20,2) not null,
-    avaluo_total_anterior decimal(20,2),
-    avaluo_total decimal(20,2),
+    avaluo_exento_hab_anterior decimal(20,0) not null,
+    avaluo_cambio_tasa_anterior decimal(20,0) not null,
+    avaluo_total_anterior decimal(20,0),
+    avaluo_total decimal(20,0),
     variacion_avaluo decimal(5,3) as (case when avaluo_total_anterior = 0 then 0 else avaluo_total / avaluo_total_anterior end),
-    avaluo_exento_hab_proyectado decimal(20,2) as (variacion_avaluo * avaluo_exento_hab_anterior),
-    avaluo_cambio_tasa_proyectado decimal(20,2) as (variacion_avaluo * avaluo_cambio_tasa_anterior),
+    avaluo_exento_hab_proyectado decimal(20,0) as (variacion_avaluo * avaluo_exento_hab_anterior),
+    avaluo_cambio_tasa_proyectado decimal(20,0) as (variacion_avaluo * avaluo_cambio_tasa_anterior),
     primary key (id),
     unique (eac, origen, simulacion)
 );
