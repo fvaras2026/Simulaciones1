@@ -44,6 +44,8 @@ drop table if exists comuna cascade;
 drop table if exists destino cascade;
 drop table if exists exencion cascade;
 
+drop table if exists log cascade;
+
 /* create tables */
 
 create table area_homogenea
@@ -287,6 +289,14 @@ create table linea
     primary key (eac, rol, tipo, num_linea)
 );
 
+create table log
+(
+    id mediumint not null auto_increment,
+    fecha timestamp(6) not null default current_timestamp(6),
+    texto varchar(1000),
+    primary key (id)
+);
+
 create table mapeo_clase_calidad
 (
     id_simulacion_origen mediumint not null,
@@ -455,20 +465,21 @@ create table sim_linea
     factor_condicion decimal(5,2) not null default 1,
     -- valor_unitario_uf decimal(10,2),
     valor_unitario decimal(10,2),
-    avaluo decimal(20,0) as (case when tipo = 'CO' then valor_unitario
-                                                      * superficie
-                                                      * factor_depreciacion
-                                                      * factor_guia_comercial
-                                                      * factor_corrector_comercial
-                                                      * factor_comunal
-                                                      * factor_condicion
-                                                      * factor_otros
-                                                   else valor_unitario 
-                                                      * superficie 
-                                                      * factor_guia_terreno 
-                                                      * factor_terreno 
-                            end),
+    avaluo_calculado decimal(20,0) as (case when tipo = 'CO' then valor_unitario
+                                                                * superficie
+                                                                * factor_depreciacion
+                                                                * factor_guia_comercial
+                                                                * factor_corrector_comercial
+                                                                * factor_comunal
+                                                                * factor_condicion
+                                                                * factor_otros
+                                                             else valor_unitario 
+                                                                * superficie 
+                                                                * factor_guia_terreno 
+                                                                * factor_terreno 
+                                      end),
     avaluo_externo decimal(20,0),
+    avaluo decimal(20,0) as (coalesce(avaluo_externo, avaluo_calculado)),
     primary key (id_simulacion, rol, tipo, num_linea)
 );
 
@@ -520,7 +531,10 @@ create table sim_predio
     avaluo_total_anterior decimal(20,0) not null,
     avaluo_exento_anterior decimal(20,0) not null,
     avaluo_exento_comuna_anterior decimal(20,0) not null default 0,
-    avaluo_exento_factor_anterior decimal(20,0) not null default 0,
+    avaluo_exento_factor_anterior decimal(20,0) as (
+        case when tipo != 'BC' then coalesce(factor_exencion * avaluo_total_anterior, 0)
+             else 0
+        end),
     avaluo_exento_partes_anterior decimal(20,0) not null default 0,
     avaluo_exento_habita_anterior decimal(20,0) not null default 0,
     avaluo_exento_anterior_ajustado decimal(20,0) as (
@@ -541,7 +555,10 @@ create table sim_predio
         + avaluo_partes
         + avaluo_bienes_comunes),
     avaluo_exento_comuna decimal(20,0) not null default 0,
-    avaluo_exento_factor decimal(20,0) not null default 0,
+    avaluo_exento_factor decimal(20,0) as (
+        case when tipo != 'BC' then coalesce(factor_exencion * avaluo_total, 0)
+             else 0
+        end),
     avaluo_exento_partes decimal(20,0) not null default 0,
     avaluo_exento_habitacional decimal(20,0) not null default 0,
     avaluo_exento decimal(20,0) as (
@@ -550,6 +567,7 @@ create table sim_predio
                  avaluo_exento_partes,
                  avaluo_exento_habitacional)),
     avaluo_afecto decimal(20,0) as (avaluo_total - avaluo_exento),
+    afecto decimal(1,0) as (case when avaluo_afecto > 0 then 1 else 0 end),
     hay_reavaluo decimal(1,0) not null,
     hay_sobretasa decimal(1,0) not null,
     cuota_comparacion decimal(20,0),

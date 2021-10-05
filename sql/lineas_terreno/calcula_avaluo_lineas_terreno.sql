@@ -32,6 +32,8 @@ begin
            lin.valor_unitario    = aho.valor_uf * coalesce(aho.factor, 1) * sim.factor_linea_terreno * sim.uf
      where lin.id_simulacion = p_id_simulacion
        and lin.tipo in ('TA', 'TN');
+
+    insert into log(texto) values('calcula_avaluo_lineas_terreno() finalizado');
 end;
 //
 

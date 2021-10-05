@@ -13,7 +13,7 @@ procedure procesa_simulacion(
     out p_id_simulacion int
 ) modifies sql data
 begin
-    -- TODO: agregar log!
+    insert into log(texto) values('procesa_simulacion() iniciado');
 
     call crea_simulacion(p_eac, p_origen, p_tipo, p_descripcion, p_simulacion, p_id_simulacion);
     commit;

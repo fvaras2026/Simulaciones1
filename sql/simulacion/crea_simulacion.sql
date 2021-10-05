@@ -435,6 +435,8 @@ begin
            rol_parte
       from predio_compuesto
      where eac = p_eac;
+    
+    insert into log(texto) values('crea_simulacion() finalizado');
 end;
 //
 
@@ -511,13 +513,8 @@ begin
         p_avaluo_cambio_tasa_anterior
     );
 
-    -- TODO: ver si esto puede obtenerse directamente en el insert anterior
-    select id
-      into p_id_simulacion
-      from simulacion
-     where eac = p_eac
-       and origen = p_origen
-       and simulacion = p_simulacion;
+    -- se obtiene id simulacion insertada
+    set p_id_simulacion = last_insert_id();
 end;
 //
 

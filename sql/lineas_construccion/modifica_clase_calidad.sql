@@ -64,6 +64,8 @@ begin
             cli_pre.id_simulacion is not null or
             cli_man.id_simulacion is not null or
             cli_com.id_simulacion is not null);
+
+    insert into log(texto) values('modifica_clase_calidad() finalizado');
 end;
 //
 

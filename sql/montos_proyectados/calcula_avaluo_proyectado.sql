@@ -34,6 +34,8 @@ begin
        set sim.avaluo_total_anterior = l_avaluo_total_anterior,
            sim.avaluo_total = l_avaluo_total
      where sim.id = p_id_simulacion;
+
+    insert into log(texto) values('calcula_avaluo_proyectado() finalizado');
 end;
 //
 

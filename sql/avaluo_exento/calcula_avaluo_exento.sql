@@ -30,12 +30,9 @@ begin
        set p.avaluo_exento_comuna = (1 - c.tasa) * coalesce(p.avaluo_total, 0)
      where p.id_simulacion = p_id_simulacion;
     
-    -- exencion por excepciones, omitiendo bienes comunes (no tienen exencion)
-    update sim_predio p
-       set p.avaluo_exento_factor = coalesce(p.factor_exencion * p.avaluo_total, 0)
-     where p.id_simulacion = p_id_simulacion
-       and p.tipo != 'BC';
-
+    -- exencion por excepciones es columna virtual: avaluo_exento_factor
+    -- (omitiendo bienes comunes, que no tienen exencion)
+    
     -- exencion para predios compuestos
     update sim_predio p
       join (select pc.rol_predio,
@@ -64,6 +61,8 @@ begin
        -- and p.tipo in ('RI', 'RP')
        and p.tipo not in ('BC', 'PA')
        and p.cod_destino = 'H';
+
+    insert into log(texto) values('calcula_avaluo_exento() finalizado');
 end;
 //
 

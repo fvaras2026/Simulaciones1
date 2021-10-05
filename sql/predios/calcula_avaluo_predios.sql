@@ -68,6 +68,8 @@ begin
                pre.rol = par.rol_predio
        set pre.avaluo_partes = par.avaluo_partes
      where pre.id_simulacion = p_id_simulacion;
+
+    insert into log(texto) values('calcula_avaluo_predios() finalizado');
 end;
 //
 

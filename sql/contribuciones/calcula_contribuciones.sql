@@ -152,6 +152,8 @@ begin
         
         set l_cuota = l_cuota + 1;
     end while;
+
+    insert into log(texto) values('calcula_contribuciones() finalizado');
 end;
 //
 

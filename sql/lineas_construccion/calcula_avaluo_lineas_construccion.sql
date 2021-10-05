@@ -42,6 +42,7 @@ begin
      where lin.id_simulacion = p_id_simulacion
        and lin.tipo = 'CO';
 
+    insert into log(texto) values('calcula_avaluo_lineas_construccion() finalizado');
 end;
 //
 

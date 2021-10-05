@@ -35,6 +35,8 @@ begin
        set p.cod_exencion_particular = e.cod_exencion,
            p.factor_exencion_particular = e.factor_exencion
      where p.id_simulacion = p_id_simulacion;    
+
+    insert into log(texto) values('calcula_factor_exencion() finalizado');
 end;
 //
 
