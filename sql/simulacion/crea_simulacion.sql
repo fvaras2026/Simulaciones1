@@ -96,9 +96,11 @@ begin
 
     insert into grupo_comunal(
            id_simulacion,
-           cod_grupo_comunal)
+           cod_grupo_comunal,
+           factor)
     select p_id_simulacion,
-           cod_grupo_comunal
+           cod_grupo_comunal,
+           factor
       from grupo_comunal
      where id_simulacion = -1;
 
