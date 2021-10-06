@@ -46,6 +46,7 @@ values(
     40000000   -- avaluo cambio tasa anterior
 );
 
+/*
 insert into comuna(cod_comuna, nombre_comuna) values('00001','00001');
 insert into comuna(cod_comuna, nombre_comuna) values('00002','00002');
 insert into comuna(cod_comuna, nombre_comuna) values('00003','00003');
@@ -162,3 +163,4 @@ insert into factor_frente_fondo(inicio_cuo, fin_cuo, factor)
 values(2, 4, 0.4);
 insert into factor_frente_fondo(inicio_cuo, factor)
 values(4, 0.6);
+*/

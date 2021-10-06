@@ -27,8 +27,13 @@ source sql/simulacion/crea_simulacion.sql;
 source sql/simulacion/procesa_simulacion.sql;
 
 -- carga inicial
+source sql/setup/load.sql;
+
+/*
+-- carga inicial
 source sql/setup/setup.sql;
 source sql/setup/pruebas.sql;
 
 -- proceso
 call procesa_simulacion('14', 'A', 'P', 'prueba', @simulacion, @id_simulacion);
+*/

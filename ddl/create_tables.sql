@@ -55,7 +55,7 @@ create table area_homogenea
     cod_ah varchar(6) not null,
     nombre_ah varchar(100) not null,
     factor decimal(8,2) not null,
-    superficie_maxima decimal(8,2) not null,
+    superficie_maxima decimal(12,2) not null,
     valor_uf decimal(8,2) not null,
     primary key (id_simulacion, cod_comuna, cod_ah)
 );
