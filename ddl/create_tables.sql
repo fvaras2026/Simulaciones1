@@ -280,12 +280,12 @@ create table linea
     cod_ah varchar(6),
     cod_destino varchar(5),
     cod_excepcion varchar(5) comment 'cod excepcion terreno',
-    factor_excepcion decimal(5,2) not null default 1 comment 'factor excepcion terreno',
+    factor_excepcion decimal(5,2) default 1 comment 'factor excepcion terreno',
     factor_otros decimal(5,2) not null default 1,
     cod_clase varchar(5),
     calidad decimal(2,0),
     cod_condicion varchar(5),
-    factor_condicion decimal(5,2) not null default 1,
+    factor_condicion decimal(5,2) default 1,
     primary key (eac, rol, tipo, num_linea)
 );
 
