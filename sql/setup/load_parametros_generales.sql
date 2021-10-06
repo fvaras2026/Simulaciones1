@@ -20,16 +20,6 @@ use avaluo;
 --     FACTOR_AVALUO_GLOBAL.csv
 --     FACTOR_ALTURA.csv
 --     COMUNA_GRUPO_COMUNAL.csv
---     PREDIO.csv, PREDIO_EAC.csv, PROPIEDAD.csv, PREDIO_COMPUESTO.csv, PARTICIPACION_BIEN_COMUN.csv, LINEA.csv (falta!)
-
-/*
-drop table if exists beneficio_adulto_mayor cascade;
-drop table if exists calidad_linea cascade;
-drop table if exists exencion_predio cascade;
-drop table if exists factor_comercial cascade;
-drop table if exists factor_predio_ah cascade;
-drop table if exists sobretasa_predio cascade;
-*/
 
 load data infile '/Users/Shared/data/EXENCION.csv' 
 into table exencion

@@ -18,11 +18,13 @@ alter table beneficio_adulto_mayor
     on delete cascade on update no action;
 */
 
+/* se elimina esta fk para poder realizar la carga (hay inconsistencias)
 alter table beneficio_adulto_mayor 
  add constraint fk_bampre
     foreign key (rol) 
     references predio (rol) 
     on delete cascade on update no action;
+*/
 
 alter table beneficio_adulto_mayor 
  add constraint fk_bamsim
@@ -148,11 +150,13 @@ alter table factor_comercial
     references comuna (cod_comuna) 
     on delete cascade on update no action;
 
+/* se elimina esta fk para poder realizar la carga (hay inconsistencias)
 alter table factor_comercial 
  add constraint fk_fcmpre
     foreign key (rol) 
     references predio (rol) 
     on delete cascade on update no action;
+*/
 
 alter table factor_comercial 
  add constraint fk_fcmsim
@@ -166,11 +170,13 @@ alter table factor_frente_fondo
     references simulacion (id) 
     on delete cascade on update no action;
 
+/* se elimina esta fk para poder realizar la carga (hay inconsistencias)
 alter table factor_predio_ah 
  add constraint fk_fpaaho
     foreign key (id_simulacion, cod_comuna, cod_ah) 
     references area_homogenea (id_simulacion, cod_comuna, cod_ah) 
     on delete cascade on update no action;
+*/
 
 alter table factor_predio_ah 
  add constraint fk_fpacmn
@@ -178,11 +184,13 @@ alter table factor_predio_ah
     references comuna (cod_comuna) 
     on delete cascade on update no action;
 
+/* se elimina esta fk para poder realizar la carga (hay inconsistencias)
 alter table factor_predio_ah 
  add constraint fk_fpapre
     foreign key (rol) 
     references predio (rol) 
     on delete cascade on update no action;
+*/
 
 alter table factor_predio_ah 
  add constraint fk_fpasim
@@ -429,11 +437,13 @@ alter table simulacion
     foreign key (eac) references eac (eac) 
     on delete cascade on update no action;
 
+/* se elimina esta fk para poder realizar la carga (hay inconsistencias)
 alter table sobretasa_predio 
  add constraint fk_stppre
     foreign key (rol) 
     references predio (rol) 
     on delete cascade on update no action;
+*/
 
 alter table sobretasa_predio 
  add constraint fk_stpsim
