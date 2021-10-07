@@ -191,7 +191,7 @@ begin
     insert into sobretasa_predio(
            id_simulacion,
            rol)
-    select p_simulacion,
+    select p_id_simulacion,
            rol
       from sobretasa_predio
      where id_simulacion = -1;
