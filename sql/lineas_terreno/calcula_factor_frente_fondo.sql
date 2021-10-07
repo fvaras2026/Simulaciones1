@@ -52,6 +52,9 @@ begin
        and (aho.id_simulacion is null or pre.superficie <= 2 * aho.superficie_maxima)
        -- se verifica que predio tenga solo una linea de terreno
        and lin2.id_simulacion is null;
+
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_factor_frente_fondo() finalizado');
+    commit;
 end;
 //
 

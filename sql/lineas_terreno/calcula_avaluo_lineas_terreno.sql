@@ -33,7 +33,12 @@ begin
      where lin.id_simulacion = p_id_simulacion
        and lin.tipo in ('TA', 'TN');
 
-    insert into log(texto) values('calcula_avaluo_lineas_terreno() finalizado');
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'update sim_linea.valor_unitario finalizado');
+    commit;
+
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_avaluo_lineas_terreno() finalizado');
+    commit;
+
 end;
 //
 

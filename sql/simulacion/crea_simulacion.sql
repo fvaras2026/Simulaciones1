@@ -70,10 +70,13 @@ begin
            avaluo_cambio_tasa_anterior
       from simulacion
      where id = -1;
-    
+
     -- se obtiene id simulacion insertada
     set p_id_simulacion = last_insert_id();
      
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'simulacion creada');
+    commit;
+
     -- replicacion entradas
 
     insert into area_homogenea(
@@ -94,6 +97,9 @@ begin
       from area_homogenea
      where id_simulacion = -1;
 
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'tabla area_homogenea iniciada');
+    commit;
+
     insert into grupo_comunal(
            id_simulacion,
            cod_grupo_comunal,
@@ -104,6 +110,9 @@ begin
       from grupo_comunal
      where id_simulacion = -1;
 
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'tabla grupo_comunal iniciada');
+    commit;
+
     insert into comuna_grupo_comunal(
            id_simulacion,
            cod_grupo_comunal,
@@ -113,6 +122,9 @@ begin
            cod_comuna
       from comuna_grupo_comunal
      where id_simulacion = -1;
+
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'tabla comuna_grupo_comunal iniciada');
+    commit;
 
     insert into clase(
            id_simulacion,
@@ -130,6 +142,9 @@ begin
       from clase
      where id_simulacion = -1;
 
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'tabla clase iniciada');
+    commit;
+
     insert into calidad(
            id_simulacion,
            cod_clase,
@@ -143,6 +158,9 @@ begin
            descripcion
       from calidad
      where id_simulacion = -1;
+
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'tabla calidad iniciada');
+    commit;
 
     insert into mapeo_clase_calidad(
            id_simulacion_origen,
@@ -160,6 +178,9 @@ begin
       from mapeo_clase_calidad
      where id_simulacion = -1;
 
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'tabla mapeo_clase_calidad iniciada');
+    commit;
+
     insert into calidad_linea(
            id_simulacion,
            cod_comuna,
@@ -176,6 +197,9 @@ begin
       from calidad_linea
      where id_simulacion = -1;
 
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'tabla calidad_linea iniciada');
+    commit;
+
     insert into exencion_predio(
            id_simulacion,
            rol,
@@ -188,6 +212,9 @@ begin
       from exencion_predio
      where id_simulacion = -1;
 
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'tabla exencion_predio iniciada');
+    commit;
+
     insert into sobretasa_predio(
            id_simulacion,
            rol)
@@ -195,6 +222,9 @@ begin
            rol
       from sobretasa_predio
      where id_simulacion = -1;
+
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'tabla sobretasa_predio iniciada');
+    commit;
 
     insert into factor_altura(
            id_simulacion,
@@ -214,6 +244,9 @@ begin
       from factor_altura
      where id_simulacion = -1;
     
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'tabla factor_altura iniciada');
+    commit;
+
     insert into factor_avaluo_global(
            id_simulacion,
            eac_origen,
@@ -224,6 +257,9 @@ begin
       from factor_avaluo_global
      where id_simulacion = -1;
     
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'tabla factor_avaluo_global iniciada');
+    commit;
+
     insert into factor_comercial(
            id_simulacion,
            cod_comuna,
@@ -242,6 +278,9 @@ begin
       from factor_comercial
      where id_simulacion = -1;
     
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'tabla factor_comercial iniciada');
+    commit;
+
     insert into factor_frente_fondo(
            id_simulacion,
            inicio_cuo,
@@ -253,6 +292,9 @@ begin
            factor
       from factor_frente_fondo
      where id_simulacion = -1;
+
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'tabla factor_frente_fondo iniciada');
+    commit;
 
     insert into factor_predio_ah(
            id_simulacion,
@@ -274,6 +316,9 @@ begin
       from factor_predio_ah
      where id_simulacion = -1;
     
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'tabla factor_predio_ah iniciada');
+    commit;
+
     insert into factor_superficie(
            id_simulacion,
            cod_comuna,
@@ -290,6 +335,9 @@ begin
       from factor_superficie
      where id_simulacion = -1;
 
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'tabla factor_superficie iniciada');
+    commit;
+
     insert into tasa_comuna(
            id_simulacion,
            cod_comuna,
@@ -299,6 +347,9 @@ begin
            tasa
       from tasa_comuna
      where id_simulacion = -1;
+
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'tabla tasa_comuna iniciada');
+    commit;
 
     -- replicacion salidas
 
@@ -370,6 +421,9 @@ begin
            and t.cod_comuna = pre.cod_comuna 
      where pea.eac = p_eac;
 
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'tabla sim_predio iniciada');
+    commit;
+
     insert into sim_linea(
            id_simulacion,
            eac,
@@ -416,6 +470,9 @@ begin
             on pre.rol = lin.rol
      where lin.eac = p_eac;
 
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'tabla sim_linea iniciada');
+    commit;
+
     insert into sim_participacion_bien_comun(
            id_simulacion,
            rol_predio,
@@ -428,6 +485,9 @@ begin
       from participacion_bien_comun
      where eac = p_eac;
 
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'tabla sim_participacion_bien_comun iniciada');
+    commit;
+
     insert into sim_predio_compuesto(
            id_simulacion,
            rol_predio,
@@ -438,7 +498,11 @@ begin
       from predio_compuesto
      where eac = p_eac;
     
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'tabla sim_predio_compuesto iniciada');
+    commit;
+
     insert into log(texto) values('crea_simulacion() finalizado');
+    commit;
 end;
 //
 

@@ -66,6 +66,9 @@ begin
             fpa_man.id_simulacion is not null or
             fpa_arh.id_simulacion is not null or
             fpa_com.id_simulacion is not null);
+
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_factores_excepcion_y_guia() finalizado');
+    commit;
 end;
 //
 

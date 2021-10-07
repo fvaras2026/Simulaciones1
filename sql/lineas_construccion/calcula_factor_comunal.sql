@@ -22,6 +22,9 @@ begin
        set lin.factor_comunal = gco.factor
      where lin.id_simulacion = p_id_simulacion
        and lin.tipo = 'CO';
+
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_factor_comunal() finalizado');
+    commit;
 end;
 //
 

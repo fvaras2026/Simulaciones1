@@ -13,11 +13,18 @@ procedure procesa_simulacion(
     out p_id_simulacion int
 ) modifies sql data
 begin
+    declare l_id_log mediumint;
+
     insert into log(texto) values('procesa_simulacion() iniciado');
+    set l_id_log = last_insert_id();
+    commit;
 
     call crea_simulacion(p_eac, p_origen, p_tipo, p_descripcion, p_simulacion, p_id_simulacion);
     commit;
     
+    update log set id_simulacion = p_id_simulacion where id = l_id_log;
+    commit;
+
     call modifica_clase_calidad(p_id_simulacion);
     commit;
 

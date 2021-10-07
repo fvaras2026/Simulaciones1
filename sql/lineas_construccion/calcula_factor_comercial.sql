@@ -50,6 +50,9 @@ begin
             fco_pre.id_simulacion is not null or
             fco_man.id_simulacion is not null or
             fco_com.id_simulacion is not null);
+
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_factor_comercial() finalizado');
+    commit;
 end;
 //
 

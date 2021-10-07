@@ -15,7 +15,7 @@ character set utf8
 fields terminated by ';' optionally enclosed by '"'
 lines terminated by '\n'
 ignore 1 rows
-(eac,
+(@eac,
  rol,
  eac_base,
  tipo,
@@ -35,6 +35,7 @@ ignore 1 rows
  avaluo_total_anterior,
  avaluo_exento_anterior)
 set 
+  eac = '14',
   ano_vigencia_hasta = nullif(@ano_vigencia_hasta, ''),
   piso_maximo = nullif(@piso_maximo, ''),
   cod_exencion1 = nullif(@cod_exencion1, ''),
@@ -45,13 +46,14 @@ set
   ;
 commit;
 
-load data infile '/users/shared/data/catastro/predio_compuesto.csv' 
+load data infile '/users/shared/data/catastro/PREDIO_COMPUESTO.csv' 
 into table predio_compuesto
 character set utf8
 fields terminated by ';' optionally enclosed by '"'
 lines terminated by '\n'
 ignore 1 rows
-(eac,rol_predio,rol_parte);
+(@eac,rol_predio,rol_parte)
+set eac = '14';
 commit;
 
 load data infile '/users/shared/data/catastro/PARTICIPACION_BIEN_COMUN.csv' 
@@ -60,8 +62,11 @@ character set utf8
 fields terminated by ';' optionally enclosed by '"'
 lines terminated by '\n'
 ignore 1 rows
-(eac,rol_predio,rol_bien_comun,factor_prorrateo);
+(@eac,rol_predio,rol_bien_comun,factor_prorrateo)
+set eac = '14';
 commit;
+
+alter table sim_linea drop foreign key fk_sliclc;
 
 load data infile '/users/shared/data/catastro/LINEA.csv' 
 into table linea
@@ -69,7 +74,7 @@ character set utf8
 fields terminated by ';' optionally enclosed by '"'
 lines terminated by '\n'
 ignore 1 rows
-(eac,
+(@eac,
  rol,
  num_linea,
  tipo,
@@ -86,6 +91,7 @@ ignore 1 rows
  cod_condicion,
  @factor_condicion)
 set 
+  eac = '14',
   frente = nullif(@frente, ''),
   numero_piso = nullif(@numero_piso, ''),
   cod_ah = nullif(@cod_ah, ''),

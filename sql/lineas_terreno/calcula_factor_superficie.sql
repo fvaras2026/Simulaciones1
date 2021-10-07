@@ -37,6 +37,9 @@ begin
        and lin.tipo in ('TA', 'TN')
        and pre.superficie > aho.superficie_maxima;
     
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_factor_superficie() udate 1/2 finalizado');
+    commit;
+
     -- lin.factor_superficie_particular = sum(factor * (min(superficie_hasta, predio.superficie) - superficie_desde + 1)) / predio.superficie
     -- TODO: chequear que la superficie no tenga decimales (si tuviese, los límites de los rangos
     -- deberian coincidir, y habria que usar condicion: min < superficie <= max)
@@ -65,6 +68,12 @@ begin
        set lin.factor_superficie_particular = fsu.suma / pre.superficie
      where lin.id_simulacion = p_id_simulacion
        and lin.tipo in ('TA', 'TN');
+
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_factor_superficie() udate 2/2 finalizado');
+    commit;
+
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_factor_superficie() finalizado');
+    commit;
 end;
 //
 

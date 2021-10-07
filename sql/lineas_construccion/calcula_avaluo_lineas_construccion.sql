@@ -42,7 +42,11 @@ begin
      where lin.id_simulacion = p_id_simulacion
        and lin.tipo = 'CO';
 
-    insert into log(texto) values('calcula_avaluo_lineas_construccion() finalizado');
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'update sim_linea.valor_unitario finalizado');
+    commit;
+
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_avaluo_lineas_construccion() finalizado');
+    commit;
 end;
 //
 

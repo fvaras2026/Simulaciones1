@@ -38,6 +38,9 @@ begin
        and lin.tipo in ('TA', 'TN')
        and (fal_aho.id_simulacion is not null or
             fal_com.id_simulacion is not null);
+
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_factor_altura() finalizado');
+    commit;
 end;
 //
 
