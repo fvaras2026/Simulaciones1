@@ -27,6 +27,9 @@ begin
            p.factor_exencion2 = coalesce(e2.factor, 0)
      where p.id_simulacion = p_id_simulacion;
     
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_factor_exencion.update 1/2 finalizado');
+    commit;
+
     -- exencion configurada
     update sim_predio p
       join exencion_predio e 
@@ -36,7 +39,9 @@ begin
            p.factor_exencion_particular = e.factor_exencion
      where p.id_simulacion = p_id_simulacion;    
 
-    insert into log(texto) values('calcula_factor_exencion() finalizado');
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_factor_exencion.update 2/2 finalizado');
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_factor_exencion() finalizado');
+    commit;
 end;
 //
 

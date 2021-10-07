@@ -30,22 +30,22 @@ begin
            and fpa_pre.rol = pre.rol
       left join factor_predio_ah fpa_man -- factor excepcional configurado a nivel de manzana
             on fpa_man.id_simulacion = p_id_simulacion
-           and fpa_man.cod_comuna = pre.cod_comuna
-           and fpa_man.cod_ah = lin.cod_ah
-           and fpa_man.manzana = pre.manzana
-           and fpa_man.rol is null
+           and fpa_man._cod_comuna = pre.cod_comuna -- se usa _cod_comuna, ..., para usar el indice de unique (id_simulacion, _cod_comuna, etc.)
+           and fpa_man._cod_ah = lin.cod_ah
+           and fpa_man._manzana = pre.manzana
+           and fpa_man._rol = '_' -- rol is null
       left join factor_predio_ah fpa_arh -- factor excepcional configurado a nivel de area homogenea
             on fpa_arh.id_simulacion = p_id_simulacion
-           and fpa_arh.cod_comuna = pre.cod_comuna
-           and fpa_arh.cod_ah = lin.cod_ah
-           and fpa_arh.manzana is null
-           and fpa_arh.rol is null
+           and fpa_arh._cod_comuna = pre.cod_comuna
+           and fpa_arh._cod_ah = lin.cod_ah
+           and fpa_arh._manzana = '_' -- manzana is null
+           and fpa_arh._rol = '_' -- rol is null
       left join factor_predio_ah fpa_com -- factor excepcional configurado a nivel de comuna
             on fpa_com.id_simulacion = p_id_simulacion
-           and fpa_com.cod_comuna = pre.cod_comuna
-           and fpa_com.cod_ah is null
-           and fpa_com.manzana is null
-           and fpa_com.rol is null
+           and fpa_com._cod_comuna = pre.cod_comuna
+           and fpa_com._cod_ah = '_' -- cod_ah is null
+           and fpa_com._manzana = '_' -- manzana is null
+           and fpa_com._rol = '_' -- rol is null
        set lin.cod_excepcion_particular    = coalesce(fpa_pre.cod_excepcion,
                                                       fpa_man.cod_excepcion,
                                                       fpa_arh.cod_excepcion,

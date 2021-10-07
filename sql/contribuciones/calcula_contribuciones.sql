@@ -61,6 +61,9 @@ begin
                     * 0.5 -- cuota semestral
      where p.id_simulacion = p_id_simulacion;
 
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_contribuciones.update 1/2 finalizado');
+    commit;
+
     -- se calcula cuota base = max(cuota_comparacion, cuota_base_minima)
     update sim_predio p
       join simulacion s
@@ -68,6 +71,9 @@ begin
        set p.cuota_base = greatest(p.cuota_comparacion, s.cuota_base_minima)
      where p.id_simulacion = p_id_simulacion;
     
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_contribuciones.update 2/2 finalizado');
+    commit;
+
     -- cuota 1
     insert into sim_contribucion(
            id_simulacion,
@@ -112,6 +118,9 @@ begin
            and bam.rol = p.rol
      where p.id_simulacion = p_id_simulacion;
     
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_contribuciones.insert 1/2 finalizado');
+    commit;
+
     -- se obtiene maximo incremento de cuota anual
     select coalesce(max_incremento_cuota_anual, 0.1)
       into l_max_incremento_cuota_anual
@@ -122,7 +131,7 @@ begin
     --                                 es solo para contribucion neta, y no aplica para
     --                                 adicional ni sobretasa)
     set l_cuota = 2;
-    while l_cuota <= 8 do
+    while l_cuota <= 2 do -- por ahora se insertan solo 2 cuotas de contribuciones, tal vez deberian ser 8
         insert into sim_contribucion(
                id_simulacion,
                rol,
@@ -149,11 +158,15 @@ begin
           from sim_contribucion c
          where c.id_simulacion = p_id_simulacion
            and c.cuota = l_cuota - 1;
-        
+
+	    insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_contribuciones.insert 2/2 finalizado');
+    	commit;
+
         set l_cuota = l_cuota + 1;
     end while;
 
-    insert into log(texto) values('calcula_contribuciones() finalizado');
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_contribuciones() finalizado');
+    commit;
 end;
 //
 

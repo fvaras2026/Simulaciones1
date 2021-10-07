@@ -29,6 +29,9 @@ begin
            and c.cod_comuna = p.cod_comuna
        set p.avaluo_exento_comuna = (1 - c.tasa) * coalesce(p.avaluo_total, 0)
      where p.id_simulacion = p_id_simulacion;
+
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_avaluo_exento.update 1/3 finalizado');
+    commit;
     
     -- exencion por excepciones es columna virtual: avaluo_exento_factor
     -- (omitiendo bienes comunes, que no tienen exencion)
@@ -49,6 +52,9 @@ begin
      where p.id_simulacion = p_id_simulacion
        -- and p.tipo = 'RP'
        ;
+
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_avaluo_exento.update 2/3 finalizado');
+    commit;
     
     -- para predios habitacionales (omitiendo bienes comunes y partes), 
     -- se asigna avaluo exento habitacional proyectado
@@ -62,7 +68,9 @@ begin
        and p.tipo not in ('BC', 'PA')
        and p.cod_destino = 'H';
 
-    insert into log(texto) values('calcula_avaluo_exento() finalizado');
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_avaluo_exento.update 3/3 finalizado');
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_avaluo_exento() finalizado');
+    commit;
 end;
 //
 

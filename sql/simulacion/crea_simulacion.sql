@@ -499,9 +499,7 @@ begin
      where eac = p_eac;
     
     insert into log(id_simulacion, texto) values(p_id_simulacion, 'tabla sim_predio_compuesto iniciada');
-    commit;
-
-    insert into log(texto) values('crea_simulacion() finalizado');
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'crea_simulacion() finalizado');
     commit;
 end;
 //

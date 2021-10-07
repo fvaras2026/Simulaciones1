@@ -31,6 +31,9 @@ begin
            pre.avaluo_lineas_construccion = coalesce(lin.avaluo_lineas_construccion, 0)
      where pre.id_simulacion = p_id_simulacion;
 
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_avaluo_predios.update 1/4 finalizado');
+    commit;
+
     -- se registra factor avaluo global
     update sim_predio pre
       join factor_avaluo_global fag
@@ -38,6 +41,9 @@ begin
            and fag.eac_origen = pre.eac_base
        set pre.factor_avaluo_global = fag.factor
      where pre.id_simulacion = p_id_simulacion;
+
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_avaluo_predios.update 2/4 finalizado');
+    commit;
 
     -- se calcula avaluo de bienes comunes
     update sim_predio pre
@@ -54,6 +60,9 @@ begin
        set pre.avaluo_bienes_comunes = bco.avaluo_bienes_comunes
      where pre.id_simulacion = p_id_simulacion;
 
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_avaluo_predios.update 3/4 finalizado');
+    commit;
+
     -- se calcula avaluo de partes
     update sim_predio pre
       join (select c.rol_predio,
@@ -69,7 +78,9 @@ begin
        set pre.avaluo_partes = par.avaluo_partes
      where pre.id_simulacion = p_id_simulacion;
 
-    insert into log(texto) values('calcula_avaluo_predios() finalizado');
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_avaluo_predios.update 4/4 finalizado');
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_avaluo_predios() finalizado');
+    commit;
 end;
 //
 

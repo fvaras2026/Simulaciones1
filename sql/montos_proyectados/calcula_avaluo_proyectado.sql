@@ -29,13 +29,18 @@ begin
        and p.tipo not in ('BC', 'PA')
        and p.ano_vigencia_desde < e.ano;
 
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_avaluo_proyectado.select finalizado');
+    commit;
+
     update simulacion sim
       join eac e on e.eac = sim.eac
        set sim.avaluo_total_anterior = l_avaluo_total_anterior,
            sim.avaluo_total = l_avaluo_total
      where sim.id = p_id_simulacion;
 
-    insert into log(texto) values('calcula_avaluo_proyectado() finalizado');
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_avaluo_proyectado.update finalizado');
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_avaluo_proyectado() finalizado');
+    commit;
 end;
 //
 

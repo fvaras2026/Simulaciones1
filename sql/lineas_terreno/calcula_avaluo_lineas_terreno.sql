@@ -38,7 +38,6 @@ begin
 
     insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_avaluo_lineas_terreno() finalizado');
     commit;
-
 end;
 //
 

@@ -29,6 +29,9 @@ begin
      where lin.id_simulacion = p_id_simulacion
        and lin.tipo = 'CO';
 
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'modifica_clase_calidad.update 1/2 finalizado');
+    commit;
+
     -- se registra sim_linea.calidad_particular a partir de calidad_linea
     update sim_linea lin
       join sim_predio pre
@@ -65,7 +68,9 @@ begin
             cli_man.id_simulacion is not null or
             cli_com.id_simulacion is not null);
 
-    insert into log(texto) values('modifica_clase_calidad() finalizado');
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'modifica_clase_calidad.update 2/2 finalizado');
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'modifica_clase_calidad() finalizado');
+    commit;
 end;
 //
 
