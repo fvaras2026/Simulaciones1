@@ -77,7 +77,7 @@ ignore 1 rows
  superficie,
  @frente,
  @numero_piso,
- cod_ah,
+ @cod_ah,
  cod_excepcion,
  @factor_excepcion,
  factor_otros,
@@ -88,9 +88,15 @@ ignore 1 rows
 set 
   frente = nullif(@frente, ''),
   numero_piso = nullif(@numero_piso, ''),
+  cod_ah = nullif(@cod_ah, ''),
   factor_excepcion = nullif(@factor_excepcion, ''),
   factor_condicion = nullif(@factor_condicion, '')
  ;
+commit;
+
+update linea
+   set cod_clase = null, calidad = null
+ where cod_clase = '';
 commit;
 
 update linea

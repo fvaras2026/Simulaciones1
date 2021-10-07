@@ -354,11 +354,13 @@ alter table sim_linea
     references calidad (id_simulacion, cod_clase, calidad) 
     on delete cascade on update no action;
 
+/* se elimina mientras no hay consistencia
 alter table sim_linea 
  add constraint fk_sliclc
-    foreign key (/* eac, simulacion, */ cod_condicion) 
-    references condicion_linea_construccion (/* eac, simulacion, */ cod_condicion) 
+    foreign key (cod_condicion) 
+    references condicion_linea_construccion (cod_condicion) 
     on delete no action on update no action;
+*/
 
 alter table sim_linea 
  add constraint fk_slides

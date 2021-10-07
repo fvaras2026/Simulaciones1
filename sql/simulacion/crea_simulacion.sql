@@ -339,7 +339,7 @@ begin
            pea.superficie,
            pea.ano_vigencia_desde,
            pea.ano_vigencia_hasta,
-           pea.piso_maximo,
+           coalesce(pea.piso_maximo, 1),
            pea.cod_exencion1,
            pea.ano_exencion1,
            pea.cod_exencion2,
@@ -352,8 +352,8 @@ begin
                                            else coalesce(t.tasa, s.tasa_mayor)
            end,
            coalesce(t.tasa, s.tasa_mayor),
-           pea.avaluo_total_anterior,
-           pea.avaluo_exento_anterior,
+           coalesce(pea.avaluo_total_anterior, 0),
+           coalesce(pea.avaluo_exento_anterior, 0),
            pea.avaluo_global,
            0, -- hay_reavaluo,
            0  -- hay_sobretasa
