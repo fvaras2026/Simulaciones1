@@ -289,6 +289,17 @@ create table linea
     primary key (eac, rol, tipo, num_linea)
 );
 
+create table linea_area_homogenea
+(
+    id_simulacion mediumint not null default -1,
+    rol varchar(15) not null,
+    tipo_linea varchar(5) not null check (tipo in ('CO','TA','TN')) comment 'CO (construccion), TA (terreno agricola), TN (terreno no agricola)',
+    num_linea decimal(4,0) not null,
+    cod_comuna varchar(5) not null,
+    cod_ah varchar(6) not null,
+    primary key (id_simulacion, rol, tipo_linea, num_linea)
+);
+
 create table log
 (
     id mediumint not null auto_increment,
