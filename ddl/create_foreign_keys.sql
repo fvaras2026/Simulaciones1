@@ -336,11 +336,13 @@ alter table sim_contribucion
     references sim_predio (id_simulacion, rol) 
     on delete cascade on update no action;
 
+/* se elimina esta fk para poder realizar la carga (hay inconsistencias)
 alter table sim_linea 
  add constraint fk_sliaho
     foreign key (id_simulacion, cod_comuna, cod_ah) 
     references area_homogenea (id_simulacion, cod_comuna, cod_ah) 
     on delete cascade on update no action;
+*/
 
 alter table sim_linea 
  add constraint fk_slicac

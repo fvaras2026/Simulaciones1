@@ -4,6 +4,7 @@ use avaluo;
 source ddl/create_tables.sql;
 source ddl/create_foreign_keys.sql;
 source ddl/create_indexes.sql;
+source ddl/create_viewss.sql;
 
 -- ddl programas
 source scripts/compila_programas.sql;

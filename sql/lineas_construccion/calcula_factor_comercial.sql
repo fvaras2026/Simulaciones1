@@ -24,16 +24,16 @@ begin
            and fco_pre.num_linea is null
       left join factor_comercial fco_man -- factores comerciales configurados a nivel de manzana
             on fco_man.id_simulacion = p_id_simulacion
-           and fco_man.cod_comuna = pre.cod_comuna
-           and fco_man.manzana = pre.manzana
-           and fco_man.rol is null
-           and fco_man.num_linea is null
+           and fco_man._cod_comuna = pre.cod_comuna
+           and fco_man._manzana = pre.manzana
+           and fco_man._rol = '_' -- rol is null
+           and fco_man._num_linea = -1 -- num_linea is null
       left join factor_comercial fco_com -- factores comerciales configurados a nivel de comuna
             on fco_com.id_simulacion = p_id_simulacion
-           and fco_com.cod_comuna = pre.cod_comuna
-           and fco_com.manzana is null
-           and fco_com.rol is null
-           and fco_com.num_linea is null
+           and fco_com._cod_comuna = pre.cod_comuna
+           and fco_com._manzana = '_' -- manzana is null
+           and fco_com._rol = '_' -- rol is null
+           and fco_com._num_linea = -1 -- num_linea is null
        set lin.factor_guia_comercial      = coalesce(fco_lin.factor_guia, 
                                                      fco_pre.factor_guia, 
                                                      fco_man.factor_guia, 

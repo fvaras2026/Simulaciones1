@@ -1,6 +1,6 @@
 use avaluo;
 
-load data infile '/users/shared/data/catastro/predio.csv' 
+load data infile '/Users/Shared/data/catastro/predio.csv' 
 into table predio
 character set utf8
 fields terminated by ';' optionally enclosed by '"'
@@ -9,7 +9,7 @@ ignore 1 rows
 (rol,cod_comuna,manzana,num_predio,direccion);
 commit;
 
-load data infile '/users/shared/data/catastro/predio_eac.csv' 
+load data infile '/Users/Shared/data/catastro/predio_eac.csv' 
 into table predio_eac
 character set utf8
 fields terminated by ';' optionally enclosed by '"'
@@ -46,7 +46,7 @@ set
   ;
 commit;
 
-load data infile '/users/shared/data/catastro/PREDIO_COMPUESTO.csv' 
+load data infile '/Users/Shared/data/catastro/PREDIO_COMPUESTO.csv' 
 into table predio_compuesto
 character set utf8
 fields terminated by ';' optionally enclosed by '"'
@@ -56,7 +56,7 @@ ignore 1 rows
 set eac = '14';
 commit;
 
-load data infile '/users/shared/data/catastro/PARTICIPACION_BIEN_COMUN.csv' 
+load data infile '/Users/Shared/data/catastro/PARTICIPACION_BIEN_COMUN.csv' 
 into table participacion_bien_comun
 character set utf8
 fields terminated by ';' optionally enclosed by '"'
@@ -68,7 +68,7 @@ commit;
 
 alter table sim_linea drop foreign key fk_sliclc;
 
-load data infile '/users/shared/data/catastro/LINEA.csv' 
+load data infile '/Users/Shared/data/catastro/LINEA.csv' 
 into table linea
 character set utf8
 fields terminated by ';' optionally enclosed by '"'

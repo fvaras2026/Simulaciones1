@@ -28,10 +28,10 @@ begin
     call modifica_clase_calidad(p_id_simulacion);
     commit;
 
-    call calcula_avaluo_lineas_construccion(p_id_simulacion);
+    call calcula_avaluo_lineas_terreno(p_id_simulacion);
     commit;
 
-    call calcula_avaluo_lineas_terreno(p_id_simulacion);
+    call calcula_avaluo_lineas_construccion(p_id_simulacion);
     commit;
 
     call calcula_avaluo_predios(p_id_simulacion);
