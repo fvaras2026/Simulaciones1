@@ -22,4 +22,5 @@ alter table sim_predio               add index idx_sprdio_tip(id_simulacion, tip
 alter table sim_predio               add index idx_sprdio_dst(id_simulacion, cod_destino);
 alter table simulacion               add index idx_simula_eac(eac, es_final);
 alter table sobretasa_predio         add index idx_sbtspr_sim(id_simulacion);
+alter table stg_predio               add index idx_stgpre_cmn(de_cmn_cnp);
 alter table tasa_comuna              add index idx_tascmn_cmn(id_simulacion, cod_comuna);

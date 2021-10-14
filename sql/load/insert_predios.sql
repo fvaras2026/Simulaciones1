@@ -9,63 +9,89 @@ procedure insert_predios(
 )
 modifies sql data
 begin
-    -- insert into predio
-    insert into predio(
-           rol,
-           cod_comuna,
-           manzana,
-           num_predio) -- pendiente direccion
-    select concat(de_cmn_cnp, de_mnz_cnp, de_prd_cnp) as rol,
-           de_cmn_cnp,
-           de_mnz_cnp,
-           de_prd_cnp
-      from stg_predio;
+    declare c_cod_comuna varchar(5);
+    declare done int default false;
+    declare cur_comuna cursor for
+     select cod_comuna
+       from comuna
+      where cod_comuna in ('01201',   -- Iquique
+                           '01211',   -- Alto Hospicio
+                           '03201',   -- Copiapo
+                           '05301',   -- Valparaiso
+                           '14505');  -- Padre Hurtado
+    declare continue handler for not found set done = true;
+    
+    open cur_comuna;
+    read_loop: loop
+        
+        fetch cur_comuna into c_cod_comuna;
+        if done then
+            leave read_loop;
+        end if;
 
-    insert into log(texto) values('insert into predio realizado');
-    commit;
+        -- insert into predio
+        insert into predio(
+               rol,
+               cod_comuna,
+               manzana,
+               num_predio) -- pendiente direccion
+        select concat(de_cmn_cnp, de_mnz_cnp, de_prd_cnp) as rol,
+               de_cmn_cnp,
+               de_mnz_cnp,
+               de_prd_cnp
+          from stg_predio
+         where de_cmn_cnp = c_cod_comuna;
+ 
+        insert into log(texto) values(concat('insert into predio realizado para comuna ', c_cod_comuna));
+        commit;
 
-    -- insert into predio_eac
-    insert into predio_eac(
-           eac,
-           -- tipo, -- pendiente
-           rol,
-           eac_base,
-           cod_destino,
-           cod_ubicacion,
-           -- superficie, -- pendiente
-           anulacion_sobretasa,
-           -- esta_abandonado,
-           -- ano_vigencia_desde,
-           -- ano_vigencia_hasta,
-           piso_maximo,
-           cod_exencion1,
-           ano_exencion1,
-           cod_exencion2,
-           ano_exencion2,
-           avaluo_total_anterior,
-           avaluo_exento_anterior,
-           avaluo_global)
-    select p_eac,
-           concat(de_cmn_cnp, de_mnz_cnp, de_prd_cnp) as rol,
-           de_cod_eac,
-           de_cod_dst,
-           de_ubc,
-           de_tip_anul_sobret,
-           -- de_ind_abandono, -- ver formato!
-           -- de_cod_per_vgn_ini, -- parece incluir ano y semestre! se usa para algo?
-           -- de_cod_per_vgn_fin, -- parece incluir ano y semestre! se usa para algo?
-           de_piso_max,
-           de_cod_exen_1,
-           nullif(de_ano_ter_exen_1, 0) de_ano_ter_exen_1,
-           de_cod_exen_2,
-           nullif(de_ano_ter_exen_2, 0) de_ano_ter_exen_2,
-           de_mon_avl_tot, -- verificar que sean datos de avaluo anterior!
-           de_mon_avl_exe, -- verificar que sean datos de avaluo anterior!
-           de_mon_avl_glo_ant
-      from stg_predio;
+        -- insert into predio_eac
+        insert into predio_eac(
+               eac,
+               -- tipo, -- pendiente
+               rol,
+               eac_base,
+               cod_destino,
+               cod_ubicacion,
+               -- superficie, -- pendiente
+               -- anulacion_sobretasa, -- pendiente
+               -- esta_abandonado,
+               -- ano_vigencia_desde,
+               -- ano_vigencia_hasta,
+               piso_maximo,
+               cod_exencion1,
+               ano_exencion1,
+               cod_exencion2,
+               ano_exencion2,
+               avaluo_total_anterior,
+               avaluo_exento_anterior,
+               avaluo_global)
+        select p_eac,
+               concat(de_cmn_cnp, de_mnz_cnp, de_prd_cnp) as rol,
+               de_cod_eac,
+               de_cod_dst,
+               de_ubc,
+               -- de_tip_anul_sobret, -- se usa para algo?
+               -- de_ind_abandono, -- ver formato!
+               -- de_cod_per_vgn_ini, -- parece incluir ano y semestre! se usa para algo?
+               -- de_cod_per_vgn_fin, -- parece incluir ano y semestre! se usa para algo?
+               de_piso_max,
+               nullif(de_cod_exen_1, '000') de_cod_exen_1,
+               nullif(de_ano_ter_exen_1, 0) de_ano_ter_exen_1,
+               nullif(de_cod_exen_2, '000') de_cod_exen_2,
+               nullif(de_ano_ter_exen_2, 0) de_ano_ter_exen_2,
+               de_mon_avl_tot, -- verificar que sean datos de avaluo anterior!
+               de_mon_avl_exe, -- verificar que sean datos de avaluo anterior!
+               coalesce(de_mon_avl_glo_ant, 0)
+          from stg_predio
+         where de_cmn_cnp = c_cod_comuna;
 
-    insert into log(texto) values('insert into predio_eac realizado');
-    commit;
+        insert into log(texto) values(concat('insert into predio_eac realizado', c_cod_comuna));
+        commit;
+
+    end loop;
+    
+    close cur_comuna;
 end;
 //
 

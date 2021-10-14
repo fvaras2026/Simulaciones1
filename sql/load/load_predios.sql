@@ -52,7 +52,7 @@ set
  de_rol_cnp_padre = nullif(replace(de_rol_cnp_padre, ' ', ''), ''),
  de_mon_avl_glo = nullif(replace(trim(@de_mon_avl_glo), '.', ''), ''),
  de_mon_avl_glo_ant = nullif(replace(trim(@de_mon_avl_glo_ant), '.', ''), ''),
- porc_exe_1 = nullif(replace(replace(trim(@porc_exe_1), '.', ''), ',', '.'), ''),
- porc_exe_2 = nullif(replace(replace(trim(@porc_exe_2), '.', ''), ',', '.'), '');
+ porc_exe_1 = nullif(nullif(replace(replace(trim(@porc_exe_1), '.', ''), ',', '.'), ''), '.'),
+ porc_exe_2 = nullif(nullif(replace(replace(trim(@porc_exe_2), '.', ''), ',', '.'), ''), '.');
 
 commit;
