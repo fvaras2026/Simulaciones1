@@ -17,6 +17,7 @@ source sql/lineas_terreno/calcula_factor_altura.sql;
 source sql/lineas_terreno/calcula_factor_frente_fondo.sql;
 source sql/lineas_terreno/calcula_factor_superficie.sql;
 source sql/load/carga_catastro.sql;
+source sql/load/insert_lineas.sql;
 source sql/load/insert_predios.sql;
 source sql/montos_proyectados/calcula_avaluo_proyectado.sql;
 source sql/predios/calcula_avaluo_predios.sql;

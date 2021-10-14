@@ -281,7 +281,7 @@ create table linea
     cod_destino varchar(5),
     cod_excepcion varchar(5) comment 'cod excepcion terreno',
     factor_excepcion decimal(5,2) default 1 comment 'factor excepcion terreno',
-    factor_otros decimal(5,2) not null default 1,
+    factor_otros decimal(6,2) not null default 1,
     cod_clase varchar(5),
     calidad decimal(2,0),
     cod_condicion varchar(5),
@@ -461,7 +461,7 @@ create table sim_linea
     factor_guia_comercial decimal(5,2) not null default 1,
     factor_corrector_comercial decimal(5,2) not null default 1,
     factor_comunal decimal(5,2) not null default 1,
-    factor_otros decimal(5,2) not null default 1,
+    factor_otros decimal(6,2) not null default 1,
     cod_condicion varchar(5),
     factor_condicion decimal(5,2) not null default 1,
     -- valor_unitario_uf decimal(10,2),
@@ -689,6 +689,13 @@ create table simulacion
     unique (eac, origen, simulacion)
 );
 
+create table sobretasa_predio
+(
+    id_simulacion mediumint not null default -1,
+    rol varchar(15) not null,
+    primary key (id_simulacion, rol)
+);
+
 create table stg_contribucion -- BRMAECONTOT
 (
     cnt_comuna_actual varchar(5),
@@ -828,13 +835,6 @@ create table stg_predio -- BRMAEPREEAC
     porc_exe_2 decimal(9,3),
     de_piso_max decimal(3,0),
     de_marca_mun varchar(3)
-);
-
-create table sobretasa_predio
-(
-    id_simulacion mediumint not null default -1,
-    rol varchar(15) not null,
-    primary key (id_simulacion, rol)
 );
 
 create table tasa_comuna
