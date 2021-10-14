@@ -1,4 +1,4 @@
-load data infile '/Users/Shared/data/simulacion/MAEPREEAC-REAV-2022.TXT' 
+load data infile '/Users/juancla/Proyectos/sii/simulaciones/simulaciones/06/MAEPREEAC-REAV-2022.txt' 
 into table stg_predio
 character set utf8
 fields terminated by '|' optionally enclosed by '"'

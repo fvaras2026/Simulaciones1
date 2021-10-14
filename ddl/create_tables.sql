@@ -531,6 +531,7 @@ create table sim_predio
     tasa_mayor decimal(5,3) not null,
     avaluo_total_anterior decimal(20,0) not null,
     avaluo_exento_anterior decimal(20,0) not null,
+    afecto_anterior decimal(1,0) as (case when avaluo_total_anterior > avaluo_exento_anterior then 1 else 0 end),
     avaluo_exento_comuna_anterior decimal(20,0) not null default 0,
     avaluo_exento_factor_anterior decimal(20,0) as (
         case when tipo != 'BC' then coalesce(factor_exencion * avaluo_total_anterior, 0)
