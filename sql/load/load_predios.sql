@@ -1,4 +1,5 @@
-load data infile '/Users/juancla/Proyectos/sii/simulaciones/simulaciones/06/MAEPREEAC-REAV-2022.txt' 
+-- load data infile '/Users/juancla/Proyectos/sii/simulaciones/simulaciones/06/MAEPREEAC-REAV-2022.txt' 
+load data infile '/Users/juancla/Proyectos/sii/simulaciones/simulaciones/06/SIMPREEAC-REAV-2022.txt'
 into table stg_predio
 character set utf8
 fields terminated by '|' optionally enclosed by '"'
@@ -49,7 +50,7 @@ set
  de_mon_avl_ter = nullif(replace(trim(@de_mon_avl_ter), '.', ''), ''),
  de_mon_avl_con = nullif(replace(trim(@de_mon_avl_con), '.', ''), ''),
  de_otro = nullif(replace(@de_otro, ' ', ''), ''),
- de_rol_cnp_padre = nullif(replace(de_rol_cnp_padre, ' ', ''), ''),
+ de_rol_cnp_padre = nullif(replace(@de_rol_cnp_padre, ' ', ''), ''),
  de_mon_avl_glo = nullif(replace(trim(@de_mon_avl_glo), '.', ''), ''),
  de_mon_avl_glo_ant = nullif(replace(trim(@de_mon_avl_glo_ant), '.', ''), ''),
  porc_exe_1 = nullif(nullif(replace(replace(trim(@porc_exe_1), '.', ''), ',', '.'), ''), '.'),

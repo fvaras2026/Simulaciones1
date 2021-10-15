@@ -553,7 +553,10 @@ begin
         piso_ref,
         uf,
         avaluo_exento_hab_anterior,
-        avaluo_cambio_tasa_anterior
+        avaluo_cambio_tasa_anterior,
+        max_incremento_cuota_1,
+        max_incremento_cuota_anual,
+        factor_contribucion_adicional        
     )
     values(
         p_eac,
@@ -574,7 +577,10 @@ begin
         p_piso_ref,
         p_uf,
         p_avaluo_exento_hab_anterior,
-        p_avaluo_cambio_tasa_anterior
+        p_avaluo_cambio_tasa_anterior,
+        0.25,
+        0.1,
+        0.00025
     );
 
     -- se obtiene id simulacion insertada
@@ -593,25 +599,21 @@ prueba:
         @simulacion);
 
     call crea_simulacion_particular(
-        '14',
-        'P',
-        'prueba',
-        0.8,
-        0.9,
-        0.7,
-        2.1,
-        0.75,
-        0.68,
-        0.63,
-        5,
-        30000.05,
-        10000000,
-        40000000,
-        @simulacion);
-        
-    select *
-      from simulacion;
-    
-    select *
-      from factor_comercial;
+        '14',             -- eac
+        'I',              -- origen
+        'P',              -- tipo
+        'prueba',         -- descripcion
+        0.8,              -- tasa menor
+        0.9,              -- tasa mayor        
+        0.7,              -- cuota base minima
+        2.1,              -- IPC desde creacion 
+        0.75,             -- factor PC
+        0.68,             -- factor linea terreno
+        0.63,             -- factor linea construccion
+        5,                -- piso ref
+        30000.05,         -- UF
+        10000000,         -- avaluo exento habitacional anterior   
+        40000000,         -- avaluo cambio tasa anterior
+        @simulacion,
+        @id_simulacion);
 */
