@@ -9,9 +9,9 @@ procedure insert_predios(
 )
 modifies sql data
 begin
-    declare c_cod_comuna varchar(5);
-    declare done int default false;
-    declare cur_comuna cursor for
+    declare l_cod_comuna varchar(5);
+    declare l_done int default false;
+    declare l_cur_comuna cursor for
      select cod_comuna
        from comuna
       where cod_comuna in ('01201',   -- Iquique
@@ -19,13 +19,13 @@ begin
                            '03201',   -- Copiapo
                            '05301',   -- Valparaiso
                            '14505');  -- Padre Hurtado
-    declare continue handler for not found set done = true;
+    declare continue handler for not found set l_done = true;
     
-    open cur_comuna;
+    open l_cur_comuna;
     read_loop: loop
         
-        fetch cur_comuna into c_cod_comuna;
-        if done then
+        fetch l_cur_comuna into l_cod_comuna;
+        if l_done then
             leave read_loop;
         end if;
 
@@ -40,9 +40,9 @@ begin
                de_mnz_cnp,
                de_prd_cnp
           from stg_predio
-         where de_cmn_cnp = c_cod_comuna;
+         where de_cmn_cnp = l_cod_comuna;
  
-        insert into log(texto) values(concat('insert into predio realizado para comuna ', c_cod_comuna));
+        insert into log(texto) values(concat('insert into predio realizado para comuna ', l_cod_comuna));
         commit;
 
         -- insert into predio_eac
@@ -84,14 +84,26 @@ begin
                de_mon_avl_exe, -- verificar que sean datos de avaluo anterior!
                coalesce(de_mon_avl_glo_ant, 0)
           from stg_predio
-         where de_cmn_cnp = c_cod_comuna;
+         where de_cmn_cnp = l_cod_comuna;
 
-        insert into log(texto) values(concat('insert into predio_eac realizado', c_cod_comuna));
+        insert into log(texto) values(concat('insert into predio_eac realizado', l_cod_comuna));
+        commit;
+
+        insert into predio_compuesto(eac, rol_predio, rol_parte)
+        select p.eac,
+               s.de_rol_cnp_padre,
+               p.rol
+          from predio_eac p
+          join stg_predio s
+                on p.rol = concat(s.de_cmn_cnp, s.de_mnz_cnp, s.de_prd_cnp)
+         where s.de_rol_cnp_padre != '000000000000000';
+
+        insert into log(texto) values(concat('insert into predio_compuesto realizado', l_cod_comuna));
         commit;
 
     end loop;
     
-    close cur_comuna;
+    close l_cur_comuna;
 end;
 //
 

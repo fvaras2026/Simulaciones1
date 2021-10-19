@@ -12,6 +12,7 @@ alter table sim_linea
     on delete cascade on update no action;
 */
 
+/* se elimina para no forzar la carga, en simulaciones de informatica
 alter table sim_linea 
  add constraint fk_slicac
     foreign key (id_simulacion, cod_clase_catastro, calidad_catastro) 
@@ -23,6 +24,7 @@ alter table sim_linea
     foreign key (id_simulacion, cod_clase_mapeo, calidad_mapeo) 
     references calidad (id_simulacion, cod_clase, calidad) 
     on delete cascade on update no action;
+*/
 
 /* se elimina mientras no hay consistencia
 alter table sim_linea 
@@ -39,17 +41,12 @@ alter table sim_linea
     on delete no action on update no action;
 
 alter table sim_linea 
- add constraint fk_slilin
-    foreign key (eac, rol, tipo, num_linea) 
-    references linea (eac, rol, tipo, num_linea) 
-    on delete cascade on update no action;
-
-alter table sim_linea 
  add constraint fk_slispr
     foreign key (id_simulacion, rol) 
     references sim_predio (id_simulacion, rol) 
     on delete cascade on update no action;
 
+/* se elimina esta fk para poder realizar la carga (hay inconsistencias)
 alter table sim_participacion_bien_comun 
  add constraint fk_spbspr_biencomun
     foreign key (id_simulacion, rol_bien_comun) 
@@ -61,7 +58,7 @@ alter table sim_participacion_bien_comun
     foreign key (id_simulacion, rol_predio) 
     references sim_predio (id_simulacion, rol) 
     on delete cascade on update no action;
-
+*/
 alter table sim_predio 
  add constraint fk_sprdes
     foreign key (cod_destino) 
@@ -92,6 +89,7 @@ alter table sim_predio
     references predio (rol) 
     on delete cascade on update no action;
 
+/* se elimina esta fk para poder realizar la carga (hay inconsistencias)
 alter table sim_predio_compuesto 
  add constraint fk_spcspr_parte
     foreign key (id_simulacion, rol_parte) 
@@ -103,3 +101,4 @@ alter table sim_predio_compuesto
     foreign key (id_simulacion, rol_predio) 
     references sim_predio (id_simulacion, rol) 
     on delete cascade on update no action;
+*/

@@ -252,6 +252,7 @@ alter table mapeo_clase_calidad
     references calidad (id_simulacion, cod_clase, calidad) 
     on delete cascade on update no action;
 
+/* se elimina esta fk para poder realizar la carga (hay inconsistencias)
 alter table participacion_bien_comun 
  add constraint fk_pcbpea_biencomun
     foreign key (eac, rol_bien_comun) 
@@ -263,6 +264,7 @@ alter table participacion_bien_comun
     foreign key (eac, rol_predio) 
     references predio_eac (eac, rol) 
     on delete cascade on update no action;
+*/
 
 alter table piso_comuna 
  add constraint fk_piccmn
