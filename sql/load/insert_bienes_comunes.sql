@@ -1,0 +1,55 @@
+delimiter ;
+drop procedure if exists insert_bienes_comunes;
+
+delimiter //
+create 
+-- definer = jnavarro 
+procedure insert_bienes_comunes(
+    p_eac varchar(10)
+)
+modifies sql data
+begin
+    declare l_cod_comuna varchar(5);
+    declare l_done int default false;
+    declare l_cur_comuna cursor for
+     select cod_comuna
+       from comuna
+      where cod_comuna in ('01201',   -- Iquique
+                           '01211',   -- Alto Hospicio
+                           '03201',   -- Copiapo
+                           '05301',   -- Valparaiso
+                           '14505');  -- Padre Hurtado
+    declare continue handler for not found set l_done = true;
+    
+    open l_cur_comuna;
+    read_loop: 
+    loop
+        
+        fetch l_cur_comuna into l_cod_comuna;
+        if l_done then
+            leave read_loop;
+        end if;
+
+        insert into participacion_bien_comun(
+               eac,
+               rol_predio,
+               rol_bien_comun,
+               factor_prorrateo
+               )
+        select p_eac,
+               concat(comuna, manzana, predio),
+               concat(comuna_bc, manzana_bc, predio_bc),
+               factor_prorrateo
+          from stg_bien_comun
+         where comuna = l_cod_comuna;
+
+        insert into log(texto) values(concat('insert into participacion_bien_comun realizado', l_cod_comuna));
+        commit;
+
+    end loop;
+    
+    close l_cur_comuna;
+end;
+//
+
+delimiter ;

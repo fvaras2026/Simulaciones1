@@ -66,32 +66,33 @@ create table sim_linea
     factor_superficie decimal(5,2) as (coalesce(factor_superficie_particular, factor_superficie_general)),
     factor_frente_fondo_sup decimal(5,2) as (factor_frente_fondo * factor_superficie),
     cod_excepcion_catastro varchar(5),
-    factor_excepcion_catastro decimal(4,2) not null default 1,
+    factor_excepcion_catastro decimal(4,2),
     cod_excepcion_catastro_rev varchar(5) as (
         case when cod_excepcion_catastro in ('19','20','25','26','27','28','29','30','31','32','33','34','35','36','37','38',
                                              '55','56','57','58','59','60','61','62','63','66','67','68','69','70','74',
                                              '81','82','83','84','91','92')
-            then '99' else cod_excepcion_catastro end),
+             then '99' else cod_excepcion_catastro end),
     factor_excepcion_catastro_rev decimal(4,2) as (
         case when cod_excepcion_catastro in ('19','20','25','26','27','28','29','30','31','32','33','34','35','36','37','38',
                                              '55','56','57','58','59','60','61','62','63','66','67','68','69','70','74',
                                              '81','82','83','84','91','92')
-            then 1 else factor_excepcion_catastro end),
+             then 1 else factor_excepcion_catastro end),
     cod_excepcion_particular varchar(5),
     factor_excepcion_particular decimal(4,2),
     cod_excepcion varchar(5) as (coalesce(cod_excepcion_particular, cod_excepcion_catastro_rev)),
-    factor_excepcion decimal(4,2) as (coalesce(factor_excepcion_particular, factor_excepcion_catastro_rev)),
+    factor_excepcion decimal(4,2) as (coalesce(factor_excepcion_particular, factor_excepcion_catastro_rev, 1)),
     factor_altura decimal(5,2) not null default 1,
     factor_comuna_ah decimal(5,2) not null default 1,
     factor_guia_terreno decimal(5,2) not null default 1,
     factor_terreno decimal(5,2) as (case when factor_excepcion > 1 
                                          then factor_excepcion * factor_altura 
                                          else least(factor_excepcion, factor_frente_fondo_sup) * factor_altura end),
+    factor_terreno_externo decimal(5,2), -- coeficiente_corrector
 
     -- factores lineas construccion
-    factor_depreciacion decimal(5,3) not null default 1,
-    factor_guia_comercial decimal(5,2) not null default 1,
-    factor_corrector_comercial decimal(5,2) not null default 1,
+    factor_depreciacion decimal(6,3) not null default 1,
+    factor_guia_comercial decimal(6,2) not null default 1,
+    factor_corrector_comercial decimal(6,2) not null default 1,
     factor_comunal decimal(5,2) not null default 1,
     factor_otros decimal(6,2) not null default 1,
     cod_condicion varchar(5),
@@ -113,6 +114,16 @@ create table sim_linea
                                       end),
     avaluo_externo decimal(20,0),
     avaluo decimal(20,0) as (coalesce(avaluo_externo, avaluo_calculado)),
+
+    -- datos de archivo de simulaciones aun no manejados    
+    dec_cod_est_cons_agr varchar(1),
+    des_tipo_lna_trr varchar(1),
+    des_cod_sec_cmn_agr varchar(2),
+    des_cod_tip_exn varchar(3),
+    des_cod_suelo varchar(3),
+    det_ind_geo varchar(1),
+    det_cfc_uso_exclu decimal(5,2),
+    
     primary key (id_simulacion, rol, tipo, num_linea)
 );
 
@@ -137,7 +148,7 @@ create table sim_predio
     cod_destino varchar(5) not null,
     cod_ubicacion varchar(5) check (cod_ubicacion is null or cod_ubicacion in ('E','R','U')) comment 'R (rural), U (urbana), E (extension urbana)',
     superficie decimal(10,0) not null,
-    ano_vigencia_desde decimal(4,0) not null,
+    ano_vigencia_desde decimal(4,0) /* not null */,
     ano_vigencia_hasta decimal(4,0),
     piso_maximo decimal(3,0) not null,
     cod_exencion1 varchar(5),

@@ -60,7 +60,9 @@ delimiter ;
 prueba:
     call procesa_simulacion(
         '14',
+        'A',
         'P',
         'prueba',
-        @simulacion);
+        @simulacion,
+        @id_simulacion);
 */

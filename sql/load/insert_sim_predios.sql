@@ -55,6 +55,7 @@ begin
                avaluo_total_externo,
                avaluo_exento_externo,
                avaluo_global,
+               factor_avaluo_global,
                
                -- otros
                tasa_menor_anterior,
@@ -90,6 +91,7 @@ begin
                coalesce(de_mon_avl_tot, 0),
                coalesce(de_mon_avl_exe, 0),
                coalesce(de_mon_avl_glo, 0),
+               1,
                
                -- otros
                0, -- tasa menor anterior
