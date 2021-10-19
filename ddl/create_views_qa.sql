@@ -4,6 +4,7 @@ use avaluo;
 
 drop view if exists v_linea_cia cascade;
 drop view if exists v_linea_tia cascade;
+drop view if exists v_resumen_construccion cascade;
 drop view if exists v_resumen_terreno cascade;
 
 /* create views */
@@ -34,7 +35,7 @@ select li.rol,
        and la.tipo in ('TA','TN')
        and la.num_linea = li.num_linea 
  where li.id_simulacion = 7
-   and li.tipo in ('TA','TN');
+   and li.tipo = 'CO';
 
 create view v_linea_tia as
 select li.rol,
@@ -63,6 +64,23 @@ select li.rol,
        and la.num_linea = li.num_linea 
  where li.id_simulacion = 7
    and li.tipo in ('TA','TN');
+
+create view v_resumen_construccion as
+select sum(case when f_depreciacion_i =  f_depreciacion_a then 1 else 0 end) f_depreciacion_ok,
+       sum(case when f_depreciacion_i != f_depreciacion_a then 1 else 0 end) f_depreciacion_dif,
+       sum(case when f_guia_comercial_i =  f_guia_comercial_a then 1 else 0 end) f_guia_comercial_ok,
+       sum(case when f_guia_comercial_i != f_guia_comercial_a then 1 else 0 end) f_guia_comercial_dif,
+       sum(case when f_corrector_comercial_i =  f_corrector_comercial_a then 1 else 0 end) f_corrector_comercial_ok,
+       sum(case when f_corrector_comercial_i != f_corrector_comercial_a then 1 else 0 end) f_corrector_comercial_dif,
+       sum(case when f_comunal_i =  f_comunal_a then 1 else 0 end) f_comunal_ok,
+       sum(case when f_comunal_i != f_comunal_a then 1 else 0 end) f_comunal_dif,
+       sum(case when f_otros_i =  f_otros_a then 1 else 0 end) f_otros_ok,
+       sum(case when f_otros_i != f_otros_a then 1 else 0 end) f_otros_dif,
+       sum(case when f_condicion_i =  f_condicion_a then 1 else 0 end) f_condicion_ok,
+       sum(case when f_condicion_i != f_condicion_a then 1 else 0 end) f_condicion_dif,
+       sum(case when avaluo_i =  avaluo_a then 1 else 0 end) avaluo_ok,
+       sum(case when avaluo_i != avaluo_a then 1 else 0 end) avaluo_dif
+  from v_linea_cia;
 
 create view v_resumen_terreno as
 select sum(case when ah_i =  ah_a then 1 else 0 end) ah_ok,
