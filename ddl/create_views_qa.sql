@@ -32,7 +32,7 @@ select li.rol,
   join sim_linea la
         on la.id_simulacion = 10
        and la.rol = li.rol
-       and la.tipo in ('TA','TN')
+       and la.tipo = 'CO'
        and la.num_linea = li.num_linea 
  where li.id_simulacion = 7
    and li.tipo = 'CO';
