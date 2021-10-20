@@ -51,11 +51,11 @@ values(
     0.9,       -- tasa mayor
     0.7,       -- cuota base minima
     2.1,       -- ipc desde creacion
-    1.33,      -- factor pc
-    0.68,      -- factor linea terreno
-    0.63,      -- factor linea construccion
+    0.10,      -- factor pc
+    0.60,      -- factor linea terreno
+    1.00,      -- factor linea construccion
     5,         -- piso ref
-    30000.05,  -- uf 
+    29766.28,  -- uf 
     10000000,  -- avaluo exento hab anterior
     40000000   -- avaluo cambio tasa anterior
 );
