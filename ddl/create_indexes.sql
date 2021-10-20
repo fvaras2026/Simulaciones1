@@ -24,4 +24,5 @@ alter table simulacion               add index idx_simula_eac(eac, es_final);
 alter table sobretasa_predio         add index idx_sbtspr_sim(id_simulacion);
 alter table stg_linea                add index idx_stgpre_cmn(dec_cmn_cnp);
 alter table stg_predio               add index idx_stgpre_cmn(de_cmn_cnp);
+alter table stg_predio               add index idx_stgpre_rol(rol);
 alter table tasa_comuna              add index idx_tascmn_cmn(id_simulacion, cod_comuna);
