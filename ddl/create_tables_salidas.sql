@@ -50,7 +50,7 @@ create table sim_linea
     cod_clase_mapeo varchar(5),
     calidad_mapeo decimal(2,0),
     calidad_particular decimal(2,0),
-    cod_clase varchar(5) as (coalesce(cod_clase_mapeo, cod_clase_catastro)),
+    cod_clase varchar(5) as (trim(coalesce(cod_clase_mapeo, cod_clase_catastro))), -- trim mientras no reponemos las FK
     calidad decimal(2,0) as (coalesce(calidad_particular, calidad_mapeo, calidad_catastro)),
     superficie decimal(11,2) not null,
     numero_piso decimal(3,0),
@@ -194,13 +194,15 @@ create table sim_predio
     factor_avaluo_global decimal(5,2) not null default 0,
     avaluo_partes decimal(20,0) not null default 0,
     avaluo_bienes_comunes decimal(20,0) not null default 0,
-    avaluo_total_externo decimal(20,0) not null default 0,
+    avaluo_total_externo decimal(20,0),
     avaluo_total decimal(20,0) as (
+        coalesce(
+          avaluo_total_externo,
           avaluo_lineas_terreno 
         + avaluo_lineas_construccion
         + avaluo_global * factor_avaluo_global
         + avaluo_partes
-        + avaluo_bienes_comunes),
+        + avaluo_bienes_comunes)),
     avaluo_exento_comuna decimal(20,0) not null default 0,
     avaluo_exento_factor decimal(20,0) as (
         case when tipo != 'BC' then coalesce(factor_exencion * avaluo_total, 0)

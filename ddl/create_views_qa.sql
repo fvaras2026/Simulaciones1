@@ -6,6 +6,8 @@ drop view if exists v_linea_cia cascade;
 drop view if exists v_linea_tia cascade;
 drop view if exists v_resumen_construccion cascade;
 drop view if exists v_resumen_terreno cascade;
+drop view if exists v_predio_ia cascade;
+drop view if exists v_resumen_predio cascade;
 
 /* create views */
 
@@ -30,7 +32,7 @@ select li.rol,
        coalesce(la.avaluo, 0) avaluo_a
   from sim_linea li
   join sim_linea la
-        on la.id_simulacion = 10
+        on la.id_simulacion = 12
        and la.rol = li.rol
        and la.tipo = 'CO'
        and la.num_linea = li.num_linea 
@@ -58,7 +60,7 @@ select li.rol,
        coalesce(la.avaluo, 0) avaluo_a
   from sim_linea li
   join sim_linea la
-        on la.id_simulacion = 10
+        on la.id_simulacion = 12
        and la.rol = li.rol
        and la.tipo in ('TA','TN')
        and la.num_linea = li.num_linea 
@@ -100,3 +102,90 @@ select sum(case when ah_i =  ah_a then 1 else 0 end) ah_ok,
        sum(case when avaluo_i =  avaluo_a then 1 else 0 end) avaluo_ok,
        sum(case when avaluo_i != avaluo_a then 1 else 0 end) avaluo_dif
   from v_linea_tia;
+
+create view v_predio_ia as
+select pi.rol,
+       pi.superficie superficie_i,
+       pa.superficie superficie_a,
+       pi.ano_vigencia_desde ano_vigencia_desde_i,
+       pa.ano_vigencia_desde ano_vigencia_desde_a,
+       pi.ano_vigencia_hasta ano_vigencia_hasta_i,
+       pa.ano_vigencia_hasta ano_vigencia_hasta_a,
+       pi.piso_maximo piso_maximo_i,
+       pa.piso_maximo piso_maximo_a,
+       pi.factor_exencion factor_exencion_i,
+       pa.factor_exencion factor_exencion_a,
+       pi.cod_exencion cod_exencion_i,
+       pa.cod_exencion cod_exencion_a,
+       pi.tasa_menor_anterior tasa_menor_anterior_i,
+       pa.tasa_menor_anterior tasa_menor_anterior_a,
+       pi.tasa_mayor_anterior tasa_mayor_anterior_i,
+       pa.tasa_mayor_anterior tasa_mayor_anterior_a,
+       pi.tasa_menor tasa_menor_i,
+       pa.tasa_menor tasa_menor_a,
+       pi.tasa_mayor tasa_mayor_i,
+       pa.tasa_mayor tasa_mayor_a,
+       pi.avaluo_total_anterior avaluo_total_anterior_i,
+       pa.avaluo_total_anterior avaluo_total_anterior_a,
+       pi.avaluo_exento_anterior avaluo_exento_anterior_i,
+       pa.avaluo_exento_anterior avaluo_exento_anterior_a,
+       pi.avaluo_exento_comuna_anterior avaluo_exento_comuna_anterior_i,
+       pa.avaluo_exento_comuna_anterior avaluo_exento_comuna_anterior_a,
+       pi.avaluo_exento_factor_anterior avaluo_exento_factor_anterior_i,
+       pa.avaluo_exento_factor_anterior avaluo_exento_factor_anterior_a,
+       pi.avaluo_exento_partes_anterior avaluo_exento_partes_anterior_i,
+       pa.avaluo_exento_partes_anterior avaluo_exento_partes_anterior_a,
+       pi.avaluo_exento_habita_anterior avaluo_exento_habita_anterior_i,
+       pa.avaluo_exento_habita_anterior avaluo_exento_habita_anterior_a,
+       pi.avaluo_exento_anterior_ajustado avaluo_exento_anterior_ajustado_i,
+       pa.avaluo_exento_anterior_ajustado avaluo_exento_anterior_ajustado_a,
+       pi.avaluo_lineas_terreno avaluo_lineas_terreno_i,
+       pa.avaluo_lineas_terreno avaluo_lineas_terreno_a,
+       pi.avaluo_lineas_construccion avaluo_lineas_construccion_i,
+       pa.avaluo_lineas_construccion avaluo_lineas_construccion_a,
+       pi.avaluo_global avaluo_global_i,
+       pa.avaluo_global avaluo_global_a,
+       pi.factor_avaluo_global factor_avaluo_global_i,
+       pa.factor_avaluo_global factor_avaluo_global_a,
+       pi.avaluo_partes avaluo_partes_i,
+       pa.avaluo_partes avaluo_partes_a,
+       pi.avaluo_bienes_comunes avaluo_bienes_comunes_i,
+       pa.avaluo_bienes_comunes avaluo_bienes_comunes_a,
+       pi.avaluo_total avaluo_total_i,
+       pa.avaluo_total avaluo_total_a,
+       pi.avaluo_exento_comuna avaluo_exento_comuna_i,
+       pa.avaluo_exento_comuna avaluo_exento_comuna_a,
+       pi.avaluo_exento_factor avaluo_exento_factor_i,
+       pa.avaluo_exento_factor avaluo_exento_factor_a,
+       pi.avaluo_exento_partes avaluo_exento_partes_i,
+       pa.avaluo_exento_partes avaluo_exento_partes_a,
+       pi.avaluo_exento_habitacional avaluo_exento_habitacional_i,
+       pa.avaluo_exento_habitacional avaluo_exento_habitacional_a,
+       pi.avaluo_exento avaluo_exento_i,
+       pa.avaluo_exento avaluo_exento_a,
+       pi.avaluo_afecto avaluo_afecto_i,
+       pa.avaluo_afecto avaluo_afecto_a,
+       pi.afecto afecto_i,
+       pa.afecto afecto_a,
+       pi.hay_reavaluo hay_reavaluo_i,
+       pa.hay_reavaluo hay_reavaluo_a,
+       pi.hay_sobretasa hay_sobretasa_i,
+       pa.hay_sobretasa hay_sobretasa_a,
+       pi.cuota_comparacion cuota_comparacion_i,
+       pa.cuota_comparacion cuota_comparacion_a,
+       pi.cuota_base cuota_base_i,
+       pa.cuota_base cuota_base_a,
+       pi.cuota_sin_benef_alza_gradual cuota_sin_benef_alza_gradual_i,
+       pa.cuota_sin_benef_alza_gradual cuota_sin_benef_alza_gradual_a
+  from sim_predio pi
+  join sim_predio pa
+        on pa.id_simulacion = 12
+       and pa.rol = pi.rol
+ where pi.id_simulacion = 7;
+
+create view v_resumen_predio as
+select sum(case when avaluo_total_i =  avaluo_total_a then 1 else 0 end) avaluo_total_ok,
+       sum(case when avaluo_total_i != avaluo_total_a then 1 else 0 end) avaluo_total_dif,
+       sum(case when avaluo_exento_i =  avaluo_exento_a then 1 else 0 end) avaluo_exento_ok,
+       sum(case when avaluo_exento_i != avaluo_exento_a then 1 else 0 end) avaluo_exento_dif
+  from v_predio_ia;

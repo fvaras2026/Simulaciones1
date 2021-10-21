@@ -56,8 +56,8 @@ begin
                -- superficie, -- pendiente
                -- anulacion_sobretasa, -- pendiente
                -- esta_abandonado,
-               -- ano_vigencia_desde,
-               -- ano_vigencia_hasta,
+               ano_vigencia_desde,
+               ano_vigencia_hasta,
                piso_maximo,
                cod_exencion1,
                ano_exencion1,
@@ -67,14 +67,15 @@ begin
                avaluo_exento_anterior,
                avaluo_global)
         select p_eac,
-               concat(de_cmn_cnp, de_mnz_cnp, de_prd_cnp) as rol,
+               -- concat(de_cmn_cnp, de_mnz_cnp, de_prd_cnp) as rol,
+               rol,
                de_cod_eac,
                de_cod_dst,
                de_ubc,
                -- de_tip_anul_sobret, -- se usa para algo?
                -- de_ind_abandono, -- ver formato!
-               -- de_cod_per_vgn_ini, -- parece incluir ano y semestre! se usa para algo?
-               -- de_cod_per_vgn_fin, -- parece incluir ano y semestre! se usa para algo?
+               nullif(ano_vigencia_desde, 0),
+               nullif(ano_vigencia_hasta, 0),
                de_piso_max,
                nullif(de_cod_exen_1, '000') de_cod_exen_1,
                nullif(de_ano_ter_exen_1, 0) de_ano_ter_exen_1,

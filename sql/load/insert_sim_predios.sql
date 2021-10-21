@@ -68,7 +68,8 @@ begin
                hay_sobretasa
                )
         select p_id_simulacion,
-               concat(de_cmn_cnp, de_mnz_cnp, de_prd_cnp) as rol,
+               -- concat(de_cmn_cnp, de_mnz_cnp, de_prd_cnp) as rol,
+               rol,
                de_cod_eac,
                de_cmn_cnp,
                de_mnz_cnp,
@@ -77,8 +78,12 @@ begin
                de_cod_dst,
                de_ubc,
                0, -- por ahora
-               substr(de_cod_per_vgn_ini, 1, 4), -- parece incluir ano y semestre! se usa para algo?
-               substr(de_cod_per_vgn_fin, 1, 4), -- parece incluir ano y semestre! se usa para algo?
+               /*
+               substr(de_cod_per_vgn_ini, 1, 4),
+               substr(de_cod_per_vgn_fin, 1, 4),
+               */
+               nullif(ano_vigencia_desde, 0),
+               nullif(ano_vigencia_hasta, 0),
                de_piso_max,
                nullif(de_cod_exen_1, '000') de_cod_exen_1,
                nullif(de_ano_ter_exen_1, 0) de_ano_ter_exen_1,
