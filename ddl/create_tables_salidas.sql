@@ -194,13 +194,15 @@ create table sim_predio
     factor_avaluo_global decimal(5,2) not null default 0,
     avaluo_partes decimal(20,0) not null default 0,
     avaluo_bienes_comunes decimal(20,0) not null default 0,
-    avaluo_total_externo decimal(20,0) not null default 0,
+    avaluo_total_externo decimal(20,0),
     avaluo_total decimal(20,0) as (
+        coalesce(
+          avaluo_total_externo,
           avaluo_lineas_terreno 
         + avaluo_lineas_construccion
         + avaluo_global * factor_avaluo_global
         + avaluo_partes
-        + avaluo_bienes_comunes),
+        + avaluo_bienes_comunes)),
     avaluo_exento_comuna decimal(20,0) not null default 0,
     avaluo_exento_factor decimal(20,0) as (
         case when tipo != 'BC' then coalesce(factor_exencion * avaluo_total, 0)
