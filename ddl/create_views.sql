@@ -37,8 +37,10 @@ select l.id_simulacion,
        c.nombre_comuna comuna,
        l.cod_ah,
        ah.nombre_ah area_homogenea,
-       l.cod_destino,
+       d.cod_destino,
        d.descripcion destino,
+       dl.cod_destino cod_destino_linea,
+       dl.descripcion destino_linea,
        -- l.cod_clase_catastro,
        -- l.calidad_catastro,
        -- l.cod_clase_mapeo,
@@ -88,6 +90,9 @@ select l.id_simulacion,
        l.avaluo_externo,
        l.avaluo
   from sim_linea l
+  join sim_predio p
+        on p.id_simulacion = l.id_simulacion
+       and p.rol = l.rol 
   left join comuna c 
         on c.cod_comuna = l.cod_comuna
   left join area_homogenea ah
@@ -95,7 +100,9 @@ select l.id_simulacion,
        and ah.cod_comuna = l.cod_comuna
        and ah.cod_ah = l.cod_ah
   left join destino d 
-        on d.cod_destino = l.cod_destino
+        on d.cod_destino = p.cod_destino
+  left join destino dl
+        on dl.cod_destino = l.cod_destino
   left join clase cl 
         on cl.id_simulacion = l.id_simulacion 
        and cl.cod_clase = l.cod_clase

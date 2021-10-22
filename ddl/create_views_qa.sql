@@ -32,7 +32,7 @@ select li.rol,
        coalesce(la.avaluo, 0) avaluo_a
   from sim_linea li
   join sim_linea la
-        on la.id_simulacion = 12
+        on la.id_simulacion = 14
        and la.rol = li.rol
        and la.tipo = 'CO'
        and la.num_linea = li.num_linea 
@@ -60,7 +60,7 @@ select li.rol,
        coalesce(la.avaluo, 0) avaluo_a
   from sim_linea li
   join sim_linea la
-        on la.id_simulacion = 12
+        on la.id_simulacion = 14
        and la.rol = li.rol
        and la.tipo in ('TA','TN')
        and la.num_linea = li.num_linea 
@@ -105,6 +105,8 @@ select sum(case when ah_i =  ah_a then 1 else 0 end) ah_ok,
 
 create view v_predio_ia as
 select pi.rol,
+       pi.tipo tipo_i,
+       pa.tipo tipo_a,
        pi.superficie superficie_i,
        pa.superficie superficie_a,
        pi.ano_vigencia_desde ano_vigencia_desde_i,
@@ -139,10 +141,10 @@ select pi.rol,
        pa.avaluo_exento_habita_anterior avaluo_exento_habita_anterior_a,
        pi.avaluo_exento_anterior_ajustado avaluo_exento_anterior_ajustado_i,
        pa.avaluo_exento_anterior_ajustado avaluo_exento_anterior_ajustado_a,
-       pi.avaluo_lineas_terreno avaluo_lineas_terreno_i,
-       pa.avaluo_lineas_terreno avaluo_lineas_terreno_a,
-       pi.avaluo_lineas_construccion avaluo_lineas_construccion_i,
-       pa.avaluo_lineas_construccion avaluo_lineas_construccion_a,
+       pi.avaluo_lineas_terreno avaluo_terreno_i,
+       pa.avaluo_lineas_terreno avaluo_terreno_a,
+       pi.avaluo_lineas_construccion avaluo_construccion_i,
+       pa.avaluo_lineas_construccion avaluo_construccion_a,
        pi.avaluo_global avaluo_global_i,
        pa.avaluo_global avaluo_global_a,
        pi.factor_avaluo_global factor_avaluo_global_i,
@@ -179,7 +181,7 @@ select pi.rol,
        pa.cuota_sin_benef_alza_gradual cuota_sin_benef_alza_gradual_a
   from sim_predio pi
   join sim_predio pa
-        on pa.id_simulacion = 12
+        on pa.id_simulacion = 14
        and pa.rol = pi.rol
  where pi.id_simulacion = 7;
 
