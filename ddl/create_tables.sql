@@ -56,7 +56,7 @@ create table area_homogenea
     nombre_ah varchar(100) not null,
     factor decimal(8,2) not null,
     superficie_maxima decimal(12,2) not null,
-    valor_uf decimal(8,2) not null,
+    valor_uf decimal(10,4) not null,
     primary key (id_simulacion, cod_comuna, cod_ah)
 );
 
@@ -75,7 +75,7 @@ create table calidad
     id_simulacion mediumint not null default -1,
     cod_clase varchar(5) not null,
     calidad decimal(2,0) not null,
-    valor_uf decimal(8,2) not null,
+    valor_uf decimal(10,4) not null,
     descripcion varchar(100) not null,
     primary key (id_simulacion, cod_clase, calidad)
 );
