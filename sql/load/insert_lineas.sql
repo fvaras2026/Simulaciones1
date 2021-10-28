@@ -52,7 +52,7 @@ begin
                case when dec_tipo_lin = 'C' then 'CO' else 'TN' end as tipo,
                dec_nro,
                dec_ano_cons,
-               case when dec_tipo_lin = 'C' then dec_sup_vol else des_sup end as superficie,
+               case when dec_tipo_lin = 'C' then if((dec_sup_vol  REGEXP '^[0-9,.]+$')=0,0,dec_sup_vol) else des_sup end as superficie,
                det_frn,
                convert(det_fondo, decimal(9,0)) fondo,
                convert(dec_nro_piso, decimal(3,0)) numero_piso,

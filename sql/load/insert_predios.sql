@@ -97,7 +97,8 @@ begin
           from predio_eac p
           join stg_predio s
                 on p.rol = concat(s.de_cmn_cnp, s.de_mnz_cnp, s.de_prd_cnp)
-         where s.de_rol_cnp_padre != '000000000000000';
+         where s.de_rol_cnp_padre != '000000000000000'
+               and s.de_cmn_cnp = l_cod_comuna;
 
         insert into log(texto) values(concat('insert into predio_compuesto realizado', l_cod_comuna));
         commit;
