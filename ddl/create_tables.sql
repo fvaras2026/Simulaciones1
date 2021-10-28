@@ -114,6 +114,7 @@ create table comuna
 (
     cod_comuna varchar(5) not null,
     nombre_comuna varchar(100) not null,
+    cod_direccion_regional varchar(5) not null,
     primary key (cod_comuna)
 );
 
@@ -140,6 +141,13 @@ create table destino
     cod_destino varchar(5) not null,
     descripcion varchar(100) not null,
     primary key (cod_destino)
+);
+
+create table direccion_regional
+(
+    cod_direccion_regional varchar(5) not null,
+    nombre_direccion_regional varchar(100) not null,
+    primary key (cod_direccion_regional)
 );
 
 create table eac
