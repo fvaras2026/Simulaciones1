@@ -43,6 +43,7 @@ ignore 1 rows
  @porc_exe_2,
  de_piso_max,
  de_marca_mun,
+ @sup_terreno,
  @columna_adicional) -- hay un | de mas al final...
 set 
  de_mon_avl_tot = nullif(replace(trim(@de_mon_avl_tot), '.', ''), ''),
@@ -54,6 +55,7 @@ set
  de_mon_avl_glo = nullif(replace(trim(@de_mon_avl_glo), '.', ''), ''),
  de_mon_avl_glo_ant = nullif(replace(trim(@de_mon_avl_glo_ant), '.', ''), ''),
  porc_exe_1 = nullif(nullif(replace(replace(trim(@porc_exe_1), '.', ''), ',', '.'), ''), '.'),
- porc_exe_2 = nullif(nullif(replace(replace(trim(@porc_exe_2), '.', ''), ',', '.'), ''), '.');
+ porc_exe_2 = nullif(nullif(replace(replace(trim(@porc_exe_2), '.', ''), ',', '.'), ''), '.'),
+ de_sup_terreno = nullif(nullif(replace(replace(trim(@sup_terreno), '.', ''), ',', '.'), ''), '.');
 
 commit;

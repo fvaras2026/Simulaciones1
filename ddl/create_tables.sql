@@ -584,7 +584,8 @@ create table stg_predio -- BRMAEPREEAC
     porc_exe_1 decimal(9,3),
     porc_exe_2 decimal(9,3),
     de_piso_max decimal(3,0),
-    de_marca_mun varchar(3)
+    de_marca_mun varchar(3),
+    de_sup_terreno decimal(12,2)
 );
 
 create table tasa_comuna
