@@ -387,6 +387,19 @@ create table propiedad
     primary key (rol, rut, fecha_inicio)
 );
 
+create table rol_cambio_comuna
+(
+    rol_cnp varchar(15) not null,
+    cod_comuna_cnp varchar(5) not null,
+    manzana_cnp varchar(5) not null,
+    num_predio_cnp varchar(5) not null,
+    rol_actual varchar(15) not null,
+    cod_comuna_actual varchar(5) not null,
+    manzana_actual varchar(5) not null,
+    num_predio_actual varchar(5) not null,
+    primary key (rol_cnp)
+);
+
 create table simulacion
 (
     id mediumint not null auto_increment,
