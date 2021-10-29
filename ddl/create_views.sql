@@ -111,6 +111,7 @@ select l.id_simulacion,
 
 create view v_predio as
 select p.id_simulacion,
+       concat(s.origen, lpad(s.simulacion, 3, '0')) as simulacion,
        coalesce(rcc.rol_actual, p.rol) as rol,
        p.rol as rol_cnp,
        p.eac_base,
@@ -176,8 +177,8 @@ select p.id_simulacion,
        p.cuota_base,
        p.cuota_sin_benef_alza_gradual
   from sim_predio p
-  left join rol_cambio_comuna rcc
-        on rcc.rol_cnp = p.rol
+  join simulacion s on s.id = p.id_simulacion
+  left join rol_cambio_comuna rcc on rcc.rol_cnp = p.rol
   left join sim_linea lt
         on lt.id_simulacion = p.id_simulacion
        and lt.rol = p.rol
@@ -187,8 +188,9 @@ select p.id_simulacion,
   left join destino d on d.cod_destino = p.cod_destino
   left join exencion e1 on e1.cod_exencion = p.cod_exencion1
   left join exencion e2 on e2.cod_exencion = p.cod_exencion2
- where p.id_simulacion = 14
+ -- where p.id_simulacion = 14
  group by p.id_simulacion,
+       concat(s.origen, lpad(s.simulacion, 3, '0')),
        coalesce(rcc.rol_actual, p.rol),
        p.rol,
        p.eac_base,
