@@ -14,11 +14,15 @@ begin
     declare cur_comuna cursor for
      select cod_comuna
        from comuna
+    /*
       where cod_comuna in ('01201',   -- Iquique
                            '01211',   -- Alto Hospicio
                            '03201',   -- Copiapo
                            '05301',   -- Valparaiso
-                           '14505');  -- Padre Hurtado
+                           '14505')   -- Padre Hurtado
+    */
+    ;
+    
     declare continue handler for not found set done = true;
     
     open cur_comuna;

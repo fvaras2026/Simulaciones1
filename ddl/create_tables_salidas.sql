@@ -44,6 +44,7 @@ create table sim_linea
     ano_construccion decimal(4,0),
     cod_comuna varchar(5),
     cod_ah varchar(6),
+    superficie_maxima_ah decimal(12,2),
     cod_destino varchar(5),
     cod_clase_catastro varchar(5),
     calidad_catastro decimal(2,0),
@@ -59,6 +60,23 @@ create table sim_linea
     fondo_externo decimal(9,0),
     cuoc_frente_fondo decimal(8,3) as (case when tipo in ('TA', 'TN') and fondo > 0 then frente / fondo else 0 end),
     
+    -- de acuerdo a resolucion 28, anexo 2
+    coef_corrector_frente_fondo decimal(8,2) as (
+        case when 0.33 <= cuoc_frente_fondo then 1.0
+             when 0.2  <= cuoc_frente_fondo then 0.9
+             else 0.8
+        end),
+
+    -- de acuerdo a resolucion 28, anexo 2
+    coef_corrector_frente_fondo decimal(8,2) as (
+        case when superficie <= superficie_maxima_ah then 1.0
+             when superficie <= 10 * superficie_maxima_ah then 0.8
+             when superficie <= 20 * superficie_maxima_ah then 0.7
+             when superficie <= 30 * superficie_maxima_ah then 0.6
+             when superficie <= 40 * superficie_maxima_ah then 0.5
+             else 0.4
+        end),
+
     -- factores lineas terreno
     factor_frente_fondo decimal(5,2) not null default 1,
     factor_superficie_general decimal(5,2) not null default 1,
