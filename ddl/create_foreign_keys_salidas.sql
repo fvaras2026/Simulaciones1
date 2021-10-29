@@ -83,11 +83,14 @@ alter table sim_predio
     references simulacion (id) 
     on delete cascade on update no action;
 
+/* se elimina esta fk soportar simulaciones de informatica,
+   que no parten de las tablas predio y predio_eac
 alter table sim_predio 
  add constraint fk_sprpre
     foreign key (rol) 
     references predio (rol) 
     on delete cascade on update no action;
+*/
 
 /* se elimina esta fk para poder realizar la carga (hay inconsistencias)
 alter table sim_predio_compuesto 

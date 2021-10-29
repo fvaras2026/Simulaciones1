@@ -10,19 +10,30 @@ procedure insert_sim_lineas(
 modifies sql data
 begin
     declare l_cod_comuna varchar(5);
+    declare l_cod_comuna_cargado varchar(5);
     declare l_done int default false;
     declare l_cur_comuna cursor for
      select cod_comuna
        from comuna
+      where cod_comuna > l_cod_comuna_cargado
+    /*
       where cod_comuna in ('01201',   -- Iquique
                            '01211',   -- Alto Hospicio
                            '03201',   -- Copiapo
                            '05301',   -- Valparaiso
-                           '14505');  -- Padre Hurtado
+                           '14505')   -- Padre Hurtado
+    */
+    ;
+    
     declare continue handler for not found set l_done = true;
     
+    select coalesce(max(l.cod_comuna), '0')
+      from sim_linea l
+     where l.id_simulacion = p_id_simulacion
+      into l_cod_comuna_cargado;
+
     open l_cur_comuna;
-    read_loop: 
+    read_loop:
     loop
         
         fetch l_cur_comuna into l_cod_comuna;
@@ -81,7 +92,7 @@ begin
                dec_cod_dst,
                dec_cod_cls_cons,
                convert(dec_cod_cld_cons, decimal(2,0)) calidad,
-               case when dec_tipo_lin = 'C' then dec_sup_vol else des_sup end as superficie,
+               coalesce(case when dec_tipo_lin = 'C' then cast(dec_sup_vol as decimal(11,2)) else des_sup end, 0) as superficie,
                convert(dec_nro_piso, decimal(3,0)) numero_piso,
                det_frn,
                convert(det_fondo, decimal(9,0)) fondo,

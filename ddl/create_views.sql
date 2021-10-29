@@ -111,11 +111,15 @@ select l.id_simulacion,
 
 create view v_predio as
 select p.id_simulacion,
-       p.rol,
+       concat(s.origen, lpad(s.simulacion, 3, '0')) as simulacion,
+       coalesce(rcc.rol_actual, p.rol) as rol,
+       p.rol as rol_cnp,
        p.eac_base,
        p.tipo,
-       p.cod_comuna,
+       c.cod_comuna,
        c.nombre_comuna comuna,
+       dr.cod_direccion_regional,
+       dr.nombre_direccion_regional as direccion_regional,
        min(lt.cod_ah) cod_ah,
        max(lt.factor_altura) factor_altura,
        max(lt.cod_excepcion) cod_excepcion,
@@ -173,20 +177,28 @@ select p.id_simulacion,
        p.cuota_base,
        p.cuota_sin_benef_alza_gradual
   from sim_predio p
+  join simulacion s on s.id = p.id_simulacion
+  left join rol_cambio_comuna rcc on rcc.rol_cnp = p.rol
   left join sim_linea lt
         on lt.id_simulacion = p.id_simulacion
        and lt.rol = p.rol
        and lt.tipo in ('TA','TN')
-  left join comuna c on c.cod_comuna = p.cod_comuna
+  left join comuna c on c.cod_comuna = coalesce(rcc.cod_comuna_actual, p.cod_comuna)
+  left join direccion_regional dr on dr.cod_direccion_regional = c.cod_direccion_regional
   left join destino d on d.cod_destino = p.cod_destino
   left join exencion e1 on e1.cod_exencion = p.cod_exencion1
   left join exencion e2 on e2.cod_exencion = p.cod_exencion2
+ -- where p.id_simulacion = 14
  group by p.id_simulacion,
+       concat(s.origen, lpad(s.simulacion, 3, '0')),
+       coalesce(rcc.rol_actual, p.rol),
        p.rol,
        p.eac_base,
        p.tipo,
-       p.cod_comuna,
+       c.cod_comuna,
        c.nombre_comuna,
+       dr.cod_direccion_regional,
+       dr.nombre_direccion_regional,
        p.manzana,
        p.num_predio,
        p.cod_destino,
