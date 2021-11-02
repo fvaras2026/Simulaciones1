@@ -51,6 +51,9 @@ begin
 
     call calcula_contribuciones(p_id_simulacion);
     commit;
+    
+    call completa_info_predios(p_id_simulacion);
+    commit;
 end;
 //
 

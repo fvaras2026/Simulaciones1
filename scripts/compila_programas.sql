@@ -23,6 +23,7 @@ source sql/load/insert_predios.sql;
 source sql/load/update_predios.sql;
 source sql/montos_proyectados/calcula_avaluo_proyectado.sql;
 source sql/predios/calcula_avaluo_predios.sql;
+source sql/predios/completa_info_predios.sql;
 source sql/simulacion/crea_salidas.sql;
 source sql/simulacion/crea_simulacion.sql;
 source sql/simulacion/elimina_simulacion.sql;
