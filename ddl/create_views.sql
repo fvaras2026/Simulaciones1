@@ -124,18 +124,18 @@ select l.id_simulacion,
 create view v_predio as
 select p.id_simulacion,
        concat(s.origen, lpad(s.simulacion, 3, '0')) as simulacion,
-       coalesce(rcc.rol_actual, p.rol) as rol,
+       p.rol_actual as rol,
        p.rol as rol_cnp,
        p.eac_base,
        p.tipo,
        c.cod_comuna,
-       c.nombre_comuna comuna,
+       c.nombre_comuna as comuna,
        dr.cod_direccion_regional,
        dr.nombre_direccion_regional as direccion_regional,
-       min(lt.cod_ah) cod_ah,
-       max(lt.factor_altura) factor_altura,
-       max(lt.cod_excepcion) cod_excepcion,
-       max(lt.factor_excepcion) factor_excepcion,
+       p.cod_ah,
+       p.factor_altura,
+       p.cod_excepcion,
+       p.factor_excepcion,
        p.manzana,
        p.num_predio,
        p.cod_destino,
@@ -190,69 +190,12 @@ select p.id_simulacion,
        p.cuota_sin_benef_alza_gradual
   from sim_predio p
   join simulacion s on s.id = p.id_simulacion
-  left join rol_cambio_comuna rcc on rcc.rol_cnp = p.rol
-  left join sim_linea lt
-        on lt.id_simulacion = p.id_simulacion
-       and lt.rol = p.rol
-       and lt.tipo in ('TA','TN')
-  left join comuna c on c.cod_comuna = coalesce(rcc.cod_comuna_actual, p.cod_comuna)
+  left join comuna c on c.cod_comuna = p.cod_comuna_actual
   left join direccion_regional dr on dr.cod_direccion_regional = c.cod_direccion_regional
   left join destino d on d.cod_destino = p.cod_destino
-  left join exencion e1 on e1.cod_exencion = p.cod_exencion1
-  left join exencion e2 on e2.cod_exencion = p.cod_exencion2
- -- where p.id_simulacion = 14
- group by p.id_simulacion,
-       concat(s.origen, lpad(s.simulacion, 3, '0')),
-       coalesce(rcc.rol_actual, p.rol),
-       p.rol,
-       p.eac_base,
-       p.tipo,
-       c.cod_comuna,
-       c.nombre_comuna,
-       dr.cod_direccion_regional,
-       dr.nombre_direccion_regional,
-       p.manzana,
-       p.num_predio,
-       p.cod_destino,
-       d.descripcion,
-       p.superficie,
-       p.ano_vigencia_desde,
-       p.ano_vigencia_hasta,
-       p.piso_maximo,
-       p.factor_exencion,
-       p.cod_exencion,
-       p.tasa_menor_anterior,
-       p.tasa_mayor_anterior,
-       p.tasa_menor,
-       p.tasa_mayor,
-       p.avaluo_total_anterior,
-       p.avaluo_exento_anterior,
-       p.avaluo_total_anterior - p.avaluo_exento_anterior_ajustado,
-       case when p.avaluo_total_anterior > p.avaluo_exento_anterior_ajustado then 1 else 0 end,
-       p.avaluo_exento_comuna_anterior,
-       p.avaluo_exento_factor_anterior,
-       p.avaluo_exento_partes_anterior,
-       p.avaluo_exento_habita_anterior,
-       p.avaluo_exento_anterior_ajustado,
-       p.avaluo_lineas_terreno,
-       p.avaluo_lineas_construccion,
-       p.avaluo_global,
-       p.factor_avaluo_global,
-       p.avaluo_partes,
-       p.avaluo_bienes_comunes,
-       p.avaluo_total,
-       p.avaluo_exento_comuna,
-       p.avaluo_exento_factor,
-       p.avaluo_exento_partes,
-       p.avaluo_exento_habitacional,
-       p.avaluo_exento,
-       p.avaluo_afecto,
-       p.afecto,
-       p.hay_reavaluo,
-       p.hay_sobretasa,
-       p.cuota_comparacion,
-       p.cuota_base,
-       p.cuota_sin_benef_alza_gradual;
+  -- left join exencion e1 on e1.cod_exencion = p.cod_exencion1
+  -- left join exencion e2 on e2.cod_exencion = p.cod_exencion2
+  ;
 
 create view v_simulacion as
 select id,
