@@ -51,6 +51,18 @@ begin
         insert into log(texto) values(concat('informacion predios comuna ', l_cod_comuna, ' registrada'));
         commit;
 
+        update sim_linea l
+          join sim_predio p
+                on p.id_simulacion = p_id_simulacion
+               and p.rol = l.rol 
+           set l.rol_actual = p.rol_actual,
+               l.cod_destino_predio = p.cod_destino 
+         where l.id_simulacion = p_id_simulacion
+           and l.cod_comuna = l_cod_comuna;
+
+        insert into log(texto) values(concat('informacion lineas comuna ', l_cod_comuna, ' registrada'));
+        commit;
+
     end loop;
     
     close l_cur_comuna;

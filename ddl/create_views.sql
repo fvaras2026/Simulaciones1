@@ -30,7 +30,7 @@ create view v_linea as
 select l.id_simulacion,
        concat(s.origen, lpad(s.simulacion, 3, '0')),
        l.eac,
-       coalesce(rcc.rol_actual, l.rol) as rol,
+       l.rol_actual as rol,
        l.rol as rol_cnp,
        l.tipo,
        l.num_linea,
@@ -96,13 +96,8 @@ select l.id_simulacion,
   from sim_linea l
   join simulacion s 
         on s.id = l.id_simulacion
-  left join rol_cambio_comuna rcc 
-        on rcc.rol_cnp = l.rol
-  join sim_predio p
-        on p.id_simulacion = l.id_simulacion
-       and p.rol = l.rol 
   left join comuna c 
-        on c.cod_comuna = coalesce(rcc.cod_comuna_actual, l.cod_comuna)
+        on c.cod_comuna = l.cod_comuna
   left join direccion_regional dr 
         on dr.cod_direccion_regional = c.cod_direccion_regional
   left join area_homogenea ah
@@ -110,16 +105,14 @@ select l.id_simulacion,
        and ah.cod_comuna = l.cod_comuna
        and ah.cod_ah = l.cod_ah
   left join destino d 
-        on d.cod_destino = p.cod_destino
+        on d.cod_destino = l.cod_destino_predio
   left join destino dl
         on dl.cod_destino = l.cod_destino
   left join clase cl 
         on cl.id_simulacion = l.id_simulacion 
        and cl.cod_clase = l.cod_clase
   left join condicion_linea_construccion clc
-        on clc.cod_condicion = l.cod_condicion
- -- where l.id_simulacion = 14
- ;
+        on clc.cod_condicion = l.cod_condicion;
 
 create view v_predio as
 select p.id_simulacion,
