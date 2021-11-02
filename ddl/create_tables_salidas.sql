@@ -163,6 +163,8 @@ create table sim_predio
     cod_comuna varchar(5) not null,
     manzana varchar(5) not null,
     num_predio varchar(5) not null,
+    rol_actual varchar(15),
+    cod_comuna_actual varchar(5),
     cod_destino varchar(5) not null,
     cod_ubicacion varchar(5) check (cod_ubicacion is null or cod_ubicacion in ('E','R','U')) comment 'R (rural), U (urbana), E (extension urbana)',
     superficie decimal(10,0) not null,
@@ -191,6 +193,13 @@ create table sim_predio
     tasa_mayor_anterior decimal(5,3) not null,
     tasa_menor decimal(5,3) not null,
     tasa_mayor decimal(5,3) not null,
+
+    -- datos de linea de terreno
+    cod_ah varchar(6),
+    factor_altura decimal(5,2),
+    cod_excepcion varchar(5),
+    factor_excepcion decimal(4,2),
+
     avaluo_total_anterior decimal(20,0) not null,
     avaluo_exento_anterior decimal(20,0) not null,
     afecto_anterior decimal(1,0) as (case when avaluo_total_anterior > avaluo_exento_anterior then 1 else 0 end),
