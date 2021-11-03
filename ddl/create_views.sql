@@ -28,7 +28,7 @@ select id_simulacion,
 
 create view v_linea as
 select l.id_simulacion,
-       concat(s.origen, lpad(s.simulacion, 3, '0')),
+       concat(s.origen, lpad(s.simulacion, 3, '0')) as simulacion,
        l.eac,
        l.rol_actual as rol,
        l.rol as rol_cnp,
