@@ -114,7 +114,7 @@ begin
           from stg_predio
          where de_cmn_cnp = c_cod_comuna;
 
-        insert into log(texto) values(concat('insert into sim_predio realizado', c_cod_comuna));
+        insert into log(texto) values(concat('insert into sim_predio ', c_cod_comuna, ' realizado'));
         commit;
 
     end loop;
