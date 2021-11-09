@@ -15,13 +15,14 @@ begin
            and pre.rol = lin.rol
       join comuna_grupo_comunal cgc
             on cgc.id_simulacion = p_id_simulacion
-           and cgc.cod_comuna = pre.cod_comuna
+           and cgc.cod_comuna = pre.cod_comuna_actual
       join grupo_comunal gco
             on gco.id_simulacion = p_id_simulacion
            and gco.cod_grupo_comunal = cgc.cod_grupo_comunal
        set lin.factor_comunal = gco.factor
      where lin.id_simulacion = p_id_simulacion
-       and lin.tipo = 'CO';
+       -- and lin.tipo = 'CO';
+       and lin.tipo_construccion = 1;
 
     insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_factor_comunal() finalizado');
     commit;
