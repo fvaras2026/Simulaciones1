@@ -12,7 +12,7 @@ begin
     --   SIM_LINEA.VALOR_UNITARIO = COMUNA_AREA_HOMOGENEA.VALOR_UF * AREA_HOMOGENEA.FACTOR * SIMULACION.FACTOR_LINEA_TERRENO * SIMULACION.UF
     --   SIM_LINEA.AVALUO         = VALOR_UNITARIO * SUPERFICIE * FACTOR_GUIA_TERRENO * FACTOR_TERRENO
     
-    call calcula_ah_y_factores_predio(p_id_simulacion);
+    call registra_datos_linea_terreno(p_id_simulacion);
     call calcula_factor_altura(       p_id_simulacion);
     call calcula_factor_frente_fondo( p_id_simulacion);
     call calcula_factor_superficie(   p_id_simulacion);
@@ -25,7 +25,7 @@ begin
             on sim.id = p_id_simulacion
       left join area_homogenea aho
             on aho.id_simulacion = p_id_simulacion
-           and aho.cod_comuna = pre.cod_comuna
+           and aho.cod_comuna = pre.cod_comuna_actual
            and aho.cod_ah = lin.cod_ah
        set -- lin.valor_unitario_uf = aho.valor_uf,
            lin.factor_comuna_ah  = coalesce(aho.factor, 1),

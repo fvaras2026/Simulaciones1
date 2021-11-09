@@ -17,6 +17,7 @@ source sql/lineas_terreno/calcula_factor_altura.sql;
 source sql/lineas_terreno/calcula_factor_frente_fondo.sql;
 source sql/lineas_terreno/calcula_factor_superficie.sql;
 source sql/lineas_terreno/calcula_factor_terreno.sql;
+source sql/lineas_terreno/registra_datos_linea_terreno.sql;
 source sql/load/carga_catastro.sql;
 source sql/load/insert_bienes_comunes.sql;
 source sql/load/insert_lineas.sql;

@@ -123,16 +123,16 @@ create table sim_linea
     valor_unitario decimal(10,2),
     avaluo_calculado decimal(20,0) as (case when tipo = 'CO' then valor_unitario
                                                                 * superficie
-                                                                * factor_depreciacion
-                                                                * factor_guia_comercial
-                                                                * factor_corrector_comercial
-                                                                * factor_comunal
-                                                                * factor_condicion
-                                                                * factor_otros
+                                                                * coalesce(factor_depreciacion, 1)
+                                                                * coalesce(factor_guia_comercial, 1)
+                                                                * coalesce(factor_corrector_comercial, 1)
+                                                                * coalesce(factor_comunal, 1)
+                                                                * coalesce(factor_condicion, 1)
+                                                                * coalesce(factor_otros, 1)
                                                              else valor_unitario 
                                                                 * superficie 
-                                                                * factor_guia_terreno 
-                                                                * factor_terreno 
+                                                                * coalesce(factor_guia_terreno, 1)
+                                                                * coalesce(factor_terreno, 1)
                                       end),
     avaluo_externo decimal(20,0),
     avaluo decimal(20,0) as (coalesce(avaluo_externo, avaluo_calculado)),
