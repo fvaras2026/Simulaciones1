@@ -27,6 +27,7 @@ begin
            and fal_aho.cod_ah = lin.cod_ah
            and fal_aho.piso_desde <= pre.piso_maximo 
            and (fal_aho.piso_hasta is null or pre.piso_maximo <= fal_aho.piso_hasta)
+      /*  
       left join factor_altura fal_com -- factor de altura configurado a nivel de comuna
             on fal_com.id_simulacion = p_id_simulacion
            and fal_com.cod_comuna = pre.cod_comuna
@@ -34,10 +35,13 @@ begin
            and fal_com.piso_desde <= pre.piso_maximo 
            and (fal_com.piso_hasta is null or pre.piso_maximo <= fal_com.piso_hasta)
        set lin.factor_altura = coalesce(fal_aho.factor, fal_com.factor)
+       */
+       set lin.factor_altura = fal_aho.factor
      where lin.id_simulacion = p_id_simulacion
-       and lin.tipo in ('TA', 'TN')
-       and (fal_aho.id_simulacion is not null or
-            fal_com.id_simulacion is not null);
+       -- and lin.tipo in ('TA', 'TN')
+       and lin.tipo_terreno = 1
+       and (fal_aho.id_simulacion is not null /* or
+            fal_com.id_simulacion is not null */);
 
     insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_factor_altura() finalizado');
     commit;

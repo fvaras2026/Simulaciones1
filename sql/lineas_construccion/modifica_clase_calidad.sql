@@ -27,7 +27,8 @@ begin
        set lin.cod_clase_mapeo = mcc.cod_clase,
            lin.calidad_mapeo = mcc.calidad
      where lin.id_simulacion = p_id_simulacion
-       and lin.tipo = 'CO';
+       -- and lin.tipo = 'CO';
+       and lin.tipo_construccion = 1;
 
     insert into log(id_simulacion, texto) values(p_id_simulacion, 'modifica_clase_calidad.update 1/2 finalizado');
     commit;
@@ -39,21 +40,21 @@ begin
            and pre.rol = lin.rol
       left join calidad_linea cli_lin -- calidad configurada a nivel de linea
             on cli_lin.id_simulacion = p_id_simulacion
-           and cli_lin.rol = lin.rol
+           and cli_lin.rol = pre.rol_actual
            and cli_lin.num_linea = lin.num_linea
       left join calidad_linea cli_pre -- calidad configurada a nivel de predio
             on cli_pre.id_simulacion = p_id_simulacion
-           and cli_pre.rol = lin.rol
+           and cli_pre.rol = pre.rol_actual
            and cli_pre.num_linea is null
       left join calidad_linea cli_man -- calidad configurada a nivel de manzana
             on cli_man.id_simulacion = p_id_simulacion
-           and cli_man.cod_comuna = pre.cod_comuna
-           and cli_man.manzana = pre.manzana
+           and cli_man.cod_comuna = pre.cod_comuna_actual
+           and cli_man.manzana = pre.manzana_actual
            and cli_man.rol is null
            and cli_man.num_linea is null
       left join calidad_linea cli_com -- calidad configurada a nivel de comuna
             on cli_com.id_simulacion = p_id_simulacion
-           and cli_com.cod_comuna = pre.cod_comuna
+           and cli_com.cod_comuna = pre.cod_comuna_actual
            and cli_com.manzana is null
            and cli_com.rol is null
            and cli_com.num_linea is null
@@ -62,7 +63,8 @@ begin
                                              cli_man.calidad,
                                              cli_com.calidad)
      where lin.id_simulacion = p_id_simulacion
-       and lin.tipo = 'CO'
+       -- and lin.tipo = 'CO'
+       and lin.tipo_construccion = 1
        and (cli_lin.id_simulacion is not null or
             cli_pre.id_simulacion is not null or
             cli_man.id_simulacion is not null or

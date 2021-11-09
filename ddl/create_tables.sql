@@ -190,7 +190,7 @@ create table factor_altura
 (
     id_simulacion mediumint not null default -1,
     cod_comuna varchar(5) not null,
-    cod_ah varchar(6),
+    cod_ah varchar(6) not null,
     -- cod_ubicacion varchar(5) not null, -- falta constraint con valores (o tabla codigos)
     piso_desde decimal(3,0) not null,
     piso_hasta decimal(3,0),

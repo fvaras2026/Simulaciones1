@@ -20,7 +20,8 @@ begin
            and cla.cod_clase = lin.cod_clase
        set lin.factor_depreciacion = 1 - least(cla.max_depreciacion / 100, (eac.ano - lin.ano_construccion) * cla.depreciacion / 100)
      where lin.id_simulacion = p_id_simulacion
-       and lin.tipo = 'CO'
+       -- and lin.tipo = 'CO'
+       and lin.tipo_construccion = 1
        and lin.ano_construccion < eac.ano;
 
     insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_factor_depreciacion() finalizado');

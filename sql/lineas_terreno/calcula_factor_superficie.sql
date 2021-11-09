@@ -60,14 +60,16 @@ begin
                    and f.cod_ah = l.cod_ah
                    and f.superficie_desde <= p.superficie
              where l.id_simulacion = p_id_simulacion
-               and l.tipo in ('TA', 'TN')
+               -- and l.tipo in ('TA', 'TN')
+               and l.tipo_terreno = 1
              group by l.rol, 
                    l.num_linea) fsu
             on fsu.rol = lin.rol
            and fsu.num_linea = lin.num_linea
        set lin.factor_superficie_particular = fsu.suma / pre.superficie
      where lin.id_simulacion = p_id_simulacion
-       and lin.tipo in ('TA', 'TN');
+       -- and lin.tipo in ('TA', 'TN');
+       and lin.tipo_terreno = 1;
 
     insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_factor_superficie() udate 2/2 finalizado');
     commit;

@@ -14,7 +14,8 @@ begin
             on clc.cod_condicion = lin.cod_condicion
        set lin.factor_condicion = clc.factor
      where lin.id_simulacion = p_id_simulacion
-       and lin.tipo = 'CO';
+       -- and lin.tipo = 'CO';
+       and lin.tipo_construccion = 1;
 
     insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_factor_condicion_especial() finalizado');
     commit;

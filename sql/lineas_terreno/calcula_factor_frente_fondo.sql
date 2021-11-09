@@ -39,13 +39,15 @@ begin
       left join sim_linea lin2
             on lin2.id_simulacion = p_id_simulacion
            and lin2.rol = lin.rol
-           and lin2.tipo in ('TA', 'TN')
+           -- and lin2.tipo in ('TA', 'TN')
+           and lin2.tipo_terreno = 1
            and lin2.num_linea != lin.num_linea
 
        set lin.factor_frente_fondo = fff.factor
 
      where lin.id_simulacion = p_id_simulacion
-       and lin.tipo in ('TA', 'TN')
+       -- and lin.tipo in ('TA', 'TN')
+       and lin.tipo_terreno = 1
        and lin.frente > 0
        -- se verifica que superficie del predio no sobrepase el doble 
        -- de la superficie maxima definida para el area homogenea

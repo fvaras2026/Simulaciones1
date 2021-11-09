@@ -16,21 +16,21 @@ begin
            and pre.rol = lin.rol
       left join factor_comercial fco_lin -- factores comerciales configurados a nivel de linea
             on fco_lin.id_simulacion = p_id_simulacion
-           and fco_lin.rol = pre.rol
+           and fco_lin.rol = pre.rol_actual
            and fco_lin.num_linea = lin.num_linea
       left join factor_comercial fco_pre -- factores comerciales configurados a nivel de predio
             on fco_pre.id_simulacion = p_id_simulacion
-           and fco_pre.rol = pre.rol
+           and fco_pre.rol = pre.rol_actual
            and fco_pre.num_linea is null
       left join factor_comercial fco_man -- factores comerciales configurados a nivel de manzana
             on fco_man.id_simulacion = p_id_simulacion
-           and fco_man._cod_comuna = pre.cod_comuna
-           and fco_man._manzana = pre.manzana
+           and fco_man._cod_comuna = pre.cod_comuna_actual
+           and fco_man._manzana = pre.manzana_actual
            and fco_man._rol = '_' -- rol is null
            and fco_man._num_linea = -1 -- num_linea is null
       left join factor_comercial fco_com -- factores comerciales configurados a nivel de comuna
             on fco_com.id_simulacion = p_id_simulacion
-           and fco_com._cod_comuna = pre.cod_comuna
+           and fco_com._cod_comuna = pre.cod_comuna_actual
            and fco_com._manzana = '_' -- manzana is null
            and fco_com._rol = '_' -- rol is null
            and fco_com._num_linea = -1 -- num_linea is null
@@ -45,7 +45,8 @@ begin
                                                      fco_com.factor_corrector,
                                                      1)
      where lin.id_simulacion = p_id_simulacion
-       and lin.tipo = 'CO'
+       -- and lin.tipo = 'CO'
+       and lin.tipo_construccion = 1
        and (fco_lin.id_simulacion is not null or
             fco_pre.id_simulacion is not null or
             fco_man.id_simulacion is not null or
