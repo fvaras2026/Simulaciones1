@@ -23,14 +23,14 @@ begin
            and pre.rol = lin.rol
       left join factor_altura fal_aho -- factor de altura configurado a nivel de area homogenea
             on fal_aho.id_simulacion = p_id_simulacion
-           and fal_aho.cod_comuna = pre.cod_comuna
+           and fal_aho.cod_comuna = pre.cod_comuna_actual
            and fal_aho.cod_ah = lin.cod_ah
            and fal_aho.piso_desde <= pre.piso_maximo 
            and (fal_aho.piso_hasta is null or pre.piso_maximo <= fal_aho.piso_hasta)
       /*  
       left join factor_altura fal_com -- factor de altura configurado a nivel de comuna
             on fal_com.id_simulacion = p_id_simulacion
-           and fal_com.cod_comuna = pre.cod_comuna
+           and fal_com.cod_comuna = pre.cod_comuna_actual
            and fal_com.cod_ah is null
            and fal_com.piso_desde <= pre.piso_maximo 
            and (fal_com.piso_hasta is null or pre.piso_maximo <= fal_com.piso_hasta)

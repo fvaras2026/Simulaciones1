@@ -32,7 +32,7 @@ begin
 
       left join area_homogenea aho
             on aho.id_simulacion = p_id_simulacion
-           and aho.cod_comuna = pre.cod_comuna
+           and aho.cod_comuna = pre.cod_comuna_actual
            and aho.cod_ah = lin.cod_ah
 
       -- otras lineas de terreno, para verificar que no haya

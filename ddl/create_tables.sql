@@ -136,6 +136,28 @@ create table condicion_linea_construccion
     primary key (/* eac, simulacion, */ cod_condicion)
 );
 
+create table datos_linea_terreno
+(
+    id_simulacion mediumint not null default -1,
+    cod_comuna varchar(5),
+    manzana varchar(5),
+    rol varchar(15),
+    num_linea decimal(4,0),
+
+    cod_ah varchar(6),
+    cod_excepcion varchar(5),
+    factor_excepcion decimal(4,2),
+    factor_guia_terreno decimal(4,2),
+
+    -- columnas virtuales para definicion de indice unico
+    _cod_comuna varchar(5) as (coalesce(cod_comuna, '_')),
+    _manzana varchar(5) as (coalesce(manzana, '_')),
+    _rol varchar(15) as (coalesce(rol, '_')),
+    _num_linea decimal(4,0) as (coalesce(num_linea, -1)),
+    
+    unique (id_simulacion, _cod_comuna, _manzana, _rol, _num_linea)
+);
+
 create table destino
 (
     cod_destino varchar(5) not null,

@@ -3,6 +3,7 @@ alter table calidad                  add index idx_calida_sim(id_simulacion);
 alter table calidad_linea            add index idx_callin_lin(id_simulacion, rol, num_linea);
 alter table clase                    add index idx_clase__sim(id_simulacion);
 alter table comuna_grupo_comunal     add index idx_comgrc_cmn(id_simulacion, cod_comuna);
+alter table datos_linea_terreno      add index idx_dalite_rol(id_simulacion, rol);
 alter table exencion_predio          add index idx_exnpre_sim(id_simulacion);
 alter table factor_altura            add index idx_faltur_sim(id_simulacion);
 alter table factor_avaluo_global     add index idx_favglo_sim(id_simulacion);
