@@ -81,7 +81,7 @@ begin
                -- tipo
                de_cod_dst,
                de_ubc,
-               0, -- por ahora
+               de_sup_terreno,
                /*
                substr(de_cod_per_vgn_ini, 1, 4),
                substr(de_cod_per_vgn_fin, 1, 4),

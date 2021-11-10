@@ -14,11 +14,12 @@ begin
     declare l_cur_comuna cursor for
      select cod_comuna
        from comuna
-      where cod_comuna in ('01201',   -- Iquique
+      /* where cod_comuna in ('01201',   -- Iquique
                            '01211',   -- Alto Hospicio
                            '03201',   -- Copiapo
                            '05301',   -- Valparaiso
-                           '14505');  -- Padre Hurtado
+                           '14505')   -- Padre Hurtado */
+      order by cod_comuna;
     declare continue handler for not found set l_done = true;
     
     open l_cur_comuna;
@@ -53,7 +54,7 @@ begin
                eac_base,
                cod_destino,
                cod_ubicacion,
-               -- superficie, -- pendiente
+               superficie,
                -- anulacion_sobretasa, -- pendiente
                -- esta_abandonado,
                ano_vigencia_desde,
@@ -72,6 +73,7 @@ begin
                de_cod_eac,
                de_cod_dst,
                de_ubc,
+               de_sup_terreno,
                -- de_tip_anul_sobret, -- se usa para algo?
                -- de_ind_abandono, -- ver formato!
                nullif(ano_vigencia_desde, 0),
@@ -87,7 +89,7 @@ begin
           from stg_predio
          where de_cmn_cnp = l_cod_comuna;
 
-        insert into log(texto) values(concat('insert into predio_eac realizado', l_cod_comuna));
+        insert into log(texto) values(concat('insert into predio_eac realizado ', l_cod_comuna));
         commit;
 
         insert into predio_compuesto(eac, rol_predio, rol_parte)
@@ -100,12 +102,15 @@ begin
          where s.de_rol_cnp_padre != '000000000000000'
                and s.de_cmn_cnp = l_cod_comuna;
 
-        insert into log(texto) values(concat('insert into predio_compuesto realizado', l_cod_comuna));
+        insert into log(texto) values(concat('insert into predio_compuesto realizado ', l_cod_comuna));
         commit;
 
     end loop;
     
     close l_cur_comuna;
+
+    insert into log(texto) values('insert_predios() realizado');
+    commit;
 end;
 //
 

@@ -10,6 +10,12 @@ procedure update_predios(
 modifies sql data
 begin
     update predio_eac p
+      join stg_predio s 
+            on s.rol = p.rol
+           and s.de_ind_es_bcm = 'S'
+       set p.tipo = 'BC';
+
+    update predio_eac p
        set p.tipo = 'BC'
      where p.eac = p_eac
        and p.tipo is null

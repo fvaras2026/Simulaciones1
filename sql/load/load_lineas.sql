@@ -1,5 +1,5 @@
--- load data infile '/Users/juancla/Proyectos/sii/simulaciones/simulaciones/06/MAELINPRE-REAV-2022.txt' 
-load data infile '/Users/juancla/Proyectos/sii/simulaciones/simulaciones/18/SIMLINPRE-REAV-2022.txt' 
+-- load data infile '/Users/juancla/Proyectos/sii/simulaciones/simulaciones/90/MAELINPRE-REAV-2022.txt' 
+load data infile '/Users/juancla/Proyectos/sii/simulaciones/simulaciones/90/SIMLINPRE-REAV-2022.txt' 
 into table stg_linea
 character set utf8
 fields terminated by '|' optionally enclosed by '"'
@@ -13,7 +13,7 @@ ignore 1 rows
  dec_nro,
  @dec_avaluo,
  dec_cod_cls_cons,
- dec_cod_cld_cons,
+ @dec_cod_cld_cons,
  @dec_ano_cons,
  @dec_sup_vol,
  dec_nro_piso,
@@ -44,6 +44,7 @@ ignore 1 rows
  @columna_adicional) -- hay un | de mas al final...
 set 
  dec_avaluo = nullif(replace(trim(@dec_avaluo), '.', ''), ''),
+ dec_cod_cld_cons = case when @dec_cod_cld_cons = ';' then 0 else @dec_cod_cld_cons end,
  dec_ano_cons = nullif(nullif(trim(@dec_ano_cons), ''), '0'),
  dec_sup_vol = nullif(nullif(trim(@dec_sup_vol), ''), '0'),
  dec_cfc_gui_cmr = nullif(replace(replace(trim(@dec_cfc_gui_cmr), '.', ''), ',', '.'), ''),

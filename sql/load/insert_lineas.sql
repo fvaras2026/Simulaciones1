@@ -14,15 +14,20 @@ begin
     declare cur_comuna cursor for
      select cod_comuna
        from comuna
+    /*   
       where cod_comuna in ('01201',   -- Iquique
                            '01211',   -- Alto Hospicio
                            '03201',   -- Copiapo
                            '05301',   -- Valparaiso
                            '14505');  -- Padre Hurtado
+    */
+     order by cod_comuna;
+
     declare continue handler for not found set done = true;
     
     open cur_comuna;
-    read_loop: loop
+    read_loop: 
+    loop
         
         fetch cur_comuna into c_cod_comuna;
         if done then
@@ -52,7 +57,7 @@ begin
                case when dec_tipo_lin = 'C' then 'CO' else 'TN' end as tipo,
                dec_nro,
                dec_ano_cons,
-               case when dec_tipo_lin = 'C' then if((dec_sup_vol  REGEXP '^[0-9,.]+$')=0,0,dec_sup_vol) else des_sup end as superficie,
+               case when dec_tipo_lin = 'C' then if((dec_sup_vol regexp '^[0-9,.]+$') = 0, 0, dec_sup_vol) else des_sup end as superficie,
                det_frn,
                convert(det_fondo, decimal(9,0)) fondo,
                convert(dec_nro_piso, decimal(3,0)) numero_piso,
