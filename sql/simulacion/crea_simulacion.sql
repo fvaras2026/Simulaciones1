@@ -200,6 +200,31 @@ begin
     insert into log(id_simulacion, texto) values(p_id_simulacion, 'tabla calidad_linea iniciada');
     commit;
 
+    insert into datos_linea_terreno(
+           id_simulacion,
+           cod_comuna,
+           manzana,
+           rol,
+           num_linea,
+           cod_ah,
+           cod_excepcion,
+           factor_excepcion,
+           factor_guia_terreno)
+    select p_id_simulacion,
+           cod_comuna,
+           manzana,
+           rol,
+           num_linea,
+           cod_ah,
+           cod_excepcion,
+           factor_excepcion,
+           factor_guia_terreno
+      from datos_linea_terreno
+     where id_simulacion = -1;
+    
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'tabla datos_linea_terreno iniciada');
+    commit;
+
     insert into exencion_predio(
            id_simulacion,
            rol,
@@ -294,29 +319,6 @@ begin
      where id_simulacion = -1;
 
     insert into log(id_simulacion, texto) values(p_id_simulacion, 'tabla factor_frente_fondo iniciada');
-    commit;
-
-    insert into factor_predio_ah(
-           id_simulacion,
-           cod_comuna,
-           cod_ah,
-           manzana,
-           rol,
-           cod_excepcion,
-           factor_excepcion,
-           factor_guia_terreno)
-    select p_id_simulacion,
-           cod_comuna,
-           cod_ah,
-           manzana,
-           rol,
-           cod_excepcion,
-           factor_excepcion,
-           factor_guia_terreno
-      from factor_predio_ah
-     where id_simulacion = -1;
-    
-    insert into log(id_simulacion, texto) values(p_id_simulacion, 'tabla factor_predio_ah iniciada');
     commit;
 
     insert into factor_superficie(
@@ -447,15 +449,17 @@ delimiter ;
 prueba:
     call crea_simulacion(
         '14',
+        'A',
         'P',
         'prueba',
-        @simulacion);
+        @simulacion,
+        @id_simulacion);
 
     call crea_simulacion_particular(
         '14',             -- eac
         'I',              -- origen
         'P',              -- tipo
-        'prueba',         -- descripcion
+        'simulacion Inf', -- descripcion
         0.8,              -- tasa menor
         0.9,              -- tasa mayor        
         0.7,              -- cuota base minima

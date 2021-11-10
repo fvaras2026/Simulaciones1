@@ -25,7 +25,7 @@ begin
            and pre.rol = lin.rol
       join area_homogenea aho
             on aho.id_simulacion = p_id_simulacion
-           and aho.cod_comuna = pre.cod_comuna
+           and aho.cod_comuna = pre.cod_comuna_actual
            and aho.cod_ah = lin.cod_ah
       join simulacion sim
             on sim.id = p_id_simulacion
@@ -56,7 +56,7 @@ begin
                    and p.rol = l.rol
               join factor_superficie f
                     on f.id_simulacion = p_id_simulacion
-                   and f.cod_comuna = p.cod_comuna
+                   and f.cod_comuna = p.cod_comuna_actual
                    and f.cod_ah = l.cod_ah
                    and f.superficie_desde <= p.superficie
              where l.id_simulacion = p_id_simulacion

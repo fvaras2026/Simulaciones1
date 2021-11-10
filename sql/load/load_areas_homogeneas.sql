@@ -1,4 +1,8 @@
-load data infile '/Users/juancla/Proyectos/sii/simulaciones/data/AREA_HOMOGENEA.csv' 
+delete from area_homogenea where id_simulacion = -1;
+commit;
+
+-- load data infile '/Users/juancla/Proyectos/sii/simulaciones/data/AREA_HOMOGENEA.csv' 
+load data infile '/Users/juancla/Proyectos/sii/simulaciones/simulaciones/90/csv/AREA_HOMOGENEA.csv' 
 into table area_homogenea
 character set utf8
 fields terminated by ';' optionally enclosed by '"'

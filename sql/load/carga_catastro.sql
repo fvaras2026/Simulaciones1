@@ -4,22 +4,28 @@ drop procedure if exists carga_catastro;
 delimiter //
 create 
 -- definer = jnavarro 
-procedure carga_catastro()
+procedure carga_catastro(
+    p_eac varchar(10)
+)
 modifies sql data
 begin
-    delete from linea;
+    -- delete from linea;
+    truncate table linea;
     insert into log(texto) values('tabla ''linea'' reinicializada');
     commit;
 
-    delete from participacion_bien_comun;
+    -- delete from participacion_bien_comun;
+    truncate table participacion_bien_comun;
     insert into log(texto) values('tabla ''participacion_bien_comun'' reinicializada');
     commit;
 
-    delete from predio_compuesto;
+    -- delete from predio_compuesto;
+    truncate table predio_compuesto;
     insert into log(texto) values('tabla ''predio_compuesto'' reinicializada');
     commit;
 
-    delete from propiedad;
+    -- delete from propiedad;
+    truncate table propiedad;
     insert into log(texto) values('tabla ''propiedad'' reinicializada');
     commit;
 
@@ -32,7 +38,19 @@ begin
     insert into log(texto) values('catastro eliminado');
     commit;
 
-    call insert_predios;
+    call insert_predios(p_eac);
+    insert into log(texto) values('predios insertados');
+    commit;
+
+    -- TODO: insertar bienes!
+
+    call update_predios(p_eac);
+    insert into log(texto) values('predios actualizados');
+    commit;
+
+    call insert_lineas(p_eac);
+    insert into log(texto) values('lineas insertadas');
+    commit;
 
     -- insert into catastro
     insert into log(texto) values('catastro cargado');
