@@ -340,6 +340,19 @@ begin
     insert into log(id_simulacion, texto) values(p_id_simulacion, 'tabla factor_superficie iniciada');
     commit;
 
+    insert into piso_comuna(
+           id_simulacion,
+           cod_comuna,
+           piso)
+    select p_id_simulacion,
+           cod_comuna,
+           piso
+      from piso_comuna
+     where id_simulacion = -1;
+
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'tabla piso_comuna iniciada');
+    commit;
+
     insert into tasa_comuna(
            id_simulacion,
            cod_comuna,
