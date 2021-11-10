@@ -32,11 +32,11 @@ select li.rol,
        coalesce(la.avaluo, 0) avaluo_a
   from sim_linea li
   join sim_linea la
-        on la.id_simulacion = 14
+        on la.id_simulacion = 18
        and la.rol = li.rol
        and la.tipo = 'CO'
        and la.num_linea = li.num_linea 
- where li.id_simulacion = 7
+ where li.id_simulacion = 17
    and li.tipo = 'CO';
 
 create view v_linea_tia as
@@ -60,11 +60,11 @@ select li.rol,
        coalesce(la.avaluo, 0) avaluo_a
   from sim_linea li
   join sim_linea la
-        on la.id_simulacion = 14
+        on la.id_simulacion = 18
        and la.rol = li.rol
        and la.tipo in ('TA','TN')
        and la.num_linea = li.num_linea 
- where li.id_simulacion = 7
+ where li.id_simulacion = 17
    and li.tipo in ('TA','TN');
 
 create view v_resumen_construccion as
@@ -181,9 +181,9 @@ select pi.rol,
        pa.cuota_sin_benef_alza_gradual cuota_sin_benef_alza_gradual_a
   from sim_predio pi
   join sim_predio pa
-        on pa.id_simulacion = 14
+        on pa.id_simulacion = 18
        and pa.rol = pi.rol
- where pi.id_simulacion = 7;
+ where pi.id_simulacion = 17;
 
 create view v_resumen_predio as
 select sum(case when avaluo_total_i =  avaluo_total_a then 1 else 0 end) avaluo_total_ok,
