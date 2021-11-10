@@ -25,6 +25,9 @@ begin
     update log set id_simulacion = p_id_simulacion where id = l_id_log;
     commit;
 
+    call registra_rol_actual(p_id_simulacion);
+    commit;
+    
     call modifica_clase_calidad(p_id_simulacion);
     commit;
 
@@ -65,7 +68,7 @@ prueba:
         '14',
         'A',
         'P',
-        'prueba',
+        'certificacion',
         @simulacion,
         @id_simulacion);
 */
