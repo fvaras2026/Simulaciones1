@@ -36,8 +36,8 @@ begin
     insert into log(id_simulacion, texto) values(p_id_simulacion, 'elimina_simulacion: factor_superficie eliminado');
     commit;
     
-    delete from factor_predio_ah where id_simulacion = p_id_simulacion;
-    insert into log(id_simulacion, texto) values(p_id_simulacion, 'elimina_simulacion: factor_predio_ah eliminado');
+    delete from datos_linea_terreno where id_simulacion = p_id_simulacion;
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'elimina_simulacion: datos_linea_terreno eliminado');
     commit;
     
     delete from factor_frente_fondo where id_simulacion = p_id_simulacion;

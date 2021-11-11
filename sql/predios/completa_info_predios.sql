@@ -26,7 +26,6 @@ begin
         end if;
 
         update sim_predio p
-          left join rol_cambio_comuna rcc on rcc.rol_cnp = p.rol
           left join (
                select lt.rol,
                       min(lt.cod_ah) cod_ah,
@@ -39,9 +38,7 @@ begin
                   and lt.tipo in ('TA','TN')
 				group by lt.rol) t
                 on t.rol = p.rol  
-           set p.rol_actual = coalesce(rcc.rol_actual, p.rol),
-               p.cod_comuna_actual = coalesce(rcc.cod_comuna_actual, p.cod_comuna),
-               p.cod_ah = t.cod_ah,
+           set p.cod_ah = t.cod_ah,
                p.factor_altura = t.factor_altura,
                p.cod_excepcion = t.cod_excepcion,
                p.factor_excepcion = t.factor_excepcion
