@@ -1,3 +1,8 @@
+delete 
+  from datos_linea_terreno
+ where id_simulacion = -1
+   and num_linea is not null;
+
 load data infile '/Users/juancla/Proyectos/sii/simulaciones/simulaciones/90/PLANOS_USUARIO/BRSIMDOSLINEAS.txt' 
 into table datos_linea_terreno
 character set utf8
