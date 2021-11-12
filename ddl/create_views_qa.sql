@@ -32,7 +32,7 @@ select li.rol,
        coalesce(la.avaluo, 0) avaluo_a
   from sim_linea li
   join sim_linea la
-        on la.id_simulacion = 19
+        on la.id_simulacion = 29
        and la.rol = li.rol
        and la.tipo = 'CO'
        and la.num_linea = li.num_linea 
@@ -60,7 +60,7 @@ select li.rol,
        coalesce(la.avaluo, 0) avaluo_a
   from sim_linea li
   join sim_linea la
-        on la.id_simulacion = 19
+        on la.id_simulacion = 29
        and la.rol = li.rol
        and la.tipo in ('TA','TN')
        and la.num_linea = li.num_linea 
@@ -181,7 +181,7 @@ select pi.rol,
        pa.cuota_sin_benef_alza_gradual cuota_sin_benef_alza_gradual_a
   from sim_predio pi
   join sim_predio pa
-        on pa.id_simulacion = 19
+        on pa.id_simulacion = 29
        and pa.rol = pi.rol
  where pi.id_simulacion = 17;
 
