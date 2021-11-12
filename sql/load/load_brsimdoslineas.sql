@@ -7,7 +7,7 @@ lines terminated by '\n'
 set 
  cod_comuna = substr(@linea, 3, 5),
  manzana = substr(@linea, 8, 5),
- rol = substr(@linea, 13, 5),
+ rol = substr(@linea, 3, 15),
  num_linea = convert(substr(@linea, 18, 4), decimal(4)),
  cod_ah = substr(@linea, 22, 6),
  factor_guia_terreno = convert(substr(@linea, 28, 4), decimal(4)) / 100.0,
