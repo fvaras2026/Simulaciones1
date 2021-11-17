@@ -54,7 +54,7 @@ create table caso_excepcional
     primary key (cod_excepcion)
 );
 
-drop view v_predio;
+drop view if exists v_predio;
 
 create view v_predio as
 select p.id_simulacion,
@@ -125,3 +125,28 @@ select p.id_simulacion,
 insert into condicion_linea_construccion(cod_condicion, descripcion, factor) values('PC', 'ANULA CONDICION PZ', 1.0);
 insert into condicion_linea_construccion(cod_condicion, descripcion, factor) values('SC', 'ANULA CONDICION SB', 1.0);
 insert into condicion_linea_construccion(cod_condicion, descripcion, factor) values('TM', 'CATASTROFE', 0.0);
+
+alter table direccion_regional add orden decimal(2);
+
+update direccion_regional set orden = 1 where nombre_direccion_regional = 'ARICA';
+update direccion_regional set orden = 2 where nombre_direccion_regional = 'IQUIQUE';
+update direccion_regional set orden = 3 where nombre_direccion_regional = 'ANTOFAGASTA';
+update direccion_regional set orden = 4 where nombre_direccion_regional = 'COPIAPO';
+update direccion_regional set orden = 5 where nombre_direccion_regional = 'LA SERENA';
+update direccion_regional set orden = 6 where nombre_direccion_regional = 'VALPARAISO';
+update direccion_regional set orden = 7 where nombre_direccion_regional = 'STGO CENTRO';
+update direccion_regional set orden = 8 where nombre_direccion_regional = 'STGO PONIENTE';
+update direccion_regional set orden = 9 where nombre_direccion_regional = 'STGO ORIENTE';
+update direccion_regional set orden = 10 where nombre_direccion_regional = 'STGO SUR';
+update direccion_regional set orden = 11 where nombre_direccion_regional = 'STGO NORTE';
+update direccion_regional set orden = 12 where nombre_direccion_regional = 'RANCAGUA';
+update direccion_regional set orden = 13 where nombre_direccion_regional = 'TALCA';
+update direccion_regional set orden = 14 where nombre_direccion_regional = 'CHILLAN';
+update direccion_regional set orden = 15 where nombre_direccion_regional = 'CONCEPCION';
+update direccion_regional set orden = 16 where nombre_direccion_regional = 'TEMUCO';
+update direccion_regional set orden = 17 where nombre_direccion_regional = 'VALDIVIA';
+update direccion_regional set orden = 18 where nombre_direccion_regional = 'PUERTO MONTT';
+update direccion_regional set orden = 19 where nombre_direccion_regional = 'COYHAIQUE';
+update direccion_regional set orden = 20 where nombre_direccion_regional = 'PUNTA ARENAS';
+
+
