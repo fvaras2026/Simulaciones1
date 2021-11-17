@@ -177,6 +177,7 @@ create table direccion_regional
 (
     cod_direccion_regional varchar(5) not null,
     nombre_direccion_regional varchar(100) not null,
+    orden decimal(2),
     primary key (cod_direccion_regional)
 );
 
