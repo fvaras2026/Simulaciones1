@@ -4,6 +4,7 @@ use avaluo;
 
 drop view if exists v_detalle_construccion cascade;
 drop view if exists v_detalle_terreno cascade;
+drop view if exists v_detalle_predio cascade;
 drop view if exists v_linea_cia cascade;
 drop view if exists v_linea_tia cascade;
 drop view if exists v_resumen_construccion cascade;
@@ -14,9 +15,13 @@ drop view if exists v_resumen_predio cascade;
 /* create views */
 
 create view v_linea_cia as
-select li.rol,
+select 17 as id_simulacion_i,
+       30 as id_simulacion_a,
+       li.rol,
        p.rol_actual,
+       li.tipo,
        li.num_linea,
+       la.cod_comuna,
        coalesce(li.cod_ah, '-') ah_i,
        coalesce(la.cod_ah, '-') ah_a,
        case when li.factor_depreciacion = 0 then 1 else li.factor_depreciacion end f_depreciacion_i,
@@ -48,9 +53,13 @@ select li.rol,
    and li.tipo = 'CO';
 
 create view v_linea_tia as
-select li.rol,
+select 17 as id_simulacion_i,
+       30 as id_simulacion_a,
+       li.rol,
        p.rol_actual,
+       li.tipo,
        li.num_linea,
+       la.cod_comuna,
        coalesce(li.cod_ah, '-') ah_i,
        coalesce(la.cod_ah, '-') ah_a,
        case when li.factor_altura = 0 then 1 else li.factor_altura end f_altura_i,
@@ -80,45 +89,45 @@ select li.rol,
    and li.tipo in ('TA','TN');
 
 create view v_resumen_construccion as
-select sum(case when f_depreciacion_i =  f_depreciacion_a then 1 else 0 end) f_depreciacion_ok,
-       sum(case when f_depreciacion_i != f_depreciacion_a then 1 else 0 end) f_depreciacion_dif,
-       sum(case when f_guia_comercial_i =  f_guia_comercial_a then 1 else 0 end) f_guia_comercial_ok,
-       sum(case when f_guia_comercial_i != f_guia_comercial_a then 1 else 0 end) f_guia_comercial_dif,
-       sum(case when f_corrector_comercial_i =  f_corrector_comercial_a then 1 else 0 end) f_corrector_comercial_ok,
-       sum(case when f_corrector_comercial_i != f_corrector_comercial_a then 1 else 0 end) f_corrector_comercial_dif,
-       sum(case when f_comunal_i =  f_comunal_a then 1 else 0 end) f_comunal_ok,
-       sum(case when f_comunal_i != f_comunal_a then 1 else 0 end) f_comunal_dif,
-       sum(case when f_otros_i =  f_otros_a then 1 else 0 end) f_otros_ok,
-       sum(case when f_otros_i != f_otros_a then 1 else 0 end) f_otros_dif,
-       sum(case when cod_condicion_i =  cod_condicion_a then 1 else 0 end) f_condicion_ok,
-       sum(case when cod_condicion_i != cod_condicion_a then 1 else 0 end) f_condicion_dif,
-       sum(case when avaluo_i =  avaluo_a then 1 else 0 end) avaluo_ok,
-       sum(case when avaluo_i != avaluo_a then 1 else 0 end) avaluo_dif,
-       sum(case when abs(avaluo_a - avaluo_i) < 10000 then 1 else 0 end) avaluo_ok_2,
-       sum(case when abs(avaluo_a - avaluo_i) >= 10000 then 1 else 0 end) avaluo_dif_2,
+select sum(case when f_depreciacion_i = f_depreciacion_a then 1 else 0 end) f_depreciacion_ok,
+       sum(case when f_depreciacion_i = f_depreciacion_a then 0 else 1 end) f_depreciacion_dif,
+       sum(case when f_guia_comercial_i = f_guia_comercial_a then 1 else 0 end) f_guia_comercial_ok,
+       sum(case when f_guia_comercial_i = f_guia_comercial_a then 0 else 1 end) f_guia_comercial_dif,
+       sum(case when f_corrector_comercial_i = f_corrector_comercial_a then 1 else 0 end) f_corrector_comercial_ok,
+       sum(case when f_corrector_comercial_i = f_corrector_comercial_a then 0 else 1 end) f_corrector_comercial_dif,
+       sum(case when f_comunal_i = f_comunal_a then 1 else 0 end) f_comunal_ok,
+       sum(case when f_comunal_i = f_comunal_a then 0 else 1 end) f_comunal_dif,
+       sum(case when f_otros_i = f_otros_a then 1 else 0 end) f_otros_ok,
+       sum(case when f_otros_i = f_otros_a then 0 else 1 end) f_otros_dif,
+       sum(case when cod_condicion_i = cod_condicion_a then 1 else 0 end) f_condicion_ok,
+       sum(case when cod_condicion_i = cod_condicion_a then 0 else 1 end) f_condicion_dif,
+       sum(case when avaluo_i = avaluo_a then 1 else 0 end) avaluo_ok,
+       sum(case when avaluo_i = avaluo_a then 0 else 1 end) avaluo_dif,
+       sum(case when abs(avaluo_a - avaluo_i) / avaluo_i <= 0.0001 then 1 else 0 end) avaluo_ok_2,
+       sum(case when abs(avaluo_a - avaluo_i) / avaluo_i <= 0.0001 then 0 else 1 end) avaluo_dif_2,
        sum(avaluo_a) avaluo_a,
        sum(avaluo_i) avaluo_i
   from v_linea_cia;
 
 create view v_resumen_terreno as
-select sum(case when ah_i =  ah_a then 1 else 0 end) ah_ok,
-       sum(case when ah_i != ah_a then 1 else 0 end) ah_dif,
-       sum(case when f_altura_i =  f_altura_a then 1 else 0 end) f_altura_ok,
-       sum(case when f_altura_i != f_altura_a then 1 else 0 end) f_altura_dif,
-       sum(case when f_comuna_ah_i =  f_comuna_ah_a then 1 else 0 end) f_comuna_ah_ok,
-       sum(case when f_comuna_ah_i != f_comuna_ah_a then 1 else 0 end) f_comuna_ah_dif,
-       sum(case when f_excepcion_i =  f_excepcion_a then 1 else 0 end) f_excepcion_ok,
-       sum(case when f_excepcion_i != f_excepcion_a then 1 else 0 end) f_excepcion_dif,
-       sum(case when f_frente_fondo_i =  f_frente_fondo_a then 1 else 0 end) f_frente_fondo_ok,
-       sum(case when f_frente_fondo_i != f_frente_fondo_a then 1 else 0 end) f_frente_fondo_dif,
-       sum(case when f_guia_terreno_i =  f_guia_terreno_a then 1 else 0 end) f_guia_terreno_ok,
-       sum(case when f_guia_terreno_i != f_guia_terreno_a then 1 else 0 end) f_guia_terreno_dif,
-       sum(case when f_superficie_i =  f_superficie_a then 1 else 0 end) f_superficie_ok,
-       sum(case when f_superficie_i != f_superficie_a then 1 else 0 end) f_superficie_dif,
-       sum(case when avaluo_i =  avaluo_a then 1 else 0 end) avaluo_ok,
-       sum(case when avaluo_i != avaluo_a then 1 else 0 end) avaluo_dif,
-       sum(case when abs(avaluo_a - avaluo_i) < 10000 then 1 else 0 end) avaluo_ok_2,
-       sum(case when abs(avaluo_a - avaluo_i) >= 10000 then 1 else 0 end) avaluo_dif_2,
+select sum(case when ah_i = ah_a then 1 else 0 end) ah_ok,
+       sum(case when ah_i = ah_a then 0 else 1 end) ah_dif,
+       sum(case when f_altura_i = f_altura_a then 1 else 0 end) f_altura_ok,
+       sum(case when f_altura_i = f_altura_a then 0 else 1 end) f_altura_dif,
+       sum(case when f_comuna_ah_i = f_comuna_ah_a then 1 else 0 end) f_comuna_ah_ok,
+       sum(case when f_comuna_ah_i = f_comuna_ah_a then 0 else 1 end) f_comuna_ah_dif,
+       sum(case when f_excepcion_i = f_excepcion_a then 1 else 0 end) f_excepcion_ok,
+       sum(case when f_excepcion_i = f_excepcion_a then 0 else 1 end) f_excepcion_dif,
+       sum(case when f_frente_fondo_i = f_frente_fondo_a then 1 else 0 end) f_frente_fondo_ok,
+       sum(case when f_frente_fondo_i = f_frente_fondo_a then 0 else 1 end) f_frente_fondo_dif,
+       sum(case when f_guia_terreno_i = f_guia_terreno_a then 1 else 0 end) f_guia_terreno_ok,
+       sum(case when f_guia_terreno_i = f_guia_terreno_a then 0 else 1 end) f_guia_terreno_dif,
+       sum(case when f_superficie_i = f_superficie_a then 1 else 0 end) f_superficie_ok,
+       sum(case when f_superficie_i = f_superficie_a then 0 else 1 end) f_superficie_dif,
+       sum(case when avaluo_i = avaluo_a then 1 else 0 end) avaluo_ok,
+       sum(case when avaluo_i = avaluo_a then 0 else 1 end) avaluo_dif,
+       sum(case when abs(avaluo_a - avaluo_i) / avaluo_i <= 0.0001 then 1 else 0 end) avaluo_ok_2,
+       sum(case when abs(avaluo_a - avaluo_i) / avaluo_i >  0.0001 then 1 else 0 end) avaluo_dif_2,
        sum(avaluo_a) avaluo_a,
        sum(avaluo_i) avaluo_i
   from v_linea_tia;
@@ -289,17 +298,55 @@ select pi.rol,
  where pi.id_simulacion = 17;
 
 create view v_resumen_predio as
-select sum(case when avaluo_total_i =  avaluo_total_a then 1 else 0 end) avaluo_total_ok,
-       sum(case when avaluo_total_i != avaluo_total_a then 1 else 0 end) avaluo_total_dif,
-       sum(case when abs(avaluo_total_a - avaluo_total_i) < 10000 then 1 else 0 end) avaluo_total_ok_2,
-       sum(case when abs(avaluo_total_a - avaluo_total_i) >= 10000 then 1 else 0 end) avaluo_total_dif_2,
-       sum(case when avaluo_exento_i =  avaluo_exento_a then 1 else 0 end) avaluo_exento_ok,
-       sum(case when avaluo_exento_i != avaluo_exento_a then 1 else 0 end) avaluo_exento_dif,
-       sum(case when abs(avaluo_exento_a - avaluo_exento_i) < 10000 then 1 else 0 end) avaluo_exento_ok_2,
-       sum(case when abs(avaluo_exento_a - avaluo_exento_i) >= 10000 then 1 else 0 end) avaluo_exento_dif_2,
+select sum(case when avaluo_total_i = avaluo_total_a then 1 else 0 end) avaluo_total_ok,
+       sum(case when avaluo_total_i = avaluo_total_a then 0 else 1 end) avaluo_total_dif,
+       sum(case when abs(avaluo_total_a - avaluo_total_i) / avaluo_total_i <= 0.0001 then 1 else 0 end) avaluo_ok_2,
+       sum(case when abs(avaluo_total_a - avaluo_total_i) / avaluo_total_i <= 0.0001 then 0 else 1 end) avaluo_dif_2,
+       sum(case when avaluo_exento_i = avaluo_exento_a then 1 else 0 end) avaluo_exento_ok,
+       sum(case when avaluo_exento_i = avaluo_exento_a then 0 else 1 end) avaluo_exento_dif,
+       sum(case when avaluo_exento_i = 0 and avaluo_exento_a = 0 then 1
+                when avaluo_exento_i = 0 then 0
+                when abs(avaluo_exento_a - avaluo_exento_i) / avaluo_exento_i <= 0.0001 then 1 
+                else 0 end) avaluo_exento_ok_2,
+       sum(case when avaluo_exento_i = 0 and avaluo_exento_a = 0 then 0
+                when avaluo_exento_i = 0 then 1
+                when abs(avaluo_exento_a - avaluo_exento_i) / avaluo_exento_i <= 0.0001 then 0
+                else 1 end) avaluo_exento_dif_2,
        sum(avaluo_total_a) avaluo_total_a,
        sum(avaluo_total_i) avaluo_total_i,
        sum(avaluo_exento_a) avaluo_exento_a,
        sum(avaluo_exento_i) avaluo_exento_i
-  from v_predio_ia;
+  from v_predio_ia p
+  left join sim_linea_comp l
+        on l.id_simulacion_1 = 17
+       and l.id_simulacion_2 = 30 
+       and l.rol = p.rol
+       and l.factores_iguales = 0
+ where l.rol is null;
 
+create view v_detalle_predio as
+select p.rol,
+       p.tipo_a,
+       p.avaluo_terreno_i,
+       p.avaluo_terreno_a,
+       p.avaluo_construccion_i,
+       p.avaluo_construccion_a,
+       p.avaluo_global_a,
+       p.avaluo_total_i,
+       p.avaluo_total_a,
+       abs(p.avaluo_total_a - p.avaluo_total_i) / p.avaluo_total_i as dif_avaluo,
+       p.avaluo_exento_i,
+       p.avaluo_exento_a,
+       case when p.avaluo_exento_i > 0 
+           then abs(p.avaluo_exento_a - p.avaluo_exento_i) / p.avaluo_exento_i 
+           else null 
+	   end as dif_exencion
+  from v_predio_ia p
+  left join sim_linea_comp l
+        on l.id_simulacion_1 = 17
+       and l.id_simulacion_2 = 30 
+       and l.rol = p.rol
+       and l.factores_iguales = 0
+ where l.rol is null
+   and abs(p.avaluo_total_a - p.avaluo_total_i) / p.avaluo_total_i > 0.0001
+ order by abs(p.avaluo_total_a - p.avaluo_total_i) / p.avaluo_total_i desc;

@@ -99,6 +99,14 @@ create table calidad_linea
     unique (id_simulacion, _cod_comuna, _manzana, _rol, _num_linea)
 );
 
+create table caso_excepcional
+(
+    cod_excepcion varchar(5) not null,
+    descripcion varchar(500) not null,
+    factor decimal(4,2) not null,
+    primary key (cod_excepcion)
+);
+
 create table clase
 (
     id_simulacion mediumint not null default -1,

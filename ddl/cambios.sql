@@ -43,3 +43,85 @@ alter table sim_linea modify
                                                                 * coalesce(factor_guia_terreno, 1)
                                                                 * coalesce(factor_terreno, 1)
                                       end);
+
+-- 17/nov/2021
+
+create table caso_excepcional
+(
+    cod_excepcion varchar(5) not null,
+    descripcion varchar(500) not null,
+    factor decimal(4,2) not null,
+    primary key (cod_excepcion)
+);
+
+drop view v_predio;
+
+create view v_predio as
+select p.id_simulacion,
+       concat(s.origen, lpad(s.simulacion, 3, '0')) as simulacion,
+       p.rol_actual as rol,
+       p.rol as rol_cnp,
+       p.eac_base,
+       p.tipo,
+       c.cod_comuna,
+       c.nombre_comuna as comuna,
+       dr.cod_direccion_regional,
+       dr.nombre_direccion_regional as direccion_regional,
+       p.cod_ah,
+       p.factor_altura,
+       p.cod_excepcion,
+       concat(p.cod_excepcion, ' - ', coalesce(ce.descripcion, ' ')) as excepcion,
+       p.factor_excepcion,
+       p.manzana,
+       p.num_predio,
+       p.cod_destino,
+       d.descripcion destino,
+       p.superficie,
+       p.ano_vigencia_desde,
+       p.ano_vigencia_hasta,
+       p.piso_maximo,
+       p.factor_exencion,
+       p.cod_exencion,
+       p.tasa_menor_anterior,
+       p.tasa_mayor_anterior,
+       p.tasa_menor,
+       p.tasa_mayor,
+       p.avaluo_total_anterior,
+       p.avaluo_exento_anterior,
+       p.avaluo_total_anterior - p.avaluo_exento_anterior_ajustado as avaluo_afecto_anterior,
+       case when p.avaluo_total_anterior > p.avaluo_exento_anterior_ajustado then 1 else 0 end as afecto_anterior,
+       p.avaluo_exento_comuna_anterior,
+       p.avaluo_exento_factor_anterior,
+       p.avaluo_exento_partes_anterior,
+       p.avaluo_exento_habita_anterior,
+       p.avaluo_exento_anterior_ajustado,
+       p.avaluo_lineas_terreno,
+       p.avaluo_lineas_construccion,
+       p.avaluo_global,
+       p.factor_avaluo_global,
+       p.avaluo_partes,
+       p.avaluo_bienes_comunes,
+       p.avaluo_total,
+       p.avaluo_exento_comuna,
+       p.avaluo_exento_factor,
+       p.avaluo_exento_partes,
+       p.avaluo_exento_habitacional,
+       p.avaluo_exento,
+       p.avaluo_afecto,
+       p.afecto,
+       p.hay_reavaluo,
+       p.hay_sobretasa,
+       p.cuota_comparacion,
+       p.cuota_base,
+       p.cuota_sin_benef_alza_gradual
+  from sim_predio p
+  join simulacion s on s.id = p.id_simulacion
+  left join comuna c on c.cod_comuna = p.cod_comuna_actual
+  left join direccion_regional dr on dr.cod_direccion_regional = c.cod_direccion_regional
+  left join destino d on d.cod_destino = p.cod_destino
+  left join caso_excepcional ce on ce.cod_excepcion = p.cod_excepcion
+  ;
+
+insert into condicion_linea_construccion(cod_condicion, descripcion, factor) values('PC', 'ANULA CONDICION PZ', 1.0);
+insert into condicion_linea_construccion(cod_condicion, descripcion, factor) values('SC', 'ANULA CONDICION SB', 1.0);
+insert into condicion_linea_construccion(cod_condicion, descripcion, factor) values('TM', 'CATASTROFE', 0.0);
