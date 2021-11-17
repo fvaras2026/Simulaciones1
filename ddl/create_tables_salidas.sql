@@ -63,7 +63,8 @@ create table sim_linea
     fondo decimal(9,0) as (case when tipo in ('TA', 'TN') and frente > 0 then superficie / frente else 0 end),
     fondo_externo decimal(9,0),
     cuoc_frente_fondo decimal(8,3) as (case when tipo in ('TA', 'TN') and fondo > 0 then frente / fondo else 0 end),
-    
+
+    /*    
     -- de acuerdo a resolucion 28, anexo 2
     coef_corrector_frente_fondo decimal(8,2) as (
         case when 0.33 <= cuoc_frente_fondo then 1.0
@@ -80,6 +81,7 @@ create table sim_linea
              when superficie <= 40 * superficie_maxima_ah then 0.5
              else 0.4
         end),
+    */
 
     -- factores lineas terreno
     factor_frente_fondo decimal(5,2) not null default 1,

@@ -22,7 +22,8 @@ begin
      where lin.id_simulacion = p_id_simulacion
        -- and lin.tipo = 'CO'
        and lin.tipo_construccion = 1
-       and lin.ano_construccion < eac.ano;
+       and lin.ano_construccion < eac.ano
+       and lin.ano_construccion > 0;
 
     insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_factor_depreciacion() finalizado');
     commit;

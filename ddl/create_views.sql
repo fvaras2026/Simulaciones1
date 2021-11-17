@@ -128,6 +128,7 @@ select p.id_simulacion,
        p.cod_ah,
        p.factor_altura,
        p.cod_excepcion,
+       concat(p.cod_excepcion, ' - ', coalesce(ce.descripcion, ' ')) as excepcion,
        p.factor_excepcion,
        p.manzana,
        p.num_predio,
@@ -186,6 +187,7 @@ select p.id_simulacion,
   left join comuna c on c.cod_comuna = p.cod_comuna_actual
   left join direccion_regional dr on dr.cod_direccion_regional = c.cod_direccion_regional
   left join destino d on d.cod_destino = p.cod_destino
+  left join caso_excepcional ce on ce.cod_excepcion = p.cod_excepcion
   -- left join exencion e1 on e1.cod_exencion = p.cod_exencion1
   -- left join exencion e2 on e2.cod_exencion = p.cod_exencion2
   ;
