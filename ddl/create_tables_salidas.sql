@@ -208,6 +208,8 @@ create table sim_predio
     cod_excepcion varchar(5),
     factor_excepcion decimal(4,2),
 
+    avaluo_terreno_anterior decimal(20,0),
+    avaluo_construccion_anterior decimal(20,0),
     avaluo_total_anterior decimal(20,0) not null,
     avaluo_exento_anterior decimal(20,0) not null,
     afecto_anterior decimal(1,0) as (case when avaluo_total_anterior > avaluo_exento_anterior then 1 else 0 end),
