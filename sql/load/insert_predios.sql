@@ -64,6 +64,8 @@ begin
                ano_exencion1,
                cod_exencion2,
                ano_exencion2,
+               avaluo_terreno,
+               avaluo_construccion,
                avaluo_total_anterior,
                avaluo_exento_anterior,
                avaluo_global)
@@ -83,8 +85,10 @@ begin
                nullif(de_ano_ter_exen_1, 0) de_ano_ter_exen_1,
                nullif(de_cod_exen_2, '000') de_cod_exen_2,
                nullif(de_ano_ter_exen_2, 0) de_ano_ter_exen_2,
-               de_mon_avl_tot, -- verificar que sean datos de avaluo anterior!
-               de_mon_avl_exe, -- verificar que sean datos de avaluo anterior!
+               coalesce(de_mon_avl_ter, 0),
+               coalesce(de_mon_avl_con, 0),
+               coalesce(de_mon_avl_tot, 0),
+               coalesce(de_mon_avl_exe, 0),
                coalesce(de_mon_avl_glo_ant, 0)
           from stg_predio
          where de_cmn_cnp = l_cod_comuna;
