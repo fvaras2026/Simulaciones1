@@ -402,7 +402,11 @@ create table predio_eac
     ano_exencion1 decimal(4,0),
     cod_exencion2 varchar(5),
     ano_exencion2 decimal(4,0),
+    avaluo_terreno decimal(20,0),
+    avaluo_construccion decimal(20,0),
+    -- TODO: renombrar a avaluo_total!
     avaluo_total_anterior decimal(20,0),
+    -- TODO: renombrar a avaluo_exento!
     avaluo_exento_anterior decimal(20,0),
     avaluo_global decimal(20,0) not null default 0,
     primary key (eac, rol)
@@ -452,6 +456,7 @@ create table simulacion
     factor_pc decimal(9,2) not null,
     factor_linea_terreno decimal(5,2) not null,
     factor_linea_construccion decimal(5,2) not null,
+    factor_r decimal(3,1) not null default 1,
     piso_ref decimal(3,0) not null,
     uf decimal(8,2) not null,
     avaluo_exento_hab_anterior decimal(20,0) not null,

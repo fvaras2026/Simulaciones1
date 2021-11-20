@@ -10,15 +10,16 @@ procedure calcula_factor_superficie(
 begin
     -- Calcula factor de superficie, SIM_LINEA.FACTOR_SUPERFICIE (default 1)
     -- si SIM_PREDIO.SUPERFICIE > COMUNA_AREA_HOMOGENEA.SUPERFICIE_MAXIMA
-    --     SIM_LINEA.FACTOR_SUPERFICIE = 1 + (1 - C) * (R - S) * (R + S), donde
-    --         C = SIMULACION.FACTOR_PC
-    --         R = AREA_HOMOGENEA.SUPERFICIE_MAXIMA
-    --         S = SIM_PREDIO.SUPERFICIE
+    --     SIM_LINEA.FACTOR_SUPERFICIE = 1 + (1 - C) * (R - S) / (FR * R + S), donde
+    --         C  = SIMULACION.FACTOR_PC
+    --         FR = SIMULACION.FACTOR_R
+    --         R  = AREA_HOMOGENEA.SUPERFICIE_MAXIMA
+    --         S  = SIM_PREDIO.SUPERFICIE
     -- si hay match con tabla FACTOR_SUPERFICIE (FS) se sobre-escribe SIM_LINEA.FACTOR_SUPERFICIE (logica de calculo pág 28):
     --     FACTOR_SUPERFICIE = suma(FS.FACTOR * (min(FS.SUPERFICIE_HASTA, SIM_PREDIO.SUPERFICIE) - FS.SUPERFICIE_DESDE + 1)) / SIM_PREDIO.SUPERFICIE
     -- (el ultimo bloque de la tabla debe tener superficie null)
     
-    -- lin.factor_superficie_general = 1 + (1 - C) * (R - S) * (R + S)
+    -- lin.factor_superficie_general = 1 + (1 - C) * (R - S) / (FR * R + S)
     update sim_linea lin
       join sim_predio pre
             on pre.id_simulacion = p_id_simulacion
@@ -32,7 +33,7 @@ begin
        set lin.factor_superficie_general = 1
                                          + (1 - sim.factor_pc)
                                          * (aho.superficie_maxima - pre.superficie)
-                                         / (aho.superficie_maxima + pre.superficie)
+                                         / (sim.factor_r * aho.superficie_maxima + pre.superficie)
      where lin.id_simulacion = p_id_simulacion
        and lin.tipo in ('TA', 'TN')
        and pre.superficie > aho.superficie_maxima;

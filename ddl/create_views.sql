@@ -118,6 +118,7 @@ select l.id_simulacion,
 create view v_predio as
 select p.id_simulacion,
        concat(s.origen, lpad(s.simulacion, 3, '0')) as simulacion,
+       'simulado' as tiempo,
        p.rol_actual as rol,
        p.rol as rol_cnp,
        p.eac_base,
@@ -156,19 +157,25 @@ select p.id_simulacion,
        p.tasa_mayor_anterior,
        p.tasa_menor,
        p.tasa_mayor,
-       p.avaluo_terreno_anterior,
-       p.avaluo_construccion_anterior,
-       p.avaluo_total_anterior,
-       p.avaluo_exento_anterior,
-       p.avaluo_total_anterior - p.avaluo_exento_anterior_ajustado as avaluo_afecto_anterior,
-       case when p.avaluo_total_anterior > p.avaluo_exento_anterior_ajustado then 1 else 0 end as afecto_anterior,
-       p.avaluo_exento_comuna_anterior,
-       p.avaluo_exento_factor_anterior,
-       p.avaluo_exento_partes_anterior,
-       p.avaluo_exento_habita_anterior,
-       p.avaluo_exento_anterior_ajustado,
-       p.avaluo_lineas_terreno,
-       p.avaluo_lineas_construccion,
+       pe.avaluo_terreno as avaluo_terreno_anterior,
+       pe.avaluo_construccion as avaluo_construccion_anterior,
+       pe.avaluo_total_anterior,
+       pe.avaluo_exento_anterior,
+       -- p.avaluo_total_anterior - p.avaluo_exento_anterior_ajustado as avaluo_afecto_anterior,
+       pe.avaluo_total_anterior - pe.avaluo_exento_anterior as avaluo_afecto_anterior,
+       case when pe.avaluo_total_anterior > pe.avaluo_exento_anterior then 1 else 0 end as afecto_anterior,
+       -- p.avaluo_exento_comuna_anterior,
+       0 as avaluo_exento_comuna_anterior,
+       -- p.avaluo_exento_factor_anterior,
+       0 as avaluo_exento_factor_anterior,
+       -- p.avaluo_exento_partes_anterior,
+       0 as avaluo_exento_partes_anterior,
+       -- p.avaluo_exento_habita_anterior,
+       0 as avaluo_exento_habita_anterior,
+       -- p.avaluo_exento_anterior_ajustado,
+       0 as avaluo_exento_anterior_ajustado,
+       p.avaluo_lineas_terreno as avaluo_terreno,
+       p.avaluo_lineas_construccion as avaluo_construccion,
        p.avaluo_global,
        p.factor_avaluo_global,
        p.avaluo_partes,
@@ -188,14 +195,99 @@ select p.id_simulacion,
        p.cuota_sin_benef_alza_gradual
   from sim_predio p
   join simulacion s on s.id = p.id_simulacion
+  join predio_eac pe on pe.rol = p.rol 
   left join comuna c on c.cod_comuna = p.cod_comuna_actual
   left join direccion_regional dr on dr.cod_direccion_regional = c.cod_direccion_regional
   left join destino d on d.cod_destino = p.cod_destino
   left join caso_excepcional ce on ce.cod_excepcion = p.cod_excepcion
   -- left join exencion e1 on e1.cod_exencion = p.cod_exencion1
   -- left join exencion e2 on e2.cod_exencion = p.cod_exencion2
-  ;
+ where p.id_simulacion = 30
+ 
+ union all
 
+select sp.id_simulacion,
+       concat(s.origen, lpad(s.simulacion, 3, '0')) as simulacion,
+       'actual' as tiempo,
+       sp.rol_actual as rol,
+       p.rol as rol_cnp,
+       p.eac_base,
+       p.tipo,
+       c.cod_comuna,
+       c.nombre_comuna as comuna,
+       dr.cod_direccion_regional,
+       dr.nombre_direccion_regional as direccion_regional,
+       dr.orden as orden_direccion_regional,
+       sp.cod_ah,
+       sp.factor_altura,
+       sp.cod_excepcion,
+       concat(sp.cod_excepcion, ' - ', coalesce(ce.descripcion, ' ')) as excepcion,
+       sp.factor_excepcion,
+       sp.manzana,
+       sp.num_predio,
+       sp.cod_destino,
+       d.descripcion destino,
+       p.superficie,
+       p.ano_vigencia_desde,
+       p.ano_vigencia_hasta,
+       p.piso_maximo,
+       -- p.cod_exencion1,
+       -- e1.descripcion exencion1,
+       -- p.ano_exencion1,
+       -- p.factor_exencion1,
+       -- p.cod_exencion2,
+       -- e2.descripcion exencion2,
+       -- p.ano_exencion2,
+       -- p.factor_exencion2,
+       -- p.cod_exencion_particular,
+       -- p.factor_exencion_particular,
+       sp.factor_exencion,
+       sp.cod_exencion,
+       sp.tasa_menor_anterior,
+       sp.tasa_mayor_anterior,
+       sp.tasa_menor,
+       sp.tasa_mayor,
+       0 as avaluo_terreno_anterior,
+       0 as avaluo_construccion_anterior,
+       0 as avaluo_total_anterior,
+       0 as avaluo_exento_anterior,
+       0 as avaluo_afecto_anterior,
+       0 as afecto_anterior,
+       0 as avaluo_exento_comuna_anterior,
+       0 as avaluo_exento_factor_anterior,
+       0 as avaluo_exento_partes_anterior,
+       0 as avaluo_exento_habita_anterior,
+       0 as avaluo_exento_anterior_ajustado,
+       p.avaluo_terreno,
+       p.avaluo_construccion,
+       p.avaluo_global,
+       sp.factor_avaluo_global,
+       sp.avaluo_partes,
+       sp.avaluo_bienes_comunes,
+       p.avaluo_total_anterior as avaluo_total,
+       sp.avaluo_exento_comuna,
+       sp.avaluo_exento_factor,
+       sp.avaluo_exento_partes,
+       sp.avaluo_exento_habitacional,
+       p.avaluo_exento_anterior as avaluo_exento,
+       p.avaluo_total_anterior - p.avaluo_exento_anterior as avaluo_afecto,
+       case when p.avaluo_total_anterior > p.avaluo_exento_anterior then 1 else 0 end as afecto,
+       0 as hay_reavaluo,
+       0 as hay_sobretasa,
+       0 as cuota_comparacion,
+       0 as cuota_base,
+       0 as cuota_sin_benef_alza_gradual
+  from sim_predio sp
+  join simulacion s on s.id = sp.id_simulacion
+  join predio_eac p on p.rol = sp.rol 
+  left join comuna c on c.cod_comuna = sp.cod_comuna_actual
+  left join direccion_regional dr on dr.cod_direccion_regional = c.cod_direccion_regional
+  left join destino d on d.cod_destino = sp.cod_destino
+  left join caso_excepcional ce on ce.cod_excepcion = sp.cod_excepcion
+  -- left join exencion e1 on e1.cod_exencion = p.cod_exencion1
+  -- left join exencion e2 on e2.cod_exencion = p.cod_exencion2
+ where sp.id_simulacion = 30;
+ 
 create view v_simulacion as
 select id,
        eac,
