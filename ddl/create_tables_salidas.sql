@@ -88,7 +88,8 @@ create table sal_predio(
     hay_sobretasa decimal(1),
     cuota_comparacion decimal(20),
     cuota_base decimal(20),
-    cuota_sin_benef_alza_gradual decimal(20)
+    cuota_sin_benef_alza_gradual decimal(20),
+    primary key (id_simulacion, tiempo, rol)
 );
 
 create table sim_contribucion

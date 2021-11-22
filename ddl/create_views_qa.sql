@@ -16,7 +16,7 @@ drop view if exists v_resumen_predio cascade;
 
 create view v_linea_cia as
 select 17 as id_simulacion_i,
-       30 as id_simulacion_a,
+       33 as id_simulacion_a,
        li.rol,
        p.rol_actual,
        li.tipo,
@@ -42,7 +42,7 @@ select 17 as id_simulacion_i,
        coalesce(la.avaluo, 0) avaluo_a
   from sim_linea li
   join sim_linea la
-        on la.id_simulacion = 30
+        on la.id_simulacion = 33
        and la.rol = li.rol
        and la.tipo = 'CO'
        and la.num_linea = li.num_linea 
@@ -54,7 +54,7 @@ select 17 as id_simulacion_i,
 
 create view v_linea_tia as
 select 17 as id_simulacion_i,
-       30 as id_simulacion_a,
+       33 as id_simulacion_a,
        li.rol,
        p.rol_actual,
        li.tipo,
@@ -78,7 +78,7 @@ select 17 as id_simulacion_i,
        coalesce(la.avaluo, 0) avaluo_a
   from sim_linea li
   join sim_linea la
-        on la.id_simulacion = 30
+        on la.id_simulacion = 33
        and la.rol = li.rol
        and la.tipo in ('TA','TN')
        and la.num_linea = li.num_linea 
@@ -155,7 +155,7 @@ select l.rol,
        v.avaluo_i
   from v_linea_cia v
   join simulacion s
-        on s.id = 30
+        on s.id = 33
   join sim_linea l
         on l.id_simulacion = s.id
        and l.rol = v.rol
@@ -194,7 +194,7 @@ select l.rol,
        v.avaluo_i
   from v_linea_tia v
   join simulacion s
-        on s.id = 30
+        on s.id = 33
   join sim_linea l
         on l.id_simulacion = s.id
        and l.rol = v.rol
@@ -293,7 +293,7 @@ select pi.rol,
        pa.cuota_sin_benef_alza_gradual cuota_sin_benef_alza_gradual_a
   from sim_predio pi
   join sim_predio pa
-        on pa.id_simulacion = 30
+        on pa.id_simulacion = 33
        and pa.rol = pi.rol
  where pi.id_simulacion = 17;
 
@@ -319,7 +319,7 @@ select sum(case when avaluo_total_i = avaluo_total_a then 1 else 0 end) avaluo_t
   from v_predio_ia p
   left join sim_linea_comp l
         on l.id_simulacion_1 = 17
-       and l.id_simulacion_2 = 30 
+       and l.id_simulacion_2 = 33 
        and l.rol = p.rol
        and l.factores_iguales = 0
  where l.rol is null;
@@ -344,7 +344,7 @@ select p.rol,
   from v_predio_ia p
   left join sim_linea_comp l
         on l.id_simulacion_1 = 17
-       and l.id_simulacion_2 = 30 
+       and l.id_simulacion_2 = 33 
        and l.rol = p.rol
        and l.factores_iguales = 0
  where l.rol is null

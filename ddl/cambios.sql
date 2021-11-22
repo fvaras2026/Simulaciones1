@@ -488,3 +488,5 @@ create table sal_predio(
     cuota_base decimal(20),
     cuota_sin_benef_alza_gradual decimal(20)
 );
+
+alter table sal_predio add primary key (id_simulacion, tiempo, rol);
