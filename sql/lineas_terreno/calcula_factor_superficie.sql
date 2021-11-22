@@ -24,19 +24,25 @@ begin
       join sim_predio pre
             on pre.id_simulacion = p_id_simulacion
            and pre.rol = lin.rol
+           and pre.tipo != 'BC'
       join area_homogenea aho
             on aho.id_simulacion = p_id_simulacion
            and aho.cod_comuna = pre.cod_comuna_actual
            and aho.cod_ah = lin.cod_ah
       join simulacion sim
             on sim.id = p_id_simulacion
+      left join sim_participacion_bien_comun bc
+            on bc.id_simulacion = p_id_simulacion
+           and bc.rol_predio = lin.rol 
        set lin.factor_superficie_general = 1
                                          + (1 - sim.factor_pc)
                                          * (aho.superficie_maxima - pre.superficie)
                                          / (sim.factor_r * aho.superficie_maxima + pre.superficie)
      where lin.id_simulacion = p_id_simulacion
        and lin.tipo in ('TA', 'TN')
-       and pre.superficie > aho.superficie_maxima;
+       and pre.superficie > aho.superficie_maxima
+       and bc.id_simulacion is null
+       ;
     
     insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_factor_superficie() udate 1/2 finalizado');
     commit;
