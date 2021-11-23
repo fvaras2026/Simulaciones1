@@ -1,4 +1,4 @@
-load data infile '/Users/juancla/Proyectos/sii/simulaciones/simulaciones/90/MAELINPRE-REAV-2022.txt' 
+load data infile '/Users/juancla/Proyectos/sii/simulaciones/simulaciones/46/MAELINPRE-REAV-2022.txt' 
 -- load data infile '/Users/juancla/Proyectos/sii/simulaciones/simulaciones/90/SIMLINPRE-REAV-2022.txt' 
 into table stg_linea
 character set utf8

@@ -490,3 +490,12 @@ create table sal_predio(
 );
 
 alter table sal_predio add primary key (id_simulacion, tiempo, rol);
+
+-- 23/nov/2021:
+
+alter table factor_altura drop constraint fk_falaho;
+alter table factor_superficie drop constraint fk_fsuaho;
+
+alter table factor_superficie
+change column superficie_desde superficie_desde decimal(9) not null,
+change column superficie_hasta superficie_hasta decimal(9);

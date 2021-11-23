@@ -291,8 +291,8 @@ create table factor_superficie
     id_simulacion mediumint not null default -1,
     cod_comuna varchar(5) not null,
     cod_ah varchar(6) not null,
-    superficie_desde decimal(8,3) not null,
-    superficie_hasta decimal(8,3),
+    superficie_desde decimal(9) not null,
+    superficie_hasta decimal(9),
     factor decimal(5,2) not null,
     primary key (id_simulacion, cod_comuna, cod_ah, superficie_desde)
 );

@@ -1,4 +1,4 @@
-load data infile '/Users/juancla/Proyectos/sii/simulaciones/simulaciones/90/BRMAEBCM-REAV-2022.txt'
+load data infile '/Users/juancla/Proyectos/sii/simulaciones/simulaciones/46/BRMAEBCM-REAV-2022.txt'
 -- load data infile '/Users/juancla/Proyectos/sii/simulaciones/simulaciones/90/SIMPARBCM-REAV-2022.txt' 
 into table stg_bien_comun
 character set utf8

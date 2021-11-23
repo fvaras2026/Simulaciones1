@@ -115,12 +115,6 @@ alter table exencion_predio
     on delete cascade on update no action;
 
 alter table factor_altura 
- add constraint fk_falaho
-    foreign key (id_simulacion, cod_comuna, cod_ah) 
-    references area_homogenea (id_simulacion, cod_comuna, cod_ah) 
-    on delete cascade on update no action;
-
-alter table factor_altura 
  add constraint fk_falcmn
     foreign key (cod_comuna) 
     references comuna (cod_comuna) 
@@ -196,12 +190,6 @@ alter table factor_predio_ah
  add constraint fk_fpasim
     foreign key (id_simulacion) 
     references simulacion (id) 
-    on delete cascade on update no action;
-
-alter table factor_superficie 
- add constraint fk_fsuaho
-    foreign key (id_simulacion, cod_comuna, cod_ah) 
-    references area_homogenea (id_simulacion, cod_comuna, cod_ah) 
     on delete cascade on update no action;
 
 alter table factor_superficie 
