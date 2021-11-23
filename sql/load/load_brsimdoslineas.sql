@@ -3,7 +3,7 @@ delete
  where id_simulacion = -1
    and num_linea is not null;
 
-load data infile '/Users/juancla/Proyectos/sii/simulaciones/simulaciones/90/PLANOS_USUARIO/BRSIMDOSLINEAS.txt' 
+load data infile '/Users/juancla/Proyectos/sii/simulaciones/simulaciones/46/PLANOS_USUARIO/BRSIMDOSLINEAS.txt' 
 into table datos_linea_terreno
 character set utf8
 fields terminated by '|'
@@ -16,8 +16,8 @@ set
  num_linea = convert(substr(@linea, 18, 4), decimal(4)),
  cod_ah = substr(@linea, 22, 6),
  factor_guia_terreno = convert(substr(@linea, 28, 4), decimal(4)) / 100.0,
- factor_excepcion = convert(substr(@linea, 32, 4), decimal(4)) / 100.0,
- cod_excepcion = substr(@linea, 36, 2)
+ factor_excepcion = convert(substr(@linea, 32, 3), decimal(3)) / 100.0,
+ cod_excepcion = substr(@linea, 35, 2)
 ;
 
 commit;

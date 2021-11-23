@@ -493,6 +493,9 @@ alter table sal_predio add primary key (id_simulacion, tiempo, rol);
 
 -- 23/nov/2021:
 
+insert into clase(cod_clase, tipo, depreciacion, max_depreciacion, descripcion)
+values('OP', 'C', 0.5, 1, 'FALTA');
+
 alter table factor_altura drop constraint fk_falaho;
 alter table factor_superficie drop constraint fk_fsuaho;
 
