@@ -512,12 +512,6 @@ create table ubicacion_ah
     primary key (id_simulacion, cod_comuna, cod_ah)
 );
 
-update simulacion
-   set tasa_menor = 0.933,
-       tasa_mayor = 1.088,
-       factor_pc = 0.4
- where id = -1;
-
 --  24/nov/2021:
 
 create table factor_ah
@@ -527,3 +521,12 @@ create table factor_ah
     factor decimal(5,2) not null,
     primary key (id_simulacion, cod_ah)
 );
+
+update simulacion
+   set tasa_menor = 0.933,
+       tasa_mayor = 1.088,
+       factor_pc = 0.4,
+       factor_linea_terreno = 0.6,
+       factor_linea_construccion = 1
+ where id = -1;
+
