@@ -217,16 +217,23 @@ create table exencion_predio
     primary key (id_simulacion, rol, cod_exencion)
 );
 
+-- se alimenta de archivo BRSNECOEF
+create table factor_ah
+(
+    id_simulacion mediumint not null default -1,
+    cod_ah varchar(6) not null,
+    factor decimal(5,2) not null,
+    primary key (id_simulacion, cod_ah)
+);
+
 create table factor_altura
 (
     id_simulacion mediumint not null default -1,
     cod_comuna varchar(5) not null,
     cod_ah varchar(6) not null,
-    -- cod_ubicacion varchar(5) not null, -- falta constraint con valores (o tabla codigos)
     piso_desde decimal(3,0) not null,
     piso_hasta decimal(3,0),
     factor decimal(5,2) not null,
-    -- primary key (eac, simulacion, cod_comuna, cod_ah, cod_ubicacion)
     primary key (id_simulacion, cod_comuna, cod_ah, piso_desde)
 );
 
@@ -645,6 +652,8 @@ create table tasa_comuna
     primary key (id_simulacion, cod_comuna)
 );
 
+-- TODO: simplificar: cod_ubicacion debe estar en area_homogenea,
+--       y esta tabla debe tener prefijo stg_
 create table ubicacion_ah
 (
     id_simulacion mediumint not null default -1,

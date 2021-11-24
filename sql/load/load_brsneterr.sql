@@ -13,7 +13,17 @@ set
  cod_ah = substr(@linea, 6, 6),
  nombre_ah = substr(@linea, 6, 6),
  valor_uf = convert(substr(@linea, 12, 8), decimal(8)) / 10000.0,
- superficie_maxima = convert(substr(@linea, 29, 9), decimal(9))
+ superficie_maxima = convert(substr(@linea, 29, 9), decimal(9)),
+ factor = 1
 ;
 
+commit;
+
+update area_homogenea a
+  join factor_ah f
+        on f.id_simulacion = -1
+       and f.cod_ah = a.cod_ah
+   set a.factor = f.factor
+ where a.id_simulacion = -1;
+  
 commit;

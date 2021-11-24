@@ -518,4 +518,12 @@ update simulacion
        factor_pc = 0.4
  where id = -1;
 
- 
+--  24/nov/2021:
+
+create table factor_ah
+(
+    id_simulacion mediumint not null default -1,
+    cod_ah varchar(6) not null,
+    factor decimal(5,2) not null,
+    primary key (id_simulacion, cod_ah)
+);
