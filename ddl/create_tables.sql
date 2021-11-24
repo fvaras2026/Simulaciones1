@@ -197,6 +197,7 @@ create table eac_base
     -- tasa_menor decimal(5,3) not null, -- se toma de simulacion (es_final=1)
     -- tasa_mayor decimal(5,3) not null, -- se toma de simulacion (es_final=1)
     ipc decimal(8,2) not null,
+    factor_actualizacion decimal(7,6),
     primary key (eac, eac_base)
 );
 

@@ -530,3 +530,12 @@ update simulacion
        factor_linea_construccion = 1
  where id = -1;
 
+alter table eac_base add factor_actualizacion decimal(7,6);
+
+update eac_base
+   set factor_actualizacion = 1.109812
+ where eac_base = '11';
+
+update eac_base
+   set factor_actualizacion = 1.082581
+ where eac_base = '12';

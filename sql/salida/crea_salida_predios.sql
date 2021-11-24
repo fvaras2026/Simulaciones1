@@ -13,11 +13,11 @@ begin
     declare l_cur_comuna cursor for
      select cod_comuna
        from comuna
-      where cod_comuna in ('01201',   -- Iquique
+      /* where cod_comuna in ('01201',   -- Iquique
                            '01211',   -- Alto Hospicio
                            '03201',   -- Copiapo
                            '05301',   -- Valparaiso
-                           '14505')   -- Padre Hurtado
+                           '14505')   -- Padre Hurtado */
       order by cod_comuna;
     declare continue handler for not found set l_done = true;
     
@@ -187,7 +187,8 @@ begin
                sp.cuota_sin_benef_alza_gradual
           from sim_predio sp
           join simulacion s on s.id = sp.id_simulacion
-          join predio_eac pe on pe.rol = sp.rol 
+          join eac on eac.eac = s.eac
+          join predio_eac pe on pe.eac = s.eac and pe.rol = sp.rol 
           left join comuna c on c.cod_comuna = sp.cod_comuna_actual
           left join direccion_regional dr on dr.cod_direccion_regional = c.cod_direccion_regional
           left join destino d on d.cod_destino = sp.cod_destino
@@ -195,7 +196,9 @@ begin
           -- left join exencion e1 on e1.cod_exencion = sp.cod_exencion1
           -- left join exencion e2 on e2.cod_exencion = sp.cod_exencion2
          where sp.id_simulacion = p_id_simulacion
-           and sp.cod_comuna = l_cod_comuna;
+           and sp.cod_comuna = l_cod_comuna
+           and sp.ano_vigencia_desde < eac.ano
+           and sp.num_predio < '70000';
 
         insert into log(texto) values(concat('insert comuna ', l_cod_comuna, ' (1/2) realizado'));
         commit;
@@ -330,19 +333,19 @@ begin
                0 as avaluo_exento_partes_anterior,
                0 as avaluo_exento_habita_anterior,
                0 as avaluo_exento_anterior_ajustado,
-               pe.avaluo_terreno,
-               pe.avaluo_construccion,
-               pe.avaluo_global,
-               sp.factor_avaluo_global,
-               sp.avaluo_partes,
-               sp.avaluo_bienes_comunes,
-               pe.avaluo_total_anterior as avaluo_total,
-               sp.avaluo_exento_comuna,
-               sp.avaluo_exento_factor,
-               sp.avaluo_exento_partes,
-               sp.avaluo_exento_habitacional,
-               pe.avaluo_exento_anterior as avaluo_exento,
-               pe.avaluo_total_anterior - pe.avaluo_exento_anterior as avaluo_afecto,
+               e.factor_actualizacion * pe.avaluo_terreno,
+               e.factor_actualizacion * pe.avaluo_construccion,
+               e.factor_actualizacion * pe.avaluo_global,
+               e.factor_actualizacion * sp.factor_avaluo_global,
+               e.factor_actualizacion * sp.avaluo_partes,
+               e.factor_actualizacion * sp.avaluo_bienes_comunes,
+               e.factor_actualizacion * pe.avaluo_total_anterior as avaluo_total,
+               e.factor_actualizacion * sp.avaluo_exento_comuna,
+               e.factor_actualizacion * sp.avaluo_exento_factor,
+               e.factor_actualizacion * sp.avaluo_exento_partes,
+               e.factor_actualizacion * sp.avaluo_exento_habitacional,
+               e.factor_actualizacion * pe.avaluo_exento_anterior as avaluo_exento,
+               e.factor_actualizacion * (pe.avaluo_total_anterior - pe.avaluo_exento_anterior) as avaluo_afecto,
                case when pe.avaluo_total_anterior > pe.avaluo_exento_anterior then 1 else 0 end as afecto,
                0 as hay_reavaluo,
                0 as hay_sobretasa,
@@ -351,7 +354,9 @@ begin
                0 as cuota_sin_benef_alza_gradual
           from sim_predio sp
           join simulacion s on s.id = sp.id_simulacion
-          join predio_eac pe on pe.rol = sp.rol 
+          join eac on eac.eac = s.eac
+          join predio_eac pe on pe.eac = s.eac and pe.rol = sp.rol 
+          join eac_base e on e.eac_base = pe.eac_base
           left join comuna c on c.cod_comuna = sp.cod_comuna_actual
           left join direccion_regional dr on dr.cod_direccion_regional = c.cod_direccion_regional
           left join destino d on d.cod_destino = sp.cod_destino
@@ -359,7 +364,9 @@ begin
           -- left join exencion e1 on e1.cod_exencion = pe.cod_exencion1
           -- left join exencion e2 on e2.cod_exencion = pe.cod_exencion2
          where sp.id_simulacion = p_id_simulacion
-           and sp.cod_comuna = l_cod_comuna;
+           and sp.cod_comuna = l_cod_comuna
+           and sp.ano_vigencia_desde < eac.ano
+           and sp.num_predio < '70000';
 
         insert into log(texto) values(concat('insert comuna ', l_cod_comuna, ' (2/2) realizado'));
         commit;
