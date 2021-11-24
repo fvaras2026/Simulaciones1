@@ -502,3 +502,20 @@ alter table factor_superficie drop constraint fk_fsuaho;
 alter table factor_superficie
 change column superficie_desde superficie_desde decimal(9) not null,
 change column superficie_hasta superficie_hasta decimal(9);
+
+create table ubicacion_ah
+(
+    id_simulacion mediumint not null default -1,
+    cod_comuna varchar(5) not null,
+    cod_ah varchar(6) not null,
+    cod_ubicacion varchar(5) not null,
+    primary key (id_simulacion, cod_comuna, cod_ah)
+);
+
+update simulacion
+   set tasa_menor = 0.933,
+       tasa_mayor = 1.088,
+       factor_pc = 0.4
+ where id = -1;
+
+ 

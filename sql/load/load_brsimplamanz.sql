@@ -1,4 +1,11 @@
-load data infile '/Users/juancla/Proyectos/sii/simulaciones/simulaciones/90/PLANOS_USUARIO/BRSIMPLAMANZ.txt' 
+delete from datos_linea_terreno
+ where id_simulacion = -1
+   and rol is null
+   and num_linea is null;
+
+commit; 
+
+load data infile '/Users/juancla/Proyectos/sii/simulaciones/simulaciones/46/PLANOS_USUARIO/BRSIMPLAMANZ.txt' 
 into table datos_linea_terreno
 character set utf8
 fields terminated by '|'

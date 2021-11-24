@@ -644,3 +644,13 @@ create table tasa_comuna
     tasa decimal(5,3) not null,
     primary key (id_simulacion, cod_comuna)
 );
+
+create table ubicacion_ah
+(
+    id_simulacion mediumint not null default -1,
+    cod_comuna varchar(5) not null,
+    cod_ah varchar(6) not null,
+    cod_ubicacion varchar(5) not null,
+    primary key (id_simulacion, cod_comuna, cod_ah)
+);
+
