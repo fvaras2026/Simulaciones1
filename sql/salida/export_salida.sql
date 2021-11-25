@@ -1,6 +1,6 @@
 select *
   from sal_predio
-into outfile '/Users/juancla/Proyectos/sii/simulaciones/simulaciones/46/predios.csv' 
+  into outfile '/Users/juancla/Proyectos/sii/simulaciones/simulaciones/46/predios.csv' 
 fields optionally enclosed by '"' 
 terminated by ';' 
 -- escaped by '"' 

@@ -14,11 +14,14 @@ begin
     declare l_cur_comuna cursor for
      select cod_comuna
        from comuna
+      /* 
       where cod_comuna in ('01201',   -- Iquique
                            '01211',   -- Alto Hospicio
                            '03201',   -- Copiapo
                            '05301',   -- Valparaiso
-                           '14505');  -- Padre Hurtado
+                           '14505')   -- Padre Hurtado 
+      */
+       ;
     declare continue handler for not found set l_done = true;
     
     open l_cur_comuna;
@@ -37,11 +40,21 @@ begin
                factor_prorrateo
                )
         select p_eac,
-               concat(comuna, manzana, predio),
-               concat(comuna_bc, manzana_bc, predio_bc),
-               factor_prorrateo
-          from stg_bien_comun
-         where comuna = l_cod_comuna;
+               concat(bc.comuna, bc.manzana, bc.predio),
+               concat(bc.comuna_bc, bc.manzana_bc, bc.predio_bc),
+               bc.factor_prorrateo
+          from stg_bien_comun bc
+          left join stg_bien_comun bc2
+                on bc2.comuna = bc.comuna
+               and bc2.manzana = bc.manzana
+               and bc2.predio = bc.predio 
+               and bc2.comuna_bc = bc.comuna_bc
+               and bc2.manzana_bc = bc.manzana_bc
+               and bc2.predio_bc = bc.predio_bc
+               and bc2.eac > bc.eac
+         where bc.comuna = l_cod_comuna
+           and bc2.comuna is null
+           and bc.eac in ('11', '12'); -- TODO: generalizar!
 
         insert into log(texto) values(concat('insert into participacion_bien_comun realizado', l_cod_comuna));
         commit;

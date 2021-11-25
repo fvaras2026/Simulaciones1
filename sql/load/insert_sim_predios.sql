@@ -40,6 +40,7 @@ begin
                eac_base,
                -- tipo, -- pendiente
                cod_comuna,
+               cod_ah,
                manzana,
                num_predio,
                rol_actual,
@@ -80,6 +81,7 @@ begin
                rol,
                de_cod_eac,
                de_cmn_cnp,
+               de_area_homogenea,
                de_mnz_cnp,
                de_prd_cnp,
                rol rol_actual,

@@ -539,3 +539,7 @@ update eac_base
 update eac_base
    set factor_actualizacion = 1.082581
  where eac_base = '12';
+
+--  25/nov/2021:
+
+alter table stg_bien_comun add index idx_stgbcm_bcm(comuna, manzana, predio);
