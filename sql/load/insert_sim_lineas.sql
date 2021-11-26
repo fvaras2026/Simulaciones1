@@ -92,7 +92,9 @@ begin
                dec_cod_dst,
                dec_cod_cls_cons,
                convert(dec_cod_cld_cons, decimal(2,0)) calidad,
-               coalesce(case when dec_tipo_lin = 'C' then cast(dec_sup_vol as decimal(11,2)) else des_sup end, 0) as superficie,
+               coalesce(case when dec_tipo_lin = 'C' then 
+                   cast(coalesce(case when dec_sup_vol regexp '^[0-9,.]+$' = 0 then '0' else dec_sup_vol end, '0') as decimal(11,2)) 
+                   else des_sup end, 0) as superficie,
                convert(dec_nro_piso, decimal(3,0)) numero_piso,
                det_frn,
                convert(det_fondo, decimal(9,0)) fondo,
