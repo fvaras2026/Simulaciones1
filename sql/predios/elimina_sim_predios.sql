@@ -25,6 +25,10 @@ begin
             leave read_loop;
         end if;
 
+        delete from sim_linea
+         where id_simulacion = p_id_simulacion
+           and cod_comuna = l_cod_comuna;
+
         delete from sim_predio 
          where id_simulacion = p_id_simulacion
            and cod_comuna = l_cod_comuna;
@@ -36,7 +40,7 @@ begin
     
     close l_cur_comuna;
 
-    insert into log(id_simulacion, texto) values(p_id_simulacion, 'completa_info_predios() finalizado');
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'elimina_sim_predios() finalizado');
     commit;
 end;
 //

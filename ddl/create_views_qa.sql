@@ -15,8 +15,8 @@ drop view if exists v_resumen_predio cascade;
 /* create views */
 
 create view v_linea_cia as
-select 17 as id_simulacion_i,
-       33 as id_simulacion_a,
+select 34 as id_simulacion_i,
+       36 as id_simulacion_a,
        li.rol,
        p.rol_actual,
        li.tipo,
@@ -42,19 +42,19 @@ select 17 as id_simulacion_i,
        coalesce(la.avaluo, 0) avaluo_a
   from sim_linea li
   join sim_linea la
-        on la.id_simulacion = 33
+        on la.id_simulacion = 36
        and la.rol = li.rol
        and la.tipo = 'CO'
        and la.num_linea = li.num_linea 
   join sim_predio p
         on p.id_simulacion = la.id_simulacion
        and p.rol = li.rol
- where li.id_simulacion = 17
+ where li.id_simulacion = 34
    and li.tipo = 'CO';
 
 create view v_linea_tia as
-select 17 as id_simulacion_i,
-       33 as id_simulacion_a,
+select 34 as id_simulacion_i,
+       36 as id_simulacion_a,
        li.rol,
        p.rol_actual,
        li.tipo,
@@ -78,14 +78,14 @@ select 17 as id_simulacion_i,
        coalesce(la.avaluo, 0) avaluo_a
   from sim_linea li
   join sim_linea la
-        on la.id_simulacion = 33
+        on la.id_simulacion = 36
        and la.rol = li.rol
        and la.tipo in ('TA','TN')
        and la.num_linea = li.num_linea 
   join sim_predio p
         on p.id_simulacion = la.id_simulacion
        and p.rol = li.rol
- where li.id_simulacion = 17
+ where li.id_simulacion = 34
    and li.tipo in ('TA','TN');
 
 create view v_resumen_construccion as
@@ -155,7 +155,7 @@ select l.rol,
        v.avaluo_i
   from v_linea_cia v
   join simulacion s
-        on s.id = 33
+        on s.id = 36
   join sim_linea l
         on l.id_simulacion = s.id
        and l.rol = v.rol
@@ -194,7 +194,7 @@ select l.rol,
        v.avaluo_i
   from v_linea_tia v
   join simulacion s
-        on s.id = 33
+        on s.id = 36
   join sim_linea l
         on l.id_simulacion = s.id
        and l.rol = v.rol
@@ -293,9 +293,9 @@ select pi.rol,
        pa.cuota_sin_benef_alza_gradual cuota_sin_benef_alza_gradual_a
   from sim_predio pi
   join sim_predio pa
-        on pa.id_simulacion = 33
+        on pa.id_simulacion = 36
        and pa.rol = pi.rol
- where pi.id_simulacion = 17;
+ where pi.id_simulacion = 34;
 
 create view v_resumen_predio as
 select sum(case when avaluo_total_i = avaluo_total_a then 1 else 0 end) avaluo_total_ok,
@@ -318,8 +318,8 @@ select sum(case when avaluo_total_i = avaluo_total_a then 1 else 0 end) avaluo_t
        sum(avaluo_exento_i) avaluo_exento_i
   from v_predio_ia p
   left join sim_linea_comp l
-        on l.id_simulacion_1 = 17
-       and l.id_simulacion_2 = 33 
+        on l.id_simulacion_1 = 34
+       and l.id_simulacion_2 = 36 
        and l.rol = p.rol
        and l.factores_iguales = 0
  where l.rol is null;
@@ -343,8 +343,8 @@ select p.rol,
 	   end as dif_exencion
   from v_predio_ia p
   left join sim_linea_comp l
-        on l.id_simulacion_1 = 17
-       and l.id_simulacion_2 = 33 
+        on l.id_simulacion_1 = 34
+       and l.id_simulacion_2 = 36 
        and l.rol = p.rol
        and l.factores_iguales = 0
  where l.rol is null

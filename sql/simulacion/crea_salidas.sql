@@ -120,7 +120,7 @@ begin
            lin.cod_destino,
            lin.cod_clase,
            lin.calidad,
-           lin.superficie,
+           coalesce(lin.superficie, 0),
            lin.numero_piso,
            lin.frente,
            lin.fondo,
