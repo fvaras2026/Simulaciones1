@@ -149,12 +149,12 @@ begin
                sp.tasa_mayor_anterior,
                sp.tasa_menor,
                sp.tasa_mayor,
-               pe.avaluo_terreno as avaluo_terreno_anterior,
-               pe.avaluo_construccion as avaluo_construccion_anterior,
-               pe.avaluo_total_anterior,
-               pe.avaluo_exento_anterior,
+               e.factor_actualizacion * pe.avaluo_terreno as avaluo_terreno_anterior,
+               e.factor_actualizacion * pe.avaluo_construccion as avaluo_construccion_anterior,
+               e.factor_actualizacion * pe.avaluo_total_anterior as avaluo_total_anterior,
+               e.factor_actualizacion * pe.avaluo_exento_anterior as avaluo_exento_anterior,
                -- sp.avaluo_total_anterior - sp.avaluo_exento_anterior_ajustado as avaluo_afecto_anterior,
-               pe.avaluo_total_anterior - pe.avaluo_exento_anterior as avaluo_afecto_anterior,
+               e.factor_actualizacion * (pe.avaluo_total_anterior - pe.avaluo_exento_anterior) as avaluo_afecto_anterior,
                case when pe.avaluo_total_anterior > pe.avaluo_exento_anterior then 1 else 0 end as afecto_anterior,
                -- sp.avaluo_exento_comuna_anterior,
                0 as avaluo_exento_comuna_anterior,
@@ -189,6 +189,7 @@ begin
           join simulacion s on s.id = sp.id_simulacion
           join eac on eac.eac = s.eac
           join predio_eac pe on pe.eac = s.eac and pe.rol = sp.rol 
+          join eac_base e on e.eac_base = pe.eac_base
           left join comuna c on c.cod_comuna = sp.cod_comuna_actual
           left join direccion_regional dr on dr.cod_direccion_regional = c.cod_direccion_regional
           left join destino d on d.cod_destino = sp.cod_destino
