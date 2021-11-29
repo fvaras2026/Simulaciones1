@@ -132,7 +132,9 @@ begin
                 on p.id_simulacion = li1.id_simulacion
                and p.rol = li1.rol
          where li1.id_simulacion = p_id_simulacion_1
-           and li1.cod_comuna = l_cod_comuna;
+           and li1.cod_comuna = l_cod_comuna
+           and p.ano_vigencia_desde < 2022 -- eac.ano
+           and p.num_predio < '70000';
         
         insert into log(texto) values(concat('compara_lineas() comuna ', l_cod_comuna, ' finalizado'));
         commit;

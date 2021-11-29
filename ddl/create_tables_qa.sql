@@ -53,8 +53,8 @@ create table sim_linea_comp(
     factores_terreno_iguales decimal(1,0) as (
         case when coalesce(cod_ah_1,             '-') != coalesce(cod_ah_2,             '-') then 0
              when coalesce(factor_altura_1,       -1) != coalesce(factor_altura_2,       -1) then 0
-             when coalesce(factor_comuna_ah_1,    -1) != coalesce(factor_comuna_ah_2,    -1) then 0
-             when coalesce(cod_excepcion_1,      '-') != coalesce(cod_excepcion_2,      '-') then 0
+             -- when coalesce(factor_comuna_ah_1,    -1) != coalesce(factor_comuna_ah_2,    -1) then 0
+             -- when coalesce(cod_excepcion_1,      '-') != coalesce(cod_excepcion_2,      '-') then 0
              when coalesce(factor_excepcion_1,    -1) != coalesce(factor_excepcion_2,    -1) then 0
              when coalesce(factor_frente_fondo_1, -1) != coalesce(factor_frente_fondo_2, -1) then 0
              when coalesce(factor_guia_terreno_1, -1) != coalesce(factor_guia_terreno_2, -1) then 0
@@ -70,7 +70,7 @@ create table sim_linea_comp(
              when coalesce(factor_corrector_comercial_1, -1) != coalesce(factor_corrector_comercial_2, -1) then 0
              when coalesce(factor_comunal_1,             -1) != coalesce(factor_comunal_2,             -1) then 0
              when coalesce(factor_otros_1,               -1) != coalesce(factor_otros_2,               -1) then 0
-             when coalesce(cod_condicion_1,             '-') != coalesce(cod_condicion_1,             '-') then 0
+             -- when coalesce(cod_condicion_1,             '-') != coalesce(cod_condicion_1,             '-') then 0
              when coalesce(factor_condicion_1,           -1) != coalesce(factor_condicion_2,           -1) then 0
              else 1
         end

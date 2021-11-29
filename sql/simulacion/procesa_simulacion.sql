@@ -68,7 +68,7 @@ prueba:
         '14',
         'A',
         'P',
-        'certificacion',
+        'simulacion avaluaciones',
         @simulacion,
         @id_simulacion);
 */
