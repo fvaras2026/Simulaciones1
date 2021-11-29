@@ -70,8 +70,8 @@ create table sim_linea_comp(
              when coalesce(factor_corrector_comercial_1, -1) != coalesce(factor_corrector_comercial_2, -1) then 0
              when coalesce(factor_comunal_1,             -1) != coalesce(factor_comunal_2,             -1) then 0
              when coalesce(factor_otros_1,               -1) != coalesce(factor_otros_2,               -1) then 0
-             -- when coalesce(cod_condicion_1,             '-') != coalesce(cod_condicion_1,             '-') then 0
-             when coalesce(factor_condicion_1,           -1) != coalesce(factor_condicion_2,           -1) then 0
+             when coalesce(cod_condicion_1,             '-') != coalesce(cod_condicion_1,             '-') then 0
+             -- when coalesce(factor_condicion_1,           -1) != coalesce(factor_condicion_2,           -1) then 0
              else 1
         end
     ),

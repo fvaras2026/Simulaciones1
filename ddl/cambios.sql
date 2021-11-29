@@ -540,6 +540,41 @@ update eac_base
    set factor_actualizacion = 1.082581
  where eac_base = '12';
 
---  25/nov/2021:
+-- 25/nov/2021:
 
 alter table stg_bien_comun add index idx_stgbcm_bcm(comuna, manzana, predio);
+
+-- 29/nov/2021:
+
+alter table sim_linea_comp
+drop column factores_iguales,
+drop column factores_construccion_iguales,
+drop column factores_terreno_iguales;
+
+alter table sim_linea_comp add
+    factores_terreno_iguales decimal(1,0) as (
+        case when coalesce(cod_ah_1,             '-') != coalesce(cod_ah_2,             '-') then 0
+             when coalesce(factor_altura_1,       -1) != coalesce(factor_altura_2,       -1) then 0
+             when coalesce(factor_excepcion_1,    -1) != coalesce(factor_excepcion_2,    -1) then 0
+             when coalesce(factor_frente_fondo_1, -1) != coalesce(factor_frente_fondo_2, -1) then 0
+             when coalesce(factor_guia_terreno_1, -1) != coalesce(factor_guia_terreno_2, -1) then 0
+             when coalesce(factor_superficie_1,   -1) != coalesce(factor_superficie_2,   -1) then 0
+             when coalesce(factor_terreno_1,      -1) != coalesce(factor_terreno_2,      -1) then 0
+             else 1
+        end
+    );
+    
+alter table sim_linea_comp add
+    factores_construccion_iguales decimal(1,0) as (
+        case when coalesce(factor_depreciacion_1,        -1) != coalesce(factor_depreciacion_2,        -1) then 0
+             when coalesce(factor_guia_comercial_1,      -1) != coalesce(factor_guia_comercial_2,      -1) then 0
+             when coalesce(factor_corrector_comercial_1, -1) != coalesce(factor_corrector_comercial_2, -1) then 0
+             when coalesce(factor_comunal_1,             -1) != coalesce(factor_comunal_2,             -1) then 0
+             when coalesce(factor_otros_1,               -1) != coalesce(factor_otros_2,               -1) then 0
+             when coalesce(cod_condicion_1,             '-') != coalesce(cod_condicion_1,             '-') then 0
+             else 1
+        end
+    );
+
+alter table sim_linea_comp add
+    factores_iguales decimal(1,0) as (factores_terreno_iguales * factores_construccion_iguales);

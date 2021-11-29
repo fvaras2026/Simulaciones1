@@ -7,48 +7,45 @@ select l.rol,
   from sim_linea_comp l
  where l.factor_frente_fondo_1 != l.factor_frente_fondo_2
    and l.tipo_terreno = 1
+   and l.factor_frente_fondo_2 != 1
  order by abs(l.factor_frente_fondo_1 - l.factor_frente_fondo_2) desc
  limit 100;
 
 -- casos particulares
-select p.rol_actual,
-       p.cod_comuna_actual,
-       l.num_linea,
-       /* p.tipo,
-       case when pbc.rol_predio is null then 0 else 1 end tiene_bien_comun,
-       l.cod_ah,
-       l.superficie,
-       a.superficie_maxima,
-       s.factor_pc, */
-       l.frente,
-       l.fondo,
-       l.factor_frente_fondo,
-       li.factor_frente_fondo factor_frente_fondo_i
-  from sim_linea l
-  join sim_linea li
-        on li.id_simulacion = 34
-       and li.rol = l.rol
-       and li.tipo_terreno = 1
-       and li.num_linea = l.num_linea 
-  join sim_predio p
-        on p.id_simulacion = l.id_simulacion
-       and p.rol = l.rol 
-  /* join simulacion s 
-        on s.id = l.id_simulacion
-  left join area_homogenea a
-        on a.id_simulacion = l.id_simulacion
-       and a.cod_comuna = p.cod_comuna_actual
-       and a.cod_ah = l.cod_ah
-  left join sim_participacion_bien_comun pbc
-        on pbc.id_simulacion = l.id_simulacion
-       and pbc.rol_predio = p.rol
-  left join factor_superficie fs
-        on fs.id_simulacion = l.id_simulacion
-       and fs.cod_comuna = p.cod_comuna_actual
-       and fs.cod_ah = l.cod_ah */
- where l.id_simulacion = 37
-   and l.tipo_terreno = 1
-   and l.rol in (
+select -- lin.id_simulacion,
+       pre.rol_actual,
+       pre.cod_comuna_actual,
+       pre.tipo,
+       lin.num_linea,
+       lin2.num_linea otras_lineas,
+       lin.cod_ah,
+       aho.superficie_maxima,
+       lin.superficie,
+       lin.frente,
+       lin.fondo,
+       lin.factor_frente_fondo,
+       lin_i.factor_frente_fondo
+  from sim_linea lin
+  join sim_linea lin_i
+        on lin_i.id_simulacion = 34
+       and lin_i.rol = lin.rol
+       and lin_i.tipo_terreno = 1
+       and lin_i.num_linea = lin.num_linea
+  left join sim_predio pre
+        on pre.id_simulacion = lin.id_simulacion
+       and pre.rol = lin.rol
+       and pre.tipo not in ('BC', 'CO', 'PA')
+  left join area_homogenea aho
+        on aho.id_simulacion = lin.id_simulacion
+       and aho.cod_comuna = pre.cod_comuna_actual
+       and aho.cod_ah = lin.cod_ah
+  left join sim_linea lin2
+        on lin2.id_simulacion = lin.id_simulacion
+       and lin2.rol = lin.rol
+       and lin2.tipo_terreno = 1
+       and lin2.num_linea != lin.num_linea
+ where lin.id_simulacion in (/* 34, */ 37)
+   and lin.rol in (
            '022010671900037',
            '011010010200083',
            '022014500400010',
@@ -58,9 +55,12 @@ select p.rol_actual,
            '011010049100015',
            '022010519300002',
            '021010008700048',
-           '011010051400023')
- order by l.rol;
-
+           '011010051400023') 
+   and lin.tipo_terreno = 1
+ order by lin.rol,
+       lin.num_linea,
+       lin.id_simulacion;
+       
 -- datos calculo
 select p.id_simulacion,
        p.rol,
