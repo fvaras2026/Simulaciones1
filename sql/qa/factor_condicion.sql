@@ -2,12 +2,12 @@
 select l.rol,
        l.rol_actual,
        l.num_linea,
-       l.factor_depreciacion_1,
-       l.factor_depreciacion_2
+       l.factor_condicion_1,
+       l.factor_condicion_2
   from sim_linea_comp l
- where l.factor_depreciacion_1 != l.factor_depreciacion_2
+ where l.factor_condicion_1 != l.factor_condicion_2
    and l.tipo_construccion = 1
- order by abs(l.factor_depreciacion_1 - l.factor_depreciacion_2) desc
+ -- order by abs(l.factor_depreciacion_1 - l.factor_depreciacion_2) desc
  limit 100;
 
 -- diferencias
