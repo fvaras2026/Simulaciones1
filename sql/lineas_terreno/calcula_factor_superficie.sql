@@ -34,10 +34,11 @@ begin
       left join sim_participacion_bien_comun bc
             on bc.id_simulacion = p_id_simulacion
            and bc.rol_predio = lin.rol 
-       set lin.factor_superficie_general = 1
-                                         + (1 - sim.factor_pc)
-                                         * (aho.superficie_maxima - pre.superficie)
-                                         / (sim.factor_r * aho.superficie_maxima + pre.superficie)
+       set lin.factor_superficie_general = round(1
+                                                 + (1 - sim.factor_pc)
+                                                 * (aho.superficie_maxima - pre.superficie)
+                                                 / (sim.factor_r * aho.superficie_maxima + pre.superficie),
+                                                 2)
      where lin.id_simulacion = p_id_simulacion
        and lin.tipo in ('TA', 'TN')
        and pre.superficie > aho.superficie_maxima

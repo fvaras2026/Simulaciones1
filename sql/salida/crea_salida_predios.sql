@@ -198,8 +198,7 @@ begin
           -- left join exencion e2 on e2.cod_exencion = sp.cod_exencion2
          where sp.id_simulacion = p_id_simulacion
            and sp.cod_comuna = l_cod_comuna
-           and sp.ano_vigencia_desde < eac.ano
-           and sp.num_predio < '70000';
+           and sp.ano_vigencia_desde < eac.ano;
 
         insert into log(texto) values(concat('insert comuna ', l_cod_comuna, ' (1/2) realizado'));
         commit;
@@ -366,8 +365,7 @@ begin
           -- left join exencion e2 on e2.cod_exencion = pe.cod_exencion2
          where sp.id_simulacion = p_id_simulacion
            and sp.cod_comuna = l_cod_comuna
-           and sp.ano_vigencia_desde < eac.ano
-           and sp.num_predio < '70000';
+           and sp.ano_vigencia_desde < eac.ano;
 
         insert into log(texto) values(concat('insert comuna ', l_cod_comuna, ' (2/2) realizado'));
         commit;

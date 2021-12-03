@@ -53,8 +53,8 @@ begin
                     * 0.5, -- cuota semestral
            p.cuota_sin_benef_alza_gradual =
                case when cod_destino = 'H' then
-                        p.tasa_menor * greatest(0, least(p.avaluo_total, s.avaluo_cambio_tasa_proyectado) - p.avaluo_exento)
-                      + p.tasa_mayor * greatest(0, p.avaluo_total - greatest(s.avaluo_cambio_tasa_proyectado, p.avaluo_exento))
+                        p.tasa_menor * greatest(0, least(p.avaluo_total, s.avaluo_cambio_tasa) - p.avaluo_exento)
+                      + p.tasa_mayor * greatest(0, p.avaluo_total - greatest(s.avaluo_cambio_tasa, p.avaluo_exento))
                     else
                         p.tasa_mayor * (p.avaluo_total - p.avaluo_exento)
                     end
@@ -97,7 +97,7 @@ begin
            coalesce(s.factor_contribucion_adicional, 0.00025)
                * 0.5                -- cuota semestral
                * case when p.cod_destino = 'H' then
-                     greatest(0, p.avaluo_total - greatest(p.avaluo_exento, s.avaluo_cambio_tasa_proyectado))
+                     greatest(0, p.avaluo_total - greatest(p.avaluo_exento, s.avaluo_cambio_tasa))
                  else
                      p.avaluo_total - p.avaluo_exento
                  end,

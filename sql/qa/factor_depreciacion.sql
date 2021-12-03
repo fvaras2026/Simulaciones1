@@ -11,9 +11,8 @@ select l.rol,
  limit 100;
 
 -- diferencias
-select eac.ano,
+select -- eac.ano,
        lin_a.rol,
-       -- l.rol_actual,
        lin_a.num_linea,
        lin_a.ano_construccion,
        lin_a.cod_clase,
@@ -27,6 +26,7 @@ select eac.ano,
        and lin_i.rol = lin_a.rol
        and lin_i.tipo_construccion = 1
        and lin_i.num_linea = lin_a.num_linea 
+       and lin_i.factor_depreciacion != lin_a.factor_depreciacion
   join simulacion s
         on s.id = lin_a.id_simulacion
   join eac
@@ -35,29 +35,11 @@ select eac.ano,
         on cl.id_simulacion = lin_a.id_simulacion
        and cl.cod_clase = lin_a.cod_clase
  where lin_a.id_simulacion = 37
-   and lin_a.rol in (
-       '146010200000073',
-       '104060043100075',
-       '101020004000003',
-       '145030000700015',
-       '084090005400007',
-       '055010018300003',
-       '146010023200018',
-       '092110012800003',
-       '074010013300020',
-       '104010004600014',
-       '101010014900002',
-       '121010021400023',
-       '101020004000003',
-       '146010011600015',
-       '062050050700024',
-       '102010093000006',
-       '102010027200171',
-       '131590325700034',
-       '151610401500014',
-       '072010198500005'
-   )
    and lin_a.tipo_construccion = 1
    and lin_a.ano_construccion > 0
    and lin_a.factor_depreciacion != lin_i.factor_depreciacion
- order by lin_a.rol;
+ order by lin_a.rol,
+       lin_a.num_linea
+  into outfile '/Users/juancla/Proyectos/sii/simulaciones/simulaciones/46/out_depreciacion.csv' 
+       fields optionally enclosed by '"' terminated by ';' 
+       lines terminated by '\n';

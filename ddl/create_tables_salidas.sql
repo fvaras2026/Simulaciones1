@@ -141,7 +141,7 @@ create table sim_linea
     superficie decimal(11,2) not null,
     numero_piso decimal(3,0),
     frente decimal(8,2),
-    fondo decimal(9,0) as (case when tipo in ('TA', 'TN') and frente > 0 then superficie / frente else 0 end),
+    fondo decimal(9,0) as (case when tipo in ('TA', 'TN') and frente > 0 then greatest(superficie / frente, 1) else 0 end),
     fondo_externo decimal(9,0),
     cuoc_frente_fondo decimal(8,3) as (case when tipo in ('TA', 'TN') and fondo > 0 then frente / fondo else 0 end),
 
@@ -338,7 +338,7 @@ create table sim_predio
     avaluo_afecto decimal(20,0) as (avaluo_total - avaluo_exento),
     afecto decimal(1,0) as (case when avaluo_afecto > 0 then 1 else 0 end),
     hay_reavaluo decimal(1,0) not null,
-    hay_sobretasa decimal(1,0) not null,
+    hay_sobretasa decimal(1,0),
     cuota_comparacion decimal(20,0),
     cuota_base decimal(20,0),
     cuota_sin_benef_alza_gradual decimal(20,0),

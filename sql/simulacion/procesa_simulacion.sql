@@ -1,5 +1,6 @@
 delimiter ;
 drop procedure if exists procesa_simulacion;
+drop procedure if exists reprocesa_simulacion;
 
 delimiter //
 create 
@@ -30,6 +31,49 @@ begin
     
     call modifica_clase_calidad(p_id_simulacion);
     commit;
+
+    call calcula_avaluo_lineas_terreno(p_id_simulacion);
+    commit;
+
+    call calcula_avaluo_lineas_construccion(p_id_simulacion);
+    commit;
+
+    call calcula_avaluo_predios(p_id_simulacion);
+    commit;
+
+    call calcula_avaluo_proyectado(p_id_simulacion);
+    commit;
+
+    call calcula_factor_exencion(p_id_simulacion);
+    commit;
+
+    call calcula_avaluo_exento_anterior(p_id_simulacion);
+    commit;
+
+    call calcula_avaluo_exento(p_id_simulacion);
+    commit;
+
+    call calcula_contribuciones(p_id_simulacion);
+    commit;
+    
+    call completa_info_predios(p_id_simulacion);
+    commit;
+end;
+//
+
+create 
+-- definer = jnavarro
+procedure reprocesa_simulacion(
+    p_id_simulacion int
+) modifies sql data
+begin
+    /*
+    call registra_rol_actual(p_id_simulacion);
+    commit;
+    
+    call modifica_clase_calidad(p_id_simulacion);
+    commit;
+    */
 
     call calcula_avaluo_lineas_terreno(p_id_simulacion);
     commit;

@@ -10,13 +10,15 @@ drop view if exists v_linea_tia cascade;
 drop view if exists v_resumen_construccion cascade;
 drop view if exists v_resumen_terreno cascade;
 drop view if exists v_predio_ia cascade;
+drop view if exists v_predio_ia_factores_iguales cascade;
 drop view if exists v_resumen_predio cascade;
+drop view if exists v_resumen_predio_factores_iguales cascade;
 
 /* create views */
 
 create view v_linea_cia as
 select 34 as id_simulacion_i,
-       36 as id_simulacion_a,
+       37 as id_simulacion_a,
        li.rol,
        p.rol_actual,
        li.tipo,
@@ -42,7 +44,7 @@ select 34 as id_simulacion_i,
        coalesce(la.avaluo, 0) avaluo_a
   from sim_linea li
   join sim_linea la
-        on la.id_simulacion = 36
+        on la.id_simulacion = 37
        and la.rol = li.rol
        and la.tipo = 'CO'
        and la.num_linea = li.num_linea 
@@ -54,7 +56,7 @@ select 34 as id_simulacion_i,
 
 create view v_linea_tia as
 select 34 as id_simulacion_i,
-       36 as id_simulacion_a,
+       37 as id_simulacion_a,
        li.rol,
        p.rol_actual,
        li.tipo,
@@ -78,7 +80,7 @@ select 34 as id_simulacion_i,
        coalesce(la.avaluo, 0) avaluo_a
   from sim_linea li
   join sim_linea la
-        on la.id_simulacion = 36
+        on la.id_simulacion = 37
        and la.rol = li.rol
        and la.tipo in ('TA','TN')
        and la.num_linea = li.num_linea 
@@ -171,7 +173,7 @@ select l.rol,
        v.avaluo_i
   from v_linea_cia v
   join simulacion s
-        on s.id = 36
+        on s.id = 37
   join sim_linea l
         on l.id_simulacion = s.id
        and l.rol = v.rol
@@ -210,7 +212,7 @@ select l.rol,
        v.avaluo_i
   from v_linea_tia v
   join simulacion s
-        on s.id = 36
+        on s.id = 37
   join sim_linea l
         on l.id_simulacion = s.id
        and l.rol = v.rol
@@ -309,25 +311,113 @@ select pi.rol,
        pa.cuota_sin_benef_alza_gradual cuota_sin_benef_alza_gradual_a
   from sim_predio pi
   join sim_predio pa
-        on pa.id_simulacion = 36
+        on pa.id_simulacion = 37
        and pa.rol = pi.rol
  where pi.id_simulacion = 34;
 
+create view v_predio_ia_factores_iguales as
+select pi.rol,
+       pi.tipo tipo_i,
+       pa.tipo tipo_a,
+       pi.superficie superficie_i,
+       pa.superficie superficie_a,
+       pi.ano_vigencia_desde ano_vigencia_desde_i,
+       pa.ano_vigencia_desde ano_vigencia_desde_a,
+       pi.ano_vigencia_hasta ano_vigencia_hasta_i,
+       pa.ano_vigencia_hasta ano_vigencia_hasta_a,
+       pi.piso_maximo piso_maximo_i,
+       pa.piso_maximo piso_maximo_a,
+       pi.factor_exencion factor_exencion_i,
+       pa.factor_exencion factor_exencion_a,
+       pi.cod_exencion cod_exencion_i,
+       pa.cod_exencion cod_exencion_a,
+       pi.tasa_menor_anterior tasa_menor_anterior_i,
+       pa.tasa_menor_anterior tasa_menor_anterior_a,
+       pi.tasa_mayor_anterior tasa_mayor_anterior_i,
+       pa.tasa_mayor_anterior tasa_mayor_anterior_a,
+       pi.tasa_menor tasa_menor_i,
+       pa.tasa_menor tasa_menor_a,
+       pi.tasa_mayor tasa_mayor_i,
+       pa.tasa_mayor tasa_mayor_a,
+       pi.avaluo_total_anterior avaluo_total_anterior_i,
+       pa.avaluo_total_anterior avaluo_total_anterior_a,
+       pi.avaluo_exento_anterior avaluo_exento_anterior_i,
+       pa.avaluo_exento_anterior avaluo_exento_anterior_a,
+       pi.avaluo_exento_comuna_anterior avaluo_exento_comuna_anterior_i,
+       pa.avaluo_exento_comuna_anterior avaluo_exento_comuna_anterior_a,
+       pi.avaluo_exento_factor_anterior avaluo_exento_factor_anterior_i,
+       pa.avaluo_exento_factor_anterior avaluo_exento_factor_anterior_a,
+       pi.avaluo_exento_partes_anterior avaluo_exento_partes_anterior_i,
+       pa.avaluo_exento_partes_anterior avaluo_exento_partes_anterior_a,
+       pi.avaluo_exento_habita_anterior avaluo_exento_habita_anterior_i,
+       pa.avaluo_exento_habita_anterior avaluo_exento_habita_anterior_a,
+       pi.avaluo_exento_anterior_ajustado avaluo_exento_anterior_ajustado_i,
+       pa.avaluo_exento_anterior_ajustado avaluo_exento_anterior_ajustado_a,
+       pi.avaluo_lineas_terreno avaluo_terreno_i,
+       pa.avaluo_lineas_terreno avaluo_terreno_a,
+       pi.avaluo_lineas_construccion avaluo_construccion_i,
+       pa.avaluo_lineas_construccion avaluo_construccion_a,
+       pi.avaluo_global avaluo_global_i,
+       pa.avaluo_global avaluo_global_a,
+       pi.factor_avaluo_global factor_avaluo_global_i,
+       pa.factor_avaluo_global factor_avaluo_global_a,
+       pi.avaluo_partes avaluo_partes_i,
+       pa.avaluo_partes avaluo_partes_a,
+       pi.avaluo_bienes_comunes avaluo_bienes_comunes_i,
+       pa.avaluo_bienes_comunes avaluo_bienes_comunes_a,
+       pi.avaluo_total avaluo_total_i,
+       pa.avaluo_total avaluo_total_a,
+       pi.avaluo_exento_comuna avaluo_exento_comuna_i,
+       pa.avaluo_exento_comuna avaluo_exento_comuna_a,
+       pi.avaluo_exento_factor avaluo_exento_factor_i,
+       pa.avaluo_exento_factor avaluo_exento_factor_a,
+       pi.avaluo_exento_partes avaluo_exento_partes_i,
+       pa.avaluo_exento_partes avaluo_exento_partes_a,
+       pi.avaluo_exento_habitacional avaluo_exento_habitacional_i,
+       pa.avaluo_exento_habitacional avaluo_exento_habitacional_a,
+       pi.avaluo_exento avaluo_exento_i,
+       pa.avaluo_exento avaluo_exento_a,
+       pi.avaluo_afecto avaluo_afecto_i,
+       pa.avaluo_afecto avaluo_afecto_a,
+       pi.afecto afecto_i,
+       pa.afecto afecto_a,
+       pi.hay_reavaluo hay_reavaluo_i,
+       pa.hay_reavaluo hay_reavaluo_a,
+       pi.hay_sobretasa hay_sobretasa_i,
+       pa.hay_sobretasa hay_sobretasa_a,
+       pi.cuota_comparacion cuota_comparacion_i,
+       pa.cuota_comparacion cuota_comparacion_a,
+       pi.cuota_base cuota_base_i,
+       pa.cuota_base cuota_base_a,
+       pi.cuota_sin_benef_alza_gradual cuota_sin_benef_alza_gradual_i,
+       pa.cuota_sin_benef_alza_gradual cuota_sin_benef_alza_gradual_a
+  from sim_predio pi
+  join sim_predio pa
+        on pa.id_simulacion = 37
+       and pa.rol = pi.rol
+  left join sim_linea_comp l
+        on l.rol = pa.rol
+       and l.factores_iguales = 0
+       --  on l.id_simulacion_1 = 37 (comentamos para no enredarnos con el orden, asumimos que es lo unico cargado)
+       -- and l.id_simulacion_2 = 34
+ where pi.id_simulacion = 34
+   and l.rol is null;
+
 create view v_resumen_predio as
-select sum(case when avaluo_total_i = avaluo_total_a then 1 else 0 end) avaluo_total_ok,
-       sum(case when avaluo_total_i = avaluo_total_a then 0 else 1 end) avaluo_total_dif,
-       sum(case when abs(avaluo_total_a - avaluo_total_i) / avaluo_total_i <= 0.0001 then 1 else 0 end) avaluo_ok_2,
-       sum(case when abs(avaluo_total_a - avaluo_total_i) / avaluo_total_i <= 0.0001 then 0 else 1 end) avaluo_dif_2,
-       sum(case when avaluo_exento_i = avaluo_exento_a then 1 else 0 end) avaluo_exento_ok,
-       sum(case when avaluo_exento_i = avaluo_exento_a then 0 else 1 end) avaluo_exento_dif,
+select sum(case when avaluo_total_i = avaluo_total_a then 1 else 0 end) num_predios_avaluo_ok,
+       sum(case when abs(avaluo_total_a - avaluo_total_i) / avaluo_total_i <= 0.0001 then 1 else 0 end) num_predios_avaluo_ok_0001,
+       sum(case when avaluo_total_i = avaluo_total_a then 0 else 1 end) num_predios_avaluo_dif,
+       sum(case when abs(avaluo_total_a - avaluo_total_i) / avaluo_total_i <= 0.0001 then 0 else 1 end) num_predios_avaluo_dif_0001,
+       sum(case when avaluo_exento_i = avaluo_exento_a then 1 else 0 end) num_predios_avaluo_exento_ok,
        sum(case when avaluo_exento_i = 0 and avaluo_exento_a = 0 then 1
                 when avaluo_exento_i = 0 then 0
                 when abs(avaluo_exento_a - avaluo_exento_i) / avaluo_exento_i <= 0.0001 then 1 
-                else 0 end) avaluo_exento_ok_2,
+                else 0 end) num_predios_avaluo_exento_ok_0001,
+       sum(case when avaluo_exento_i = avaluo_exento_a then 0 else 1 end) num_predios_avaluo_exento_dif,
        sum(case when avaluo_exento_i = 0 and avaluo_exento_a = 0 then 0
                 when avaluo_exento_i = 0 then 1
                 when abs(avaluo_exento_a - avaluo_exento_i) / avaluo_exento_i <= 0.0001 then 0
-                else 1 end) avaluo_exento_dif_2,
+                else 1 end) num_predios_avaluo_exento_dif_0001,
        sum(avaluo_total_a) avaluo_total_a,
        sum(avaluo_total_i) avaluo_total_i,
        sum(avaluo_exento_a) avaluo_exento_a,
@@ -335,7 +425,34 @@ select sum(case when avaluo_total_i = avaluo_total_a then 1 else 0 end) avaluo_t
   from v_predio_ia p
   left join sim_linea_comp l
         on l.id_simulacion_1 = 34
-       and l.id_simulacion_2 = 36 
+       and l.id_simulacion_2 = 37
+       and l.rol = p.rol
+       and l.factores_iguales = 0
+ where l.rol is null;
+
+create view v_resumen_predio_factores_iguales as
+select sum(case when avaluo_total_i = avaluo_total_a then 1 else 0 end) num_predios_avaluo_ok,
+       sum(case when abs(avaluo_total_a - avaluo_total_i) / avaluo_total_i <= 0.0001 then 1 else 0 end) num_predios_avaluo_ok_0001,
+       sum(case when avaluo_total_i = avaluo_total_a then 0 else 1 end) num_predios_avaluo_dif,
+       sum(case when abs(avaluo_total_a - avaluo_total_i) / avaluo_total_i <= 0.0001 then 0 else 1 end) num_predios_avaluo_dif_0001,
+       sum(case when avaluo_exento_i = avaluo_exento_a then 1 else 0 end) num_predios_avaluo_exento_ok,
+       sum(case when avaluo_exento_i = 0 and avaluo_exento_a = 0 then 1
+                when avaluo_exento_i = 0 then 0
+                when abs(avaluo_exento_a - avaluo_exento_i) / avaluo_exento_i <= 0.0001 then 1 
+                else 0 end) num_predios_avaluo_exento_ok_0001,
+       sum(case when avaluo_exento_i = avaluo_exento_a then 0 else 1 end) num_predios_avaluo_exento_dif,
+       sum(case when avaluo_exento_i = 0 and avaluo_exento_a = 0 then 0
+                when avaluo_exento_i = 0 then 1
+                when abs(avaluo_exento_a - avaluo_exento_i) / avaluo_exento_i <= 0.0001 then 0
+                else 1 end) num_predios_avaluo_exento_dif_0001,
+       sum(avaluo_total_a) avaluo_total_a,
+       sum(avaluo_total_i) avaluo_total_i,
+       sum(avaluo_exento_a) avaluo_exento_a,
+       sum(avaluo_exento_i) avaluo_exento_i
+  from v_predio_ia_factores_iguales p
+  left join sim_linea_comp l
+        on l.id_simulacion_1 = 34
+       and l.id_simulacion_2 = 37
        and l.rol = p.rol
        and l.factores_iguales = 0
  where l.rol is null;
@@ -360,7 +477,7 @@ select p.rol,
   from v_predio_ia p
   left join sim_linea_comp l
         on l.id_simulacion_1 = 34
-       and l.id_simulacion_2 = 36 
+       and l.id_simulacion_2 = 37
        and l.rol = p.rol
        and l.factores_iguales = 0
  where l.rol is null

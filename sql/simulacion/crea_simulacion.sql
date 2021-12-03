@@ -100,6 +100,23 @@ begin
     insert into log(id_simulacion, texto) values(p_id_simulacion, 'tabla area_homogenea iniciada');
     commit;
 
+    insert into beneficio_adulto_mayor(
+           id_simulacion,
+           rol,
+           contribucion_neta,
+           contribucion_adicional,
+           contribucion_sobretasa)
+    select p_id_simulacion,
+           rol,
+           contribucion_neta,
+           contribucion_adicional,
+           contribucion_sobretasa
+      from beneficio_adulto_mayor
+     where id_simulacion = -1;
+
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'tabla beneficio_adulto_mayor iniciada');
+    commit;
+
     insert into grupo_comunal(
            id_simulacion,
            cod_grupo_comunal,
@@ -223,6 +240,19 @@ begin
      where id_simulacion = -1;
     
     insert into log(id_simulacion, texto) values(p_id_simulacion, 'tabla datos_linea_terreno iniciada');
+    commit;
+
+    insert into dfl2(
+           id_simulacion,
+           rol,
+           fraccion_dfl2)
+    select p_id_simulacion,
+           rol,
+           fraccion_dfl2
+      from dfl2
+     where id_simulacion = -1;
+
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'tabla dfl2 iniciada');
     commit;
 
     insert into exencion_predio(
@@ -351,6 +381,17 @@ begin
      where id_simulacion = -1;
 
     insert into log(id_simulacion, texto) values(p_id_simulacion, 'tabla piso_comuna iniciada');
+    commit;
+
+    insert into sne(
+           id_simulacion,
+           rol)
+    select p_id_simulacion,
+           rol
+      from sne
+     where id_simulacion = -1;
+
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'tabla sne iniciada');
     commit;
 
     insert into tasa_comuna(

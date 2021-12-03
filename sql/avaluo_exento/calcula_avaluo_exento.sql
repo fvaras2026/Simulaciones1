@@ -61,7 +61,7 @@ begin
     update sim_predio p
       join simulacion s
             on s.id = p_id_simulacion
-       set p.avaluo_exento_habitacional = least(s.avaluo_exento_hab_proyectado, p.avaluo_total)
+       set p.avaluo_exento_habitacional = least(s.avaluo_exento_hab, p.avaluo_total)
                                         -- least para no excederse del monto del predio
      where p.id_simulacion = p_id_simulacion
        -- and p.tipo in ('RI', 'RP')

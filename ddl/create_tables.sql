@@ -173,6 +173,14 @@ create table destino
     primary key (cod_destino)
 );
 
+create table dfl2 -- BRTMPREBDFL2
+(
+    id_simulacion mediumint not null default -1,
+    rol varchar(15),
+    fraccion_dfl2 decimal(5,4),
+    primary key (id_simulacion, rol)
+);
+
 create table direccion_regional
 (
     cod_direccion_regional varchar(5) not null,
@@ -474,8 +482,19 @@ create table simulacion
     variacion_avaluo decimal(5,3) as (case when avaluo_total_anterior = 0 then 0 else avaluo_total / avaluo_total_anterior end),
     avaluo_exento_hab_proyectado decimal(20,0) as (variacion_avaluo * avaluo_exento_hab_anterior),
     avaluo_cambio_tasa_proyectado decimal(20,0) as (variacion_avaluo * avaluo_cambio_tasa_anterior),
+    avaluo_exento_hab_indicado decimal(20,0),
+    avaluo_cambio_tasa_indicado decimal(20,0),
+    avaluo_exento_hab decimal(20,0) as coalesce(avaluo_exento_hab_indicado, avaluo_exento_hab_proyectado),
+    avaluo_cambio_tasa decimal(20,0) as coalesce(avaluo_cambio_tasa_indicado, avaluo_cambio_tasa_proyectado),
     primary key (id),
     unique (eac, origen, simulacion)
+);
+
+create table sne
+(
+    id_simulacion mediumint not null default -1,
+    rol varchar(15) not null,
+    primary key (id_simulacion, rol)
 );
 
 create table sobretasa_predio

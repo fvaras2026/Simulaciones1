@@ -11,15 +11,26 @@ select l.rol,
  order by abs(l.factor_frente_fondo_1 - l.factor_frente_fondo_2) desc
  limit 100;
 
+select l.rol,
+       l.rol_actual,
+       l.num_linea,
+       l.factor_frente_fondo_1,
+       l.factor_frente_fondo_2
+  from sim_linea_comp l
+ where l.factor_frente_fondo_1 != l.factor_frente_fondo_2
+   and l.tipo_terreno = 1
+   and l.factor_frente_fondo_2 != 1;
+
 -- casos particulares
 select -- lin.id_simulacion,
-       pre.rol_actual,
-       pre.cod_comuna_actual,
-       pre.tipo,
+       pre.rol,
+       coalesce(pre.rol_actual, '-') rol_actual,
+       coalesce(pre.cod_comuna_actual, '-') cod_comuna_actual,
+       coalesce(pre.tipo, '-') tipo,
        lin.num_linea,
-       lin2.num_linea otras_lineas,
-       lin.cod_ah,
-       aho.superficie_maxima,
+       coalesce(lin2.num_linea, 0) otras_lineas,
+       coalesce(lin.cod_ah, '-') cod_ah,
+       coalesce(aho.superficie_maxima, 0) superficie_maxima,
        lin.superficie,
        lin.frente,
        lin.fondo,
@@ -45,22 +56,14 @@ select -- lin.id_simulacion,
        and lin2.tipo_terreno = 1
        and lin2.num_linea != lin.num_linea
  where lin.id_simulacion in (/* 34, */ 37)
-   and lin.rol in (
-           '022010671900037',
-           '011010010200083',
-           '022014500400010',
-           '011010016000008',
-           '011010038700004',
-           '012110681000014',
-           '011010049100015',
-           '022010519300002',
-           '021010008700048',
-           '011010051400023') 
+   and lin.factor_frente_fondo != lin_i.factor_frente_fondo
    and lin.tipo_terreno = 1
  order by lin.rol,
-       lin.num_linea,
-       lin.id_simulacion;
-       
+       lin.num_linea
+  into outfile '/Users/juancla/Proyectos/sii/simulaciones/simulaciones/46/out_frente_fondo.csv' 
+       fields optionally enclosed by '"' terminated by ';' 
+       lines terminated by '\n';
+
 -- datos calculo
 select p.id_simulacion,
        p.rol,

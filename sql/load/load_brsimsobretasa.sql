@@ -1,0 +1,2 @@
+-- TODO: programar esta carga, con roles que no tienen cobro de sobretasa:
+--    rol cnp (a15)

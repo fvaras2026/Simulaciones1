@@ -569,7 +569,6 @@ alter table sim_linea_comp add
         case when coalesce(factor_depreciacion_1,        -1) != coalesce(factor_depreciacion_2,        -1) then 0
              when coalesce(factor_guia_comercial_1,      -1) != coalesce(factor_guia_comercial_2,      -1) then 0
              when coalesce(factor_corrector_comercial_1, -1) != coalesce(factor_corrector_comercial_2, -1) then 0
-             when coalesce(factor_comunal_1,             -1) != coalesce(factor_comunal_2,             -1) then 0
              when coalesce(factor_otros_1,               -1) != coalesce(factor_otros_2,               -1) then 0
              when coalesce(cod_condicion_1,             '-') != coalesce(cod_condicion_1,             '-') then 0
              else 1
@@ -578,3 +577,47 @@ alter table sim_linea_comp add
 
 alter table sim_linea_comp add
     factores_iguales decimal(1,0) as (factores_terreno_iguales * factores_construccion_iguales);
+
+-- 30/nov/2021:
+
+update simulacion
+   set avaluo_exento_hab_anterior  =  44288552,
+       avaluo_cambio_tasa_anterior = 158173380
+ where id = 37;
+
+-- 01/12/2021
+
+alter table sim_linea
+    drop column cuoc_frente_fondo,
+    drop column fondo;
+
+alter table sim_linea
+    add fondo decimal(9,0) as (case when tipo in ('TA', 'TN') and frente > 0 then greatest(superficie / frente, 1) else 0 end),
+    add cuoc_frente_fondo decimal(8,3) as (case when tipo in ('TA', 'TN') and fondo > 0 then frente / fondo else 0 end);
+
+alter table simulacion
+    add avaluo_exento_hab_indicado decimal(20,0),
+    add avaluo_cambio_tasa_indicado decimal(20,0);
+
+alter table simulacion
+    add avaluo_exento_hab decimal(20,0) as (coalesce(avaluo_exento_hab_indicado, avaluo_exento_hab_proyectado)),
+    add avaluo_cambio_tasa decimal(20,0) as (coalesce(avaluo_cambio_tasa_indicado, avaluo_cambio_tasa_proyectado));
+
+update simulacion
+   set avaluo_exento_hab_anterior = 36845717,
+       avaluo_exento_hab_indicado = 44288552,
+       avaluo_cambio_tasa_anterior = 131591830,
+       avaluo_cambio_tasa_indicado = 158173380
+ where id in (-1, 37);
+
+alter table sim_predio
+change column hay_sobretasa hay_sobretasa decimal(1,0) null;
+
+create table dfl2 -- BRTMPREBDFL2
+(
+    id_simulacion mediumint not null default -1,
+    rol varchar(15),
+    fraccion_dfl2 decimal(5,4),
+    primary key (id_simulacion, rol)
+);
+
