@@ -89,7 +89,7 @@ begin
                coalesce(de_mon_avl_con, 0),
                coalesce(de_mon_avl_tot, 0),
                coalesce(de_mon_avl_exe, 0),
-               coalesce(de_mon_avl_glo_ant, 0)
+               coalesce(de_mon_avl_glo, 0)
           from stg_predio
          where de_cmn_cnp = l_cod_comuna;
 

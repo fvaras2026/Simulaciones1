@@ -1,0 +1,18 @@
+-- contribuciones
+
+load data infile '/Users/juancla/Proyectos/sii/simulaciones/simulaciones/46/BRMAECONTOT.txt' 
+into table factor_comercial
+character set utf8
+fields terminated by '|'
+lines terminated by '\n'
+(@linea)
+set 
+ cod_comuna = substr(@linea, 1, 5),
+ manzana = substr(@linea, 6, 5),
+ rol = substr(@linea, 1, 15),
+ num_linea = substr(@linea, 16, 4),
+ factor_guia = convert(substr(@linea, 20, 4), decimal(4)) / 100.0,
+ factor_corrector = convert(substr(@linea, 24, 4), decimal(4)) / 100.0
+;
+
+commit;

@@ -430,6 +430,18 @@ select sum(case when avaluo_total_i = avaluo_total_a then 1 else 0 end) num_pred
        and l.factores_iguales = 0
  where l.rol is null;
 
+/*
+select count(*)
+  from sim_predio pi
+  join sim_predio pa
+        on pa.id_simulacion = 37
+       and pa.rol = pi.rol
+ where pi.id_simulacion = 34
+   and not (abs(pa.avaluo_exento - pi.avaluo_exento) / pi.avaluo_exento <= 0.0001 or
+       pa.avaluo_exento = pi.avaluo_exento
+       );
+*/
+
 create view v_resumen_predio_factores_iguales as
 select sum(case when avaluo_total_i = avaluo_total_a then 1 else 0 end) num_predios_avaluo_ok,
        sum(case when abs(avaluo_total_a - avaluo_total_i) / avaluo_total_i <= 0.0001 then 1 else 0 end) num_predios_avaluo_ok_0001,

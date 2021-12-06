@@ -621,3 +621,11 @@ create table dfl2 -- BRTMPREBDFL2
     primary key (id_simulacion, rol)
 );
 
+create table sne
+(
+    id_simulacion mediumint not null default -1,
+    rol varchar(15) not null,
+    primary key (id_simulacion, rol)
+);
+
+

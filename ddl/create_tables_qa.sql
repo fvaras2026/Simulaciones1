@@ -94,9 +94,28 @@ create table sim_predio_comp(
     cod_comuna varchar(5) not null,
     cod_comuna_actual varchar(5) not null,
     factores_iguales decimal(1,0) not null,
-    avaluo decimal(20,0),
-    avaluo_exento decimal(20,0),
+    avaluo_1 decimal(20,0),
+    avaluo_2 decimal(20,0),
+    dif_avaluo decimal(20,0) as (abs(avaluo_1 - avaluo_2)),
+    dif_porc_avaluo decimal(20,4) as (
+        case when dif_avaluo = 0 then 0
+             when coalesce(avaluo_1, avaluo_2, 0) = 0 then 0
+             else dif_avaluo / coalesce(avaluo_1, avaluo_2)
+        end),
+    avaluo_exento_1 decimal(20,0),
+    avaluo_exento_2 decimal(20,0),
+    dif_avaluo_exento decimal(20,0) as (abs(avaluo_exento_1 - avaluo_exento_2)),
+    dif_porc_avaluo_exento decimal(20,4) as (
+        case when dif_avaluo_exento = 0 then 0
+             when coalesce(avaluo_exento_1, avaluo_exento_2, 0) = 0 then 0
+             else dif_avaluo_exento / coalesce(avaluo_exento_1, avaluo_exento_2)
+        end),
+    situacion_avaluo varchar(100) default '-',
+    situacion_avaluo_exento varchar(100) default '-',
     
     primary key (id_simulacion_1, id_simulacion_2, rol),
-    index idx_precmp_rol(rol)
+    index idx_precmp_rol(rol),
+    index idx_precmp_sit(situacion),
+    index idx_precmp_sia(situacion_avaluo),
+    index idx_precmp_sie(situacion_avaluo_exento)
 );
