@@ -56,7 +56,7 @@ create table sim_linea_comp(
              -- when coalesce(factor_comuna_ah_1,    -1) != coalesce(factor_comuna_ah_2,    -1) then 0
              -- when coalesce(cod_excepcion_1,      '-') != coalesce(cod_excepcion_2,      '-') then 0
              when coalesce(factor_excepcion_1,    -1) != coalesce(factor_excepcion_2,    -1) then 0
-             when coalesce(factor_frente_fondo_1, -1) != coalesce(factor_frente_fondo_2, -1) then 0
+             when cod_ah_1 is not null and coalesce(factor_frente_fondo_1, -1) != coalesce(factor_frente_fondo_2, -1) then 0
              when coalesce(factor_guia_terreno_1, -1) != coalesce(factor_guia_terreno_2, -1) then 0
              when coalesce(factor_superficie_1,   -1) != coalesce(factor_superficie_2,   -1) then 0
              when coalesce(factor_terreno_1,      -1) != coalesce(factor_terreno_2,      -1) then 0

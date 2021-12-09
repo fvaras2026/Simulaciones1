@@ -5,6 +5,7 @@ source sql/avaluo_exento/calcula_avaluo_exento.sql;
 source sql/avaluo_exento/calcula_avaluo_exento_anterior.sql;
 source sql/avaluo_exento/calcula_factor_exencion.sql;
 source sql/contribuciones/calcula_contribuciones.sql;
+source sql/contribuciones/calcula_contribuciones2.sql;
 source sql/lineas_construccion/calcula_avaluo_lineas_construccion.sql;
 source sql/lineas_construccion/calcula_factor_comercial.sql;
 source sql/lineas_construccion/calcula_factor_comunal.sql;

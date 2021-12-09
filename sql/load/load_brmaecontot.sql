@@ -1,18 +1,76 @@
 -- contribuciones
 
 load data infile '/Users/juancla/Proyectos/sii/simulaciones/simulaciones/46/BRMAECONTOT.txt' 
-into table factor_comercial
+into table sim_contribuciones2
 character set utf8
 fields terminated by '|'
 lines terminated by '\n'
-(@linea)
+(@cod_comuna,
+ @manzana,
+ @predio,
+ @pre_avl_total,
+ @pre_avl_exento,
+ @pre_avl_afecto,
+ @pre_avl_ajus,
+ @avl_total,
+ @avl_exento,
+ @avl_afecto,
+ @cnt_pre_neta,
+ @cnt_pre_adic,
+ @cnt_pre_sobretasa,
+ @cnt_pre_st_0275,
+ @cnt_pre_cuota_compara,
+ @cnt_pre_cbase,
+ @cnt_ind_cbase,
+ @cnt_pre_tot_pago,
+ @cnt_pre_concepto,
+ 
+ cont_neta_1,
+ cont_adicional,
+ cont_sobretasa,
+ 
+ @cnt_reav1_tot_sinb,
+ 
+ cont_externa_1,
+ 
+ @cnt_reav1_concepto,
+ 
+ cont_neta_2,
+ 
+ @cnt_reav2_adic,
+ @cnt_reav2_sobretasa,
+ @cnt_reav2_tot_sinb,
+ 
+ cont_externa_2,
+ 
+ @cnt_reav2_concepto,
+ @cnt_cod_dst,
+ @cnt_cod_ubi,
+ @cnt_ano_termex,
+ @cnt_simu,
+ @cnt_si_sne,
+ @cnt_afec_cofcom,
+ @cnt_si_dfl2,
+ @cnt_futuras,
+ @cnt_area_homog,
+ @cnt_asociado,
+ @cnt_padre,
+ @cnt_tipo_carta,
+ @cnt_eac_origen,
+ @cnt_ah_origen,
+ @cnt_contrib_bam,
+ @cnt_cod_exe_1,
+ @cnt_ano_term_cod_1,
+ @cnt_cod_exe_2,
+ @cnt_ano_term_cod_2,
+ @cnt_num_rut,
+ @cnt_dv_rut,
+ @cnt_comuna_cnp,
+ @cnt_manzana_cnp,
+ @cnt_predio_cnp
+ )
 set 
- cod_comuna = substr(@linea, 1, 5),
- manzana = substr(@linea, 6, 5),
- rol = substr(@linea, 1, 15),
- num_linea = substr(@linea, 16, 4),
- factor_guia = convert(substr(@linea, 20, 4), decimal(4)) / 100.0,
- factor_corrector = convert(substr(@linea, 24, 4), decimal(4)) / 100.0
+ rol = concat(@cnt_comuna_cnp, @cnt_manzana_cnp, @cnt_predio_cnp)
 ;
 
 commit;

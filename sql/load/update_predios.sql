@@ -27,6 +27,17 @@ begin
     commit;
 
     update predio_eac p
+       set p.tipo = 'CO'
+     where p.eac = p_eac
+       and p.tipo is null
+       and exists (select 1
+                     from participacion_bien_comun b
+                    where b.eac = p_eac
+                      and b.rol_predio = p.rol);
+    insert into log(texto) values('update predio_eac.tipo = ''CO'' realizado');
+    commit;
+
+    update predio_eac p
        set p.tipo = 'PA'
      where p.eac = p_eac
        and p.tipo is null

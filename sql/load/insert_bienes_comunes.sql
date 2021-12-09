@@ -24,6 +24,9 @@ begin
        ;
     declare continue handler for not found set l_done = true;
     
+    insert into log(texto) values('insert_bienes_comunes() operando...');
+    commit;
+
     open l_cur_comuna;
     read_loop: 
     loop
@@ -32,6 +35,9 @@ begin
         if l_done then
             leave read_loop;
         end if;
+
+        insert into log(texto) values(concat('insert into participacion_bien_comun operando, comuna ', l_cod_comuna));
+        commit;
 
         insert into participacion_bien_comun(
                eac,
@@ -48,15 +54,15 @@ begin
                 on bc2.comuna = bc.comuna
                and bc2.manzana = bc.manzana
                and bc2.predio = bc.predio 
-               and bc2.comuna_bc = bc.comuna_bc
-               and bc2.manzana_bc = bc.manzana_bc
-               and bc2.predio_bc = bc.predio_bc
+               -- and bc2.comuna_bc = bc.comuna_bc
+               -- and bc2.manzana_bc = bc.manzana_bc
+               -- and bc2.predio_bc = bc.predio_bc
                and bc2.eac > bc.eac
          where bc.comuna = l_cod_comuna
            and bc2.comuna is null
            and bc.eac in ('11', '12'); -- TODO: generalizar!
 
-        insert into log(texto) values(concat('insert into participacion_bien_comun realizado', l_cod_comuna));
+        insert into log(texto) values(concat('insert into participacion_bien_comun realizado, comuna ', l_cod_comuna));
         commit;
 
     end loop;

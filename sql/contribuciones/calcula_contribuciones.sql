@@ -59,7 +59,8 @@ begin
                         p.tasa_mayor * (p.avaluo_total - p.avaluo_exento)
                     end
                     * 0.5 -- cuota semestral
-     where p.id_simulacion = p_id_simulacion;
+     where p.id_simulacion = p_id_simulacion
+       and p.tipo not in ('BC', 'PA');
 
     insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_contribuciones.update 1/2 finalizado');
     commit;
@@ -69,7 +70,8 @@ begin
       join simulacion s
             on s.id = p_id_simulacion
        set p.cuota_base = greatest(p.cuota_comparacion, s.cuota_base_minima)
-     where p.id_simulacion = p_id_simulacion;
+     where p.id_simulacion = p_id_simulacion
+       and p.tipo not in ('BC', 'PA');
     
     insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_contribuciones.update 2/2 finalizado');
     commit;
@@ -116,7 +118,8 @@ begin
       left join beneficio_adulto_mayor bam
             on bam.id_simulacion = p_id_simulacion
            and bam.rol = p.rol
-     where p.id_simulacion = p_id_simulacion;
+     where p.id_simulacion = p_id_simulacion
+       and p.tipo not in ('BC', 'PA');
     
     insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_contribuciones.insert 1/2 finalizado');
     commit;

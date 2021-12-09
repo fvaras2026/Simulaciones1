@@ -406,10 +406,6 @@ begin
 
     insert into log(id_simulacion, texto) values(p_id_simulacion, 'tabla tasa_comuna iniciada');
     commit;
-
-    -- replicacion salidas
-    call crea_salidas(p_eac, p_id_simulacion);
-    commit;
 end;
 //
 

@@ -13,6 +13,7 @@ drop view if exists v_predio_ia cascade;
 drop view if exists v_predio_ia_factores_iguales cascade;
 drop view if exists v_resumen_predio cascade;
 drop view if exists v_resumen_predio_factores_iguales cascade;
+drop view if exists v_resumen_contrib cascade;
 
 /* create views */
 
@@ -127,8 +128,8 @@ select count(*) num_lineas,
        sum(case when coalesce(cod_ah_1, '-') = coalesce(cod_ah_2, '-') then 0 else 1 end) ah_dif,
        sum(case when factor_altura_1 = factor_altura_2 then 1 else 0 end) factor_altura_ok,
        sum(case when factor_altura_1 = factor_altura_2 then 0 else 1 end) factor_altura_dif,
-       sum(case when factor_comuna_ah_1 = factor_comuna_ah_2 then 1 else 0 end) factor_comuna_ah_ok,
-       sum(case when factor_comuna_ah_1 = factor_comuna_ah_2 then 0 else 1 end) factor_comuna_ah_dif,
+       sum(case when factor_comuna_ah_1 = factor_comuna_ah_2 or cod_ah_1 is null then 1 else 0 end) factor_comuna_ah_ok,
+       sum(case when factor_comuna_ah_1 = factor_comuna_ah_2 or cod_ah_1 is null then 0 else 1 end) factor_comuna_ah_dif,
        sum(case when factor_excepcion_1 = factor_excepcion_2 then 1 else 0 end) factor_excepcion_ok,
        sum(case when factor_excepcion_1 = factor_excepcion_2 then 0 else 1 end) factor_excepcion_dif,
        sum(case when factor_frente_fondo_1 = factor_frente_fondo_2 then 1 else 0 end) factor_frente_fondo_ok,
@@ -405,15 +406,15 @@ select pi.rol,
 
 create view v_resumen_predio as
 select sum(case when avaluo_total_i = avaluo_total_a then 1 else 0 end) num_predios_avaluo_ok,
-       sum(case when abs(avaluo_total_a - avaluo_total_i) / avaluo_total_i <= 0.0001 then 1 else 0 end) num_predios_avaluo_ok_0001,
        sum(case when avaluo_total_i = avaluo_total_a then 0 else 1 end) num_predios_avaluo_dif,
+       sum(case when abs(avaluo_total_a - avaluo_total_i) / avaluo_total_i <= 0.0001 then 1 else 0 end) num_predios_avaluo_ok_0001,
        sum(case when abs(avaluo_total_a - avaluo_total_i) / avaluo_total_i <= 0.0001 then 0 else 1 end) num_predios_avaluo_dif_0001,
        sum(case when avaluo_exento_i = avaluo_exento_a then 1 else 0 end) num_predios_avaluo_exento_ok,
+       sum(case when avaluo_exento_i = avaluo_exento_a then 0 else 1 end) num_predios_avaluo_exento_dif,
        sum(case when avaluo_exento_i = 0 and avaluo_exento_a = 0 then 1
                 when avaluo_exento_i = 0 then 0
                 when abs(avaluo_exento_a - avaluo_exento_i) / avaluo_exento_i <= 0.0001 then 1 
                 else 0 end) num_predios_avaluo_exento_ok_0001,
-       sum(case when avaluo_exento_i = avaluo_exento_a then 0 else 1 end) num_predios_avaluo_exento_dif,
        sum(case when avaluo_exento_i = 0 and avaluo_exento_a = 0 then 0
                 when avaluo_exento_i = 0 then 1
                 when abs(avaluo_exento_a - avaluo_exento_i) / avaluo_exento_i <= 0.0001 then 0
@@ -495,3 +496,23 @@ select p.rol,
  where l.rol is null
    and abs(p.avaluo_total_a - p.avaluo_total_i) / p.avaluo_total_i > 0.0001
  order by abs(p.avaluo_total_a - p.avaluo_total_i) / p.avaluo_total_i desc;
+ 
+create view v_resumen_contrib as
+select sum(case when a.cuota1 = i.cuota1 then 1 else 0 end) num_predios_cuota1_ok,
+       sum(case when a.cuota1 = i.cuota1 then 0 else 1 end) num_predios_cuota1_dif,
+       sum(case when abs(a.cuota1 - i.cuota1) / greatest(coalesce(i.cuota1, a.cuota1), 1) <= 0.0001 then 1 else 0 end) num_predios_cuota1_ok_0001,
+       sum(case when abs(a.cuota1 - i.cuota1) / greatest(coalesce(i.cuota1, a.cuota1), 1) <= 0.0001 then 0 else 1 end) num_predios_cuota1_dif_0001,
+       sum(case when a.cuota2 = i.cuota2 then 1 else 0 end) num_predios_cuota2_ok,
+       sum(case when a.cuota2 = i.cuota2 then 0 else 1 end) num_predios_cuota2_dif,
+       sum(case when abs(a.cuota2 - i.cuota2) / greatest(coalesce(i.cuota2, a.cuota2), 1) <= 0.0001 then 1 else 0 end) num_predios_cuota2_ok_0001,
+       sum(case when abs(a.cuota2 - i.cuota2) / greatest(coalesce(i.cuota2, a.cuota2), 1) <= 0.0001 then 0 else 1 end) num_predios_cuota2_dif_0001,
+       sum(a.cuota1) cuota1_a,
+       sum(i.cuota1) cuota1_i,
+       sum(a.cuota2) cuota2_a,
+       sum(i.cuota2) cuota2_i
+  from sim_contribuciones2 a
+  left join sim_contribuciones2 i
+        on i.id_simulacion = 34
+       and i.rol = a.rol
+ where a.id_simulacion = 37;
+ 
