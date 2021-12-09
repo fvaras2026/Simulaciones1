@@ -41,22 +41,32 @@ begin
             on s.id = p_id_simulacion
        set p.cuota_comparacion = 
                case when cod_destino = 'H' then
-                        p.tasa_menor_anterior * greatest(0, least(p.avaluo_total_anterior, s.avaluo_cambio_tasa_anterior)
-                                                            - p.avaluo_exento_anterior_ajustado
-                                                        )
-                      + p.tasa_mayor_anterior * greatest(0, p.avaluo_total_anterior 
-                                                            - greatest(s.avaluo_cambio_tasa_anterior, p.avaluo_exento_anterior_ajustado)
-                                                        )
+                        p.tasa_menor_anterior
+                        * 0.01
+                        * greatest(0, least(p.avaluo_total_anterior, s.avaluo_cambio_tasa_anterior)
+                                      - p.avaluo_exento_anterior_ajustado
+                                  )
+                      + p.tasa_mayor_anterior 
+                        * 0.01
+                        * greatest(0, p.avaluo_total_anterior 
+                                      - greatest(s.avaluo_cambio_tasa_anterior, p.avaluo_exento_anterior_ajustado)
+                                  )
                     else
-                        p.tasa_mayor_anterior * (p.avaluo_total_anterior - p.avaluo_exento_anterior_ajustado)
+                        p.tasa_mayor_anterior 
+                        * 0.01
+                        * (p.avaluo_total_anterior - p.avaluo_exento_anterior_ajustado)
                     end
                     * 0.5, -- cuota semestral
            p.cuota_sin_benef_alza_gradual =
                case when cod_destino = 'H' then
-                        p.tasa_menor * greatest(0, least(p.avaluo_total, s.avaluo_cambio_tasa) - p.avaluo_exento)
-                      + p.tasa_mayor * greatest(0, p.avaluo_total - greatest(s.avaluo_cambio_tasa, p.avaluo_exento))
+                        p.tasa_menor 
+                        * 0.01
+                        * greatest(0, least(p.avaluo_total, s.avaluo_cambio_tasa) - p.avaluo_exento)
+                      + p.tasa_mayor 
+                        * 0.01
+                        * greatest(0, p.avaluo_total - greatest(s.avaluo_cambio_tasa, p.avaluo_exento))
                     else
-                        p.tasa_mayor * (p.avaluo_total - p.avaluo_exento)
+                        p.tasa_mayor * 0.01 * (p.avaluo_total - p.avaluo_exento)
                     end
                     * 0.5 -- cuota semestral
      where p.id_simulacion = p_id_simulacion
