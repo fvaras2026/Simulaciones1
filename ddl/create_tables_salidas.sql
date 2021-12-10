@@ -11,6 +11,60 @@ drop table if exists sim_res_comuna_ah cascade;
 
 /* create tables */
 
+create table sal_linea(
+    id_simulacion mediumint not null,
+    simulacion varchar(4) not null,
+    tiempo varchar(10) not null,
+    rol varchar(15) not null,
+    rol_cnp varchar(15) not null,
+    tipo varchar(5) not null,
+    num_linea decimal(4,0) not null,
+    ano_construccion decimal(4,0),
+    cod_comuna varchar(5),
+    comuna varchar(100),
+    cod_direccion_regional varchar(5),
+    direccion_regional varchar(100),
+    cod_ah varchar(6),
+    superficie_maxima_ah decimal(12,2),
+    cod_destino_predio varchar(5),
+    destino_predio varchar(100),
+    cod_destino varchar(5),
+    destino varchar(100),
+    cod_clase varchar(5),
+    clase varchar(100),
+    calidad decimal(2,0),
+    superficie decimal(11,2),
+    numero_piso decimal(3,0),
+    frente decimal(8,2),
+    fondo decimal(9,0),
+
+    -- factores lineas terreno
+    factor_frente_fondo decimal(5,2),
+    factor_superficie decimal(5,2),
+    cod_excepcion varchar(5),
+    factor_excepcion decimal(4,2),
+    factor_altura decimal(5,2),
+    factor_comuna_ah decimal(5,2),
+    factor_guia_terreno decimal(5,2),
+    factor_terreno decimal(5,2),
+
+    -- factores lineas construccion
+    factor_depreciacion decimal(6,3),
+    factor_guia_comercial decimal(6,2),
+    factor_corrector_comercial decimal(6,2),
+    factor_comunal decimal(5,2),
+    factor_otros decimal(6,2),
+    cod_condicion varchar(5),
+    factor_condicion decimal(5,2),
+
+    valor_unitario decimal(10,2),
+
+    avaluo_anterior decimal(20,0),
+    avaluo decimal(20,0),
+
+    primary key (id_simulacion, tiempo, rol, tipo, num_linea)
+);
+
 create table sal_predio(
     id_simulacion mediumint not null,
     simulacion varchar(4) not null,

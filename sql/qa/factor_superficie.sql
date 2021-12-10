@@ -8,7 +8,7 @@ select l.rol,
  where l.factor_superficie_1 != l.factor_superficie_2
    and l.tipo_terreno = 1;
 
--- casos particulares
+-- caso general
 select p.rol_actual,
        p.cod_comuna_actual,
        p.tipo,
@@ -43,14 +43,20 @@ select p.rol_actual,
        and fs.cod_ah = l.cod_ah
  where l.id_simulacion = 37
    and l.tipo_terreno = 1
-   and l.rol in (
+   and l.factor_superficie != li.factor_superficie
+   and fs.id_simulacion is null
+   /* and l.rol in (
            '023010095300032',
            '041010265600001',
            '055020019000001',
            '061090052800150',
            '084010200000047',
-           '151520963200002')
- order by l.rol;
+           '151520963200002') */
+ order by l.rol
+  into outfile '/Users/juancla/Proyectos/sii/simulaciones/simulaciones/46/analisis/coef_superficie.csv' 
+       fields optionally enclosed by '"' terminated by ';' 
+       lines terminated by '\n';
+ ;
 
 -- datos calculo
 select p.id_simulacion,

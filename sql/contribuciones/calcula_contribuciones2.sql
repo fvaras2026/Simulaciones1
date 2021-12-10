@@ -39,22 +39,25 @@ begin
     update sim_predio p
       join simulacion s
             on s.id = p_id_simulacion
+      join eac_base e
+            on e.eac = s.eac
+           and e.eac_base = p.eac_base 
        set p.cuota_comparacion = 
                case when cod_destino = 'H' then
                         p.tasa_menor_anterior
                         * 0.01
-                        * greatest(0, least(p.avaluo_total_anterior, s.avaluo_cambio_tasa_anterior)
+                        * greatest(0, least(p.avaluo_total_anterior * e.factor_actualizacion, s.avaluo_cambio_tasa_anterior)
                                       - p.avaluo_exento_anterior_ajustado
                                   )
                       + p.tasa_mayor_anterior 
                         * 0.01
-                        * greatest(0, p.avaluo_total_anterior 
+                        * greatest(0, p.avaluo_total_anterior * e.factor_actualizacion
                                       - greatest(s.avaluo_cambio_tasa_anterior, p.avaluo_exento_anterior_ajustado)
                                   )
                     else
                         p.tasa_mayor_anterior 
                         * 0.01
-                        * (p.avaluo_total_anterior - p.avaluo_exento_anterior_ajustado)
+                        * (p.avaluo_total_anterior * e.factor_actualizacion - p.avaluo_exento_anterior_ajustado)
                     end
                     * 0.5, -- cuota semestral
            p.cuota_sin_benef_alza_gradual =

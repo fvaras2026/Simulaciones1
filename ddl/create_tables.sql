@@ -341,6 +341,7 @@ create table linea
     calidad decimal(2,0),
     cod_condicion varchar(5),
     factor_condicion decimal(5,2) default 1,
+    avaluo decimal(20),
     primary key (eac, rol, tipo, num_linea)
 );
 
