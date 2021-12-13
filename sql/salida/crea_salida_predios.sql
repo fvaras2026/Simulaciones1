@@ -76,18 +76,12 @@ begin
                avaluo_construccion_anterior,
                avaluo_total_anterior,
                avaluo_exento_anterior,
-               -- avaluo_afecto_anterior,
                avaluo_afecto_anterior,
                afecto_anterior,
-               -- avaluo_exento_comuna_anterior,
                avaluo_exento_comuna_anterior,
-               -- avaluo_exento_factor_anterior,
                avaluo_exento_factor_anterior,
-               -- avaluo_exento_partes_anterior,
                avaluo_exento_partes_anterior,
-               -- avaluo_exento_habita_anterior,
                avaluo_exento_habita_anterior,
-               -- avaluo_exento_anterior_ajustado,
                avaluo_exento_anterior_ajustado,
                avaluo_terreno,
                avaluo_construccion,
@@ -107,7 +101,9 @@ begin
                hay_sobretasa,
                cuota_comparacion,
                cuota_base,
-               cuota_sin_benef_alza_gradual)
+               cuota_sin_benef_alza_gradual,
+               cuota1,
+               cuota2)
         select sp.id_simulacion,
                concat(s.origen, lpad(s.simulacion, 3, '0')) as simulacion,
                'simulado' as tiempo,
@@ -156,15 +152,10 @@ begin
                -- sp.avaluo_total_anterior - sp.avaluo_exento_anterior_ajustado as avaluo_afecto_anterior,
                e.factor_actualizacion * (pe.avaluo_total_anterior - pe.avaluo_exento_anterior) as avaluo_afecto_anterior,
                case when pe.avaluo_total_anterior > pe.avaluo_exento_anterior then 1 else 0 end as afecto_anterior,
-               -- sp.avaluo_exento_comuna_anterior,
                0 as avaluo_exento_comuna_anterior,
-               -- sp.avaluo_exento_factor_anterior,
                0 as avaluo_exento_factor_anterior,
-               -- sp.avaluo_exento_partes_anterior,
                0 as avaluo_exento_partes_anterior,
-               -- sp.avaluo_exento_habita_anterior,
                0 as avaluo_exento_habita_anterior,
-               -- sp.avaluo_exento_anterior_ajustado,
                0 as avaluo_exento_anterior_ajustado,
                sp.avaluo_lineas_terreno as avaluo_terreno,
                sp.avaluo_lineas_construccion as avaluo_construccion,
@@ -184,7 +175,9 @@ begin
                sp.hay_sobretasa,
                sp.cuota_comparacion,
                sp.cuota_base,
-               sp.cuota_sin_benef_alza_gradual
+               sp.cuota_sin_benef_alza_gradual,
+               sc.cuota1,
+               sc.cuota2
           from sim_predio sp
           join simulacion s on s.id = sp.id_simulacion
           join eac on eac.eac = s.eac
@@ -194,6 +187,7 @@ begin
           left join direccion_regional dr on dr.cod_direccion_regional = c.cod_direccion_regional
           left join destino d on d.cod_destino = sp.cod_destino
           left join caso_excepcional ce on ce.cod_excepcion = sp.cod_excepcion
+          left join sim_contribuciones2 sc on sc.id_simulacion = p_id_simulacion and sc.rol = sp.rol 
           -- left join exencion e1 on e1.cod_exencion = sp.cod_exencion1
           -- left join exencion e2 on e2.cod_exencion = sp.cod_exencion2
          where sp.id_simulacion = p_id_simulacion
@@ -280,7 +274,9 @@ begin
                hay_sobretasa,
                cuota_comparacion,
                cuota_base,
-               cuota_sin_benef_alza_gradual)
+               cuota_sin_benef_alza_gradual,
+               cuota1,
+               cuota2)
         select sp.id_simulacion,
                concat(s.origen, lpad(s.simulacion, 3, '0')) as simulacion,
                'actual' as tiempo,
@@ -351,7 +347,9 @@ begin
                0 as hay_sobretasa,
                0 as cuota_comparacion,
                0 as cuota_base,
-               0 as cuota_sin_benef_alza_gradual
+               0 as cuota_sin_benef_alza_gradual,
+               sc.cuota1,
+               sc.cuota2
           from sim_predio sp
           join simulacion s on s.id = sp.id_simulacion
           join eac on eac.eac = s.eac
@@ -361,6 +359,7 @@ begin
           left join direccion_regional dr on dr.cod_direccion_regional = c.cod_direccion_regional
           left join destino d on d.cod_destino = sp.cod_destino
           left join caso_excepcional ce on ce.cod_excepcion = sp.cod_excepcion
+          left join sim_contribuciones2 sc on sc.id_simulacion = p_id_simulacion and sc.rol = sp.rol 
           -- left join exencion e1 on e1.cod_exencion = pe.cod_exencion1
           -- left join exencion e2 on e2.cod_exencion = pe.cod_exencion2
          where sp.id_simulacion = p_id_simulacion
