@@ -1,6 +1,7 @@
 delimiter ;
 drop procedure if exists crea_simulacion;
 drop procedure if exists crea_simulacion_particular;
+drop procedure if exists inicializa_simulacion;
 
 delimiter //
 create 
@@ -73,10 +74,22 @@ begin
 
     -- se obtiene id simulacion insertada
     set p_id_simulacion = last_insert_id();
-     
+
     insert into log(id_simulacion, texto) values(p_id_simulacion, 'simulacion creada');
     commit;
 
+    call inicializa_simulacion(p_id_simulacion);
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'simulacion inicializada');
+    commit;
+end;
+//
+
+create 
+-- definer = jnavarro
+procedure inicializa_simulacion(
+    p_id_simulacion int
+) modifies sql data
+begin
     -- replicacion entradas
 
     insert into area_homogenea(

@@ -685,3 +685,9 @@ create table sal_linea(
 
     primary key (id_simulacion, tiempo, rol, tipo, num_linea)
 );
+
+-- 13/12/2021:
+
+alter table sal_predio
+    add cuota1 decimal(20,0),
+    add cuota2 decimal(20,0);

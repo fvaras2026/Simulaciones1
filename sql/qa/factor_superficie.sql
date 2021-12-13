@@ -53,7 +53,7 @@ select p.rol_actual,
            '084010200000047',
            '151520963200002') */
  order by l.rol
-  into outfile '/Users/juancla/Proyectos/sii/simulaciones/simulaciones/46/analisis/coef_superficie.csv' 
+  into outfile '/Users/juancla/Proyectos/sii/simulaciones/simulaciones/46/analisis/coef_superficie_general.csv' 
        fields optionally enclosed by '"' terminated by ';' 
        lines terminated by '\n';
  ;
