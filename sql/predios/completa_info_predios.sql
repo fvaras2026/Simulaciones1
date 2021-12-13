@@ -45,7 +45,73 @@ begin
          where p.id_simulacion = p_id_simulacion
            and p.cod_comuna = l_cod_comuna;
 
-        insert into log(texto) values(concat('informacion predios comuna ', l_cod_comuna, ' registrada'));
+        insert into log(texto) values(concat('update predios 1/3, comuna ', l_cod_comuna, ' registrada'));
+        commit;
+
+        update sim_predio p
+          join sim_predio_compuesto ch
+                on ch.id_simulacion = p_id_simulacion
+               and ch.rol_predio = p.rol
+          join sim_predio h
+                on h.id_simulacion = p_id_simulacion
+               and h.cod_comuna = l_cod_comuna
+               and h.cod_ah is not null
+               and h.tipo = 'PA'
+               and h.rol = ch.rol_parte
+          left join sim_predio_compuesto ch2
+                on ch2.id_simulacion = p_id_simulacion
+               and ch2.rol_predio = p.rol
+          left join sim_predio h2
+                on h2.id_simulacion = p_id_simulacion
+               and h2.cod_comuna = l_cod_comuna
+               and h2.cod_ah is not null
+               and h2.tipo = 'PA'
+               and h2.rol = ch2.rol_parte
+               and h2.rol != h.rol
+               and (coalesce(h2.avaluo_total, 0) > coalesce(h.avaluo_total, 0) or
+                    (coalesce(h2.avaluo_total, 0) = coalesce(h.avaluo_total, 0) and h2.rol > h.rol)
+                   ) 
+		   set p.cod_ah = h.cod_ah
+         where p.id_simulacion = p_id_simulacion
+           and p.cod_comuna = l_cod_comuna
+           and p.cod_ah is null
+           and p.tipo = 'RP'
+           and h2.rol is null;
+
+        insert into log(texto) values(concat('update predios 2/3, comuna ', l_cod_comuna, ' registrada'));
+        commit;
+
+        update sim_predio p
+          join sim_participacion_bien_comun bc
+                on bc.id_simulacion = p_id_simulacion
+               and bc.rol_predio = p.rol
+          join sim_predio h
+                on h.id_simulacion = p_id_simulacion
+               and h.cod_comuna = l_cod_comuna
+               and h.cod_ah is not null
+               and h.tipo = 'BC'
+               and h.rol = bc.rol_bien_comun
+          left join sim_participacion_bien_comun bc2
+                on bc2.id_simulacion = p_id_simulacion
+               and bc2.rol_predio = p.rol
+          left join sim_predio h2
+                on h2.id_simulacion = p_id_simulacion
+               and h2.cod_comuna = l_cod_comuna
+               and h2.cod_ah is not null
+               and h2.tipo = 'BC'
+               and h2.rol = bc2.rol_bien_comun
+               and h2.rol != h.rol
+               and (coalesce(h2.avaluo_total * bc2.factor_prorrateo, 0) > coalesce(h.avaluo_total * bc.factor_prorrateo, 0) or
+                    (coalesce(h2.avaluo_total * bc2.factor_prorrateo, 0) = coalesce(h.avaluo_total * bc.factor_prorrateo, 0) and h2.rol > h.rol)
+                   ) 
+		   set p.cod_ah = h.cod_ah
+         where p.id_simulacion = p_id_simulacion
+           and p.cod_comuna = l_cod_comuna
+           and p.cod_ah is null
+           and p.tipo = 'CO'
+           and h2.rol is null;
+
+        insert into log(texto) values(concat('update predios 3/3, comuna ', l_cod_comuna, ' registrada'));
         commit;
 
         update sim_linea l
@@ -57,7 +123,7 @@ begin
          where l.id_simulacion = p_id_simulacion
            and l.cod_comuna = l_cod_comuna;
 
-        insert into log(texto) values(concat('informacion lineas comuna ', l_cod_comuna, ' registrada'));
+        insert into log(texto) values(concat('update lineas, comuna ', l_cod_comuna, ' registrada'));
         commit;
 
     end loop;
