@@ -125,16 +125,16 @@ begin
                sl.avaluo
                
           from sim_predio sp
-          join simulacion s on s.id = sp.id_simulacion
+          join simulacion s on s.id = p_id_simulacion
           join eac on eac.eac = s.eac
-          join sim_linea sl on sl.id_simulacion = sp.id_simulacion and sl.rol = sp.rol
+          join sim_linea sl on sl.id_simulacion = p_id_simulacion and sl.rol = sp.rol
           left join linea l on l.eac = eac.eac and l.rol = sp.rol and l.tipo = sl.tipo and l.num_linea = sl.num_linea
-          left join comuna c on c.cod_comuna = sl.cod_comuna
+          left join comuna c on c.cod_comuna = l_cod_comuna
           left join direccion_regional dr on dr.cod_direccion_regional = c.cod_direccion_regional
-          left join area_homogenea ah on ah.id_simulacion = sp.id_simulacion and ah.cod_comuna = c.cod_comuna and ah.cod_ah = sl.cod_ah
+          left join area_homogenea ah on ah.id_simulacion = p_id_simulacion and ah.cod_comuna = l_cod_comuna and ah.cod_ah = sl.cod_ah
           left join destino dp on dp.cod_destino = sp.cod_destino
           left join destino dl on dl.cod_destino = sl.cod_destino
-          left join clase cl on cl.id_simulacion = sp.id_simulacion and cl.cod_clase = sl.cod_clase
+          left join clase cl on cl.id_simulacion = p_id_simulacion and cl.cod_clase = sl.cod_clase
 
          where sp.id_simulacion = p_id_simulacion
            and sp.cod_comuna = l_cod_comuna
@@ -243,16 +243,16 @@ begin
                l.avaluo
 
           from sim_predio sp
-          join simulacion s on s.id = sp.id_simulacion
+          join simulacion s on s.id = p_id_simulacion
           join eac on eac.eac = s.eac
-          join sim_linea sl on sl.id_simulacion = sp.id_simulacion and sl.rol = sp.rol
+          join sim_linea sl on sl.id_simulacion = p_id_simulacion and sl.rol = sp.rol
           left join linea l on l.eac = eac.eac and l.rol = sp.rol and l.tipo = sl.tipo and l.num_linea = sl.num_linea
-          left join comuna c on c.cod_comuna = sl.cod_comuna
+          left join comuna c on c.cod_comuna = l_cod_comuna
           left join direccion_regional dr on dr.cod_direccion_regional = c.cod_direccion_regional
-          left join area_homogenea ah on ah.id_simulacion = sp.id_simulacion and ah.cod_comuna = c.cod_comuna and ah.cod_ah = sl.cod_ah
+          left join area_homogenea ah on ah.id_simulacion = p_id_simulacion and l_cod_comuna = c.cod_comuna and ah.cod_ah = sl.cod_ah
           left join destino dp on dp.cod_destino = sp.cod_destino
           left join destino dl on dl.cod_destino = sl.cod_destino
-          left join clase cl on cl.id_simulacion = sp.id_simulacion and cl.cod_clase = sl.cod_clase
+          left join clase cl on cl.id_simulacion = p_id_simulacion and cl.cod_clase = sl.cod_clase
           
          where sp.id_simulacion = p_id_simulacion
            and sp.cod_comuna = l_cod_comuna
