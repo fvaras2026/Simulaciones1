@@ -51,7 +51,8 @@ begin
                factor_otros,
                cod_clase,
                calidad,
-               cod_condicion)
+               cod_condicion,
+               avaluo)
         select p_eac,
                concat(dec_cmn_cnp, dec_mnz_cnp, dec_prd_cnp) as rol,
                case when dec_tipo_lin = 'C' then 'CO' else 'TN' end as tipo,
@@ -68,7 +69,8 @@ begin
                dec_cfc_otro,
                dec_cod_cls_cons,
                convert(dec_cod_cld_cons, decimal(2,0)) calidad,
-               dec_cod_cnd_esp
+               dec_cod_cnd_esp,
+               dec_avaluo
           from stg_linea
          where dec_cmn_cnp = c_cod_comuna;
  
