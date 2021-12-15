@@ -70,6 +70,7 @@ lines terminated by '\n'
  @cnt_predio_cnp
  )
 set 
+ id_simulacion = 37, 
  rol = concat(@cnt_comuna_cnp, @cnt_manzana_cnp, @cnt_predio_cnp)
 ;
 
