@@ -37,6 +37,7 @@ begin
         insert into linea(
                eac,
                rol,
+               eac_base,
                tipo,
                num_linea,
                ano_construccion,
@@ -55,6 +56,7 @@ begin
                avaluo)
         select p_eac,
                concat(dec_cmn_cnp, dec_mnz_cnp, dec_prd_cnp) as rol,
+               dec_cod_eac,
                case when dec_tipo_lin = 'C' then 'CO' else 'TN' end as tipo,
                dec_nro,
                dec_ano_cons,

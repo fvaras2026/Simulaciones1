@@ -325,6 +325,7 @@ create table linea
 (
     eac varchar(10) not null,
     rol varchar(15) not null,
+    eac_base varchar(10) not null,
     tipo varchar(5) not null check (tipo in ('CO','TA','TN')) comment 'CO (construccion), TA (terreno agricola), TN (terreno no agricola)',
     num_linea decimal(4,0) not null,
     ano_construccion decimal(4,0),

@@ -121,7 +121,7 @@ begin
                sl.factor_condicion,
 
                sl.valor_unitario,
-               l.avaluo avaluo_anterior,
+               e.factor_actualizacion * l.avaluo as avaluo_anterior,
                sl.avaluo
                
           from sim_predio sp
@@ -129,6 +129,7 @@ begin
           join eac on eac.eac = s.eac
           join sim_linea sl on sl.id_simulacion = p_id_simulacion and sl.rol = sp.rol
           left join linea l on l.eac = eac.eac and l.rol = sp.rol and l.tipo = sl.tipo and l.num_linea = sl.num_linea
+          left join eac_base e on e.eac_base = l.eac_base
           left join comuna c on c.cod_comuna = l_cod_comuna
           left join direccion_regional dr on dr.cod_direccion_regional = c.cod_direccion_regional
           left join area_homogenea ah on ah.id_simulacion = p_id_simulacion and ah.cod_comuna = l_cod_comuna and ah.cod_ah = sl.cod_ah
@@ -240,13 +241,15 @@ begin
 
                0 as valor_unitario,
                0 as avaluo_anterior,
-               l.avaluo
+               e.factor_actualizacion * l.avaluo as avaluo
 
           from sim_predio sp
           join simulacion s on s.id = p_id_simulacion
           join eac on eac.eac = s.eac
           join sim_linea sl on sl.id_simulacion = p_id_simulacion and sl.rol = sp.rol
           left join linea l on l.eac = eac.eac and l.rol = sp.rol and l.tipo = sl.tipo and l.num_linea = sl.num_linea
+          left join eac_base e on e.eac_base = l.eac_base
+
           left join comuna c on c.cod_comuna = l_cod_comuna
           left join direccion_regional dr on dr.cod_direccion_regional = c.cod_direccion_regional
           left join area_homogenea ah on ah.id_simulacion = p_id_simulacion and l_cod_comuna = ah.cod_comuna and ah.cod_ah = sl.cod_ah
