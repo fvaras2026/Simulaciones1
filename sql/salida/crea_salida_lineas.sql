@@ -128,7 +128,7 @@ begin
           join simulacion s on s.id = p_id_simulacion
           join eac on eac.eac = s.eac
           join sim_linea sl on sl.id_simulacion = p_id_simulacion and sl.rol = sp.rol
-          left join linea l on l.eac = eac.eac and l.rol = sp.rol and l.tipo = sl.tipo and l.num_linea = sl.num_linea
+          left join linea l on l.eac = eac.eac and l.rol = sl.rol and l.tipo = sl.tipo and l.num_linea = sl.num_linea
           left join eac_base e on e.eac_base = l.eac_base
           left join comuna c on c.cod_comuna = l_cod_comuna
           left join direccion_regional dr on dr.cod_direccion_regional = c.cod_direccion_regional
@@ -247,7 +247,7 @@ begin
           join simulacion s on s.id = p_id_simulacion
           join eac on eac.eac = s.eac
           join sim_linea sl on sl.id_simulacion = p_id_simulacion and sl.rol = sp.rol
-          left join linea l on l.eac = eac.eac and l.rol = sp.rol and l.tipo = sl.tipo and l.num_linea = sl.num_linea
+          left join linea l on l.eac = eac.eac and l.rol = sl.rol and l.tipo = sl.tipo and l.num_linea = sl.num_linea
           left join eac_base e on e.eac_base = l.eac_base
 
           left join comuna c on c.cod_comuna = l_cod_comuna
