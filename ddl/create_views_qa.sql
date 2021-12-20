@@ -429,7 +429,8 @@ select sum(case when avaluo_total_i = avaluo_total_a then 1 else 0 end) num_pred
        and l.id_simulacion_2 = 37
        and l.rol = p.rol
        and l.factores_iguales = 0
- where l.rol is null;
+ where l.rol is null
+   and p.tipo_a not in ('BC', 'PA');
 
 /*
 select count(*)
@@ -511,8 +512,18 @@ select sum(case when a.cuota1 = i.cuota1 then 1 else 0 end) num_predios_cuota1_o
        sum(a.cuota2) cuota2_a,
        sum(i.cuota2) cuota2_i
   from sim_contribuciones2 a
+  join sim_predio p
+        on p.id_simulacion = 37
+       and p.rol = a.rol
+       and p.tipo not in ('BC', 'PA')
   left join sim_contribuciones2 i
         on i.id_simulacion = 34
        and i.rol = a.rol
- where a.id_simulacion = 37;
+  left join sim_linea_comp l
+        on l.id_simulacion_1 = 34
+       and l.id_simulacion_2 = 37
+       and l.rol = p.rol
+       and l.factores_iguales = 0
+ where a.id_simulacion = 37
+   and l.rol is null;
  
