@@ -110,12 +110,33 @@ create table sim_predio_comp(
              when coalesce(avaluo_exento_1, avaluo_exento_2, 0) = 0 then 0
              else dif_avaluo_exento / coalesce(avaluo_exento_1, avaluo_exento_2)
         end),
+
+    cuota_comparacion_1 decimal(20),
+    cuota_comparacion_2 decimal(20),
+    cuota_base_1 decimal(20),
+    cuota_base_2 decimal(20),
+    cuota_sin_benef_alza_gradual_1 decimal(20),
+    cuota_sin_benef_alza_gradual_2 decimal(20),
+    cuota1_1 decimal(20),
+    cuota1_2 decimal(20),
+    cuota2_1 decimal(20),
+    cuota2_2 decimal(20),
+
     situacion_avaluo varchar(100) default '-',
     situacion_avaluo_exento varchar(100) default '-',
+    situacion_cuota_comp varchar(100) default '-',
+    situacion_cuota_base varchar(100) default '-',
+    situacion_cuota_sin_benef_ag varchar(100) default '-',
+    situacion_cuota1 varchar(100) default '-',
+    situacion_cuota2 varchar(100) default '-',
     
     primary key (id_simulacion_1, id_simulacion_2, rol),
     index idx_precmp_rol(rol),
-    index idx_precmp_sit(situacion),
     index idx_precmp_sia(situacion_avaluo),
-    index idx_precmp_sie(situacion_avaluo_exento)
+    index idx_precmp_sie(situacion_avaluo_exento),
+    index idx_precmp_scc(situacion_cuota_comp),
+    index idx_precmp_scb(situacion_cuota_base),
+    index idx_precmp_scs(situacion_cuota_sin_benef_ag),
+    index idx_precmp_sc1(situacion_cuota1),
+    index idx_precmp_sc2(situacion_cuota2)
 );

@@ -9,31 +9,6 @@ procedure insert_sim_predios(
 )
 modifies sql data
 begin
-    declare c_cod_comuna varchar(5);
-    declare done int default false;
-    declare cur_comuna cursor for
-     select cod_comuna
-       from comuna
-    /*
-      where cod_comuna in ('01201',   -- Iquique
-                           '01211',   -- Alto Hospicio
-                           '03201',   -- Copiapo
-                           '05301',   -- Valparaiso
-                           '14505')   -- Padre Hurtado
-    */
-    ;
-    
-    declare continue handler for not found set done = true;
-    
-    open cur_comuna;
-    read_loop: 
-    loop
-        
-        fetch cur_comuna into c_cod_comuna;
-        if done then
-            leave read_loop;
-        end if;
-
         insert into sim_predio(
                id_simulacion,
                rol,
@@ -121,15 +96,10 @@ begin
                0, -- avaluo exento anterior
                0, -- hay reavaluo
                0  -- hay sobretasa
-          from stg_predio
-         where de_cmn_cnp = c_cod_comuna;
+          from stg_predio;
 
-        insert into log(texto) values(concat('insert into sim_predio ', c_cod_comuna, ' realizado'));
+        insert into log(texto) values(concat('insert into sim_predio realizado'));
         commit;
-
-    end loop;
-    
-    close cur_comuna;
 end;
 //
 
