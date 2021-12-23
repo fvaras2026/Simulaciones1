@@ -175,6 +175,25 @@ create table sim_contribuciones2
 (
     id_simulacion mediumint not null default -1,
     rol varchar(15) not null,
+
+    cnt_pre_avl_total decimal(20,0),
+    cnt_pre_avl_exento decimal(20,0),
+    cnt_pre_avl_afecto decimal(20,0),
+    cnt_pre_avl_exe_ajus decimal(20,0),
+    cnt_reav_avl_total decimal(20,0),
+    cnt_reav_avl_exento decimal(20,0),
+    cnt_reav_avl_afecto decimal(20,0),
+
+    cnt_pre_neta decimal(20,0),
+    cnt_pre_adic decimal(20,0),
+    cnt_pre_sobretasa decimal(20,0),
+    cnt_pre_st_0275 decimal(20,0),
+    cnt_pre_cuota_compara decimal(20,0),
+    cnt_pre_cbase decimal(20,0),
+    cnt_ind_cbase decimal(20,0),
+    cnt_pre_tot_pago decimal(20,0),
+    cnt_pre_concepto varchar(1),
+
     cont_sin_benef_alza_gradual decimal(20,0) not null,
     cont_adicional decimal(20,0) not null,
     cont_sobretasa decimal(20,0) not null,
