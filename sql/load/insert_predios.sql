@@ -57,6 +57,12 @@ begin
                superficie,
                -- anulacion_sobretasa, -- pendiente
                -- esta_abandonado,
+               
+               anulacion_sobretasa,
+               tipo_abandono,
+               inicio_sobretasa,
+               fin_sobretasa,
+
                ano_vigencia_desde,
                ano_vigencia_hasta,
                piso_maximo,
@@ -76,8 +82,12 @@ begin
                de_cod_dst,
                de_ubc,
                de_sup_terreno,
-               -- de_tip_anul_sobret, -- se usa para algo?
-               -- de_ind_abandono, -- ver formato!
+               
+               de_tip_anul_sobret,
+               de_ind_abandono,
+               de_per_ini_stasa,
+               de_ia_per_term,
+               
                nullif(ano_vigencia_desde, 0),
                nullif(ano_vigencia_hasta, 0),
                de_piso_max,

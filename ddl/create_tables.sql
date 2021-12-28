@@ -70,6 +70,22 @@ create table beneficio_adulto_mayor
     primary key (id_simulacion, rol)
 );
 
+-- predios exentos de sobretasa
+create table brsimsobretasa
+(
+    id_simulacion mediumint not null default -1,
+    rol varchar(15) not null,
+    primary key (id_simulacion, rol)
+);
+
+-- predios con sobretasa
+create table brtmpnosne
+(
+    id_simulacion mediumint not null default -1,
+    rol varchar(15) not null,
+    primary key (id_simulacion, rol)
+);
+
 create table calidad
 (
     id_simulacion mediumint not null default -1,
@@ -411,8 +427,10 @@ create table predio_eac
     cod_ubicacion varchar(5) check (cod_ubicacion is null or cod_ubicacion in ('E','R','U')) comment 'R (rural), U (urbana), E (extension urbana)',
     afecto decimal(1,0),
     superficie decimal(10,0),
-    anulacion_sobretasa varchar(5) check (anulacion_sobretasa is null or anulacion_sobretasa in ('PE','SI')) comment 'PE (prohibicion de edificar), SI (siniestro)',
-    esta_abandonado decimal(1,0),
+    anulacion_sobretasa varchar(5),
+    tipo_abandono varchar(5),
+    inicio_sobretasa decimal(5,0),
+    fin_sobretasa decimal(5,0),
     ano_vigencia_desde decimal(4,0),
     ano_vigencia_hasta decimal(4,0),
     piso_maximo decimal(3,0),
@@ -492,6 +510,7 @@ create table simulacion
     unique (eac, origen, simulacion)
 );
 
+/*
 create table sne
 (
     id_simulacion mediumint not null default -1,
@@ -505,6 +524,7 @@ create table sobretasa_predio
     rol varchar(15) not null,
     primary key (id_simulacion, rol)
 );
+*/
 
 create table stg_bien_comun -- SIMPARBCM
 (

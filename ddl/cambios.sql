@@ -691,3 +691,21 @@ create table sal_linea(
 alter table sal_predio
     add cuota1 decimal(20,0),
     add cuota2 decimal(20,0);
+
+-- 27/12/2021:
+
+alter table predio_eac
+    drop column esta_abandonado,
+    drop column anulacion_sobretasa;
+
+alter table predio_eac
+    add anulacion_sobretasa varchar(5),
+    add tipo_abandono varchar(5),
+    add inicio_sobretasa decimal(5,0),
+    add fin_sobretasa decimal(5,0);
+
+alter table sim_predio
+    add anulacion_sobretasa varchar(5),
+    add tipo_abandono varchar(5),
+    add inicio_sobretasa decimal(5,0),
+    add fin_sobretasa decimal(5,0);

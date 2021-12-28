@@ -38,6 +38,10 @@ begin
            avaluo_exento_anterior,
            avaluo_global,
            hay_reavaluo,
+           anulacion_sobretasa,
+           tipo_abandono,
+           inicio_sobretasa,
+           fin_sobretasa,
            hay_sobretasa)
     select p_id_simulacion,
            pea.rol,
@@ -71,6 +75,10 @@ begin
            coalesce(pea.avaluo_exento_anterior, 0),
            pea.avaluo_global,
            0, -- hay_reavaluo,
+           anulacion_sobretasa,
+           tipo_abandono,
+           inicio_sobretasa,
+           fin_sobretasa,
            0  -- hay_sobretasa
       from predio_eac pea
       join predio pre

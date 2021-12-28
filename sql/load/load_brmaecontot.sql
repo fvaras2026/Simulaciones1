@@ -8,28 +8,27 @@ lines terminated by '\n'
 (@cod_comuna,
  @manzana,
  @predio,
- @pre_avl_total,
- @pre_avl_exento,
- @pre_avl_afecto,
- @pre_avl_ajus,
- @avl_total,
- @avl_exento,
- @avl_afecto,
- @cnt_pre_neta,
- @cnt_pre_adic,
- @cnt_pre_sobretasa,
- @cnt_pre_st_0275,
- @cnt_pre_cuota_compara,
- @cnt_pre_cbase,
- @cnt_ind_cbase,
- @cnt_pre_tot_pago,
- @cnt_pre_concepto,
+ cnt_pre_avl_total,
+ cnt_pre_avl_exento,
+ cnt_pre_avl_afecto,
+ cnt_pre_avl_exe_ajus,
+ cnt_reav_avl_total,
+ cnt_reav_avl_exento,
+ cnt_reav_avl_afecto,
+ cnt_pre_neta,
+ cnt_pre_adic,
+ cnt_pre_sobretasa,
+ cnt_pre_st_0275,
+ cnt_pre_cuota_compara,
+ cnt_pre_cbase,
+ cnt_ind_cbase,
+ cnt_pre_tot_pago,
+ cnt_pre_concepto,
  
  cont_neta_1,
  cont_adicional,
  cont_sobretasa,
- 
- @cnt_reav1_tot_sinb,
+ cont_sin_benef_alza_gradual,
  
  cont_externa_1,
  
@@ -70,7 +69,7 @@ lines terminated by '\n'
  @cnt_predio_cnp
  )
 set 
- id_simulacion = 37, 
+ id_simulacion = 34, 
  rol = concat(@cnt_comuna_cnp, @cnt_manzana_cnp, @cnt_predio_cnp)
 ;
 

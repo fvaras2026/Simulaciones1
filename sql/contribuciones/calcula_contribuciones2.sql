@@ -1,5 +1,6 @@
 delimiter ;
 drop procedure if exists calcula_contribuciones2;
+drop procedure if exists calcula_contribuciones2_rol;
 
 delimiter //
 create 
@@ -75,7 +76,7 @@ begin
      where p.id_simulacion = p_id_simulacion
        and p.tipo not in ('BC', 'PA');
 
-    insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_contribuciones2.update 1/2 finalizado');
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_contribuciones2.update 1/3 finalizado');
     commit;
 
     -- se calcula cuota base = max(cuota_comparacion, cuota_base_minima)
@@ -85,8 +86,26 @@ begin
        set p.cuota_base = greatest(p.cuota_comparacion, s.cuota_base_minima)
      where p.id_simulacion = p_id_simulacion
        and p.tipo not in ('BC', 'PA');
-    
-    insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_contribuciones2.update 2/2 finalizado');
+
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_contribuciones2.update 2/3 finalizado');
+    commit;
+
+    -- se determina que predios tienen sobretasa
+    update sim_predio p
+      join brtmpnosne s
+            on s.id_simulacion = p_id_simulacion
+           and s.rol = p.rol 
+      left join brsimsobretasa n
+            on n.id_simulacion = p_id_simulacion
+           and n.rol = p.rol 
+       set p.hay_sobretasa = 1
+     where p.id_simulacion = p_id_simulacion
+       and n.id_simulacion is null
+       and coalesce(p.anulacion_sobretasa, '_') not in ('T', 'U')
+       and not (coalesce(p.tipo_abandono, '_') in ('F', 'S') and 
+                p.fin_sobretasa >= 20221 /* por ahora en duro el ano, TODO: generalizar! */);
+
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_contribuciones2.update 3/3 finalizado');
     commit;
 
     -- se obtiene maximo incremento de cuota anual
@@ -94,6 +113,154 @@ begin
       into l_max_incremento_cuota_anual
       from simulacion s
      where s.id = p_id_simulacion;
+
+    insert into sim_contribuciones2(
+           id_simulacion,
+           rol,
+           cont_sin_benef_alza_gradual,
+           cont_adicional,
+           cont_sobretasa,
+           cont_neta_bam,
+           cont_adicional_bam,
+           cont_sobretasa_bam,
+           cont_neta_1,
+           cont_neta_2
+           )
+    select p.id_simulacion,
+           p.rol,
+           p.cuota_sin_benef_alza_gradual,
+           coalesce(s.factor_contribucion_adicional, 0.00025)
+               * 0.5                -- cuota semestral
+               * case when p.cod_destino = 'H' then
+                     greatest(0, p.avaluo_total - greatest(p.avaluo_exento, s.avaluo_cambio_tasa))
+                 else
+                     p.avaluo_total - p.avaluo_exento
+                 end,
+           case when p.hay_sobretasa = 1 then p.cuota_sin_benef_alza_gradual else 0 end,
+           bam.contribucion_neta,
+           bam.contribucion_adicional,
+           bam.contribucion_sobretasa,
+           least(p.cuota_sin_benef_alza_gradual, p.cuota_base * (1 + coalesce(s.max_incremento_cuota_1, 0.25))),
+           least(
+               least(p.cuota_sin_benef_alza_gradual, 
+                     p.cuota_base * (1 + coalesce(s.max_incremento_cuota_1, 0.25))) 
+               * (1 + l_max_incremento_cuota_anual), 
+               p.cuota_sin_benef_alza_gradual)
+      from sim_predio p
+      join simulacion s
+            on s.id = p_id_simulacion
+      join eac e 
+            on e.eac = s.eac
+      left join beneficio_adulto_mayor bam
+            on bam.id_simulacion = p_id_simulacion
+           and bam.rol = p.rol
+     where p.id_simulacion = p_id_simulacion
+       and p.tipo not in ('BC', 'PA');
+    
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_contribuciones2.insert finalizado');
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_contribuciones2() finalizado');
+    commit;
+end;
+//
+
+create 
+-- definer = jnavarro 
+procedure calcula_contribuciones2_rol(
+    p_id_simulacion int,
+    p_rol varchar(15)
+) modifies sql data
+begin
+    declare l_cuota int;
+    declare l_max_incremento_cuota_anual decimal(5,3);
+
+    -- se calcula cuota de comparacion (inicial) y cuota sin beneficio alza gradual (tope)
+    update sim_predio p
+      join simulacion s
+            on s.id = p_id_simulacion
+      join eac_base e
+            on e.eac = s.eac
+           and e.eac_base = p.eac_base 
+       set p.cuota_comparacion = 
+               case when cod_destino = 'H' then
+                        p.tasa_menor_anterior
+                        * 0.01
+                        * greatest(0, least(p.avaluo_total_anterior * e.factor_actualizacion, s.avaluo_cambio_tasa_anterior)
+                                      - p.avaluo_exento_anterior_ajustado
+                                  )
+                      + p.tasa_mayor_anterior 
+                        * 0.01
+                        * greatest(0, p.avaluo_total_anterior * e.factor_actualizacion
+                                      - greatest(s.avaluo_cambio_tasa_anterior, p.avaluo_exento_anterior_ajustado)
+                                  )
+                    else
+                        p.tasa_mayor_anterior 
+                        * 0.01
+                        * (p.avaluo_total_anterior * e.factor_actualizacion - p.avaluo_exento_anterior_ajustado)
+                    end
+                    * 0.5, -- cuota semestral
+           p.cuota_sin_benef_alza_gradual =
+               case when cod_destino = 'H' then
+                        p.tasa_menor 
+                        * 0.01
+                        * greatest(0, least(p.avaluo_total, s.avaluo_cambio_tasa) - p.avaluo_exento)
+                      + p.tasa_mayor 
+                        * 0.01
+                        * greatest(0, p.avaluo_total - greatest(s.avaluo_cambio_tasa, p.avaluo_exento))
+                    else
+                        p.tasa_mayor * 0.01 * (p.avaluo_total - p.avaluo_exento)
+                    end
+                    * 0.5 -- cuota semestral
+     where p.id_simulacion = p_id_simulacion
+       and p.rol = p_rol
+       and p.tipo not in ('BC', 'PA');
+
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_contribuciones2.update 1/3 finalizado');
+    commit;
+
+    -- se calcula cuota base = max(cuota_comparacion, cuota_base_minima)
+    update sim_predio p
+      join simulacion s
+            on s.id = p_id_simulacion
+       set p.cuota_base = greatest(p.cuota_comparacion, s.cuota_base_minima)
+     where p.id_simulacion = p_id_simulacion
+       and p.rol = p_rol
+       and p.tipo not in ('BC', 'PA');
+    
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_contribuciones2.update 2/3 finalizado');
+    commit;
+
+    -- se determina si predio tiene sobretasa
+    update sim_predio p
+       set p.hay_sobretasa = null
+     where p.id_simulacion = p_id_simulacion
+       and p.rol = p_rol;
+    update sim_predio p
+      join brtmpnosne s
+            on s.id_simulacion = p_id_simulacion
+           and s.rol = p.rol 
+      left join brsimsobretasa n
+            on n.id_simulacion = p_id_simulacion
+           and n.rol = p.rol 
+       set p.hay_sobretasa = 1
+     where p.id_simulacion = p_id_simulacion
+       and p.rol = p_rol
+       and n.id_simulacion is null
+       and coalesce(p.anulacion_sobretasa, '_') not in ('T', 'U')
+       and not (coalesce(p.tipo_abandono, '_') in ('F', 'S') and 
+                p.fin_sobretasa >= 20221 /* por ahora en duro el ano, TODO: generalizar! */);
+
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_contribuciones2.update 3/3 finalizado');
+    commit;
+
+    -- se obtiene maximo incremento de cuota anual
+    select coalesce(max_incremento_cuota_anual, 0.1)
+      into l_max_incremento_cuota_anual
+      from simulacion s
+     where s.id = p_id_simulacion;
+
+    delete from sim_contribuciones2
+     where id_simulacion = p_id_simulacion
+       and rol = p_rol;
 
     insert into sim_contribuciones2(
            id_simulacion,

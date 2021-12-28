@@ -130,6 +130,28 @@ begin
     insert into log(id_simulacion, texto) values(p_id_simulacion, 'tabla beneficio_adulto_mayor iniciada');
     commit;
 
+    insert into brsimsobretasa(
+           id_simulacion,
+           rol)
+    select p_id_simulacion,
+           rol
+      from brsimsobretasa
+     where id_simulacion = -1;
+
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'tabla brsimsobretasa iniciada');
+    commit;
+
+    insert into brtmpnosne(
+           id_simulacion,
+           rol)
+    select p_id_simulacion,
+           rol
+      from brtmpnosne
+     where id_simulacion = -1;
+
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'tabla brtmpnosne iniciada');
+    commit;
+
     insert into grupo_comunal(
            id_simulacion,
            cod_grupo_comunal,
