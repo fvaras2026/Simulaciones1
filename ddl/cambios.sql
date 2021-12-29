@@ -721,3 +721,10 @@ update sim_predio s
        s.inicio_sobretasa = p.inicio_sobretasa,
        s.fin_sobretasa = p.fin_sobretasa
  where s.id_simulacion = 37;
+
+-- 29/12/2021:
+alter table sim_predio
+    add rol_bc varchar(15),
+    add factor_prorrateo_bc decimal(8,6),
+    add avaluo_bc decimal(20,0),
+    add avaluo_bc_prorrateado decimal(20,0);

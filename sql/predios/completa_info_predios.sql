@@ -105,10 +105,13 @@ begin
                and (coalesce(h2.avaluo_total * bc2.factor_prorrateo, 0) > coalesce(h.avaluo_total * bc.factor_prorrateo, 0) or
                     (coalesce(h2.avaluo_total * bc2.factor_prorrateo, 0) = coalesce(h.avaluo_total * bc.factor_prorrateo, 0) and h2.rol > h.rol)
                    ) 
-		   set p.cod_ah = h.cod_ah
+		   set p.cod_ah = coalesce(p.cod_ah, h.cod_ah),
+               p.rol_bc = h.rol,
+               p.factor_prorrateo_bc = bc.factor_prorrateo,
+               p.avaluo_bc = h.avaluo_total,
+               p.avaluo_bc_prorrateado = h.avaluo_total * bc.factor_prorrateo
          where p.id_simulacion = p_id_simulacion
            and p.cod_comuna = l_cod_comuna
-           and p.cod_ah is null
            and p.tipo = 'CO'
            and h2.rol is null;
 
