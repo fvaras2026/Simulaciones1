@@ -14,16 +14,9 @@ begin
     declare l_cur_comuna cursor for
      select cod_comuna
        from comuna
-      /* 
-      where cod_comuna in ('01201',   -- Iquique
-                           '01211',   -- Alto Hospicio
-                           '03201',   -- Copiapo
-                           '05301',   -- Valparaiso
-                           '14505')   -- Padre Hurtado 
-      */
-       ;
+      order by cod_comuna;
     declare continue handler for not found set l_done = true;
-    
+
     insert into log(texto) values('insert_bienes_comunes() operando...');
     commit;
 

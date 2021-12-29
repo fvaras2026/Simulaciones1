@@ -1,111 +1,66 @@
 delimiter ;
-drop procedure if exists insert_bienes_comunes;
+drop procedure if exists insert_sim_bienes_comunes;
 
 delimiter //
 create 
 -- definer = jnavarro 
-procedure insert_bienes_comunes(
+procedure insert_sim_bienes_comunes(
     p_id_simulacion int
 )
 modifies sql data
 begin
-    declare c_cod_comuna varchar(5);
-    declare done int default false;
-    declare cur_comuna cursor for
+    declare l_cod_comuna varchar(5);
+    declare l_done int default false;
+    declare l_cur_comuna cursor for
      select cod_comuna
-       from comuna;
-    declare continue handler for not found set done = true;
+       from comuna
+      order by cod_comuna;
+    declare continue handler for not found set l_done = true;
+
+    insert into log(texto) values('insert_sim_bienes_comunes() operando...');
+    commit;
     
-    open cur_comuna;
+    open l_cur_comuna;
     read_loop: 
     loop
         
-        fetch cur_comuna into c_cod_comuna;
-        if done then
+        fetch l_cur_comuna into l_cod_comuna;
+        if l_done then
             leave read_loop;
         end if;
 
-        insert into sim_predio(
+        insert into log(texto) values(concat('insert into sim_participacion_bien_comun operando, comuna ', l_cod_comuna));
+        commit;
+
+        insert into sim_participacion_bien_comun(
                id_simulacion,
-               rol,
-               eac_base,
-               -- tipo, -- pendiente
-               cod_comuna,
-               manzana,
-               num_predio,
-               cod_destino,
-               cod_ubicacion,
-               superficie,
-               ano_vigencia_desde,
-               ano_vigencia_hasta,
-               piso_maximo,
-               cod_exencion1,
-               ano_exencion1,
-               factor_exencion1,
-               cod_exencion2,
-               ano_exencion2,
-               factor_exencion2,
-               avaluo_lineas_terreno,
-               avaluo_lineas_construccion,
-               avaluo_total_externo,
-               avaluo_exento_externo,
-               avaluo_global,
-               factor_avaluo_global,
-               
-               -- otros
-               tasa_menor_anterior,
-               tasa_mayor_anterior,
-               tasa_menor,
-               tasa_mayor,
-               avaluo_total_anterior,
-               avaluo_exento_anterior,
-               hay_reavaluo,
-               hay_sobretasa
+               rol_predio,
+               rol_bien_comun,
+               factor_prorrateo
                )
         select p_id_simulacion,
-               concat(de_cmn_cnp, de_mnz_cnp, de_prd_cnp) as rol,
-               de_cod_eac,
-               de_cmn_cnp,
-               de_mnz_cnp,
-               de_prd_cnp,
-               -- tipo
-               de_cod_dst,
-               de_ubc,
-               0, -- por ahora
-               substr(de_cod_per_vgn_ini, 1, 4), -- parece incluir ano y semestre! se usa para algo?
-               substr(de_cod_per_vgn_fin, 1, 4), -- parece incluir ano y semestre! se usa para algo?
-               de_piso_max,
-               nullif(de_cod_exen_1, '000') de_cod_exen_1,
-               nullif(de_ano_ter_exen_1, 0) de_ano_ter_exen_1,
-               coalesce(porc_exe_1 / 100.0, 0),
-               nullif(de_cod_exen_2, '000') de_cod_exen_2,
-               nullif(de_ano_ter_exen_2, 0) de_ano_ter_exen_2,
-               coalesce(porc_exe_2 / 100.0, 0),
-               coalesce(de_mon_avl_ter, 0),
-               coalesce(de_mon_avl_con, 0),
-               coalesce(de_mon_avl_tot, 0),
-               coalesce(de_mon_avl_exe, 0),
-               coalesce(de_mon_avl_glo, 0),
-               1,
-               
-               -- otros
-               0, -- tasa menor anterior
-               0, -- tasa mayor anterior
-               0, -- tasa menor 
-               0, -- tasa mayor
-               0, -- avaluo total anterior
-               0, -- avaluo exento anterior
-               0, -- hay reavaluo
-               0  -- hay sobretasa
-          from stg_predio
-         where de_cmn_cnp = c_cod_comuna;
+               concat(bc.comuna, bc.manzana, bc.predio),
+               concat(bc.comuna_bc, bc.manzana_bc, bc.predio_bc),
+               bc.factor_prorrateo
+          from stg_bien_comun bc
+          left join stg_bien_comun bc2
+                on bc2.comuna = bc.comuna
+               and bc2.manzana = bc.manzana
+               and bc2.predio = bc.predio 
+               -- and bc2.comuna_bc = bc.comuna_bc
+               -- and bc2.manzana_bc = bc.manzana_bc
+               -- and bc2.predio_bc = bc.predio_bc
+               and bc2.eac > bc.eac
+         where bc.comuna = l_cod_comuna
+           and bc2.comuna is null
+           and bc.eac in ('11', '12'); -- TODO: generalizar!
 
-        insert into log(texto) values(concat('insert into sim_predio realizado', c_cod_comuna));
+        insert into log(texto) values(concat('insert into sim_participacion_bien_comun realizado, comuna ', l_cod_comuna));
         commit;
 
     end loop;
     
-    close cur_comuna;
+    close l_cur_comuna;
 end;
 //
 

@@ -146,8 +146,8 @@ begin
          group by pbc.rol_predio) t
             on t.rol = p.rol  
            set p.cod_ah = t.cod_ah
-         where p.id_simulacion = p_id_simulacion
-           and p.cod_ah is null;
+     where p.id_simulacion = p_id_simulacion
+       and p.cod_ah is null;
 
     insert into log(texto) values(concat('update cod_ah de copropiedades finalizado'));
     commit;

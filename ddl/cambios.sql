@@ -709,3 +709,15 @@ alter table sim_predio
     add tipo_abandono varchar(5),
     add inicio_sobretasa decimal(5,0),
     add fin_sobretasa decimal(5,0);
+
+-- esto luego de haber realizado la carga del catastro, 
+-- con sql/catastro/reinicio_catastro.sql y sql/catastro/load_catastro.sql
+update sim_predio s
+  join predio_eac p
+        on p.eac = '14'
+       and p.rol = s.rol
+   set s.anulacion_sobretasa = p.anulacion_sobretasa,
+       s.tipo_abandono = p.tipo_abandono,
+       s.inicio_sobretasa = p.inicio_sobretasa,
+       s.fin_sobretasa = p.fin_sobretasa
+ where s.id_simulacion = 37;
