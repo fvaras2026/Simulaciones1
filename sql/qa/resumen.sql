@@ -22,6 +22,12 @@ select *
        fields optionally enclosed by '"' terminated by ';' 
        lines terminated by '\n';
 
+select *
+  from v_resumen_contrib_factores_iguales
+  into outfile '/Users/juancla/Proyectos/sii/simulaciones/simulaciones/46/analisis/rsm_contribucion_factores_iguales.csv' 
+       fields optionally enclosed by '"' terminated by ';' 
+       lines terminated by '\n';
+
 select a.rol,
        a.cuota1,
        a.cuota2,

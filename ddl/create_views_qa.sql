@@ -14,6 +14,7 @@ drop view if exists v_predio_ia_factores_iguales cascade;
 drop view if exists v_resumen_predio cascade;
 drop view if exists v_resumen_predio_factores_iguales cascade;
 drop view if exists v_resumen_contrib cascade;
+drop view if exists v_resumen_contrib_factores_iguales cascade;
 
 /* create views */
 
@@ -500,17 +501,52 @@ select p.rol,
  
 create view v_resumen_contrib as
 select sum(case when a.cuota1 = i.cuota1 then 1 else 0 end) num_predios_cuota1_ok,
-       sum(case when a.cuota1 = i.cuota1 then 0 else 1 end) num_predios_cuota1_dif,
        sum(case when abs(a.cuota1 - i.cuota1) / greatest(coalesce(i.cuota1, a.cuota1), 1) <= 0.0001 then 1 else 0 end) num_predios_cuota1_ok_0001,
+       sum(case when a.cuota1 = i.cuota1 then 0 else 1 end) num_predios_cuota1_dif,
        sum(case when abs(a.cuota1 - i.cuota1) / greatest(coalesce(i.cuota1, a.cuota1), 1) <= 0.0001 then 0 else 1 end) num_predios_cuota1_dif_0001,
+       0 as error_exacto_1,
+       0 as error_tolerancia_1,
        sum(case when a.cuota2 = i.cuota2 then 1 else 0 end) num_predios_cuota2_ok,
-       sum(case when a.cuota2 = i.cuota2 then 0 else 1 end) num_predios_cuota2_dif,
        sum(case when abs(a.cuota2 - i.cuota2) / greatest(coalesce(i.cuota2, a.cuota2), 1) <= 0.0001 then 1 else 0 end) num_predios_cuota2_ok_0001,
+       sum(case when a.cuota2 = i.cuota2 then 0 else 1 end) num_predios_cuota2_dif,
        sum(case when abs(a.cuota2 - i.cuota2) / greatest(coalesce(i.cuota2, a.cuota2), 1) <= 0.0001 then 0 else 1 end) num_predios_cuota2_dif_0001,
+       0 as error_exacto_2,
+       0 as error_tolerancia_2,
        sum(a.cuota1) cuota1_a,
        sum(i.cuota1) cuota1_i,
+       0 as dif_1,
        sum(a.cuota2) cuota2_a,
-       sum(i.cuota2) cuota2_i
+       sum(i.cuota2) cuota2_i,
+       0 as dif_2
+  from sim_contribuciones2 a
+  join sim_predio p
+        on p.id_simulacion = 37
+       and p.rol = a.rol
+       and p.tipo not in ('BC', 'PA')
+  left join sim_contribuciones2 i
+        on i.id_simulacion = 34
+       and i.rol = a.rol
+ where a.id_simulacion = 37;
+
+create view v_resumen_contrib_factores_iguales as
+select sum(case when a.cuota1 = i.cuota1 then 1 else 0 end) num_predios_cuota1_ok,
+       sum(case when abs(a.cuota1 - i.cuota1) / greatest(coalesce(i.cuota1, a.cuota1), 1) <= 0.0001 then 1 else 0 end) num_predios_cuota1_ok_0001,
+       sum(case when a.cuota1 = i.cuota1 then 0 else 1 end) num_predios_cuota1_dif,
+       sum(case when abs(a.cuota1 - i.cuota1) / greatest(coalesce(i.cuota1, a.cuota1), 1) <= 0.0001 then 0 else 1 end) num_predios_cuota1_dif_0001,
+       0 as error_exacto_1,
+       0 as error_tolerancia_1,
+       sum(case when a.cuota2 = i.cuota2 then 1 else 0 end) num_predios_cuota2_ok,
+       sum(case when abs(a.cuota2 - i.cuota2) / greatest(coalesce(i.cuota2, a.cuota2), 1) <= 0.0001 then 1 else 0 end) num_predios_cuota2_ok_0001,
+       sum(case when a.cuota2 = i.cuota2 then 0 else 1 end) num_predios_cuota2_dif,
+       sum(case when abs(a.cuota2 - i.cuota2) / greatest(coalesce(i.cuota2, a.cuota2), 1) <= 0.0001 then 0 else 1 end) num_predios_cuota2_dif_0001,
+       0 as error_exacto_2,
+       0 as error_tolerancia_2,
+       sum(a.cuota1) cuota1_a,
+       sum(i.cuota1) cuota1_i,
+       0 as dif_1,
+       sum(a.cuota2) cuota2_a,
+       sum(i.cuota2) cuota2_i,
+       0 as dif_2
   from sim_contribuciones2 a
   join sim_predio p
         on p.id_simulacion = 37
