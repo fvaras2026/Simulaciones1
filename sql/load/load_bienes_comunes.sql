@@ -4,6 +4,7 @@ into table stg_bien_comun
 character set utf8
 fields terminated by '|'
 lines terminated by '\n'
+ignore 1 rows
 (eac,
  comuna,
  manzana,
@@ -12,6 +13,8 @@ lines terminated by '\n'
  comuna_bc,
  manzana_bc,
  predio_bc,
+ cnp,
+ pos,
  @factor_prorrateo)
 set 
  factor_prorrateo = replace(@factor_prorrateo, ',', '.')
