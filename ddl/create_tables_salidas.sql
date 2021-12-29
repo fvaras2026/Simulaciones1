@@ -388,11 +388,17 @@ create table sim_predio
     tasa_mayor decimal(5,3) not null,
 
     -- datos de linea de terreno
-    cod_ah varchar(6),
+    cod_ah varchar(6), -- ah de linea de terreno, de parte, o de bien comun
     factor_altura decimal(5,2),
     cod_excepcion varchar(5),
     factor_excepcion decimal(4,2),
 
+    -- datos bien comun
+    rol_bc varchar(15),
+    factor_prorrateo_bc decimal(8,6),
+    avaluo_bc decimal(20,0),
+    avaluo_bc_prorrateado decimal(20,0),
+    
     avaluo_terreno_anterior decimal(20,0),
     avaluo_construccion_anterior decimal(20,0),
     avaluo_total_anterior decimal(20,0) not null,
