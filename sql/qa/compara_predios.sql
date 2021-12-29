@@ -26,7 +26,7 @@ begin
             leave read_loop;
         end if;
 
-		call compara_predios_comuna(p_id_simulacion_1, p_id_simulacion_2, p_cod_comuna);
+		call compara_predios_comuna(p_id_simulacion_1, p_id_simulacion_2, l_cod_comuna);
     end loop;
     
     close l_cur_comuna;
