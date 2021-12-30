@@ -13,9 +13,16 @@ begin
     declare l_cod_comuna varchar(5);
     declare l_done int default false;
     declare l_cur_comuna cursor for
-     select cod_comuna
-       from comuna
-      order by cod_comuna;
+     select c.cod_comuna
+       from comuna c
+      where not exists(
+                select 1
+                  from sim_predio_comp p
+                 where p.id_simulacion_1 = p_id_simulacion_1
+                   and p.id_simulacion_2 = p_id_simulacion_2
+                   and p.cod_comuna = c.cod_comuna
+            ) 
+      order by c.cod_comuna;
     declare continue handler for not found set l_done = true;
 
     open l_cur_comuna;

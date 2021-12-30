@@ -53,7 +53,7 @@ begin
                and bc2.eac > bc.eac
          where bc.comuna = l_cod_comuna
            and bc2.comuna is null
-           and bc.eac in ('11', '12'); -- TODO: generalizar!
+           and bc.eac = '14'; -- TODO: generalizar!
 
         insert into log(texto) values(concat('insert into sim_participacion_bien_comun realizado, comuna ', l_cod_comuna));
         commit;
