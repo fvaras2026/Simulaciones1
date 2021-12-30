@@ -135,6 +135,8 @@ begin
     close l_cur_comuna;
 
     -- asocia a predio cod_ah de bien comun, cuando predio.cod_ah es null
+    
+    /*
     update sim_predio p
       join (
            select pbc.rol_predio rol,
@@ -151,7 +153,28 @@ begin
            set p.cod_ah = t.cod_ah
      where p.id_simulacion = p_id_simulacion
        and p.cod_ah is null;
+    */
 
+    truncate table tmp_predio_ah;
+    
+    insert into tmp_predio_ah(rol, cod_ah)
+    select pbc.rol_predio rol,
+           min(bc.cod_ah) cod_ah
+      from sim_predio bc
+      join sim_participacion_bien_comun pbc
+            on pbc.id_simulacion = p_id_simulacion
+           and pbc.rol_bien_comun = bc.rol
+     where bc.id_simulacion = p_id_simulacion
+       and bc.tipo = 'BC'
+       and bc.cod_ah is not null
+     group by pbc.rol_predio;
+        
+    update sim_predio p
+      join tmp_predio_ah t on t.rol = p.rol  
+       set p.cod_ah = t.cod_ah
+     where p.id_simulacion = p_id_simulacion
+       and p.cod_ah is null;
+      
     insert into log(texto) values(concat('update cod_ah de copropiedades finalizado'));
     commit;
 
