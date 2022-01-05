@@ -2,7 +2,7 @@ delete
   from beneficio_adulto_mayor
  where id_simulacion = -1;
 
-load data infile '/Users/juancla/Proyectos/sii/simulaciones/simulaciones/46/PLANOS_USUARIO/BRTMPADUMAY.txt' 
+load data infile 'import/PLANOS_USUARIO/BRTMPADUMAY.txt' 
 into table beneficio_adulto_mayor
 character set utf8
 fields terminated by '|'

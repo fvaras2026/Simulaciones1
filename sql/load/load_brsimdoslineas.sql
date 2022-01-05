@@ -3,7 +3,7 @@ delete
  where id_simulacion = -1
    and num_linea is not null;
 
-load data infile '/Users/juancla/Proyectos/sii/simulaciones/simulaciones/46/PLANOS_USUARIO/BRSIMDOSLINEAS.txt' 
+load data infile 'import/PLANOS_USUARIO/BRSIMDOSLINEAS.txt' 
 into table datos_linea_terreno
 character set utf8
 fields terminated by '|'

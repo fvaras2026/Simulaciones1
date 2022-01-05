@@ -2,7 +2,7 @@ delete
   from factor_ah
  where id_simulacion = -1;
 
-load data infile '/Users/juancla/Proyectos/sii/simulaciones/simulaciones/46/PLANOS_USUARIO/BRSNECOEF.txt' 
+load data infile 'import/PLANOS_USUARIO/BRSNECOEF.txt' 
 into table factor_ah
 character set utf8
 fields terminated by '|'
@@ -15,6 +15,7 @@ set
 
 commit;
 
+-- se actualiza area_homogenea, por si este script se ejecutara con independencia del resto
 update area_homogenea a
   join factor_ah f
         on f.id_simulacion = -1

@@ -1,6 +1,6 @@
 -- contribuciones
 
-load data infile '/Users/juancla/Proyectos/sii/simulaciones/simulaciones/46/BRMAECONTOT.txt' 
+load data infile 'import/BRMAECONTOT.txt' 
 into table sim_contribuciones2
 character set utf8
 fields terminated by '|'

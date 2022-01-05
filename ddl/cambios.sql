@@ -728,3 +728,9 @@ alter table sim_predio
     add factor_prorrateo_bc decimal(8,6),
     add avaluo_bc decimal(20,0),
     add avaluo_bc_prorrateado decimal(20,0);
+
+-- 05/01/2022:
+create table stg_sobretasa
+(
+    rol varchar(15) not null
+);

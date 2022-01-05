@@ -1,10 +1,10 @@
 delimiter ;
-drop procedure if exists carga_catastro;
+drop procedure if exists inesrt_catastro;
 
 delimiter //
 create 
 -- definer = jnavarro 
-procedure carga_catastro(
+procedure insert_catastro(
     p_eac varchar(10)
 )
 modifies sql data
@@ -42,7 +42,9 @@ begin
     insert into log(texto) values('predios insertados');
     commit;
 
-    -- TODO: insertar bienes!
+    call insert_bienes_comunes(p_eac);
+    insert into log(texto) values('bienes comunes insertados');
+    commit;
 
     call update_predios(p_eac);
     insert into log(texto) values('predios actualizados');

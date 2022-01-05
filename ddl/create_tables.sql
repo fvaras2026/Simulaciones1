@@ -686,6 +686,11 @@ create table stg_predio -- BRMAEPREEAC
     de_sup_terreno decimal(12,2)
 );
 
+create table stg_sobretasa
+(
+    rol varchar(15) not null
+);
+
 create table tasa_comuna
 (
     id_simulacion mediumint not null default -1,

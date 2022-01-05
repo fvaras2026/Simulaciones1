@@ -1,4 +1,4 @@
-load data infile '/Users/Shared/data/simulacion/BRMAECONTOT.TXT' 
+load data infile 'import/BRMAECONTOT.TXT' 
 into table stg_contribucion
 character set utf8
 fields terminated by '|' optionally enclosed by '"'

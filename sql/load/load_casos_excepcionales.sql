@@ -1,4 +1,4 @@
-load data infile '/Users/juancla/Proyectos/sii/simulaciones/git/simulaciones/data/casos_excepcionales.csv' 
+load data infile 'import/data/casos_excepcionales.csv' 
 into table caso_excepcional
 character set utf8
 fields terminated by ';'

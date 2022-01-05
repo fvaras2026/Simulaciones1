@@ -5,7 +5,7 @@ delete from datos_linea_terreno
 
 commit; 
 
-load data infile '/Users/juancla/Proyectos/sii/simulaciones/simulaciones/46/PLANOS_USUARIO/BRSIMPLAMANZ.txt' 
+load data infile 'import/PLANOS_USUARIO/BRSIMPLAMANZ.txt' 
 into table datos_linea_terreno
 character set utf8
 fields terminated by '|'

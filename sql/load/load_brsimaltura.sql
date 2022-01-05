@@ -4,7 +4,7 @@ delete
   from factor_altura
  where id_simulacion = -1;
 
-load data infile '/Users/juancla/Proyectos/sii/simulaciones/simulaciones/46/PLANOS_USUARIO/BRSIMALTURA.txt' 
+load data infile 'import/PLANOS_USUARIO/BRSIMALTURA.txt' 
 into table factor_altura
 character set utf8
 fields terminated by '|'

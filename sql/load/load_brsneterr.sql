@@ -2,7 +2,7 @@ delete
   from area_homogenea
  where id_simulacion = -1;
 
-load data infile '/Users/juancla/Proyectos/sii/simulaciones/simulaciones/46/PLANOS_USUARIO/BRSNETERR.txt' 
+load data infile 'import/PLANOS_USUARIO/BRSNETERR.txt' 
 into table area_homogenea
 character set utf8
 fields terminated by '|'

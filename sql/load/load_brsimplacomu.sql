@@ -3,7 +3,7 @@ delete from ubicacion_ah
 
 commit;
 
-load data infile '/Users/juancla/Proyectos/sii/simulaciones/simulaciones/46/PLANOS_USUARIO/BRSIMPLACOMU.txt' 
+load data infile 'import/PLANOS_USUARIO/BRSIMPLACOMU.txt' 
 into table ubicacion_ah
 character set utf8
 fields terminated by '|'

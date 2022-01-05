@@ -4,7 +4,7 @@ delete
    and rol is not null
    and num_linea is null;
 
-load data infile '/Users/juancla/Proyectos/sii/simulaciones/simulaciones/46/PLANOS_USUARIO/BRSIMPLAPRED.txt' 
+load data infile 'import/PLANOS_USUARIO/BRSIMPLAPRED.txt' 
 into table datos_linea_terreno
 character set utf8
 fields terminated by '|'

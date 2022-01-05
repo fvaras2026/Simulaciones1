@@ -4,7 +4,7 @@ delete
   from factor_comercial
  where id_simulacion = -1;
 
-load data infile '/Users/juancla/Proyectos/sii/simulaciones/simulaciones/46/PLANOS_USUARIO/BRSIMCFCCOM.txt' 
+load data infile 'import/PLANOS_USUARIO/BRSIMCFCCOM.txt' 
 into table factor_comercial
 character set utf8
 fields terminated by '|'

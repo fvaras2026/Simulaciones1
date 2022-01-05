@@ -3,7 +3,7 @@ select id as id_simulacion,
        1 as activo
   from simulacion
  where id = 37
-  into outfile '/Users/juancla/Proyectos/sii/simulaciones/simulaciones/46/simulaciones.csv' 
+  into outfile '/export/simulaciones.csv' 
 fields optionally enclosed by '"' 
 terminated by ';' 
 -- escaped by '"' 
@@ -11,7 +11,7 @@ lines terminated by '\n';
 
 select *
   from sal_predio
-  into outfile '/Users/juancla/Proyectos/sii/simulaciones/simulaciones/46/predios.csv' 
+  into outfile 'export/predios.csv' 
 fields optionally enclosed by '"' 
 terminated by ';' 
 -- escaped by '"' 
@@ -19,7 +19,7 @@ lines terminated by '\n';
 
 select *
   from sal_linea
-  into outfile '/Users/juancla/Proyectos/sii/simulaciones/simulaciones/46/lineas.csv' 
+  into outfile '/export/lineas.csv' 
 fields optionally enclosed by '"' 
 terminated by ';' 
 -- escaped by '"' 

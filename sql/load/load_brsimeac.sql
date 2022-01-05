@@ -2,7 +2,7 @@ delete
   from comuna_grupo_comunal
  where id_simulacion = -1;
 
-load data infile '/Users/juancla/Proyectos/sii/simulaciones/simulaciones/46/PLANOS_USUARIO/BRSIMEAC.txt' 
+load data infile 'import/PLANOS_USUARIO/BRSIMEAC.txt' 
 into table comuna_grupo_comunal
 character set utf8
 fields terminated by '|'
