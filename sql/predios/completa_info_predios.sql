@@ -165,7 +165,6 @@ begin
             on pbc.id_simulacion = p_id_simulacion
            and pbc.rol_bien_comun = bc.rol
      where bc.id_simulacion = p_id_simulacion
-       and bc.tipo = 'BC'
        and bc.cod_ah is not null
      group by pbc.rol_predio;
         
