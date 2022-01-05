@@ -1,7 +1,6 @@
 truncate table stg_predio;
 
 load data infile 'import/MAEPREEAC-REAV-2022.txt'
--- load data infile 'import/SIMPREEAC-REAV-2022.txt'
 into table stg_predio
 character set utf8
 fields terminated by '|' optionally enclosed by '"'

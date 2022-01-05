@@ -1,7 +1,6 @@
 truncate table stg_linea;
 
 load data infile 'import/MAELINPRE-REAV-2022.txt' 
--- load data infile 'import/SIMLINPRE-REAV-2022.txt' 
 into table stg_linea
 character set utf8
 fields terminated by '|' optionally enclosed by '"'
