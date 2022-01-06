@@ -1,5 +1,5 @@
 delimiter ;
-drop procedure if exists inesrt_catastro;
+drop procedure if exists insert_catastro;
 
 delimiter //
 create 
