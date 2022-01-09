@@ -18,12 +18,12 @@ begin
       join clase cla
             on cla.id_simulacion = p_id_simulacion
            and cla.cod_clase = lin.cod_clase
-       set lin.factor_depreciacion = 1 - least(cla.max_depreciacion / 100, (eac.ano - lin.ano_construccion) * cla.depreciacion / 100)
+       set lin.factor_depreciacion = 1 - least(cla.max_depreciacion / 100, (eac.ano - coalesce(lin.ano_construccion, 0)) * cla.depreciacion / 100)
      where lin.id_simulacion = p_id_simulacion
        -- and lin.tipo = 'CO'
        and lin.tipo_construccion = 1
        and lin.ano_construccion < eac.ano
-       and lin.ano_construccion > 0
+       -- and lin.ano_construccion > 0
        -- clases P y W (piscinas y pavimento) no se deprecian, segun anexo 3
        and lin.cod_clase not in ('P', 'W');
 

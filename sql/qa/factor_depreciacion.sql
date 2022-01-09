@@ -43,3 +43,67 @@ select -- eac.ano,
   into outfile '/Users/juancla/Proyectos/sii/simulaciones/simulaciones/46/out_depreciacion.csv' 
        fields optionally enclosed by '"' terminated by ';' 
        lines terminated by '\n';
+
+-- ------
+create table _factor_depreciacion as
+select pre.rol,
+       coalesce(pre.rol_actual, '-') rol_actual,
+       coalesce(pre.cod_comuna_actual, '-') cod_comuna_actual,
+       coalesce(pre.tipo, '-') tipo,
+       lin.num_linea,
+       lin.ano_construccion,
+       lin.cod_clase,
+       cl.depreciacion,
+       cl.max_depreciacion,
+       c.factor_depreciacion_1,
+       c.factor_depreciacion_2
+  from sim_linea_comp c
+  join sim_linea lin
+        on lin.id_simulacion = 38
+       and lin.rol = c.rol
+       and lin.tipo_construccion = 1
+       and lin.num_linea = c.num_linea
+  join sim_predio pre
+        on pre.id_simulacion = lin.id_simulacion
+       and pre.rol = c.rol
+  join clase cl
+        on cl.id_simulacion = lin.id_simulacion
+       and cl.cod_clase = lin.cod_clase
+ where c.tipo_construccion = 1
+   and c.factor_depreciacion_1 != c.factor_depreciacion_2;
+
+alter table _factor_depreciacion
+  add situacion varchar(100);
+
+select f.rol,
+       f.rol_actual,
+       f.cod_comuna_actual,
+       case f.tipo 
+           when 'BC' then 'bien comun' 
+           when 'CO' then 'copropiedad' 
+           when 'PA' then 'parte' 
+           when 'RI' then 'individual' 
+           when 'RP' then 'compuesto' 
+           else f.tipo
+       end tipo,
+       f.num_linea,
+       f.ano_construccion,
+       f.depreciacion,
+       f.cod_clase,
+       c.descripcion,
+       f.max_depreciacion,
+       0 anos,
+       0 depreciacion_por_anos,
+       0 factor,
+       f.factor_depreciacion_1,
+       f.factor_depreciacion_2
+  from _factor_depreciacion f
+  left join clase c
+        on c.id_simulacion = 38
+       and c.cod_clase = f.cod_clase
+ where f.situacion is null
+ order by f.rol, f.num_linea
+/*  into outfile '/Users/juancla/Proyectos/sii/simulaciones/simulaciones/46/out_frente_fondo.csv' 
+       fields optionally enclosed by '"' terminated by ';' 
+       lines terminated by '\n' */
+       ;

@@ -739,3 +739,10 @@ create table stg_sobretasa
 alter table sim_predio
     add superficie_partes decimal(11,2),
     add superficie_agregada decimal(11,2) as (coalesce(superficie_partes, superficie));
+
+-- 09/01/2022:
+
+-- revisar si es necesario!
+update clase
+   set descripcion = substr(descripcion, 1, length(descripcion) - 1);
+
