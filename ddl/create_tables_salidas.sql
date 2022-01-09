@@ -361,6 +361,8 @@ create table sim_predio
     cod_destino varchar(5) not null,
     cod_ubicacion varchar(5) check (cod_ubicacion is null or cod_ubicacion in ('E','R','U')) comment 'R (rural), U (urbana), E (extension urbana)',
     superficie decimal(10,0) not null,
+    superficie_partes decimal(11,2),
+    superficie_agregada decimal(11,2) as (coalesce(superficie_partes, superficie)),
     ano_vigencia_desde decimal(4,0) /* not null */,
     ano_vigencia_hasta decimal(4,0),
     piso_maximo decimal(3,0) not null,

@@ -734,3 +734,8 @@ create table stg_sobretasa
 (
     rol varchar(15) not null
 );
+
+-- 07/01/2022:
+alter table sim_predio
+    add superficie_partes decimal(11,2),
+    add superficie_agregada decimal(11,2) as (coalesce(superficie_partes, superficie));

@@ -31,7 +31,7 @@ begin
            and fff.inicio_cuo <= lin.cuoc_frente_fondo
            and (lin.cuoc_frente_fondo < fff.fin_cuo or fff.fin_cuo is null) 
 
-      left join area_homogenea aho
+      join area_homogenea aho
             on aho.id_simulacion = p_id_simulacion
            and aho.cod_comuna = pre.cod_comuna_actual
            and aho.cod_ah = lin.cod_ah
@@ -40,19 +40,17 @@ begin
       left join sim_linea lin2
             on lin2.id_simulacion = p_id_simulacion
            and lin2.rol = lin.rol
-           -- and lin2.tipo in ('TA', 'TN')
            and lin2.tipo_terreno = 1
            and lin2.num_linea != lin.num_linea
 
        set lin.factor_frente_fondo = fff.factor
 
      where lin.id_simulacion = p_id_simulacion
-       -- and lin.tipo in ('TA', 'TN')
        and lin.tipo_terreno = 1
        and lin.frente > 0
        -- se verifica que superficie del predio no sobrepase el doble 
        -- de la superficie maxima definida para el area homogenea
-       and (aho.id_simulacion is null or pre.superficie <= 2 * aho.superficie_maxima)
+       and pre.superficie <= 2 * aho.superficie_maxima
        -- se verifica que predio tenga solo una linea de terreno
        and lin2.id_simulacion is null;
 

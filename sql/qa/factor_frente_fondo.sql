@@ -145,3 +145,71 @@ select p.id_simulacion,
        l.id_simulacion,
        l.rol,
        fs.superficie_desde;
+
+-- ----
+create table _factor_frente_fondo as
+select pre.rol,
+       coalesce(pre.rol_actual, '-') rol_actual,
+       coalesce(pre.cod_comuna_actual, '-') cod_comuna_actual,
+       coalesce(pre.tipo, '-') tipo,
+       lin.num_linea,
+       coalesce(lin2.num_linea, 0) otras_lineas,
+       coalesce(lin.cod_ah, '-') cod_ah,
+       coalesce(aho.superficie_maxima, 0) superficie_maxima,
+       lin.superficie,
+       lin.frente,
+       lin.fondo,
+       c.factor_frente_fondo_1,
+       c.factor_frente_fondo_2
+  from sim_linea_comp c
+  join sim_linea lin
+        on lin.id_simulacion = 38
+       and lin.rol = c.rol
+       and lin.tipo_terreno = 1
+       and lin.num_linea = c.num_linea
+  join sim_predio pre
+        on pre.id_simulacion = lin.id_simulacion
+       and pre.rol = c.rol
+  left join area_homogenea aho
+        on aho.id_simulacion = lin.id_simulacion
+       and aho.cod_comuna = pre.cod_comuna_actual
+       and aho.cod_ah = lin.cod_ah
+  left join sim_linea lin2
+        on lin2.id_simulacion = lin.id_simulacion
+       and lin2.rol = lin.rol
+       and lin2.tipo_terreno = 1
+       and lin2.num_linea != lin.num_linea
+ where c.factor_frente_fondo_1 != c.factor_frente_fondo_2;
+
+alter table _factor_frente_fondo
+  add situacion varchar(100);
+
+select rol,
+       rol_actual,
+       cod_comuna_actual,
+       case tipo 
+           when 'BC' then 'bien comun' 
+           when 'CO' then 'copropiedad' 
+           when 'PA' then 'parte' 
+           when 'RI' then 'individual' 
+           when 'RP' then 'compuesto' 
+           else tipo
+       end tipo,
+       num_linea,
+       otras_lineas,
+       superficie,
+       frente,
+       0 as fondo,
+       cod_ah,
+       superficie_maxima,
+       0 as cuociente,
+       0 as ffinal,
+       factor_frente_fondo_1,
+       factor_frente_fondo_2
+  from _factor_frente_fondo
+ where situacion is null
+ order by rol, num_linea
+/*  into outfile '/Users/juancla/Proyectos/sii/simulaciones/simulaciones/46/out_frente_fondo.csv' 
+       fields optionally enclosed by '"' terminated by ';' 
+       lines terminated by '\n' */
+       ;

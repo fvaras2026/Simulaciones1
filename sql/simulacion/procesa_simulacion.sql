@@ -68,8 +68,8 @@ create
 -- definer = jnavarro
 procedure reprocesa_simulacion(
     p_eac varchar(10),
-    p_id_simulacion int,
-    p_id_simulacion_comp int
+    p_id_simulacion int
+    -- p_id_simulacion_comp int
 ) modifies sql data
 begin
     call crea_salidas(p_eac, p_id_simulacion);
@@ -102,17 +102,19 @@ begin
     call calcula_avaluo_exento(p_id_simulacion);
     commit;
 
-    call calcula_contribuciones(p_id_simulacion);
+    call calcula_contribuciones2(p_id_simulacion);
     commit;
     
     call completa_info_predios(p_id_simulacion);
     commit;
     
+    /*
     call compara_lineas(p_id_simulacion, p_id_simulacion_comp);
     commit;
 
     call compara_predios(p_id_simulacion, p_id_simulacion_comp);
     commit;
+    */
 end;
 //
 

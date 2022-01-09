@@ -305,17 +305,6 @@ begin
     insert into log(id_simulacion, texto) values(p_id_simulacion, 'tabla exencion_predio iniciada');
     commit;
 
-    insert into sobretasa_predio(
-           id_simulacion,
-           rol)
-    select p_id_simulacion,
-           rol
-      from sobretasa_predio
-     where id_simulacion = -1;
-
-    insert into log(id_simulacion, texto) values(p_id_simulacion, 'tabla sobretasa_predio iniciada');
-    commit;
-
     insert into factor_altura(
            id_simulacion,
            cod_comuna,
@@ -416,17 +405,6 @@ begin
      where id_simulacion = -1;
 
     insert into log(id_simulacion, texto) values(p_id_simulacion, 'tabla piso_comuna iniciada');
-    commit;
-
-    insert into sne(
-           id_simulacion,
-           rol)
-    select p_id_simulacion,
-           rol
-      from sne
-     where id_simulacion = -1;
-
-    insert into log(id_simulacion, texto) values(p_id_simulacion, 'tabla sne iniciada');
     commit;
 
     insert into tasa_comuna(
