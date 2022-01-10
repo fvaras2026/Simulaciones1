@@ -1,0 +1,33 @@
+delimiter ;
+drop procedure if exists insert_simulacion;
+
+delimiter //
+create 
+-- definer = jnavarro 
+procedure insert_simulacion(
+    p_id_simulacion int
+)
+modifies sql data
+begin
+    call insert_sim_predios(p_id_simulacion);
+    insert into log(texto) values('predios insertados');
+    commit;
+
+    call insert_sim_bienes_comunes(p_id_simulacion);
+    insert into log(texto) values('bienes comunes insertados');
+    commit;
+
+    call update_sim_predios(p_id_simulacion);
+    insert into log(texto) values('predios actualizados');
+    commit;
+
+    call insert_sim_lineas(p_id_simulacion);
+    insert into log(texto) values('lineas insertadas');
+    commit;
+
+    insert into log(texto) values('simulacion cargada');
+    commit;
+end;
+//
+
+delimiter ;

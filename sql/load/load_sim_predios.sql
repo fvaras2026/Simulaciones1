@@ -1,7 +1,7 @@
-truncate table stg_predio;
+truncate table stg_sim_predio;
 
 load data infile 'import/SIMPREEAC-REAV-2022.txt'
-into table stg_predio
+into table stg_sim_predio
 character set utf8
 fields terminated by '|' optionally enclosed by '"'
 lines terminated by '\n'

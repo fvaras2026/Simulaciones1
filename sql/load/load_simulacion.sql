@@ -1,0 +1,5 @@
+-- carga tablas stg_sim_bien_comun, stg_sim_linea, stg_sim_predio
+
+source sql/load/load_sim_bienes_comunes.sql;
+source sql/load/load_sim_lineas.sql;
+source sql/load/load_sim_predios.sql;

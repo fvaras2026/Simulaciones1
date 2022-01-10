@@ -96,7 +96,7 @@ begin
                0, -- avaluo exento anterior
                0, -- hay reavaluo
                0  -- hay sobretasa
-          from stg_predio;
+          from stg_sim_predio;
 
         insert into log(texto) values(concat('insert into sim_predio realizado'));
         commit;
