@@ -9,6 +9,10 @@ procedure insert_simulacion(
 )
 modifies sql data
 begin
+    call inicializa_simulacion(p_id_simulacion);
+    insert into log(texto) values('simulacion inicializada');
+    commit;
+
     call insert_sim_predios(p_id_simulacion);
     insert into log(texto) values('predios insertados');
     commit;
@@ -25,6 +29,14 @@ begin
     insert into log(texto) values('lineas insertadas');
     commit;
 
+    call registra_rol_actual(p_id_simulacion);
+    insert into log(texto) values('rol actual registrado');
+    commit;
+    
+    call completa_info_predios(p_id_simulacion);
+    insert into log(texto) values('informacion de predios actualizada');
+    commit;
+    
     insert into log(texto) values('simulacion cargada');
     commit;
 end;

@@ -3,3 +3,5 @@
 source sql/load/load_sim_bienes_comunes.sql;
 source sql/load/load_sim_lineas.sql;
 source sql/load/load_sim_predios.sql;
+
+source ddl/create_tables_tmp.sql;
