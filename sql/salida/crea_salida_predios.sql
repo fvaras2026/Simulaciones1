@@ -110,7 +110,7 @@ begin
                sp.rol_actual as rol,
                sp.rol as rol_cnp,
                sp.eac_base,
-               sp.tipo,
+               pe.tipo,
                c.cod_comuna,
                c.nombre_comuna as comuna,
                dr.cod_direccion_regional,

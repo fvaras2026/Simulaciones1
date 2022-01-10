@@ -25,7 +25,9 @@ begin
        and lin.ano_construccion < eac.ano
        -- and lin.ano_construccion > 0
        -- clases P y W (piscinas y pavimento) no se deprecian, segun anexo 3
-       and lin.cod_clase not in ('P', 'W');
+       and lin.cod_clase not in ('P', 'W')
+       -- clases con descripcion 'FALT*' no estan siendo consideradas por Informatica
+       and not cla.descripcion like 'FALT%';
 
     insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_factor_depreciacion() finalizado');
     commit;
