@@ -15,6 +15,7 @@ alter table grupo_comunal            add index idx_grpcmn_sim(id_simulacion);
 alter table linea                    add index idx_linea__eac(eac);
 alter table mapeo_clase_calidad      add index idx_mpclca_sim(id_simulacion);
 alter table participacion_bien_comun add index idx_parbco_eac(eac);
+alter table participacion_bien_comun add index idx_parbco_bc(eac, rol_bien_comun);
 alter table predio_compuesto         add index idx_precmp_eac(eac);
 alter table predio_eac               add index idx_preeac_eac(eac);
 alter table sim_contribucion         add index idx_scntrb_cuo(id_simulacion, cuota);

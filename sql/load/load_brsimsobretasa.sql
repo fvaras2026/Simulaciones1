@@ -11,7 +11,11 @@ fields terminated by '|'
 lines terminated by '\n'
 (rol);
 
+insert into log(texto) values('load_brsimsobretasa.sql: load into stg_sobretasa realizado');
+commit;
+
 insert into brsimsobretasa(rol)
 select distinct rol from stg_sobretasa;
 
+insert into log(texto) values('load_brsimsobretasa.sql: insert into brsimsobretasa realizado');
 commit;

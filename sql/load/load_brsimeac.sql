@@ -13,4 +13,5 @@ set
  cod_grupo_comunal = substr(@linea, 8, 2)
 ;
 
+insert into log(texto) values('load_brsimeac.sql: load into comuna_grupo_comunal realizado');
 commit;

@@ -73,4 +73,5 @@ set
  rol = concat(@cnt_comuna_cnp, @cnt_manzana_cnp, @cnt_predio_cnp)
 ;
 
+insert into log(texto) values('load_brmaecontot.sql: load into sim_contribuciones2 realizado');
 commit;

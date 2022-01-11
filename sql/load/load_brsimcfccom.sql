@@ -19,4 +19,5 @@ set
  factor_corrector = convert(substr(@linea, 24, 4), decimal(4)) / 100.0
 ;
 
+insert into log(texto) values('load_brsimcfccom.sql: load into factor_comercial realizado');
 commit;

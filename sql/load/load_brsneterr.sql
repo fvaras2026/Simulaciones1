@@ -17,6 +17,7 @@ set
  factor = 1
 ;
 
+insert into log(texto) values('load_brsneterr.sql: load into area_homogenea realizado');
 commit;
 
 update area_homogenea a
@@ -26,4 +27,5 @@ update area_homogenea a
    set a.factor = f.factor
  where a.id_simulacion = -1;
   
+insert into log(texto) values('load_brsneterr.sql: update area_homogenea realizado');
 commit;

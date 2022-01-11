@@ -13,6 +13,7 @@ set
  factor = convert(substr(@linea, 7, 4), decimal(4)) / 100.0
 ;
 
+insert into log(texto) values('load_brsnecoef.sql: load into factor_ah realizado');
 commit;
 
 -- se actualiza area_homogenea, por si este script se ejecutara con independencia del resto
@@ -23,4 +24,5 @@ update area_homogenea a
    set a.factor = f.factor
  where a.id_simulacion = -1;
   
+insert into log(texto) values('load_brsnecoef.sql: update area_homogenea realizado');
 commit;

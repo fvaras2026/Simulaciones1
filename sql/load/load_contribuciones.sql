@@ -60,4 +60,5 @@ ignore 1 rows
  cnt_manzana_cnp,
  cnt_predio_cnp);
 
+insert into log(texto) values('load_contribuciones.sql: load into stg_contribucion realizado');
 commit;

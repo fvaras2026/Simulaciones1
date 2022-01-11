@@ -59,4 +59,5 @@ set
  porc_exe_2 = nullif(nullif(replace(replace(trim(@porc_exe_2), '.', ''), ',', '.'), ''), '.'),
  de_sup_terreno = nullif(nullif(replace(replace(trim(@sup_terreno), '.', ''), ',', '.'), ''), '.');
 
+insert into log(texto) values('load_predios.sql: load into stg_predio realizado');
 commit;

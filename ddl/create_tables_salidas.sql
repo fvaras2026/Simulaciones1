@@ -91,6 +91,10 @@ create table sal_predio(
     ano_vigencia_desde decimal(4),
     ano_vigencia_hasta decimal(4),
     piso_maximo decimal(3),
+    rol_bc varchar(15),
+    factor_prorrateo_bc decimal(8,6),
+    avaluo_bc decimal(20,0),
+    avaluo_bc_prorrateado decimal(20,0);
     -- cod_exencion1,
     -- exencion1,
     -- ano_exencion1,

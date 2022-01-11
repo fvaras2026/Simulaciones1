@@ -20,7 +20,9 @@ begin
                            '14505')   -- Padre Hurtado */
       order by cod_comuna;
     declare continue handler for not found set l_done = true;
-    
+
+    truncate table sal_predio;
+
     open l_cur_comuna;
     read_loop: 
     loop
@@ -56,6 +58,10 @@ begin
                ano_vigencia_desde,
                ano_vigencia_hasta,
                piso_maximo,
+               rol_bc,
+               factor_prorrateo_bc,
+               avaluo_bc,
+               avaluo_bc_prorrateado,
                -- cod_exencion1,
                -- exencion1,
                -- ano_exencion1,
@@ -129,6 +135,10 @@ begin
                sp.ano_vigencia_desde,
                sp.ano_vigencia_hasta,
                sp.piso_maximo,
+               sp.rol_bc,
+               sp.factor_prorrateo_bc,
+               sp.avaluo_bc,
+               sp.avaluo_bc_prorrateado,
                -- sp.cod_exencion1,
                -- e1.descripcion exencion1,
                -- sp.ano_exencion1,

@@ -13,4 +13,5 @@ set
  piso = substr(@linea, 8, 2)
 ;
 
+insert into log(texto) values('load_brsimfpiso.sql: load into piso_comuna realizado');
 commit;

@@ -12,4 +12,5 @@ set
  fraccion_dfl2 = convert(substr(@linea, 20, 4), decimal(4)) / 10000.0
 ;
 
+insert into log(texto) values('load_brtmprebdfl2.sql: load into dfl2 realizado');
 commit;

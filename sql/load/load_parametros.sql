@@ -25,3 +25,6 @@ source sql/load/load_brtmpnosne.sql;       -- -> brtmpnosne
 source sql/load/load_brtmprebdfl2.sql;     -- -> dfl2
 -- source sql/load/load_brtrnfac.sql;      -- -> simulacion.factor_linea_construccion (a mano por ahora, chico)
 -- source sql/load/load_brtrnfat.sql;      -- -> simulacion.factor_linea_terreno (a mano por ahora, chico)
+
+insert into log(texto) values('load_parametros.sql: load parametros realizado');
+commit;

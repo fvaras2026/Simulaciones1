@@ -792,3 +792,14 @@ create table stg_sim_predio
     de_marca_mun varchar(3),
     de_sup_terreno decimal(12,2)
 );
+
+-- 11/01/2022:
+
+alter table participacion_bien_comun 
+    add index idx_parbco_bc(eac, rol_bien_comun);
+
+alter table sal_predio
+    add rol_bc varchar(15),
+    add factor_prorrateo_bc decimal(8,6),
+    add avaluo_bc decimal(20,0),
+    add avaluo_bc_prorrateado decimal(20,0);

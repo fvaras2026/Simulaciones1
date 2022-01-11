@@ -18,4 +18,5 @@ set
  factor_guia_terreno = convert(substr(@linea, 17, 4), decimal(4)) / 100.0
 ;
 
+insert into log(texto) values('load_brsimplamanz.sql: load into datos_linea_terreno realizado');
 commit;

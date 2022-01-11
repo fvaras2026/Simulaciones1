@@ -73,4 +73,5 @@ set
  det_aj_fac_excep = nullif(nullif(replace(replace(trim(@det_aj_fac_excep), '.', ''), ',', '.'), ''), '.'),
  det_aj_cod_excep = nullif(trim(@det_aj_cod_excep), '');
 
+insert into log(texto) values('load_lineas.sql: load into stg_linea realizado');
 commit;

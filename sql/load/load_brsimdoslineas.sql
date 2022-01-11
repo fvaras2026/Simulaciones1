@@ -20,4 +20,5 @@ set
  cod_excepcion = substr(@linea, 35, 2)
 ;
 
+insert into log(texto) values('load_brsimdoslineas.sql: load into datos_linea_terreno realizado');
 commit;

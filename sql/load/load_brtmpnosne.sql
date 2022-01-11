@@ -10,4 +10,5 @@ lines terminated by '\n'
 (rol)
 ;
 
+insert into log(texto) values('load_brtmpnosne.sql: load into brtmpnosne realizado');
 commit;

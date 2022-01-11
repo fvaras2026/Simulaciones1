@@ -18,6 +18,9 @@ set
  factor = convert(substr(@linea, 30, 4), decimal(4)) / 100.0
 ;
 
+insert into log(texto) values('load_brsimcoefsup.sql: load into factor_superficie realizado');
+commit;
+
 update factor_superficie f
   left join factor_superficie x
         on x.id_simulacion = -1
@@ -28,4 +31,5 @@ update factor_superficie f
  where f.id_simulacion = -1
    and x.id_simulacion is null;
 
+insert into log(texto) values('load_brsimcoefsup.sql: update factor_superficie realizado');
 commit;

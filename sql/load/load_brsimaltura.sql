@@ -18,4 +18,5 @@ set
  factor = convert(substr(@linea, 18, 3), decimal(3)) / 100.0
 ;
 
+insert into log(texto) values('load_brsimaltura.sql: load into factor_altura realizado');
 commit;

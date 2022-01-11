@@ -6,3 +6,6 @@ source sql/load/load_predios.sql;
 
 -- lo que sigue es previo a insert_catastro():
 source sql/load/truncate_catastro.sql;
+
+insert into log(texto) values('load_catastro.sql: load catastro realizado');
+commit;

@@ -14,4 +14,5 @@ set
  contribucion_sobretasa = convert(substr(@linea, 29, 13), decimal(13))
 ;
 
+insert into log(texto) values('load_brtmpdumay.sql: load into beneficio_adulto_mayor realizado');
 commit;

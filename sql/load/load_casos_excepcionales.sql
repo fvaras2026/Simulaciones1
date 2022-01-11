@@ -1,3 +1,5 @@
+truncate table caso_excepcional;
+
 load data infile 'import/data/casos_excepcionales.csv' 
 into table caso_excepcional
 character set utf8
@@ -15,3 +17,6 @@ set
  descripcion = trim(substr(@descripcion, 6, 500)),
  factor = replace(trim(@factor), ',', '.')
 ;
+
+insert into log(texto) values('load_casos_excepcionales.sql: load into caso_excepcional realizado');
+commit;

@@ -16,4 +16,5 @@ set
  cod_ubicacion = substr(@linea, 16, 1)
 ;
 
+insert into log(texto) values('load_brsimplacomu.sql: load into ubicacion_ah realizado');
 commit;

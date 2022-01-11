@@ -16,4 +16,5 @@ set
  valor_uf = convert(substr(@linea, 4, 8), decimal(8)) / 10000.0
 ;
 
+insert into log(texto) values('load_brsimcons.sql: load into calidad realizado');
 commit;

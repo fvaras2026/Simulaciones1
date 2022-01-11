@@ -21,4 +21,5 @@ set
  factor_prorrateo = replace(@factor_prorrateo, ',', '.')
 ;
 
+insert into log(texto) values('load_sim_bienes_comunes.sql: load into stg_bien_comun realizado');
 commit;
