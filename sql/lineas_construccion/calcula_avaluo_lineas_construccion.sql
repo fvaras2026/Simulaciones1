@@ -37,7 +37,7 @@ begin
            and cal.cod_clase = lin.cod_clase
            and cal.calidad = lin.calidad
 
-       set lin.valor_unitario = cal.valor_uf * sim.factor_linea_construccion * sim.uf
+       set lin.valor_unitario = round(round(cal.valor_uf * sim.factor_linea_construccion * sim.uf) * sim.ipc_desde_creacion)
 
      where lin.id_simulacion = p_id_simulacion
        -- and lin.tipo = 'CO';

@@ -803,3 +803,6 @@ alter table sal_predio
     add factor_prorrateo_bc decimal(8,6),
     add avaluo_bc decimal(20,0),
     add avaluo_bc_prorrateado decimal(20,0);
+
+alter table simulacion
+    change column ipc_desde_creacion decimal(9,6) not null;

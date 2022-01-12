@@ -56,9 +56,9 @@ begin
     insert into log(id_simulacion, texto) values(p_id_simulacion, 'elimina_simulacion: factor_altura eliminado');
     commit;
     
-    delete from sobretasa_predio where id_simulacion = p_id_simulacion;
-    insert into log(id_simulacion, texto) values(p_id_simulacion, 'elimina_simulacion: sobretasa_predio eliminado');
-    commit;
+    -- delete from sobretasa_predio where id_simulacion = p_id_simulacion;
+    -- insert into log(id_simulacion, texto) values(p_id_simulacion, 'elimina_simulacion: sobretasa_predio eliminado');
+    -- commit;
     
     delete from exencion_predio where id_simulacion = p_id_simulacion;
     insert into log(id_simulacion, texto) values(p_id_simulacion, 'elimina_simulacion: exencion_predio eliminado');

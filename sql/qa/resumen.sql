@@ -4,11 +4,131 @@ select *
        fields optionally enclosed by '"' terminated by ';' 
        lines terminated by '\n';
 
+select pre.rol,
+       pre.rol_actual,
+       pre.tipo,
+       pre.eac_base,
+       lin.num_linea,
+       lin.superficie,
+       lin.factor_altura,
+       lin.factor_comuna_ah,
+       lin.cod_excepcion,
+       lin.factor_excepcion,
+       lin.factor_frente_fondo,
+       lin.factor_guia_terreno,
+       lin.factor_superficie,
+       lin.factor_terreno,
+       aho.cod_ah,
+       aho.valor_uf,
+       coalesce(aho.factor, 1) factor_ah,
+       sim.factor_linea_terreno,
+       sim.uf,
+       sim.ipc_desde_creacion,
+       0 as factor_terreno_calc,
+       0 as valor_unitario_calc,
+       0 as avaluo,
+       lin.valor_unitario,
+       c.avaluo_1,
+       c.avaluo_2,
+       abs(c.avaluo_1 - c.avaluo_2) dif
+  from sim_linea_comp c
+  join simulacion sim
+        on sim.id = c.id_simulacion_1
+  join sim_predio pre
+        on pre.id_simulacion = c.id_simulacion_1
+       and pre.rol = c.rol
+  join sim_linea lin
+        on lin.id_simulacion = c.id_simulacion_1
+       and lin.rol = c.rol
+       and lin.tipo_terreno = 1
+       and lin.num_linea = c.num_linea
+  join area_homogenea aho
+        on aho.id_simulacion = c.id_simulacion_1
+       and aho.cod_comuna = pre.cod_comuna_actual
+       and aho.cod_ah = lin.cod_ah
+ where c.tipo_terreno = 1
+   and c.factores_terreno_iguales = 1
+ order by abs(c.avaluo_1 - c.avaluo_2) desc,
+       pre.rol,
+       lin.num_linea
+ limit 200
+  into outfile 'export/resumen/dif_terreno_200.csv' 
+       fields optionally enclosed by '"' terminated by ';' 
+       lines terminated by '\n';
+
 select *
   from v_resumen_construccion
   into outfile 'export/resumen/rsm_construccion.csv' 
        fields optionally enclosed by '"' terminated by ';' 
        lines terminated by '\n';
+
+select pre.rol,
+       pre.rol_actual,
+       pre.tipo,
+       pre.eac_base,
+       lin.num_linea,
+       lin.superficie,
+       lin.factor_depreciacion,
+       lin.factor_guia_comercial,
+       lin.factor_corrector_comercial,
+       lin.factor_comunal,
+       lin.factor_otros,
+       lin.cod_condicion,
+       lin.factor_condicion,
+       cal.cod_clase,
+       cal.calidad,
+       cal.valor_uf,
+       sim.factor_linea_terreno,
+       sim.uf,
+       sim.ipc_desde_creacion,
+       0 as factor_construccion_calc,
+       0 as valor_unitario,
+       0 as avaluo,
+       lin.valor_unitario,
+       c.avaluo_1,
+       c.avaluo_2,
+       abs(c.avaluo_1 - c.avaluo_2) dif
+  from sim_linea_comp c
+  join simulacion sim
+        on sim.id = c.id_simulacion_1
+  join sim_predio pre
+        on pre.id_simulacion = c.id_simulacion_1
+       and pre.rol = c.rol
+  join sim_linea lin
+        on lin.id_simulacion = c.id_simulacion_1
+       and lin.rol = c.rol
+       and lin.tipo_construccion = 1
+       and lin.num_linea = c.num_linea
+  join calidad cal
+        on cal.id_simulacion = c.id_simulacion_1
+       and cal.cod_clase = lin.cod_clase
+       and cal.calidad = lin.calidad
+ where c.tipo_construccion = 1
+   and c.factores_construccion_iguales = 1
+ order by abs(c.avaluo_1 - c.avaluo_2) desc,
+       pre.rol,
+       lin.num_linea
+ limit 200
+  into outfile 'export/resumen/dif_construccion_200.csv' 
+       fields optionally enclosed by '"' terminated by ';' 
+       lines terminated by '\n';
+
+select c.rol,
+       c.num_linea,
+       c.avaluo_1,
+       c.avaluo_2,
+       abs(c.avaluo_1 - c.avaluo_2) dif
+  from sim_linea_comp c
+  join 
+ where c.tipo_construccion = 1
+   and c.factores_construccion_iguales = 1
+ order by 5 desc, 1 
+ limit 200
+  into outfile 'export/resumen/dif_construccion_200.csv' 
+       fields optionally enclosed by '"' terminated by ';' 
+       lines terminated by '\n';
+
+-- lin.valor_unitario    = aho.valor_uf * coalesce(aho.factor, 1) * sim.factor_linea_terreno * sim.uf * sim.ipc_desde_creacion
 
 select *
   from v_resumen_predio

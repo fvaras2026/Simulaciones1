@@ -27,16 +27,12 @@ begin
             on aho.id_simulacion = p_id_simulacion
            and aho.cod_comuna = pre.cod_comuna_actual
            and aho.cod_ah = lin.cod_ah
-       set -- lin.valor_unitario_uf = aho.valor_uf,
-           lin.factor_comuna_ah  = coalesce(aho.factor, 1),
-           lin.valor_unitario    = aho.valor_uf * coalesce(aho.factor, 1) * sim.factor_linea_terreno * sim.uf
+       set lin.factor_comuna_ah  = coalesce(aho.factor, 1),
+           lin.valor_unitario    = round(round(aho.valor_uf * coalesce(aho.factor, 1) * sim.factor_linea_terreno * sim.uf) * sim.ipc_desde_creacion)
      where lin.id_simulacion = p_id_simulacion
-       -- and lin.tipo in ('TA', 'TN');
        and lin.tipo_terreno = 1;
 
     insert into log(id_simulacion, texto) values(p_id_simulacion, 'update sim_linea.valor_unitario finalizado');
-    commit;
-
     insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_avaluo_lineas_terreno() finalizado');
     commit;
 end;

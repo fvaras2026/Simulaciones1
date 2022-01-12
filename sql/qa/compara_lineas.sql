@@ -17,6 +17,8 @@ begin
       order by cod_comuna;
     declare continue handler for not found set l_done = true;
     
+    truncate table sim_linea_comp;
+
     open l_cur_comuna;
     read_loop: 
     loop
