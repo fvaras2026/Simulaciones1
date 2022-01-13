@@ -120,7 +120,7 @@ begin
                des_cod_suelo,
                det_ind_geo,
                det_cfc_uso_exclu
-          from stg_linea
+          from stg_sim_linea
          where dec_cmn_cnp = l_cod_comuna;
 
         insert into log(texto) values(concat('insert into sim_linea realizado para comuna ', l_cod_comuna));

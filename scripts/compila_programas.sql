@@ -26,6 +26,8 @@ source sql/load/insert_predios.sql;
 source sql/load/insert_sim_bienes_comunes.sql;
 source sql/load/insert_sim_lineas.sql;
 source sql/load/insert_sim_predios.sql;
+source sql/load/insert_simulacion.sql;
+source sql/load/insert_simulacion_informatica.sql;
 source sql/load/update_predios.sql;
 source sql/load/update_sim_predios.sql;
 source sql/montos_proyectados/calcula_avaluo_proyectado.sql;

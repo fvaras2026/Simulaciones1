@@ -42,8 +42,8 @@ begin
                concat(bc.comuna, bc.manzana, bc.predio),
                concat(bc.comuna_bc, bc.manzana_bc, bc.predio_bc),
                bc.factor_prorrateo
-          from stg_bien_comun bc
-          left join stg_bien_comun bc2
+          from stg_sim_bien_comun bc
+          left join stg_sim_bien_comun bc2
                 on bc2.comuna = bc.comuna
                and bc2.manzana = bc.manzana
                and bc2.predio = bc.predio 

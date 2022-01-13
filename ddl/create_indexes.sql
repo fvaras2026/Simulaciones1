@@ -30,4 +30,8 @@ alter table stg_bien_comun           add index idx_stgbcm_bcm(comuna, manzana, p
 alter table stg_linea                add index idx_stgpre_cmn(dec_cmn_cnp);
 alter table stg_predio               add index idx_stgpre_cmn(de_cmn_cnp);
 alter table stg_predio               add index idx_stgpre_rol(rol);
+alter table stg_sim_bien_comun       add index idx_stgsimbcm_bcm(comuna, manzana, predio);
+alter table stg_sim_linea            add index idx_stgsimpre_cmn(dec_cmn_cnp);
+alter table stg_sim_predio           add index idx_stgsimpre_cmn(de_cmn_cnp);
+alter table stg_sim_predio           add index idx_stgsimpre_rol(rol);
 alter table tasa_comuna              add index idx_tascmn_cmn(id_simulacion, cod_comuna);

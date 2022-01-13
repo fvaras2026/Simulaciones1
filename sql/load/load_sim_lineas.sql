@@ -1,7 +1,7 @@
-truncate table stg_linea;
+truncate table stg_sim_linea;
 
 load data infile 'import/SIMLINPRE-REAV-2022.txt' 
-into table stg_linea
+into table stg_sim_linea
 character set utf8
 fields terminated by '|' optionally enclosed by '"'
 lines terminated by '\n'
@@ -73,5 +73,5 @@ set
  det_aj_fac_excep = nullif(nullif(replace(replace(trim(@det_aj_fac_excep), '.', ''), ',', '.'), ''), '.'),
  det_aj_cod_excep = nullif(trim(@det_aj_cod_excep), '');
 
-insert into log(texto) values('load_sim_lineas.sql: load into stg_linea realizado');
+insert into log(texto) values('load_sim_lineas.sql: load into stg_sim_linea realizado');
 commit;

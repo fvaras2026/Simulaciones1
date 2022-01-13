@@ -25,6 +25,8 @@ begin
       order by c.cod_comuna;
     declare continue handler for not found set l_done = true;
 
+    truncate table sim_predio_comp;
+
     open l_cur_comuna;
     read_loop: 
     loop
@@ -163,13 +165,13 @@ begin
           join eac_base e
                 on e.eac = s.eac
                and e.eac_base = p1.eac_base
-          join sim_contribuciones2 c1
+          left join sim_contribuciones2 c1
                 on c1.id_simulacion = p_id_simulacion_1
                and c1.rol = p1.rol
           join sim_predio p2
                 on p2.id_simulacion = p_id_simulacion_2
                and p2.rol = p1.rol
-          join sim_contribuciones2 c2
+          left join sim_contribuciones2 c2
                 on c2.id_simulacion = p_id_simulacion_2
                and c2.rol = p1.rol
           left join sim_linea_comp l
@@ -180,7 +182,7 @@ begin
          where p1.id_simulacion = p_id_simulacion_1
            and p1.cod_comuna = p_cod_comuna
            and p1.ano_vigencia_desde < 2022 -- eac.ano
-           and p1.tipo not in ('BC', 'PA')
+           -- and p1.tipo not in ('BC', 'PA')
          group by 
             p_id_simulacion_1,
             p_id_simulacion_2,

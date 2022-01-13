@@ -1,7 +1,7 @@
-truncate table stg_bien_comun;
+truncate table stg_sim_bien_comun;
 
 load data infile 'import/SIMPARBCM-REAV-2022.txt' 
-into table stg_bien_comun
+into table stg_sim_bien_comun
 character set utf8
 fields terminated by '|'
 lines terminated by '\n'
@@ -21,5 +21,5 @@ set
  factor_prorrateo = replace(@factor_prorrateo, ',', '.')
 ;
 
-insert into log(texto) values('load_sim_bienes_comunes.sql: load into stg_bien_comun realizado');
+insert into log(texto) values('load_sim_bienes_comunes.sql: load into stg_sim_bien_comun realizado');
 commit;

@@ -806,3 +806,65 @@ alter table sal_predio
 
 alter table simulacion
     change column ipc_desde_creacion decimal(9,6) not null;
+ 
+-- 13/01/2022:
+
+create table stg_sim_bien_comun -- SIMPARBCM
+(
+    eac varchar(10),
+    comuna varchar(5),
+    manzana varchar(5),
+    predio varchar(5),
+    eac_bc varchar(10),
+    comuna_bc varchar(5),
+    manzana_bc varchar(5),
+    predio_bc varchar(5),
+    cnp varchar(15),
+    pos varchar(1),
+    factor_prorrateo decimal(8,6)
+);
+
+create table stg_sim_linea -- SIMLINPRE
+(
+    dec_cmn_cnp varchar(5),
+    dec_mnz_cnp varchar(5),
+    dec_prd_cnp varchar(5),
+    dec_cod_eac varchar(2),
+    dec_tipo_lin varchar(1),
+    dec_nro decimal(4,0),
+    dec_avaluo decimal(20,0),
+    dec_cod_cls_cons varchar(2),
+    dec_cod_cld_cons varchar(1),
+    dec_ano_cons decimal(4),
+    dec_sup_vol varchar(7),
+    dec_nro_piso varchar(3),
+    dec_cfc_gui_cmr decimal(6,2),
+    dec_cfc_crr_cmr decimal(6,2),
+    dec_cfc_otro decimal(6,2),
+    dec_cfc_dep decimal(6,3),
+    dec_cod_dst varchar(1),
+    dec_cod_cnd_esp varchar(2),
+    dec_cod_est_cons_agr varchar(1),
+    des_sup decimal(11,2),
+    des_tipo_lna_trr varchar(1),
+    des_cod_sec_cmn_agr varchar(2),
+    des_cod_tip_exn varchar(3),
+    des_cod_suelo varchar(3),
+    det_cfc_gui decimal(5,2),
+    det_cfc_crr decimal(5,2),
+    det_frn decimal(6,2),
+    det_fondo varchar(9),
+    det_ind_geo varchar(1),
+    det_cfc_uso_exclu decimal(5,2),
+    det_cod_ah varchar(6),
+    det_aj_sup decimal(4,2),
+    det_aj_ff decimal(4,2),
+    det_aj_alt decimal(4,2),
+    det_aj_fac_excep decimal(4,2),
+    det_aj_cod_excep varchar(2)
+);
+
+alter table stg_sim_bien_comun add index idx_stgsimbcm_bcm(comuna, manzana, predio);
+alter table stg_sim_linea      add index idx_stgsimpre_cmn(dec_cmn_cnp);
+alter table stg_sim_predio     add index idx_stgsimpre_cmn(de_cmn_cnp);
+alter table stg_sim_predio     add index idx_stgsimpre_rol(rol);

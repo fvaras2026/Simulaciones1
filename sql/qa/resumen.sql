@@ -30,7 +30,7 @@ select pre.rol,
        lin.valor_unitario,
        c.avaluo_1,
        c.avaluo_2,
-       abs(c.avaluo_1 - c.avaluo_2) dif
+       abs(coalesce(c.avaluo_1, 0) - coalesce(c.avaluo_2, 0)) dif
   from sim_linea_comp c
   join simulacion sim
         on sim.id = c.id_simulacion_1
@@ -48,7 +48,8 @@ select pre.rol,
        and aho.cod_ah = lin.cod_ah
  where c.tipo_terreno = 1
    and c.factores_terreno_iguales = 1
- order by abs(c.avaluo_1 - c.avaluo_2) desc,
+   and coalesce(c.avaluo_1, 0) != coalesce(c.avaluo_2, 0)
+ order by abs(coalesce(c.avaluo_1, 0) - coalesce(c.avaluo_2, 0)) desc,
        pre.rol,
        lin.num_linea
  limit 200
@@ -78,7 +79,7 @@ select pre.rol,
        cal.cod_clase,
        cal.calidad,
        cal.valor_uf,
-       sim.factor_linea_terreno,
+       sim.factor_linea_construccion,
        sim.uf,
        sim.ipc_desde_creacion,
        0 as factor_construccion_calc,
@@ -87,7 +88,7 @@ select pre.rol,
        lin.valor_unitario,
        c.avaluo_1,
        c.avaluo_2,
-       abs(c.avaluo_1 - c.avaluo_2) dif
+       abs(coalesce(c.avaluo_1, 0) - coalesce(c.avaluo_2, 0)) dif
   from sim_linea_comp c
   join simulacion sim
         on sim.id = c.id_simulacion_1
@@ -105,7 +106,8 @@ select pre.rol,
        and cal.calidad = lin.calidad
  where c.tipo_construccion = 1
    and c.factores_construccion_iguales = 1
- order by abs(c.avaluo_1 - c.avaluo_2) desc,
+   and coalesce(c.avaluo_1, 0) != coalesce(c.avaluo_2, 0)
+ order by abs(coalesce(c.avaluo_1, 0) - coalesce(c.avaluo_2, 0)) desc,
        pre.rol,
        lin.num_linea
  limit 200
