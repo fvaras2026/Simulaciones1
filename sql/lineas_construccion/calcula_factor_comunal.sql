@@ -21,7 +21,6 @@ begin
            and gco.cod_grupo_comunal = cgc.cod_grupo_comunal
        set lin.factor_comunal = gco.factor
      where lin.id_simulacion = p_id_simulacion
-       -- and lin.tipo = 'CO';
        and lin.tipo_construccion = 1;
 
     insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_factor_comunal() finalizado');

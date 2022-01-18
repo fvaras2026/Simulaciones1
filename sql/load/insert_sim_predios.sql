@@ -12,6 +12,10 @@ begin
         insert into sim_predio(
                id_simulacion,
                rol,
+
+               tipo,
+               tiene_bien_comun,
+
                eac_base,
                -- tipo, -- pendiente
                cod_comuna,
@@ -54,6 +58,16 @@ begin
         select p_id_simulacion,
                -- concat(de_cmn_cnp, de_mnz_cnp, de_prd_cnp) as rol,
                rol,
+
+               case when de_ind_es_bcm    = 'S' then 'BC'
+                    when de_ind_prd_padre = 'S' then 'RP'
+                    when de_eac_padre <> '00'   then 'PA'
+                    else 'RI' 
+               end,
+               case when de_ind_tiene_bcm = 'S' then 1 
+                    else null 
+               end,
+
                de_cod_eac,
                de_cmn_cnp,
                de_area_homogenea,

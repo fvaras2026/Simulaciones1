@@ -40,7 +40,6 @@ begin
        set lin.valor_unitario = round(round(cal.valor_uf * sim.factor_linea_construccion * sim.uf) * sim.ipc_desde_creacion)
 
      where lin.id_simulacion = p_id_simulacion
-       -- and lin.tipo = 'CO';
        and lin.tipo_construccion = 1;
 
     insert into log(id_simulacion, texto) values(p_id_simulacion, 'update sim_linea.valor_unitario finalizado');

@@ -168,3 +168,20 @@ create table sim_predio_comp(
     index idx_precmp_sc1(situacion_cuota1),
     index idx_precmp_sc2(situacion_cuota2)
 );
+
+create table diferencia(
+    id_simulacion_1 mediumint not null,
+    id_simulacion_2 mediumint not null,
+    rol varchar(15) not null,
+    rol_actual varchar(15),
+    tipo varchar(5),
+    cod_comuna varchar(5),
+    cod_comuna_actual varchar(5),
+    tipo_linea varchar(5),
+    num_linea decimal(4,0),
+    tipo_construccion decimal(1,0) as (case when tipo_linea = 'CO' then 1 else 0 end), 
+    tipo_terreno decimal(1,0) as (case when tipo_linea in ('TA','TN') then 1 else 0 end),
+    monto_diferencia decimal(20),
+    situacion varchar(100),
+    index idx_dif(rol)
+);

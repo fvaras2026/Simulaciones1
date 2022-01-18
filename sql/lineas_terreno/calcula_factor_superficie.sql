@@ -58,29 +58,22 @@ begin
       join sim_predio pre
             on pre.id_simulacion = p_id_simulacion
            and pre.rol = lin.rol
-           and pre.tipo not in ('BC', 'CO')
+           and pre.tipo != 'BC'
+           and pre.tiene_bien_comun is null
       join area_homogenea aho
             on aho.id_simulacion = p_id_simulacion
            and aho.cod_comuna = pre.cod_comuna_actual
            and aho.cod_ah = lin.cod_ah
       join simulacion sim
             on sim.id = p_id_simulacion
-      left join sim_participacion_bien_comun bc
-            on bc.id_simulacion = p_id_simulacion
-           and bc.rol_predio = lin.rol 
        set lin.factor_superficie_general = round(1
                                                  + (1 - sim.factor_pc)
-                                                 -- * (aho.superficie_maxima - pre.superficie)
                                                  * (aho.superficie_maxima - pre.superficie_agregada)
-                                                 -- / (sim.factor_r * aho.superficie_maxima + pre.superficie),
                                                  / (sim.factor_r * aho.superficie_maxima + pre.superficie_agregada),
                                                  2)
      where lin.id_simulacion = p_id_simulacion
        and lin.tipo_terreno = 1
-       -- and pre.superficie > aho.superficie_maxima
-       and pre.superficie_agregada > aho.superficie_maxima
-       and bc.id_simulacion is null
-       ;
+       and pre.superficie_agregada > aho.superficie_maxima;
     
     insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_factor_superficie() udate 3/4 finalizado');
     commit;
@@ -92,17 +85,14 @@ begin
       join sim_predio pre
             on pre.id_simulacion = p_id_simulacion
            and pre.rol = lin.rol
-           and pre.tipo not in ('BC', 'CO')
+           and pre.tipo != 'BC'
+           and pre.tiene_bien_comun is null
       join area_homogenea aho
             on aho.id_simulacion = p_id_simulacion
            and aho.cod_comuna = pre.cod_comuna_actual
            and aho.cod_ah = lin.cod_ah
-      left join sim_participacion_bien_comun bc
-            on bc.id_simulacion = p_id_simulacion
-           and bc.rol_predio = lin.rol 
       join (select l.rol,
                    l.num_linea,
-                   -- sum(f.factor * (least(coalesce(f.superficie_hasta, p.superficie), p.superficie) - f.superficie_desde + 1)) suma
                    sum(f.factor * (least(coalesce(f.superficie_hasta, p.superficie_agregada), p.superficie_agregada) - f.superficie_desde + 1)) suma
               from sim_linea l
               join sim_predio p
@@ -112,7 +102,6 @@ begin
                     on f.id_simulacion = p_id_simulacion
                    and f.cod_comuna = p.cod_comuna_actual
                    and f.cod_ah = l.cod_ah
-                   -- and f.superficie_desde <= p.superficie
                    and f.superficie_desde <= p.superficie_agregada
              where l.id_simulacion = p_id_simulacion
                and l.tipo_terreno = 1
@@ -120,13 +109,10 @@ begin
                    l.num_linea) fsu
             on fsu.rol = lin.rol
            and fsu.num_linea = lin.num_linea
-       -- set lin.factor_superficie_particular = fsu.suma / pre.superficie
        set lin.factor_superficie_particular = fsu.suma / pre.superficie_agregada
      where lin.id_simulacion = p_id_simulacion
        and lin.tipo_terreno = 1
-       -- and pre.superficie > aho.superficie_maxima
-       and pre.superficie_agregada > aho.superficie_maxima
-       and bc.id_simulacion is null;
+       and pre.superficie_agregada > aho.superficie_maxima;
 
     insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_factor_superficie() udate 4/4 finalizado');
     commit;
@@ -151,14 +137,12 @@ begin
       join sim_predio pre
             on pre.id_simulacion = p_id_simulacion
            and pre.rol = p_rol
-           and pre.tipo not in ('BC', 'CO')
+           and pre.tipo != 'BC'
+           and pre.tiene_bien_comun is null
       join area_homogenea aho
             on aho.id_simulacion = p_id_simulacion
            and aho.cod_comuna = pre.cod_comuna_actual
            and aho.cod_ah = lin.cod_ah
-      left join sim_participacion_bien_comun bc
-            on bc.id_simulacion = p_id_simulacion
-           and bc.rol_predio = p_rol 
       join (select l.num_linea,
                    sum(f.factor * (least(coalesce(f.superficie_hasta, p.superficie_agregada), p.superficie_agregada) - f.superficie_desde + 1)) suma
               from sim_linea l
@@ -178,8 +162,7 @@ begin
      where lin.id_simulacion = p_id_simulacion
        and lin.rol = p_rol
        and lin.tipo_terreno = 1
-       and pre.superficie_agregada > aho.superficie_maxima
-       and bc.id_simulacion is null;
+       and pre.superficie_agregada > aho.superficie_maxima;
     
     return l_factor;
 end;

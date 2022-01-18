@@ -9,6 +9,7 @@ procedure update_predios(
 )
 modifies sql data
 begin
+    /*
     update predio_eac p
       join stg_predio s 
             on s.rol = p.rol
@@ -66,6 +67,7 @@ begin
 
     insert into log(texto) values('update predio_eac.tipo = ''RI'' realizado');
     commit;
+    */
 
     -- para predios con superficie null
     update predio_eac p
@@ -73,7 +75,7 @@ begin
                              from linea l
                             where l.eac = p_eac
                               and l.rol = p.rol
-                              and l.tipo in ('TA','TN'))
+                              and l.tipo_terreno = 1)
      where p.eac = p_eac
        and p.superficie is null;
 end;

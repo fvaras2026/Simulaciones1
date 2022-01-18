@@ -20,8 +20,8 @@ begin
     -- se calcula avaluo de lineas (terreno y construccion)
     update sim_predio pre
       join (select l.rol,
-                   sum(case when l.tipo in ('TA','TN') then l.avaluo else 0 end) avaluo_lineas_terreno,
-                   sum(case when l.tipo = 'CO' then l.avaluo else 0 end)         avaluo_lineas_construccion
+                   sum(case when l.tipo_terreno      = 1 then l.avaluo else 0 end) avaluo_lineas_terreno,
+                   sum(case when l.tipo_construccion = 1 then l.avaluo else 0 end) avaluo_lineas_construccion
               from sim_linea l
              where l.id_simulacion = p_id_simulacion 
              group by l.rol) lin 
@@ -58,7 +58,8 @@ begin
             on pre.id_simulacion = p_id_simulacion and
                pre.rol = bco.rol_predio
        set pre.avaluo_bienes_comunes = bco.avaluo_bienes_comunes
-     where pre.id_simulacion = p_id_simulacion;
+     where pre.id_simulacion = p_id_simulacion
+       and pre.tiene_bien_comun = 1;
 
     insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_avaluo_predios.update 3/4 finalizado');
     commit;
@@ -76,7 +77,8 @@ begin
             on pre.id_simulacion = p_id_simulacion and
                pre.rol = par.rol_predio
        set pre.avaluo_partes = par.avaluo_partes
-     where pre.id_simulacion = p_id_simulacion;
+     where pre.id_simulacion = p_id_simulacion
+       and pre.tipo = 'RP';
 
     insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_avaluo_predios.update 4/4 finalizado');
     insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_avaluo_predios() finalizado');

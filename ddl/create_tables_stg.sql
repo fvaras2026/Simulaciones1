@@ -11,7 +11,7 @@ drop table if exists stg_sobretasa cascade;
 
 /* create tables */
 
-create table stg_bien_comun -- SIMPARBCM
+create table stg_bien_comun -- BRMAEBCM
 (
     eac varchar(10),
     comuna varchar(5),
@@ -186,7 +186,7 @@ create table stg_sim_bien_comun -- SIMPARBCM
     factor_prorrateo decimal(8,6)
 );
 
-create table stg_sim_linea -- BRMAELINPRE
+create table stg_sim_linea -- SIMLINPRE
 (
     dec_cmn_cnp varchar(5),
     dec_mnz_cnp varchar(5),

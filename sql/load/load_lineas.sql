@@ -74,4 +74,5 @@ set
  det_aj_cod_excep = nullif(trim(@det_aj_cod_excep), '');
 
 insert into log(texto) values('load_lineas.sql: load into stg_linea realizado');
+
 commit;

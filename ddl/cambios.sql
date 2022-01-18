@@ -868,3 +868,7 @@ alter table stg_sim_bien_comun add index idx_stgsimbcm_bcm(comuna, manzana, pred
 alter table stg_sim_linea      add index idx_stgsimpre_cmn(dec_cmn_cnp);
 alter table stg_sim_predio     add index idx_stgsimpre_cmn(de_cmn_cnp);
 alter table stg_sim_predio     add index idx_stgsimpre_rol(rol);
+
+-- 15/01/2022:
+alter table sal_predio add tiene_bien_comun decimal(1);
+alter table sim_predio add tiene_bien_comun decimal(1);

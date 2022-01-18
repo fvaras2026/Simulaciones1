@@ -82,6 +82,12 @@ begin
     end loop;
     
     close cur_comuna;
+    
+    -- correcciones a archivos de entrada
+    update linea set superficie = 10 where eac = '14' and rol = '053020120300131' and tipo = 'CO' and num_linea = 1;
+    update linea set superficie = 15 where eac = '14' and rol = '082060007600027' and tipo = 'CO' and num_linea = 1;
+    update linea set superficie = 10 where eac = '14' and rol = '151050511600482' and tipo = 'CO' and num_linea = 1;
+
 end;
 //
 

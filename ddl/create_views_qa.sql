@@ -19,8 +19,8 @@ drop view if exists v_resumen_contrib_factores_iguales cascade;
 /* create views */
 
 create view v_linea_cia as
-select 34 as id_simulacion_i,
-       37 as id_simulacion_a,
+select 40 as id_simulacion_i,
+       42 as id_simulacion_a,
        li.rol,
        p.rol_actual,
        li.tipo,
@@ -46,19 +46,19 @@ select 34 as id_simulacion_i,
        coalesce(la.avaluo, 0) avaluo_a
   from sim_linea li
   join sim_linea la
-        on la.id_simulacion = 37
+        on la.id_simulacion = 42
        and la.rol = li.rol
        and la.tipo = 'CO'
        and la.num_linea = li.num_linea 
   join sim_predio p
         on p.id_simulacion = la.id_simulacion
        and p.rol = li.rol
- where li.id_simulacion = 34
+ where li.id_simulacion = 40
    and li.tipo = 'CO';
 
 create view v_linea_tia as
-select 34 as id_simulacion_i,
-       37 as id_simulacion_a,
+select 40 as id_simulacion_i,
+       42 as id_simulacion_a,
        li.rol,
        p.rol_actual,
        li.tipo,
@@ -82,14 +82,14 @@ select 34 as id_simulacion_i,
        coalesce(la.avaluo, 0) avaluo_a
   from sim_linea li
   join sim_linea la
-        on la.id_simulacion = 37
+        on la.id_simulacion = 42
        and la.rol = li.rol
        and la.tipo in ('TA','TN')
        and la.num_linea = li.num_linea 
   join sim_predio p
         on p.id_simulacion = la.id_simulacion
        and p.rol = li.rol
- where li.id_simulacion = 34
+ where li.id_simulacion = 40
    and li.tipo in ('TA','TN');
 
 create view v_resumen_construccion as
@@ -114,10 +114,10 @@ select count(*) num_lineas,
        sum(case when avaluo_1 = avaluo_2 then 0 else 1 end) avaluo_dif,
        sum(case when abs(avaluo_2 - avaluo_1) / avaluo_1 <= 0.0001 then 1 else 0 end) avaluo_ok_0001,
        sum(case when abs(avaluo_2 - avaluo_1) / avaluo_1 <= 0.0001 then 0 else 1 end) avaluo_dif_0001,
-       sum(avaluo_1) avaluo_1,
-       sum(avaluo_2) avaluo_2,
-       sum(case when factores_construccion_iguales = 1 then avaluo_1 else 0 end) avaluo_1_factores_ok,
-       sum(case when factores_construccion_iguales = 1 then avaluo_2 else 0 end) avaluo_2_factores_ok
+       sum(case when substr(rol, 11, 5) < '70000' then avaluo_1 else 0 end) avaluo_1,
+       sum(case when substr(rol, 11, 5) < '70000' then avaluo_2 else 0 end) avaluo_2,
+       sum(case when substr(rol, 11, 5) < '70000' and factores_construccion_iguales = 1 then avaluo_1 else 0 end) avaluo_1_factores_ok,
+       sum(case when substr(rol, 11, 5) < '70000' and factores_construccion_iguales = 1 then avaluo_2 else 0 end) avaluo_2_factores_ok
   from sim_linea_comp
  where tipo_construccion = 1;
 
@@ -145,10 +145,10 @@ select count(*) num_lineas,
        sum(case when avaluo_1 = avaluo_2 then 0 else 1 end) avaluo_dif,
        sum(case when abs(avaluo_2 - avaluo_1) / avaluo_1 <= 0.0001 then 1 else 0 end) avaluo_ok_0001,
        sum(case when abs(avaluo_2 - avaluo_1) / avaluo_1 >  0.0001 then 1 else 0 end) avaluo_dif_0001,
-       sum(avaluo_1) avaluo_1,
-       sum(avaluo_2) avaluo_2,
-       sum(case when factores_terreno_iguales = 1 then avaluo_1 else 0 end) avaluo_1_factores_ok,
-       sum(case when factores_terreno_iguales = 1 then avaluo_2 else 0 end) avaluo_2_factores_ok
+       sum(case when substr(rol, 11, 5) < '70000' then avaluo_1 else 0 end) avaluo_1,
+       sum(case when substr(rol, 11, 5) < '70000' then avaluo_2 else 0 end) avaluo_2,
+       sum(case when substr(rol, 11, 5) < '70000' and factores_terreno_iguales = 1 then avaluo_1 else 0 end) avaluo_1_factores_ok,
+       sum(case when substr(rol, 11, 5) < '70000' and factores_terreno_iguales = 1 then avaluo_2 else 0 end) avaluo_2_factores_ok
   from sim_linea_comp
  where tipo_terreno = 1;
 
@@ -175,7 +175,7 @@ select l.rol,
        v.avaluo_i
   from v_linea_cia v
   join simulacion s
-        on s.id = 37
+        on s.id = 42
   join sim_linea l
         on l.id_simulacion = s.id
        and l.rol = v.rol
@@ -214,7 +214,7 @@ select l.rol,
        v.avaluo_i
   from v_linea_tia v
   join simulacion s
-        on s.id = 37
+        on s.id = 42
   join sim_linea l
         on l.id_simulacion = s.id
        and l.rol = v.rol
@@ -313,9 +313,9 @@ select pi.rol,
        pa.cuota_sin_benef_alza_gradual cuota_sin_benef_alza_gradual_a
   from sim_predio pi
   join sim_predio pa
-        on pa.id_simulacion = 37
+        on pa.id_simulacion = 42
        and pa.rol = pi.rol
- where pi.id_simulacion = 34;
+ where pi.id_simulacion = 40;
 
 create view v_predio_ia_factores_iguales as
 select pi.rol,
@@ -395,14 +395,14 @@ select pi.rol,
        pa.cuota_sin_benef_alza_gradual cuota_sin_benef_alza_gradual_a
   from sim_predio pi
   join sim_predio pa
-        on pa.id_simulacion = 37
+        on pa.id_simulacion = 42
        and pa.rol = pi.rol
   left join sim_linea_comp l
         on l.rol = pa.rol
        and l.factores_iguales = 0
-       --  on l.id_simulacion_1 = 37 (comentamos para no enredarnos con el orden, asumimos que es lo unico cargado)
-       -- and l.id_simulacion_2 = 34
- where pi.id_simulacion = 34
+       --  on l.id_simulacion_1 = 42 (comentamos para no enredarnos con el orden, asumimos que es lo unico cargado)
+       -- and l.id_simulacion_2 = 40
+ where pi.id_simulacion = 40
    and l.rol is null;
 
 create view v_resumen_predio as
@@ -426,8 +426,8 @@ select sum(case when avaluo_total_i = avaluo_total_a then 1 else 0 end) num_pred
        sum(avaluo_exento_i) avaluo_exento_i
   from v_predio_ia p
   left join sim_linea_comp l
-        on l.id_simulacion_1 = 34
-       and l.id_simulacion_2 = 37
+        on l.id_simulacion_1 = 42
+       and l.id_simulacion_2 = 40
        and l.rol = p.rol
        and l.factores_iguales = 0
  where l.rol is null
@@ -437,9 +437,9 @@ select sum(case when avaluo_total_i = avaluo_total_a then 1 else 0 end) num_pred
 select count(*)
   from sim_predio pi
   join sim_predio pa
-        on pa.id_simulacion = 37
+        on pa.id_simulacion = 42
        and pa.rol = pi.rol
- where pi.id_simulacion = 34
+ where pi.id_simulacion = 40
    and not (abs(pa.avaluo_exento - pi.avaluo_exento) / pi.avaluo_exento <= 0.0001 or
        pa.avaluo_exento = pi.avaluo_exento
        );
@@ -466,8 +466,8 @@ select sum(case when avaluo_total_i = avaluo_total_a then 1 else 0 end) num_pred
        sum(avaluo_exento_i) avaluo_exento_i
   from v_predio_ia_factores_iguales p
   left join sim_linea_comp l
-        on l.id_simulacion_1 = 34
-       and l.id_simulacion_2 = 37
+        on l.id_simulacion_1 = 42
+       and l.id_simulacion_2 = 40
        and l.rol = p.rol
        and l.factores_iguales = 0
  where l.rol is null;
@@ -491,8 +491,8 @@ select p.rol,
 	   end as dif_exencion
   from v_predio_ia p
   left join sim_linea_comp l
-        on l.id_simulacion_1 = 34
-       and l.id_simulacion_2 = 37
+        on l.id_simulacion_1 = 42
+       and l.id_simulacion_2 = 40
        and l.rol = p.rol
        and l.factores_iguales = 0
  where l.rol is null
@@ -520,13 +520,13 @@ select sum(case when a.cuota1 = i.cuota1 then 1 else 0 end) num_predios_cuota1_o
        0 as dif_2
   from sim_contribuciones2 a
   join sim_predio p
-        on p.id_simulacion = 37
+        on p.id_simulacion = 42
        and p.rol = a.rol
        and p.tipo not in ('BC', 'PA')
   left join sim_contribuciones2 i
-        on i.id_simulacion = 34
+        on i.id_simulacion = 40
        and i.rol = a.rol
- where a.id_simulacion = 37;
+ where a.id_simulacion = 42;
 
 create view v_resumen_contrib_factores_iguales as
 select sum(case when a.cuota1 = i.cuota1 then 1 else 0 end) num_predios_cuota1_ok,
@@ -549,17 +549,17 @@ select sum(case when a.cuota1 = i.cuota1 then 1 else 0 end) num_predios_cuota1_o
        0 as dif_2
   from sim_contribuciones2 a
   join sim_predio p
-        on p.id_simulacion = 37
+        on p.id_simulacion = 42
        and p.rol = a.rol
        and p.tipo not in ('BC', 'PA')
   left join sim_contribuciones2 i
-        on i.id_simulacion = 34
+        on i.id_simulacion = 40
        and i.rol = a.rol
   left join sim_linea_comp l
-        on l.id_simulacion_1 = 34
-       and l.id_simulacion_2 = 37
+        on l.id_simulacion_1 = 40
+       and l.id_simulacion_2 = 42
        and l.rol = p.rol
        and l.factores_iguales = 0
- where a.id_simulacion = 37
+ where a.id_simulacion = 42
    and l.rol is null;
  

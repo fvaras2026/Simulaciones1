@@ -27,7 +27,6 @@ begin
        set lin.cod_clase_mapeo = mcc.cod_clase,
            lin.calidad_mapeo = mcc.calidad
      where lin.id_simulacion = p_id_simulacion
-       -- and lin.tipo = 'CO';
        and lin.tipo_construccion = 1;
 
     insert into log(id_simulacion, texto) values(p_id_simulacion, 'modifica_clase_calidad.update 1/2 finalizado');
@@ -63,7 +62,6 @@ begin
                                              cli_man.calidad,
                                              cli_com.calidad)
      where lin.id_simulacion = p_id_simulacion
-       -- and lin.tipo = 'CO'
        and lin.tipo_construccion = 1
        and (cli_lin.id_simulacion is not null or
             cli_pre.id_simulacion is not null or

@@ -24,7 +24,8 @@ begin
       join sim_predio pre
             on pre.id_simulacion = p_id_simulacion
            and pre.rol = lin.rol
-           and pre.tipo not in ('BC', 'CO', 'PA', 'RP')
+           and pre.tipo not in ('BC', 'PA', 'RP')
+           and pre.tiene_bien_comun is null
 
       join factor_frente_fondo fff
             on fff.id_simulacion = p_id_simulacion
