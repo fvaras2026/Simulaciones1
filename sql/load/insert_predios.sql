@@ -50,10 +50,10 @@ begin
         insert into predio_eac(
                eac,
                rol,
-               
+
                tipo,
                tiene_bien_comun,
-               
+
                eac_base,
                cod_destino,
                cod_ubicacion,

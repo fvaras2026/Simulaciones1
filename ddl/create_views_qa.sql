@@ -425,13 +425,7 @@ select sum(case when avaluo_total_i = avaluo_total_a then 1 else 0 end) num_pred
        sum(avaluo_exento_a) avaluo_exento_a,
        sum(avaluo_exento_i) avaluo_exento_i
   from v_predio_ia p
-  left join sim_linea_comp l
-        on l.id_simulacion_1 = 42
-       and l.id_simulacion_2 = 40
-       and l.rol = p.rol
-       and l.factores_iguales = 0
- where l.rol is null
-   and p.tipo_a not in ('BC', 'PA');
+ where p.tipo_a not in ('BC', 'PA');
 
 /*
 select count(*)
@@ -465,12 +459,7 @@ select sum(case when avaluo_total_i = avaluo_total_a then 1 else 0 end) num_pred
        sum(avaluo_exento_a) avaluo_exento_a,
        sum(avaluo_exento_i) avaluo_exento_i
   from v_predio_ia_factores_iguales p
-  left join sim_linea_comp l
-        on l.id_simulacion_1 = 42
-       and l.id_simulacion_2 = 40
-       and l.rol = p.rol
-       and l.factores_iguales = 0
- where l.rol is null;
+ where p.tipo_a not in ('BC', 'PA');
 
 create view v_detalle_predio as
 select p.rol,

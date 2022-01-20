@@ -50,8 +50,7 @@ begin
                p.rol = partes.rol_predio
        set p.avaluo_exento_partes = coalesce(partes.avaluo_exento, 0)
      where p.id_simulacion = p_id_simulacion
-       -- and p.tipo = 'RP'
-       ;
+       and p.tipo = 'RP';
 
     insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_avaluo_exento.update 2/3 finalizado');
     commit;
@@ -64,7 +63,6 @@ begin
        set p.avaluo_exento_habitacional = least(s.avaluo_exento_hab, p.avaluo_total)
                                         -- least para no excederse del monto del predio
      where p.id_simulacion = p_id_simulacion
-       -- and p.tipo in ('RI', 'RP')
        and p.tipo not in ('BC', 'PA')
        and p.cod_destino = 'H';
 

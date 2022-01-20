@@ -1,4 +1,5 @@
 delimiter ;
+drop function  if exists avaluo_bienes_comunes;
 drop procedure if exists calcula_avaluo_predios;
 
 delimiter //
@@ -53,13 +54,15 @@ begin
               join sim_predio b
                     on b.id_simulacion = p_id_simulacion
                    and b.rol = c.rol_bien_comun
+                   and b.tipo = 'BC'
              where c.id_simulacion = p_id_simulacion
              group by c.rol_predio) bco
             on pre.id_simulacion = p_id_simulacion and
                pre.rol = bco.rol_predio
        set pre.avaluo_bienes_comunes = bco.avaluo_bienes_comunes
      where pre.id_simulacion = p_id_simulacion
-       and pre.tiene_bien_comun = 1;
+       and pre.tiene_bien_comun = 1
+       and pre.tipo != 'BC'; -- para evitar errores en catastro (un bien comun no tiene bienes comunes)
 
     insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_avaluo_predios.update 3/4 finalizado');
     commit;
@@ -83,6 +86,34 @@ begin
     insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_avaluo_predios.update 4/4 finalizado');
     insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_avaluo_predios() finalizado');
     commit;
+end;
+//
+
+create 
+-- definer = jnavarro 
+function avaluo_bienes_comunes(
+    p_rol varchar(15),
+    p_id_simulacion int
+) returns decimal(5,2) deterministic
+begin
+    declare l_avaluo decimal(20,0);
+
+    select sum(coalesce(b.avaluo_total, 0) * c.factor_prorrateo)
+      into l_avaluo
+      from sim_predio p
+      join sim_participacion_bien_comun c
+            on c.id_simulacion = p_id_simulacion
+           and c.rol_predio = p_rol
+      join sim_predio b
+            on b.id_simulacion = p_id_simulacion
+           and b.rol = c.rol_bien_comun
+           and b.tipo = 'BC'
+     where p.id_simulacion = p_id_simulacion
+       and p.rol = p_rol
+       and p.tiene_bien_comun = 1
+       and p.tipo != 'BC'; -- para evitar errores en catastro (un bien comun no tiene bienes comunes)
+
+    return l_avaluo;
 end;
 //
 

@@ -870,5 +870,11 @@ alter table stg_sim_predio     add index idx_stgsimpre_cmn(de_cmn_cnp);
 alter table stg_sim_predio     add index idx_stgsimpre_rol(rol);
 
 -- 15/01/2022:
+alter table predio_eac add tiene_bien_comun decimal(1);
 alter table sal_predio add tiene_bien_comun decimal(1);
 alter table sim_predio add tiene_bien_comun decimal(1);
+
+-- 20/01/2022:
+alter table linea
+      add tipo_construccion decimal(1,0) as (case when tipo = 'CO' then 1 else 0 end), 
+      add tipo_terreno decimal(1,0) as (case when tipo in ('TA','TN') then 1 else 0 end);

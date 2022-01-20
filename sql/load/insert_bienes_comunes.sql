@@ -32,6 +32,8 @@ begin
         insert into log(texto) values(concat('insert into participacion_bien_comun operando, comuna ', l_cod_comuna));
         commit;
 
+        /*
+        -- considera la definicion mas nueva, entre 11 y 12
         insert into participacion_bien_comun(
                eac,
                rol_predio,
@@ -54,6 +56,24 @@ begin
          where bc.comuna = l_cod_comuna
            and bc2.comuna is null
            and bc.eac in ('11', '12'); -- TODO: generalizar!
+        */
+
+        insert into participacion_bien_comun(
+               eac,
+               rol_predio,
+               rol_bien_comun,
+               factor_prorrateo
+               )
+        select p_eac,
+               concat(bc.comuna, bc.manzana, bc.predio),
+               concat(bc.comuna_bc, bc.manzana_bc, bc.predio_bc),
+               bc.factor_prorrateo
+          from stg_bien_comun bc
+          join predio_eac p
+                 on p.eac = p_eac
+                and p.rol = concat(bc.comuna, bc.manzana, bc.predio)
+                and p.eac_base = bc.eac
+         where bc.comuna = l_cod_comuna;
 
         insert into log(texto) values(concat('insert into participacion_bien_comun realizado, comuna ', l_cod_comuna));
         commit;

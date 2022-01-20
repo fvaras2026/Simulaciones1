@@ -32,6 +32,8 @@ begin
         insert into log(texto) values(concat('insert into sim_participacion_bien_comun operando, comuna ', l_cod_comuna));
         commit;
 
+        /*
+        -- considera la definicion mas nueva, entre 11 y 12
         insert into sim_participacion_bien_comun(
                id_simulacion,
                rol_predio,
@@ -54,6 +56,24 @@ begin
          where bc.comuna = l_cod_comuna
            and bc2.comuna is null
            and bc.eac = '14'; -- TODO: generalizar!
+        */
+
+        insert into sim_participacion_bien_comun(
+               id_simulacion,
+               rol_predio,
+               rol_bien_comun,
+               factor_prorrateo
+               )
+        select p_id_simulacion,
+               concat(bc.comuna, bc.manzana, bc.predio),
+               concat(bc.comuna_bc, bc.manzana_bc, bc.predio_bc),
+               bc.factor_prorrateo
+          from stg_sim_bien_comun bc
+          join sim_predio p
+                 on p.id_simulacion = p_id_simulacion
+                and p.rol = concat(bc.comuna_bc, bc.manzana_bc, bc.predio_bc)
+                and p.eac_base = bc.eac
+         where bc.comuna = l_cod_comuna;
 
         insert into log(texto) values(concat('insert into sim_participacion_bien_comun realizado, comuna ', l_cod_comuna));
         commit;

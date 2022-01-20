@@ -107,7 +107,7 @@ begin
     
     call completa_info_predios(p_id_simulacion);
     commit;
-    
+
     /*
     call compara_lineas(p_id_simulacion, p_id_simulacion_comp);
     commit;
