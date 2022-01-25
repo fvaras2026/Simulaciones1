@@ -56,11 +56,12 @@ select pre.rol,
        lin.calidad,
        cl.depreciacion,
        cl.max_depreciacion,
+       ca.valor_uf,
        c.factor_depreciacion_1,
        c.factor_depreciacion_2
   from sim_linea_comp c
   join sim_linea lin
-        on lin.id_simulacion = 38
+        on lin.id_simulacion = 42
        and lin.rol = c.rol
        and lin.tipo_construccion = 1
        and lin.num_linea = c.num_linea
@@ -70,6 +71,10 @@ select pre.rol,
   join clase cl
         on cl.id_simulacion = lin.id_simulacion
        and cl.cod_clase = lin.cod_clase
+  left join calidad ca
+        on ca.id_simulacion = lin.id_simulacion
+       and ca.cod_clase = lin.cod_clase
+       and ca.calidad = lin.calidad
  where c.tipo_construccion = 1
    and c.factor_depreciacion_1 != c.factor_depreciacion_2;
 
@@ -94,6 +99,7 @@ select f.rol,
        c.descripcion,
        f.calidad,
        f.max_depreciacion,
+       f.valor_uf,
        0 anos,
        0 depreciacion_por_anos,
        0 factor,
@@ -101,11 +107,60 @@ select f.rol,
        f.factor_depreciacion_2
   from _factor_depreciacion f
   left join clase c
-        on c.id_simulacion = 38
+        on c.id_simulacion = 42
        and c.cod_clase = f.cod_clase
  where f.situacion is null
  order by f.rol, f.num_linea
-/*  into outfile '/Users/juancla/Proyectos/sii/simulaciones/simulaciones/46/out_frente_fondo.csv' 
+  into outfile 'export/factores/depreciacion.csv' 
        fields optionally enclosed by '"' terminated by ';' 
-       lines terminated by '\n' */
+       lines terminated by '\n'
        ;
+
+select * from log order by id desc;
+
+select *
+  from comuna
+ order by cod_comuna desc;
+
+select *
+  from simulacion
+ order by id desc;
+ 
+select * from sal_predio;
+
+truncate table sim_linea_comp;
+drop table _factor_superficie;
+
+select count(*) from sal_predio;
+
+select *
+  from eac_base;
+  
+select sum(round(e.factor_actualizacion * pe.avaluo_total_anterior))
+  from predio p
+  join predio_eac pe on pe.eac = '14' and pe.rol = p.rol and pe.ano_vigencia_desde < 2022
+  join eac_base e on e.eac_base = pe.eac_base
+ where p.cod_comuna = '01101'
+   and substr(p.rol, 11, 5) < '70000';
+
+select sum(p.avaluo_total)
+  from sim_predio p
+ where p.id_simulacion = 43
+   and p.cod_comuna = '01101'
+   and p.ano_vigencia_desde < 2022
+   and substr(p.rol, 11, 5) < '70000';
+
+select * from log order by id desc;
+
+select * from sal_predio;
+
+select tiempo, sum(avaluo_total)
+  from sal_predio
+ where cod_comuna = '01101'
+   and ano_vigencia_desde < 2022
+   and substr(rol, 11, 5) < '70000'
+ group by tiempo;
+ 
+select tipo, tiene_bien_comun from sal_predio group by tipo, tiene_bien_comun;
+
+select * from sim_predio where id_simulacion = 43 and rol_bc is not null;

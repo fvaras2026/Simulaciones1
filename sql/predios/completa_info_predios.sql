@@ -112,7 +112,7 @@ begin
                p.avaluo_bc_prorrateado = h.avaluo_total * bc.factor_prorrateo
          where p.id_simulacion = p_id_simulacion
            and p.cod_comuna = l_cod_comuna
-           and p.tipo = 'CO'
+           and p.tiene_bien_comun = 1
            and h2.rol is null;
 
         insert into log(texto) values(concat('update predios 3/3, comuna ', l_cod_comuna, ' registrada'));

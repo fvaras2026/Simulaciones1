@@ -132,10 +132,10 @@ select c.rol,
        fields optionally enclosed by '"' terminated by ';' 
        lines terminated by '\n';
 
-select c.rol,
-       c.rol_actual,
-       c.tipo,
-       c.cod_comuna,
+select a.rol,
+       a.rol_actual,
+       a.tipo,
+       a.cod_comuna,
        a.avaluo_lineas_terreno av_terreno_a,
        i.avaluo_lineas_terreno av_terreno_i,
        a.avaluo_lineas_construccion av_construccion_a,
