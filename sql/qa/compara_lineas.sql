@@ -136,9 +136,32 @@ begin
          where li1.id_simulacion = p_id_simulacion_1
            and li1.cod_comuna = l_cod_comuna
            and p.ano_vigencia_desde < 2022 -- eac.ano
+           
+           -- alguna diferencia
+           and (
+            -- diferencias terreno
+               coalesce(li1.cod_ah, '-')                   <> coalesce(li2.cod_ah, '-')
+            or coalesce(li1.factor_altura, 1)              <> coalesce(li2.factor_altura, 1)
+            or coalesce(li1.factor_comuna_ah, 1)           <> coalesce(li2.factor_comuna_ah, 1)
+            or coalesce(li1.factor_excepcion, 1)           <> coalesce(li2.factor_excepcion, 1)
+            or coalesce(li1.factor_frente_fondo, 1)        <> coalesce(li2.factor_frente_fondo, 1)
+            or coalesce(li1.factor_guia_terreno, 1)        <> coalesce(li2.factor_guia_terreno, 1)
+            or coalesce(li1.factor_superficie, 1)          <> coalesce(li2.factor_superficie, 1)
+            or coalesce(li1.factor_terreno, 1)             <> coalesce(li2.factor_terreno, 1)
+
+            -- diferencias construccion
+            or coalesce(li1.factor_depreciacion, 1)        <> coalesce(li2.factor_depreciacion, 1)
+            or coalesce(li1.factor_guia_comercial, 1)      <> coalesce(li2.factor_guia_comercial, 1)
+            or coalesce(li1.factor_corrector_comercial, 1) <> coalesce(li2.factor_corrector_comercial, 1)
+            or coalesce(li1.factor_otros, 1)               <> coalesce(li2.factor_otros, 1)
+            or coalesce(li1.factor_condicion, 1)           <> coalesce(li2.factor_condicion, 1)
+
+            -- diferencias avaluo (omitimos diferencia 1, redondeo)
+            or abs(coalesce(li1.avaluo, 0) - coalesce(li2.avaluo, 0)) > 1
+           )
            -- and p.num_predio < '70000'
            ;
-        
+   
         insert into log(texto) values(concat('compara_lineas() comuna ', l_cod_comuna, ' finalizado'));
         commit;
 

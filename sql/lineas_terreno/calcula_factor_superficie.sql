@@ -20,6 +20,14 @@ begin
     --     FACTOR_SUPERFICIE = suma(FS.FACTOR * (min(FS.SUPERFICIE_HASTA, SIM_PREDIO.SUPERFICIE) - FS.SUPERFICIE_DESDE + 1)) / SIM_PREDIO.SUPERFICIE
     -- (el ultimo bloque de la tabla debe tener superficie null)
     
+    declare l_cod_comuna varchar(5);
+    declare l_done int default false;
+    declare l_cur_comuna cursor for
+     select cod_comuna
+       from comuna
+      order by cod_comuna;
+    declare continue handler for not found set l_done = true;
+    
     -- padre.superficie_partes = sum(parte.superficie)
     update sim_predio p
       join (select pc.rol_predio rol,
@@ -35,7 +43,7 @@ begin
      where p.id_simulacion = p_id_simulacion
        and p.tipo = 'RP';
     
-    insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_factor_superficie() udate 1/4 finalizado');
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_factor_superficie() udate 1/2 finalizado');
     commit;
 
     -- parte.superficie_partes = padre.superficie_partes
@@ -50,10 +58,12 @@ begin
      where pa.id_simulacion = p_id_simulacion
        and pa.tipo = 'PA';
     
-    insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_factor_superficie() udate 2/4 finalizado');
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_factor_superficie() udate 2/2 finalizado');
     commit;
 
+    -- formula general, obsoleta:
     -- lin.factor_superficie_general = 1 + (1 - C) * (R - S) / (FR * R + S)
+    /*
     update sim_linea lin
       join sim_predio pre
             on pre.id_simulacion = p_id_simulacion
@@ -77,45 +87,61 @@ begin
     
     insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_factor_superficie() udate 3/4 finalizado');
     commit;
+    */
 
     -- lin.factor_superficie_particular = sum(factor * (min(superficie_hasta, predio.superficie) - superficie_desde + 1)) / predio.superficie
     -- TODO: chequear que la superficie no tenga decimales (si tuviese, los límites de los rangos
     -- deberian coincidir, y habria que usar condicion: min < superficie <= max)
-    update sim_linea lin
-      join sim_predio pre
-            on pre.id_simulacion = p_id_simulacion
-           and pre.rol = lin.rol
-           and pre.tipo != 'BC'
-           and pre.tiene_bien_comun is null
-      join area_homogenea aho
-            on aho.id_simulacion = p_id_simulacion
-           and aho.cod_comuna = pre.cod_comuna_actual
-           and aho.cod_ah = lin.cod_ah
-      join (select l.rol,
-                   l.num_linea,
-                   sum(f.factor * (least(coalesce(f.superficie_hasta, p.superficie_agregada), p.superficie_agregada) - f.superficie_desde + 1)) suma
-              from sim_linea l
-              join sim_predio p
-                    on p.id_simulacion = p_id_simulacion
-                   and p.rol = l.rol
-              join factor_superficie f
-                    on f.id_simulacion = p_id_simulacion
-                   and f.cod_comuna = p.cod_comuna_actual
-                   and f.cod_ah = l.cod_ah
-                   and f.superficie_desde <= p.superficie_agregada
-             where l.id_simulacion = p_id_simulacion
-               and l.tipo_terreno = 1
-             group by l.rol, 
-                   l.num_linea) fsu
-            on fsu.rol = lin.rol
-           and fsu.num_linea = lin.num_linea
-       set lin.factor_superficie_particular = fsu.suma / pre.superficie_agregada
-     where lin.id_simulacion = p_id_simulacion
-       and lin.tipo_terreno = 1
-       and pre.superficie_agregada > aho.superficie_maxima;
 
-    insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_factor_superficie() udate 4/4 finalizado');
-    commit;
+    open l_cur_comuna;
+    read_loop: 
+    loop
+        
+        fetch l_cur_comuna into l_cod_comuna;
+        if l_done then
+            leave read_loop;
+        end if;
+
+        update sim_linea lin
+          join sim_predio pre
+                on pre.id_simulacion = p_id_simulacion
+               and pre.cod_comuna = l_cod_comuna 
+               and pre.rol = lin.rol
+               and pre.tipo != 'BC'
+               and pre.tiene_bien_comun is null
+          join area_homogenea aho
+                on aho.id_simulacion = p_id_simulacion
+               and aho.cod_comuna = pre.cod_comuna_actual
+               and aho.cod_ah = lin.cod_ah
+          join (select l.rol,
+                       l.num_linea,
+                       sum(f.factor * (least(coalesce(f.superficie_hasta, p.superficie_agregada), p.superficie_agregada) - f.superficie_desde + 1)) suma
+                  from sim_linea l
+                  join sim_predio p
+                        on p.id_simulacion = p_id_simulacion
+                       and p.cod_comuna = l_cod_comuna 
+                       and p.rol = l.rol
+                  join factor_superficie f
+                        on f.id_simulacion = p_id_simulacion
+                       and f.cod_comuna = p.cod_comuna_actual
+                       and f.cod_ah = l.cod_ah
+                       and f.superficie_desde <= p.superficie_agregada
+                 where l.id_simulacion = p_id_simulacion
+                   and l.tipo_terreno = 1
+                 group by l.rol, 
+                       l.num_linea) fsu
+                on fsu.rol = lin.rol
+               and fsu.num_linea = lin.num_linea
+           set lin.factor_superficie_particular = fsu.suma / pre.superficie_agregada
+         where lin.id_simulacion = p_id_simulacion
+           and lin.tipo_terreno = 1;
+
+        insert into log(id_simulacion, texto) values(p_id_simulacion, concat('calcula_factor_superficie() udate comuna ', l_cod_comuna, ' finalizado'));
+        commit;
+
+    end loop;
+    
+    close l_cur_comuna;
 
     insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_factor_superficie() finalizado');
     commit;
@@ -162,7 +188,8 @@ begin
      where lin.id_simulacion = p_id_simulacion
        and lin.rol = p_rol
        and lin.tipo_terreno = 1
-       and pre.superficie_agregada > aho.superficie_maxima;
+       -- and pre.superficie_agregada > aho.superficie_maxima
+       ;
     
     return l_factor;
 end;

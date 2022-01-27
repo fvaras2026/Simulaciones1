@@ -4,7 +4,12 @@ select l.rol,
        l.num_linea,
        l.factor_superficie_1,
        l.factor_superficie_2
-  from sim_linea_comp
+  from sim_linea_comp l
+ where l.factor_superficie_1 != l.factor_superficie_2
+   and l.tipo_terreno = 1;
+
+select count(*)
+  from sim_linea_comp l
  where l.factor_superficie_1 != l.factor_superficie_2
    and l.tipo_terreno = 1;
 
@@ -58,6 +63,40 @@ select p.rol_actual,
        lines terminated by '\n';
  ;
 
+-- # lineas con calculo general (sin factor de superficie para AH): 34
+select count(*)
+  from sim_linea l
+  join sim_predio p
+        on p.id_simulacion = l.id_simulacion
+       and p.rol = l.rol 
+  left join factor_superficie fs
+        on fs.id_simulacion = l.id_simulacion
+       and fs.cod_comuna = p.cod_comuna_actual
+       and fs.cod_ah = l.cod_ah
+ where l.id_simulacion = 44
+   and l.tipo_terreno = 1
+   and fs.id_simulacion is null;
+
+-- # lineas con calculo general (sin factor de superficie para AH), y diferencias en calculo: 0
+select count(*)
+  from sim_linea l
+  join sim_predio p
+        on p.id_simulacion = l.id_simulacion
+       and p.rol = l.rol 
+  join sim_linea li
+        on li.id_simulacion = 43
+       and li.rol = l.rol
+       and li.tipo_terreno = 1
+       and li.num_linea = l.num_linea 
+  left join factor_superficie fs
+        on fs.id_simulacion = l.id_simulacion
+       and fs.cod_comuna = p.cod_comuna_actual
+       and fs.cod_ah = l.cod_ah
+ where l.id_simulacion = 44
+   and l.tipo_terreno = 1
+   and fs.id_simulacion is null
+   and l.factor_superficie != li.factor_superficie;
+
 select p.rol_actual,
        p.cod_comuna_actual,
        p.tipo,
@@ -108,8 +147,10 @@ select p.rol_actual,
  ;
 
 -- caso particular
-select p.rol,
-       p.cod_comuna_actual,
+select c.nombre_comuna,
+       substr(p.rol_actual, 6, 5) manzana,
+       substr(p.rol_actual, 11, 5) predio,
+       p.rol,
        case 
            when p.tipo = 'BC' then 'bien comun' 
            when p.tiene_bien_comun = 1 then 'copropiedad' 
@@ -118,12 +159,13 @@ select p.rol,
            when p.tipo = 'RP' then 'compuesto' 
            else p.tipo
        end tipo,
+       -- p.superficie_agregada,
        l.num_linea,
-       p.superficie_agregada,
+       l.superficie,
        l.cod_ah,
        a.superficie_maxima,
        fs.superficie_desde,
-       fs.superficie_hasta,
+       coalesce(fs.superficie_hasta, 999999999),
        fs.factor,
        0 valor_en_rango,
        0 acumulado,
@@ -132,32 +174,32 @@ select p.rol,
        li.factor_superficie factor_superficie_i
   from _factor_superficie _fs
   join sim_linea l
-        on l.id_simulacion = 42
+        on l.id_simulacion = 44
        and l.rol = _fs.rol
        and l.tipo_terreno = 1
        and l.num_linea = _fs.num_linea 
   join sim_linea li
-        on li.id_simulacion = 40
+        on li.id_simulacion = 43
        and li.rol = l.rol
        and li.tipo_terreno = 1
        and li.num_linea = l.num_linea 
   join sim_predio p
         on p.id_simulacion = l.id_simulacion
        and p.rol = l.rol 
+  join comuna c
+        on c.cod_comuna = p.cod_comuna_actual
   join simulacion s 
         on s.id = l.id_simulacion
   left join area_homogenea a
         on a.id_simulacion = l.id_simulacion
        and a.cod_comuna = p.cod_comuna_actual
        and a.cod_ah = l.cod_ah
-  left join sim_participacion_bien_comun pbc
-        on pbc.id_simulacion = l.id_simulacion
-       and pbc.rol_predio = p.rol
   join factor_superficie fs
         on fs.id_simulacion = l.id_simulacion
        and fs.cod_comuna = p.cod_comuna_actual
        and fs.cod_ah = l.cod_ah
  where _fs.situacion is null
+   and p.tipo = 'RI' -- por ahora...
  order by abs(l.factor_superficie - li.factor_superficie) desc,
        l.rol,
        l.num_linea,
@@ -167,6 +209,26 @@ select p.rol,
        lines terminated by '\n'
 */
        ;
+
+select *
+  from _factor_superficie _fs
+  join sim_linea l
+        on l.id_simulacion = 44
+       and l.rol = _fs.rol
+       and l.tipo_terreno = 1
+       and l.num_linea = _fs.num_linea 
+  join sim_linea li
+        on li.id_simulacion = 43
+       and li.rol = l.rol
+       and li.tipo_terreno = 1
+       and li.num_linea = l.num_linea 
+  join sim_predio p
+        on p.id_simulacion = l.id_simulacion
+       and p.rol = l.rol 
+  join simulacion s 
+        on s.id = l.id_simulacion
+ where _fs.situacion is null
+   and _fs.rol = '012010720000001';
 
 -- datos calculo
 select p.id_simulacion,
@@ -263,19 +325,75 @@ select l.rol,
        c.factor_superficie_1,
        c.factor_superficie_2
   from sim_linea_comp c
-  join sim_linea l
-        on l.id_simulacion = 42
+  left join sim_linea l
+        on l.id_simulacion = 43
        and l.rol = c.rol
        and l.tipo_terreno = 1
        and l.num_linea = c.num_linea
-  join sim_predio p
-        on p.id_simulacion = 42
+  left join sim_predio p
+        on p.id_simulacion = 43
        and p.rol = c.rol
-  join area_homogenea ah
-        on ah.id_simulacion = 42
+  left join area_homogenea ah
+        on ah.id_simulacion = 43
        and ah.cod_ah = l.cod_ah
        and ah.cod_comuna = l.cod_comuna
- where c.factor_superficie_1 != c.factor_superficie_2;
+ where l.factor_superficie != c.factor_superficie_2;
+
+create table _factor_superficie as
+select a.rol,
+       p.cod_comuna_actual,
+       p.tipo,
+       a.num_linea,
+       p.superficie,
+       p.superficie_agregada,
+       ah.cod_ah,
+       ah.superficie_maxima,
+       a.factor_superficie factor_superficie_1,
+       i.factor_superficie factor_superficie_2
+  from sim_linea a
+  join sim_linea i
+        on i.id_simulacion = 44
+       and i.rol = a.rol
+       and i.tipo_terreno = 1
+       and i.num_linea = a.num_linea
+       and i.factor_superficie != a.factor_superficie
+  left join sim_predio p
+        on p.id_simulacion = a.id_simulacion
+       and p.rol = a.rol
+  left join area_homogenea ah
+        on ah.id_simulacion = a.id_simulacion
+       and ah.cod_ah = a.cod_ah
+       and ah.cod_comuna = a.cod_comuna
+ where a.id_simulacion = 43
+   and a.tipo_terreno = 1;
+
+select a.rol,
+       p.cod_comuna_actual,
+       p.tipo,
+       a.num_linea,
+       p.superficie,
+       p.superficie_agregada,
+       ah.cod_ah,
+       ah.superficie_maxima,
+       a.factor_superficie factor_superficie_1,
+       i.factor_superficie factor_superficie_2
+  from sim_linea a
+  join sim_linea i
+        on i.id_simulacion = 44
+       and i.rol = a.rol
+       and i.tipo_terreno = 1
+       and i.num_linea = a.num_linea
+       and i.factor_superficie != a.factor_superficie
+  left join sim_predio p
+        on p.id_simulacion = a.id_simulacion
+       and p.rol = a.rol
+  left join area_homogenea ah
+        on ah.id_simulacion = a.id_simulacion
+       and ah.cod_ah = a.cod_ah
+       and ah.cod_comuna = a.cod_comuna
+ where a.id_simulacion = 43
+   and a.rol = '022010640100014'
+   and a.tipo_terreno = 1;
 
 alter table _factor_superficie
   add situacion varchar(100);
@@ -333,7 +451,7 @@ select p.rol,
        f.factor_superficie_2
   from _factor_superficie f
   join sim_linea l
-        on l.id_simulacion = 42
+        on l.id_simulacion = 44
        and l.rol = f.rol
        and l.num_linea = f.num_linea
   join sim_predio p
@@ -352,7 +470,7 @@ select p.rol,
 
 update _factor_superficie f
   join sim_linea l
-        on l.id_simulacion = 42
+        on l.id_simulacion = 44
        and l.rol = f.rol
        and l.num_linea = f.num_linea
   join sim_predio p
@@ -380,7 +498,7 @@ select p.rol,
        f.factor_superficie_2
   from _factor_superficie f
   join sim_linea l
-        on l.id_simulacion = 42
+        on l.id_simulacion = 44
        and l.rol = f.rol
        and l.num_linea = f.num_linea
   join sim_predio p
@@ -396,7 +514,7 @@ select p.rol,
 
 update _factor_superficie f
   join sim_linea l
-        on l.id_simulacion = 42
+        on l.id_simulacion = 44
        and l.rol = f.rol
        and l.num_linea = f.num_linea
   join sim_predio p
@@ -599,3 +717,15 @@ update _factor_superficie f
    set c.avaluo_1 = l1.avaluo
  where f.situacion like '%, corregido'
    and c.avaluo_1 != c.avaluo_2;
+
+select *
+  from comuna
+ where nombre_comuna = 'TOCOPILLA';
+ 
+select *
+  from _factor_superficie
+ where rol = '021010039100001';
+ 
+select *
+  from log
+ order by id desc;

@@ -121,6 +121,31 @@ select count(*) num_lineas,
   from sim_linea_comp
  where tipo_construccion = 1;
 
+create view v_avaluo_total_lineas as
+select id_simulacion,
+       tipo,
+       count(*),
+       sum(avaluo)
+  from sim_linea
+ group by id_simulacion,
+       tipo
+ order by 1, 2;
+
+create view v_avaluo_total_lineas_factores_iguales as
+select l.id_simulacion,
+       l.tipo,
+       count(*),
+       sum(l.avaluo)
+  from sim_linea l
+  left join sim_linea_comp c
+        on c.rol = l.rol
+       and c.tipo = l.tipo
+       and c.num_linea = l.num_linea
+ where c.rol is null 
+ group by l.id_simulacion,
+       l.tipo
+ order by 1, 2;
+ 
 create view v_resumen_terreno as
 select count(*) num_lineas,
        avg(id_simulacion_1) id_simulacion_1,
