@@ -2,9 +2,12 @@ use avaluo;
 
 /* drop views */
 
+drop view if exists v_avaluo_total_lineas cascade;
+drop view if exists v_avaluo_total_lineas_factores_iguales cascade;
 drop view if exists v_detalle_construccion cascade;
 drop view if exists v_detalle_terreno cascade;
 drop view if exists v_detalle_predio cascade;
+drop view if exists v_dif_predios_200 cascade;
 drop view if exists v_linea_cia cascade;
 drop view if exists v_linea_tia cascade;
 drop view if exists v_resumen_construccion cascade;
@@ -577,3 +580,69 @@ select sum(case when a.cuota1 = i.cuota1 then 1 else 0 end) num_predios_cuota1_o
  where a.id_simulacion = 42
    and l.rol is null;
  
+create view v_dif_predios_200 as
+select c.nombre_comuna,
+       substr(a.rol_actual, 6, 5) manzana,
+       substr(a.rol_actual, 11, 5) predio,
+       a.rol,
+       case 
+           when a.tipo = 'BC' then 'bien comun' 
+           when a.tiene_bien_comun = 1 then 'copropiedad' 
+           when a.tipo = 'PA' then 'parte' 
+           when a.tipo = 'RI' then 'individual' 
+           when a.tipo = 'RP' then 'compuesto' 
+           else a.tipo
+       end tipo,
+       a.avaluo_lineas_terreno av_terreno_a,
+       i.avaluo_lineas_terreno av_terreno_i,
+       a.avaluo_lineas_construccion av_construccion_a,
+       i.avaluo_lineas_construccion av_construccion_i,
+       a.avaluo_global av_global_a,
+       i.avaluo_global av_global_i,
+       a.factor_avaluo_global factor_av_global_a,
+       i.factor_avaluo_global factor_av_global_i,
+       a.avaluo_partes av_partes_a,
+       i.avaluo_partes av_partes_i,
+       coalesce(abc.rol, '') rol_bien_comun,
+       coalesce(pbc.factor_prorrateo, '') factor_prorrateo,
+       coalesce(abc.avaluo_total, 0) avaluo_bien_comun_a,
+       coalesce(ibc.avaluo_total, 0) avaluo_bien_comun_i,
+       0 as bc_prorrateado,
+       0 as bc_acumulado,
+       a.avaluo_bienes_comunes av_bienes_comunes_a,
+       i.avaluo_bienes_comunes av_bienes_comunes_i,
+       coalesce(a.avaluo_total_externo, '') av_externo_a,
+       coalesce(i.avaluo_total_externo, '') av_externo_i,
+       0 as av_total_calc,
+       a.avaluo_total av_total_a,
+       i.avaluo_total av_total_i,
+       coalesce(a.avaluo_total, 0) - coalesce(i.avaluo_total, 0) dif_av_total       
+  from sim_predio a
+  join sim_predio i
+        on i.id_simulacion in (select max(s.id)
+                                 from simulacion s
+                                where s.origen = 'I')
+       and i.rol = a.rol
+  left join comuna c
+        on c.cod_comuna = a.cod_comuna
+  left join sim_participacion_bien_comun pbc
+        on pbc.id_simulacion = a.id_simulacion
+       and pbc.rol_predio = a.rol
+       and a.tiene_bien_comun = 1
+  left join sim_predio abc
+        on abc.id_simulacion = a.id_simulacion
+       and abc.rol = pbc.rol_bien_comun
+       and abc.tipo = 'BC'
+  left join sim_predio ibc
+        on ibc.id_simulacion = i.id_simulacion
+       and ibc.rol = abc.rol
+  left join diferencia d on d.rol = a.rol 
+ where a.id_simulacion in (select max(s.id)
+                             from simulacion s
+                            where s.origen = 'A')
+   and a.ano_vigencia_desde < 2022 -- eac.ano
+   and a.tipo not in ('BC', 'PA')
+   and coalesce(a.avaluo_total, 0) != coalesce(i.avaluo_total, 0)
+   and d.rol is null
+ order by abs(coalesce(a.avaluo_total, 0) - coalesce(i.avaluo_total, 0)) desc
+ limit 200;

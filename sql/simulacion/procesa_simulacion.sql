@@ -1,6 +1,7 @@
 delimiter ;
 drop procedure if exists procesa_simulacion;
 drop procedure if exists reprocesa_simulacion;
+drop procedure if exists reprocesa_avaluo_exento;
 
 delimiter //
 create 
@@ -115,6 +116,26 @@ begin
     call compara_predios(p_id_simulacion, p_id_simulacion_comp);
     commit;
     */
+end;
+//
+
+create 
+-- definer = jnavarro
+procedure reprocesa_avaluo_exento(
+    p_id_simulacion int
+) modifies sql data
+begin
+    call calcula_avaluo_proyectado(p_id_simulacion);
+    commit;
+
+    call calcula_factor_exencion(p_id_simulacion);
+    commit;
+
+    call calcula_avaluo_exento_anterior(p_id_simulacion);
+    commit;
+    
+    call calcula_avaluo_exento(p_id_simulacion);
+    commit;
 end;
 //
 

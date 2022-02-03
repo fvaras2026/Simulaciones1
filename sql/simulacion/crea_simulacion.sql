@@ -45,7 +45,9 @@ begin
            piso_ref,
            uf,
            avaluo_exento_hab_anterior,
-           avaluo_cambio_tasa_anterior
+           avaluo_cambio_tasa_anterior,
+           avaluo_exento_hab_indicado,
+           avaluo_cambio_tasa_indicado
     )
     select p_eac,
            p_origen,
@@ -68,7 +70,9 @@ begin
            piso_ref,
            uf,
            avaluo_exento_hab_anterior,
-           avaluo_cambio_tasa_anterior
+           avaluo_cambio_tasa_anterior,
+           avaluo_exento_hab_indicado,
+           avaluo_cambio_tasa_indicado
       from simulacion
      where id = -1;
 

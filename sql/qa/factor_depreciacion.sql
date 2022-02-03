@@ -136,20 +136,6 @@ select count(*) from sal_predio;
 select *
   from eac_base;
   
-select sum(round(e.factor_actualizacion * pe.avaluo_total_anterior))
-  from predio p
-  join predio_eac pe on pe.eac = '14' and pe.rol = p.rol and pe.ano_vigencia_desde < 2022
-  join eac_base e on e.eac_base = pe.eac_base
- where p.cod_comuna = '01101'
-   and substr(p.rol, 11, 5) < '70000';
-
-select sum(p.avaluo_total)
-  from sim_predio p
- where p.id_simulacion = 43
-   and p.cod_comuna = '01101'
-   and p.ano_vigencia_desde < 2022
-   and substr(p.rol, 11, 5) < '70000';
-
 select * from log order by id desc;
 
 select * from sal_predio;

@@ -44,6 +44,7 @@ begin
               join sim_predio pa
                     on pa.id_simulacion = p_id_simulacion
                    and pa.rol = pc.rol_parte
+                   and pa.tipo = 'PA'
              where pc.id_simulacion = p_id_simulacion
              group by pc.rol_predio) partes
             on p.id_simulacion = p_id_simulacion and

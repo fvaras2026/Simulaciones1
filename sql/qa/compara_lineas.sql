@@ -1,7 +1,39 @@
 delimiter ;
+drop procedure if exists compara_lineas_sim;
 drop procedure if exists compara_lineas;
 
 delimiter //
+
+create 
+-- definer = jnavarro 
+procedure compara_lineas_sim(
+    p_simulacion int
+) modifies sql data
+begin
+    declare l_id_simulacion_a int;
+    declare l_id_simulacion_i int;
+
+    select s.id
+      into l_id_simulacion_a
+      from simulacion s
+     where s.origen = 'A'
+       and s.simulacion = p_simulacion;
+    
+    select s.id
+      into l_id_simulacion_i
+      from simulacion s
+     where s.origen = 'I'
+       and s.simulacion = p_simulacion;
+    
+    call compara_lineas(l_id_simulacion_a, l_id_simulacion_i);
+
+    insert into log(id_simulacion, texto) values(l_id_simulacion_a, concat('compara_lineas_sim(', 
+                                                                           p_simulacion, 
+                                                                           ') finalizado'));
+    commit;
+end;
+//
+
 create 
 -- definer = jnavarro 
 procedure compara_lineas(
@@ -140,21 +172,29 @@ begin
            -- alguna diferencia
            and (
             -- diferencias terreno
-               coalesce(li1.cod_ah, '-')                   <> coalesce(li2.cod_ah, '-')
-            or coalesce(li1.factor_altura, 1)              <> coalesce(li2.factor_altura, 1)
-            or coalesce(li1.factor_comuna_ah, 1)           <> coalesce(li2.factor_comuna_ah, 1)
-            or coalesce(li1.factor_excepcion, 1)           <> coalesce(li2.factor_excepcion, 1)
-            or coalesce(li1.factor_frente_fondo, 1)        <> coalesce(li2.factor_frente_fondo, 1)
-            or coalesce(li1.factor_guia_terreno, 1)        <> coalesce(li2.factor_guia_terreno, 1)
-            or coalesce(li1.factor_superficie, 1)          <> coalesce(li2.factor_superficie, 1)
-            or coalesce(li1.factor_terreno, 1)             <> coalesce(li2.factor_terreno, 1)
+            (li1.tipo_terreno = 1 and 
+              (
+                   coalesce(li1.cod_ah, '-')                   <> coalesce(li2.cod_ah, '-')
+                or coalesce(li1.factor_altura, 1)              <> coalesce(li2.factor_altura, 1)
+                or coalesce(li1.factor_comuna_ah, 1)           <> coalesce(li2.factor_comuna_ah, 1)
+                or coalesce(li1.factor_excepcion, 1)           <> coalesce(li2.factor_excepcion, 1)
+                or coalesce(li1.factor_frente_fondo, 1)        <> coalesce(li2.factor_frente_fondo, 1)
+                or coalesce(li1.factor_guia_terreno, 1)        <> coalesce(li2.factor_guia_terreno, 1)
+                or coalesce(li1.factor_superficie, 1)          <> coalesce(li2.factor_superficie, 1)
+                or coalesce(li1.factor_terreno, 1)             <> coalesce(li2.factor_terreno, 1)
+              ))
 
             -- diferencias construccion
-            or coalesce(li1.factor_depreciacion, 1)        <> coalesce(li2.factor_depreciacion, 1)
-            or coalesce(li1.factor_guia_comercial, 1)      <> coalesce(li2.factor_guia_comercial, 1)
-            or coalesce(li1.factor_corrector_comercial, 1) <> coalesce(li2.factor_corrector_comercial, 1)
-            or coalesce(li1.factor_otros, 1)               <> coalesce(li2.factor_otros, 1)
-            or coalesce(li1.factor_condicion, 1)           <> coalesce(li2.factor_condicion, 1)
+            or
+            (li1.tipo_construccion = 1 and 
+              (
+                   coalesce(li1.factor_depreciacion, 1)        <> coalesce(li2.factor_depreciacion, 1)
+                or coalesce(li1.factor_guia_comercial, 1)      <> coalesce(li2.factor_guia_comercial, 1)
+                or coalesce(li1.factor_corrector_comercial, 1) <> coalesce(li2.factor_corrector_comercial, 1)
+                or coalesce(li1.factor_otros, 1)               <> coalesce(li2.factor_otros, 1)
+                -- or coalesce(li1.factor_condicion, 1)           <> coalesce(li2.factor_condicion, 1)
+                or coalesce(li1.cod_condicion, 1)              <> coalesce(li2.cod_condicion, 1)
+              ))
 
             -- diferencias avaluo (omitimos diferencia 1, redondeo)
             or abs(coalesce(li1.avaluo, 0) - coalesce(li2.avaluo, 0)) > 1

@@ -111,9 +111,9 @@ select pre.rol,
        pre.rol,
        lin.num_linea
  limit 200
-  into outfile 'export/resumen/dif_construccion_200.csv' 
+ /* into outfile 'export/resumen/dif_construccion_200.csv' 
        fields optionally enclosed by '"' terminated by ';' 
-       lines terminated by '\n';
+       lines terminated by '\n' */;
 
 select c.rol,
        c.num_linea,
