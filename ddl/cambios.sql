@@ -878,3 +878,7 @@ alter table sim_predio add tiene_bien_comun decimal(1);
 alter table linea
       add tipo_construccion decimal(1,0) as (case when tipo = 'CO' then 1 else 0 end), 
       add tipo_terreno decimal(1,0) as (case when tipo in ('TA','TN') then 1 else 0 end);
+
+-- 03/02/2022:
+alter table simulacion
+ drop constraint simulacion_chk_1;

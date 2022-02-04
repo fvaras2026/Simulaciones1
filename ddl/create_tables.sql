@@ -478,7 +478,7 @@ create table simulacion
 (
     id mediumint not null auto_increment,
     eac varchar(10) not null,
-    origen varchar(5) not null default 'A' check (origen in ('A','I')), -- Avaluaciones, Informatica
+    origen varchar(5) not null default 'A', -- Avaluaciones, Informatica
     simulacion decimal(4,0) not null default -1,
     tipo varchar(5) not null check (tipo in ('P','R','T')) comment 'P (con poblamiento), R (con refresco), T (solo modificacion de tasas)',
     es_final decimal(1,0) not null,

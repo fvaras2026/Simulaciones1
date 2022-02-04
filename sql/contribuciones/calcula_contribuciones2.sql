@@ -1,6 +1,7 @@
 delimiter ;
 drop procedure if exists calcula_contribuciones2;
 drop procedure if exists calcula_contribuciones2_rol;
+drop procedure if exists calcula_copia_contribuciones2;
 
 delimiter //
 create 
@@ -48,17 +49,20 @@ begin
                         p.tasa_menor_anterior
                         * 0.01
                         * greatest(0, least(p.avaluo_total_anterior * e.factor_actualizacion, s.avaluo_cambio_tasa_anterior)
-                                      - p.avaluo_exento_anterior_ajustado
+                                      -- - p.avaluo_exento_anterior_ajustado
+                                      - p.avaluo_exento_anterior
                                   )
                       + p.tasa_mayor_anterior 
                         * 0.01
                         * greatest(0, p.avaluo_total_anterior * e.factor_actualizacion
-                                      - greatest(s.avaluo_cambio_tasa_anterior, p.avaluo_exento_anterior_ajustado)
+                                      -- - greatest(s.avaluo_cambio_tasa_anterior, p.avaluo_exento_anterior_ajustado)
+                                      - greatest(s.avaluo_cambio_tasa_anterior, p.avaluo_exento_anterior)
                                   )
                     else
                         p.tasa_mayor_anterior 
                         * 0.01
-                        * (p.avaluo_total_anterior * e.factor_actualizacion - p.avaluo_exento_anterior_ajustado)
+                        -- * (p.avaluo_total_anterior * e.factor_actualizacion - p.avaluo_exento_anterior_ajustado)
+                        * (p.avaluo_total_anterior * e.factor_actualizacion - p.avaluo_exento_anterior)
                     end
                     * 0.5, -- cuota semestral
                /* creo que esto seria lo logico 
@@ -187,6 +191,215 @@ end;
 
 create 
 -- definer = jnavarro 
+procedure calcula_copia_contribuciones2(
+    p_simulacion int
+) modifies sql data
+begin
+    declare l_id_simulacion int;
+    declare l_id_simulacion_a int;
+    declare l_id_simulacion_i int;
+    declare l_cod_comuna varchar(5);
+    declare l_done int default false;
+    declare l_cur_comuna cursor for
+     select cod_comuna
+       from comuna
+      order by cod_comuna;
+    declare continue handler for not found set l_done = true;
+
+    select s.id
+      into l_id_simulacion_a
+      from simulacion s
+     where s.simulacion = p_simulacion
+       and s.origen = 'A';
+
+    select s.id
+      into l_id_simulacion_i
+      from simulacion s
+     where s.simulacion = p_simulacion
+       and s.origen = 'I';
+
+    -- se agrega registro correspondiente a simulacion
+    insert into simulacion(
+           eac,
+           origen,
+           simulacion,
+           tipo,
+           es_final,
+           descripcion,
+           fecha_creacion,
+           fecha_proceso,
+           max_incremento_cuota_1,
+           max_incremento_cuota_anual,
+           factor_contribucion_adicional,
+           tasa_menor,
+           tasa_mayor,
+           cuota_base_minima,
+           ipc_desde_creacion,
+           factor_pc,
+           factor_linea_terreno,
+           factor_linea_construccion,
+           piso_ref,
+           uf,
+           avaluo_exento_hab_anterior,
+           avaluo_cambio_tasa_anterior,
+           avaluo_exento_hab_indicado,
+           avaluo_cambio_tasa_indicado
+    )
+    select eac,
+           'Cont1',
+           simulacion,
+           tipo,
+           0,
+           'copia para evaluacion de contribuciones',
+           now(),
+           sysdate(), -- revisar esto!
+           max_incremento_cuota_1,
+           max_incremento_cuota_anual,
+           factor_contribucion_adicional,
+           tasa_menor,
+           tasa_mayor,
+           cuota_base_minima,
+           ipc_desde_creacion,
+           factor_pc,
+           factor_linea_terreno,
+           factor_linea_construccion,
+           piso_ref,
+           uf,
+           avaluo_exento_hab_anterior,
+           avaluo_cambio_tasa_anterior,
+           avaluo_exento_hab_indicado,
+           avaluo_cambio_tasa_indicado
+      from simulacion
+     where id = l_id_simulacion_i;
+
+    -- se obtiene id simulacion insertada
+    set l_id_simulacion = last_insert_id();
+
+    open l_cur_comuna;
+    read_loop: 
+    loop
+        
+        fetch l_cur_comuna into l_cod_comuna;
+        if l_done then
+            leave read_loop;
+        end if;
+
+        insert into sim_predio(
+            id_simulacion,
+            rol,
+            eac_base,
+            tipo,
+            tiene_bien_comun,
+            cod_comuna,
+            manzana,
+            num_predio,
+            rol_actual,
+            cod_comuna_actual,
+            manzana_actual,
+            num_predio_actual,
+            cod_destino,
+            cod_ubicacion,
+            superficie,
+            ano_vigencia_desde,
+            ano_vigencia_hasta,
+            piso_maximo,
+            cod_exencion1,
+            ano_exencion1,
+            factor_exencion1,
+            cod_exencion2,
+            ano_exencion2,
+            factor_exencion2,
+            cod_exencion_particular,
+            factor_exencion_particular,
+            tasa_menor_anterior,
+            tasa_mayor_anterior,
+            tasa_menor,
+            tasa_mayor,
+            cod_ah,
+            avaluo_total_anterior,
+            avaluo_exento_anterior,
+            avaluo_lineas_terreno,
+            avaluo_lineas_construccion,
+            avaluo_global,
+            factor_avaluo_global,
+            avaluo_total_externo,
+            avaluo_exento_externo,
+            hay_reavaluo,
+            anulacion_sobretasa,
+            tipo_abandono,
+            inicio_sobretasa,
+            fin_sobretasa)
+        select
+            l_id_simulacion,
+            a.rol,
+            a.eac_base,
+            a.tipo,
+            a.tiene_bien_comun,
+            a.cod_comuna,
+            a.manzana,
+            a.num_predio,
+            a.rol_actual,
+            a.cod_comuna_actual,
+            a.manzana_actual,
+            a.num_predio_actual,
+            a.cod_destino,
+            a.cod_ubicacion,
+            a.superficie,
+            a.ano_vigencia_desde,
+            a.ano_vigencia_hasta,
+            a.piso_maximo,
+            a.cod_exencion1,
+            a.ano_exencion1,
+            a.factor_exencion1,
+            a.cod_exencion2,
+            a.ano_exencion2,
+            a.factor_exencion2,
+            a.cod_exencion_particular,
+            a.factor_exencion_particular,
+            a.tasa_menor_anterior,
+            a.tasa_mayor_anterior,
+            a.tasa_menor,
+            a.tasa_mayor,
+            a.cod_ah,
+            a.avaluo_total_anterior,
+            a.avaluo_exento_anterior,
+            a.avaluo_lineas_terreno,
+            a.avaluo_lineas_construccion,
+            a.avaluo_global,
+            a.factor_avaluo_global,
+            i.avaluo_total,
+            i.avaluo_exento,
+            a.hay_reavaluo,
+            a.anulacion_sobretasa,
+            a.tipo_abandono,
+            a.inicio_sobretasa,
+            a.fin_sobretasa
+          from sim_predio a
+          join sim_predio i
+                on i.id_simulacion = l_id_simulacion_i
+               and i.rol = a.rol
+         where a.id_simulacion = l_id_simulacion_a
+           and a.cod_comuna = l_cod_comuna;
+
+        insert into log(id_simulacion, texto) values(l_id_simulacion, concat('calcula_copia_contribuciones2() comuna ', l_cod_comuna, ' finalizado'));
+        commit;
+
+    end loop;
+    
+    close l_cur_comuna;
+
+    insert into log(id_simulacion, texto) values(l_id_simulacion, 'calcula_copia_contribuciones2() sim_predio inicializado');
+    commit;    
+
+    call calcula_contribuciones2(l_id_simulacion);
+
+    insert into log(id_simulacion, texto) values(l_id_simulacion, 'calcula_copia_contribuciones2() finalizado');
+    commit;    
+end;
+//
+
+create 
+-- definer = jnavarro 
 procedure calcula_contribuciones2_rol(
     p_id_simulacion int,
     p_rol varchar(15)
@@ -207,17 +420,20 @@ begin
                         p.tasa_menor_anterior
                         * 0.01
                         * greatest(0, least(p.avaluo_total_anterior * e.factor_actualizacion, s.avaluo_cambio_tasa_anterior)
-                                      - p.avaluo_exento_anterior_ajustado
+                                      -- - p.avaluo_exento_anterior_ajustado
+                                      - p.avaluo_exento_anterior
                                   )
                       + p.tasa_mayor_anterior 
                         * 0.01
                         * greatest(0, p.avaluo_total_anterior * e.factor_actualizacion
-                                      - greatest(s.avaluo_cambio_tasa_anterior, p.avaluo_exento_anterior_ajustado)
+                                      -- - greatest(s.avaluo_cambio_tasa_anterior, p.avaluo_exento_anterior_ajustado)
+                                      - greatest(s.avaluo_cambio_tasa_anterior, p.avaluo_exento_anterior)
                                   )
                     else
                         p.tasa_mayor_anterior 
                         * 0.01
-                        * (p.avaluo_total_anterior * e.factor_actualizacion - p.avaluo_exento_anterior_ajustado)
+                        -- * (p.avaluo_total_anterior * e.factor_actualizacion - p.avaluo_exento_anterior_ajustado)
+                        * (p.avaluo_total_anterior * e.factor_actualizacion - p.avaluo_exento_anterior)
                     end
                     * 0.5, -- cuota semestral
            p.cuota_sin_benef_alza_gradual =

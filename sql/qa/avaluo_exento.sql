@@ -1,3 +1,9 @@
+select *
+  from v_dif_exencion_200
+  into outfile 'export/resumen/dif_exencion_200.csv' 
+       fields optionally enclosed by '"' terminated by ';' 
+       lines terminated by '\n';
+
 select pi.rol,
        pi.tipo tipo_i,
        pa.tipo tipo_a,

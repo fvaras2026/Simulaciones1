@@ -7,6 +7,8 @@ drop view if exists v_avaluo_total_lineas_factores_iguales cascade;
 drop view if exists v_detalle_construccion cascade;
 drop view if exists v_detalle_terreno cascade;
 drop view if exists v_detalle_predio cascade;
+drop view if exists v_dif_exencion_200 cascade;
+drop view if exists v_dif_exencion_iquique_200 cascade;
 drop view if exists v_dif_predios_200 cascade;
 drop view if exists v_linea_cia cascade;
 drop view if exists v_linea_tia cascade;
@@ -617,12 +619,17 @@ select c.nombre_comuna,
        a.avaluo_total av_total_a,
        i.avaluo_total av_total_i,
        coalesce(a.avaluo_total, 0) - coalesce(i.avaluo_total, 0) dif_av_total       
-  from sim_predio a
+  from (select max(s1.id) id from simulacion s1 where s1.origen = 'A') sa
+ cross join 
+       (select max(s2.id) id from simulacion s2 where s2.origen = 'I') si
+  join sim_predio a
+        on a.id_simulacion = sa.id
+       and a.ano_vigencia_desde < 2022 -- eac.ano
+       and a.tipo not in ('BC', 'PA')
   join sim_predio i
-        on i.id_simulacion in (select max(s.id)
-                                 from simulacion s
-                                where s.origen = 'I')
+        on i.id_simulacion = si.id
        and i.rol = a.rol
+       and coalesce(i.avaluo_total, 0) != coalesce(a.avaluo_total, 0)       
   left join comuna c
         on c.cod_comuna = a.cod_comuna
   left join sim_participacion_bien_comun pbc
@@ -637,12 +644,135 @@ select c.nombre_comuna,
         on ibc.id_simulacion = i.id_simulacion
        and ibc.rol = abc.rol
   left join diferencia d on d.rol = a.rol 
- where a.id_simulacion in (select max(s.id)
-                             from simulacion s
-                            where s.origen = 'A')
-   and a.ano_vigencia_desde < 2022 -- eac.ano
-   and a.tipo not in ('BC', 'PA')
-   and coalesce(a.avaluo_total, 0) != coalesce(i.avaluo_total, 0)
-   and d.rol is null
- order by abs(coalesce(a.avaluo_total, 0) - coalesce(i.avaluo_total, 0)) desc
+ where d.rol is null
+ order by abs(coalesce(i.avaluo_total, 0) - coalesce(a.avaluo_total, 0)) desc
+ limit 200;
+
+create view v_dif_exencion_200 as
+select c.nombre_comuna,
+       substr(a.rol_actual, 6, 5) manzana,
+       substr(a.rol_actual, 11, 5) predio,
+       a.rol,
+       case 
+           when a.tipo = 'BC' then 'bien comun' 
+           when a.tiene_bien_comun = 1 then 'copropiedad' 
+           when a.tipo = 'PA' then 'parte' 
+           when a.tipo = 'RI' then 'individual' 
+           when a.tipo = 'RP' then 'compuesto' 
+           else a.tipo
+       end tipo,
+       a.cod_destino,
+       a.avaluo_total av_total_a,
+       i.avaluo_total av_total_i,
+       coalesce(a.avaluo_total, 0) - coalesce(i.avaluo_total, 0) dif_av_total,
+       s.tasa_menor,
+       s.tasa_mayor,
+       s.avaluo_cambio_tasa,
+       s.avaluo_exento_hab,
+       coalesce(a.cod_exencion1, '') cod_exencion1,
+       coalesce(a.ano_exencion1, '') ano_exencion1,
+       coalesce(a.factor_exencion1, '') factor_exencion1,
+       coalesce(a.cod_exencion2, '') cod_exencion2,
+       coalesce(a.ano_exencion2, '') ano_exencion2,
+       coalesce(a.factor_exencion2, '') factor_exencion2,
+       coalesce(a.cod_exencion_particular, '') cod_exencion_particular,
+       coalesce(a.factor_exencion_particular, '') factor_exencion_particular,
+       coalesce(a.cod_exencion, '') cod_exencion,
+       a.factor_exencion factor_exencion_a,
+       i.factor_exencion factor_exencion_i,
+       coalesce(t.tasa, '') tasa_exencion_comuna,
+       a.avaluo_exento_comuna,
+       a.avaluo_exento_partes,
+       a.avaluo_exento_factor,
+       a.avaluo_exento_habitacional,
+       0 avaluo_exento_calculado,
+       a.avaluo_exento av_exento_a,
+       i.avaluo_exento av_exento_i,
+       coalesce(a.avaluo_exento, 0) - coalesce(i.avaluo_exento, 0) dif_av_exento
+  from (select max(s1.id) id from simulacion s1 where s1.origen = 'A') sa
+ cross join 
+       (select max(s2.id) id from simulacion s2 where s2.origen = 'I') si
+  join simulacion s
+        on s.id = sa.id
+  join sim_predio a
+        on a.id_simulacion = sa.id
+       and a.ano_vigencia_desde < 2022 -- eac.ano
+       and a.tipo not in ('BC', 'PA')
+  join sim_predio i
+        on i.id_simulacion = si.id
+       and i.rol = a.rol
+       and coalesce(i.avaluo_exento, 0) != coalesce(a.avaluo_exento, 0)
+  left join comuna c
+        on c.cod_comuna = a.cod_comuna
+  left join tasa_comuna t
+        on t.id_simulacion = sa.id
+       and t.cod_comuna = a.cod_comuna
+  left join diferencia d on d.rol = a.rol 
+ where d.rol is null
+ order by abs(coalesce(i.avaluo_exento, 0) - coalesce(a.avaluo_exento, 0)) desc
+ limit 200;
+
+create view v_dif_exencion_iquique_200 as
+select c.nombre_comuna,
+       substr(a.rol_actual, 6, 5) manzana,
+       substr(a.rol_actual, 11, 5) predio,
+       a.rol,
+       case 
+           when a.tipo = 'BC' then 'bien comun' 
+           when a.tiene_bien_comun = 1 then 'copropiedad' 
+           when a.tipo = 'PA' then 'parte' 
+           when a.tipo = 'RI' then 'individual' 
+           when a.tipo = 'RP' then 'compuesto' 
+           else a.tipo
+       end tipo,
+       a.cod_destino,
+       a.avaluo_total av_total_a,
+       i.avaluo_total av_total_i,
+       coalesce(a.avaluo_total, 0) - coalesce(i.avaluo_total, 0) dif_av_total,
+       s.tasa_menor,
+       s.tasa_mayor,
+       s.avaluo_cambio_tasa,
+       s.avaluo_exento_hab,
+       coalesce(a.cod_exencion1, '') cod_exencion1,
+       coalesce(a.ano_exencion1, '') ano_exencion1,
+       coalesce(a.factor_exencion1, '') factor_exencion1,
+       coalesce(a.cod_exencion2, '') cod_exencion2,
+       coalesce(a.ano_exencion2, '') ano_exencion2,
+       coalesce(a.factor_exencion2, '') factor_exencion2,
+       coalesce(a.cod_exencion_particular, '') cod_exencion_particular,
+       coalesce(a.factor_exencion_particular, '') factor_exencion_particular,
+       coalesce(a.cod_exencion, '') cod_exencion,
+       a.factor_exencion factor_exencion_a,
+       i.factor_exencion factor_exencion_i,
+       coalesce(t.tasa, '') tasa_exencion_comuna,
+       a.avaluo_exento_comuna,
+       a.avaluo_exento_partes,
+       a.avaluo_exento_factor,
+       a.avaluo_exento_habitacional,
+       0 avaluo_exento_calculado,
+       a.avaluo_exento av_exento_a,
+       i.avaluo_exento av_exento_i,
+       coalesce(a.avaluo_exento, 0) - coalesce(i.avaluo_exento, 0) dif_av_exento
+  from (select max(s1.id) id from simulacion s1 where s1.origen = 'A') sa
+ cross join 
+       (select max(s2.id) id from simulacion s2 where s2.origen = 'I') si
+  join simulacion s
+        on s.id = sa.id
+  join sim_predio a
+        on a.id_simulacion = sa.id
+       and a.cod_comuna = '01201'
+       and a.ano_vigencia_desde < 2022 -- eac.ano
+       and a.tipo not in ('BC', 'PA')
+  join sim_predio i
+        on i.id_simulacion = si.id
+       and i.rol = a.rol
+       and coalesce(i.avaluo_exento, 0) != coalesce(a.avaluo_exento, 0)
+  left join comuna c
+        on c.cod_comuna = a.cod_comuna
+  left join tasa_comuna t
+        on t.id_simulacion = sa.id
+       and t.cod_comuna = a.cod_comuna
+  left join diferencia d on d.rol = a.rol 
+ where d.rol is null
+ order by abs(coalesce(i.avaluo_exento, 0) - coalesce(a.avaluo_exento, 0)) desc
  limit 200;
