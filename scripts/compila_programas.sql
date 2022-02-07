@@ -24,6 +24,7 @@ source sql/load/insert_catastro.sql;
 source sql/load/insert_lineas.sql;
 source sql/load/insert_predios.sql;
 source sql/load/insert_sim_bienes_comunes.sql;
+source sql/load/insert_sim_contribuciones.sql;
 source sql/load/insert_sim_lineas.sql;
 source sql/load/insert_sim_predios.sql;
 source sql/load/insert_simulacion.sql;

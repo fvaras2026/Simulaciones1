@@ -882,3 +882,26 @@ alter table linea
 -- 03/02/2022:
 alter table simulacion
  drop constraint simulacion_chk_1;
+
+-- 04/02/2022:
+alter table sim_predio 
+    change column factor_exencion1 factor_exencion1 decimal(10,6) not null default '0.00',
+    change column factor_exencion2 factor_exencion2 decimal(10,6) not null default '0.00',
+    change column factor_exencion_particular factor_exencion_particular decimal(10,6) null default null,
+    change column factor_exencion factor_exencion decimal(10,6) as (greatest(factor_exencion1, factor_exencion2, coalesce(factor_exencion_particular, 0)));
+
+-- 07/02/2022:
+alter table stg_contribucion add index idx_stgcnt_cmn(cnt_comuna_actual);
+alter table rol_cambio_comuna add index idx_rocacm_rol_actual(rol_actual);
+alter table sim_contribuciones2
+    add cod_comuna varchar(5) as (substr(rol, 1, 5));
+alter table sim_contribuciones2 add index idx_scntrb_cmn(id_simulacion, cod_comuna);
+alter table sim_predio
+    change column avaluo_exento_externo avaluo_exento_externo decimal(20,0) null;
+alter table sim_predio
+    change column avaluo_exento avaluo_exento decimal(20,0) as (
+        coalesce(avaluo_exento_externo,
+                 greatest(avaluo_exento_comuna,
+                          avaluo_exento_factor,
+                          avaluo_exento_partes,
+                          avaluo_exento_habitacional)));

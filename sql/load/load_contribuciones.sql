@@ -1,3 +1,5 @@
+truncate table stg_contribucion;
+
 load data infile 'import/BRMAECONTOT.TXT' 
 into table stg_contribucion
 character set utf8

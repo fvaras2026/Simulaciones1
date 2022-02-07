@@ -18,7 +18,9 @@ alter table participacion_bien_comun add index idx_parbco_eac(eac);
 alter table participacion_bien_comun add index idx_parbco_bc(eac, rol_bien_comun);
 alter table predio_compuesto         add index idx_precmp_eac(eac);
 alter table predio_eac               add index idx_preeac_eac(eac);
+alter table rol_cambio_comuna        add index idx_rocacm_rol_actual(rol_actual);
 alter table sim_contribucion         add index idx_scntrb_cuo(id_simulacion, cuota);
+alter table sim_contribuciones2      add index idx_scntrb_cmn(id_simulacion, cod_comuna);
 alter table sim_linea                add index idx_slinea_cmn(id_simulacion, cod_comuna, tipo);
 alter table sim_linea                add index idx_slinea_tip(id_simulacion, tipo);
 alter table sim_predio               add index idx_sprdio_cmn(id_simulacion, cod_comuna, tipo);
@@ -27,6 +29,7 @@ alter table sim_predio               add index idx_sprdio_dst(id_simulacion, cod
 alter table simulacion               add index idx_simula_eac(eac, es_final);
 alter table sobretasa_predio         add index idx_sbtspr_sim(id_simulacion);
 alter table stg_bien_comun           add index idx_stgbcm_bcm(comuna, manzana, predio);
+alter table stg_contribucion         add index idx_stgcnt_cmn(cnt_comuna_actual);
 alter table stg_linea                add index idx_stgpre_cmn(dec_cmn_cnp);
 alter table stg_predio               add index idx_stgpre_cmn(de_cmn_cnp);
 alter table stg_predio               add index idx_stgpre_rol(rol);

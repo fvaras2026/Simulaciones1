@@ -1,6 +1,33 @@
+-- avaluo exento por simulacion
+select id_simulacion,
+       sum(p.avaluo_exento) avaluo
+  from sim_predio p
+ where p.ano_vigencia_desde < 2022
+   and substr(p.rol, 11, 5) < '70000'
+ group by id_simulacion
+ order by 1;
+
+-- avaluo total por simulacion, sin diferencias anteriores
+select id_simulacion,
+       sum(p.avaluo_exento) avaluo
+  from sim_predio p
+  left join diferencia d
+        on d.rol = p.rol
+ where p.ano_vigencia_desde < 2022
+   and substr(p.rol, 11, 5) < '70000'
+   and d.rol is null
+ group by id_simulacion
+ order by 1;
+
 select *
   from v_dif_exencion_200
   into outfile 'export/resumen/dif_exencion_200.csv' 
+       fields optionally enclosed by '"' terminated by ';' 
+       lines terminated by '\n';
+
+select *
+  from v_dif_exencion_iquique_200
+  into outfile 'export/resumen/dif_exencion_iquique_200.csv' 
        fields optionally enclosed by '"' terminated by ';' 
        lines terminated by '\n';
 
