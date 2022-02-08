@@ -31,6 +31,7 @@ begin
            ano_exencion1,
            cod_exencion2,
            ano_exencion2,
+           otro,
            tasa_menor_anterior,
            tasa_mayor_anterior,
            tasa_menor,
@@ -65,6 +66,7 @@ begin
            pea.ano_exencion1,
            pea.cod_exencion2,
            pea.ano_exencion2,
+           pea.otro,
            case when pea.cod_destino = 'H' then coalesce(t.tasa, sant.tasa_menor)
                                            else coalesce(t.tasa, sant.tasa_mayor)
            end,

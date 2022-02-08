@@ -449,6 +449,7 @@ create table predio_eac
     ano_exencion1 decimal(4,0),
     cod_exencion2 varchar(5),
     ano_exencion2 decimal(4,0),
+    otro varchar(4),
     avaluo_terreno decimal(20,0),
     avaluo_construccion decimal(20,0),
     -- TODO: renombrar a avaluo_total!

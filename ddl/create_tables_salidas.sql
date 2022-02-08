@@ -391,6 +391,7 @@ create table sim_predio
              when factor_exencion_particular then cod_exencion_particular
              else null
         end),
+    otro varchar(4),
     tasa_menor_anterior decimal(5,3) not null,
     tasa_mayor_anterior decimal(5,3) not null,
     tasa_menor decimal(5,3) not null,

@@ -914,3 +914,8 @@ alter table exencion add
                                                                '710', -- VIVIENDAS DFL-2 CON MAS DE 500 M2 DE TERRENO
                                                                '799'  -- VIVIENDAS DFL-2
                                                              ) then 1 else 0 end);
+
+-- 08/02/2022:
+alter table predio_eac add otro varchar(4);
+alter table sim_predio add otro varchar(4);
+
