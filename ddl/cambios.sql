@@ -905,3 +905,12 @@ alter table sim_predio
                           avaluo_exento_factor,
                           avaluo_exento_partes,
                           avaluo_exento_habitacional)));
+alter table exencion add
+    exencion_dfl2 decimal(1,0) as (case when cod_exencion in ( -- '503', -- EDIF.SEDES SOC.DE ORG.COMUN.LEY 16880 DFL-2 - ART
+                                                               '703', -- VIVIENDAS DFL-2, HASTA 70 MTS.2 CONST. ART 3 DI 29
+                                                               '704', -- VIVIENDAS DFL-2, 70 A 100 MTS.2 CONSTRUIDOS - ART
+                                                               '705', -- VIVIENDAS DFL-2, 100 A 140 MTS.2 CONSTRUIDOS -ART
+                                                               '706', -- VIVIENDAS DFL-2, 140 4 168 MTS.2 CONSTRUIDOS - ART
+                                                               '710', -- VIVIENDAS DFL-2 CON MAS DE 500 M2 DE TERRENO
+                                                               '799'  -- VIVIENDAS DFL-2
+                                                             ) then 1 else 0 end);
