@@ -7,6 +7,7 @@ drop view if exists v_avaluo_total_lineas_factores_iguales cascade;
 drop view if exists v_detalle_construccion cascade;
 drop view if exists v_detalle_terreno cascade;
 drop view if exists v_detalle_predio cascade;
+drop view if exists v_dif_contribuciones_200 cascade;
 drop view if exists v_dif_exencion_200 cascade;
 drop view if exists v_dif_exencion_iquique_200 cascade;
 drop view if exists v_dif_predios_200 cascade;
@@ -738,7 +739,7 @@ select c.nombre_comuna,
        coalesce(a.cod_exencion, '') cod_exencion,
        a.factor_exencion factor_exencion_a,
        i.factor_exencion factor_exencion_i,
-       coalesce(t.tasa, '') tasa_exencion_comuna,
+       1 - coalesce(t.tasa, 1) tasa_exencion_comuna,
        a.avaluo_exento_comuna,
        a.avaluo_exento_partes,
        a.avaluo_exento_factor,
@@ -769,4 +770,92 @@ select c.nombre_comuna,
   left join diferencia d on d.rol = a.rol 
  where d.rol is null
  order by abs(coalesce(i.avaluo_exento, 0) - coalesce(a.avaluo_exento, 0)) desc
+ limit 200;
+
+create view v_dif_contribuciones_200 as
+select c.nombre_comuna,
+       substr(a.rol_actual, 6, 5) manzana,
+       substr(a.rol_actual, 11, 5) predio,
+       a.rol,
+       case 
+           when a.tipo = 'BC' then 'bien comun' 
+           when a.tiene_bien_comun = 1 then 'copropiedad' 
+           when a.tipo = 'PA' then 'parte' 
+           when a.tipo = 'RI' then 'individual' 
+           when a.tipo = 'RP' then 'compuesto' 
+           else a.tipo
+       end tipo,
+       a.cod_destino,
+       
+       pe.avaluo_total_anterior,
+       pe.avaluo_exento_anterior,
+       pe.avaluo_total_anterior - coalesce(pe.avaluo_exento_anterior, 0) as avaluo_afecto_anterior,
+
+       a.avaluo_total,
+       a.avaluo_exento,
+       a.avaluo_total - coalesce(a.avaluo_exento, 0) as avaluo_afecto,
+       a.hay_sobretasa,
+
+       a.tasa_menor_anterior,
+       a.tasa_mayor_anterior,
+       s.avaluo_cambio_tasa_anterior,
+       e.factor_actualizacion,
+
+       a.tasa_menor,
+       a.tasa_mayor,
+       s.avaluo_cambio_tasa,
+       s.cuota_base_minima,
+       
+       0 as cuota_comparacion,
+       0 as cuota_sin_benef_gradual,
+       0 as cuota_base,
+       0 as adicional,
+       0 as sobretasa,
+       0 as cont_neta_1,
+       0 as cuota_calc_1,
+       0 as cont_neta_2,
+       0 as cuota_calc_2,
+       
+       ca.cuota1 as cuota1_a,
+       ci.cuota1 as cuota1_i,
+       ca.cuota1 - ci.cuota1 as dif_cuota1,
+
+       ca.cuota2 as cuota2_a,
+       ci.cuota2 as cuota2_i,
+       ca.cuota2 - ci.cuota2 as dif_cuota2
+  from (select max(s1.id) id from simulacion s1 where /* s1.origen = 'A' */ s1.id = 50) sa
+ cross join 
+       (select max(s2.id) id from simulacion s2 where s2.origen = 'I') si
+  join simulacion s
+        on s.id = sa.id
+  join sim_predio a
+        on a.id_simulacion = sa.id
+       and a.cod_comuna = '01201' -- Iquique, por ahora
+       and a.ano_vigencia_desde < 2022 -- eac.ano
+       and a.tipo not in ('BC', 'PA')
+  join predio_eac pe
+        on pe.eac = '14'
+       and pe.rol = a.rol
+  join sim_predio i
+        on i.id_simulacion = si.id
+       and i.rol = a.rol
+       and coalesce(i.avaluo_exento, 0) != coalesce(a.avaluo_exento, 0)
+  join eac_base e
+        on e.eac = s.eac
+       and e.eac_base = a.eac_base 
+  join sim_contribuciones2 ca
+        on ca.id_simulacion = sa.id
+       and ca.rol = a.rol 
+  join sim_contribuciones2 ci
+        on ci.id_simulacion = si.id
+       and ci.rol = a.rol 
+  left join comuna c
+        on c.cod_comuna = a.cod_comuna
+  left join tasa_comuna t
+        on t.id_simulacion = sa.id
+       and t.cod_comuna = a.cod_comuna
+ --  left join diferencia d on d.rol = a.rol 
+ -- where d.rol is null
+ -- order by abs(coalesce(i.avaluo_exento, 0) - coalesce(a.avaluo_exento, 0)) desc
+ order by a.rol
  limit 200;
