@@ -183,5 +183,10 @@ create table diferencia(
     tipo_terreno decimal(1,0) as (case when tipo_linea in ('TA','TN') then 1 else 0 end),
     monto_diferencia decimal(20),
     situacion varchar(100),
+    dif_factores_terreno decimal(1,0) not null default 0,
+    dif_factores_construccion decimal(1,0) not null default 0,
+    dif_terreno decimal(1,0) not null default 0,
+    dif_construccion decimal(1,0) not null default 0,
+    dif_predio decimal(1,0) not null default 0,
     index idx_dif(rol)
 );

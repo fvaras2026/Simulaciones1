@@ -91,8 +91,3 @@ end;
 //
 
 delimiter ;
-
-/*
-prueba:
-    call calcula_avaluo_exento('14', 0);
-*/

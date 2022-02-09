@@ -2,10 +2,35 @@
 
 -- avaluo total por simulacion
 select id_simulacion,
+       count(*),
+       sum(p.avaluo_total) avaluo
+  from sim_predio p
+ where p.ano_vigencia_desde < 2022
+   and p.tipo not in ('BC', 'PA')
+ group by id_simulacion
+ order by 1;
+
+/* 
+select id_simulacion,
        sum(p.avaluo_total) avaluo
   from sim_predio p
  where p.ano_vigencia_desde < 2022
    and substr(p.rol, 11, 5) < '70000'
+ group by id_simulacion
+ order by 1;
+*/
+
+-- avaluo total por simulacion, excluyendo diferencias en avaluo lineas
+select id_simulacion,
+       count(*),
+       sum(p.avaluo_total) avaluo
+  from sim_predio p
+  left join diferencia d
+        on d.rol = p.rol
+       and d.dif_terreno + d.dif_construccion > 0
+ where p.ano_vigencia_desde < 2022
+   and p.tipo not in ('BC', 'PA')
+   and d.rol is null
  group by id_simulacion
  order by 1;
 

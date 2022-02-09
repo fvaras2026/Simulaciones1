@@ -918,4 +918,9 @@ alter table exencion add
 -- 08/02/2022:
 alter table predio_eac add otro varchar(4);
 alter table sim_predio add otro varchar(4);
-
+alter table diferencia
+    add dif_factores_terreno decimal(1,0) not null default 0,
+    add dif_factores_construccion decimal(1,0) not null default 0,
+    add dif_terreno decimal(1,0) not null default 0,
+    add dif_construccion decimal(1,0) not null default 0,
+    add dif_predio decimal(1,0) not null default 0;

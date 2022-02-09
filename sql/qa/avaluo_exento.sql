@@ -1,20 +1,24 @@
 -- avaluo exento por simulacion
 select id_simulacion,
-       sum(p.avaluo_exento) avaluo
+       count(*),
+       sum(p.avaluo_total) avaluo,
+       sum(p.avaluo_exento) avaluo_exento
   from sim_predio p
  where p.ano_vigencia_desde < 2022
-   and substr(p.rol, 11, 5) < '70000'
+   and p.tipo not in ('BC', 'PA')
  group by id_simulacion
  order by 1;
 
 -- avaluo total por simulacion, sin diferencias anteriores
 select id_simulacion,
-       sum(p.avaluo_exento) avaluo
+       count(*),
+       sum(p.avaluo_total) avaluo,
+       sum(p.avaluo_exento) avaluo_exento
   from sim_predio p
   left join diferencia d
         on d.rol = p.rol
  where p.ano_vigencia_desde < 2022
-   and substr(p.rol, 11, 5) < '70000'
+   and p.tipo not in ('BC', 'PA')
    and d.rol is null
  group by id_simulacion
  order by 1;

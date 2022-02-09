@@ -1,3 +1,56 @@
+select p.id_simulacion,
+       l.tipo,
+       count(*),
+       sum(p.avaluo_total) avaluo
+  from sim_predio p
+  join sim_linea l
+        on l.id_simulacion = p.id_simulacion
+       and l.rol = p.rol 
+ where p.ano_vigencia_desde < 2022
+ group by p.id_simulacion,
+       l.tipo
+ order by 1, 2;
+
+select p.id_simulacion,
+       l.tipo,
+       count(*),
+       sum(p.avaluo_total) avaluo
+  from sim_predio p
+  join sim_linea l
+        on l.id_simulacion = p.id_simulacion
+       and l.rol = p.rol 
+       and l.tipo_terreno = 1
+  left join diferencia d
+        on d.rol = p.rol
+       and d.tipo = l.tipo
+       and d.num_linea = l.num_linea 
+       and d.dif_factores_terreno = 1
+ where p.ano_vigencia_desde < 2022
+   and d.rol is null
+ group by p.id_simulacion,
+       l.tipo
+ order by 1, 2;
+
+select p.id_simulacion,
+       l.tipo,
+       count(*),
+       sum(p.avaluo_total) avaluo
+  from sim_predio p
+  join sim_linea l
+        on l.id_simulacion = p.id_simulacion
+       and l.rol = p.rol 
+       and l.tipo_construccion = 1
+  left join diferencia d
+        on d.rol = p.rol
+       and d.tipo = l.tipo
+       and d.num_linea = l.num_linea 
+       and d.dif_factores_construccion = 1
+ where p.ano_vigencia_desde < 2022
+   and d.rol is null
+ group by p.id_simulacion,
+       l.tipo
+ order by 1, 2;
+
 select *
   from v_resumen_terreno
   into outfile 'export/resumen/rsm_terreno.csv' 

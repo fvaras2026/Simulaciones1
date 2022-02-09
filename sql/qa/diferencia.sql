@@ -1,10 +1,111 @@
 -- diferencias en factor de superficie correspondientes a partes,
+-- para predios padre existentes
+insert into diferencia(
+       id_simulacion_1,
+       id_simulacion_2,
+       rol,
+       tipo_linea,
+       num_linea,
+       situacion)
+select c.id_simulacion_1,
+       c.id_simulacion_2,
+       pa.rol,
+       c.tipo,
+       c.num_linea,
+       'diferencia en factor_superficie, parte valida'
+  from sim_linea_comp c
+ cross join (select s.id id_simulacion,
+                    s.simulacion
+               from simulacion s
+              where s.origen = 'A'
+              order by s.id desc
+              limit 1) s
+  join sim_predio pa
+        on pa.id_simulacion = s.id_simulacion
+       and pa.rol = c.rol
+       and pa.tipo = 'PA'
+  join sim_predio_compuesto pc
+        on pc.id_simulacion = s.id_simulacion
+       and pc.rol_parte = c.rol
+  join sim_predio p
+        on p.id_simulacion = s.id_simulacion
+       and p.rol = pc.rol_predio
+       and p.tipo = 'RP'
+ where c.factor_superficie_1 <> c.factor_superficie_2;
+
+insert into diferencia(
+       id_simulacion_1,
+       id_simulacion_2,
+       rol,
+       tipo_linea,
+       num_linea,
+       situacion)
+select c.id_simulacion_1,
+       c.id_simulacion_2,
+       pa.rol,
+       c.tipo,
+       c.num_linea,
+       'diferencia en factor_superficie, parte con padre no compuesto'
+  from sim_linea_comp c
+ cross join (select s.id id_simulacion,
+                    s.simulacion
+               from simulacion s
+              where s.origen = 'A'
+              order by s.id desc
+              limit 1) s
+  join sim_predio pa
+        on pa.id_simulacion = s.id_simulacion
+       and pa.rol = c.rol
+       and pa.tipo = 'PA'
+  join sim_predio_compuesto pc
+        on pc.id_simulacion = s.id_simulacion
+       and pc.rol_parte = c.rol
+  join sim_predio p
+        on p.id_simulacion = s.id_simulacion
+       and p.rol = pc.rol_predio
+       and p.tipo <> 'RP'
+ where c.factor_superficie_1 <> c.factor_superficie_2;
+
+insert into diferencia(
+       id_simulacion_1,
+       id_simulacion_2,
+       rol,
+       tipo_linea,
+       num_linea,
+       situacion)
+select c.id_simulacion_1,
+       c.id_simulacion_2,
+       pa.rol,
+       c.tipo,
+       c.num_linea,
+       'diferencia en factor_superficie, parte con padre inexistente'
+  from sim_linea_comp c
+ cross join (select s.id id_simulacion,
+                    s.simulacion
+               from simulacion s
+              where s.origen = 'A'
+              order by s.id desc
+              limit 1) s
+  join sim_predio pa
+        on pa.id_simulacion = s.id_simulacion
+       and pa.rol = c.rol
+       and pa.tipo = 'PA'
+  left join sim_predio_compuesto pc
+        on pc.id_simulacion = s.id_simulacion
+       and pc.rol_parte = c.rol
+  left join sim_predio p
+        on p.id_simulacion = s.id_simulacion
+       and p.rol = pc.rol_predio
+ where c.factor_superficie_1 <> c.factor_superficie_2
+   and p.rol is null;
+ 
+-- diferencias en factor de superficie correspondientes a partes,
 -- para predios padre existentes, marcados como padres
 insert into diferencia(
        id_simulacion_1,
        id_simulacion_2,
        rol,
-       tipo,
+       tipo_linea,
        situacion)
 select distinct 
        c.id_simulacion_1,
@@ -43,7 +144,9 @@ insert into diferencia(
        cod_comuna_actual,
        tipo_linea,
        num_linea,
-       situacion)
+       situacion,
+       dif_factores_construccion,
+       dif_construccion
 select c.id_simulacion_1,
        c.id_simulacion_2,
        c.rol,
@@ -53,7 +156,9 @@ select c.id_simulacion_1,
        c.cod_comuna_actual,
        c.tipo,
        c.num_linea,
-       'diferencia en factor depreciacion'
+       'diferencia en factor depreciacion',
+       1,
+       1
   from sim_linea_comp c
  cross join (select s.id id_simulacion,
                     s.simulacion
@@ -78,6 +183,55 @@ select c.id_simulacion_1,
        and ca.calidad = lin.calidad
  where c.tipo_construccion = 1
    and c.factor_depreciacion_1 <> c.factor_depreciacion_2;
+
+insert into diferencia(
+       id_simulacion_1,
+       id_simulacion_2,
+       rol,
+       rol_actual,
+       tipo,
+       cod_comuna,
+       cod_comuna_actual,
+       tipo_linea,
+       num_linea,
+       situacion,
+       dif_factores_construccion)
+select c.id_simulacion_1,
+       c.id_simulacion_2,
+       c.rol,
+       c.rol_actual,
+       c.tipo,
+       c.cod_comuna,
+       c.cod_comuna_actual,
+       c.tipo,
+       c.num_linea,
+       'diferencia en factor depreciacion, calidad no definida',
+       1
+  from sim_linea_comp c
+ cross join (select s.id id_simulacion,
+                    s.simulacion
+               from simulacion s
+              where s.origen = 'A'
+              order by s.id desc
+              limit 1) s
+  join sim_linea lin
+        on lin.id_simulacion = s.id_simulacion
+       and lin.rol = c.rol
+       and lin.tipo_construccion = 1
+       and lin.num_linea = c.num_linea
+  join sim_predio pre
+        on pre.id_simulacion = s.id_simulacion
+       and pre.rol = c.rol
+  join clase cl
+        on cl.id_simulacion = s.id_simulacion
+       and cl.cod_clase = lin.cod_clase
+  left join calidad ca
+        on ca.id_simulacion = s.id_simulacion
+       and ca.cod_clase = lin.cod_clase
+       and ca.calidad = lin.calidad
+ where c.tipo_construccion = 1
+   and c.factor_depreciacion_1 <> c.factor_depreciacion_2
+   and ca.id_simulacion is null;
 
 -- diferencias en avaluo, descontando casos ya manejados
 -- de diferencias en coeficientes de superficie y depreciacion
