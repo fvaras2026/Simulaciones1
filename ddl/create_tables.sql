@@ -518,6 +518,7 @@ create table simulacion
     avaluo_cambio_tasa_indicado decimal(20,0),
     avaluo_exento_hab decimal(20,0) as coalesce(avaluo_exento_hab_indicado, avaluo_exento_hab_proyectado),
     avaluo_cambio_tasa decimal(20,0) as coalesce(avaluo_cambio_tasa_indicado, avaluo_cambio_tasa_proyectado),
+    avaluo_no_agricola_exencion_total decimal(20,0), -- monto para exencion total, ley 17.235
     primary key (id),
     unique (eac, origen, simulacion)
 );
