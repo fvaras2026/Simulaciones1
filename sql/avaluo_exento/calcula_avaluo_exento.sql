@@ -81,7 +81,7 @@ begin
      where p.id_simulacion = p_id_simulacion
        and p.tipo not in ('BC', 'PA')
        and p.cod_destino <> 'H'
-       and p.otro = 'H'
+       and p.otro like '%H%'
        and p.avaluo_total <= s.avaluo_exento_hab;
 
     insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_avaluo_exento.update 4/4 finalizado');
