@@ -30,7 +30,7 @@ begin
        set p.avaluo_exento_comuna = (1 - c.tasa) * coalesce(p.avaluo_total, 0)
      where p.id_simulacion = p_id_simulacion;
 
-    insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_avaluo_exento.update 1/4 finalizado');
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_avaluo_exento.update 1/5 finalizado');
     commit;
     
     -- exencion por excepciones es columna virtual: avaluo_exento_factor
@@ -53,7 +53,7 @@ begin
      where p.id_simulacion = p_id_simulacion
        and p.tipo = 'RP';
 
-    insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_avaluo_exento.update 2/4 finalizado');
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_avaluo_exento.update 2/5 finalizado');
     commit;
     
     -- para predios habitacionales (omitiendo bienes comunes y partes), 
@@ -67,7 +67,7 @@ begin
        and p.tipo not in ('BC', 'PA')
        and p.cod_destino = 'H';
 
-    insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_avaluo_exento.update 3/4 finalizado');
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_avaluo_exento.update 3/5 finalizado');
     commit;
 
     -- para predios que fueron habitacionales (omitiendo bienes comunes y partes), 
@@ -84,7 +84,18 @@ begin
        and p.otro like '%H%'
        and p.avaluo_total <= s.avaluo_exento_hab;
 
-    insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_avaluo_exento.update 4/4 finalizado');
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_avaluo_exento.update 4/5 finalizado');
+    commit;
+
+    update sim_predio p
+      join simulacion s
+            on s.id = p_id_simulacion
+       set p.avaluo_exento_total = p.avaluo_total
+     where p.id_simulacion = p_id_simulacion
+       and p.tipo not in ('BC', 'PA')
+       and p.avaluo_total <= s.avaluo_no_agricola_exencion_total;
+
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_avaluo_exento.update 5/5 finalizado');
     insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_avaluo_exento() finalizado');
     commit;
 end;

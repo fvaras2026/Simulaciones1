@@ -924,3 +924,18 @@ alter table diferencia
     add dif_terreno decimal(1,0) not null default 0,
     add dif_construccion decimal(1,0) not null default 0,
     add dif_predio decimal(1,0) not null default 0;
+
+-- 09/02/2022:
+alter table simulacion
+    add avaluo_no_agricola_exencion_total decimal(20,0);
+alter table sim_predio
+    add avaluo_exento_total decimal(20,0) not null default 0;
+alter table sim_predio
+    change avaluo_exento avaluo_exento decimal(20,0) as (
+        coalesce(avaluo_exento_externo,
+                 greatest(avaluo_exento_comuna,
+                          avaluo_exento_factor,
+                          avaluo_exento_partes,
+                          avaluo_exento_habitacional,
+                          avaluo_exento_total)));
+

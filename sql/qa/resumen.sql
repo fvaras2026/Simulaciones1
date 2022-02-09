@@ -1,3 +1,157 @@
+-- lineas:
+
+-- avaluo por simulacion y tipo de linea
+select l.id_simulacion,
+       l.tipo,
+       count(*),
+       sum(l.avaluo) avaluo
+  from sim_predio p
+  join sim_linea l
+        on l.id_simulacion = p.id_simulacion
+       and l.rol = p.rol
+ where p.ano_vigencia_desde < 2022
+ group by l.id_simulacion,
+       l.tipo
+ order by 1, 2;
+
+-- avaluo por simulacion y tipo de linea, lineas con mismo avaluo
+select la.id_simulacion,
+       la.tipo,
+       count(*),
+       sum(la.avaluo) avaluo
+  from (select max(s1.id) id from simulacion s1 where s1.origen = 'A') sa
+ cross join 
+       (select max(s2.id) id from simulacion s2 where s2.origen = 'I') si
+  join sim_predio p
+        on p.id_simulacion = sa.id
+       and p.ano_vigencia_desde < 2022
+  join sim_linea la
+        on la.id_simulacion = sa.id
+       and la.rol = p.rol
+  join sim_linea li
+        on li.id_simulacion = si.id
+       and li.rol = p.rol
+       and li.tipo = la.tipo
+       and li.num_linea = la.num_linea
+       and li.avaluo = la.avaluo
+ group by la.id_simulacion,
+       la.tipo
+ order by 1, 2;
+
+-- avaluo por simulacion y tipo de linea, lineas con tolerancia 0.01% en dif avaluo
+select la.id_simulacion,
+       la.tipo,
+       count(*),
+       sum(la.avaluo) avaluo
+  from (select max(s1.id) id from simulacion s1 where s1.origen = 'A') sa
+ cross join 
+       (select max(s2.id) id from simulacion s2 where s2.origen = 'I') si
+  join sim_predio p
+        on p.id_simulacion = sa.id
+  join sim_linea la
+        on la.id_simulacion = sa.id
+       and la.rol = p.rol
+  join sim_linea li
+        on li.id_simulacion = si.id
+       and li.rol = p.rol
+       and li.tipo = la.tipo
+       and li.num_linea = la.num_linea
+       and (abs(li.avaluo - la.avaluo) < 1000 or
+            abs(li.avaluo - la.avaluo) / greatest(li.avaluo, la.avaluo) < 0.0001
+           ) 
+ where p.ano_vigencia_desde < 2022
+ group by la.id_simulacion,
+       la.tipo
+ order by 1, 2;
+
+-- avaluo terreno excluyendo lineas con factores diferentes
+select l.id_simulacion,
+       l.tipo,
+       count(*),
+       sum(l.avaluo) avaluo
+  from sim_predio p
+  join sim_linea l
+        on l.id_simulacion = p.id_simulacion
+       and l.rol = p.rol
+       and l.tipo_terreno = 1
+  left join diferencia d
+        on d.rol = p.rol
+       and d.tipo_linea = l.tipo 
+       and d.num_linea = l.num_linea
+       and d.dif_factores_terreno > 0
+ where p.ano_vigencia_desde < 2022
+   and d.rol is null
+ group by l.id_simulacion,
+       l.tipo
+ order by 1, 2;
+
+-- avaluo construccion excluyendo lineas con factores diferentes
+select l.id_simulacion,
+       l.tipo,
+       count(*),
+       sum(l.avaluo) avaluo
+  from sim_predio p
+  join sim_linea l
+        on l.id_simulacion = p.id_simulacion
+       and l.rol = p.rol
+       and l.tipo_construccion = 1
+  left join diferencia d
+        on d.rol = p.rol
+       and d.tipo_linea = l.tipo 
+       and d.num_linea = l.num_linea
+       and d.dif_factores_construccion > 0
+ where p.ano_vigencia_desde < 2022
+   and d.rol is null
+ group by l.id_simulacion,
+       l.tipo
+ order by 1, 2;
+
+
+-- predios:
+
+-- avaluo total y exento por simulacion
+select id_simulacion,
+       count(*),
+       sum(p.avaluo_total) avaluo,
+       sum(p.avaluo_exento) avaluo_exento
+  from sim_predio p
+ where p.ano_vigencia_desde < 2022
+   and p.tipo not in ('BC', 'PA')
+ group by id_simulacion
+ order by 1;
+
+-- avaluo total y exento por simulacion, excluyendo diferencias en avaluo lineas
+select id_simulacion,
+       count(*),
+       sum(p.avaluo_total) avaluo,
+       sum(p.avaluo_exento) avaluo_exento
+  from sim_predio p
+  left join diferencia d
+        on d.rol = p.rol
+       and d.dif_terreno + d.dif_construccion > 0
+ where p.ano_vigencia_desde < 2022
+   and p.tipo not in ('BC', 'PA')
+   and d.rol is null
+ group by id_simulacion
+ order by 1;
+
+-- avaluo total y exento por simulacion, excluyendo diferencias en avaluo predios
+select id_simulacion,
+       count(*),
+       sum(p.avaluo_total) avaluo,
+       sum(p.avaluo_exento) avaluo_exento
+  from sim_predio p
+  left join diferencia d
+        on d.rol = p.rol
+       and d.dif_terreno + dif_construccion + dif_predio > 0
+ where p.ano_vigencia_desde < 2022
+   and p.tipo not in ('BC', 'PA')
+   and d.rol is null
+ group by id_simulacion
+ order by 1;
+
+-------------
+
 select p.id_simulacion,
        l.tipo,
        count(*),
