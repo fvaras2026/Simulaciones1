@@ -644,7 +644,9 @@ select c.nombre_comuna,
   left join sim_predio ibc
         on ibc.id_simulacion = i.id_simulacion
        and ibc.rol = abc.rol
-  left join diferencia d on d.rol = a.rol 
+  left join diferencia d 
+        on d.rol = a.rol 
+       and d.dif_terreno + d.dif_construccion > 0
  where d.rol is null
  order by abs(coalesce(i.avaluo_total, 0) - coalesce(a.avaluo_total, 0)) desc
  limit 200;
@@ -705,7 +707,9 @@ select c.nombre_comuna,
   left join tasa_comuna t
         on t.id_simulacion = sa.id
        and t.cod_comuna = a.cod_comuna
-  left join diferencia d on d.rol = a.rol 
+  left join diferencia d 
+        on d.rol = a.rol 
+       and d.dif_terreno + d.dif_construccion + d.dif_predio > 0
  where d.rol is null
  order by abs(coalesce(i.avaluo_exento, 0) - coalesce(a.avaluo_exento, 0)) desc
  limit 200;
@@ -788,12 +792,12 @@ select c.nombre_comuna,
        a.cod_destino,
        
        pe.avaluo_total_anterior,
+       pe.avaluo_total_anterior * e.factor_actualizacion as avaluo_total_anterior_ajustado,
        pe.avaluo_exento_anterior,
-       pe.avaluo_total_anterior - coalesce(pe.avaluo_exento_anterior, 0) as avaluo_afecto_anterior,
+       pe.avaluo_exento_anterior * e.factor_actualizacion as avaluo_exento_anterior_ajustado,
 
        a.avaluo_total,
        a.avaluo_exento,
-       a.avaluo_total - coalesce(a.avaluo_exento, 0) as avaluo_afecto,
        a.hay_sobretasa,
 
        a.tasa_menor_anterior,
@@ -823,7 +827,7 @@ select c.nombre_comuna,
        ca.cuota2 as cuota2_a,
        ci.cuota2 as cuota2_i,
        ca.cuota2 - ci.cuota2 as dif_cuota2
-  from (select max(s1.id) id from simulacion s1 where /* s1.origen = 'A' */ s1.id = 50) sa
+  from (select max(s1.id) id from simulacion s1 where s1.origen = 'A') sa
  cross join 
        (select max(s2.id) id from simulacion s2 where s2.origen = 'I') si
   join simulacion s
@@ -854,8 +858,9 @@ select c.nombre_comuna,
   left join tasa_comuna t
         on t.id_simulacion = sa.id
        and t.cod_comuna = a.cod_comuna
- --  left join diferencia d on d.rol = a.rol 
- -- where d.rol is null
- -- order by abs(coalesce(i.avaluo_exento, 0) - coalesce(a.avaluo_exento, 0)) desc
- order by a.rol
+  left join diferencia d 
+        on d.rol = a.rol 
+       and d.dif_terreno + d.dif_construccion + d.dif_predio /* + d.dif_exencion */ > 0
+ where d.rol is null
+ order by abs(coalesce(ca.cuota1, 0) - coalesce(ci.cuota1, 0)) desc
  limit 200;

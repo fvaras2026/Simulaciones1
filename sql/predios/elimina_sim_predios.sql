@@ -69,6 +69,10 @@ begin
          where id_simulacion = p_id_simulacion
            and cod_comuna = l_cod_comuna;
 
+        delete from sim_contribuciones2
+         where id_simulacion = p_id_simulacion
+           and cod_comuna = l_cod_comuna;
+
         delete from sim_predio 
          where id_simulacion = p_id_simulacion
            and cod_comuna = l_cod_comuna;
