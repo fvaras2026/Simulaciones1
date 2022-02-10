@@ -47,44 +47,39 @@ begin
        set p.cuota_comparacion = 
                case when cod_destino = 'H' then
                         p.tasa_menor_anterior
-                        * 0.01
-                        * greatest(0, least(p.avaluo_total_anterior * e.factor_actualizacion, s.avaluo_cambio_tasa_anterior)
-                                      -- - p.avaluo_exento_anterior_ajustado
-                                      - p.avaluo_exento_anterior
+                        * greatest(0, least(p.avaluo_total_anterior * e.factor_actualizacion, 
+                                            s.avaluo_cambio_tasa_anterior)
+                                      - p.avaluo_exento_anterior * e.factor_actualizacion
                                   )
                       + p.tasa_mayor_anterior 
-                        * 0.01
                         * greatest(0, p.avaluo_total_anterior * e.factor_actualizacion
-                                      -- - greatest(s.avaluo_cambio_tasa_anterior, p.avaluo_exento_anterior_ajustado)
+                                      - greatest(s.avaluo_cambio_tasa_anterior, 
+                                                 p.avaluo_exento_anterior * e.factor_actualizacion)
+                                  )
+                    else
+                        p.tasa_mayor_anterior 
+                        * (p.avaluo_total_anterior - p.avaluo_exento_anterior) 
+                        * e.factor_actualizacion
+                    end
+                    * 0.01 -- tasas son porcentajes
+                    * 0.5, -- cuota semestral
+
+               /* creo que esto seria lo logico 
+               case when cod_destino = 'H' then
+                        p.tasa_menor_anterior
+                        * greatest(0, least(p.avaluo_total_anterior, s.avaluo_cambio_tasa_anterior)
+                                       - p.avaluo_exento_anterior
+                                  )
+                      + p.tasa_mayor_anterior 
+                        * greatest(0, p.avaluo_total_anterior
                                       - greatest(s.avaluo_cambio_tasa_anterior, p.avaluo_exento_anterior)
                                   )
                     else
                         p.tasa_mayor_anterior 
-                        * 0.01
-                        -- * (p.avaluo_total_anterior * e.factor_actualizacion - p.avaluo_exento_anterior_ajustado)
-                        * (p.avaluo_total_anterior * e.factor_actualizacion - p.avaluo_exento_anterior)
+                        * (p.avaluo_total_anterior - p.avaluo_exento_anterior)
                     end
-                    * 0.5, -- cuota semestral
-               /* creo que esto seria lo logico 
-               case when cod_destino = 'H' then
-                        p.tasa_menor_anterior
-                        * 0.01
-                        * greatest(0, least(p.avaluo_total_anterior, s.avaluo_cambio_tasa_anterior)
-                                       - p.avaluo_exento_anterior_ajustado
-                                  )
-                        * e.factor_actualizacion
-                      + p.tasa_mayor_anterior 
-                        * 0.01
-                        * greatest(0, p.avaluo_total_anterior
-                                      - greatest(s.avaluo_cambio_tasa_anterior, p.avaluo_exento_anterior_ajustado)
-                                  )
-                        * e.factor_actualizacion
-                    else
-                        p.tasa_mayor_anterior 
-                        * 0.01
-                        * (p.avaluo_total_anterior - p.avaluo_exento_anterior_ajustado)
-                        * e.factor_actualizacion
-                    end
+                    * e.factor_actualizacion
+                    * 0.01
                     * 0.5, -- cuota semestral
                */
            p.cuota_sin_benef_alza_gradual =

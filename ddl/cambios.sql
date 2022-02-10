@@ -939,3 +939,7 @@ alter table sim_predio
                           avaluo_exento_habitacional,
                           avaluo_exento_total)));
 
+-- 10/02/2022:
+alter table stg_contribucion
+    add rol varchar(15) as (concat(cnt_comuna_cnp, cnt_manzana_cnp, cnt_predio_cnp));
+alter table stg_contribucion add index idx_stgcnt_rol(rol);

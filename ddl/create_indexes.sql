@@ -30,6 +30,7 @@ alter table simulacion               add index idx_simula_eac(eac, es_final);
 alter table sobretasa_predio         add index idx_sbtspr_sim(id_simulacion);
 alter table stg_bien_comun           add index idx_stgbcm_bcm(comuna, manzana, predio);
 alter table stg_contribucion         add index idx_stgcnt_cmn(cnt_comuna_actual);
+alter table stg_contribucion         add index idx_stgcnt_rol(rol);
 alter table stg_linea                add index idx_stgpre_cmn(dec_cmn_cnp);
 alter table stg_predio               add index idx_stgpre_cmn(de_cmn_cnp);
 alter table stg_predio               add index idx_stgpre_rol(rol);

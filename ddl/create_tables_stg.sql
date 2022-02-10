@@ -82,7 +82,8 @@ create table stg_contribucion -- BRMAECONTOT
     cnt_dv_rut varchar(1),
     cnt_comuna_cnp varchar(5),
     cnt_manzana_cnp varchar(5),
-    cnt_predio_cnp varchar(5)
+    cnt_predio_cnp varchar(5),
+    rol varchar(15) as (concat(cnt_comuna_cnp, cnt_manzana_cnp, cnt_predio_cnp))
 );
 
 create table stg_linea -- BRMAELINPRE
