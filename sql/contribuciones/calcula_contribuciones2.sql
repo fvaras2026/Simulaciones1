@@ -191,7 +191,7 @@ begin
             on e.eac = s.eac
       left join beneficio_adulto_mayor bam
             on bam.id_simulacion = p_id_simulacion
-           and bam.rol = p.rol
+           and bam.rol = p.rol_actual
      where p.id_simulacion = p_id_simulacion
        and p.tipo not in ('BC', 'PA');
     
