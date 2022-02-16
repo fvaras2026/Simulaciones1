@@ -134,7 +134,7 @@ begin
        and not ((coalesce(p.anulacion_sobretasa, '_') like '%T%' or
                  coalesce(p.anulacion_sobretasa, '_') like '%U%'
                 ) 
-                and p.tipo = 'BC'
+                and (p.tipo = 'BC' or p.tiene_bien_comun = 1)
                ) 
        and not ((coalesce(p.tipo_abandono, '_') like '%F%' or
                  coalesce(p.tipo_abandono, '_') like '%S%'
