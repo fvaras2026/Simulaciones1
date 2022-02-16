@@ -2,6 +2,7 @@ delimiter ;
 drop procedure if exists calcula_contribuciones2;
 drop procedure if exists calcula_contribuciones2_rol;
 drop procedure if exists calcula_copia_contribuciones2;
+drop procedure if exists recalcula_contribuciones2;
 
 delimiter //
 create 
@@ -34,6 +35,11 @@ begin
     --                                                 + min(CONTRIBUCION_ADICIONAL, CONTRIBUCION_ADICIONAL_BAM) 
     --                                                 + min(CONTRIBUCION_SOBRETASA, CONTRIBUCION_SOBRETASA_BAM)
     
+    -- eac                | tasa menor | tasa mayor | cambio tasa | exencion habitacional | exencion pleno derecho
+    --  11                |      0.933 |      1.088 |             |            36.845.717 |                199.931
+    --  12 (eriazo - sne) |          X |      1.131 |                                    
+    --  14                |      0.933 |      1.088 | 131.591.830 |            47.360.490 |                199.931
+
     declare l_cuota int;
     declare l_max_incremento_cuota_anual decimal(5,3);
 
@@ -49,17 +55,20 @@ begin
                         p.tasa_menor_anterior
                         * greatest(0, least(p.avaluo_total_anterior * e.factor_actualizacion, 
                                             s.avaluo_cambio_tasa_anterior)
-                                      - p.avaluo_exento_anterior * e.factor_actualizacion
+                                      -- - p.avaluo_exento_anterior * e.factor_actualizacion
+                                      - coalesce(p.avaluo_exento_anterior_externo, 0) -- por ahora, cargado desde BRMAECONTOT.txt
                                   )
                       + p.tasa_mayor_anterior 
                         * greatest(0, p.avaluo_total_anterior * e.factor_actualizacion
                                       - greatest(s.avaluo_cambio_tasa_anterior, 
-                                                 p.avaluo_exento_anterior * e.factor_actualizacion)
+                                                 -- p.avaluo_exento_anterior * e.factor_actualizacion)
+                                                 coalesce(p.avaluo_exento_anterior_externo, 0)) -- por ahora, cargado desde BRMAECONTOT.txt
                                   )
                     else
                         p.tasa_mayor_anterior 
-                        * (p.avaluo_total_anterior - p.avaluo_exento_anterior) 
-                        * e.factor_actualizacion
+                        -- * (p.avaluo_total_anterior - p.avaluo_exento_anterior) 
+                        -- * e.factor_actualizacion
+                        * (p.avaluo_total_anterior * e.factor_actualizacion - coalesce(p.avaluo_exento_anterior_externo, 0))
                     end
                     * 0.01 -- tasas son porcentajes
                     * 0.5, -- cuota semestral
@@ -85,15 +94,14 @@ begin
            p.cuota_sin_benef_alza_gradual =
                case when cod_destino = 'H' then
                         p.tasa_menor 
-                        * 0.01
                         * greatest(0, least(p.avaluo_total, s.avaluo_cambio_tasa) - p.avaluo_exento)
                       + p.tasa_mayor 
-                        * 0.01
                         * greatest(0, p.avaluo_total - greatest(s.avaluo_cambio_tasa, p.avaluo_exento))
                     else
-                        p.tasa_mayor * 0.01 * (p.avaluo_total - p.avaluo_exento)
+                        p.tasa_mayor * (p.avaluo_total - p.avaluo_exento)
                     end
-                    * 0.5 -- cuota semestral
+                    * 0.01 -- tasas son porcentajes
+                    * 0.5  -- cuota semestral
      where p.id_simulacion = p_id_simulacion
        and p.tipo not in ('BC', 'PA');
 
@@ -121,10 +129,19 @@ begin
            and n.rol = p.rol 
        set p.hay_sobretasa = 1
      where p.id_simulacion = p_id_simulacion
+       and p.cod_ubicacion = 'U'
        and n.id_simulacion is null
-       and coalesce(p.anulacion_sobretasa, '_') not in ('T', 'U')
-       and not (coalesce(p.tipo_abandono, '_') in ('F', 'S') and 
-                p.fin_sobretasa >= 20221 /* por ahora en duro el ano, TODO: generalizar! */);
+       and not ((coalesce(p.anulacion_sobretasa, '_') like '%T%' or
+                 coalesce(p.anulacion_sobretasa, '_') like '%U%'
+                ) 
+                and p.tipo = 'BC'
+               ) 
+       and not ((coalesce(p.tipo_abandono, '_') like '%F%' or
+                 coalesce(p.tipo_abandono, '_') like '%S%'
+                ) 
+                and (p.fin_sobretasa = 0 or p.fin_sobretasa >= 20221) -- por ahora en duro el ano, TODO: generalizar!
+               ) 
+       ;
 
     insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_contribuciones2.update 3/3 finalizado');
     commit;
@@ -181,6 +198,32 @@ begin
     insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_contribuciones2.insert finalizado');
     insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_contribuciones2() finalizado');
     commit;
+end;
+//
+
+create 
+-- definer = jnavarro 
+procedure recalcula_contribuciones2(
+    p_id_simulacion int
+) modifies sql data
+begin
+    update sim_predio
+       set cuota_comparacion = null,
+           cuota_sin_benef_alza_gradual = null,
+           cuota_base = null,
+           hay_sobretasa = null
+     where id_simulacion = p_id_simulacion;
+
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'recalcula_contribuciones2.update (reset) finalizado');
+    commit;
+
+    delete from sim_contribuciones2
+     where id_simulacion = p_id_simulacion;
+
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'recalcula_contribuciones2.delete (reset) finalizado');
+    commit;
+    
+    call calcula_contribuciones2(p_id_simulacion);
 end;
 //
 
@@ -413,35 +456,31 @@ begin
        set p.cuota_comparacion = 
                case when cod_destino = 'H' then
                         p.tasa_menor_anterior
-                        * 0.01
-                        * greatest(0, least(p.avaluo_total_anterior * e.factor_actualizacion, s.avaluo_cambio_tasa_anterior)
-                                      -- - p.avaluo_exento_anterior_ajustado
-                                      - p.avaluo_exento_anterior
+                        * greatest(0, least(p.avaluo_total_anterior * e.factor_actualizacion, 
+                                            s.avaluo_cambio_tasa_anterior)
+                                      - coalesce(p.avaluo_exento_anterior_externo, 0)
                                   )
                       + p.tasa_mayor_anterior 
-                        * 0.01
                         * greatest(0, p.avaluo_total_anterior * e.factor_actualizacion
-                                      -- - greatest(s.avaluo_cambio_tasa_anterior, p.avaluo_exento_anterior_ajustado)
-                                      - greatest(s.avaluo_cambio_tasa_anterior, p.avaluo_exento_anterior)
+                                      - greatest(s.avaluo_cambio_tasa_anterior, 
+                                                 coalesce(p.avaluo_exento_anterior_externo, 0))
                                   )
                     else
                         p.tasa_mayor_anterior 
-                        * 0.01
-                        -- * (p.avaluo_total_anterior * e.factor_actualizacion - p.avaluo_exento_anterior_ajustado)
-                        * (p.avaluo_total_anterior * e.factor_actualizacion - p.avaluo_exento_anterior)
+                        * (p.avaluo_total_anterior * e.factor_actualizacion - coalesce(p.avaluo_exento_anterior_externo, 0)) 
                     end
+                    * 0.01 -- tasas son porcentajes
                     * 0.5, -- cuota semestral
            p.cuota_sin_benef_alza_gradual =
                case when cod_destino = 'H' then
                         p.tasa_menor 
-                        * 0.01
                         * greatest(0, least(p.avaluo_total, s.avaluo_cambio_tasa) - p.avaluo_exento)
                       + p.tasa_mayor 
-                        * 0.01
                         * greatest(0, p.avaluo_total - greatest(s.avaluo_cambio_tasa, p.avaluo_exento))
                     else
                         p.tasa_mayor * 0.01 * (p.avaluo_total - p.avaluo_exento)
                     end
+                    * 0.01 -- tasas son porcentajes
                     * 0.5 -- cuota semestral
      where p.id_simulacion = p_id_simulacion
        and p.rol = p_rol
@@ -517,7 +556,7 @@ begin
                  else
                      p.avaluo_total - p.avaluo_exento
                  end,
-           case when sp.rol is null then 0 else p.cuota_sin_benef_alza_gradual end,
+           case when p.hay_sobretasa = 1 then p.cuota_sin_benef_alza_gradual else 0 end,
            bam.contribucion_neta,
            bam.contribucion_adicional,
            bam.contribucion_sobretasa,
@@ -532,15 +571,13 @@ begin
             on s.id = p_id_simulacion
       join eac e 
             on e.eac = s.eac
-      left join sobretasa_predio sp
-            on sp.id_simulacion = p_id_simulacion
-           and sp.rol = p.rol
       left join beneficio_adulto_mayor bam
             on bam.id_simulacion = p_id_simulacion
            and bam.rol = p.rol
      where p.id_simulacion = p_id_simulacion
+       and p.rol = p_rol
        and p.tipo not in ('BC', 'PA');
-    
+
     insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_contribuciones2.insert finalizado');
     insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_contribuciones2() finalizado');
     commit;

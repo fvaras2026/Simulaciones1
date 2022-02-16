@@ -23,6 +23,7 @@ begin
            manzana_actual,
            num_predio_actual,
            cod_destino,
+           cod_ubicacion,
            superficie,
            ano_vigencia_desde,
            ano_vigencia_hasta,
@@ -38,6 +39,7 @@ begin
            tasa_mayor,
            avaluo_total_anterior,
            avaluo_exento_anterior,
+           avaluo_exento_anterior_externo,
            avaluo_global,
            hay_reavaluo,
            anulacion_sobretasa,
@@ -58,6 +60,7 @@ begin
            pre.manzana manzana_actual,
            pre.num_predio num_predio_actual,
            pea.cod_destino,
+           pea.cod_ubicacion,
            coalesce(pea.superficie, 0),
            pea.ano_vigencia_desde,
            pea.ano_vigencia_hasta,
@@ -77,6 +80,7 @@ begin
            coalesce(t.tasa, s.tasa_mayor),
            coalesce(pea.avaluo_total_anterior, 0),
            coalesce(pea.avaluo_exento_anterior, 0),
+           cnt.cnt_pre_avl_exe_ajus,
            pea.avaluo_global,
            0, -- hay_reavaluo,
            anulacion_sobretasa,
@@ -87,6 +91,8 @@ begin
       from predio_eac pea
       join predio pre
             on pre.rol = pea.rol
+      join stg_contribucion cnt
+            on cnt.rol = pea.rol
       join simulacion sant
             on sant.eac = pea.eac_base
            and sant.es_final = 1 

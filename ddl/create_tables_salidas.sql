@@ -413,6 +413,7 @@ create table sim_predio
     avaluo_construccion_anterior decimal(20,0),
     avaluo_total_anterior decimal(20,0) not null,
     avaluo_exento_anterior decimal(20,0) not null,
+    avaluo_exento_anterior_externo decimal(20,0),
     afecto_anterior decimal(1,0) as (case when avaluo_total_anterior > avaluo_exento_anterior then 1 else 0 end),
     avaluo_exento_comuna_anterior decimal(20,0) not null default 0,
     avaluo_exento_factor_anterior decimal(20,0) as (

@@ -188,5 +188,6 @@ create table diferencia(
     dif_terreno decimal(1,0) not null default 0,
     dif_construccion decimal(1,0) not null default 0,
     dif_predio decimal(1,0) not null default 0,
+    dif_exencion decimal(1,0) not null default 0,
     index idx_dif(rol)
 );

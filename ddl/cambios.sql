@@ -943,3 +943,11 @@ alter table sim_predio
 alter table stg_contribucion
     add rol varchar(15) as (concat(cnt_comuna_cnp, cnt_manzana_cnp, cnt_predio_cnp));
 alter table stg_contribucion add index idx_stgcnt_rol(rol);
+
+-- 11/02/2022:
+alter table diferencia
+    add dif_exencion decimal(1,0) not null default 0;
+
+-- 16/02/2022:
+alter table sim_predio
+    add avaluo_exento_anterior_externo decimal(20,0);

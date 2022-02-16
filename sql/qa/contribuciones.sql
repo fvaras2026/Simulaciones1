@@ -4,6 +4,12 @@ select *
        fields optionally enclosed by '"' terminated by ';' 
        lines terminated by '\n';
 
+select *
+  from v_equ_contribuciones_200
+  into outfile 'export/resumen/equ_contribuciones_200.csv' 
+       fields optionally enclosed by '"' terminated by ';' 
+       lines terminated by '\n';
+
 select p.rol,
        p.tipo,
        p.cod_destino,
