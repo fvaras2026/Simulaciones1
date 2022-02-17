@@ -54,13 +54,21 @@ begin
                case when cod_destino = 'H' then
                         p.tasa_menor_anterior
                         * greatest(0, least(p.avaluo_total_anterior * e.factor_actualizacion, 
-                                            s.avaluo_cambio_tasa_anterior)
+                                            s.avaluo_cambio_tasa_anterior * s.ipc_desde_creacion)
+                                      -- TODO: el avaluo exento anterior debe multiplicarse por s.ipc_desde_creacion 
+                                      --       cuando el tipo de avaluo exento es 3, y por e.factor_actualizacion
+                                      --       en caso contrario; por ahora usamos p.avaluo_exento_anterior_externo,
+                                      --       cargado desde BRMAECONTOT.txt
                                       -- - p.avaluo_exento_anterior * e.factor_actualizacion
                                       - coalesce(p.avaluo_exento_anterior_externo, 0) -- por ahora, cargado desde BRMAECONTOT.txt
                                   )
                       + p.tasa_mayor_anterior 
                         * greatest(0, p.avaluo_total_anterior * e.factor_actualizacion
-                                      - greatest(s.avaluo_cambio_tasa_anterior, 
+                                      - greatest(s.avaluo_cambio_tasa_anterior * s.ipc_desde_creacion, 
+                                      -- TODO: el avaluo exento anterior debe multiplicarse por s.ipc_desde_creacion 
+                                      --       cuando el tipo de avaluo exento es 3, y por e.factor_actualizacion
+                                      --       en caso contrario; por ahora usamos p.avaluo_exento_anterior_externo,
+                                      --       cargado desde BRMAECONTOT.txt
                                                  -- p.avaluo_exento_anterior * e.factor_actualizacion)
                                                  coalesce(p.avaluo_exento_anterior_externo, 0)) -- por ahora, cargado desde BRMAECONTOT.txt
                                   )
@@ -76,12 +84,12 @@ begin
                /* creo que esto seria lo logico 
                case when cod_destino = 'H' then
                         p.tasa_menor_anterior
-                        * greatest(0, least(p.avaluo_total_anterior, s.avaluo_cambio_tasa_anterior)
+                        * greatest(0, least(p.avaluo_total_anterior, s.avaluo_cambio_tasa_anterior * s.ipc_desde_creacion)
                                        - p.avaluo_exento_anterior
                                   )
                       + p.tasa_mayor_anterior 
                         * greatest(0, p.avaluo_total_anterior
-                                      - greatest(s.avaluo_cambio_tasa_anterior, p.avaluo_exento_anterior)
+                                      - greatest(s.avaluo_cambio_tasa_anterior * s.ipc_desde_creacion, p.avaluo_exento_anterior)
                                   )
                     else
                         p.tasa_mayor_anterior 
@@ -457,12 +465,12 @@ begin
                case when cod_destino = 'H' then
                         p.tasa_menor_anterior
                         * greatest(0, least(p.avaluo_total_anterior * e.factor_actualizacion, 
-                                            s.avaluo_cambio_tasa_anterior)
+                                            s.avaluo_cambio_tasa_anterior * s.ipc_desde_creacion)
                                       - coalesce(p.avaluo_exento_anterior_externo, 0)
                                   )
                       + p.tasa_mayor_anterior 
                         * greatest(0, p.avaluo_total_anterior * e.factor_actualizacion
-                                      - greatest(s.avaluo_cambio_tasa_anterior, 
+                                      - greatest(s.avaluo_cambio_tasa_anterior * s.ipc_desde_creacion, 
                                                  coalesce(p.avaluo_exento_anterior_externo, 0))
                                   )
                     else
