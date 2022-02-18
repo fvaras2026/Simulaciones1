@@ -5,6 +5,12 @@ select *
        lines terminated by '\n';
 
 select *
+  from v_dif_contribuciones_ord2_200
+  into outfile 'export/resumen/dif_contribuciones_ord2_200.csv' 
+       fields optionally enclosed by '"' terminated by ';' 
+       lines terminated by '\n';
+
+select *
   from v_equ_contribuciones_200
   into outfile 'export/resumen/equ_contribuciones_200.csv' 
        fields optionally enclosed by '"' terminated by ';' 

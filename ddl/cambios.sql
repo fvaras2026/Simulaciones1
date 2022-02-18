@@ -951,3 +951,7 @@ alter table diferencia
 -- 16/02/2022:
 alter table sim_predio
     add avaluo_exento_anterior_externo decimal(20,0);
+
+-- 18/02/2022:
+alter table sim_contribuciones2
+    change cont_total_2 cont_total_2 decimal(20,0) as (cont_neta_2 + cont_adicional + cont_sobretasa);

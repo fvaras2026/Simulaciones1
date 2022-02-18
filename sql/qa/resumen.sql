@@ -150,6 +150,50 @@ select id_simulacion,
  group by id_simulacion
  order by 1;
 
+-- contribuciones (cuotas 1 y 2), global:
+select count(*),
+       sum(ca.cuota1) cuota1_ava,
+       sum(ci.cuota1) cuota1_inf,
+       sum(ca.cuota2) cuota2_ava,
+       sum(ci.cuota2) cuota2_inf
+  from (select max(s1.id) id from simulacion s1 where s1.origen = 'A') sa
+ cross join 
+       (select max(s2.id) id from simulacion s2 where s2.origen = 'I') si
+  join sim_predio p
+        on p.id_simulacion = sa.id
+       and p.ano_vigencia_desde < 2022
+       and p.tipo not in ('BC', 'PA')
+  join sim_contribuciones2 ca
+        on ca.id_simulacion = sa.id
+       and ca.rol = p.rol
+  join sim_contribuciones2 ci
+        on ci.id_simulacion = si.id
+       and ci.rol = p.rol;
+
+-- contribuciones (cuotas 1 y 2), predios sin diferencias:
+select count(*),
+       sum(ca.cuota1) cuota1_ava,
+       sum(ci.cuota1) cuota1_inf,
+       sum(ca.cuota2) cuota2_ava,
+       sum(ci.cuota2) cuota2_inf
+  from (select max(s1.id) id from simulacion s1 where s1.origen = 'A') sa
+ cross join 
+       (select max(s2.id) id from simulacion s2 where s2.origen = 'I') si
+  join sim_predio p
+        on p.id_simulacion = sa.id
+       and p.ano_vigencia_desde < 2022
+       and p.tipo not in ('BC', 'PA')
+  join sim_contribuciones2 ca
+        on ca.id_simulacion = sa.id
+       and ca.rol = p.rol
+  join sim_contribuciones2 ci
+        on ci.id_simulacion = si.id
+       and ci.rol = p.rol
+  left join diferencia d
+        on d.rol = p.rol
+       and d.dif_terreno + d.dif_construccion + d.dif_predio + d.dif_exencion > 0
+ where d.rol is null;
+ 
 -------------
 
 select p.id_simulacion,

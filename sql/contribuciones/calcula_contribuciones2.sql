@@ -120,7 +120,7 @@ begin
     update sim_predio p
       join simulacion s
             on s.id = p_id_simulacion
-       set p.cuota_base = greatest(p.cuota_comparacion, s.cuota_base_minima)
+       set p.cuota_base = greatest(p.cuota_comparacion, s.cuota_base_minima * s.ipc_desde_creacion)
      where p.id_simulacion = p_id_simulacion
        and p.tipo not in ('BC', 'PA');
 
@@ -501,7 +501,7 @@ begin
     update sim_predio p
       join simulacion s
             on s.id = p_id_simulacion
-       set p.cuota_base = greatest(p.cuota_comparacion, s.cuota_base_minima)
+       set p.cuota_base = greatest(p.cuota_comparacion, s.cuota_base_minima * s.ipc_desde_creacion)
      where p.id_simulacion = p_id_simulacion
        and p.rol = p_rol
        and p.tipo not in ('BC', 'PA');
