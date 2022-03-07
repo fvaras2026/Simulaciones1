@@ -34,6 +34,27 @@ select id_simulacion,
  group by id_simulacion
  order by 1;
 
+-- avaluo total vigente (actualizado) Antofagasta y otros,
+-- para comparar con resultados entregados por Informatica
+-- (por eso la comparacion con 7000 en lugar de por tipo)
+select c.nombre_comuna,
+       sum(round(e.factor_actualizacion * pe.avaluo_total_anterior)) avaluo_vigente,
+       sum(p.avaluo_total) avaluo_simulado
+  from sim_predio p
+  join comuna c
+        on c.cod_comuna = p.cod_comuna_actual
+       and c.nombre_comuna in ('ANTOFAGASTA', 'ARICA', 'CONCEPCION', 'IQUIQUE', 'SANTIAGO CENTRO', 'VALPARAISO')
+  join predio_eac pe 
+        on pe.eac = '14' 
+       and pe.rol = p.rol 
+  join eac_base e 
+        on e.eac_base = pe.eac_base
+ where p.id_simulacion = 53
+   and p.ano_vigencia_desde < 2022
+   and substr(p.rol, 11, 5) < '70000'
+ group by c.nombre_comuna
+ order by c.nombre_comuna;
+
 -- avaluo total Arica
 select sum(p.avaluo_total) avaluo
   from sim_predio p
