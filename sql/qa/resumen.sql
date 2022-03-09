@@ -156,9 +156,9 @@ select count(*),
        sum(ci.cuota1) cuota1_inf,
        sum(ca.cuota2) cuota2_ava,
        sum(ci.cuota2) cuota2_inf
-  from (select max(s1.id) id from simulacion s1 where s1.origen = 'A') sa
+  from (select max(s1.id) id from simulacion s1 where binary s1.origen = 'A') sa
  cross join 
-       (select max(s2.id) id from simulacion s2 where s2.origen = 'I') si
+       (select max(s2.id) id from simulacion s2 where binary s2.origen = 'I') si
   join sim_predio p
         on p.id_simulacion = sa.id
        and p.ano_vigencia_desde < 2022
@@ -176,9 +176,9 @@ select count(*),
        sum(ci.cuota1) cuota1_inf,
        sum(ca.cuota2) cuota2_ava,
        sum(ci.cuota2) cuota2_inf
-  from (select max(s1.id) id from simulacion s1 where s1.origen = 'A') sa
+  from (select max(s1.id) id from simulacion s1 where binary s1.origen = 'A') sa
  cross join 
-       (select max(s2.id) id from simulacion s2 where s2.origen = 'I') si
+       (select max(s2.id) id from simulacion s2 where binary s2.origen = 'I') si
   join sim_predio p
         on p.id_simulacion = sa.id
        and p.ano_vigencia_desde < 2022
