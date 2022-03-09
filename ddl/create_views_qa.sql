@@ -842,9 +842,9 @@ select c.nombre_comuna,
        ci.cont_sobretasa,
        ci.cont_neta_1,
        ci.cont_neta_2
-  from (select max(s1.id) id from simulacion s1 where s1.origen = 'A') sa
+  from (select max(s1.id) id from simulacion s1 where binary s1.origen = 'A') sa
  cross join 
-       (select max(s2.id) id from simulacion s2 where s2.origen = 'I') si
+       (select max(s2.id) id from simulacion s2 where binary s2.origen = 'I') si
   join simulacion s
         on s.id = sa.id
   join sim_predio a
@@ -949,9 +949,9 @@ select c.nombre_comuna,
        ci.cont_sobretasa,
        ci.cont_neta_1,
        ci.cont_neta_2
-  from (select max(s1.id) id from simulacion s1 where s1.origen = 'A') sa
+  from (select max(s1.id) id from simulacion s1 where binary s1.origen = 'A') sa
  cross join 
-       (select max(s2.id) id from simulacion s2 where s2.origen = 'I') si
+       (select max(s2.id) id from simulacion s2 where binary s2.origen = 'I') si
   join simulacion s
         on s.id = sa.id
   join sim_predio a

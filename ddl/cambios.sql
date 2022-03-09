@@ -955,3 +955,19 @@ alter table sim_predio
 -- 18/02/2022:
 alter table sim_contribuciones2
     change cont_total_2 cont_total_2 decimal(20,0) as (cont_neta_2 + cont_adicional + cont_sobretasa);
+
+-- 03/03/2022:
+alter table sim_linea drop foreign key fk_slispr;
+
+-- 08/03/2022:
+alter table sim_contribuciones2
+    change cont_total_1 cont_total_1 decimal(20,0) as (
+        case when cont_neta_bam is null and cont_adicional_bam is null and cont_sobretasa_bam is null then
+            cont_neta_1 + cont_adicional + cont_sobretasa
+        else
+            least(cont_neta_1 + cont_adicional + cont_sobretasa,
+                  coalesce(cont_neta_bam, 0) + coalesce(cont_adicional_bam, 0) + coalesce(cont_sobretasa_bam, 0))
+        end);
+alter table sim_contribuciones2
+    change cont_total_2 cont_total_2 decimal(20,0) as (cont_neta_2 + cont_sobretasa)
+    ;

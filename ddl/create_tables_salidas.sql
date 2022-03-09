@@ -208,12 +208,14 @@ create table sim_contribuciones2
     cont_sobretasa_bam decimal(20,0),
     cont_neta_1 decimal(20,0) not null,
     cont_total_1 decimal(20,0) as (
-        least(coalesce(cont_neta_bam, cont_neta_1), cont_neta_1)
-      + least(coalesce(cont_adicional_bam, cont_adicional), cont_adicional)
-      + least(coalesce(cont_sobretasa_bam, cont_sobretasa), cont_sobretasa)
-      ),
+        case when cont_neta_bam is null and cont_adicional_bam is null and cont_sobretasa_bam is null then
+            cont_neta_1 + cont_adicional + cont_sobretasa
+        else
+            least(cont_neta_1 + cont_adicional + cont_sobretasa,
+                  coalesce(cont_neta_bam, 0) + coalesce(cont_adicional_bam, 0) + coalesce(cont_sobretasa_bam, 0))
+        end),
     cont_neta_2 decimal(20,0) not null,
-    cont_total_2 decimal(20,0) as (cont_neta_2 + cont_adicional + cont_sobretasa),
+    cont_total_2 decimal(20,0) as (cont_neta_2 + cont_sobretasa),
     cont_externa_1 decimal(20,0),
     cont_externa_2 decimal(20,0),
     cuota1 decimal(20,0) as (coalesce(cont_externa_1, cont_total_1)),
