@@ -967,7 +967,6 @@ alter table sim_contribuciones2
         else
             least(cont_neta_1 + cont_adicional + cont_sobretasa,
                   coalesce(cont_neta_bam, 0) + coalesce(cont_adicional_bam, 0) + coalesce(cont_sobretasa_bam, 0))
-        end);
-alter table sim_contribuciones2
+        end),
     change cont_total_2 cont_total_2 decimal(20,0) as (cont_neta_2 + cont_sobretasa)
     ;
