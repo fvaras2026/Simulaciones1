@@ -486,6 +486,7 @@ create table rol_cambio_comuna
 create table simulacion
 (
     id mediumint not null auto_increment,
+    id_simulacion_avaluo mediumint,
     eac varchar(10) not null,
     origen varchar(5) not null default 'A', -- Avaluaciones, Informatica
     simulacion decimal(4,0) not null default -1,

@@ -418,4 +418,45 @@ select a.rol,
   into outfile 'export/resumen/contribuciones.csv' 
        fields optionally enclosed by '"' terminated by ';' 
        lines terminated by '\n';
+
+select dr.nombre_direccion_regional as direccion_regional,
+       c.nombre_comuna comuna,
+       c.cod_comuna conara,
+       coalesce(p.cod_ah, ' ') ah,
+       p.manzana_actual manzana,
+       p.num_predio_actual predio,
+       d.cod_destino,
+       d.descripcion destino,
+       round(e.factor_actualizacion * p.avaluo_total_anterior) avaluo_vigente,
+       p.avaluo_total avaluo_simulado,
+       (p.avaluo_total - round(e.factor_actualizacion * p.avaluo_total_anterior)) / greatest(round(e.factor_actualizacion * p.avaluo_total_anterior), 1) * 100 as variacion
+  from sim_predio p
+  join simulacion s 
+        on s.id = p.id_simulacion
+  join eac 
+        on eac.eac = s.eac
+  join predio_eac pe 
+        on pe.eac = s.eac and pe.rol = p.rol 
+  join eac_base e 
+        on e.eac_base = pe.eac_base
+  join comuna c
+        on c.cod_comuna = p.cod_comuna_actual
+  join direccion_regional dr 
+        on dr.cod_direccion_regional = c.cod_direccion_regional
+  left join destino d
+        on d.cod_destino = p.cod_destino
+ where p.id_simulacion = 53
+   and p.avaluo_total > 0
+   and p.avaluo_total >= e.factor_actualizacion * p.avaluo_total_anterior * 2
+   and p.ano_vigencia_desde < 2022
+   and p.tipo not in ('BC', 'PA')
+ order by (p.avaluo_total - round(e.factor_actualizacion * p.avaluo_total_anterior)) / greatest(round(e.factor_actualizacion * p.avaluo_total_anterior), 1) desc,
+       dr.nombre_direccion_regional,
+       c.nombre_comuna,
+       p.cod_ah,
+       p.manzana_actual,
+       p.num_predio_actual
+  into outfile 'export/resumen/variacion_100.csv' 
+       fields optionally enclosed by '"' terminated by ';' 
+       lines terminated by '\n';
  

@@ -95,6 +95,33 @@ select tipo, situacion, count(*) from sim_linea_comp group by tipo, situacion or
 
 select situacion, count(*) from diferencia group by situacion;
 
+-- diferencias en avaluo de construccion
+select c.nombre_comuna,
+       substr(p.rol_actual, 6, 5) manzana,
+       substr(p.rol_actual, 11, 5) predio,
+       l.num_linea,
+       l.cod_clase,
+       l.calidad,
+       l.avaluo
+  from diferencia d
+  join sim_predio p
+        on p.id_simulacion = 48
+       and p.rol = d.rol 
+  join comuna c
+        on c.cod_comuna = p.cod_comuna_actual
+  join sim_linea l
+        on l.id_simulacion = p.id_simulacion
+       and l.rol = p.rol
+       and l.tipo_construccion = 1
+       and l.num_linea = d.num_linea
+ where d.dif_construccion = 1
+   and d.situacion = 'diferencia en avaluo'
+ order by 1, 2, 3
+  /* into outfile 'export/dif_construccion.csv' 
+       fields optionally enclosed by '"' terminated by ';' 
+       lines terminated by '\n' */
+       ;
+
 insert into diferencia(
        id_simulacion_1,
        id_simulacion_2,

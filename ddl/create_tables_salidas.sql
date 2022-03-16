@@ -195,18 +195,24 @@ create table sim_contribuciones2
     cnt_pre_sobretasa decimal(20,0),
     cnt_pre_st_0275 decimal(20,0),
     cnt_pre_cuota_compara decimal(20,0),
-    cnt_pre_cbase decimal(20,0),
+    cnt_pre_cbase decimal(20,0), -- cuota base
     cnt_ind_cbase decimal(20,0),
     cnt_pre_tot_pago decimal(20,0),
     cnt_pre_concepto varchar(1),
 
+    hay_sobretasa decimal(1,0),
+
     cont_sin_benef_alza_gradual decimal(20,0) not null,
     cont_adicional decimal(20,0) not null,
-    cont_sobretasa decimal(20,0) not null,
+    -- cont_sobretasa decimal(20,0) not null,
+    cont_sobretasa decimal(20,0) as (
+        case when hay_sobretasa = 1 then cont_sin_benef_alza_gradual else 0 end),
     cont_neta_bam decimal(20,0),
     cont_adicional_bam decimal(20,0),
     cont_sobretasa_bam decimal(20,0),
-    cont_neta_1 decimal(20,0) not null,
+    -- cont_neta_1 decimal(20,0) not null,
+    cont_neta_1 decimal(20,0) as (    
+        least(cont_sin_benef_alza_gradual, cnt_pre_cbase * 1.25)),
     cont_total_1 decimal(20,0) as (
         case when cont_neta_bam is null and cont_adicional_bam is null and cont_sobretasa_bam is null then
             cont_neta_1 + cont_adicional + cont_sobretasa
@@ -214,7 +220,9 @@ create table sim_contribuciones2
             least(cont_neta_1 + cont_adicional + cont_sobretasa,
                   coalesce(cont_neta_bam, 0) + coalesce(cont_adicional_bam, 0) + coalesce(cont_sobretasa_bam, 0))
         end),
-    cont_neta_2 decimal(20,0) not null,
+    -- cont_neta_2 decimal(20,0) not null,
+    cont_neta_2 decimal(20,0) as (
+           least(cont_sin_benef_alza_gradual, cont_neta_1 * 1.1)), 
     cont_total_2 decimal(20,0) as (cont_neta_2 + cont_sobretasa),
     cont_externa_1 decimal(20,0),
     cont_externa_2 decimal(20,0),

@@ -970,3 +970,10 @@ alter table sim_contribuciones2
         end),
     change cont_total_2 cont_total_2 decimal(20,0) as (cont_neta_2 + cont_sobretasa)
     ;
+
+-- 14/03/2022:
+alter table sim_predio add index idx_sprdio_cmn2(id_simulacion, cod_comuna, tiene_bien_comun);
+
+-- 16/03/2022:
+alter table simulacion
+    add id_simulacion_avaluo mediumint;

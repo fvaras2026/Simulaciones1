@@ -24,6 +24,7 @@ alter table sim_contribuciones2      add index idx_scntrb_cmn(id_simulacion, cod
 alter table sim_linea                add index idx_slinea_cmn(id_simulacion, cod_comuna, tipo);
 alter table sim_linea                add index idx_slinea_tip(id_simulacion, tipo);
 alter table sim_predio               add index idx_sprdio_cmn(id_simulacion, cod_comuna, tipo);
+alter table sim_predio               add index idx_sprdio_cmn2(id_simulacion, cod_comuna, tiene_bien_comun);
 alter table sim_predio               add index idx_sprdio_tip(id_simulacion, tipo);
 alter table sim_predio               add index idx_sprdio_dst(id_simulacion, cod_destino);
 alter table simulacion               add index idx_simula_eac(eac, es_final);

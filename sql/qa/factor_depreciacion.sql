@@ -12,17 +12,28 @@ select l.rol,
 
 -- diferencias
 select -- eac.ano,
-       lin_a.rol,
+       c.nombre_comuna,
+       substr(p.rol_actual, 6, 5) manzana,
+       substr(p.rol_actual, 11, 5) predio,
+       -- lin_a.rol,
        lin_a.num_linea,
-       lin_a.ano_construccion,
+       -- lin_a.ano_construccion,
        lin_a.cod_clase,
-       cl.depreciacion,
-       cl.max_depreciacion,
-       lin_a.factor_depreciacion depreciacion_a,
-       lin_i.factor_depreciacion depreciacion_i
+       -- cl.depreciacion,
+       -- cl.max_depreciacion,
+       -- lin_a.factor_depreciacion depreciacion_a,
+       -- lin_i.factor_depreciacion depreciacion_i
+       cl.descripcion,
+       lin_a.calidad,
+       ca.valor_uf
   from sim_linea lin_a
+  join sim_predio p
+        on p.id_simulacion = lin_a.id_simulacion
+       and p.rol = lin_a.rol
+  join comuna c
+        on c.cod_comuna = p.cod_comuna_actual
   join sim_linea lin_i
-        on lin_i.id_simulacion = 34
+        on lin_i.id_simulacion = 47
        and lin_i.rol = lin_a.rol
        and lin_i.tipo_construccion = 1
        and lin_i.num_linea = lin_a.num_linea 
@@ -34,13 +45,18 @@ select -- eac.ano,
   join clase cl
         on cl.id_simulacion = lin_a.id_simulacion
        and cl.cod_clase = lin_a.cod_clase
- where lin_a.id_simulacion = 37
+  left join calidad ca
+        on ca.id_simulacion = lin_a.id_simulacion
+       and ca.cod_clase = lin_a.cod_clase
+       and ca.calidad = lin_a.calidad
+ where lin_a.id_simulacion = 48
    and lin_a.tipo_construccion = 1
    and lin_a.ano_construccion > 0
    and lin_a.factor_depreciacion != lin_i.factor_depreciacion
  order by lin_a.rol,
        lin_a.num_linea
-  into outfile '/Users/juancla/Proyectos/sii/simulaciones/simulaciones/46/out_depreciacion.csv' 
+  -- into outfile '/Users/juancla/Proyectos/sii/simulaciones/simulaciones/46/out_depreciacion.csv' 
+  into outfile 'export/dif_depreciacion.csv' 
        fields optionally enclosed by '"' terminated by ';' 
        lines terminated by '\n';
 
