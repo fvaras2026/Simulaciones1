@@ -977,3 +977,48 @@ alter table sim_predio add index idx_sprdio_cmn2(id_simulacion, cod_comuna, tien
 -- 16/03/2022:
 alter table simulacion
     add id_simulacion_avaluo mediumint;
+
+create table sal_contribucion(
+    id_simulacion_avaluo mediumint not null,
+    id_simulacion_contrib mediumint not null,
+    simulacion_avaluo varchar(4) not null,
+    simulacion_contrib varchar(4) not null,
+    tiempo varchar(10) not null,
+    rol varchar(15) not null,
+    rol_cnp varchar(15) not null,
+    eac_base varchar(10),
+    tipo varchar(5),
+    cod_comuna varchar(5),
+    comuna varchar(100),
+    cod_direccion_regional varchar(5),
+    direccion_regional varchar(100),
+    cod_ah varchar(6),
+    manzana varchar(5),
+    num_predio varchar(5),
+    cod_destino varchar(5),
+    destino varchar(100),
+    ano_vigencia_desde decimal(4),
+    ano_vigencia_hasta decimal(4),
+    factor_exencion decimal(4,2),
+    cod_exencion varchar(5),
+    tasa_menor_anterior decimal(5,3),
+    tasa_mayor_anterior decimal(5,3),
+    tasa_menor decimal(5,3),
+    tasa_mayor decimal(5,3),
+    avaluo_total_anterior decimal(20),
+    avaluo_exento_anterior decimal(20),
+    avaluo_exento_anterior_ajustado decimal(20),
+    avaluo_total decimal(20),
+    avaluo_exento decimal(20),
+    hay_sobretasa decimal(1),
+    cuota_comparacion decimal(20),
+    cuota_base decimal(20),
+    cuota_sin_benef_alza_gradual decimal(20),
+    cont_adicional decimal(20,0),
+    cont_sobretasa decimal(20,0),
+    cont_neta_1 decimal(20,0), -- incluye benef alza gradual
+    cont_neta_2 decimal(20,0),
+    cuota1 decimal(20),        -- incluye bam
+    cuota2 decimal(20),
+    primary key (id_simulacion_avaluo, id_simulacion_contrib, tiempo, rol)
+);

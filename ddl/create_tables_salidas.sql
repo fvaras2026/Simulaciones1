@@ -11,6 +11,51 @@ drop table if exists sim_res_comuna_ah cascade;
 
 /* create tables */
 
+create table sal_contribucion(
+    id_simulacion_avaluo mediumint not null,
+    id_simulacion_contrib mediumint not null,
+    simulacion_avaluo varchar(4) not null,
+    simulacion_contrib varchar(4) not null,
+    tiempo varchar(10) not null,
+    rol varchar(15) not null,
+    rol_cnp varchar(15) not null,
+    eac_base varchar(10),
+    tipo varchar(5),
+    cod_comuna varchar(5),
+    comuna varchar(100),
+    cod_direccion_regional varchar(5),
+    direccion_regional varchar(100),
+    cod_ah varchar(6),
+    manzana varchar(5),
+    num_predio varchar(5),
+    cod_destino varchar(5),
+    destino varchar(100),
+    ano_vigencia_desde decimal(4),
+    ano_vigencia_hasta decimal(4),
+    factor_exencion decimal(4,2),
+    cod_exencion varchar(5),
+    tasa_menor_anterior decimal(5,3),
+    tasa_mayor_anterior decimal(5,3),
+    tasa_menor decimal(5,3),
+    tasa_mayor decimal(5,3),
+    avaluo_total_anterior decimal(20),
+    avaluo_exento_anterior decimal(20),
+    avaluo_exento_anterior_ajustado decimal(20),
+    avaluo_total decimal(20),
+    avaluo_exento decimal(20),
+    hay_sobretasa decimal(1),
+    cuota_comparacion decimal(20),
+    cuota_base decimal(20),
+    cuota_sin_benef_alza_gradual decimal(20),
+    cont_adicional decimal(20,0),
+    cont_sobretasa decimal(20,0),
+    cont_neta_1 decimal(20,0), -- incluye benef alza gradual
+    cont_neta_2 decimal(20,0),
+    cuota1 decimal(20),        -- incluye bam
+    cuota2 decimal(20),
+    primary key (id_simulacion_avaluo, id_simulacion_contrib, tiempo, rol)
+);
+
 create table sal_linea(
     id_simulacion mediumint not null,
     simulacion varchar(4) not null,
@@ -95,7 +140,7 @@ create table sal_predio(
     rol_bc varchar(15),
     factor_prorrateo_bc decimal(8,6),
     avaluo_bc decimal(20,0),
-    avaluo_bc_prorrateado decimal(20,0);
+    avaluo_bc_prorrateado decimal(20,0),
     -- cod_exencion1,
     -- exencion1,
     -- ano_exencion1,
@@ -182,52 +227,61 @@ create table sim_contribuciones2
     rol varchar(15) not null,
     cod_comuna varchar(5) as (substr(rol, 1, 5)),
 
-    cnt_pre_avl_total decimal(20,0),
-    cnt_pre_avl_exento decimal(20,0),
-    cnt_pre_avl_afecto decimal(20,0),
-    cnt_pre_avl_exe_ajus decimal(20,0),
-    cnt_reav_avl_total decimal(20,0),
-    cnt_reav_avl_exento decimal(20,0),
-    cnt_reav_avl_afecto decimal(20,0),
+    cnt_pre_avl_total decimal(20,0),     -- avaluo total vigente
+    cnt_pre_avl_exento decimal(20,0),    -- avaluo exento vigente
+    cnt_pre_avl_afecto decimal(20,0),    -- avaluo afecto vigente
+    cnt_pre_avl_exe_ajus decimal(20,0),  -- avaluo exento vigente, ajustado
+    cnt_reav_avl_total decimal(20,0),    -- avaluo total simulado
+    cnt_reav_avl_exento decimal(20,0),   -- avaluo exento simulado
+    cnt_reav_avl_afecto decimal(20,0),   -- avaluo afecto simulado
 
-    cnt_pre_neta decimal(20,0),
-    cnt_pre_adic decimal(20,0),
-    cnt_pre_sobretasa decimal(20,0),
-    cnt_pre_st_0275 decimal(20,0),
-    cnt_pre_cuota_compara decimal(20,0),
-    cnt_pre_cbase decimal(20,0), -- cuota base
-    cnt_ind_cbase decimal(20,0),
-    cnt_pre_tot_pago decimal(20,0),
-    cnt_pre_concepto varchar(1),
+    cnt_pre_neta decimal(20,0),          -- contribucion neta vigente
+    cnt_pre_adic decimal(20,0),          -- contribucion adicional vigente
+    cnt_pre_sobretasa decimal(20,0),     -- contribucion sobretasa vigente
+    cnt_pre_st_0275 decimal(20,0),       -- recargo 0.025 vigente
+    cnt_pre_cuota_compara decimal(20,0), -- cuota comparacion
+    cnt_pre_cbase decimal(20,0),         -- cuota base
+    cnt_ind_cbase decimal(20,0),         -- indicador cuota base (1=normal, 2=ficticio, 3=BAM)
+    cnt_pre_tot_pago decimal(20,0),      -- total a pagar reavaluado
+    cnt_pre_concepto varchar(1),         -- concepto giro (1=sin beneficio, 2=alza gradual, 3=BAM)
 
     hay_sobretasa decimal(1,0),
 
     cont_sin_benef_alza_gradual decimal(20,0) not null,
     cont_adicional decimal(20,0) not null,
-    -- cont_sobretasa decimal(20,0) not null,
-    cont_sobretasa decimal(20,0) as (
+
+    cont_sobretasa_calc decimal(20,0) as (
         case when hay_sobretasa = 1 then cont_sin_benef_alza_gradual else 0 end),
+    cont_sobretasa_ext decimal(20,0),
+    cont_sobretasa decimal(20,0) as (coalesce(cont_sobretasa_ext, cont_sobretasa_calc)),
+
     cont_neta_bam decimal(20,0),
     cont_adicional_bam decimal(20,0),
     cont_sobretasa_bam decimal(20,0),
-    -- cont_neta_1 decimal(20,0) not null,
-    cont_neta_1 decimal(20,0) as (    
+
+    cont_neta_1_calc decimal(20,0) as (    
         least(cont_sin_benef_alza_gradual, cnt_pre_cbase * 1.25)),
-    cont_total_1 decimal(20,0) as (
+    cont_neta_1_ext decimal(20,0),
+    cont_neta_1 decimal(20,0) as (coalesce(cont_neta_1_ext, cont_neta_1_calc)),
+
+    cuota1_calc decimal(20,0) as (
         case when cont_neta_bam is null and cont_adicional_bam is null and cont_sobretasa_bam is null then
             cont_neta_1 + cont_adicional + cont_sobretasa
         else
             least(cont_neta_1 + cont_adicional + cont_sobretasa,
                   coalesce(cont_neta_bam, 0) + coalesce(cont_adicional_bam, 0) + coalesce(cont_sobretasa_bam, 0))
         end),
-    -- cont_neta_2 decimal(20,0) not null,
-    cont_neta_2 decimal(20,0) as (
+    cuota1_ext decimal(20,0),
+    cuota1 decimal(20,0) as (coalesce(cuota1_ext, cuota1_calc)),
+
+    cont_neta_2_calc decimal(20,0) as (
            least(cont_sin_benef_alza_gradual, cont_neta_1 * 1.1)), 
-    cont_total_2 decimal(20,0) as (cont_neta_2 + cont_sobretasa),
-    cont_externa_1 decimal(20,0),
-    cont_externa_2 decimal(20,0),
-    cuota1 decimal(20,0) as (coalesce(cont_externa_1, cont_total_1)),
-    cuota2 decimal(20,0) as (coalesce(cont_externa_2, cont_total_2)),
+    cont_neta_2_ext decimal(20,0),
+    cont_neta_2 decimal(20,0) as (coalesce(cont_neta_2_ext, cont_neta_2_calc)),
+    
+    cuota2_calc decimal(20,0) as (cont_neta_2 + cont_sobretasa),
+    cuota2_ext decimal(20,0),
+    cuota2 decimal(20,0) as (coalesce(cuota2_ext, cuota2_calc)),
     primary key (id_simulacion, rol)
 );
 

@@ -244,3 +244,11 @@ select id_simulacion,
 fields optionally enclosed by '"' 
        terminated by ';' 
  lines terminated by '\n';
+
+select *
+  from sal_contribucion
+  into outfile 'export/contribuciones.csv' 
+fields optionally enclosed by '"' 
+       terminated by ';' 
+ lines terminated by '\n';
+  

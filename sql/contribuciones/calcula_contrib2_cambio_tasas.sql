@@ -124,7 +124,7 @@ begin
            cont_adicional_bam,
            cont_sobretasa_bam
            )
-    select p.id_simulacion,
+    select s.id,
            p.rol,
            p.cuota_comparacion,
            greatest(p.cuota_comparacion, s.cuota_base_minima * s.ipc_desde_creacion),
@@ -170,7 +170,7 @@ delimiter ;
 /*
 prueba:
     call calcula_contrib2_cambio_tasas(
-        51,
+        53,
         0.933,
         1.088,
         @simulacion,
