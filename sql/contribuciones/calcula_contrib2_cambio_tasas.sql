@@ -8,6 +8,7 @@ procedure calcula_contrib2_cambio_tasas(
     p_id_simulacion_avaluo int,
     p_tasa_menor decimal(5,3),
     p_tasa_mayor decimal(5,3),
+    p_avaluo_cambio_tasa decimal(20,0),
     inout p_simulacion int,
     out p_id_simulacion int
 ) modifies sql data
@@ -89,8 +90,8 @@ begin
            s.max_incremento_cuota_1,
            s.max_incremento_cuota_anual,
            s.factor_contribucion_adicional,
-           p_tasa_menor,
-           p_tasa_mayor,
+           coalesce(p_tasa_menor, s.tasa_menor),
+           coalesce(p_tasa_mayor, s.tasa_mayor),
            s.cuota_base_minima,
            s.ipc_desde_creacion,
            s.factor_pc,
@@ -101,7 +102,7 @@ begin
            s.avaluo_exento_hab_anterior,
            s.avaluo_cambio_tasa_anterior,
            s.avaluo_exento_hab,
-           s.avaluo_cambio_tasa
+           coalesce(p_avaluo_cambio_tasa, s.avaluo_cambio_tasa)
       from simulacion s
      where s.id = p_id_simulacion_avaluo;
 
@@ -170,9 +171,27 @@ delimiter ;
 /*
 prueba:
     call calcula_contrib2_cambio_tasas(
-        53,
-        0.933,
-        1.088,
+        94,
+        0.893,
+        1.042,
+        169006282,
         @simulacion,
         @id_simulacion);
+
+    call calcula_contrib2_cambio_tasas(
+        94,
+        0.88,
+        1.027,
+        null,
+        @simulacion_94,
+        @id_simulacion_94);
+
+    call calcula_contrib2_cambio_tasas(
+        53,
+        1.2,
+        1.4,
+        null,
+        @simulacion_ley,
+        @id_simulacion_ley);
+
 */

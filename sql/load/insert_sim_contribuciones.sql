@@ -47,10 +47,10 @@ begin
                cnt_pre_concepto,
                cont_sin_benef_alza_gradual,
                cont_adicional,
-               cont_sobretasa,
+               cont_sobretasa_ext,
                cont_neta_bam,
-               cont_neta_1,
-               cont_neta_2)
+               cont_neta_1_ext,
+               cont_neta_2_ext)
         select p_id_simulacion,
                coalesce(rcc.rol_cnp, concat(c.cnt_comuna_actual, c.cnt_manzana_actual, c.cnt_predio_actual)),
                c.cnt_pre_avl_total,

@@ -37,6 +37,10 @@ begin
     insert into log(texto) values('informacion de predios actualizada');
     commit;
     
+    call insert_sim_contribuciones(p_id_simulacion);
+    insert into log(texto) values('contribuciones insertadas');
+    commit;
+
     insert into log(texto) values('simulacion cargada');
     commit;
 end;

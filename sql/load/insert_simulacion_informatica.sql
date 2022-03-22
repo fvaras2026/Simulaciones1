@@ -69,11 +69,13 @@ begin
     call insert_simulacion(l_id_simulacion);
     commit;
     
+    /*
     call crea_salida_predios(l_id_simulacion);
     commit;
     
     call crea_salida_lineas(l_id_simulacion);
     commit;
+    */
 end;
 //
 

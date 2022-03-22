@@ -53,6 +53,10 @@ begin
                avaluo_total_anterior,
                avaluo_exento_anterior,
                hay_reavaluo,
+               anulacion_sobretasa,
+               tipo_abandono,
+               inicio_sobretasa,
+               fin_sobretasa,
                hay_sobretasa
                )
         select p_id_simulacion,
@@ -109,11 +113,26 @@ begin
                0, -- avaluo total anterior
                0, -- avaluo exento anterior
                0, -- hay reavaluo
+               de_tip_anul_sobret,
+               de_ind_abandono,
+               de_per_ini_stasa,
+               de_ia_per_term,
                0  -- hay sobretasa
           from stg_sim_predio;
 
         insert into log(texto) values(concat('insert into sim_predio realizado'));
         commit;
+
+    update sim_predio p
+      join simulacion s on s.id = p.id_simulacion
+      join predio_eac pea on pea.eac = s.eac and pea.rol = p.rol
+       set p.eac_base = pea.eac_base
+     where p.id_simulacion = p_id_simulacion;
+ 
+	-- se actualiza cuota_comparacion y hay_sobretasa,
+	-- para dejar preparado el calculo de contribuciones
+	-- variando las tasas
+	call prepara_calculo_contribuciones2(p_id_simulacion);
 end;
 //
 

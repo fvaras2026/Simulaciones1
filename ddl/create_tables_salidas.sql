@@ -264,6 +264,20 @@ create table sim_contribuciones2
     cont_neta_1_ext decimal(20,0),
     cont_neta_1 decimal(20,0) as (coalesce(cont_neta_1_ext, cont_neta_1_calc)),
 
+    bam_aplica decimal(1,0) as (
+        case 
+            when cont_neta_bam is null and cont_adicional_bam is null and cont_sobretasa_bam is null then
+                 0
+            when cont_neta_1 + cont_adicional + cont_sobretasa <
+                 coalesce(cont_neta_bam, 0) + coalesce(cont_adicional_bam, 0) + coalesce(cont_sobretasa_bam, 0) then
+                 0
+            else 1 
+        end),
+
+    cont_neta_1_final decimal(20,0) as (
+        coalesce(cont_neta_1_ext, 
+                 case when bam_aplica = 1 then cont_neta_bam else cont_neta_1 end)),
+
     cuota1_calc decimal(20,0) as (
         case when cont_neta_bam is null and cont_adicional_bam is null and cont_sobretasa_bam is null then
             cont_neta_1 + cont_adicional + cont_sobretasa

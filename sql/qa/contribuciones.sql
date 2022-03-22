@@ -5,6 +5,12 @@ select *
        lines terminated by '\n';
 
 select *
+  from v_dif_contribuciones_200_ct
+  into outfile 'export/resumen/dif_contribuciones_200.csv' 
+       fields optionally enclosed by '"' terminated by ';' 
+       lines terminated by '\n';
+
+select *
   from v_dif_contribuciones_ord2_200
   into outfile 'export/resumen/dif_contribuciones_ord2_200.csv' 
        fields optionally enclosed by '"' terminated by ';' 
@@ -71,3 +77,69 @@ select p.rol,
  order by abs(p.cuota1_1 - p.cuota1_2) desc,
        p.rol
  limit 20;
+
+select c.id_simulacion,
+       sum(case p.cod_destino when 'H' then c.cont_neta_1_final else 0 end) neta1_habitacional,
+       sum(c.cont_neta_1_final) neta1_total
+  from sim_contribuciones2 c
+  join sim_predio p
+        on p.id_simulacion = 53
+       and p.rol = c.rol
+       and p.ano_vigencia_desde < 2022 -- eac.ano
+       and p.tipo not in ('PA', 'BC')
+ where c.id_simulacion between 89 and 100
+ group by c.id_simulacion;
+
+select c.id_simulacion,
+       count(*),
+       sum(case p.cod_destino when 'H' then c.cont_neta_1_final else 0 end) neta1_habitacional,
+       sum(c.cont_neta_1_final) neta1_total
+  from sim_contribuciones2 c
+  join sim_predio p
+        on p.id_simulacion = 94
+       and p.rol = c.rol
+       and p.ano_vigencia_desde < 2022 -- eac.ano
+       and p.tipo not in ('PA', 'BC')
+ where c.id_simulacion between 94 and 100
+ group by c.id_simulacion;
+
+select c.id_simulacion,
+       cm.nombre_comuna comuna,
+       sum(c.cnt_pre_cuota_compara) cuota_comparacion, 
+       sum(c.cont_sin_benef_alza_gradual) sin_beneficio_gradual,
+       sum(c.cont_neta_1_calc) neta1_calc,
+       sum(c.cont_neta_1) neta1,
+       sum(c.cont_neta_1_final) neta1_final
+  from sim_contribuciones2 c
+  join sim_predio p
+        on p.id_simulacion = 53
+       and p.rol = c.rol
+       and p.ano_vigencia_desde < 2022 -- eac.ano
+       and p.tipo not in ('PA', 'BC')
+       and p.cod_destino = 'H'
+  join comuna cm
+        on cm.cod_comuna = p.cod_comuna_actual
+ -- where c.id_simulacion in (53, 79)
+ where c.id_simulacion >= 53
+ group by c.id_simulacion
+ order by 1, 2;
+ 
+
+select ca.rol,
+       ca.cont_neta_1,
+       ci.cont_neta_1,
+       ca.cont_neta_1 - ci.cont_neta_1 dif
+  from sim_contribuciones2 ci
+  join sim_predio p
+        on p.id_simulacion = 53
+       and p.rol = ci.rol
+       and p.ano_vigencia_desde < 2022 -- eac.ano
+       and p.tipo not in ('PA', 'BC')
+       and p.cod_destino = 'H'
+  join sim_contribuciones2 ca
+        on ca.id_simulacion = 79
+       and ca.rol = ci.rol
+ where ci.id_simulacion = 53
+ order by abs(ca.cont_neta_1 - ci.cont_neta_1) desc
+ limit 20;
+
