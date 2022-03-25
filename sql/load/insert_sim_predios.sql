@@ -123,12 +123,15 @@ begin
         insert into log(texto) values(concat('insert into sim_predio realizado'));
         commit;
 
+    -- TODO: esto deberia ser parte del insert anterior! revisar!
     update sim_predio p
       join simulacion s on s.id = p.id_simulacion
       join predio_eac pea on pea.eac = s.eac and pea.rol = p.rol
        set p.eac_base = pea.eac_base
      where p.id_simulacion = p_id_simulacion;
  
+    call insert_sim_predios_parte(p_id_simulacion);
+
 	-- se actualiza cuota_comparacion y hay_sobretasa,
 	-- para dejar preparado el calculo de contribuciones
 	-- variando las tasas

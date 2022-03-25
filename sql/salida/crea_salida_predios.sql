@@ -5,7 +5,8 @@ delimiter //
 create 
 -- definer = jnavarro 
 procedure crea_salida_predios(
-    p_id_simulacion int
+    p_id_simulacion int,
+    p_do_truncate int
 ) modifies sql data
 begin
     declare l_cod_comuna varchar(5);
@@ -21,7 +22,12 @@ begin
       order by cod_comuna;
     declare continue handler for not found set l_done = true;
 
-    truncate table sal_predio;
+    -- defaults:
+    set p_do_truncate = coalesce(p_do_truncate, 0);
+    
+    if p_do_truncate = 1 then
+        truncate table sal_predio;
+    end if;
 
     open l_cur_comuna;
     read_loop: 

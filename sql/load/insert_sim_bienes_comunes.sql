@@ -72,7 +72,8 @@ begin
           join sim_predio p
                  on p.id_simulacion = p_id_simulacion
                 and p.rol = concat(bc.comuna_bc, bc.manzana_bc, bc.predio_bc)
-                and p.eac_base = bc.eac
+                -- JCN, 23/03/2022: antes venian datos con EAC antiguos, ahora ya no
+                -- and p.eac_base = bc.eac 
          where bc.comuna = l_cod_comuna;
 
         insert into log(texto) values(concat('insert into sim_participacion_bien_comun realizado, comuna ', l_cod_comuna));
