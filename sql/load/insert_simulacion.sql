@@ -17,9 +17,10 @@ begin
     insert into log(texto) values('predios insertados');
     commit;
 
-    call insert_sim_predios_parte(p_id_simulacion);
-    insert into log(texto) values('predios parte insertados');
-    commit;
+    -- paso al interior de sim_predios
+    -- call insert_sim_predios_parte(p_id_simulacion);
+    -- insert into log(texto) values('predios parte insertados');
+    -- commit;
 
     call insert_sim_bienes_comunes(p_id_simulacion);
     insert into log(texto) values('bienes comunes insertados');
