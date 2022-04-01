@@ -42,6 +42,7 @@ source sql/predios/elimina_sim_predios.sql;
 source sql/predios/registra_rol_actual.sql;
 source sql/qa/compara_lineas.sql;
 source sql/qa/compara_predios.sql;
+source sql/salida/crea_salida_contrib.sql;
 source sql/salida/crea_salida_lineas.sql;
 source sql/salida/crea_salida_predios.sql;
 source sql/simulacion/crea_salidas.sql;

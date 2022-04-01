@@ -40,7 +40,8 @@ create table sal_contribucion(
     tasa_mayor decimal(5,3),
     avaluo_total_anterior decimal(20),
     avaluo_exento_anterior decimal(20),
-    avaluo_exento_anterior_ajustado decimal(20),
+    avaluo_terreno decimal(20),
+    avaluo_construccion decimal(20),
     avaluo_total decimal(20),
     avaluo_exento decimal(20),
     hay_sobretasa decimal(1),
@@ -51,8 +52,11 @@ create table sal_contribucion(
     cont_sobretasa decimal(20,0),
     cont_neta_1 decimal(20,0), -- incluye benef alza gradual
     cont_neta_2 decimal(20,0),
+    cont_neta_8 decimal(20,0),
+    hay_bam decimal(1,0),
     cuota1 decimal(20),        -- incluye bam
     cuota2 decimal(20),
+    cuota8 decimal(20),
     primary key (id_simulacion_avaluo, id_simulacion_contrib, tiempo, rol)
 );
 
@@ -296,6 +300,16 @@ create table sim_contribuciones2
     cuota2_calc decimal(20,0) as (cont_neta_2 + cont_sobretasa),
     cuota2_ext decimal(20,0),
     cuota2 decimal(20,0) as (coalesce(cuota2_ext, cuota2_calc)),
+
+    cont_neta_8_calc decimal(20,0) as (
+           least(cont_sin_benef_alza_gradual, cont_neta_1 * power(1.1, 7)), 
+    cont_neta_8_ext decimal(20,0),
+    cont_neta_8 decimal(20,0) as (coalesce(cont_neta_8_ext, cont_neta_8_calc)),
+    
+    cuota8_calc decimal(20,0) as (cont_neta_8 + cont_sobretasa),
+    cuota8_ext decimal(20,0),
+    cuota8 decimal(20,0) as (coalesce(cuota8_ext, cuota8_calc)),
+    
     primary key (id_simulacion, rol)
 );
 

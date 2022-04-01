@@ -1044,3 +1044,11 @@ alter table sim_contribuciones2
     change cont_neta_1_final cont_neta_1_final decimal(20,0) as (
         coalesce(cont_neta_1_ext, 
                  case when bam_aplica = 1 then cont_neta_bam else cont_neta_1 end));
+
+-- 01/04/2022:
+alter table sal_contribucion
+    add avaluo_terreno decimal(20),
+    add avaluo_construccion decimal(20);
+
+alter table sal_contribucion
+    drop column avaluo_exento_anterior_ajustado;

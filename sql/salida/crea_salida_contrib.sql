@@ -62,6 +62,8 @@ begin
                tasa_mayor,
                avaluo_total_anterior,
                avaluo_exento_anterior,
+               avaluo_terreno,
+               avaluo_construccion,
                avaluo_total,
                avaluo_exento,
                hay_sobretasa,
@@ -72,8 +74,11 @@ begin
                cont_sobretasa,
                cont_neta_1,
                cont_neta_2,
+               cont_neta_8,
+               hay_bam,
                cuota1,
-               cuota2
+               cuota2,
+               cuota8
                )
         select sa.id,
                sc.id,
@@ -103,6 +108,8 @@ begin
                sp.tasa_mayor,
                e.factor_actualizacion * pe.avaluo_total_anterior as avaluo_total_anterior,
                e.factor_actualizacion * pe.avaluo_exento_anterior as avaluo_exento_anterior,
+               sp.avaluo_lineas_terreno,
+               sp.avaluo_lineas_construccion,
                sp.avaluo_total,
                sp.avaluo_exento,
                co.hay_sobretasa,
@@ -113,11 +120,14 @@ begin
                co.cont_sobretasa,
                co.cont_neta_1_final,
                co.cont_neta_2,
+               co.cont_neta_8,
+               co.bam_aplica,
                co.cuota1,
-               co.cuota2
+               co.cuota2,
+               co.cuota8
           from sim_contribuciones2 co
           join simulacion sc on sc.id = co.id_simulacion
-          join simulacion sa on sa.id = sc.id_simulacion_avaluo
+          join simulacion sa on sa.id = coalesce(sc.id_simulacion_avaluo, sc.id)
           join eac on eac.eac = sa.eac
           join sim_predio sp 
                 on sp.id_simulacion = sa.id and sp.rol = co.rol
@@ -162,6 +172,8 @@ begin
                tasa_mayor,
                avaluo_total_anterior,
                avaluo_exento_anterior,
+               avaluo_terreno,
+               avaluo_construccion,
                avaluo_total,
                avaluo_exento,
                hay_sobretasa,
@@ -172,8 +184,11 @@ begin
                cont_sobretasa,
                cont_neta_1,
                cont_neta_2,
+               cont_neta_8,
+               hay_bam,
                cuota1,
-               cuota2
+               cuota2,
+               cuota8
                )
         select sa.id,
                sc.id,
@@ -203,21 +218,26 @@ begin
                sp.tasa_mayor,
                0 as avaluo_total_anterior,
                0 as avaluo_exento_anterior,
+               e.factor_actualizacion * pe.avaluo_terreno as avaluo_terreno,
+               e.factor_actualizacion * pe.avaluo_construccion as avaluo_construccion,
                e.factor_actualizacion * pe.avaluo_total_anterior as avaluo_total,
                e.factor_actualizacion * pe.avaluo_exento_anterior as avaluo_exento,
                co.hay_sobretasa,
-               0 as cnt_pre_cuota_compara, 
+               co.cnt_pre_cuota_compara, 
                0 as cnt_pre_cbase,
                0 as cont_sin_benef_alza_gradual,
                0 as cont_adicional,
                0 as cont_sobretasa,
-               c.cnt_pre_neta as cont_neta_1,
-               c.cnt_pre_neta as cont_neta_2,
+               co.cnt_pre_neta as cont_neta_1,
+               co.cnt_pre_neta as cont_neta_2, -- TODO: corregir!
+               co.cnt_pre_neta as cont_neta_8, -- TODO: corregir!
+               co.bam_aplica,
                co.cuota1,
-               co.cuota2
+               co.cuota2,
+               co.cuota8
           from sim_contribuciones2 co
           join simulacion sc on sc.id = co.id_simulacion
-          join simulacion sa on sa.id = sc.id_simulacion_avaluo
+          join simulacion sa on sa.id = coalesce(sc.id_simulacion_avaluo, sc.id)
           join eac on eac.eac = sa.eac
           join sim_predio sp 
                 on sp.id_simulacion = sa.id and sp.rol = co.rol
