@@ -8,7 +8,7 @@ select simulacion,
        avaluo_exento_hab,
        avaluo_cambio_tasa
   from simulacion
- where simulacion = 97;
+ where simulacion = 98;
 
 -- query que genera filas 12 a 14, columna "vigente"
 select sum(round(e.factor_actualizacion * pe.avaluo_total_anterior)) avaluo_total,     -- fila 12
@@ -19,7 +19,7 @@ select sum(round(e.factor_actualizacion * pe.avaluo_total_anterior)) avaluo_tota
   join eac on eac.eac = s.eac
   join predio_eac pe on pe.eac = s.eac and pe.rol = sp.rol 
   join eac_base e on e.eac_base = pe.eac_base
- where sp.id_simulacion = 100
+ where sp.id_simulacion = 101
    and sp.ano_vigencia_desde < 2022 -- eac.ano
    -- and p.tipo not in ('PA', 'BC') -- se reemplaza esta condicion para calzar con Informática
    and sp.num_predio_actual < '70000';
@@ -29,7 +29,7 @@ select sum(p.avaluo_total_externo) avaluo_total,             -- fila 12, con err
        sum(p.avaluo_lineas_terreno) avaluo_terreno,          -- fila 13
        sum(p.avaluo_lineas_construccion) avaluo_construccion -- fila 14
   from sim_predio p
- where p.id_simulacion = 100
+ where p.id_simulacion = 101
    and p.ano_vigencia_desde < 2022 -- eac.ano
    -- and p.tipo not in ('PA', 'BC') -- se reemplaza esta condicion para calzar con Informática
    and p.num_predio_actual < '70000';
@@ -40,9 +40,9 @@ select sum(c.cnt_pre_cuota_compara) cuota_comparacion, -- cuota comparacion, col
        sum(c.cont_neta_1_final) cuota_neta_simulada    -- contribucion neta, columna "simulado" (filas 16 y 17)
   from sim_contribuciones2 c
   join sim_predio p
-        on p.id_simulacion = 100
+        on p.id_simulacion = 101
        and p.rol = c.rol
        and p.ano_vigencia_desde < 2022 -- eac.ano
        -- and p.tipo not in ('PA', 'BC') -- importante omitir esta condicion para calzar con Informática
                                          -- (quizas esto refleje un error de Informatica)
- where c.id_simulacion = 100;
+ where c.id_simulacion = 101;

@@ -1046,9 +1046,13 @@ alter table sim_contribuciones2
                  case when bam_aplica = 1 then cont_neta_bam else cont_neta_1 end));
 
 -- 01/04/2022:
-alter table sal_contribucion
-    add avaluo_terreno decimal(20),
-    add avaluo_construccion decimal(20);
+alter table sim_contribuciones2
+    add cont_neta_8_calc decimal(20,0) as (least(cont_sin_benef_alza_gradual, cont_neta_1 * power(1.1, 7))), 
+    add cont_neta_8_ext decimal(20,0),
+    add cont_neta_8 decimal(20,0) as (coalesce(cont_neta_8_ext, cont_neta_8_calc)),
+    add cuota8_calc decimal(20,0) as (cont_neta_8 + cont_sobretasa),
+    add cuota8_ext decimal(20,0),
+    add cuota8 decimal(20,0) as (coalesce(cuota8_ext, cuota8_calc));
 
-alter table sal_contribucion
-    drop column avaluo_exento_anterior_ajustado;
+-- 04/04/2022:
+alter table sal_contribucion add index idx_salcnt_comuna(comuna);

@@ -62,6 +62,8 @@ begin
                tasa_mayor,
                avaluo_total_anterior,
                avaluo_exento_anterior,
+               avaluo_total_simulado,
+               avaluo_exento_simulado,
                avaluo_terreno,
                avaluo_construccion,
                avaluo_total,
@@ -78,7 +80,13 @@ begin
                hay_bam,
                cuota1,
                cuota2,
-               cuota8
+               cuota8,
+               cont_neta_anterior,
+               cont_neta_1_simulado,
+               cont_neta_2_simulado,
+               cuota_anterior,
+               cuota1_simulado,
+               cuota2_simulado
                )
         select sa.id,
                sc.id,
@@ -107,14 +115,16 @@ begin
                sp.tasa_menor,
                sp.tasa_mayor,
                e.factor_actualizacion * pe.avaluo_total_anterior as avaluo_total_anterior,
-               e.factor_actualizacion * pe.avaluo_exento_anterior as avaluo_exento_anterior,
+               coalesce(sp.avaluo_exento_anterior_externo, e.factor_actualizacion * pe.avaluo_exento_anterior) as avaluo_exento_anterior,
+               sp.avaluo_total as avaluo_total_simulado,
+               sp.avaluo_exento as avaluo_exento_simulado,
                sp.avaluo_lineas_terreno,
                sp.avaluo_lineas_construccion,
                sp.avaluo_total,
                sp.avaluo_exento,
                co.hay_sobretasa,
                co.cnt_pre_cuota_compara, 
-               co.cnt_pre_cbase,
+               null, -- co.cnt_pre_cbase,
                co.cont_sin_benef_alza_gradual,
                co.cont_adicional,
                co.cont_sobretasa,
@@ -124,7 +134,14 @@ begin
                co.bam_aplica,
                co.cuota1,
                co.cuota2,
-               co.cuota8
+               co.cuota8,
+               
+               co.cnt_pre_neta as cont_neta_anterior,
+               co.cont_neta_1_final as cont_neta_1_simulado,
+               co.cont_neta_2 as cont_neta_2_simulado,
+               co.cnt_pre_tot_pago as cuota_anterior,
+               co.cuota1 as cuota1_simulado,
+               co.cuota2 as cuota2_simulado
           from sim_contribuciones2 co
           join simulacion sc on sc.id = co.id_simulacion
           join simulacion sa on sa.id = coalesce(sc.id_simulacion_avaluo, sc.id)
@@ -172,6 +189,8 @@ begin
                tasa_mayor,
                avaluo_total_anterior,
                avaluo_exento_anterior,
+               avaluo_total_simulado,
+               avaluo_exento_simulado,
                avaluo_terreno,
                avaluo_construccion,
                avaluo_total,
@@ -188,7 +207,13 @@ begin
                hay_bam,
                cuota1,
                cuota2,
-               cuota8
+               cuota8,
+               cont_neta_anterior,
+               cont_neta_1_simulado,
+               cont_neta_2_simulado,
+               cuota_anterior,
+               cuota1_simulado,
+               cuota2_simulado
                )
         select sa.id,
                sc.id,
@@ -216,25 +241,34 @@ begin
                sp.tasa_mayor_anterior,
                sp.tasa_menor,
                sp.tasa_mayor,
-               0 as avaluo_total_anterior,
-               0 as avaluo_exento_anterior,
+               e.factor_actualizacion * pe.avaluo_total_anterior as avaluo_total_anterior,
+               coalesce(sp.avaluo_exento_anterior_externo, e.factor_actualizacion * pe.avaluo_exento_anterior) as avaluo_exento_anterior,
+               sp.avaluo_total as avaluo_total_simulado,
+               sp.avaluo_exento as avaluo_exento_simulado,
                e.factor_actualizacion * pe.avaluo_terreno as avaluo_terreno,
                e.factor_actualizacion * pe.avaluo_construccion as avaluo_construccion,
                e.factor_actualizacion * pe.avaluo_total_anterior as avaluo_total,
-               e.factor_actualizacion * pe.avaluo_exento_anterior as avaluo_exento,
+               coalesce(sp.avaluo_exento_anterior_externo, e.factor_actualizacion * pe.avaluo_exento_anterior) as avaluo_exento,
                co.hay_sobretasa,
                co.cnt_pre_cuota_compara, 
-               0 as cnt_pre_cbase,
-               0 as cont_sin_benef_alza_gradual,
-               0 as cont_adicional,
-               0 as cont_sobretasa,
+               co.cnt_pre_cbase,
+               null as cont_sin_benef_alza_gradual,
+               co.cnt_pre_adic as cont_adicional,
+               co.cnt_pre_sobretasa as cont_sobretasa,
                co.cnt_pre_neta as cont_neta_1,
                co.cnt_pre_neta as cont_neta_2, -- TODO: corregir!
                co.cnt_pre_neta as cont_neta_8, -- TODO: corregir!
                co.bam_aplica,
-               co.cuota1,
-               co.cuota2,
-               co.cuota8
+               co.cnt_pre_tot_pago as cuota1,
+               null as cuota2,
+               null as cuota8,
+
+               co.cnt_pre_neta as cont_neta_anterior,
+               co.cont_neta_1_final as cont_neta_1_simulado,
+               co.cont_neta_2 as cont_neta_2_simulado,
+               co.cnt_pre_tot_pago as cuota_anterior,
+               co.cuota1 as cuota1_simulado,
+               co.cuota2 as cuota2_simulado
           from sim_contribuciones2 co
           join simulacion sc on sc.id = co.id_simulacion
           join simulacion sa on sa.id = coalesce(sc.id_simulacion_avaluo, sc.id)

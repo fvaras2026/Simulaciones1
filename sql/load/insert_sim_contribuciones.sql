@@ -50,7 +50,9 @@ begin
                cont_sobretasa_ext,
                cont_neta_bam,
                cont_neta_1_ext,
-               cont_neta_2_ext)
+               cont_neta_2_ext,
+               cuota1_ext,
+               cuota2_ext)
         select p_id_simulacion,
                coalesce(rcc.rol_cnp, concat(c.cnt_comuna_actual, c.cnt_manzana_actual, c.cnt_predio_actual)),
                c.cnt_pre_avl_total,
@@ -74,7 +76,9 @@ begin
                c.cnt_reav1_sobretasa,
                c.cnt_contrib_bam,
                c.cnt_reav1_neta,
-               c.cnt_reav2_neta
+               c.cnt_reav2_neta,
+               c.cnt_reav1_tot_pago,
+               c.cnt_reav2_tot_pago
           from stg_contribucion c
           left join rol_cambio_comuna rcc
                 on rcc.rol_actual = concat(c.cnt_comuna_actual, c.cnt_manzana_actual, c.cnt_predio_actual)

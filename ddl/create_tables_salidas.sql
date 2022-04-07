@@ -40,6 +40,8 @@ create table sal_contribucion(
     tasa_mayor decimal(5,3),
     avaluo_total_anterior decimal(20),
     avaluo_exento_anterior decimal(20),
+    avaluo_total_simulado decimal(20),
+    avaluo_exento_simulado decimal(20),
     avaluo_terreno decimal(20),
     avaluo_construccion decimal(20),
     avaluo_total decimal(20),
@@ -57,6 +59,12 @@ create table sal_contribucion(
     cuota1 decimal(20),        -- incluye bam
     cuota2 decimal(20),
     cuota8 decimal(20),
+    cont_neta_anterior decimal(20,0),
+    cont_neta_1_simulado decimal(20,0),
+    cont_neta_2_simulado decimal(20,0),
+    cuota_anterior decimal(20),
+    cuota1_simulado decimal(20),
+    cuota2_simulado decimal(20),
     primary key (id_simulacion_avaluo, id_simulacion_contrib, tiempo, rol)
 );
 
@@ -500,7 +508,7 @@ create table sim_predio
     avaluo_terreno_anterior decimal(20,0),
     avaluo_construccion_anterior decimal(20,0),
     avaluo_total_anterior decimal(20,0) not null,
-    avaluo_exento_anterior decimal(20,0) not null,
+    avaluo_exento_anterior decimal(20,0) not null,  -- TODO: esto debe pasar a ser el coalesce(externo, calculado)!
     avaluo_exento_anterior_externo decimal(20,0),
     afecto_anterior decimal(1,0) as (case when avaluo_total_anterior > avaluo_exento_anterior then 1 else 0 end),
     avaluo_exento_comuna_anterior decimal(20,0) not null default 0,

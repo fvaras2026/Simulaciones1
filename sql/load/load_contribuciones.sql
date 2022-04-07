@@ -5,7 +5,6 @@ into table stg_contribucion
 character set utf8
 fields terminated by '|' optionally enclosed by '"'
 lines terminated by '\n'
-ignore 1 rows
 (cnt_comuna_actual,
  cnt_manzana_actual,
  cnt_predio_actual,

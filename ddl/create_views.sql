@@ -319,3 +319,36 @@ select id,
        avaluo_cambio_tasa_proyectado
   from simulacion;
 
+create view sal_informe_impacto as
+select id_simulacion_avaluo,
+       id_simulacion_contrib,
+       tiempo,
+       cod_comuna,
+       comuna,
+       cod_direccion_regional,
+       direccion_regional,
+       sum(avaluo_total_anterior) avaluo_total_anterior,
+       sum(avaluo_exento_anterior) avaluo_exento_anterior,
+       sum(avaluo_terreno) avaluo_terreno,
+       sum(avaluo_construccion) avaluo_construccion,
+       sum(avaluo_total) avaluo_total,
+       sum(avaluo_exento) avaluo_exento,
+       sum(cuota_comparacion) cuota_comparacion,
+       sum(cuota_base) cuota_base,
+       sum(cuota_sin_benef_alza_gradual) cuota_sin_benef_alza_gradual,
+       sum(cont_adicional) cont_adicional,
+       sum(cont_sobretasa) cont_sobretasa,
+       sum(cont_neta_1) cont_neta_1,
+       sum(cont_neta_2) cont_neta_2,
+       sum(cont_neta_8) cont_neta_8,
+       sum(cuota1) cuota1,
+       sum(cuota2) cuota2,
+       sum(cuota8) cuota8
+  from sal_contribucion
+ group by id_simulacion_avaluo,
+       id_simulacion_contrib,
+       tiempo,
+       cod_comuna,
+       comuna,
+       cod_direccion_regional,
+       direccion_regional;

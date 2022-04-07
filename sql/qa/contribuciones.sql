@@ -87,7 +87,7 @@ select c.id_simulacion,
        and p.rol = c.rol
        and p.ano_vigencia_desde < 2022 -- eac.ano
        and p.tipo not in ('PA', 'BC')
- where c.id_simulacion between 89 and 100
+ where c.id_simulacion between 103 and 104
  group by c.id_simulacion;
 
 select c.id_simulacion,

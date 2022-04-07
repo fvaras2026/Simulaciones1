@@ -170,6 +170,31 @@ delimiter ;
 
 /*
 prueba:
+
+    call calcula_contrib2_cambio_tasas(
+        101,
+        1.2,
+        1.4,
+        null,
+        @simulacion_ley,
+        @id_simulacion_ley);
+
+    call calcula_contrib2_cambio_tasas(
+        101,
+        0.981,
+        1.145,
+        null,
+        @simulacion_ley1,
+        @id_simulacion_ley1);
+
+    call calcula_contrib2_cambio_tasas(
+        101,
+        0.952,
+        1.111,
+        null,
+        @simulacion_ley2,
+        @id_simulacion_ley2);
+
     call calcula_contrib2_cambio_tasas(
         94,
         0.893,
