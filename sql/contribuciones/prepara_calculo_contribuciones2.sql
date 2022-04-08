@@ -41,7 +41,7 @@ begin
     -- (falta manejo de algunos codigos descritos en los comentarios en el algoritmo actual,
     --  falta tambien descartar las exenciones vencidas)
     -- TODO: llevar esto al insert original sobre sim_predio, 
-    --       debe haber un join con sim_contribuciones en ese momento,
+    --       debe haber un join con stg_contribucion en ese momento,
     --       tendria que ser mas eficiente que este update!!!
     update sim_predio p
       join sim_contribuciones2 c
