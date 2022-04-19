@@ -143,3 +143,101 @@ select ca.rol,
  order by abs(ca.cont_neta_1 - ci.cont_neta_1) desc
  limit 20;
 
+select count(*)
+  from sim_predio sp 
+ where sp.id_simulacion = 101
+   and sp.cod_comuna = '01101'
+   and sp.ano_vigencia_desde < 2022
+   and sp.num_predio_actual < '70000'
+   and coalesce(sp.avaluo_total, 0) > coalesce(sp.avaluo_exento, 0);
+   
+select count(*)
+  from sim_predio sp
+  join predio_eac pe on pe.eac = '14' and pe.rol = sp.rol 
+  join eac_base e on e.eac_base = pe.eac_base
+ where sp.id_simulacion = 101
+   and sp.cod_comuna = '01101'
+   and sp.ano_vigencia_desde < 2022
+   and sp.num_predio_actual < '70000'
+   and coalesce(e.factor_actualizacion * pe.avaluo_total_anterior, 0) > coalesce(sp.avaluo_exento_anterior_externo, 0);
+   
+select count(*) 
+  from predio p
+  join predio_eac pe
+        on pe.eac = '14' 
+       and pe.rol = p.rol 
+       and pe.ano_vigencia_desde < 2022
+ where p.cod_comuna = '01101' 
+   and p.num_predio < '70000';
+
+select count(*) 
+  from sim_predio p
+ where p.id_simulacion = 101
+   and p.cod_comuna = '01101' 
+   and p.num_predio < '70000'
+   and p.ano_vigencia_desde < 2022
+   and p.avaluo_total > p.avaluo_exento;
+   
+select count(*)
+  from stg_contribucion
+ where p.cod_comuna = '01101' 
+   and p.num_predio < '70000'
+   and p.ano_vigencia_desde < 2022
+   and p.avaluo_total > p.avaluo_exento;
+ 
+select count(*) 
+  from sim_predio p
+  join sim_contribuciones2 c
+        on c.id_simulacion = 101
+       and c.rol = p.rol
+       and c.cnt_pre_avl_total > c.cnt_pre_avl_exe_ajus
+ where p.id_simulacion = 101
+   and p.cod_comuna = '01101' 
+   and p.num_predio < '70000'
+   and p.ano_vigencia_desde < 2022;
+
+select count(*) 
+  from sim_predio p
+  join sim_contribuciones2 c
+        on c.id_simulacion = 101
+       and c.rol = p.rol
+       and c.cnt_reav_avl_total > c.cnt_reav_avl_exento
+ where p.id_simulacion = 101
+   and p.cod_comuna = '01101' 
+   and p.num_predio < '70000'
+   and p.ano_vigencia_desde < 2022;
+  
+select count(*) 
+  from sim_predio p
+  join stg_contribucion c
+        on c.rol = p.rol
+       and c.cnt_pre_avl_total > c.cnt_pre_avl_exento
+ where p.id_simulacion = 101
+   and p.cod_comuna = '01101' 
+   and p.num_predio < '70000'
+   and p.ano_vigencia_desde < 2022;
+
+select count(*) 
+  from sim_predio p
+  join stg_contribucion c
+        on c.rol = p.rol
+ where p.id_simulacion = 101
+   and p.cod_comuna_actual = '01211' 
+   and p.num_predio < '70000'
+   and p.ano_vigencia_desde < 2022;
+
+select cont_neta_anterior,
+               cont_neta_1_simulado,
+               cont_neta_2_simulado,
+               cuota_anterior,
+               cuota1_simulado,
+               cuota2_simulado
+  from sal_contribucion co
+ where co.tiempo = "simulado"
+ limit 10;
+
+select count(*) 
+  from sim_predio p
+ where p.id_simulacion = 101
+   and p.num_predio < '70000'
+   and p.ano_vigencia_desde < 2022;

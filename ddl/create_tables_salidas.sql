@@ -38,8 +38,12 @@ create table sal_contribucion(
     tasa_mayor_anterior decimal(5,3),
     tasa_menor decimal(5,3),
     tasa_mayor decimal(5,3),
+    avaluo_terreno_anterior decimal(20),
+    avaluo_construccion_anterior decimal(20),
     avaluo_total_anterior decimal(20),
     avaluo_exento_anterior decimal(20),
+    avaluo_terreno_simulado decimal(20),
+    avaluo_construccion_simulado decimal(20),
     avaluo_total_simulado decimal(20),
     avaluo_exento_simulado decimal(20),
     avaluo_terreno decimal(20),
@@ -52,6 +56,8 @@ create table sal_contribucion(
     cuota_sin_benef_alza_gradual decimal(20),
     cont_adicional decimal(20,0),
     cont_sobretasa decimal(20,0),
+    cont_cuota1_concepto varchar(1),
+    cont_cuota2_concepto varchar(1),
     cont_neta_1 decimal(20,0), -- incluye benef alza gradual
     cont_neta_2 decimal(20,0),
     cont_neta_8 decimal(20,0),
@@ -66,6 +72,14 @@ create table sal_contribucion(
     cuota1_simulado decimal(20),
     cuota2_simulado decimal(20),
     primary key (id_simulacion_avaluo, id_simulacion_contrib, tiempo, rol)
+);
+
+create table sal_factor_avaluo_global(
+    id_simulacion mediumint not null,
+    simulacion varchar(4) not null,
+    eac_origen varchar(10) not null,
+    factor decimal(5,2) not null,
+    primary key (id_simulacion, eac_origen)
 );
 
 create table sal_linea(
@@ -210,8 +224,22 @@ create table sal_predio(
     primary key (id_simulacion, tiempo, rol)
 );
 
-create table sim_contribucion
-(
+create table sal_simulacion(
+    id_simulacion mediumint not null,
+    id_simulacion_avaluo mediumint not null,
+    simulacion varchar(4) not null,
+    simulacion_avaluo varchar(4) not null,
+    activo decimal(1,0),
+    tasa_menor decimal(5,3),
+    tasa_mayor decimal(5,3),
+    factor_ajuste_terreno decimal(5,2),
+    factor_ajuste_construccion decimal(5,2),
+    exencion_habitacional decimal(20,0),
+    monto_cambio_tasa decimal(20,0),
+    primary key (id_simulacion)
+);
+
+create table sim_contribucion(
     id_simulacion mediumint not null default -1,
     rol varchar(15) not null,
     ano_eac decimal(4,0) not null,
@@ -280,7 +308,7 @@ create table sim_contribuciones2
         case 
             when cont_neta_bam is null and cont_adicional_bam is null and cont_sobretasa_bam is null then
                  0
-            when cont_neta_1 + cont_adicional + cont_sobretasa <
+            when cont_neta_1 + cont_adicional + cont_sobretasa <=
                  coalesce(cont_neta_bam, 0) + coalesce(cont_adicional_bam, 0) + coalesce(cont_sobretasa_bam, 0) then
                  0
             else 1 
@@ -289,6 +317,8 @@ create table sim_contribuciones2
     cont_neta_1_final decimal(20,0) as (
         coalesce(cont_neta_1_ext, 
                  case when bam_aplica = 1 then cont_neta_bam else cont_neta_1 end)),
+
+    cont_cuota1_concepto varchar(1), -- concepto giro (1=sin beneficio, 2=alza gradual, 3=BAM)
 
     cuota1_calc decimal(20,0) as (
         case when cont_neta_bam is null and cont_adicional_bam is null and cont_sobretasa_bam is null then
@@ -304,6 +334,8 @@ create table sim_contribuciones2
            least(cont_sin_benef_alza_gradual, cont_neta_1 * 1.1)), 
     cont_neta_2_ext decimal(20,0),
     cont_neta_2 decimal(20,0) as (coalesce(cont_neta_2_ext, cont_neta_2_calc)),
+
+    cont_cuota2_concepto varchar(1), -- concepto giro (1=sin beneficio, 2=alza gradual, 3=BAM)
     
     cuota2_calc decimal(20,0) as (cont_neta_2 + cont_sobretasa),
     cuota2_ext decimal(20,0),
@@ -556,6 +588,12 @@ create table sim_predio
                           avaluo_exento_total))),
     avaluo_afecto decimal(20,0) as (avaluo_total - avaluo_exento),
     afecto decimal(1,0) as (case when avaluo_afecto > 0 then 1 else 0 end),
+
+    avaluo_total_anterior_brmaecontot decimal(20,0),
+    avaluo_exento_anterior_brmaecontot decimal(20,0),
+    avaluo_total_brmaecontot decimal(20,0),
+    avaluo_exento_brmaecontot decimal(20,0),
+
     hay_reavaluo decimal(1,0) not null,
     anulacion_sobretasa varchar(5),
     tipo_abandono varchar(5),

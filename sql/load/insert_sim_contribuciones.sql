@@ -51,6 +51,8 @@ begin
                cont_neta_bam,
                cont_neta_1_ext,
                cont_neta_2_ext,
+               cont_cuota1_concepto,
+               cont_cuota2_concepto,
                cuota1_ext,
                cuota2_ext)
         select p_id_simulacion,
@@ -77,6 +79,8 @@ begin
                c.cnt_contrib_bam,
                c.cnt_reav1_neta,
                c.cnt_reav2_neta,
+               c.cnt_reav1_concepto,
+               c.cnt_reav2_concepto,
                c.cnt_reav1_tot_pago,
                c.cnt_reav2_tot_pago
           from stg_contribucion c

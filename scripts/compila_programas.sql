@@ -45,6 +45,7 @@ source sql/qa/compara_predios.sql;
 source sql/salida/crea_salida_contrib.sql;
 source sql/salida/crea_salida_lineas.sql;
 source sql/salida/crea_salida_predios.sql;
+source sql/salida/crea_salida_simulacion.sql;
 source sql/simulacion/crea_salidas.sql;
 source sql/simulacion/crea_simulacion.sql;
 source sql/simulacion/elimina_simulacion.sql;

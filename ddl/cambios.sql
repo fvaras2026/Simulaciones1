@@ -1056,3 +1056,55 @@ alter table sim_contribuciones2
 
 -- 04/04/2022:
 alter table sal_contribucion add index idx_salcnt_comuna(comuna);
+
+-- 11/04/2022:
+alter table sim_contribuciones2
+change column bam_aplica bam_aplica decimal(1,0) as 
+      (case when cont_neta_bam is null and cont_adicional_bam is null and cont_sobretasa_bam is null then 0
+            when cont_neta_1 + cont_adicional + cont_sobretasa <= 
+                 coalesce(cont_neta_bam, 0) + coalesce(cont_adicional_bam, 0) + coalesce(cont_sobretasa_bam, 0) then 0 
+            else 1 
+       end);
+
+-- 12/04/2022:
+alter table sim_predio
+    add avaluo_total_anterior_brmaecontot decimal(20,0),
+    add avaluo_exento_anterior_brmaecontot decimal(20,0),
+    add avaluo_total_brmaecontot decimal(20,0),
+    add avaluo_exento_brmaecontot decimal(20,0);
+
+-- 14/04/2022:
+alter table sim_predio add index idx_sprdio_cmn3(id_simulacion, cod_comuna_actual);
+
+-- 18/04/2022:
+create table sal_factor_avaluo_global(
+    id_simulacion mediumint not null,
+    simulacion varchar(4) not null,
+    eac_origen varchar(10) not null,
+    factor decimal(5,2) not null,
+    primary key (id_simulacion, eac_origen)
+);
+
+create table sal_simulacion(
+    id_simulacion mediumint not null,
+    id_simulacion_avaluo mediumint not null,
+    simulacion varchar(4) not null,
+    simulacion_avaluo varchar(4) not null,
+    activo decimal(1,0),
+    tasa_menor decimal(5,3),
+    tasa_mayor decimal(5,3),
+    factor_ajuste_terreno decimal(5,2),
+    factor_ajuste_construccion decimal(5,2),
+    exencion_habitacional decimal(20,0),
+    monto_cambio_tasa decimal(20,0),
+    primary key (id_simulacion)
+);
+
+alter table sim_contribuciones2
+    add cont_cuota1_concepto varchar(1),
+    add cont_cuota2_concepto varchar(1);
+
+-- 19/04/2022:
+alter table sal_contribucion
+    add cont_cuota1_concepto varchar(1),
+    add cont_cuota2_concepto varchar(1);

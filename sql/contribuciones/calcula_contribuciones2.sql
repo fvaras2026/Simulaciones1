@@ -43,6 +43,8 @@ begin
     declare l_cuota int;
     declare l_max_incremento_cuota_anual decimal(5,3);
 
+    -- TODO: falta calcular/registrar cont_cuota1_concepto, cont_cuota2_concepto
+    
     -- se calcula cuota de comparacion (inicial) y cuota sin beneficio alza gradual (tope)
     update sim_predio p
       join simulacion s
