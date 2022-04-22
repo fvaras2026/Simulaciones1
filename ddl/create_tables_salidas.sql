@@ -266,6 +266,10 @@ create table sim_contribuciones2
     id_simulacion mediumint not null default -1,
     rol varchar(15) not null,
     cod_comuna varchar(5) as (substr(rol, 1, 5)),
+    num_predio varchar(5) as (substr(rol, 11, 5)),
+    cod_comuna_actual varchar(5) not null,
+    ano_vigencia_desde decimal(4,0),
+    cod_destino varchar(5) not null,
 
     cnt_pre_avl_total decimal(20,0),     -- avaluo total vigente
     cnt_pre_avl_exento decimal(20,0),    -- avaluo exento vigente

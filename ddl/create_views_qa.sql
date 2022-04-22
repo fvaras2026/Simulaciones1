@@ -1192,3 +1192,16 @@ select c.nombre_comuna,
  order by abs(coalesce(ca.cont_neta_1_final, 0) - coalesce(ci.cont_neta_1_final, 0)) desc,
           a.rol
  limit 200;
+
+create view v_contrib_qa as
+select c.id_simulacion,
+       count(*) cnt,
+       sum(c.cont_sin_benef_alza_gradual) cont_sin_bag,
+       sum(c.cont_adicional) cont_adicional,
+       sum(c.cont_neta_1) cont_neta_1,
+       sum(c.cuota1) cuota1
+  from sim_contribuciones2 c
+ where c.id_simulacion in (101, 106)
+   and c.num_predio < '70000'
+   and c.ano_vigencia_desde < 2022
+ group by c.id_simulacion;

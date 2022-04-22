@@ -6,6 +6,7 @@ source sql/avaluo_exento/calcula_avaluo_exento_anterior.sql;
 source sql/avaluo_exento/calcula_factor_exencion.sql;
 source sql/avaluo_exento/reset_avaluo_exento.sql;
 source sql/contribuciones/calcula_contrib2_cambio_tasas.sql;
+source sql/contribuciones/calcula_contrib2_cambio_tasas_v2.sql;
 -- source sql/contribuciones/calcula_contribuciones.sql;
 source sql/contribuciones/calcula_contribuciones2.sql;
 source sql/contribuciones/prepara_calculo_contribuciones2.sql;

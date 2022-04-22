@@ -1108,3 +1108,21 @@ alter table sim_contribuciones2
 alter table sal_contribucion
     add cont_cuota1_concepto varchar(1),
     add cont_cuota2_concepto varchar(1);
+
+-- 21/04/2022:
+create table tasa_contribucion
+(
+    id_simulacion mediumint not null default -1,
+    cod_comuna varchar(5),
+    cod_destino varchar(5),
+    desde_avaluo decimal(20,0),
+    hasta_avaluo decimal(20,0),
+    tasa decimal(5,3) not null,
+    unique key (id_simulacion, cod_comuna, cod_destino, hasta_avaluo)
+);
+
+alter table sim_contribuciones2
+    add cod_comuna_actual varchar(5),
+    add cod_destino varchar(5),
+    add ano_vigencia_desde decimal(4,0),
+    add num_predio varchar(5) as (substr(rol, 11, 5));

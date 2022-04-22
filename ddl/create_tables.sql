@@ -548,6 +548,17 @@ create table tasa_comuna
     primary key (id_simulacion, cod_comuna)
 );
 
+create table tasa_contribucion
+(
+    id_simulacion mediumint not null default -1,
+    cod_comuna varchar(5),
+    cod_destino varchar(5),
+    desde_avaluo decimal(20,0),
+    hasta_avaluo decimal(20,0),
+    tasa decimal(5,3) not null,
+    unique key (id_simulacion, cod_comuna, cod_destino, hasta_avaluo)
+);
+
 -- TODO: simplificar: cod_ubicacion debe estar en area_homogenea,
 --       y esta tabla debe tener prefijo stg_
 create table ubicacion_ah
