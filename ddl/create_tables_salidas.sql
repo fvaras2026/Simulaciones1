@@ -25,7 +25,12 @@ create table sal_contribucion(
     comuna varchar(100),
     cod_direccion_regional varchar(5),
     direccion_regional varchar(100),
+    superficie_anterior decimal(10),
+    superficie decimal(10),
+    cod_ah_anterior varchar(6),
+    superficie_maxima_ah_anterior decimal(12,2),
     cod_ah varchar(6),
+    superficie_maxima_ah decimal(12,2),
     manzana varchar(5),
     num_predio varchar(5),
     cod_destino varchar(5),
@@ -34,6 +39,25 @@ create table sal_contribucion(
     ano_vigencia_hasta decimal(4),
     factor_exencion decimal(4,2),
     cod_exencion varchar(5),
+
+    factor_frente_fondo_anterior decimal(5,2),
+    factor_superficie_anterior decimal(5,2),
+    cod_excepcion_anterior varchar(5),
+    factor_excepcion_anterior decimal(4,2),
+    factor_altura_anterior decimal(5,2),
+    factor_comuna_ah_anterior decimal(5,2),
+    factor_guia_terreno_anterior decimal(5,2),
+    factor_terreno_anterior decimal(5,2),
+
+    factor_frente_fondo decimal(5,2),
+    factor_superficie decimal(5,2),
+    cod_excepcion varchar(5),
+    factor_excepcion decimal(4,2),
+    factor_altura decimal(5,2),
+    factor_comuna_ah decimal(5,2),
+    factor_guia_terreno decimal(5,2),
+    factor_terreno decimal(5,2),
+
     tasa_menor_anterior decimal(5,3),
     tasa_mayor_anterior decimal(5,3),
     tasa_menor decimal(5,3),
@@ -353,6 +377,8 @@ create table sim_contribuciones2
     cuota8_calc decimal(20,0) as (cont_neta_8 + cont_sobretasa),
     cuota8_ext decimal(20,0),
     cuota8 decimal(20,0) as (coalesce(cuota8_ext, cuota8_calc)),
+    
+    es_afecto decimal(1,0) as (case when cuota1 > 0 then 1 else 0 end),
     
     primary key (id_simulacion, rol)
 );

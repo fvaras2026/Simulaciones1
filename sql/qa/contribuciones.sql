@@ -241,3 +241,114 @@ select count(*)
  where p.id_simulacion = 101
    and p.num_predio < '70000'
    and p.ano_vigencia_desde < 2022;
+   
+-- 25/04:
+
+-- 74.098 total
+-- 15.881 afectos
+select c.cod_ah,
+       case when cod_destino = 'H' then 'habitacional' else 'no habitacional' end destino,
+       count(*)
+  from sim_contribuciones2 c
+  join sim_predio p
+        on p.id_simulacion = 101
+       and p.rol = c.rol 
+       and p.num_predio < '70000'
+       and p.ano_vigencia_desde < 2022
+  join comuna cm 
+        on cm.cod_comuna = c.cod_comuna
+  join direccion_regional dr
+        on dr.cod_direccion_regional = cm.cod_direccion_regional
+       and dr.nombre_direccion_regional = 'ARICA' 
+ where c.id_simulacion = 101
+   and c.cuota1 > 0
+ group by c.cod_ah,
+       case when cod_destino = 'H' then 'habitacional' else 'no habitacional' end
+;
+
+select cm.cod_comuna,
+       cm.nombre_comuna,
+       p.cod_ah,
+       sum(c.cnt_pre_tot_pago) contribucion_anterior,
+       sum(c.cuota1) contribucion_actual,
+       0 as aumento,
+       sum(case when l.factor_superficie <= 0.5 and p.cod_destino = 'H' then 1 else 0 end) h_bajo_05,
+       sum(case when 0.5 < l.factor_superficie and l.factor_superficie < 1 and p.cod_destino = 'H' then 1 else 0 end) h_bajo_1,
+       sum(case when coalesce(l.factor_superficie, 1) = 1 and p.cod_destino = 'H' then 1 else 0 end) h_1,
+       sum(case when coalesce(p.factor_exencion, 0) = 0 and p.cod_destino = 'H' then 1 else 0 end) h_sin_exencion,
+       sum(case when p.factor_exencion > 0 and p.cod_destino = 'H' then 1 else 0 end) h_con_exencion,
+       sum(case when l.factor_superficie <= 0.5 and p.cod_destino <> 'H' then 1 else 0 end) nh_bajo_05,
+       sum(case when 0.5 < l.factor_superficie and l.factor_superficie < 1 and p.cod_destino <> 'H' then 1 else 0 end) nh_bajo_1,
+       sum(case when coalesce(l.factor_superficie, 1) = 1 and p.cod_destino <> 'H' then 1 else 0 end) nh_1,
+       sum(case when coalesce(p.factor_exencion, 0) = 0 and p.cod_destino <> 'H' then 1 else 0 end) nh_sin_exencion,
+       sum(case when p.factor_exencion > 0 and p.cod_destino <> 'H' then 1 else 0 end) nh_con_exencion
+  from sim_contribuciones2 c
+  join sim_predio p
+        on p.id_simulacion = 101
+       and p.rol = c.rol
+       -- and p.cod_destino <> 'H'
+  left join sim_linea l
+        on l.id_simulacion = 101
+       and l.rol = c.rol
+       and l.tipo_terreno = 1
+       -- and l.factor_superficie > 0.5
+  join comuna cm
+        on cm.cod_comuna = p.cod_comuna_actual
+       -- and cm.nombre_comuna = 'ARICA' 
+ where c.id_simulacion = 101
+   -- and c.cod_comuna = '16403'
+   -- and c.cuota1 >= 2500000
+   -- and c.cuota1 >= 1400000
+   -- and c.cnt_pre_tot_pago < 100000
+   and (c.cuota1 - c.cnt_pre_tot_pago ) / c.cnt_pre_tot_pago > 1
+ group by cm.cod_comuna,
+       cm.nombre_comuna,
+       p.cod_ah  
+ order by 1, 2
+  into outfile 'export/incremento_contribuciones_ah.csv' 
+fields optionally enclosed by '"' 
+       terminated by ';' 
+ lines terminated by '\n';
+
+select cm.cod_comuna,
+       cm.nombre_comuna,
+       c.cnt_pre_tot_pago contribucion_anterior,
+       c.cuota1 contribucion_actual,
+       0 as aumento,
+       p.cod_destino,
+       p.cod_exencion,
+       p.factor_exencion,
+       max(l.factor_superficie) factor_superficie,
+       max(l.factor_)
+  from sim_contribuciones2 c
+  join sim_predio p
+        on p.id_simulacion = 101
+       and p.rol = c.rol
+  left join sim_linea l
+        on l.id_simulacion = 101
+       and l.rol = c.rol
+       and l.tipo_terreno = 1
+  join comuna cm
+        on cm.cod_comuna = p.cod_comuna_actual
+ where c.id_simulacion = 101
+   and (c.cuota1 - c.cnt_pre_tot_pago) / c.cnt_pre_tot_pago > 1
+ group by cm.cod_comuna,
+       cm.nombre_comuna,
+       c.cnt_pre_tot_pago,
+       c.cuota1,
+       p.cod_destino,
+       p.cod_exencion,
+       p.factor_exencion
+ order by cm.cod_comuna,
+       c.cuota1 / c.cnt_pre_tot_pago desc
+  into outfile 'export/rol_incremento_contribuciones.csv' 
+fields optionally enclosed by '"' 
+       terminated by ';' 
+ lines terminated by '\n';
+
+
+ order by 1 
+  into outfile 'export/roles_incremento_contribuciones.csv' 
+fields optionally enclosed by '"' 
+       terminated by ';' 
+ lines terminated by '\n';

@@ -1126,3 +1126,31 @@ alter table sim_contribuciones2
     add cod_destino varchar(5),
     add ano_vigencia_desde decimal(4,0),
     add num_predio varchar(5) as (substr(rol, 11, 5));
+
+-- 22/04/2022:
+alter table sim_contribuciones2
+    add es_afecto decimal(1,0) as (case when cuota1 > 0 then 1 else 0 end);
+
+-- 27/04/2022:
+alter table sal_contribucion
+    add cod_ah_anterior varchar(6),
+    add superficie_anterior decimal(10),
+    add superficie decimal(10),
+    add superficie_maxima_ah_anterior decimal(12,2),
+    add superficie_maxima_ah decimal(12,2),
+    add factor_frente_fondo_anterior decimal(5,2),
+    add factor_superficie_anterior decimal(5,2),
+    add cod_excepcion_anterior varchar(5),
+    add factor_excepcion_anterior decimal(4,2),
+    add factor_altura_anterior decimal(5,2),
+    add factor_comuna_ah_anterior decimal(5,2),
+    add factor_guia_terreno_anterior decimal(5,2),
+    add factor_terreno_anterior decimal(5,2),
+    add factor_frente_fondo decimal(5,2),
+    add factor_superficie decimal(5,2),
+    add cod_excepcion varchar(5),
+    add factor_excepcion decimal(4,2),
+    add factor_altura decimal(5,2),
+    add factor_comuna_ah decimal(5,2),
+    add factor_guia_terreno decimal(5,2),
+    add factor_terreno decimal(5,2);

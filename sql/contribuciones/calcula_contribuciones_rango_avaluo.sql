@@ -1,13 +1,11 @@
 delimiter ;
-drop procedure if exists calcula_contrib2_cambio_tasas_v2;
+drop procedure if exists calcula_contribuciones_rango_avaluo;
 
 delimiter //
 create 
 -- definer = jnavarro 
-procedure calcula_contrib2_cambio_tasas_v2(
-    p_id_simulacion_avaluo int,
-    inout p_simulacion int,
-    out p_id_simulacion int
+procedure calcula_contribuciones_rango_avaluo(
+    p_id_simulacion int
 ) modifies sql data
 begin
     -- AT (avaluo total) = {SIM_PREDIO.AVALUO_TOTAL_ANTERIOR, SIM_PREDIO.AVALUO_TOTAL}
@@ -38,76 +36,6 @@ begin
     --  11                |      0.933 |      1.088 |             |            36.845.717 |                199.931
     --  12 (eriazo - sne) |          X |      1.131 |                                    
     --  14                |      0.933 |      1.088 | 131.591.830 |            47.360.490 |                199.931
-
-    if p_simulacion is null then
-        select coalesce(max(s.simulacion), 0) + 1
-          into p_simulacion
-          from simulacion s
-          join simulacion base
-                on base.id = p_id_simulacion_avaluo
-               and base.eac = s.eac;
-    end if;
-
-    insert into simulacion(
-           id_simulacion_avaluo,
-           eac,
-           origen,
-           simulacion,
-           tipo,
-           es_final,
-           descripcion,
-           fecha_creacion,
-           fecha_proceso,
-           max_incremento_cuota_1,
-           max_incremento_cuota_anual,
-           factor_contribucion_adicional,
-           tasa_menor,
-           tasa_mayor,
-           cuota_base_minima,
-           ipc_desde_creacion,
-           factor_pc,
-           factor_linea_terreno,
-           factor_linea_construccion,
-           piso_ref,
-           uf,
-           avaluo_exento_hab_anterior,
-           avaluo_cambio_tasa_anterior,
-           avaluo_exento_hab_indicado,
-           avaluo_cambio_tasa_indicado
-           )
-    select s.id,
-           s.eac,
-           'A', -- origen
-           p_simulacion,
-           'T',
-           0,
-           'simulacion cambio de tasas',
-           now(),
-           sysdate(), -- revisar esto!
-           s.max_incremento_cuota_1,
-           s.max_incremento_cuota_anual,
-           s.factor_contribucion_adicional,
-           -1, -- s.tasa_menor,
-           -1, -- s.tasa_mayor,
-           s.cuota_base_minima,
-           s.ipc_desde_creacion,
-           s.factor_pc,
-           s.factor_linea_terreno,
-           s.factor_linea_construccion,
-           s.piso_ref,
-           s.uf,
-           s.avaluo_exento_hab_anterior,
-           s.avaluo_cambio_tasa_anterior,
-           s.avaluo_exento_hab,
-           s.avaluo_cambio_tasa
-      from simulacion s
-     where s.id = p_id_simulacion_avaluo;
-
-    -- se obtiene id simulacion insertada
-    set p_id_simulacion = last_insert_id();
-
-    insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_contrib2_cambio_tasa.insert simulacion finalizado');
-    commit;
 
     -- se calcula cuota de comparacion (inicial)
     insert into sim_contribuciones2(
@@ -142,18 +70,6 @@ begin
            
            p.cuota_comparacion,
            greatest(p.cuota_comparacion, s.cuota_base_minima * s.ipc_desde_creacion),
-           /*
-           case when p.cod_destino = 'H' then
-                     s.tasa_menor 
-                     * greatest(0, least(p.avaluo_total, s.avaluo_cambio_tasa) - p.avaluo_exento)
-                   + s.tasa_mayor 
-                     * greatest(0, p.avaluo_total - greatest(s.avaluo_cambio_tasa, p.avaluo_exento))
-                else
-                     s.tasa_mayor * (p.avaluo_total - p.avaluo_exento)
-                end
-                * 0.01 -- tasas son porcentajes
-                * 0.5, -- cuota semestral
-           */
            -1,
            coalesce(s.factor_contribucion_adicional, 0.00025)
                 * 0.5                -- cuota semestral
@@ -172,48 +88,13 @@ begin
       join eac e 
             on e.eac = s.eac
       left join beneficio_adulto_mayor bam
-            on bam.id_simulacion = p_id_simulacion_avaluo
+            on bam.id_simulacion = coalesce(s.id_simulacion_avaluo, s.id)
            and bam.rol = p.rol_actual
-     where p.id_simulacion = p_id_simulacion_avaluo
+     where p.id_simulacion = p_id_simulacion
        and p.tipo not in ('BC', 'PA');
 
     insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_contrib2_cambio_tasa.insert contrib finalizado');
     
-    insert into tasa_contribucion(
-           id_simulacion,
-           cod_comuna,
-           cod_destino,
-           desde_avaluo,
-           hasta_avaluo,
-           tasa)
-    select p_id_simulacion,
-           cod_comuna,
-           cod_destino,
-           desde_avaluo,
-           coalesce(hasta_avaluo, 99999999999999999999),
-           tasa
-      from tasa_contribucion
-     where id_simulacion = -1; 
-
-    update tasa_contribucion t
-      left join tasa_contribucion a
-            on a.id_simulacion = t.id_simulacion
-           and coalesce(a.cod_comuna, '-') = coalesce(t.cod_comuna, '-')
-           and coalesce(a.cod_destino, '-') = coalesce(t.cod_destino, '-')
-           and a.hasta_avaluo < t.hasta_avaluo
-      left join tasa_contribucion x
-            on x.id_simulacion = t.id_simulacion
-           and coalesce(x.cod_comuna, '-') = coalesce(t.cod_comuna, '-')
-           and coalesce(x.cod_destino, '-') = coalesce(t.cod_destino, '-')
-           and x.hasta_avaluo < t.hasta_avaluo
-           and x.hasta_avaluo > a.hasta_avaluo
-       set t.desde_avaluo = coalesce(a.hasta_avaluo, 0)
-     where t.id_simulacion = p_id_simulacion
-       and x.id_simulacion is null;
-
-    insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_contrib2_cambio_tasa.insert tasa_contribucion finalizado');
-    commit;
-
     -- tasa general
     update sim_contribuciones2 co
       join (
@@ -305,9 +186,6 @@ delimiter ;
 /*
 prueba:
 
-    call calcula_contrib2_cambio_tasas_v2(
-        101,
-        @simulacion_ley,
-        @id_simulacion_ley);
+    call calcula_contribuciones_rango_avaluo(101);
 
 */

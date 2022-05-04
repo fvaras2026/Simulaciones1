@@ -488,7 +488,7 @@ create table simulacion
     id mediumint not null auto_increment,
     id_simulacion_avaluo mediumint,
     eac varchar(10) not null,
-    origen varchar(5) not null default 'A', -- Avaluaciones, Informatica
+    origen varchar(5) not null default 'A', -- Avaluaciones, Informatica, Catastro (no es simulacion, sino reavaluo anterior)
     simulacion decimal(4,0) not null default -1,
     tipo varchar(5) not null check (tipo in ('P','R','T')) comment 'P (con poblamiento), R (con refresco), T (solo modificacion de tasas)',
     es_final decimal(1,0) not null,

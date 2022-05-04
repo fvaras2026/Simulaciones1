@@ -24,8 +24,10 @@ begin
 
     -- exencion para predios en comunas en TASA_COMUNA
     update sim_predio p
+      join simulacion s
+            on s.id = p.id_simulacion
       join tasa_comuna c
-            on c.id_simulacion = p_id_simulacion
+            on c.id_simulacion = coalesce(s.id_simulacion_avaluo, s.id)
            and c.cod_comuna = p.cod_comuna
        set p.avaluo_exento_comuna = (1 - c.tasa) * coalesce(p.avaluo_total, 0)
      where p.id_simulacion = p_id_simulacion;
@@ -40,12 +42,14 @@ begin
     update sim_predio p
       join (select pc.rol_predio,
                    sum(pa.avaluo_exento) avaluo_exento
-              from sim_predio_compuesto pc
-              join sim_predio pa
-                    on pa.id_simulacion = p_id_simulacion
-                   and pa.rol = pc.rol_parte
-                   and pa.tipo = 'PA'
-             where pc.id_simulacion = p_id_simulacion
+              from sim_predio pa
+              join simulacion s
+                    on s.id = pa.id_simulacion
+              join sim_predio_compuesto pc
+                    on pc.id_simulacion = coalesce(s.id_simulacion_avaluo, s.id)
+                   and pc.rol_parte = pa.rol
+             where pa.id_simulacion = p_id_simulacion
+               and pa.tipo = 'PA'
              group by pc.rol_predio) partes
             on p.id_simulacion = p_id_simulacion and
                p.rol = partes.rol_predio

@@ -1196,12 +1196,80 @@ select c.nombre_comuna,
 create view v_contrib_qa as
 select c.id_simulacion,
        count(*) cnt,
+       sum(c.es_afecto) cnt_afectos,
+       sum(c.cnt_reav_avl_exento) avaluo_exento,
        sum(c.cont_sin_benef_alza_gradual) cont_sin_bag,
        sum(c.cont_adicional) cont_adicional,
-       sum(c.cont_neta_1) cont_neta_1,
+       sum(c.cont_neta_1_final) cont_neta_1,
        sum(c.cuota1) cuota1
   from sim_contribuciones2 c
- where c.id_simulacion in (101, 106)
+ where c.id_simulacion in (101, 107, 110, 112, 113)
    and c.num_predio < '70000'
    and c.ano_vigencia_desde < 2022
  group by c.id_simulacion;
+
+create view v_nuevos_roles_afectos as
+select count(*),
+       sum(s.cuota1) sum_cuota1,
+       max(s.cuota1) max_cuota1,
+       avg(s.cuota1) avg_cuota1
+  from sim_contribuciones2 r
+  join sim_contribuciones2 s
+        on s.id_simulacion = 113
+       and s.rol = r.rol 
+ where r.id_simulacion = 110
+   and r.cuota1 = 0
+   and s.cuota1 > 0;
+
+create view v_roles_cambian_avaluo as
+select count(*),
+       min(r.avaluo_total) min_avaluo,
+       sum(r.cuota1) sum_cuota1,
+       max(r.cuota1) max_cuota1,
+       avg(r.cuota1) avg_cuota1,
+       sum(s.cuota1) sum_cuota1_sim,
+       max(s.cuota1) max_cuota1_sim,
+       avg(s.cuota1) avg_cuota1_sim
+  from sim_contribuciones2 r
+  join sim_contribuciones2 s
+        on s.id_simulacion = 113
+       and s.rol = r.rol 
+ where r.id_simulacion = 110
+   and r.cuota1 > 0
+   and s.cuota1 > r.cuota1;
+
+create view v_roles_cambian_avaluo as
+select count(*),
+       min(r.cnt_reav_avl_total) min_avaluo,
+       sum(r.cuota1) sum_cuota1,
+       max(r.cuota1) max_cuota1,
+       avg(r.cuota1) avg_cuota1,
+       sum(s.cuota1) sum_cuota1_sim,
+       max(s.cuota1) max_cuota1_sim,
+       avg(s.cuota1) avg_cuota1_sim
+  from sim_contribuciones2 r
+  join sim_contribuciones2 s
+        on s.id_simulacion = 113
+       and s.rol = r.rol 
+ where r.id_simulacion = 110
+   and r.cuota1 > 0
+   and s.cuota1 > r.cuota1;
+
+create view v_detalle_roles_cambian_avaluo as
+select r.rol,
+       r.cnt_reav_avl_total,
+       r.cuota1,
+       s.cuota1,
+       round((s.cuota1 / r.cuota1 - 1) * 100, 2) as cambio
+  from sim_contribuciones2 r
+  join sim_contribuciones2 s
+        on s.id_simulacion = 113
+       and s.rol = r.rol 
+ where r.id_simulacion = 110
+   and r.cnt_reav_avl_total < 500000000
+   and r.cuota1 > 0
+   and s.cuota1 > 23000
+   and s.cuota1 - r.cuota1 > 1000
+ order by r.cnt_reav_avl_total desc
+ limit 20;
+

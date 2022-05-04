@@ -2,6 +2,7 @@ use avaluo;
 
 /* drop views */
 
+drop view if exists v_cambios_comuna cascade;
 drop view if exists v_contribucion cascade;
 drop view if exists v_linea cascade;
 drop view if exists v_predio cascade;
@@ -352,3 +353,21 @@ select id_simulacion_avaluo,
        comuna,
        cod_direccion_regional,
        direccion_regional;
+
+create view v_cambios_comuna as
+select cc.cod_comuna_cnp,
+       cc.cod_comuna_actual,
+       c1.nombre_comuna,
+       c1.cod_direccion_regional,
+       c2.nombre_comuna,
+       c2.cod_direccion_regional,
+       count(*)
+  from rol_cambio_comuna cc
+  join comuna c1 on c1.cod_comuna = cc.cod_comuna_cnp
+  join comuna c2 on c2.cod_comuna = cc.cod_comuna_actual
+ group by cc.cod_comuna_cnp,
+       cc.cod_comuna_actual,
+       c1.nombre_comuna,
+       c1.cod_direccion_regional,
+       c2.nombre_comuna,
+       c2.cod_direccion_regional;
