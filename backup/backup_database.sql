@@ -1,0 +1,1 @@
+mysqldump -u root -p avaluo > avaluo_20220517.sql

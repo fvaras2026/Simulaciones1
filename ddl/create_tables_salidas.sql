@@ -80,6 +80,7 @@ create table sal_contribucion(
     cuota_sin_benef_alza_gradual decimal(20),
     cont_adicional decimal(20,0),
     cont_sobretasa decimal(20,0),
+    cont_concepto_anterior varchar(1),
     cont_cuota1_concepto varchar(1),
     cont_cuota2_concepto varchar(1),
     cont_neta_1 decimal(20,0), -- incluye benef alza gradual

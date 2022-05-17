@@ -1154,3 +1154,8 @@ alter table sal_contribucion
     add factor_comuna_ah decimal(5,2),
     add factor_guia_terreno decimal(5,2),
     add factor_terreno decimal(5,2);
+
+-- 13/05/2022:
+alter table sal_contribucion
+    add cont_concepto_anterior varchar(1);
+

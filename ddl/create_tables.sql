@@ -99,7 +99,6 @@ create table calidad
 create table calidad_linea
 (
     id_simulacion mediumint not null default -1,
-    -- TODO: revisar que cod_comuna, manzana tengan sentido, no parece
     cod_comuna varchar(5),
     manzana varchar(5),
     rol varchar(15),

@@ -78,6 +78,7 @@ begin
                cuota_sin_benef_alza_gradual,
                cont_adicional,
                cont_sobretasa,
+               cont_concepto_anterior,
                cont_cuota1_concepto,
                cont_cuota2_concepto,
                cont_neta_1,
@@ -139,6 +140,7 @@ begin
                co.cont_sin_benef_alza_gradual,
                co.cont_adicional,
                co.cont_sobretasa,
+               co.cnt_pre_concepto,
                co.cont_cuota1_concepto,
                co.cont_cuota2_concepto,
                co.cont_neta_1_final,
@@ -218,6 +220,7 @@ begin
                cuota_sin_benef_alza_gradual,
                cont_adicional,
                cont_sobretasa,
+               cont_concepto_anterior,
                cont_neta_1,
                cont_neta_2,
                cont_neta_8,
@@ -278,6 +281,7 @@ begin
                null as cont_sin_benef_alza_gradual,
                co.cnt_pre_adic as cont_adicional,
                co.cnt_pre_sobretasa as cont_sobretasa,
+               co.cnt_pre_concepto,
                co.cnt_pre_neta as cont_neta_1,
                co.cnt_pre_neta as cont_neta_2, -- TODO: corregir!
                co.cnt_pre_neta as cont_neta_8, -- TODO: corregir!
