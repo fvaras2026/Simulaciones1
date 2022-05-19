@@ -1,14 +1,10 @@
 use avaluo20;
 
-/* drop tables */
+-- drop tables
 
-drop table if exists area_homogenea cascade;
 drop table if exists beneficio_adulto_mayor cascade;
 drop table if exists brsimsobretasa cascade;
 drop table if exists brtmpnosne cascade;
-drop table if exists calidad cascade;
-drop table if exists calidad_linea cascade;
-drop table if exists clase cascade;
 drop table if exists comuna_grupo_comunal cascade;
 drop table if exists datos_linea_terreno cascade;
 drop table if exists dfl2 cascade;
@@ -22,12 +18,16 @@ drop table if exists factor_predio_ah cascade;
 drop table if exists factor_superficie cascade;
 drop table if exists grupo_comunal cascade;
 drop table if exists mapeo_clase_calidad cascade;
+drop table if exists calidad_linea cascade;
+drop table if exists calidad cascade;
+drop table if exists clase cascade;
 drop table if exists piso_comuna cascade;
 drop table if exists tasa_comuna cascade;
 drop table if exists tasa_contribucion cascade;
 drop table if exists ubicacion_ah cascade;
+drop table if exists area_homogenea cascade;
 
-/* create tables */
+-- create tables
 
 create table area_homogenea
 (
@@ -298,3 +298,178 @@ create table ubicacion_ah
     primary key (id_simulacion, cod_comuna, cod_ah)
 );
 
+-- create foreign keys
+
+alter table area_homogenea 
+ add constraint fk_ahocmn
+    foreign key (cod_comuna) 
+    references comuna (cod_comuna) 
+    on delete cascade on update no action;
+
+alter table area_homogenea 
+ add constraint fk_ahosim 
+    foreign key (id_simulacion) 
+    references simulacion (id) 
+    on delete cascade on update no action;
+
+alter table beneficio_adulto_mayor 
+ add constraint fk_bamsim
+    foreign key (id_simulacion) 
+    references simulacion (id) 
+    on delete cascade on update no action;
+
+alter table calidad 
+ add constraint fk_calcla
+    foreign key (id_simulacion, cod_clase) 
+    references clase (id_simulacion, cod_clase) 
+    on delete cascade on update no action;
+
+alter table calidad_linea 
+ add constraint fk_calcmn
+    foreign key (cod_comuna) 
+    references comuna (cod_comuna) 
+    on delete cascade on update no action;
+
+alter table calidad_linea 
+ add constraint fk_calsim
+    foreign key (id_simulacion) 
+    references simulacion (id) 
+    on delete cascade on update no action;
+
+alter table clase 
+ add constraint fk_clasim
+    foreign key (id_simulacion) 
+    references simulacion (id) 
+    on delete cascade on update no action;
+
+alter table comuna_grupo_comunal 
+ add constraint fk_cgccmn
+    foreign key (cod_comuna) 
+    references comuna (cod_comuna) 
+    on delete no action on update no action;
+
+alter table comuna_grupo_comunal 
+ add constraint fk_cgcgcm
+    foreign key (id_simulacion, cod_grupo_comunal) 
+    references grupo_comunal (id_simulacion, cod_grupo_comunal) 
+    on delete cascade on update no action;
+
+alter table exencion_predio 
+ add constraint fk_expexn
+    foreign key (cod_exencion) 
+    references exencion (cod_exencion) 
+    on delete no action on update no action;
+
+alter table exencion_predio 
+ add constraint fk_expsim
+    foreign key (id_simulacion) 
+    references simulacion (id) 
+    on delete cascade on update no action;
+
+alter table factor_altura 
+ add constraint fk_falcmn
+    foreign key (cod_comuna) 
+    references comuna (cod_comuna) 
+    on delete no action on update no action;
+
+alter table factor_altura 
+ add constraint fk_falsim
+    foreign key (id_simulacion) 
+    references simulacion (id) 
+    on delete no action on update no action;
+
+alter table factor_avaluo_global 
+ add constraint fk_fageac
+    foreign key (eac_origen) 
+    references eac (eac) 
+    on delete no action on update no action;
+
+alter table factor_avaluo_global 
+ add constraint fk_fagsim
+    foreign key (id_simulacion) 
+    references simulacion (id) 
+    on delete cascade on update no action;
+
+alter table factor_comercial 
+ add constraint fk_fcmcmn
+    foreign key (cod_comuna) 
+    references comuna (cod_comuna) 
+    on delete cascade on update no action;
+
+alter table factor_comercial 
+ add constraint fk_fcmsim
+    foreign key (id_simulacion) 
+    references simulacion (id) 
+    on delete cascade on update no action;
+
+alter table factor_frente_fondo 
+ add constraint fk_fffsim
+    foreign key (id_simulacion) 
+    references simulacion (id) 
+    on delete cascade on update no action;
+
+alter table factor_predio_ah 
+ add constraint fk_fpaaho
+    foreign key (id_simulacion, cod_comuna, cod_ah) 
+    references area_homogenea (id_simulacion, cod_comuna, cod_ah) 
+    on delete cascade on update no action;
+
+alter table factor_predio_ah 
+ add constraint fk_fpacmn
+    foreign key (cod_comuna) 
+    references comuna (cod_comuna) 
+    on delete cascade on update no action;
+
+alter table factor_predio_ah 
+ add constraint fk_fpasim
+    foreign key (id_simulacion) 
+    references simulacion (id) 
+    on delete cascade on update no action;
+
+alter table factor_superficie 
+ add constraint fk_fsucmn
+    foreign key (cod_comuna) 
+    references comuna (cod_comuna) 
+    on delete no action on update no action;
+
+alter table factor_superficie 
+ add constraint fk_fsusim
+    foreign key (id_simulacion) 
+    references simulacion (id) 
+    on delete cascade on update no action;
+
+alter table grupo_comunal 
+ add constraint fk_gcosim
+    foreign key (id_simulacion) 
+    references simulacion (id) 
+    on delete cascade on update no action;
+
+alter table mapeo_clase_calidad 
+ add constraint fk_mccsim
+    foreign key (id_simulacion_origen) 
+    references simulacion (id) 
+    on delete no action on update no action;
+
+alter table mapeo_clase_calidad 
+ add constraint fk_mcccal
+    foreign key (id_simulacion, cod_clase, calidad) 
+    references calidad (id_simulacion, cod_clase, calidad) 
+    on delete cascade on update no action;
+
+alter table mapeo_clase_calidad 
+ add constraint fk_mcccor
+    foreign key (id_simulacion_origen, cod_clase_origen, calidad_origen) 
+    references calidad (id_simulacion, cod_clase, calidad) 
+    on delete cascade on update no action;
+
+alter table piso_comuna 
+ add constraint fk_piccmn
+    foreign key (cod_comuna) 
+    references comuna (cod_comuna) 
+    on delete no action on update no action;
+
+alter table piso_comuna 
+ add constraint fk_picsim
+    foreign key (id_simulacion) 
+    references simulacion (id) 
+    on delete cascade on update no action;

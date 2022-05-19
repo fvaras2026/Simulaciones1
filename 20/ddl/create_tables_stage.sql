@@ -274,3 +274,7 @@ create table stg_sim_predio
     de_sup_terreno decimal(12,2)
 );
 
+create table stg_sobretasa
+(
+    rol varchar(15) not null
+);

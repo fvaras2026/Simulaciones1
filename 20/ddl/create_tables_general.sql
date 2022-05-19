@@ -9,6 +9,7 @@ drop table if exists destino cascade;
 drop table if exists direccion_regional cascade;
 drop table if exists exencion cascade;
 drop table if exists log cascade;
+drop table if exists rol_cambio_comuna cascade;
 
 /* create tables */
 
@@ -67,4 +68,17 @@ create table log
     fecha timestamp(6) not null default current_timestamp(6),
     texto varchar(1000),
     primary key (id)
+);
+
+create table rol_cambio_comuna
+(
+    rol_cnp varchar(15) not null,
+    cod_comuna_cnp varchar(5) not null,
+    manzana_cnp varchar(5) not null,
+    num_predio_cnp varchar(5) not null,
+    rol_actual varchar(15) not null,
+    cod_comuna_actual varchar(5) not null,
+    manzana_actual varchar(5) not null,
+    num_predio_actual varchar(5) not null,
+    primary key (rol_cnp)
 );

@@ -1,17 +1,13 @@
 use avaluo20;
 
-/* drop tables */
+-- drop tables
 
 drop table if exists contribucion cascade;
-drop table if exists eac cascade;
-drop table if exists eac_base cascade;
 drop table if exists linea cascade;
 drop table if exists participacion_bien_comun cascade;
 drop table if exists predio cascade;
-drop table if exists rol_cambio_comuna cascade;
-drop table if exists simulacion cascade;
 
-/* create tables */
+-- create tables
 
 create table contribucion
 (
@@ -111,28 +107,9 @@ create table contribucion
     primary key (id_simulacion, rol)
 );
 
-create table eac
-(
-    eac varchar(10) not null,
-    serie varchar(1) not null check (serie in ('A','N')) comment 'A (agricola), N (no agricola)',
-    ano decimal(4,0) not null,
-    descripcion varchar(100),
-    primary key (eac)
-);
-
-create table eac_base
-(
-    eac varchar(10) not null,
-    eac_base varchar(10) not null,
-    ipc decimal(8,2) not null,
-    factor_actualizacion decimal(7,6),
-    primary key (eac, eac_base)
-);
-
 create table linea
 (
     id_simulacion mediumint not null default -1,
-    eac varchar(10) not null,
     eac_base varchar(10) not null,
     rol varchar(15) not null,        -- rol cnp
     cod_comuna varchar(5) not null,  -- comuna actual
@@ -187,11 +164,13 @@ create table linea
     */
 
     -- factores lineas terreno
-    factor_frente_fondo decimal(5,2) not null default 1,
+    factor_frente_fondo_calc decimal(5,2),
+    factor_frente_fondo_ext decimal(5,2),
+    factor_frente_fondo decimal(5,2) as (coalesce(factor_frente_fondo_ext, factor_frente_fondo_calc, 1)),
 
-    factor_superficie_general decimal(5,2) not null default 1,
-    factor_superficie_particular decimal(5,2),
-    factor_superficie decimal(5,2) as (coalesce(factor_superficie_particular, factor_superficie_general)),
+    factor_superficie_calc decimal(5,2),
+    factor_superficie_ext decimal(5,2),
+    factor_superficie decimal(5,2) as (coalesce(factor_superficie_ext, factor_superficie_calc, 1)),
 
     factor_frente_fondo_sup decimal(5,2) as (factor_frente_fondo * factor_superficie),
 
@@ -213,25 +192,51 @@ create table linea
     factor_excepcion_ext decimal(4,2),
     factor_excepcion decimal(4,2) as (coalesce(factor_excepcion_ext, factor_excepcion_catastro_rev, 1)),
 
-    factor_altura decimal(5,2) not null default 1,
-    factor_comuna_ah decimal(5,2) not null default 1,
-    factor_guia_terreno decimal(5,2) not null default 1,
+    factor_altura_calc decimal(5,2),
+    factor_altura_ext decimal(5,2),
+    factor_altura decimal(5,2) as (coalesce(factor_altura_ext, factor_altura_calc, 1)),
+    
+    factor_comuna_ah_calc decimal(5,2),
+    factor_comuna_ah_ext decimal(5,2),
+    factor_comuna_ah decimal(5,2) as (coalesce(factor_comuna_ah_ext, factor_comuna_ah_calc, 1)),
+
+    factor_guia_terreno_calc decimal(5,2),
+    factor_guia_terreno_ext decimal(5,2),
+    factor_guia_terreno decimal(5,2) as (coalesce(factor_guia_terreno_ext, factor_guia_terreno_calc, 1)),
 
     -- coeficiente_corrector
-    factor_terreno_calc decimal(5,2) as (case when factor_excepcion > 1 
-                                             then factor_excepcion * factor_altura 
-                                             else least(factor_excepcion, factor_frente_fondo_sup) * factor_altura end),
-    factor_terreno_ext decimal(5,2),
-    factor_terreno decimal(5,2) as (coalesce(factor_terreno_ext, factor_terreno_calc)),
+    factor_corrector_terreno_calc decimal(5,2) as (case when factor_excepcion > 1 
+                                                        then factor_excepcion * factor_altura 
+                                                        else least(factor_excepcion, factor_frente_fondo_sup) * factor_altura end),
+    factor_corrector_terreno_ext decimal(5,2),
+    factor_corrector_terreno decimal(5,2) as (coalesce(factor_corrector_terreno_ext, factor_corrector_terreno_calc)),
 
     -- factores lineas construccion
-    factor_depreciacion decimal(6,3) not null default 1,
-    factor_guia_comercial decimal(6,2) not null default 1,
-    factor_corrector_comercial decimal(6,2) not null default 1,
-    factor_comunal decimal(5,2) not null default 1,
-    factor_otros decimal(6,2) not null default 1,
+    factor_depreciacion_calc decimal(6,3),
+    factor_depreciacion_ext decimal(6,3),
+    factor_depreciacion decimal(6,3) as (coalesce(factor_depreciacion_ext, factor_depreciacion_calc, 1)),
+
+    factor_guia_comercial_calc decimal(6,2),
+    factor_guia_comercial_ext decimal(6,2),
+    factor_guia_comercial decimal(6,2) as (coalesce(factor_guia_comercial_ext, factor_guia_comercial_calc, 1)),
+
+    factor_corrector_comercial_calc decimal(6,2),
+    factor_corrector_comercial_ext decimal(6,2),
+    factor_corrector_comercial decimal(6,2) as (coalesce(factor_corrector_comercial_ext, factor_corrector_comercial_calc, 1)),
+
+    factor_comunal_calc decimal(5,2),
+    factor_comunal_ext decimal(5,2),
+    factor_comunal decimal(5,2) as (coalesce(factor_comunal_ext, factor_comunal_calc, 1)),
+    
+    factor_otros_calc decimal(6,2),
+    factor_otros_ext decimal(6,2),
+    factor_otros decimal(6,2) as (coalesce(factor_otros_ext, factor_otros_calc, 1)),
+
     cod_condicion varchar(5),
-    factor_condicion decimal(5,2) not null default 1,
+    factor_condicion_calc decimal(5,2),
+    factor_condicion_ext decimal(5,2),
+    factor_condicion decimal(5,2) as (coalesce(factor_condicion_ext, factor_condicion_calc, 1)),
+    
     valor_unitario decimal(10,0),
     
     avaluo_calc decimal(20,0) as (case when tipo = 'CO' then valor_unitario
@@ -245,7 +250,7 @@ create table linea
                                                         else valor_unitario 
                                                            * superficie 
                                                            * coalesce(factor_guia_terreno, 1)
-                                                           * coalesce(factor_terreno, 1)
+                                                           * coalesce(factor_corrector_terreno, 1)
                                  end),
     avaluo_ext decimal(20,0),
     avaluo decimal(20,0) as (coalesce(avaluo_ext, avaluo_calc)),
@@ -311,11 +316,6 @@ create table predio
         end),
     otro varchar(4),
     
-    tasa_menor_anterior decimal(5,3) not null,
-    tasa_mayor_anterior decimal(5,3) not null,
-    tasa_menor decimal(5,3) not null,
-    tasa_mayor decimal(5,3) not null,
-
     -- datos de linea de terreno
     cod_ah varchar(6), -- ah de linea de terreno, de parte, o de bien comun
     factor_altura decimal(5,2),
@@ -331,7 +331,7 @@ create table predio
     avaluo_terreno_anterior decimal(20,0),
     avaluo_construccion_anterior decimal(20,0),
 
-    avaluo_total_anterior_calc decimal(20,0) not null,
+    avaluo_total_anterior_calc decimal(20,0),
     avaluo_total_anterior_ext decimal(20,0),
     avaluo_total_anterior decimal(20,0) as (coalesce(avaluo_total_anterior_ext, avaluo_total_anterior_calc)),
 
@@ -397,71 +397,60 @@ create table predio
     primary key (id_simulacion, rol)
 );
 
-create table rol_cambio_comuna
-(
-    rol_cnp varchar(15) not null,
-    cod_comuna_cnp varchar(5) not null,
-    manzana_cnp varchar(5) not null,
-    num_predio_cnp varchar(5) not null,
-    rol_actual varchar(15) not null,
-    cod_comuna_actual varchar(5) not null,
-    manzana_actual varchar(5) not null,
-    num_predio_actual varchar(5) not null,
-    primary key (rol_cnp)
-);
+-- create foreign keys
 
-create table simulacion
-(
-    id mediumint not null auto_increment,
+alter table linea 
+ add constraint fk_lindes
+    foreign key (cod_destino) 
+    references destino (cod_destino) 
+    on delete no action on update no action;
 
-    -- id simulacion avaluo, en caso que se trate de una simulacion de tasas de contribuciones
-    id_simulacion_avaluo mediumint,
+alter table linea 
+ add constraint fk_linpre
+    foreign key (id_simulacion, rol) 
+    references predio (id_simulacion, rol) 
+    on delete cascade on update no action;
 
-    -- simulacion informatica, o identificador logico interno si es de avaluaciones
-    simulacion decimal(4,0) not null default -1,
+/*
+alter table participacion_bien_comun 
+ add constraint fk_pcbcmn_biencomun
+    foreign key (id_simulacion, rol_bien_comun) 
+    references predio (id_simulacion, rol) 
+    on delete cascade on update no action;
 
-    eac varchar(10) not null,
-    
-    origen varchar(5) not null default 'A', 
-        -- A: Avaluaciones
-        -- C: Catastro (no es simulacion, sino reavaluo anterior)
-        -- I: Informatica
-        -- T: cambio de Tasas
+alter table participacion_bien_comun 
+ add constraint fk_pcbcmn_predio
+    foreign key (id_simulacion, rol_predio) 
+    references predio (id_simulacion, rol) 
+    on delete cascade on update no action;
+*/
 
-    tipo varchar(5) not null check (tipo in ('P','R','T')) comment 'P (con poblamiento), R (con refresco), T (solo modificacion de tasas)',
-    es_final decimal(1,0) not null,
-    descripcion varchar(100) not null,
-    fecha_creacion datetime not null,
-    fecha_proceso datetime not null,
-    max_incremento_cuota_1 decimal(5,3) not null,         -- 0.25
-    max_incremento_cuota_anual decimal(5,3) not null,     -- 0.1
-    factor_contribucion_adicional decimal(7,5) not null,  -- 0.00025
-    tasa_menor decimal(5,3) not null,
-    tasa_mayor decimal(5,3) not null,
-    cuota_base_minima decimal(8,2) not null,
-    ipc_desde_creacion decimal(8,2) not null,
-    factor_pc decimal(9,2) not null,
-    factor_linea_terreno decimal(5,2) not null,
-    factor_linea_construccion decimal(5,2) not null,
-    factor_r decimal(3,1) not null default 1,
-    piso_ref decimal(3,0) not null,
-    uf decimal(8,2) not null,
-    avaluo_exento_hab_anterior decimal(20,0) not null,
-    avaluo_cambio_tasa_anterior decimal(20,0) not null,
-    avaluo_total_anterior decimal(20,0),
-    avaluo_total decimal(20,0),
-    variacion_avaluo decimal(5,3) as (case when avaluo_total_anterior = 0 then 0 else avaluo_total / avaluo_total_anterior end),
+alter table predio 
+ add constraint fk_precmn
+    foreign key (cod_comuna) 
+    references comuna (cod_comuna) 
+    on delete no action on update no action;
 
-    avaluo_exento_hab_calc decimal(20,0) as (variacion_avaluo * avaluo_exento_hab_anterior),
-    avaluo_exento_hab_ext decimal(20,0),
-    avaluo_exento_hab decimal(20,0) as (coalesce(avaluo_exento_hab_ext, avaluo_exento_hab_calc)),
+alter table predio
+ add constraint fk_predes
+    foreign key (cod_destino) 
+    references destino (cod_destino) 
+    on delete no action on update no action;
 
-    avaluo_cambio_tasa_calc decimal(20,0) as (variacion_avaluo * avaluo_cambio_tasa_anterior),
-    avaluo_cambio_tasa_ext decimal(20,0),
-    avaluo_cambio_tasa decimal(20,0) as (coalesce(avaluo_cambio_tasa_ext, avaluo_cambio_tasa_calc)),
+alter table predio
+ add constraint fk_preeac
+    foreign key (eac_base) 
+    references eac (eac) 
+    on delete no action on update no action;
 
-    avaluo_no_agricola_exencion_total decimal(20,0), -- monto para exencion total, ley 17.235
-    
-    primary key (id),
-    unique (eac, origen, simulacion)
-);
+alter table predio
+ add constraint fk_peaexn_exencion1
+    foreign key (cod_exencion1) 
+    references exencion (cod_exencion) 
+    on delete no action on update no action;
+
+alter table predio
+ add constraint fk_peaexn_exencion2
+    foreign key (cod_exencion2) 
+    references exencion (cod_exencion) 
+    on delete no action on update no action;

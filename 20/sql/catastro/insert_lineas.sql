@@ -1,0 +1,123 @@
+use avaluo20;
+
+delimiter ;
+drop procedure if exists insert_lineas;
+
+delimiter //
+create 
+-- definer = jnavarro 
+procedure insert_lineas(
+    p_id_simulacion int
+)
+modifies sql data
+begin
+    declare c_cod_comuna varchar(5);
+    declare done int default false;
+    declare cur_comuna cursor for
+     select cod_comuna
+       from comuna
+    /*   
+      where cod_comuna in ('01201',   -- Iquique
+                           '01211',   -- Alto Hospicio
+                           '03201',   -- Copiapo
+                           '05301',   -- Valparaiso
+                           '14505');  -- Padre Hurtado
+    */
+     order by cod_comuna;
+
+    declare continue handler for not found set done = true;
+    
+    open cur_comuna;
+    read_loop: 
+    loop
+        
+        fetch cur_comuna into c_cod_comuna;
+        if done then
+            leave read_loop;
+        end if;
+
+        insert into linea(
+               id_simulacion,
+               eac_base,
+               rol,
+               cod_comuna,
+               manzana,
+               num_predio,
+               tipo,
+               num_linea,
+               ano_construccion,
+               cod_ah,
+               cod_destino_predio,
+               cod_destino,
+               cod_clase_catastro,
+               calidad_catastro,
+               superficie,
+               numero_piso,
+               frente,
+               fondo_ext,
+               factor_frente_fondo_ext,
+               factor_superficie_ext,
+               cod_excepcion_catastro,
+               factor_excepcion_catastro,
+               factor_altura_ext,
+               factor_guia_terreno_ext,
+               factor_corrector_terreno_ext,
+               factor_depreciacion_ext,
+               factor_guia_comercial_ext,
+               factor_corrector_comercial_ext,
+               factor_otros_ext,
+               cod_condicion,
+               avaluo_ext)
+        select p_id_simulacion,
+               l.dec_cod_eac,
+               concat(l.dec_cmn_cnp, l.dec_mnz_cnp, l.dec_prd_cnp) as rol,
+               p.cod_comuna,
+               p.manzana,
+               p.num_predio,
+               case when l.dec_tipo_lin = 'C' then 'CO' else 'TN' end as tipo,
+               l.dec_nro,
+               l.dec_ano_cons,
+               l.det_cod_ah,
+               p.cod_destino_predio,
+               l.dec_cod_dst,
+               l.dec_cod_cls_cons,
+               convert(l.dec_cod_cld_cons, decimal(2,0)) calidad_catastro,
+               case when l.dec_tipo_lin = 'C' then if((l.dec_sup_vol regexp '^[0-9,.]+$') = 0, 0, l.dec_sup_vol) else l.des_sup end as superficie,
+               convert(l.dec_nro_piso, decimal(3,0)) numero_piso,
+               l.det_frn,
+               convert(l.det_fondo, decimal(9,0)) fondo,
+               l.det_aj_ff,
+               l.det_aj_sup,
+               l.det_aj_cod_excep,
+               l.det_aj_fac_excep,
+               l.det_aj_alt,
+               l.det_cfc_gui,
+               l.det_cfc_crr,
+               l.det_cfc_dep,
+               l.det_cfc_gui_cmr,
+               l.det_cfc_crr_cmr,
+               l.dec_cfc_otro,
+               l.dec_cod_cnd_esp,
+               l.dec_avaluo
+          from stg_linea l
+          join predio p
+                on p.id_simulacion = p_id_simulacion
+               and p.rol = concat(l.dec_cmn_cnp, l.dec_mnz_cnp, l.dec_prd_cnp) 
+         where l.dec_cmn_cnp = c_cod_comuna;
+ 
+        insert into log(texto) values(concat('insert into linea realizado para comuna ', c_cod_comuna));
+        commit;
+
+    end loop;
+    
+    close cur_comuna;
+    
+    -- correcciones a archivos de entrada
+    update linea set superficie = 10 where id_simulacion = p_id_simulacion and rol = '053020120300131' and tipo = 'CO' and num_linea = 1;
+    update linea set superficie = 15 where id_simulacion = p_id_simulacion and rol = '082060007600027' and tipo = 'CO' and num_linea = 1;
+    update linea set superficie = 10 where id_simulacion = p_id_simulacion and rol = '151050511600482' and tipo = 'CO' and num_linea = 1;
+
+end;
+//
+
+delimiter ;
