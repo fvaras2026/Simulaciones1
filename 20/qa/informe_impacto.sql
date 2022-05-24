@@ -11,18 +11,17 @@ select simulacion,
  where simulacion = 98;
 
 -- query que genera filas 12 a 14, columna "vigente"
-select sum(round(e.factor_actualizacion * pe.avaluo_total_anterior)) avaluo_total,     -- fila 12
-       sum(round(e.factor_actualizacion * pe.avaluo_terreno)) avaluo_terreno,          -- fila 13
-       sum(round(e.factor_actualizacion * pe.avaluo_construccion)) avaluo_construccion -- fila 14
-  from sim_predio sp
-  join simulacion s on s.id = sp.id_simulacion
-  join eac on eac.eac = s.eac
-  join predio_eac pe on pe.eac = s.eac and pe.rol = sp.rol 
-  join eac_base e on e.eac_base = pe.eac_base
- where sp.id_simulacion = 7
-   and sp.ano_vigencia_desde < 2022 -- eac.ano
+select sum(round(e.factor_actualizacion * p.avaluo_total)) avaluo_total,              -- fila 12
+       sum(round(e.factor_actualizacion * p.avaluo_terreno)) avaluo_terreno,          -- fila 13
+       sum(round(e.factor_actualizacion * p.avaluo_construccion)) avaluo_construccion -- fila 14
+  from avaluo20.predio p
+  join avaluo20.simulacion s on s.id = p.id_simulacion
+  join avaluo20.eac on eac.eac = s.eac
+  join avaluo20.eac_base e on e.eac_base = p.eac_base
+ where p.id_simulacion = 7
+   and p.ano_vigencia_desde < 2022 -- eac.ano
    -- and p.tipo not in ('PA', 'BC') -- se reemplaza esta condicion para calzar con Informática
-   and sp.num_predio_actual < '70000';
+   and p.num_predio < '70000';
 
 -- query que genera filas 12 a 14, columna "simulado"
 select sum(p.avaluo_total_externo) avaluo_total,             -- fila 12, con error 0.00000015% en prueba

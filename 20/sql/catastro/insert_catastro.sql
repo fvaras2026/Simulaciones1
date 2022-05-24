@@ -38,10 +38,6 @@ begin
     insert into log(texto) values('lineas insertadas');
     commit;
 
-    call update_predios(l_id_simulacion);
-    insert into log(texto) values('predios actualizados');
-    commit;
-
     -- insert into catastro
     insert into log(texto) values('catastro insertado');
     commit;
