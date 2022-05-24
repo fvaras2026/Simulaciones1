@@ -9,6 +9,15 @@ drop table if exists predio cascade;
 
 -- create tables
 
+create table bien_comun
+(
+    id_simulacion mediumint not null default -1,
+    rol_predio varchar(15) not null,
+    rol_bien_comun varchar(15) not null,
+    factor_prorrateo decimal(8,6) not null,
+    primary key (id_simulacion, rol_predio, rol_bien_comun)
+);
+
 create table contribucion
 (
     id_simulacion mediumint not null default -1,
@@ -267,15 +276,6 @@ create table linea
     primary key (id_simulacion, rol, tipo, num_linea)
 );
 
-create table participacion_bien_comun
-(
-    id_simulacion mediumint not null default -1,
-    rol_predio varchar(15) not null,
-    rol_bien_comun varchar(15) not null,
-    factor_prorrateo decimal(8,6) not null,
-    primary key (id_simulacion, rol_predio, rol_bien_comun)
-);
-
 create table predio
 (
     id_simulacion mediumint not null default -1,
@@ -399,6 +399,20 @@ create table predio
 
 -- create foreign keys
 
+/*
+alter table bien_comun 
+ add constraint fk_bcomun_biencomun
+    foreign key (id_simulacion, rol_bien_comun) 
+    references predio (id_simulacion, rol) 
+    on delete cascade on update no action;
+
+alter table bien_comun 
+ add constraint fk_bcomun_predio
+    foreign key (id_simulacion, rol_predio) 
+    references predio (id_simulacion, rol) 
+    on delete cascade on update no action;
+*/
+
 alter table linea 
  add constraint fk_lindes
     foreign key (cod_destino) 
@@ -416,20 +430,6 @@ alter table linea
     foreign key (id_simulacion, rol) 
     references predio (id_simulacion, rol) 
     on delete cascade on update no action;
-
-/*
-alter table participacion_bien_comun 
- add constraint fk_pcbcmn_biencomun
-    foreign key (id_simulacion, rol_bien_comun) 
-    references predio (id_simulacion, rol) 
-    on delete cascade on update no action;
-
-alter table participacion_bien_comun 
- add constraint fk_pcbcmn_predio
-    foreign key (id_simulacion, rol_predio) 
-    references predio (id_simulacion, rol) 
-    on delete cascade on update no action;
-*/
 
 alter table predio 
  add constraint fk_precmn

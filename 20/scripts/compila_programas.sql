@@ -4,6 +4,8 @@ source sql/catastro/insert_bienes_comunes.sql;
 source sql/catastro/insert_catastro.sql;
 source sql/catastro/insert_lineas.sql;
 source sql/catastro/insert_predios.sql;
+source sql/reavaluo/insert_predios_reavaluo.sql;
+source sql/reavaluo/insert_reavaluo.sql;
 source sql/simulacion/delete_simulacion.sql;
 source sql/simulacion/insert_parametros.sql;
 source sql/simulacion/insert_simulacion.sql;

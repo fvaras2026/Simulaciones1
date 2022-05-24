@@ -1,6 +1,6 @@
-use avaluo20_stage;
-
 -- carga tablas stg_bien_comun, stg_linea, stg_predio
+
+use avaluo20_stage;
 
 source sql/load_catastro/load_bienes_comunes.sql;
 source sql/load_catastro/load_contribuciones.sql;

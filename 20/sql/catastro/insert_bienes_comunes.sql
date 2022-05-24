@@ -36,7 +36,7 @@ begin
 
         /*
         -- considera la definicion mas nueva, entre 11 y 12
-        insert into participacion_bien_comun(
+        insert into bien_comun(
                eac,
                rol_predio,
                rol_bien_comun,
@@ -60,7 +60,7 @@ begin
            and bc.eac in ('11', '12'); -- TODO: generalizar!
         */
 
-        insert into participacion_bien_comun(
+        insert into bien_comun(
                id_simulacion,
                rol_predio,
                rol_bien_comun,
@@ -79,7 +79,7 @@ begin
          where p.id_simulacion = p_id_simulacion
            and p.cod_comuna = l_cod_comuna;
 
-        insert into log(texto) values(concat('insert into participacion_bien_comun realizado, comuna ', l_cod_comuna));
+        insert into log(texto) values(concat('insert into bien_comun realizado, comuna ', l_cod_comuna));
         commit;
 
     end loop;
