@@ -78,7 +78,7 @@ begin
                l.dec_nro,
                l.dec_ano_cons,
                l.det_cod_ah,
-               p.cod_destino_predio,
+               p.cod_destino,
                l.dec_cod_dst,
                l.dec_cod_cls_cons,
                convert(l.dec_cod_cld_cons, decimal(2,0)) calidad_catastro,
@@ -93,9 +93,9 @@ begin
                l.det_aj_alt,
                l.det_cfc_gui,
                l.det_cfc_crr,
-               l.det_cfc_dep,
-               l.det_cfc_gui_cmr,
-               l.det_cfc_crr_cmr,
+               l.dec_cfc_dep,
+               l.dec_cfc_gui_cmr,
+               l.dec_cfc_crr_cmr,
                l.dec_cfc_otro,
                l.dec_cod_cnd_esp,
                l.dec_avaluo
@@ -108,6 +108,18 @@ begin
         insert into log(texto) values(concat('insert into linea realizado para comuna ', c_cod_comuna));
         commit;
 
+        -- para predios con superficie null
+        update predio p
+           set p.superficie = (select coalesce(sum(l.superficie), 0)
+                                 from linea l
+                                where l.id_simulacion = p_id_simulacion
+                                  and l.rol = p.rol
+                                  and l.tipo_terreno = 1)
+         where p.id_simulacion = p_id_simulacion
+           and p.superficie is null;
+ 
+        insert into log(texto) values(concat('update predio set superficie=... realizado para comuna ', c_cod_comuna));
+        commit;
     end loop;
     
     close cur_comuna;

@@ -134,7 +134,7 @@ create table linea
     calidad_ext decimal(2,0),
     calidad decimal(2,0) as (coalesce(calidad_ext, calidad_mapeo, calidad_catastro)),
 
-    superficie decimal(11,2) not null,
+    superficie decimal(11,2),
     numero_piso decimal(3,0),
     frente decimal(8,2),
     
@@ -402,6 +402,12 @@ create table predio
 alter table linea 
  add constraint fk_lindes
     foreign key (cod_destino) 
+    references destino (cod_destino) 
+    on delete no action on update no action;
+
+alter table linea 
+ add constraint fk_lindep
+    foreign key (cod_destino_predio) 
     references destino (cod_destino) 
     on delete no action on update no action;
 
