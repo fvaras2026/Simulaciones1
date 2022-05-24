@@ -67,11 +67,17 @@ begin
                factor_prorrateo
                )
         select p_id_simulacion,
-               concat(bc.comuna, bc.manzana, bc.predio),
+               p.rol,
                concat(bc.comuna_bc, bc.manzana_bc, bc.predio_bc),
                bc.factor_prorrateo
-          from stg_bien_comun bc
-         where bc.comuna = l_cod_comuna;
+          from avaluo20.predio p
+          join avaluo20_stage.stg_bien_comun bc
+                on bc.comuna = substr(p.rol, 1, 5)
+               and bc.manzana = substr(p.rol, 6, 5)
+               and bc.predio = substr(p.rol, 11, 5)
+               and bc.eac = p.eac_base
+         where p.id_simulacion = p_id_simulacion
+           and p.cod_comuna = l_cod_comuna;
 
         insert into log(texto) values(concat('insert into participacion_bien_comun realizado, comuna ', l_cod_comuna));
         commit;

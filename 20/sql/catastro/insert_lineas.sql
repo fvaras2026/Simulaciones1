@@ -99,7 +99,7 @@ begin
                l.dec_cfc_otro,
                l.dec_cod_cnd_esp,
                l.dec_avaluo
-          from stg_linea l
+          from avaluo20_stage.stg_linea l
           join predio p
                 on p.id_simulacion = p_id_simulacion
                and p.rol = concat(l.dec_cmn_cnp, l.dec_mnz_cnp, l.dec_prd_cnp) 

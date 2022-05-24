@@ -27,6 +27,8 @@ create table stg_bien_comun -- BRMAEBCM
     factor_prorrateo decimal(8,6)
 );
 
+alter table stg_bien_comun add index idx_stgbcm_bcm(comuna, manzana, predio);
+
 create table stg_contribucion -- BRMAECONTOT
 (
     cnt_comuna_actual varchar(5),
@@ -87,6 +89,9 @@ create table stg_contribucion -- BRMAECONTOT
     rol varchar(15) as (concat(cnt_comuna_cnp, cnt_manzana_cnp, cnt_predio_cnp))
 );
 
+alter table stg_contribucion add index idx_stgcnt_cmn(cnt_comuna_actual);
+alter table stg_contribucion add index idx_stgcnt_rol(rol);
+
 create table stg_linea -- BRMAELINPRE
 (
     dec_cmn_cnp varchar(5),
@@ -126,6 +131,8 @@ create table stg_linea -- BRMAELINPRE
     det_aj_fac_excep decimal(4,2),
     det_aj_cod_excep varchar(2)
 );
+
+alter table stg_linea add index idx_stgpre_cmn(dec_cmn_cnp);
 
 create table stg_predio -- BRMAEPREEAC
 (
@@ -172,6 +179,9 @@ create table stg_predio -- BRMAEPREEAC
     de_marca_mun varchar(3),
     de_sup_terreno decimal(12,2)
 );
+
+alter table stg_predio add index idx_stgpre_cmn(de_cmn_cnp);
+alter table stg_predio add index idx_stgpre_rol(rol);
 
 create table stg_sim_bien_comun -- SIMPARBCM
 (

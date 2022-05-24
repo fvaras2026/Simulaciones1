@@ -97,7 +97,7 @@ begin
                de_ind_abandono,
                de_per_ini_stasa,
                de_ia_per_term
-          from stg_predio
+          from avaluo20_stage.stg_predio
          where de_cmn_cnp = l_cod_comuna;
  
         insert into log(texto) values(concat('insert into predio realizado para comuna ', l_cod_comuna));

@@ -385,7 +385,7 @@ create table predio
     avaluo_afecto decimal(20,0) as (avaluo_total - avaluo_exento),
     afecto decimal(1,0) as (case when avaluo_afecto > 0 then 1 else 0 end),
 
-    hay_reavaluo decimal(1,0) not null,
+    hay_reavaluo decimal(1,0),
     anulacion_sobretasa varchar(5),
     tipo_abandono varchar(5),
     inicio_sobretasa decimal(5,0),
