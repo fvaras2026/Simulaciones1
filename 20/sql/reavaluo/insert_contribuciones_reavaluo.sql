@@ -1,12 +1,12 @@
 use avaluo20;
 
 delimiter ;
-drop procedure if exists insert_sim_contribuciones;
+drop procedure if exists insert_contribuciones_reavaluo;
 
 delimiter //
 create 
 -- definer = jnavarro 
-procedure insert_sim_contribuciones(
+procedure insert_contribuciones_reavaluo(
     p_id_simulacion int
 )
 modifies sql data
@@ -27,42 +27,53 @@ begin
             leave read_loop;
         end if;
 
-        -- insert into predio
-        insert into sim_contribuciones2(
+        insert into avaluo20.contribucion(
                id_simulacion,
                rol,
-               cnt_pre_avl_total,
-               cnt_pre_avl_exento,
-               cnt_pre_avl_afecto,
-               cnt_pre_avl_exe_ajus,
-               cnt_reav_avl_total,
-               cnt_reav_avl_exento,
-               cnt_reav_avl_afecto,
-               cnt_pre_neta,
-               cnt_pre_adic,
-               cnt_pre_sobretasa,
-               cnt_pre_st_0275,
-               cnt_pre_cuota_compara,
-               cnt_pre_cbase,
-               cnt_ind_cbase,
-               cnt_pre_tot_pago,
-               cnt_pre_concepto,
-               cont_sin_benef_alza_gradual,
-               cont_adicional,
-               cont_sobretasa_ext,
-               cont_neta_bam,
-               cont_neta_1_ext,
-               cont_neta_2_ext,
-               cont_cuota1_concepto,
-               cont_cuota2_concepto,
+               cod_comuna,
+               manzana,
+               num_predio,
+               ano_vigencia_desde,
+               cod_destino,
+               avaluo_total_anterior,
+               avaluo_exento_anterior,
+               avaluo_exento_anterior_ajustado,
+               avaluo_afecto_anterior,
+               avaluo_total,
+               avaluo_exento,
+               avaluo_afecto,
+               cuota_neta_anterior,
+               cuota_adicional_anterior,
+               cuota_sobretasa_anterior,
+               cuota_sobretasa_0275_anterior,
+               cuota_comparacion,
+               cuota_base_anterior,
+               cuota_base_anterior_ind,
+               cuota_anterior,
+               concepto_giro_anterior,
+               cuota_sin_benef_alza_gradual,
+               cuota_adicional,
+               cuota_sobretasa_ext,
+               cuota_neta_bam,
+               cuota_neta1_ext,
+               cuota1_concepto,
                cuota1_ext,
+               cuota_neta2_ext,
+               cuota2_concepto,
                cuota2_ext)
         select p_id_simulacion,
-               coalesce(rcc.rol_cnp, concat(c.cnt_comuna_actual, c.cnt_manzana_actual, c.cnt_predio_actual)),
+               coalesce(concat(c.cnt_comuna_cnp, c.cnt_manzana_cnp, c.cnt_predio_cnp),
+                        rcc.rol_cnp, 
+                        concat(c.cnt_comuna_actual, c.cnt_manzana_actual, c.cnt_predio_actual)),
+               c.cnt_comuna_actual,
+               c.cnt_manzana_actual,
+               c.cnt_predio_actual,               
+               p.ano_vigencia_desde,
+               c.cnt_cod_dst,
                c.cnt_pre_avl_total,
                c.cnt_pre_avl_exento,
-               c.cnt_pre_avl_afecto,
                c.cnt_pre_avl_exe_ajus,
+               c.cnt_pre_avl_afecto,
                c.cnt_reav_avl_total,
                c.cnt_reav_avl_exento,
                c.cnt_reav_avl_afecto,
@@ -80,17 +91,22 @@ begin
                c.cnt_reav1_sobretasa,
                c.cnt_contrib_bam,
                c.cnt_reav1_neta,
-               c.cnt_reav2_neta,
                c.cnt_reav1_concepto,
-               c.cnt_reav2_concepto,
                c.cnt_reav1_tot_pago,
+               c.cnt_reav2_neta,
+               c.cnt_reav2_concepto,
                c.cnt_reav2_tot_pago
-          from stg_contribucion c
-          left join rol_cambio_comuna rcc
+          from avaluo20_stage.stg_contribucion c
+          left join avaluo20.rol_cambio_comuna rcc
                 on rcc.rol_actual = concat(c.cnt_comuna_actual, c.cnt_manzana_actual, c.cnt_predio_actual)
+          left join avaluo20.predio p
+                on p.id_simulacion = p_id_simulacion
+               and p.rol = coalesce(concat(c.cnt_comuna_cnp, c.cnt_manzana_cnp, c.cnt_predio_cnp),
+                                    rcc.rol_cnp, 
+                                    concat(c.cnt_comuna_actual, c.cnt_manzana_actual, c.cnt_predio_actual))
          where c.cnt_comuna_actual = l_cod_comuna;
  
-        insert into log(texto) values(concat('insert into sim_contribuciones2 realizado ', l_cod_comuna));
+        insert into avaluo20.log(texto) values(concat('insert into avaluo20.contribucion realizado, comuna ', l_cod_comuna));
         commit;
 
     end loop;

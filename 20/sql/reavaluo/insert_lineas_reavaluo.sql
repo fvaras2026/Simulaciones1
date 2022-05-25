@@ -30,7 +30,7 @@ begin
     declare continue handler for not found set l_done = true;
     
     select coalesce(max(l.cod_comuna), '0')
-      from sim_linea l
+      from linea l
      where l.id_simulacion = p_id_simulacion
       into l_cod_comuna_cargado;
 
@@ -100,7 +100,10 @@ begin
                p.cod_destino,
                l.dec_cod_dst,
                l.dec_cod_cls_cons,
-               convert(l.dec_cod_cld_cons, decimal(2,0)) calidad,               
+               convert(l.dec_cod_cld_cons, decimal(2,0)) calidad, 
+               coalesce(case when l.dec_tipo_lin = 'C' then 
+                   cast(coalesce(case when l.dec_sup_vol regexp '^[0-9,.]+$' = 0 then '0' else l.dec_sup_vol end, '0') as decimal(11,2)) 
+                   else l.des_sup end, 0) as superficie,
                convert(l.dec_nro_piso, decimal(3,0)) numero_piso,
                l.det_frn,
                convert(l.det_fondo, decimal(9,0)) fondo,

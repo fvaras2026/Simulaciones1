@@ -317,6 +317,7 @@ create table predio
     otro varchar(4),
     
     -- datos de linea de terreno
+    cod_ah_anterior varchar(6), -- ah de linea de terreno, de parte, o de bien comun
     cod_ah varchar(6), -- ah de linea de terreno, de parte, o de bien comun
     factor_altura decimal(5,2),
     cod_excepcion varchar(5),

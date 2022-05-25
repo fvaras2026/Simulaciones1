@@ -43,6 +43,7 @@ begin
                eac_base,
                tipo,
                tiene_bien_comun,
+               cod_ah_anterior,
                cod_ah,
                cod_destino,
                cod_ubicacion,
@@ -92,6 +93,7 @@ begin
                case when s.de_ind_tiene_bcm = 'S' then 1 
                     else null 
                end,
+               p.cod_ah,
                s.de_area_homogenea,
                s.de_cod_dst,
                s.de_ubc,

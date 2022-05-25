@@ -82,3 +82,5 @@ create table rol_cambio_comuna
     num_predio_actual varchar(5) not null,
     primary key (rol_cnp)
 );
+
+alter table rol_cambio_comuna add index idx_rcc_actual(rol_actual);
