@@ -1,3 +1,5 @@
+use avaluo20;
+
 delimiter ;
 drop procedure if exists insert_reavaluo;
 
@@ -9,36 +11,34 @@ procedure insert_reavaluo(
 )
 modifies sql data
 begin
-    call insert_simulacion(
+    declare l_id_simulacion int;
+
+    call avaluo20.insert_simulacion(
             p_simulacion,
             'I', -- origen: informatica
             'P', -- tipo: poblamiento
             concat('catastro simulacion ', convert(p_simulacion, char)),
             l_id_simulacion);
-    insert into log(texto) values('simulacion insertada');
+    insert into avaluo20.log(texto) values('simulacion insertada');
     commit;
     
-    call insert_parametros(l_id_simulacion);
-    insert into log(texto) values('parametros insertados');
+    call avaluo20.insert_parametros(l_id_simulacion);
+    insert into avaluo20.log(texto) values('parametros insertados');
     commit;
 
-    call insert_rea_predios(l_id_simulacion);
-    insert into log(texto) values('predios reavaluo insertados');
+    call avaluo20.insert_predios_reavaluo(l_id_simulacion);
+    insert into avaluo20.log(texto) values('predios reavaluo insertados');
+    commit;
+
+    call avaluo20.insert_bienes_comunes_reavaluo(l_id_simulacion);
+    insert into avaluo20.log(texto) values('bienes comunes reavaluo insertados');
+    commit;
+
+    call avaluo20.insert_lineas_reavaluo(l_id_simulacion);
+    insert into avaluo20.log(texto) values('lineas reavaluo insertadas');
     commit;
 
     /*
-    call insert_sim_bienes_comunes(p_id_simulacion);
-    insert into log(texto) values('bienes comunes reavaluo insertados');
-    commit;
-
-    call update_sim_predios(p_id_simulacion);
-    insert into log(texto) values('predios actualizados');
-    commit;
-
-    call insert_sim_lineas(p_id_simulacion);
-    insert into log(texto) values('lineas insertadas');
-    commit;
-
     call registra_rol_actual(p_id_simulacion);
     insert into log(texto) values('rol actual registrado');
     commit;
@@ -52,7 +52,7 @@ begin
     commit;
     */
 
-    insert into log(texto) values('simulacion cargada');
+    insert into avaluo20.log(texto) values('simulacion cargada');
     commit;
 end;
 //

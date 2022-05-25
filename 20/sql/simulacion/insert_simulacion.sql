@@ -15,8 +15,6 @@ procedure insert_simulacion(
 )
 modifies sql data
 begin
-    declare l_id_simulacion int;
-
     insert into simulacion(
            eac,
            origen,

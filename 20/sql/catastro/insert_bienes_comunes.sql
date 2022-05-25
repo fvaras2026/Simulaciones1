@@ -19,9 +19,6 @@ begin
       order by cod_comuna;
     declare continue handler for not found set l_done = true;
 
-    insert into log(texto) values('insert_bienes_comunes() operando...');
-    commit;
-
     open l_cur_comuna;
     read_loop: 
     loop
@@ -30,9 +27,6 @@ begin
         if l_done then
             leave read_loop;
         end if;
-
-        insert into log(texto) values(concat('insert into participacion_bien_comun operando, comuna ', l_cod_comuna));
-        commit;
 
         /*
         -- considera la definicion mas nueva, entre 11 y 12
@@ -79,12 +73,15 @@ begin
          where p.id_simulacion = p_id_simulacion
            and p.cod_comuna = l_cod_comuna;
 
-        insert into log(texto) values(concat('insert into bien_comun realizado, comuna ', l_cod_comuna));
+        insert into avaluo20.log(texto) values(concat('insert into bien_comun realizado, comuna ', l_cod_comuna));
         commit;
 
     end loop;
     
     close l_cur_comuna;
+    
+    insert into avaluo20.log(texto) values('insert_bienes_comunes finalizado');
+    commit;
 end;
 //
 

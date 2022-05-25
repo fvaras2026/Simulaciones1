@@ -43,6 +43,7 @@ begin
                eac_base,
                tipo,
                tiene_bien_comun,
+               cod_ah,
                cod_destino,
                cod_ubicacion,
                superficie,
@@ -91,6 +92,7 @@ begin
                case when s.de_ind_tiene_bcm = 'S' then 1 
                     else null 
                end,
+               s.de_area_homogenea,
                s.de_cod_dst,
                s.de_ubc,
                s.de_sup_terreno,
@@ -104,10 +106,10 @@ begin
                nullif(s.de_ano_ter_exen_2, 0) de_ano_ter_exen_2,
                -- coalesce(porc_exe_2 / 100.0, 0),
                s.de_otro,
-               p.avaluo_terreno,      -- avaluo terreno anterior
-               p.avaluo_construccion, -- avaluo construccion anterior
-               p.avaluo_total,        -- avaluo total anterior
-               p.avaluo_exento,       -- avaluo exento anterior
+               round(e.factor_actualizacion * p.avaluo_terreno),      -- avaluo terreno anterior
+               round(e.factor_actualizacion * p.avaluo_construccion), -- avaluo construccion anterior
+               round(e.factor_actualizacion * p.avaluo_total),        -- avaluo total anterior
+               round(e.factor_actualizacion * p.avaluo_exento),       -- avaluo exento anterior
                coalesce(s.de_mon_avl_ter, 0),
                coalesce(s.de_mon_avl_con, 0),
                coalesce(s.de_mon_avl_glo, 0),
@@ -131,6 +133,9 @@ begin
           join avaluo20.predio p
                 on p.id_simulacion = c.id
                and p.rol = concat(s.de_cmn_cnp, s.de_mnz_cnp, s.de_prd_cnp)
+          join avaluo20.eac_base e 
+                on e.eac_base = p.eac_base
+               and e.eac = r.eac
          where s.de_cmn_cnp = l_cod_comuna;
 
         insert into log(texto) values(concat('insert into predio realizado para comuna ', l_cod_comuna));
@@ -139,9 +144,6 @@ begin
     end loop;
     
     close l_cur_comuna;
-
-    insert into log(texto) values(concat('insert into predio realizado'));
-    commit;
 
     /*
 	-- se actualiza cuota_comparacion y hay_sobretasa,

@@ -42,6 +42,7 @@ begin
                eac_base,
                tipo,
                tiene_bien_comun,
+               cod_ah,
                cod_destino,
                cod_ubicacion,
                superficie,
@@ -77,6 +78,7 @@ begin
                case when de_ind_tiene_bcm = 'S' then 1 
                     else null 
                end,
+               de_area_homogenea,
                de_cod_dst,
                de_ubc,
                de_sup_terreno,

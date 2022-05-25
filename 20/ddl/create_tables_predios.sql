@@ -4,7 +4,7 @@ use avaluo20;
 
 drop table if exists contribucion cascade;
 drop table if exists linea cascade;
-drop table if exists participacion_bien_comun cascade;
+drop table if exists bien_comun cascade;
 drop table if exists predio cascade;
 
 -- create tables

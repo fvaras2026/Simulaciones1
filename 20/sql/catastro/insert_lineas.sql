@@ -11,9 +11,9 @@ procedure insert_lineas(
 )
 modifies sql data
 begin
-    declare c_cod_comuna varchar(5);
-    declare done int default false;
-    declare cur_comuna cursor for
+    declare l_cod_comuna varchar(5);
+    declare l_done int default false;
+    declare l_cur_comuna cursor for
      select cod_comuna
        from comuna
     /*   
@@ -25,14 +25,14 @@ begin
     */
      order by cod_comuna;
 
-    declare continue handler for not found set done = true;
+    declare continue handler for not found set l_done = true;
     
-    open cur_comuna;
+    open l_cur_comuna;
     read_loop: 
     loop
         
-        fetch cur_comuna into c_cod_comuna;
-        if done then
+        fetch l_cur_comuna into l_cod_comuna;
+        if l_done then
             leave read_loop;
         end if;
 
@@ -82,7 +82,9 @@ begin
                l.dec_cod_dst,
                l.dec_cod_cls_cons,
                convert(l.dec_cod_cld_cons, decimal(2,0)) calidad_catastro,
-               case when l.dec_tipo_lin = 'C' then if((l.dec_sup_vol regexp '^[0-9,.]+$') = 0, 0, l.dec_sup_vol) else l.des_sup end as superficie,
+               coalesce(case when l.dec_tipo_lin = 'C' then 
+                   cast(coalesce(case when l.dec_sup_vol regexp '^[0-9,.]+$' = 0 then '0' else l.dec_sup_vol end, '0') as decimal(11,2)) 
+                   else l.des_sup end, 0) as superficie,
                convert(l.dec_nro_piso, decimal(3,0)) numero_piso,
                l.det_frn,
                convert(l.det_fondo, decimal(9,0)) fondo,
@@ -100,35 +102,34 @@ begin
                l.dec_cod_cnd_esp,
                l.dec_avaluo
           from avaluo20_stage.stg_linea l
-          join predio p
+          join avaluo20.predio p
                 on p.id_simulacion = p_id_simulacion
                and p.rol = concat(l.dec_cmn_cnp, l.dec_mnz_cnp, l.dec_prd_cnp) 
-         where l.dec_cmn_cnp = c_cod_comuna;
+         where l.dec_cmn_cnp = l_cod_comuna;
  
-        insert into log(texto) values(concat('insert into linea realizado para comuna ', c_cod_comuna));
-        commit;
-
-        -- para predios con superficie null
-        update predio p
-           set p.superficie = (select coalesce(sum(l.superficie), 0)
-                                 from linea l
-                                where l.id_simulacion = p_id_simulacion
-                                  and l.rol = p.rol
-                                  and l.tipo_terreno = 1)
-         where p.id_simulacion = p_id_simulacion
-           and p.superficie is null;
- 
-        insert into log(texto) values(concat('update predio set superficie=... realizado para comuna ', c_cod_comuna));
+        insert into avaluo20.log(texto) values(concat('insert into linea realizado para comuna ', l_cod_comuna));
         commit;
     end loop;
     
-    close cur_comuna;
+    close l_cur_comuna;
     
-    -- correcciones a archivos de entrada
-    update linea set superficie = 10 where id_simulacion = p_id_simulacion and rol = '053020120300131' and tipo = 'CO' and num_linea = 1;
-    update linea set superficie = 15 where id_simulacion = p_id_simulacion and rol = '082060007600027' and tipo = 'CO' and num_linea = 1;
-    update linea set superficie = 10 where id_simulacion = p_id_simulacion and rol = '151050511600482' and tipo = 'CO' and num_linea = 1;
+    -- para predios con superficie null
+    update avaluo20.predio p
+       set p.superficie = (select coalesce(sum(l.superficie), 0)
+                             from linea l
+                            where l.id_simulacion = p_id_simulacion
+                              and l.rol = p.rol
+                              and l.tipo_terreno = 1)
+     where p.id_simulacion = p_id_simulacion
+       and p.superficie is null;
+ 
+    insert into avaluo20.log(texto) values('update predio set superficie=... where superficie is null');
+    commit;
 
+    -- correcciones a archivos de entrada
+    update avaluo20.linea set superficie = 10 where id_simulacion = p_id_simulacion and rol = '053020120300131' and tipo = 'CO' and num_linea = 1;
+    update avaluo20.linea set superficie = 15 where id_simulacion = p_id_simulacion and rol = '082060007600027' and tipo = 'CO' and num_linea = 1;
+    update avaluo20.linea set superficie = 10 where id_simulacion = p_id_simulacion and rol = '151050511600482' and tipo = 'CO' and num_linea = 1;
 end;
 //
 
