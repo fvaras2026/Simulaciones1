@@ -16,11 +16,11 @@ begin
     declare l_cur_comuna cursor for
      select cod_comuna
        from comuna
-      /* where cod_comuna in ('01201',   -- Iquique
+      where cod_comuna in ('01201',   -- Iquique
                            '01211',   -- Alto Hospicio
                            '03201',   -- Copiapo
                            '05301',   -- Valparaiso
-                           '14505')   -- Padre Hurtado */
+                           '14505')   -- Padre Hurtado
       order by cod_comuna;
     declare continue handler for not found set l_done = true;
     
@@ -62,7 +62,13 @@ begin
                anulacion_sobretasa,
                tipo_abandono,
                inicio_sobretasa,
-               fin_sobretasa)
+               fin_sobretasa,
+
+               -- otros
+               factor_avaluo_global,
+               hay_reavaluo,
+               hay_sobretasa
+               )
         select p_id_simulacion,
                concat(de_cmn_cnp, de_mnz_cnp, de_prd_cnp) as rol,
                de_cmn_cnp,
@@ -98,7 +104,12 @@ begin
                de_tip_anul_sobret,
                de_ind_abandono,
                de_per_ini_stasa,
-               de_ia_per_term
+               de_ia_per_term,
+
+               -- otros
+               1, -- factor avaluo global
+               0, -- hay reavaluo
+               0  -- hay sobretasa
           from avaluo20_stage.stg_predio
          where de_cmn_cnp = l_cod_comuna;
  

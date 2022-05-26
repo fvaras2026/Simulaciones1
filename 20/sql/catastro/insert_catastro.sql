@@ -38,6 +38,14 @@ begin
     insert into log(texto) values('lineas insertadas');
     commit;
 
+    call registra_factores_predios(l_id_simulacion);
+    insert into log(texto) values('factores asociados a predios');
+    commit;
+
+    call calcula_factor_exencion(l_id_simulacion);
+    insert into log(texto) values('factores exencion registrados');
+    commit;
+
     -- insert into catastro
     insert into log(texto) values('catastro insertado');
     commit;

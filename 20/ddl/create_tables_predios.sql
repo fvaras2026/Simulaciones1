@@ -298,20 +298,20 @@ create table predio
     piso_maximo decimal(3,0) not null,
     cod_exencion1 varchar(5),
     ano_exencion1 decimal(4,0),
-    factor_exencion1 decimal(4,2) not null default 0,
+    factor_exencion1 decimal(10,6) not null default 0,
     cod_exencion2 varchar(5),
     ano_exencion2 decimal(4,0),
-    factor_exencion2 decimal(4,2) not null default 0,
-    cod_exencion_particular varchar(5), -- se obtiene de exencion_predio
-    factor_exencion_particular decimal(4,2), -- se obtiene de exencion_predio
-    factor_exencion decimal(4,2) as (
-        greatest(factor_exencion1, factor_exencion2, coalesce(factor_exencion_particular, 0))),
+    factor_exencion2 decimal(10,6) not null default 0,
+    cod_exencion_ext varchar(5), -- se obtiene de exencion_predio
+    factor_exencion_ext decimal(10,6), -- se obtiene de exencion_predio
+    factor_exencion decimal(10,6) as (
+        greatest(factor_exencion1, factor_exencion2, coalesce(factor_exencion_ext, 0))),
     cod_exencion varchar(5) as (
         case factor_exencion
              when 0 then null
              when factor_exencion1 then cod_exencion1
              when factor_exencion2 then cod_exencion2
-             when factor_exencion_particular then cod_exencion_particular
+             when factor_exencion_ext then cod_exencion_ext
              else null
         end),
     otro varchar(4),
@@ -397,6 +397,8 @@ create table predio
     cuota_sin_benef_alza_gradual decimal(20,0),
     primary key (id_simulacion, rol)
 );
+
+alter table predio add index idx_predio_cmn(id_simulacion, cod_comuna);
 
 -- create foreign keys
 

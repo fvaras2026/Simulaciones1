@@ -16,11 +16,11 @@ begin
     declare l_cur_comuna cursor for
      select cod_comuna
        from comuna
-      /* where cod_comuna in ('01201',   -- Iquique
+      where cod_comuna in ('01201',   -- Iquique
                            '01211',   -- Alto Hospicio
                            '03201',   -- Copiapo
                            '05301',   -- Valparaiso
-                           '14505')   -- Padre Hurtado */
+                           '14505')   -- Padre Hurtado
       order by cod_comuna;
     declare continue handler for not found set l_done = true;
     
@@ -84,7 +84,7 @@ begin
                s.de_mnz_cnp,
                s.de_prd_cnp,
                case when s.de_rol_cnp_padre != '000000000000000' then s.de_rol_cnp_padre else null end,
-               s.de_cod_eac,
+               p.eac_base,
                case when s.de_ind_es_bcm    = 'S' then 'BC'
                     when s.de_ind_prd_padre = 'S' then 'RP'
                     when s.de_eac_padre <> '00'   then 'PA'

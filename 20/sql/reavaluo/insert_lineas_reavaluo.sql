@@ -18,13 +18,11 @@ begin
      select cod_comuna
        from comuna
       where cod_comuna > l_cod_comuna_cargado
-    /*
-      where cod_comuna in ('01201',   -- Iquique
+        and cod_comuna in ('01201',   -- Iquique
                            '01211',   -- Alto Hospicio
                            '03201',   -- Copiapo
                            '05301',   -- Valparaiso
                            '14505')   -- Padre Hurtado
-    */
     order by cod_comuna;
     
     declare continue handler for not found set l_done = true;

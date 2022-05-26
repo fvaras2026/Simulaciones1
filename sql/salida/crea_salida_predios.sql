@@ -352,7 +352,7 @@ begin
                e.factor_actualizacion * pe.avaluo_terreno,
                e.factor_actualizacion * pe.avaluo_construccion,
                e.factor_actualizacion * pe.avaluo_global,
-               e.factor_actualizacion * sp.factor_avaluo_global,
+               e.factor_actualizacion * sp.factor_avaluo_global, -- TODO: revisar si esta bien multiplicar el factor
                e.factor_actualizacion * sp.avaluo_partes,
                e.factor_actualizacion * sp.avaluo_bienes_comunes,
                e.factor_actualizacion * pe.avaluo_total_anterior as avaluo_total,
