@@ -2,6 +2,7 @@ use avaluo20;
 
 delimiter ;
 drop procedure if exists insert_predios;
+drop procedure if exists insert_predios_comuna;
 
 delimiter //
 create 
@@ -32,87 +33,8 @@ begin
             leave read_loop;
         end if;
 
-        insert into predio(
-               id_simulacion,
-               rol,
-               cod_comuna,
-               manzana,
-               num_predio,
-               rol_padre,
-               eac_base,
-               tipo,
-               tiene_bien_comun,
-               cod_ah,
-               cod_destino,
-               cod_ubicacion,
-               superficie,
-               ano_vigencia_desde,
-               ano_vigencia_hasta,
-               piso_maximo,
-               cod_exencion1,
-               ano_exencion1,
-               cod_exencion2,
-               ano_exencion2,
-               otro,
-               avaluo_terreno,
-               avaluo_construccion,
-               avaluo_global,
-               avaluo_total_ext,
-               avaluo_exento_ext,
-               anulacion_sobretasa,
-               tipo_abandono,
-               inicio_sobretasa,
-               fin_sobretasa,
+        call insert_predios_comuna(p_id_simulacion, l_cod_comuna);
 
-               -- otros
-               factor_avaluo_global,
-               hay_reavaluo,
-               hay_sobretasa
-               )
-        select p_id_simulacion,
-               concat(de_cmn_cnp, de_mnz_cnp, de_prd_cnp) as rol,
-               de_cmn_cnp,
-               de_mnz_cnp,
-               de_prd_cnp,
-               case when de_rol_cnp_padre != '000000000000000' then de_rol_cnp_padre else null end,
-               de_cod_eac,
-               case when de_ind_es_bcm    = 'S' then 'BC'
-                    when de_ind_prd_padre = 'S' then 'RP'
-                    when de_eac_padre <> '00'   then 'PA'
-                    else 'RI' 
-               end,
-               case when de_ind_tiene_bcm = 'S' then 1 
-                    else null 
-               end,
-               de_area_homogenea,
-               de_cod_dst,
-               de_ubc,
-               de_sup_terreno,
-               nullif(ano_vigencia_desde, 0),
-               nullif(ano_vigencia_hasta, 0),
-               de_piso_max,
-               nullif(de_cod_exen_1, '000') de_cod_exen_1,
-               nullif(de_ano_ter_exen_1, 0) de_ano_ter_exen_1,
-               nullif(de_cod_exen_2, '000') de_cod_exen_2,
-               nullif(de_ano_ter_exen_2, 0) de_ano_ter_exen_2,
-               de_otro,
-               coalesce(de_mon_avl_ter, 0),
-               coalesce(de_mon_avl_con, 0),
-               coalesce(de_mon_avl_glo, 0),
-               coalesce(de_mon_avl_tot, 0),
-               coalesce(de_mon_avl_exe, 0),
-               de_tip_anul_sobret,
-               de_ind_abandono,
-               de_per_ini_stasa,
-               de_ia_per_term,
-
-               -- otros
-               1, -- factor avaluo global
-               0, -- hay reavaluo
-               0  -- hay sobretasa
-          from avaluo20_stage.stg_predio
-         where de_cmn_cnp = l_cod_comuna;
- 
         insert into log(texto) values(concat('insert into predio realizado para comuna ', l_cod_comuna));
         commit;
 
@@ -122,6 +44,101 @@ begin
 
     insert into log(texto) values('insert_predios() realizado');
     commit;
+end;
+//
+
+create 
+-- definer = jnavarro 
+procedure insert_predios_comuna(
+    p_id_simulacion int,
+    p_cod_comuna_cnp int
+)
+modifies sql data
+begin
+    insert into predio(
+           id_simulacion,
+           rol,
+           cod_comuna,
+           manzana,
+           num_predio,
+           rol_padre,
+           eac_base,
+           tipo,
+           tiene_bien_comun,
+           cod_ah,
+           cod_destino,
+           cod_ubicacion,
+           superficie,
+           ano_vigencia_desde,
+           ano_vigencia_hasta,
+           piso_maximo,
+           cod_exencion1,
+           ano_exencion1,
+           cod_exencion2,
+           ano_exencion2,
+           otro,
+           avaluo_terreno,
+           avaluo_construccion,
+           avaluo_global,
+           avaluo_total_ext,
+           avaluo_exento_ext,
+           anulacion_sobretasa,
+           tipo_abandono,
+           inicio_sobretasa,
+           fin_sobretasa,
+
+           -- otros
+           factor_avaluo_global,
+           hay_reavaluo,
+           hay_sobretasa
+           )
+    select p_id_simulacion,
+           concat(p.de_cmn_cnp, p.de_mnz_cnp, p.de_prd_cnp) as rol,
+           coalesce(rcc.cod_comuna_actual, p.de_cmn_cnp),
+           coalesce(rcc.manzana_actual, p.de_mnz_cnp),
+           coalesce(rcc.num_predio_actual, p.de_prd_cnp),
+           case when p.de_rol_cnp_padre != '000000000000000' then p.de_rol_cnp_padre else null end,
+           p.de_cod_eac,
+           case when p.de_ind_es_bcm    = 'S' then 'BC'
+                when p.de_ind_prd_padre = 'S' then 'RP'
+                when p.de_eac_padre <> '00'   then 'PA'
+                else 'RI' 
+           end,
+           case when p.de_ind_tiene_bcm = 'S' then 1 
+                else null 
+           end,
+           p.de_area_homogenea,
+           p.de_cod_dst,
+           p.de_ubc,
+           p.de_sup_terreno,
+           nullif(p.ano_vigencia_desde, 0),
+           nullif(p.ano_vigencia_hasta, 0),
+           p.de_piso_max,
+           nullif(p.de_cod_exen_1, '000') de_cod_exen_1,
+           nullif(p.de_ano_ter_exen_1, 0) de_ano_ter_exen_1,
+           nullif(p.de_cod_exen_2, '000') de_cod_exen_2,
+           nullif(p.de_ano_ter_exen_2, 0) de_ano_ter_exen_2,
+           p.de_otro,
+           coalesce(p.de_mon_avl_ter, 0),
+           coalesce(p.de_mon_avl_con, 0),
+           coalesce(p.de_mon_avl_glo, 0),
+           coalesce(p.de_mon_avl_tot, 0),
+           coalesce(p.de_mon_avl_exe, 0),
+           p.de_tip_anul_sobret,
+           p.de_ind_abandono,
+           p.de_per_ini_stasa,
+           p.de_ia_per_term,
+
+           -- otros
+           1, -- factor avaluo global
+           0, -- hay reavaluo
+           0  -- hay sobretasa
+      from avaluo20_stage.stg_predio p
+      left join avaluo20.rol_cambio_comuna rcc
+            on rcc.cod_comuna_cnp = p.de_cmn_cnp
+           and rcc.manzana_cnp = p.de_mnz_cnp
+           and rcc.num_predio_cnp = p.de_prd_cnp
+     where p.de_cmn_cnp = p_cod_comuna_cnp;
 end;
 //
 

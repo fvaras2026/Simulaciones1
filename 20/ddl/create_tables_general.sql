@@ -84,3 +84,4 @@ create table rol_cambio_comuna
 );
 
 alter table rol_cambio_comuna add index idx_rcc_actual(rol_actual);
+alter table rol_cambio_comuna add index idx_rcc_cnp(cod_comuna_cnp, manzana_cnp, num_predio_cnp);
