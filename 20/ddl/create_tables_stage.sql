@@ -241,6 +241,7 @@ create table stg_sim_linea -- SIMLINPRE
 );
 
 alter table stg_sim_linea add index idx_stgslin_cmn(dec_cmn_cnp);
+alter table stg_sim_linea add index idx_stgslin_rol(dec_cmn_cnp, dec_mnz_cnp, dec_prd_cnp);
 
 create table stg_sim_predio
 (

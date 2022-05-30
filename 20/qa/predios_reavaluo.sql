@@ -1,0 +1,120 @@
+-- predios:
+
+-- valores globales, version 1.0 y 2.0
+select 10 version,
+       p.cod_comuna_actual cod_comuna,
+       sum(p.avaluo_lineas_terreno) avaluo_terreno,
+       sum(p.avaluo_lineas_construccion) avaluo_construccion,
+       sum(p.avaluo_total) avaluo_total,
+       sum(p.avaluo_exento) avaluo_exento
+  from avaluo.sim_predio p
+ where p.id_simulacion = 101
+   and p.cod_comuna_actual in ('01201',   -- Iquique
+                               '01211',   -- Alto Hospicio
+                               '03201',   -- Copiapo
+                               '05301',   -- Valparaiso
+                               '14505')   -- Padre Hurtado)
+ group by p.cod_comuna_actual
+ union
+select 20 version,
+       cod_comuna,
+       sum(avaluo_terreno) avaluo_terreno,
+       sum(avaluo_construccion) avaluo_construccion,
+       sum(avaluo_total) avaluo_total,
+       sum(avaluo_exento) avaluo_exento
+  from avaluo20.predio
+ where id_simulacion = 8
+ group by cod_comuna
+ order by 2, 1;
+
+-- diferencias valores globales, version 1.0 y 2.0
+select *
+  from (
+select 10 version,
+       p.cod_comuna_actual cod_comuna,
+       sum(p.avaluo_lineas_terreno) avaluo_terreno,
+       sum(p.avaluo_lineas_construccion) avaluo_construccion,
+       sum(p.avaluo_total) avaluo_total,
+       sum(p.avaluo_exento) avaluo_exento
+  from avaluo.sim_predio p
+ where p.id_simulacion = 101
+   and p.cod_comuna_actual in ('01201',   -- Iquique
+                               '01211',   -- Alto Hospicio
+                               '03201',   -- Copiapo
+                               '05301',   -- Valparaiso
+                               '14505')   -- Padre Hurtado)
+ group by p.cod_comuna_actual) x10
+ join (
+select 20 version,
+       cod_comuna,
+       sum(avaluo_terreno) avaluo_terreno,
+       sum(avaluo_construccion) avaluo_construccion,
+       sum(avaluo_total) avaluo_total,
+       sum(avaluo_exento) avaluo_exento
+  from avaluo20.predio
+ where id_simulacion = 8
+ group by cod_comuna) x20
+
+    on x20.cod_comuna = x10.cod_comuna
+   and (x20.avaluo_terreno != x10.avaluo_terreno or
+        x20.avaluo_construccion != x10.avaluo_construccion or
+        x20.avaluo_total != x10.avaluo_total or
+        x20.avaluo_exento != x10.avaluo_exento);
+
+-- diferencias en factor_altura, cod_excepcion, factor_excepcion
+select p.cod_comuna_actual cod_comuna,
+       count(*)
+  from avaluo.sim_predio p
+  join avaluo20.predio p20
+        on p20.id_simulacion = 8
+       and p20.rol = p.rol 
+       and (coalesce(p20.factor_altura, -2) != coalesce(p.factor_altura, -2) or
+            coalesce(p20.cod_excepcion, '-') != coalesce(p.cod_excepcion, '-') or
+            coalesce(p20.factor_excepcion, -2) != coalesce(p.factor_excepcion, -2))
+ where p.id_simulacion = 101
+   and p.cod_comuna_actual in ('01201',   -- Iquique
+                               '01211',   -- Alto Hospicio
+                               '03201',   -- Copiapo
+                               '05301',   -- Valparaiso
+                               '14505')   -- Padre Hurtado)
+ group by p.cod_comuna_actual
+ order by 1;
+
+-- diferencias en factor_altura, cod_excepcion, factor_excepcion, a nivel de predios
+select p.rol,
+       p.factor_altura, p20.factor_altura, 
+       p.cod_excepcion, p20.cod_excepcion,
+       p.factor_excepcion, p20.factor_excepcion
+  from avaluo.sim_predio p
+  join avaluo20.predio p20
+        on p20.id_simulacion = 8
+       and p20.rol = p.rol 
+       and (coalesce(p20.factor_altura, -2) != coalesce(p.factor_altura, -2) or
+            coalesce(p20.cod_excepcion, '-') != coalesce(p.cod_excepcion, '-') or
+            coalesce(p20.factor_excepcion, -2) != coalesce(p.factor_excepcion, -2))
+ where p.id_simulacion = 101
+   and p.cod_comuna_actual = '01201'
+ limit 20;
+
+-- factor_altura, cod_excepcion, factor_excepcion para predio puntual
+select lt.rol,
+       lt.num_linea,
+       lt.factor_altura,
+       lt.cod_excepcion,
+       lt.factor_excepcion
+  from avaluo20.linea lt
+ where lt.id_simulacion = 8
+   and lt.rol = '012010008500001'
+   and lt.tipo_terreno = 1;
+
+select lt.rol,
+       lt.num_linea,
+       lt.factor_altura,
+       lt.cod_excepcion,
+       lt.factor_excepcion
+  from avaluo20_stage.stg_sim_linea lt
+ where lt.dec_cmn_cnp = '01201'
+   and lt.dec_mnz_cnp = '00085'
+   and lt.dec_prd_cnp = '00001';
+
+alter table stg_sim_linea add index idx_stgslin_rol(dec_cmn_cnp, dec_mnz_cnp, dec_prd_cnp);

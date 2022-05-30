@@ -1,0 +1,126 @@
+use avaluo20;
+
+delimiter ;
+drop procedure if exists registra_ah_predios;
+drop procedure if exists registra_ah_predios_comuna;
+
+delimiter //
+create 
+-- definer = jnavarro 
+procedure registra_ah_predios(
+    p_id_simulacion int
+) modifies sql data
+begin
+    declare l_cod_comuna varchar(5);
+    declare l_done int default false;
+    declare l_cur_comuna cursor for
+     select cod_comuna
+       from comuna
+      where cod_comuna in ('01201',   -- Iquique
+                           '01211',   -- Alto Hospicio
+                           '03201',   -- Copiapo
+                           '05301',   -- Valparaiso
+                           '14505')   -- Padre Hurtado
+      order by cod_comuna;
+    declare continue handler for not found set l_done = true;
+    
+    open l_cur_comuna;
+    read_loop: 
+    loop
+        fetch l_cur_comuna into l_cod_comuna;
+        if l_done then
+            leave read_loop;
+        end if;
+
+        call registra_ah_predios_comuna(p_id_simulacion, l_cod_comuna);
+        insert into log(texto) values(concat('registra_ah_predios_comuna finalizado, comuna ', l_cod_comuna));
+        commit;
+    end loop;
+    
+    close l_cur_comuna;
+end;
+//
+
+create 
+-- definer = jnavarro 
+procedure registra_ah_predios_comuna(
+    p_id_simulacion int,
+    p_cod_comuna_actual int
+) modifies sql data
+begin
+    -- asocia a predio cod_ah de linea de terreno
+    update predio p
+      left join (
+           select lt.rol,
+                  min(lt.cod_ah) cod_ah
+             from linea lt
+            where lt.id_simulacion = p_id_simulacion
+              and lt.cod_comuna = p_cod_comuna_actual
+              and lt.tipo in ('TA','TN')
+            group by lt.rol) t
+            on t.rol = p.rol  
+       set p.cod_ah = t.cod_ah
+     where p.id_simulacion = p_id_simulacion
+       and p.cod_comuna = p_cod_comuna_actual;
+
+    insert into log(texto) values(concat('registra_ah_predios_comuna 1/3, comuna ', p_cod_comuna_actual, ' registrada'));
+
+    -- asocia a predio padre cod_ah de parte (hijo)
+    update predio p -- padre
+      join predio h -- hijo 1 (con mayor avaluo entre hijos)
+            on h.id_simulacion = p_id_simulacion
+           and h.cod_ah is not null
+           and h.tipo = 'PA'
+           and h.rol_padre = p.rol
+      left join predio h2 -- hijo 2, con mayor avaluo que hijo 1 (para indicar en where que no existe)
+            on h2.id_simulacion = p_id_simulacion
+           and h2.cod_ah is not null
+           and h2.tipo = 'PA'
+           and h2.rol_padre = p.rol
+           and h2.rol != h.rol
+           and (coalesce(h2.avaluo_total, 0) > coalesce(h.avaluo_total, 0) or
+                (coalesce(h2.avaluo_total, 0) = coalesce(h.avaluo_total, 0) and h2.rol > h.rol)
+               ) 
+       set p.cod_ah = h.cod_ah
+     where p.id_simulacion = p_id_simulacion
+       and p.cod_comuna = p_cod_comuna_actual
+       and p.cod_ah is null
+       and p.tipo = 'RP'
+       and h2.rol is null;
+
+    insert into log(texto) values(concat('registra_ah_predios_comuna 2/3, comuna ', p_cod_comuna_actual, ' registrada'));
+
+    -- asocia a predio cod_ah de bien comun
+    update predio p
+      join bien_comun bc
+            on bc.id_simulacion = p_id_simulacion
+           and bc.rol_predio = p.rol
+      join predio h -- bien comun 1 (con mayor avaluo entre bienes comunes)
+            on h.id_simulacion = p_id_simulacion
+           and h.cod_ah is not null
+           and h.tipo = 'BC'
+           and h.rol = bc.rol_bien_comun
+      left join bien_comun bc2 -- bien comun 2 (con mayor avaluo que bien comun 1, para indicar que no existe)
+            on bc2.id_simulacion = p_id_simulacion
+           and bc2.rol_predio = p.rol
+      left join predio h2
+            on h2.id_simulacion = p_id_simulacion
+           and h2.cod_ah is not null
+           and h2.tipo = 'BC'
+           and h2.rol = bc2.rol_bien_comun
+           and h2.rol != h.rol
+           and (coalesce(h2.avaluo_total * bc2.factor_prorrateo, 0) > coalesce(h.avaluo_total * bc.factor_prorrateo, 0) or
+                (coalesce(h2.avaluo_total * bc2.factor_prorrateo, 0) = coalesce(h.avaluo_total * bc.factor_prorrateo, 0) and h2.rol > h.rol)
+               ) 
+       set p.cod_ah = h.cod_ah
+     where p.id_simulacion = p_id_simulacion
+       and p.cod_comuna = p_cod_comuna_actual
+       and p.cod_ah is null
+       and p.tiene_bien_comun = 1
+       and h2.rol is null;
+
+    insert into log(texto) values(concat('registra_ah_predios_comuna 3/3, comuna ', p_cod_comuna_actual, ' registrada'));
+end;
+//
+
+delimiter ;
