@@ -56,7 +56,7 @@ begin
              from linea lt
             where lt.id_simulacion = p_id_simulacion
               and lt.cod_comuna = p_cod_comuna_actual
-              and lt.tipo in ('TA','TN')
+              and lt.tipo_terreno = 1
             group by lt.rol) t
             on t.rol = p.rol  
        set p.cod_ah = t.cod_ah

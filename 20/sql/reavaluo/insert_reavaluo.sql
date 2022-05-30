@@ -67,7 +67,11 @@ begin
     call registra_bien_comun_predios(l_id_simulacion);
     insert into log(texto) values('bien comun principal registrado');
     commit;
-    
+
+    call registra_destino_predio_lineas(l_id_simulacion);
+    insert into log(texto) values('destino predio lineas registrado');
+    commit;
+
     insert into log(texto) values('simulacion cargada');
     commit;
 end;

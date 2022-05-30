@@ -3,6 +3,8 @@ use avaluo20;
 delimiter ;
 drop procedure if exists insert_lineas;
 
+-- TODO: crear procedimiento insert_lineas_comuna
+
 delimiter //
 create 
 -- definer = jnavarro 

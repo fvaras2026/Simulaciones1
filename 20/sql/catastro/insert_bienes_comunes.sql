@@ -3,6 +3,8 @@ use avaluo20;
 delimiter ;
 drop procedure if exists insert_bienes_comunes;
 
+-- TODO: crear procedimiento insert_bienes_comunes_comuna
+
 delimiter //
 create 
 -- definer = jnavarro 
