@@ -64,6 +64,10 @@ begin
     insert into log(texto) values('area homogenea registrada');
     commit;
 
+    call registra_bien_comun_predios(l_id_simulacion);
+    insert into log(texto) values('bien comun principal registrado');
+    commit;
+    
     insert into log(texto) values('simulacion cargada');
     commit;
 end;

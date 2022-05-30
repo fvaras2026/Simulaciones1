@@ -88,6 +88,25 @@ select p.cod_comuna_actual cod_comuna,
  group by p.cod_comuna_actual
  order by 1;
 
+-- diferencias en bien_comun
+select p.cod_comuna_actual cod_comuna,
+       count(*)
+  from avaluo.sim_predio p
+  join avaluo20.predio p20
+        on p20.id_simulacion = 8
+       and p20.rol = p.rol 
+       and (coalesce(p20.rol_bc, '-') != coalesce(p.rol_bc, '-') or
+            coalesce(p20.factor_prorrateo_bc, -2) != coalesce(p.factor_prorrateo_bc, -2) or
+            coalesce(p20.avaluo_bc, -2) != coalesce(p.avaluo_bc, -2) or
+            coalesce(p20.avaluo_bc_prorrateado, -2) != coalesce(p.avaluo_bc_prorrateado, -2))
+ where p.id_simulacion = 101
+   and p.cod_comuna_actual in ('01201',   -- Iquique
+                               '01211',   -- Alto Hospicio
+                               '03201',   -- Copiapo
+                               '05301',   -- Valparaiso
+                               '14505')   -- Padre Hurtado)
+ group by p.cod_comuna_actual
+ order by 1;
 
 -- ayuda para encontrar diferencias ****************************
 
@@ -191,3 +210,21 @@ select de_cmn_cnp,
  where de_cmn_cnp = '03201'
    and ((de_mnz_cnp = '00127' and de_prd_cnp = '00021') or
         (de_mnz_cnp = '00102' and de_prd_cnp = '00001'));
+
+-- diferencias en rol_bc, a nivel de predios
+select p.rol,
+       p.rol_bc, p20.rol_bc,
+       p.factor_prorrateo_bc, p20.factor_prorrateo_bc,
+       p.avaluo_bc, p20.avaluo_bc,
+       p.avaluo_bc_prorrateado, p20.avaluo_bc_prorrateado
+  from avaluo.sim_predio p
+  join avaluo20.predio p20
+        on p20.id_simulacion = 8
+       and p20.rol = p.rol 
+       and (coalesce(p20.rol_bc, '-') != coalesce(p.rol_bc, '-') or
+            coalesce(p20.factor_prorrateo_bc, -2) != coalesce(p.factor_prorrateo_bc, -2) or
+            coalesce(p20.avaluo_bc, -2) != coalesce(p.avaluo_bc, -2) or
+            coalesce(p20.avaluo_bc_prorrateado, -2) != coalesce(p.avaluo_bc_prorrateado, -2))
+ where p.id_simulacion = 101
+   and p.cod_comuna_actual = '05301'
+ limit 20;

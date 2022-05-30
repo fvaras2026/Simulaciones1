@@ -6,6 +6,7 @@ source sql/catastro/insert_catastro.sql;
 source sql/catastro/insert_lineas.sql;
 source sql/catastro/insert_predios.sql;
 source sql/predios/registra_ah_predios.sql;
+source sql/predios/registra_bien_comun_predios.sql;
 source sql/predios/registra_factores_predios.sql;
 source sql/reavaluo/insert_bienes_comunes_reavaluo.sql;
 source sql/reavaluo/insert_contribuciones_reavaluo.sql;
