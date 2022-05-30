@@ -1,5 +1,35 @@
 -- lineas:
 
+-- valores globales
+select *
+  from (
+select 10 version,
+       p.cod_comuna_actual cod_comuna,
+       sum(case when l.tipo_terreno = 0 then l.avaluo else 0 end) avaluo_construccion,
+       sum(case when l.tipo_terreno = 1 then l.avaluo else 0 end) avaluo_terreno
+  from avaluo.sim_predio p
+  join avaluo.sim_linea l
+        on l.id_simulacion = p.id_simulacion
+       and l.rol = p.rol 
+ where p.id_simulacion = 101
+   and p.cod_comuna_actual in ('01201',   -- Iquique
+                               '01211',   -- Alto Hospicio
+                               '03201',   -- Copiapo
+                               '05301',   -- Valparaiso
+                               '14505')   -- Padre Hurtado)
+ group by p.cod_comuna_actual) x10
+ join (
+select 20 version,
+       l.cod_comuna,
+       sum(case when l.tipo_terreno = 0 then l.avaluo else 0 end) avaluo_construccion,
+       sum(case when l.tipo_terreno = 1 then l.avaluo else 0 end) avaluo_terreno
+  from avaluo20.linea l
+ where l.id_simulacion = 8
+ group by l.cod_comuna) x20
+    on x20.cod_comuna = x10.cod_comuna
+   and (x20.avaluo_terreno != x10.avaluo_terreno or
+        x20.avaluo_construccion != x10.avaluo_construccion);
+
 -- diferencias destino
 select x10.cod_comuna,
        x10.count_cod_destino_predio,
