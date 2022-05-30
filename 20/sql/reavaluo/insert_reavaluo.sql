@@ -60,6 +60,10 @@ begin
     insert into log(texto) values('factores exencion registrados');
     commit;
 
+    call registra_ah_predios(l_id_simulacion);
+    insert into log(texto) values('area homogenea registrada');
+    commit;
+
     insert into log(texto) values('simulacion cargada');
     commit;
 end;

@@ -1,33 +1,6 @@
 -- predios:
 
--- valores globales, version 1.0 y 2.0
-select 10 version,
-       p.cod_comuna_actual cod_comuna,
-       sum(p.avaluo_lineas_terreno) avaluo_terreno,
-       sum(p.avaluo_lineas_construccion) avaluo_construccion,
-       sum(p.avaluo_total) avaluo_total,
-       sum(p.avaluo_exento) avaluo_exento
-  from avaluo.sim_predio p
- where p.id_simulacion = 101
-   and p.cod_comuna_actual in ('01201',   -- Iquique
-                               '01211',   -- Alto Hospicio
-                               '03201',   -- Copiapo
-                               '05301',   -- Valparaiso
-                               '14505')   -- Padre Hurtado)
- group by p.cod_comuna_actual
- union
-select 20 version,
-       cod_comuna,
-       sum(avaluo_terreno) avaluo_terreno,
-       sum(avaluo_construccion) avaluo_construccion,
-       sum(avaluo_total) avaluo_total,
-       sum(avaluo_exento) avaluo_exento
-  from avaluo20.predio
- where id_simulacion = 8
- group by cod_comuna
- order by 2, 1;
-
--- diferencias valores globales, version 1.0 y 2.0
+-- diferencias valores globales
 select *
   from (
 select 10 version,
@@ -80,6 +53,71 @@ select p.cod_comuna_actual cod_comuna,
  group by p.cod_comuna_actual
  order by 1;
 
+-- diferencias en cod_exencion, factor_exencion
+select p.cod_comuna_actual cod_comuna,
+       count(*)
+  from avaluo.sim_predio p
+  join avaluo20.predio p20
+        on p20.id_simulacion = 8
+       and p20.rol = p.rol 
+       and (coalesce(p20.cod_exencion, '-') != coalesce(p.cod_exencion, '-') or
+            coalesce(p20.factor_exencion, -2) != coalesce(p.factor_exencion, -2))
+ where p.id_simulacion = 101
+   and p.cod_comuna_actual in ('01201',   -- Iquique
+                               '01211',   -- Alto Hospicio
+                               '03201',   -- Copiapo
+                               '05301',   -- Valparaiso
+                               '14505')   -- Padre Hurtado)
+ group by p.cod_comuna_actual
+ order by 1;
+
+-- diferencias en cod_ah
+select p.cod_comuna_actual cod_comuna,
+       count(*)
+  from avaluo.sim_predio p
+  join avaluo20.predio p20
+        on p20.id_simulacion = 8
+       and p20.rol = p.rol 
+       and coalesce(p20.cod_ah, '-') != coalesce(p.cod_ah, '-')
+ where p.id_simulacion = 101
+   and p.cod_comuna_actual in ('01201',   -- Iquique
+                               '01211',   -- Alto Hospicio
+                               '03201',   -- Copiapo
+                               '05301',   -- Valparaiso
+                               '14505')   -- Padre Hurtado)
+ group by p.cod_comuna_actual
+ order by 1;
+
+
+-- ayuda para encontrar diferencias ****************************
+
+-- valores globales, version 1.0 y 2.0
+select 10 version,
+       p.cod_comuna_actual cod_comuna,
+       sum(p.avaluo_lineas_terreno) avaluo_terreno,
+       sum(p.avaluo_lineas_construccion) avaluo_construccion,
+       sum(p.avaluo_total) avaluo_total,
+       sum(p.avaluo_exento) avaluo_exento
+  from avaluo.sim_predio p
+ where p.id_simulacion = 101
+   and p.cod_comuna_actual in ('01201',   -- Iquique
+                               '01211',   -- Alto Hospicio
+                               '03201',   -- Copiapo
+                               '05301',   -- Valparaiso
+                               '14505')   -- Padre Hurtado)
+ group by p.cod_comuna_actual
+ union
+select 20 version,
+       cod_comuna,
+       sum(avaluo_terreno) avaluo_terreno,
+       sum(avaluo_construccion) avaluo_construccion,
+       sum(avaluo_total) avaluo_total,
+       sum(avaluo_exento) avaluo_exento
+  from avaluo20.predio
+ where id_simulacion = 8
+ group by cod_comuna
+ order by 2, 1;
+
 -- diferencias en factor_altura, cod_excepcion, factor_excepcion, a nivel de predios
 select p.rol,
        p.factor_altura, p20.factor_altura, 
@@ -117,4 +155,39 @@ select lt.rol,
    and lt.dec_mnz_cnp = '00085'
    and lt.dec_prd_cnp = '00001';
 
-alter table stg_sim_linea add index idx_stgslin_rol(dec_cmn_cnp, dec_mnz_cnp, dec_prd_cnp);
+-- diferencias en cod_exencion, factor_exencion, a nivel de predios
+select p.rol,
+       p.cod_exencion, p20.cod_exencion,
+       p.factor_exencion, p20.factor_exencion
+  from avaluo.sim_predio p
+  join avaluo20.predio p20
+        on p20.id_simulacion = 8
+       and p20.rol = p.rol 
+       and (coalesce(p20.cod_exencion, '-') != coalesce(p.cod_exencion, '-') or
+            coalesce(p20.factor_exencion, -2) != coalesce(p.factor_exencion, -2))
+ where p.id_simulacion = 101
+   and p.cod_comuna_actual = '01201'
+ limit 20;
+
+
+-- diferencias en cod_ah, a nivel de predios
+select p.rol,
+       p.cod_ah, 
+       p20.cod_ah
+  from avaluo.sim_predio p
+  join avaluo20.predio p20
+        on p20.id_simulacion = 8
+       and p20.rol = p.rol 
+       and coalesce(p20.cod_ah, '-') != coalesce(p.cod_ah, '-')
+ where p.id_simulacion = 101
+   and p.cod_comuna_actual = '03201'
+ limit 20;
+
+select de_cmn_cnp,
+       de_mnz_cnp,
+       de_prd_cnp,
+       de_area_homogenea
+  from avaluo20_stage.stg_sim_predio
+ where de_cmn_cnp = '03201'
+   and ((de_mnz_cnp = '00127' and de_prd_cnp = '00021') or
+        (de_mnz_cnp = '00102' and de_prd_cnp = '00001'));

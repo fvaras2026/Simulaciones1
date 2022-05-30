@@ -61,7 +61,8 @@ begin
             on t.rol = p.rol  
        set p.cod_ah = t.cod_ah
      where p.id_simulacion = p_id_simulacion
-       and p.cod_comuna = p_cod_comuna_actual;
+       and p.cod_comuna = p_cod_comuna_actual
+       and p.cod_ah is null;
 
     insert into log(texto) values(concat('registra_ah_predios_comuna 1/3, comuna ', p_cod_comuna_actual, ' registrada'));
 

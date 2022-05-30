@@ -73,7 +73,15 @@ begin
            tipo,
            tiene_bien_comun,
            cod_ah_anterior,
+           
+           -- TODO: Revisar que este bien cargar este dato en la simulacion, antes no se hacia.
+           --       No se hacia por herencia de la carga para el procesamiento
+           --       (la especificacion indica que no se cargue el dato desde el catastro).
+           --       Pero aqui se esta cargando el resultado de la simulacion de informatica
+           --       (no el dato del catastro), y no para procesar sino para presentar.
+           --       Suponemos que en este caso el dato debe cargarse, hay que confirmar.
            cod_ah,
+           
            cod_destino,
            cod_ubicacion,
            superficie,
