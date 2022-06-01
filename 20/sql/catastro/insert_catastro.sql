@@ -7,11 +7,21 @@ delimiter //
 create 
 -- definer = jnavarro 
 procedure insert_catastro(
-    p_simulacion int -- id simulacion informatica
+    p_simulacion int,       -- id simulacion informatica
+    out p_id_simulacion int -- id simulacion (interno)
 )
 modifies sql data
+proc_label:
 begin
-    declare l_id_simulacion int;
+    select id
+      into p_id_simulacion
+      from simulacion
+     where simulacion = p_simulacion
+       and origen = 'C';
+       
+    if p_id_simulacion is not null then
+        leave proc_label;
+    end if;
 
     call insert_simulacion(
             p_simulacion,

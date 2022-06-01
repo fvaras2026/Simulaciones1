@@ -1,40 +1,40 @@
 use avaluo20;
 
 delimiter ;
-drop procedure if exists insert_reavaluo;
+drop procedure if exists insert_reavaluo_inf;
 
 delimiter //
 create 
 -- definer = jnavarro 
-procedure insert_reavaluo(
-    p_simulacion int -- id simulacion informatica
+procedure insert_reavaluo_inf(
+    p_simulacion int,       -- id simulacion informatica
+    out p_id_simulacion int -- id simulacion (interno)
 )
 modifies sql data
 begin
-    declare l_id_simulacion int;
-
     call insert_simulacion(
-            p_simulacion,
+            p_simulacion, -- simulacion.simulacion
+            p_simulacion, -- simulacion.simulacion_catastro
             'I', -- origen: informatica
             'P', -- tipo: poblamiento
             concat('catastro simulacion ', convert(p_simulacion, char)),
-            l_id_simulacion);
+            p_id_simulacion);
     insert into log(texto) values('simulacion insertada');
     commit;
     
-    call insert_parametros(l_id_simulacion);
+    call insert_parametros(p_id_simulacion);
     insert into log(texto) values('parametros insertados');
     commit;
 
-    call insert_predios_reavaluo(l_id_simulacion);
+    call insert_predios_reavaluo_inf(p_id_simulacion);
     insert into log(texto) values('predios reavaluo insertados');
     commit;
 
-    call insert_bienes_comunes_reavaluo(l_id_simulacion);
+    call insert_bienes_comunes_reavaluo_inf(p_id_simulacion);
     insert into log(texto) values('bienes comunes reavaluo insertados');
     commit;
 
-    call insert_lineas_reavaluo(l_id_simulacion);
+    call insert_lineas_reavaluo_inf(p_id_simulacion);
     insert into log(texto) values('lineas reavaluo insertadas');
     commit;
 
@@ -48,27 +48,27 @@ begin
     commit;    
     */
 
-    call insert_contribuciones_reavaluo(l_id_simulacion);
+    call insert_contribuciones_reavaluo_inf(p_id_simulacion);
     insert into log(texto) values('contribuciones reavaluo insertadas');
     commit;
 
-    call registra_factores_predios(l_id_simulacion);
+    call registra_factores_predios(p_id_simulacion);
     insert into log(texto) values('factores asociados a predios');
     commit;
 
-    call calcula_factor_exencion(l_id_simulacion);
+    call calcula_factor_exencion(p_id_simulacion);
     insert into log(texto) values('factores exencion registrados');
     commit;
 
-    call registra_ah_predios(l_id_simulacion);
+    call registra_ah_predios(p_id_simulacion);
     insert into log(texto) values('area homogenea registrada');
     commit;
 
-    call registra_bien_comun_predios(l_id_simulacion);
+    call registra_bien_comun_predios(p_id_simulacion);
     insert into log(texto) values('bien comun principal registrado');
     commit;
 
-    call registra_destino_predio_lineas(l_id_simulacion);
+    call registra_destino_predio_lineas(p_id_simulacion);
     insert into log(texto) values('destino predio lineas registrado');
     commit;
 

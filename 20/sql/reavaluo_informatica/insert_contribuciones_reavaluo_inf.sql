@@ -1,12 +1,12 @@
 use avaluo20;
 
 delimiter ;
-drop procedure if exists insert_contribuciones_reavaluo;
+drop procedure if exists insert_contribuciones_reavaluo_inf;
 
 delimiter //
 create 
 -- definer = jnavarro 
-procedure insert_contribuciones_reavaluo(
+procedure insert_contribuciones_reavaluo_inf(
     p_id_simulacion int
 )
 modifies sql data

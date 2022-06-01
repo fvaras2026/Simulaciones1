@@ -30,11 +30,14 @@ create table simulacion
 (
     id mediumint not null auto_increment,
 
-    -- id simulacion avaluo, en caso que se trate de una simulacion de tasas de contribuciones
-    id_simulacion_avaluo mediumint,
-
     -- simulacion informatica, o identificador logico interno si es de avaluaciones
     simulacion decimal(4,0) not null default -1,
+
+    -- simulacion catastro asociado
+    simulacion_catastro mediumint,
+
+    -- id simulacion avaluo, en caso que se trate de una simulacion de tasas de contribuciones
+    id_simulacion_avaluo mediumint,
 
     eac varchar(10) not null,
     

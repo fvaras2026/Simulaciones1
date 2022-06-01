@@ -1,12 +1,12 @@
 use avaluo20;
 
 delimiter ;
-drop procedure if exists insert_bienes_comunes_reavaluo;
+drop procedure if exists insert_bienes_comunes_reavaluo_inf;
 
 delimiter //
 create 
 -- definer = jnavarro 
-procedure insert_bienes_comunes_reavaluo(
+procedure insert_bienes_comunes_reavaluo_inf(
     p_id_simulacion int
 )
 modifies sql data
@@ -72,7 +72,7 @@ begin
           from avaluo20_stage.stg_sim_bien_comun bc
          where bc.comuna = l_cod_comuna;
 
-        insert into avaluo20.log(texto) values(concat('insert into bien_comun realizado, comuna ', l_cod_comuna));
+        insert into avaluo20.log(texto) values(concat('insert into avaluo20.bien_comun realizado, comuna ', l_cod_comuna));
         commit;
 
     end loop;

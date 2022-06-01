@@ -8,6 +8,7 @@ create
 -- definer = jnavarro 
 procedure insert_simulacion(
     p_simulacion int,
+    p_simulacion_catastro int,
     p_origen varchar(5),
     p_tipo varchar(5),
     p_descripcion varchar(100),
@@ -19,6 +20,7 @@ begin
            eac,
            origen,
            simulacion,
+           simulacion_catastro,
            tipo,
            es_final,
            descripcion,
@@ -46,6 +48,7 @@ begin
            eac,
            p_origen,
            p_simulacion,
+           p_simulacion_catastro,
            p_tipo,
            0,         -- es_final
            p_descripcion,

@@ -1,12 +1,12 @@
 use avaluo20;
 
 delimiter ;
-drop procedure if exists insert_lineas_reavaluo;
+drop procedure if exists insert_lineas_reavaluo_inf;
 
 delimiter //
 create 
 -- definer = jnavarro 
-procedure insert_lineas_reavaluo(
+procedure insert_lineas_reavaluo_inf(
     p_id_simulacion int
 )
 modifies sql data
@@ -135,7 +135,7 @@ begin
                and p.rol = concat(l.dec_cmn_cnp, l.dec_mnz_cnp, l.dec_prd_cnp) 
          where l.dec_cmn_cnp = l_cod_comuna;
 
-        insert into avaluo20.log(texto) values(concat('insert into linea realizado para comuna ', l_cod_comuna));
+        insert into avaluo20.log(texto) values(concat('insert into avaluo20.linea realizado para comuna ', l_cod_comuna));
         commit;
     end loop;
     

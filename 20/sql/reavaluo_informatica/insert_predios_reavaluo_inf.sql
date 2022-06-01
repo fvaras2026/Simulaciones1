@@ -1,13 +1,13 @@
 use avaluo20;
 
 delimiter ;
-drop procedure if exists insert_predios_reavaluo;
-drop procedure if exists insert_predios_reavaluo_comuna;
+drop procedure if exists insert_predios_reavaluo_inf;
+drop procedure if exists insert_predios_reavaluo_inf_comuna;
 
 delimiter //
 create 
 -- definer = jnavarro 
-procedure insert_predios_reavaluo(
+procedure insert_predios_reavaluo_inf(
     p_id_simulacion int
 )
 modifies sql data
@@ -33,9 +33,9 @@ begin
             leave read_loop;
         end if;
 
-        call insert_predios_reavaluo_comuna(p_id_simulacion, l_cod_comuna);
+        call insert_predios_reavaluo_inf_comuna(p_id_simulacion, l_cod_comuna);
 
-        insert into log(texto) values(concat('insert into predio realizado para comuna ', l_cod_comuna));
+        insert into log(texto) values(concat('insert into avaluo20.predio realizado para comuna ', l_cod_comuna));
         commit;
 
     end loop;
@@ -56,7 +56,7 @@ end;
 
 create 
 -- definer = jnavarro 
-procedure insert_predios_reavaluo_comuna(
+procedure insert_predios_reavaluo_inf_comuna(
     p_id_simulacion int,
     p_cod_comuna_cnp int
 )
@@ -170,7 +170,7 @@ begin
       join avaluo20.simulacion r -- simulacion reavaluo
             on r.id = p_id_simulacion
       join avaluo20.simulacion c -- simulacion catastro
-            on c.simulacion = r.simulacion
+            on c.simulacion = r.simulacion_catastro
            and c.origen = 'C' 
       join avaluo20.predio p
             on p.id_simulacion = c.id
