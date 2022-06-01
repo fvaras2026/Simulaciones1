@@ -11,6 +11,7 @@ procedure insert_predios_reavaluo(
     p_id_simulacion int
 )
 modifies sql data
+proc_label:
 begin
     declare l_cod_comuna varchar(5);
     declare l_done int default false;
@@ -25,6 +26,12 @@ begin
       order by cod_comuna;
     declare continue handler for not found set l_done = true;
     
+    if tarea_finalizada(p_id_simulacion, '0', 'insert_predios_reavaluo') then
+        leave proc_label;
+    end if;
+
+    call inicia_tarea(p_id_simulacion, '0', 'insert_predios_reavaluo');
+
     open l_cur_comuna;
     read_loop: loop
         
@@ -43,9 +50,11 @@ begin
     close l_cur_comuna;
 
     insert into log(texto) values('insert_predios_reavaluo() realizado');
+    call finaliza_tarea(p_id_simulacion, '0', 'insert_predios_reavaluo');
     commit;
 
     /*
+    -- esto es de version 1.0:
 	-- se actualiza cuota_comparacion y hay_sobretasa,
 	-- para dejar preparado el calculo de contribuciones
 	-- variando las tasas
@@ -61,7 +70,14 @@ procedure insert_predios_reavaluo_comuna(
     p_cod_comuna_cnp int
 )
 modifies sql data
+proc_label:
 begin
+    if tarea_finalizada(p_id_simulacion, p_cod_comuna_cnp, 'insert_predios_reavaluo_comuna') then
+        leave proc_label;
+    end if;
+
+    call inicia_tarea(p_id_simulacion, p_cod_comuna_cnp, 'insert_predios_reavaluo_comuna');
+
     insert into predio(
            id_simulacion,
            rol,
@@ -147,6 +163,8 @@ begin
             on e.eac_base = p.eac_base
            and e.eac = r.eac
      where r.id = p_id_simulacion;
+
+    call finaliza_tarea(p_id_simulacion, p_cod_comuna_cnp, 'insert_predios_reavaluo_comuna');
 end;
 //
 

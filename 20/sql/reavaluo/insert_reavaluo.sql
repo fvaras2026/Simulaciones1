@@ -37,6 +37,8 @@ begin
     update log set id_simulacion = p_id_simulacion where id >= l_id_log;
     commit;
 
+    call inicia_tarea(p_id_simulacion, '0', 'insert_reavaluo');
+    
     call insert_parametros(p_id_simulacion);
     insert into log(id_simulacion, texto) values(p_id_simulacion, 'parametros insertados');
     commit;
@@ -84,6 +86,9 @@ begin
     call completa_info_predios(p_id_simulacion);
     commit;
     */
+
+    call finaliza_tarea(p_id_simulacion, '0', 'insert_reavaluo');
+    commit;
 end;
 //
 
