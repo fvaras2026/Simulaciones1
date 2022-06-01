@@ -42,7 +42,7 @@ begin
     
     close l_cur_comuna;
 
-    insert into log(texto) values('insert_predios_reavaluo() realizado');
+    insert into log(texto) values('insert_predios_reavaluo_inf() realizado');
     commit;
 
     /*

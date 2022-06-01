@@ -3,6 +3,7 @@ use avaluo20;
 -- drop tables
 
 drop table if exists simulacion cascade;
+drop table if exists eac_operacion cascade;
 drop table if exists eac_base cascade;
 drop table if exists eac cascade;
 
@@ -24,6 +25,12 @@ create table eac_base
     ipc decimal(8,2) not null,
     factor_actualizacion decimal(7,6),
     primary key (eac, eac_base)
+);
+
+create table eac_operacion
+(
+    eac varchar(10) not null,
+    primary key (eac)
 );
 
 create table simulacion
