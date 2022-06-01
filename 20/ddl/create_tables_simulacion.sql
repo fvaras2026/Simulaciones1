@@ -82,6 +82,17 @@ create table simulacion
     unique (eac, origen, simulacion)
 );
 
+create table tarea(
+    id_simulacion mediumint not null,
+    cod_comuna varchar(5) not null,
+    tarea varchar(100) not null,
+    inicio datetime not null,
+    fin datetime,
+    duracion int as (timestampdiff(second, inicio, fin)),
+    primary key (id_simulacion, cod_comuna, tarea)
+);
+
+
 alter table eac_base 
  add constraint fk_ebaeac_eac
     foreign key (eac) 

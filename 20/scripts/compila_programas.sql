@@ -16,3 +16,4 @@ source sql/reavaluo/insert_reavaluo.sql;
 source sql/simulacion/delete_simulacion.sql;
 source sql/simulacion/insert_parametros.sql;
 source sql/simulacion/insert_simulacion.sql;
+source sql/tareas/tareas.sql;

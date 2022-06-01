@@ -1,0 +1,88 @@
+use avaluo20;
+
+delimiter ;
+drop procedure if exists inicia_tarea;
+drop procedure if exists finaliza_tarea;
+drop function if exists tarea_activa;
+drop function if exists tarea_finalizada;
+
+delimiter //
+
+create 
+-- definer = jnavarro 
+procedure inicia_tarea(
+    p_id_simulacion int,
+    p_cod_comuna varchar(5),
+    p_tarea varchar(100)
+)
+modifies sql data
+begin
+    insert into tarea(id_simulacion, cod_comuna, tarea, inicio) 
+    values(p_id_simulacion, p_cod_comuna, p_tarea, current_time);
+end;
+//
+
+create 
+-- definer = jnavarro 
+procedure finaliza_tarea(
+    p_id_simulacion int,
+    p_cod_comuna varchar(5),
+    p_tarea varchar(100)
+)
+modifies sql data
+begin
+    update tarea
+       set fin = current_time 
+     where id_simulacion = p_id_simulacion
+       and cod_comuna = p_cod_comuna 
+       and tarea = p_tarea;
+end;
+//
+
+create 
+-- definer = jnavarro 
+function tarea_activa(
+    p_id_simulacion int,
+    p_cod_comuna varchar(5),
+    p_tarea varchar(100)
+) returns boolean
+reads sql data
+begin
+    declare l_count int;
+
+    select count(*) 
+      into l_count
+      from tarea 
+     where id_simulacion = p_id_simulacion
+       and cod_comuna = p_cod_comuna 
+       and tarea = p_tarea
+       and fin is null;
+
+    return l_count = 1;
+end;
+//
+
+create 
+-- definer = jnavarro 
+function tarea_finalizada(
+    p_id_simulacion int,
+    p_cod_comuna varchar(5),
+    p_tarea varchar(100)
+) returns boolean
+reads sql data
+begin
+    declare l_count int;
+
+    select count(*) 
+      into l_count
+      from tarea 
+     where id_simulacion = p_id_simulacion
+       and cod_comuna = p_cod_comuna 
+       and tarea = p_tarea
+       and fin is not null;
+
+    return l_count = 1;
+end;
+//
+
+delimiter ;

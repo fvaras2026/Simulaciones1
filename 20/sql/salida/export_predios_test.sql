@@ -249,7 +249,7 @@ select sp.id_simulacion,
   left join caso_excepcional ce on ce.cod_excepcion = sp.cod_excepcion
   left join contribucion sc on sc.id_simulacion = ss.id and sc.rol = sp.rol 
  where ss.id = 8
- order by 3, 5
+ -- order by 3, 5
   into outfile 'export/predios_test_20.csv' 
 fields optionally enclosed by '"' 
        terminated by ';' 
