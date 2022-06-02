@@ -11,6 +11,7 @@ procedure insert_predios(
     p_id_simulacion int
 )
 modifies sql data
+proc_label:
 begin
     declare l_cod_comuna varchar(5);
     declare l_done int default false;
@@ -24,7 +25,13 @@ begin
                            '14505')   -- Padre Hurtado
       order by cod_comuna;
     declare continue handler for not found set l_done = true;
-    
+
+    if tarea_finalizada(p_id_simulacion, '0', 'insert_predios') then
+        leave proc_label;
+    end if;
+
+    call inicia_reinicia_tarea(p_id_simulacion, '0', 'insert_predios');
+
     open l_cur_comuna;
     read_loop: loop
         
@@ -35,14 +42,16 @@ begin
 
         call insert_predios_comuna(p_id_simulacion, l_cod_comuna);
 
-        insert into log(texto) values(concat('insert into predio realizado para comuna ', l_cod_comuna));
+        insert into log(id_simulacion, texto) values(p_id_simulacion, concat('insert into predio realizado para comuna ', l_cod_comuna));
         commit;
 
     end loop;
     
     close l_cur_comuna;
 
-    insert into log(texto) values('insert_predios() realizado');
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'insert_predios() realizado');
+
+    call finaliza_tarea(p_id_simulacion, '0', 'insert_predios');
     commit;
 end;
 //
@@ -51,10 +60,17 @@ create
 -- definer = jnavarro 
 procedure insert_predios_comuna(
     p_id_simulacion int,
-    p_cod_comuna_cnp int
+    p_cod_comuna_cnp varchar(5)
 )
 modifies sql data
+proc_label:
 begin
+    if tarea_finalizada(p_id_simulacion, p_cod_comuna_cnp, 'insert_predios_comuna') then
+        leave proc_label;
+    end if;
+
+    call inicia_reinicia_tarea(p_id_simulacion, p_cod_comuna_cnp, 'insert_predios_comuna');
+
     insert into predio(
            id_simulacion,
            rol,
@@ -139,6 +155,8 @@ begin
            and rcc.manzana_cnp = p.de_mnz_cnp
            and rcc.num_predio_cnp = p.de_prd_cnp
      where p.de_cmn_cnp = p_cod_comuna_cnp;
+
+    call finaliza_tarea(p_id_simulacion, p_cod_comuna_cnp, 'insert_predios_comuna');
 end;
 //
 

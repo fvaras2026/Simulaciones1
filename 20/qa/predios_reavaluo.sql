@@ -113,6 +113,7 @@ select p.cod_comuna_actual cod_comuna,
 -- valores globales, version 1.0 y 2.0
 select 10 version,
        p.cod_comuna_actual cod_comuna,
+       count(*) cnt,
        sum(p.avaluo_lineas_terreno) avaluo_terreno,
        sum(p.avaluo_lineas_construccion) avaluo_construccion,
        sum(p.avaluo_total) avaluo_total,
@@ -128,12 +129,13 @@ select 10 version,
  union
 select 20 version,
        cod_comuna,
+       count(*) cnt,
        sum(avaluo_terreno) avaluo_terreno,
        sum(avaluo_construccion) avaluo_construccion,
        sum(avaluo_total) avaluo_total,
        sum(avaluo_exento) avaluo_exento
   from avaluo20.predio
- where id_simulacion = 8
+ where id_simulacion = 10
  group by cod_comuna
  order by 2, 1;
 

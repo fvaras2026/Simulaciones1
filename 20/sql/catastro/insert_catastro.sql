@@ -7,69 +7,91 @@ delimiter //
 create 
 -- definer = jnavarro 
 procedure insert_catastro(
-    p_simulacion int,       -- id simulacion informatica
-    out p_id_simulacion int -- id simulacion (interno)
+    p_simulacion int,         -- id catastro simulacion informatica
+    inout p_id_simulacion int -- id simulacion catastro (interno)
 )
 modifies sql data
-proc_label:
 begin
-    select id
-      into p_id_simulacion
-      from simulacion
-     where simulacion = p_simulacion
-       and origen = 'C';
-       
-    if p_id_simulacion is not null then
-        leave proc_label;
+    declare l_cod_comuna varchar(5);
+    declare l_done int default false;
+    declare l_cur_comuna cursor for
+     select cod_comuna
+       from comuna
+      where cod_comuna in ('01201',   -- Iquique
+                           '01211',   -- Alto Hospicio
+                           '03201',   -- Copiapo
+                           '05301',   -- Valparaiso
+                           '14505')   -- Padre Hurtado
+      order by cod_comuna;
+    declare continue handler for not found set l_done = true;
+
+    if p_id_simulacion is null then
+        select id
+          into p_id_simulacion
+          from simulacion
+         where simulacion = p_simulacion
+           and origen = 'C';
     end if;
-
-    call insert_simulacion(
-            p_simulacion,
-            'C', -- origen: catastro
-            'P', -- tipo: poblamiento
-            concat('catastro simulacion ', convert(p_simulacion, char)),
-            l_id_simulacion);
-    insert into log(texto) values('simulacion insertada');
-    commit;
+       
+    if p_id_simulacion is null then
+        call insert_simulacion(
+                p_simulacion,
+                'C', -- origen: catastro
+                'P', -- tipo: poblamiento
+                concat('catastro simulacion ', convert(p_simulacion, char)),
+                p_id_simulacion);
+        insert into log(id_simulacion, texto) values(p_id_simulacion, 'simulacion insertada');
+        commit;
+    end if;
     
-    call insert_parametros(l_id_simulacion);
-    insert into log(texto) values('parametros insertados');
+    call inicia_reinicia_tarea(p_id_simulacion, '0', 'insert_catastro');
+    
+    call insert_parametros(p_id_simulacion);
     commit;
 
-    call insert_predios(l_id_simulacion);
-    insert into log(texto) values('predios insertados');
+    call insert_predios(p_id_simulacion);
     commit;
 
-    call insert_bienes_comunes(l_id_simulacion);
-    insert into log(texto) values('bienes comunes insertados');
-    commit;
-
-    call insert_lineas(l_id_simulacion);
-    insert into log(texto) values('lineas insertadas');
-    commit;
-
-    call registra_factores_predios(l_id_simulacion);
-    insert into log(texto) values('factores asociados a predios');
-    commit;
-
-    call calcula_factor_exencion(l_id_simulacion);
-    insert into log(texto) values('factores exencion registrados');
-    commit;
-
-    call registra_ah_predios(l_id_simulacion);
-    insert into log(texto) values('area homogenea registrada');
-    commit;
-
-    call registra_bien_comun_predios(l_id_simulacion);
-    insert into log(texto) values('bien comun principal registrado');
-    commit;
-
-    call registra_destino_predio_lineas(l_id_simulacion);
-    insert into log(texto) values('destino predio lineas registrado');
-    commit;
+    open l_cur_comuna;
+    read_loop: loop
         
+        fetch l_cur_comuna into l_cod_comuna;
+        if l_done then
+            leave read_loop;
+        end if;
+
+        call insert_bienes_comunes(p_id_simulacion, l_cod_comuna);
+        call insert_lineas(p_id_simulacion, l_cod_comuna);
+        commit;
+    end loop;
+
+    close l_cur_comuna;
+
+    call corrige_superficie_lineas(p_id_simulacion);
+    call completa_superficie_predios(p_id_simulacion);
+    commit;
+
+    set l_done := false;
+    open l_cur_comuna;
+    read_loop_2: loop
+        fetch l_cur_comuna into l_cod_comuna;
+        if l_done then
+            leave read_loop_2;
+        end if;
+
+        call registra_factores_predios_comuna(p_id_simulacion, l_cod_comuna);
+        call calcula_factor_exencion_comuna(p_id_simulacion, l_cod_comuna);
+        call registra_ah_predios_comuna(p_id_simulacion, l_cod_comuna);
+        call registra_bien_comun_predios_comuna(p_id_simulacion, l_cod_comuna);
+        call registra_destino_predio_lineas_comuna(p_id_simulacion, l_cod_comuna);
+        commit;
+    end loop;
+        
+    close l_cur_comuna;
+
     -- insert into catastro
-    insert into log(texto) values('catastro insertado');
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'catastro insertado');
+    call finaliza_tarea(p_id_simulacion, '0', 'insert_catastro');
     commit;
 end;
 //

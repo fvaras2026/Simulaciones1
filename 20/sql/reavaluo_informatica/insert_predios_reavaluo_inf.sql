@@ -35,7 +35,7 @@ begin
 
         call insert_predios_reavaluo_inf_comuna(p_id_simulacion, l_cod_comuna);
 
-        insert into log(texto) values(concat('insert into avaluo20.predio realizado para comuna ', l_cod_comuna));
+        insert into log(id_simulacion, texto) values(p_id_simulacion, concat('insert into avaluo20.predio realizado para comuna ', l_cod_comuna));
         commit;
 
     end loop;

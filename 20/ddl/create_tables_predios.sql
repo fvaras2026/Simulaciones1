@@ -13,10 +13,13 @@ create table bien_comun
 (
     id_simulacion mediumint not null default -1,
     rol_predio varchar(15) not null,
+    cod_comuna_cnp_predio varchar(5) as (substr(rol_predio, 1, 5)),
     rol_bien_comun varchar(15) not null,
     factor_prorrateo decimal(8,6) not null,
     primary key (id_simulacion, rol_predio, rol_bien_comun)
 );
+
+alter table bien_comun add index idx_bien_comun_cmncnp_p(id_simulacion, cod_comuna_cnp_predio);
 
 create table contribucion
 (
@@ -402,6 +405,7 @@ create table predio
 );
 
 alter table predio add index idx_predio_cmn(id_simulacion, cod_comuna);
+alter table predio add index idx_predio_cmncnp(id_simulacion, cod_comuna_cnp);
 
 -- create foreign keys
 

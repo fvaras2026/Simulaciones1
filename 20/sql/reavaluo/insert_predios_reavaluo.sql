@@ -42,14 +42,14 @@ begin
 
         call insert_predios_reavaluo_comuna(p_id_simulacion, l_cod_comuna);
 
-        insert into log(texto) values(concat('insert into avaluo20.predio realizado para comuna ', l_cod_comuna));
+        insert into log(id_simulacion, texto) values(p_id_simulacion, concat('insert into avaluo20.predio realizado para comuna ', l_cod_comuna));
         commit;
 
     end loop;
     
     close l_cur_comuna;
 
-    insert into log(texto) values('insert_predios_reavaluo() realizado');
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'insert_predios_reavaluo() realizado');
     call finaliza_tarea(p_id_simulacion, '0', 'insert_predios_reavaluo');
     commit;
 
@@ -67,7 +67,7 @@ create
 -- definer = jnavarro 
 procedure insert_predios_reavaluo_comuna(
     p_id_simulacion int,
-    p_cod_comuna_cnp int
+    p_cod_comuna_cnp varchar(5)
 )
 modifies sql data
 proc_label:
@@ -158,7 +158,7 @@ begin
            and c.origen = 'C' 
       join predio p
             on p.id_simulacion = c.id
-           and p.cod_comuna = p_cod_comuna_cnp
+           and p.cod_comuna_cnp = p_cod_comuna_cnp
       join eac_base e 
             on e.eac_base = p.eac_base
            and e.eac = r.eac

@@ -33,7 +33,6 @@ begin
         end if;
 
         call registra_destino_predio_lineas_comuna(p_id_simulacion, l_cod_comuna);
-        insert into log(texto) values(concat('registra_ah_predios_comuna finalizado, comuna ', l_cod_comuna));
         commit;
     end loop;
     
@@ -45,9 +44,16 @@ create
 -- definer = jnavarro 
 procedure registra_destino_predio_lineas_comuna(
     p_id_simulacion int,
-    p_cod_comuna_actual int
+    p_cod_comuna_actual varchar(5)
 ) modifies sql data
+proc_label:
 begin
+    if tarea_finalizada(p_id_simulacion, p_cod_comuna_actual, 'registra_destino_predio_lineas_comuna') then
+        leave proc_label;
+    end if;
+
+    call inicia_reinicia_tarea(p_id_simulacion, p_cod_comuna_actual, 'registra_destino_predio_lineas_comuna');
+
     update linea l
       join predio p
             on p.id_simulacion = p_id_simulacion
@@ -56,7 +62,10 @@ begin
      where l.id_simulacion = p_id_simulacion
        and l.cod_comuna = p_cod_comuna_actual;
 
-    insert into log(texto) values(concat('registra_destino_predio_lineas_comuna, comuna ', p_cod_comuna_actual, ' registrada'));
+    insert into log(id_simulacion, texto) 
+    values(p_id_simulacion, concat('registra_destino_predio_lineas_comuna, comuna ', p_cod_comuna_actual, ' registrada'));
+
+    call finaliza_tarea(p_id_simulacion, p_cod_comuna_actual, 'registra_destino_predio_lineas_comuna');
 end;
 //
 

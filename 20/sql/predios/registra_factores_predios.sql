@@ -36,7 +36,6 @@ begin
         -- asocia a predio valores de linea de terreno: cod_ah, factor_altura, cod_excepcion, factor_excepcion
         call registra_factores_predios_comuna(p_id_simulacion, l_cod_comuna);
 
-        insert into log(texto) values(concat('registra_factores_predios, comuna ', l_cod_comuna, ' registrada'));
         commit;
 
     end loop;
@@ -50,7 +49,14 @@ procedure registra_factores_predios_comuna(
     p_id_simulacion int,
     p_cod_comuna varchar(5)
 ) modifies sql data
+proc_label:
 begin
+    if tarea_finalizada(p_id_simulacion, p_cod_comuna, 'registra_factores_predios_comuna') then
+        leave proc_label;
+    end if;
+
+    call inicia_tarea(p_id_simulacion, p_cod_comuna, 'registra_factores_predios_comuna');
+
     -- asocia a predio valores de linea de terreno: cod_ah, factor_altura, cod_excepcion, factor_excepcion
     update predio p
       left join (
@@ -69,6 +75,11 @@ begin
            p.factor_excepcion = t.factor_excepcion
      where p.id_simulacion = p_id_simulacion
        and p.cod_comuna = p_cod_comuna;
+
+    insert into log(id_simulacion, texto) 
+    values(p_id_simulacion, concat('registra_factores_predios, comuna ', p_cod_comuna, ' registrada'));
+
+    call finaliza_tarea(p_id_simulacion, p_cod_comuna, 'registra_factores_predios_comuna');
 end;
 //
 

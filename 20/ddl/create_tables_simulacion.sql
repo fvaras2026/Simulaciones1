@@ -93,13 +93,15 @@ create table simulacion
 );
 
 create table tarea(
+    id int not null auto_increment,
     id_simulacion mediumint not null,
     cod_comuna varchar(5) not null,
     tarea varchar(100) not null,
-    inicio datetime not null,
-    fin datetime,
-    duracion int as (timestampdiff(second, inicio, fin)),
-    primary key (id_simulacion, cod_comuna, tarea)
+    inicio datetime(3) not null,
+    fin datetime(3),
+    duracion int as (round(timestampdiff(microsecond, inicio, fin) / 1000)),
+    primary key (id),
+    unique (id_simulacion, cod_comuna, tarea)
 );
 
 

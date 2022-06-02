@@ -9,7 +9,14 @@ create
 procedure insert_parametros(
     p_id_simulacion int
 ) modifies sql data
+proc_label:
 begin
+    if tarea_finalizada(p_id_simulacion, '0', 'insert_parametros') then
+        leave proc_label;
+    end if;
+
+    call inicia_tarea(p_id_simulacion, '0', 'insert_parametros');
+
     -- replicacion entradas
 
     insert into area_homogenea(
@@ -338,6 +345,8 @@ begin
      where id_simulacion = -1;
 
     insert into log(id_simulacion, texto) values(p_id_simulacion, 'tabla tasa_comuna iniciada');
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'parametros insertados');
+    call finaliza_tarea(p_id_simulacion, '0', 'insert_parametros');
     commit;
 end;
 //

@@ -33,7 +33,6 @@ begin
         end if;
 
         call registra_ah_predios_comuna(p_id_simulacion, l_cod_comuna);
-        insert into log(texto) values(concat('registra_ah_predios_comuna finalizado, comuna ', l_cod_comuna));
         commit;
     end loop;
     
@@ -45,9 +44,16 @@ create
 -- definer = jnavarro 
 procedure registra_ah_predios_comuna(
     p_id_simulacion int,
-    p_cod_comuna_actual int
+    p_cod_comuna_actual varchar(5)
 ) modifies sql data
+proc_label:
 begin
+    if tarea_finalizada(p_id_simulacion, p_cod_comuna_actual, 'registra_ah_predios_comuna') then
+        leave proc_label;
+    end if;
+
+    call inicia_tarea(p_id_simulacion, p_cod_comuna_actual, 'registra_ah_predios_comuna');
+
     -- asocia a predio cod_ah de linea de terreno
     update predio p
       left join (
@@ -64,7 +70,8 @@ begin
        and p.cod_comuna = p_cod_comuna_actual
        and p.cod_ah is null;
 
-    insert into log(texto) values(concat('registra_ah_predios_comuna 1/3, comuna ', p_cod_comuna_actual, ' registrada'));
+    insert into log(id_simulacion, texto) 
+    values(p_id_simulacion, concat('registra_ah_predios_comuna 1/3, comuna ', p_cod_comuna_actual, ' registrada'));
 
     -- asocia a predio padre cod_ah de parte (hijo)
     update predio p -- padre
@@ -89,7 +96,8 @@ begin
        and p.tipo = 'RP'
        and h2.rol is null;
 
-    insert into log(texto) values(concat('registra_ah_predios_comuna 2/3, comuna ', p_cod_comuna_actual, ' registrada'));
+    insert into log(id_simulacion, texto) 
+    values(p_id_simulacion, concat('registra_ah_predios_comuna 2/3, comuna ', p_cod_comuna_actual, ' registrada'));
 
     -- asocia a predio cod_ah de bien comun
     update predio p
@@ -120,7 +128,13 @@ begin
        and p.tiene_bien_comun = 1
        and h2.rol is null;
 
-    insert into log(texto) values(concat('registra_ah_predios_comuna 3/3, comuna ', p_cod_comuna_actual, ' registrada'));
+    insert into log(id_simulacion, texto) 
+    values(p_id_simulacion, concat('registra_ah_predios_comuna 3/3, comuna ', p_cod_comuna_actual, ' registrada'));
+
+    insert into log(id_simulacion, texto) 
+    values(p_id_simulacion, concat('registra_ah_predios_comuna finalizado, comuna ', p_cod_comuna_actual));
+
+    call finaliza_tarea(p_id_simulacion, p_cod_comuna_actual, 'registra_ah_predios_comuna');
 end;
 //
 

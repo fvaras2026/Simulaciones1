@@ -30,7 +30,6 @@ begin
 
         call calcula_factor_exencion_comuna(p_id_simulacion, l_cod_comuna);
 
-        insert into log(texto) values(concat('calcula_factor_exencion_comuna, comuna ', l_cod_comuna, ' procesada'));
         commit;
 
     end loop;
@@ -45,9 +44,16 @@ procedure calcula_factor_exencion_comuna(
     p_id_simulacion int,
     p_cod_comuna varchar(5)
 ) modifies sql data
+proc_label:
 begin
     -- Calculo de factores de exencion: factor_exencion1, factor_exencion2, factor_exencion_particular
     -- (factor_exencion es una columna calculada)
+
+    if tarea_finalizada(p_id_simulacion, p_cod_comuna, 'calcula_factor_exencion_comuna') then
+        leave proc_label;
+    end if;
+
+    call inicia_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_exencion_comuna');
 
     -- correccion de exencion DFL/2 para predios no habitacionales
     update predio p
@@ -61,7 +67,6 @@ begin
        and p.cod_destino <> 'H';
 
     insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_factor_exencion.update 1/8 finalizado');
-    commit;
 
     update predio p
       join exencion e
@@ -74,7 +79,6 @@ begin
        and p.cod_destino <> 'H';
 
     insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_factor_exencion.update 2/8 finalizado');
-    commit;
 
     -- exencion por codigos de exencion
     update predio p
@@ -94,7 +98,6 @@ begin
        and p.cod_comuna = p_cod_comuna;
 
     insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_factor_exencion.update 3/8 finalizado');
-    commit;
 
     -- exencion especial para DFL/2, exencion 1
     update predio p
@@ -115,7 +118,6 @@ begin
        and p.superficie_agregada > 500;
 
     insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_factor_exencion.update 4/8 finalizado');
-    commit;
 
     -- exencion factor especial para DFL/2, exencion 1
     update predio p
@@ -135,7 +137,6 @@ begin
        and p.ano_exencion1 >= eac.ano;
 
     insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_factor_exencion.update 5/8 finalizado');
-    commit;
     
     -- exencion especial para DFL/2, exencion 2
     update predio p
@@ -156,7 +157,6 @@ begin
        and p.superficie_agregada > 500;
     
     insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_factor_exencion.update 6/8 finalizado');
-    commit;
 
     -- exencion factor especial para DFL/2, exencion 1
     update predio p
@@ -176,7 +176,6 @@ begin
        and p.ano_exencion2 >= eac.ano;
 
     insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_factor_exencion.update 7/8 finalizado');
-    commit;
     
     -- exencion configurada
     update predio p
@@ -188,9 +187,13 @@ begin
      where p.id_simulacion = p_id_simulacion
        and p.cod_comuna = p_cod_comuna;
 
-    insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_factor_exencion.update 8/8 finalizado');
-    insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_factor_exencion() finalizado');
-    commit;
+    insert into log(id_simulacion, texto) 
+    values(p_id_simulacion, 'calcula_factor_exencion.update 8/8 finalizado');
+    
+    insert into log(id_simulacion, texto) 
+    values(p_id_simulacion, concat('calcula_factor_exencion_comuna, comuna ', p_cod_comuna, ' procesada'));
+
+    call finaliza_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_exencion_comuna');
 end;
 //
 

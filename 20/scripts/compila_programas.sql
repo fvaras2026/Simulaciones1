@@ -1,13 +1,17 @@
 use avaluo20;
 
 source sql/avaluo/calcula_factor_exencion.sql;
+source sql/catastro/corrige_superficie_lineas.sql;
 source sql/catastro/insert_bienes_comunes.sql;
 source sql/catastro/insert_catastro.sql;
 source sql/catastro/insert_lineas.sql;
 source sql/catastro/insert_predios.sql;
+source sql/lineas/registra_destino_predio_lineas.sql;
+source sql/predios/completa_superficie_predios.sql;
 source sql/predios/registra_ah_predios.sql;
 source sql/predios/registra_bien_comun_predios.sql;
 source sql/predios/registra_factores_predios.sql;
+source sql/reavaluo/insert_bienes_comunes_reavaluo.sql;
 source sql/reavaluo/insert_predios_reavaluo.sql;
 source sql/reavaluo/insert_reavaluo.sql;
 source sql/reavaluo_informatica/insert_bienes_comunes_reavaluo_inf.sql;

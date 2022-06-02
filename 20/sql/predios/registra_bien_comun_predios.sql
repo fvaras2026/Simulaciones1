@@ -44,9 +44,16 @@ create
 -- definer = jnavarro 
 procedure registra_bien_comun_predios_comuna(
     p_id_simulacion int,
-    p_cod_comuna_actual int
+    p_cod_comuna_actual varchar(5)
 ) modifies sql data
+proc_label:
 begin
+    if tarea_finalizada(p_id_simulacion, p_cod_comuna_actual, 'registra_bien_comun_predios_comuna') then
+        leave proc_label;
+    end if;
+
+    call inicia_tarea(p_id_simulacion, p_cod_comuna_actual, 'registra_bien_comun_predios_comuna');
+
     update predio p
       join bien_comun bc
             on bc.id_simulacion = p_id_simulacion
@@ -75,7 +82,10 @@ begin
        and p.tiene_bien_comun = 1
        and h2.rol is null;
 
-    insert into log(texto) values(concat('registra_bien_comun_predios_comuna, comuna ', p_cod_comuna_actual, ' registrada'));
+    insert into log(id_simulacion, texto) 
+    values(p_id_simulacion, concat('registra_bien_comun_predios_comuna, comuna ', p_cod_comuna_actual, ' registrada'));
+
+    call finaliza_tarea(p_id_simulacion, p_cod_comuna_actual, 'registra_bien_comun_predios_comuna');
 end;
 //
 

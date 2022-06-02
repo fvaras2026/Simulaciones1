@@ -2,6 +2,7 @@ use avaluo20;
 
 delimiter ;
 drop procedure if exists inicia_tarea;
+drop procedure if exists inicia_reinicia_tarea;
 drop procedure if exists finaliza_tarea;
 drop function if exists tarea_activa;
 drop function if exists tarea_finalizada;
@@ -18,7 +19,32 @@ procedure inicia_tarea(
 modifies sql data
 begin
     insert into tarea(id_simulacion, cod_comuna, tarea, inicio) 
-    values(p_id_simulacion, p_cod_comuna, p_tarea, current_time);
+    values(p_id_simulacion, p_cod_comuna, p_tarea, current_time(3));
+end;
+//
+
+create 
+-- definer = jnavarro 
+procedure inicia_reinicia_tarea(
+    p_id_simulacion int,
+    p_cod_comuna varchar(5),
+    p_tarea varchar(100)
+)
+modifies sql data
+begin
+    declare l_count int;
+
+    select count(*) 
+      into l_count
+      from tarea 
+     where id_simulacion = p_id_simulacion
+       and cod_comuna = p_cod_comuna 
+       and tarea = p_tarea;
+
+    if l_count = 0 then
+        insert into tarea(id_simulacion, cod_comuna, tarea, inicio) 
+        values(p_id_simulacion, p_cod_comuna, p_tarea, current_time(3));
+    end if;
 end;
 //
 
@@ -32,7 +58,7 @@ procedure finaliza_tarea(
 modifies sql data
 begin
     update tarea
-       set fin = current_time 
+       set fin = current_time(3)
      where id_simulacion = p_id_simulacion
        and cod_comuna = p_cod_comuna 
        and tarea = p_tarea;
