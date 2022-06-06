@@ -156,6 +156,26 @@ select l20.cod_comuna cod_comuna,
  group by l20.cod_comuna
  order by 1;
 
+-- diferencias en factor_altura
+select l20.cod_comuna cod_comuna,
+       count(*)
+  from avaluo20.linea l20
+  join avaluo.sim_linea l
+        on l.id_simulacion = 101
+       and l.rol = l20.rol 
+       and l.tipo = l20.tipo
+       and l.num_linea = l20.num_linea
+       and coalesce(l20.factor_altura, -1) != coalesce(l.factor_altura, -1)
+ where l20.id_simulacion = 20
+   and l20.cod_comuna in ('01201',   -- Iquique
+                          '01211',   -- Alto Hospicio
+                          '03201',   -- Copiapo
+                          '05301',   -- Valparaiso
+                          '14505')   -- Padre Hurtado)
+   and l20.tipo_terreno = 1
+ group by l20.cod_comuna
+ order by 1;
+
 -- ayuda para encontrar diferencias ****************************
 
 -- valores globales, version 1.0 y 2.0

@@ -1,12 +1,12 @@
--- reav_insert: insert simulacion reavaluo
+-- reav_procesa: insert simulacion reavaluo
 
 delimiter ;
-drop procedure if exists reav_insert;
+drop procedure if exists reav_procesa;
 
 delimiter //
 create 
 -- definer = jnavarro
-procedure reav_insert(
+procedure reav_procesa(
           p_simulacion_catastro int,
     inout p_simulacion int,
     inout p_id_simulacion int
@@ -27,11 +27,11 @@ begin
       order by cod_comuna;
     declare continue handler for not found set l_done = true;
 
-    if tarea_finalizada(p_id_simulacion, '0', 'reav_insert') then
+    if tarea_finalizada(p_id_simulacion, '0', 'reav_procesa') then
         leave proc_label;
     end if;
 
-    insert into log(id_simulacion, texto) values(p_id_simulacion, 'reav_insert() iniciado');
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'reav_procesa() iniciado');
     set l_id_log = last_insert_id();
     commit;
 
@@ -56,14 +56,17 @@ begin
         commit;
     end if;
     
-    call inicia_reinicia_tarea(p_id_simulacion, '0', 'reav_insert');
+    call inicia_reinicia_tarea(p_id_simulacion, '0', 'reav_procesa');
     
+    -- insert parametros (global)
     call insert_parametros(p_id_simulacion);
     commit;
 
+    -- insert predios (por comuna, pero en ciclo propio, ya que el resto depende de predios)
     call reav_ins_predios(p_id_simulacion);
     commit;
 
+    -- ciclo por comuna
     open l_cur_comuna;
     comuna_loop: loop
         
@@ -72,28 +75,24 @@ begin
             leave comuna_loop;
         end if;
 
+        -- insert bienes comunes y lineas
         call reav_ins_bienes_comunes(p_id_simulacion, l_cod_comuna);
-        call reav_ins_lineas(p_id_simulacion, l_cod_comuna);
+        call reav_ins_lineas(        p_id_simulacion, l_cod_comuna);
         commit;
-    end loop;
-    
-    close l_cur_comuna;
 
-    set l_done := false;
-    open l_cur_comuna;
-    comuna_loop_2: loop
-        
-        fetch l_cur_comuna into l_cod_comuna;
-        if l_done then
-            leave comuna_loop_2;
-        end if;
+        -- registra datos terreno: cod_ah, cod_excepcion_ext, factor_excepcion_ext, factor_guia_terreno_ext
+        call registra_datos_linea_terreno( p_id_simulacion, l_cod_comuna);
 
-        -- llevarlo a terreno
-        call registra_datos_linea_terreno(p_id_simulacion, l_cod_comuna);
+        -- calcula factores de terreno
+        call calcula_factor_altura(        p_id_simulacion, l_cod_comuna);
+        -- call calcula_factor_frente_fondo(  p_id_simulacion, l_cod_comuna);
+        -- call calcula_factor_superficie(    p_id_simulacion, l_cod_comuna);
+        -- call calcula_avaluo_lineas_terreno(p_id_simulacion, l_cod_comuna);
+        commit;
         
         /*
-        call modifica_clase_calidad(p_id_simulacion);
         call calcula_avaluo_lineas_terreno(p_id_simulacion);
+        call modifica_clase_calidad(p_id_simulacion);
         call calcula_avaluo_lineas_construccion(p_id_simulacion);
         call calcula_avaluo_predios(p_id_simulacion);
         call calcula_avaluo_proyectado(p_id_simulacion);
@@ -106,10 +105,9 @@ begin
 
         commit;
     end loop;
-    
     close l_cur_comuna;
 
-    call finaliza_tarea(p_id_simulacion, '0', 'reav_insert');
+    call finaliza_tarea(p_id_simulacion, '0', 'reav_procesa');
     commit;
 end;
 //
