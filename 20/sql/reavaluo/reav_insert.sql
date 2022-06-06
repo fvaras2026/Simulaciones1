@@ -56,7 +56,7 @@ begin
         commit;
     end if;
     
-    call inicia_tarea(p_id_simulacion, '0', 'reav_insert');
+    call inicia_reinicia_tarea(p_id_simulacion, '0', 'reav_insert');
     
     call insert_parametros(p_id_simulacion);
     commit;
@@ -65,19 +65,15 @@ begin
     commit;
 
     open l_cur_comuna;
-    read_loop: loop
+    comuna_loop: loop
         
         fetch l_cur_comuna into l_cod_comuna;
         if l_done then
-            leave read_loop;
+            leave comuna_loop;
         end if;
 
         call reav_ins_bienes_comunes(p_id_simulacion, l_cod_comuna);
-        insert into log(id_simulacion, texto) values(p_id_simulacion, 'bienes comunes reavaluo insertados');
-        commit;
-
-        -- call reav_ins_lineas(p_id_simulacion, l_cod_comuna);
-        insert into log(id_simulacion, texto) values(p_id_simulacion, 'lineas reavaluo insertadas');
+        call reav_ins_lineas(p_id_simulacion, l_cod_comuna);
         commit;
     end loop;
     
@@ -85,11 +81,11 @@ begin
 
     set l_done := false;
     open l_cur_comuna;
-    read_loop_2: loop
+    comuna_loop_2: loop
         
         fetch l_cur_comuna into l_cod_comuna;
         if l_done then
-            leave read_loop_2;
+            leave comuna_loop_2;
         end if;
 
         /*

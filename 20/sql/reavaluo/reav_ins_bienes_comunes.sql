@@ -27,9 +27,9 @@ begin
            rol_bien_comun,
            factor_prorrateo)
     select p_id_simulacion,
-           rol_predio,
-           rol_bien_comun,
-           factor_prorrateo
+           bc.rol_predio,
+           bc.rol_bien_comun,
+           bc.factor_prorrateo
       from simulacion r -- simulacion reavaluo
       join simulacion c -- simulacion catastro
             on c.simulacion = r.simulacion_catastro

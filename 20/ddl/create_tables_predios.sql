@@ -124,6 +124,9 @@ create table linea
     id_simulacion mediumint not null default -1,
     eac_base varchar(10) not null,
     rol varchar(15) not null,        -- rol cnp
+    cod_comuna_cnp varchar(5) as (substr(rol, 1, 5)),
+    manzana_cnp varchar(5) as (substr(rol, 6, 5)),
+    num_predio_cnp varchar(5) as (substr(rol, 11, 5)),
     cod_comuna varchar(5) not null,  -- comuna actual
     manzana varchar(5) not null,     -- manzana actual
     num_predio varchar(5) not null,  -- predio actual
@@ -278,6 +281,9 @@ create table linea
     
     primary key (id_simulacion, rol, tipo, num_linea)
 );
+
+alter table predio add index idx_comuna_cmn(id_simulacion, cod_comuna);
+alter table predio add index idx_comuna_cmncnp(id_simulacion, cod_comuna_cnp);
 
 create table predio
 (
