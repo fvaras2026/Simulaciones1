@@ -134,6 +134,28 @@ select p.cod_comuna_actual cod_comuna,
  group by p.cod_comuna_actual
  order by 1;
 
+-- diferencias en cod_ah, cod_excepcion_ext, factor_excepcion_ext, factor_guia_terreno (datos_linea_terreno)
+select l20.cod_comuna cod_comuna,
+       count(*)
+  from avaluo20.linea l20
+  join avaluo.sim_linea l
+        on l.id_simulacion = 101
+       and l.rol = l20.rol 
+       and l.tipo = l20.tipo
+       and l.num_linea = l20.num_linea
+       and (coalesce(l20.cod_ah, '-') != coalesce(l.cod_ah, '-') or
+            coalesce(l20.cod_excepcion_ext, '-') != coalesce(l.cod_excepcion_particular, '-') or
+            coalesce(l20.factor_excepcion_ext, -2) != coalesce(l.factor_excepcion_particular, -2) or
+            coalesce(l20.factor_guia_terreno, -2) != coalesce(l.factor_guia_terreno, -2))
+ where l20.id_simulacion = 20
+   and l20.cod_comuna in ('01201',   -- Iquique
+                          '01211',   -- Alto Hospicio
+                          '03201',   -- Copiapo
+                          '05301',   -- Valparaiso
+                          '14505')   -- Padre Hurtado)
+ group by l20.cod_comuna
+ order by 1;
+
 -- ayuda para encontrar diferencias ****************************
 
 -- valores globales, version 1.0 y 2.0

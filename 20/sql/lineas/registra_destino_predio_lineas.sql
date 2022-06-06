@@ -1,3 +1,6 @@
+-- Registra linea.cod_destino_predio, para visualizacion en SAS:
+--    linea.cod_destino_predio = predio.cod_destino
+
 use avaluo20;
 
 delimiter ;

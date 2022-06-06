@@ -136,6 +136,8 @@ create table datos_linea_terreno
     unique (id_simulacion, _cod_comuna, _manzana, _rol, _num_linea)
 );
 
+alter table datos_linea_terreno add index idx_dalite_rol(id_simulacion, rol);
+
 -- se alimenta de archivo BRTMPREBDFL2
 create table dfl2
 (

@@ -7,6 +7,7 @@ source sql/catastro/cat_ins_lineas.sql;
 source sql/catastro/cat_ins_predios.sql;
 source sql/catastro/cat_insert.sql;
 source sql/lineas/registra_destino_predio_lineas.sql;
+source sql/lineas_terreno/registra_datos_linea_terreno.sql;
 source sql/predios/completa_superficie_predios.sql;
 source sql/predios/registra_ah_predios.sql;
 source sql/predios/registra_bien_comun_predios.sql;

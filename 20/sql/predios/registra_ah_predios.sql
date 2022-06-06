@@ -1,3 +1,8 @@
+-- Copia informacion a predio.cod_ah, para visualizacion en SAS:
+--    predio.cod_ah = linea.cod_ah
+--    predio.cod_ah = predio[parte].cod_ah
+--    predio.cod_ah = predio[biencomun].cod_ah
+
 use avaluo20;
 
 delimiter ;

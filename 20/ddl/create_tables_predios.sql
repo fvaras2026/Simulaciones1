@@ -130,6 +130,7 @@ create table linea
     cod_comuna varchar(5) not null,  -- comuna actual
     manzana varchar(5) not null,     -- manzana actual
     num_predio varchar(5) not null,  -- predio actual
+    rol_actual varchar(15) as (concat(cod_comuna, manzana, num_predio)),
     tipo varchar(5) not null check (tipo in ('CO','TA','TN')) comment 'CO (construccion), TA (terreno agricola), TN (terreno no agricola)',
     tipo_construccion decimal(1,0) as (case when tipo = 'CO' then 1 else 0 end), 
     tipo_terreno decimal(1,0) as (case when tipo in ('TA','TN') then 1 else 0 end), 
@@ -282,8 +283,8 @@ create table linea
     primary key (id_simulacion, rol, tipo, num_linea)
 );
 
-alter table predio add index idx_comuna_cmn(id_simulacion, cod_comuna);
-alter table predio add index idx_comuna_cmncnp(id_simulacion, cod_comuna_cnp);
+alter table linea add index idx_linea_cmn(id_simulacion, cod_comuna);
+alter table linea add index idx_linea_cmncnp(id_simulacion, cod_comuna_cnp);
 
 create table predio
 (

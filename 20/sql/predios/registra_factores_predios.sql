@@ -1,3 +1,8 @@
+-- Copia informacion de linea a predio, para visualizacion en SAS:
+--    predio.factor_altura = linea.factor_altura
+--    predio.cod_excepcion = linea.cod_excepcion
+--    factor_excepcion = linea. factor_excepcion
+
 use avaluo20;
 
 delimiter ;

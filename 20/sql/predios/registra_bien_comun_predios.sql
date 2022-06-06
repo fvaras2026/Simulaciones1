@@ -1,3 +1,9 @@
+-- Copia informacion de bien comun a predio, para visualizacion en SAS:
+--     predio.rol_bc = bien_comun.rol
+--     predio.factor_prorrateo_bc = bien_comun.factor_prorrateo
+--     predio.avaluo_bc = bien_comun.avaluo_total
+--     predio.avaluo_bc_prorrateado = bien_comun.avaluo_total * bien_comun.factor_prorrateo
+
 use avaluo20;
 
 delimiter ;
@@ -73,7 +79,7 @@ begin
            and (coalesce(h2.avaluo_total * bc2.factor_prorrateo, 0) > coalesce(h.avaluo_total * bc.factor_prorrateo, 0) or
                 (coalesce(h2.avaluo_total * bc2.factor_prorrateo, 0) = coalesce(h.avaluo_total * bc.factor_prorrateo, 0) and h2.rol > h.rol)
                ) 
-       set p.rol_bc = h.rol,
+       set p.rol_bc = bc.rol_bien_comun,
            p.factor_prorrateo_bc = bc.factor_prorrateo,
            p.avaluo_bc = h.avaluo_total,
            p.avaluo_bc_prorrateado = h.avaluo_total * bc.factor_prorrateo

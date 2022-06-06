@@ -88,6 +88,9 @@ begin
             leave comuna_loop_2;
         end if;
 
+        -- llevarlo a terreno
+        call registra_datos_linea_terreno(p_id_simulacion, l_cod_comuna);
+        
         /*
         call modifica_clase_calidad(p_id_simulacion);
         call calcula_avaluo_lineas_terreno(p_id_simulacion);
