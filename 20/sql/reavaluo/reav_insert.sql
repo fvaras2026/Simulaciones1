@@ -31,7 +31,7 @@ begin
         leave proc_label;
     end if;
 
-    insert into log(texto) values('reav_insert() iniciado');
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'reav_insert() iniciado');
     set l_id_log = last_insert_id();
     commit;
 
@@ -51,21 +51,17 @@ begin
                 'P', -- tipo: poblamiento
                 concat('simulacion ', convert(p_simulacion, char)),
                 p_id_simulacion);
-        insert into log(texto) values('simulacion insertada');
+        insert into log(id_simulacion, texto) values(p_id_simulacion, 'simulacion insertada');
+        update log set id_simulacion = p_id_simulacion where id >= l_id_log and id_simulacion is null;
         commit;
     end if;
     
-    update log set id_simulacion = p_id_simulacion where id >= l_id_log;
-    commit;
-
     call inicia_tarea(p_id_simulacion, '0', 'reav_insert');
     
     call insert_parametros(p_id_simulacion);
-    insert into log(id_simulacion, texto) values(p_id_simulacion, 'parametros insertados');
     commit;
-    
+
     call reav_ins_predios(p_id_simulacion);
-    insert into log(id_simulacion, texto) values(p_id_simulacion, 'predios reavaluo insertados');
     commit;
 
     open l_cur_comuna;

@@ -40,8 +40,7 @@ begin
                 'P', -- tipo: poblamiento
                 concat('simulacion informatica ', convert(p_simulacion, char)),
                 p_id_simulacion);
-        insert into log(texto) values('simulacion insertada');
-        set l_id_log = last_insert_id();
+        insert into log(id_simulacion, texto) values(p_id_simulacion, 'simulacion insertada');
         update log set id_simulacion = p_id_simulacion where id >= l_id_log and id_simulacion is null;
         commit;
     end if;
@@ -49,11 +48,9 @@ begin
     call inicia_reinicia_tarea(p_id_simulacion, '0', 'reavinf_insert');
     
     call insert_parametros(p_id_simulacion);
-    insert into log(id_simulacion, texto) values(p_id_simulacion, 'parametros insertados');
     commit;
 
     call reavinf_ins_predios(p_id_simulacion);
-    insert into log(id_simulacion, texto) values(p_id_simulacion, 'predios reavaluo insertados');
     commit;
 
     open l_cur_comuna;
