@@ -47,7 +47,7 @@ begin
         call insert_simulacion(
                 p_simulacion,
                 p_simulacion_catastro,
-                'O', -- origen: avaluaciones
+                'A', -- origen: avaluaciones
                 'P', -- tipo: poblamiento
                 concat('simulacion ', convert(p_simulacion, char)),
                 p_id_simulacion);

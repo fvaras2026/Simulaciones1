@@ -14,7 +14,7 @@ begin
     insert into log(id_simulacion, texto) values(p_id_simulacion, 'delete_simulacion: contribucion eliminado');
     commit;
     
-    delete from participacion_bien_comun where id_simulacion = p_id_simulacion;
+    delete from bien_comun where id_simulacion = p_id_simulacion;
     insert into log(id_simulacion, texto) values(p_id_simulacion, 'delete_simulacion: participacion_bien_comun eliminado');
     commit;
     

@@ -26,15 +26,16 @@ begin
     declare continue handler for not found set l_done = true;
 
     if p_id_simulacion is null then
-        select id
+        select max(id)
           into p_id_simulacion
           from simulacion
          where simulacion = p_simulacion
            and origen = 'C';
     end if;
-       
+
     if p_id_simulacion is null then
         call insert_simulacion(
+                p_simulacion,
                 p_simulacion,
                 'C', -- origen: catastro
                 'P', -- tipo: poblamiento
@@ -53,11 +54,11 @@ begin
     commit;
 
     open l_cur_comuna;
-    read_loop: loop
+    comuna_loop: loop
         
         fetch l_cur_comuna into l_cod_comuna;
         if l_done then
-            leave read_loop;
+            leave comuna_loop;
         end if;
 
         call cat_ins_bienes_comunes(p_id_simulacion, l_cod_comuna);
@@ -73,10 +74,10 @@ begin
 
     set l_done := false;
     open l_cur_comuna;
-    read_loop_2: loop
+    comuna_loop_2: loop
         fetch l_cur_comuna into l_cod_comuna;
         if l_done then
-            leave read_loop_2;
+            leave comuna_loop_2;
         end if;
 
         call registra_factores_predios_comuna(p_id_simulacion, l_cod_comuna);
