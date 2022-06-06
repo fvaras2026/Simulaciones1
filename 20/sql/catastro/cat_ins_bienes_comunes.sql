@@ -19,7 +19,7 @@ begin
 
     call inicia_tarea(p_id_simulacion, p_cod_comuna, 'cat_ins_bienes_comunes');
 
-    insert into bien_comun(
+    insert into avaluo20.bien_comun(
            id_simulacion,
            rol_predio,
            rol_bien_comun,
@@ -39,7 +39,7 @@ begin
        and p.cod_comuna = p_cod_comuna;
 
     insert into avaluo20.log(id_simulacion, texto) 
-    values(p_id_simulacion, concat('insert into bien_comun realizado, comuna ', p_cod_comuna));
+    values(p_id_simulacion, concat('insert into avaluo20.bien_comun realizado, comuna ', p_cod_comuna));
 
     call finaliza_tarea(p_id_simulacion, p_cod_comuna, 'cat_ins_bienes_comunes');
 end;

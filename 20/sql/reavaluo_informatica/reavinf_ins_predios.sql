@@ -13,6 +13,7 @@ procedure reavinf_ins_predios(
     p_id_simulacion int
 )
 modifies sql data
+proc_label:
 begin
     declare l_cod_comuna varchar(5);
     declare l_done int default false;
@@ -27,6 +28,12 @@ begin
       order by cod_comuna;
     declare continue handler for not found set l_done = true;
     
+    if tarea_finalizada(p_id_simulacion, '0', 'reavinf_ins_predios') then
+        leave proc_label;
+    end if;
+
+    call inicia_reinicia_tarea(p_id_simulacion, '0', 'reavinf_ins_predios');
+
     open l_cur_comuna;
     read_loop: loop
         
@@ -45,6 +52,7 @@ begin
     close l_cur_comuna;
 
     insert into log(texto) values('insert_reav_inf_predios() realizado');
+    call finaliza_tarea(p_id_simulacion, '0', 'reavinf_ins_predios');
     commit;
 
     /*

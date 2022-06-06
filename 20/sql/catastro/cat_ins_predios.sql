@@ -50,7 +50,6 @@ begin
     close l_cur_comuna;
 
     insert into log(id_simulacion, texto) values(p_id_simulacion, 'cat_ins_predios() realizado');
-
     call finaliza_tarea(p_id_simulacion, '0', 'cat_ins_predios');
     commit;
 end;

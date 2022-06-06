@@ -54,8 +54,7 @@ begin
     commit;
 
     open l_cur_comuna;
-    comuna_loop: loop
-        
+    comuna_loop: loop        
         fetch l_cur_comuna into l_cod_comuna;
         if l_done then
             leave comuna_loop;
@@ -65,7 +64,6 @@ begin
         call cat_ins_lineas(p_id_simulacion, l_cod_comuna);
         commit;
     end loop;
-
     close l_cur_comuna;
 
     call cat_corrige_superficie_lineas(p_id_simulacion);
@@ -86,8 +84,7 @@ begin
         call registra_bien_comun_predios_comuna(p_id_simulacion, l_cod_comuna);
         call registra_destino_predio_lineas_comuna(p_id_simulacion, l_cod_comuna);
         commit;
-    end loop;
-        
+    end loop;        
     close l_cur_comuna;
 
     -- insert into catastro
