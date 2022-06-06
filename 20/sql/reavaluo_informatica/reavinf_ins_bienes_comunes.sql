@@ -1,12 +1,14 @@
+-- reavinf_ins_bienes_comunes: insert bienes comunes (reavaluo informatica)
+
 use avaluo20;
 
 delimiter ;
-drop procedure if exists insert_bienes_comunes_reavaluo_inf;
+drop procedure if exists reavinf_ins_bienes_comunes;
 
 delimiter //
 create 
 -- definer = jnavarro 
-procedure insert_bienes_comunes_reavaluo_inf(
+procedure reavinf_ins_bienes_comunes(
     p_id_simulacion int
 )
 modifies sql data

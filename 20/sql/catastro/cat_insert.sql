@@ -1,12 +1,12 @@
 use avaluo20;
 
 delimiter ;
-drop procedure if exists insert_catastro;
+drop procedure if exists cat_insert;
 
 delimiter //
 create 
 -- definer = jnavarro 
-procedure insert_catastro(
+procedure cat_insert(
     p_simulacion int,         -- id catastro simulacion informatica
     inout p_id_simulacion int -- id simulacion catastro (interno)
 )
@@ -44,12 +44,12 @@ begin
         commit;
     end if;
     
-    call inicia_reinicia_tarea(p_id_simulacion, '0', 'insert_catastro');
+    call inicia_reinicia_tarea(p_id_simulacion, '0', 'cat_insert');
     
     call insert_parametros(p_id_simulacion);
     commit;
 
-    call insert_predios(p_id_simulacion);
+    call cat_ins_predios(p_id_simulacion);
     commit;
 
     open l_cur_comuna;
@@ -60,14 +60,14 @@ begin
             leave read_loop;
         end if;
 
-        call insert_bienes_comunes(p_id_simulacion, l_cod_comuna);
-        call insert_lineas(p_id_simulacion, l_cod_comuna);
+        call cat_ins_bienes_comunes(p_id_simulacion, l_cod_comuna);
+        call cat_ins_lineas(p_id_simulacion, l_cod_comuna);
         commit;
     end loop;
 
     close l_cur_comuna;
 
-    call corrige_superficie_lineas(p_id_simulacion);
+    call cat_corrige_superficie_lineas(p_id_simulacion);
     call completa_superficie_predios(p_id_simulacion);
     commit;
 
@@ -91,7 +91,7 @@ begin
 
     -- insert into catastro
     insert into log(id_simulacion, texto) values(p_id_simulacion, 'catastro insertado');
-    call finaliza_tarea(p_id_simulacion, '0', 'insert_catastro');
+    call finaliza_tarea(p_id_simulacion, '0', 'cat_insert');
     commit;
 end;
 //

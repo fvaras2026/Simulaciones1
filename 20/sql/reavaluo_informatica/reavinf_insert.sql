@@ -1,12 +1,14 @@
+-- reavins_insert: insert reavaluo informatica
+
 use avaluo20;
 
 delimiter ;
-drop procedure if exists insert_reavaluo_inf;
+drop procedure if exists reavinf_insert;
 
 delimiter //
 create 
 -- definer = jnavarro 
-procedure insert_reavaluo_inf(
+procedure reavinf_insert(
     p_simulacion int,       -- id simulacion informatica
     out p_id_simulacion int -- id simulacion (interno)
 )
@@ -35,15 +37,15 @@ begin
     insert into log(id_simulacion, texto) values(p_id_simulacion, 'parametros insertados');
     commit;
 
-    call insert_predios_reavaluo_inf(p_id_simulacion);
+    call reavinf_ins_predios(p_id_simulacion);
     insert into log(id_simulacion, texto) values(p_id_simulacion, 'predios reavaluo insertados');
     commit;
 
-    call insert_bienes_comunes_reavaluo_inf(p_id_simulacion);
+    call reavinf_ins_bienes_comunes(p_id_simulacion);
     insert into log(id_simulacion, texto) values(p_id_simulacion, 'bienes comunes reavaluo insertados');
     commit;
 
-    call insert_lineas_reavaluo_inf(p_id_simulacion);
+    call reavinf_ins_lineas(p_id_simulacion);
     insert into log(id_simulacion, texto) values(p_id_simulacion, 'lineas reavaluo insertadas');
     commit;
 
@@ -57,7 +59,7 @@ begin
     commit;    
     */
 
-    call insert_contribuciones_reavaluo_inf(p_id_simulacion);
+    call reavinf_ins_contribuciones(p_id_simulacion);
     insert into log(id_simulacion, texto) values(p_id_simulacion, 'contribuciones reavaluo insertadas');
     commit;
 

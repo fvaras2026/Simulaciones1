@@ -1,12 +1,14 @@
+-- reavinf_ins_contribuciones: insert contribuciones (reavaluo informatica)
+
 use avaluo20;
 
 delimiter ;
-drop procedure if exists insert_contribuciones_reavaluo_inf;
+drop procedure if exists reavinf_ins_contribuciones;
 
 delimiter //
 create 
 -- definer = jnavarro 
-procedure insert_contribuciones_reavaluo_inf(
+procedure reavinf_ins_contribuciones(
     p_id_simulacion int
 )
 modifies sql data

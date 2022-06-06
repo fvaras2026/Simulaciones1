@@ -1,13 +1,15 @@
+-- reavinf_ins_predios: insert predios (reavaluo informatica)
+
 use avaluo20;
 
 delimiter ;
-drop procedure if exists insert_predios_reavaluo_inf;
-drop procedure if exists insert_predios_reavaluo_inf_comuna;
+drop procedure if exists reavinf_ins_predios;
+drop procedure if exists reavinf_ins_predios_comuna;
 
 delimiter //
 create 
 -- definer = jnavarro 
-procedure insert_predios_reavaluo_inf(
+procedure reavinf_ins_predios(
     p_id_simulacion int
 )
 modifies sql data
@@ -33,7 +35,7 @@ begin
             leave read_loop;
         end if;
 
-        call insert_predios_reavaluo_inf_comuna(p_id_simulacion, l_cod_comuna);
+        call reavinf_ins_predios_comuna(p_id_simulacion, l_cod_comuna);
 
         insert into log(id_simulacion, texto) values(p_id_simulacion, concat('insert into avaluo20.predio realizado para comuna ', l_cod_comuna));
         commit;
@@ -42,7 +44,7 @@ begin
     
     close l_cur_comuna;
 
-    insert into log(texto) values('insert_predios_reavaluo_inf() realizado');
+    insert into log(texto) values('insert_reav_inf_predios() realizado');
     commit;
 
     /*
@@ -56,7 +58,7 @@ end;
 
 create 
 -- definer = jnavarro 
-procedure insert_predios_reavaluo_inf_comuna(
+procedure reavinf_ins_predios_comuna(
     p_id_simulacion int,
     p_cod_comuna_cnp int
 )

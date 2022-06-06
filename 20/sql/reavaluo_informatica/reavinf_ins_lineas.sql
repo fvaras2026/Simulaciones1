@@ -1,12 +1,14 @@
+-- reavinf_ins_lineas: insert lineas (reavaluo informatica)
+
 use avaluo20;
 
 delimiter ;
-drop procedure if exists insert_lineas_reavaluo_inf;
+drop procedure if exists reavinf_ins_lineas;
 
 delimiter //
 create 
 -- definer = jnavarro 
-procedure insert_lineas_reavaluo_inf(
+procedure reavinf_ins_lineas(
     p_id_simulacion int
 )
 modifies sql data

@@ -1,13 +1,15 @@
+-- reav_ins_predios: insert predios (simulacion reavaluo)
+
 use avaluo20;
 
 delimiter ;
-drop procedure if exists insert_predios_reavaluo;
-drop procedure if exists insert_predios_reavaluo_comuna;
+drop procedure if exists reav_ins_predios;
+drop procedure if exists reav_ins_predios_comuna;
 
 delimiter //
 create 
 -- definer = jnavarro 
-procedure insert_predios_reavaluo(
+procedure reav_ins_predios(
     p_id_simulacion int
 )
 modifies sql data
@@ -26,11 +28,11 @@ begin
       order by cod_comuna;
     declare continue handler for not found set l_done = true;
     
-    if tarea_finalizada(p_id_simulacion, '0', 'insert_predios_reavaluo') then
+    if tarea_finalizada(p_id_simulacion, '0', 'reav_ins_predios') then
         leave proc_label;
     end if;
 
-    call inicia_tarea(p_id_simulacion, '0', 'insert_predios_reavaluo');
+    call inicia_tarea(p_id_simulacion, '0', 'reav_ins_predios');
 
     open l_cur_comuna;
     read_loop: loop
@@ -40,7 +42,7 @@ begin
             leave read_loop;
         end if;
 
-        call insert_predios_reavaluo_comuna(p_id_simulacion, l_cod_comuna);
+        call reav_ins_predios_comuna(p_id_simulacion, l_cod_comuna);
 
         insert into log(id_simulacion, texto) values(p_id_simulacion, concat('insert into avaluo20.predio realizado para comuna ', l_cod_comuna));
         commit;
@@ -49,8 +51,8 @@ begin
     
     close l_cur_comuna;
 
-    insert into log(id_simulacion, texto) values(p_id_simulacion, 'insert_predios_reavaluo() realizado');
-    call finaliza_tarea(p_id_simulacion, '0', 'insert_predios_reavaluo');
+    insert into log(id_simulacion, texto) values(p_id_simulacion, 'reav_ins_predios() realizado');
+    call finaliza_tarea(p_id_simulacion, '0', 'reav_ins_predios');
     commit;
 
     /*
@@ -65,18 +67,18 @@ end;
 
 create 
 -- definer = jnavarro 
-procedure insert_predios_reavaluo_comuna(
+procedure reav_ins_predios_comuna(
     p_id_simulacion int,
     p_cod_comuna_cnp varchar(5)
 )
 modifies sql data
 proc_label:
 begin
-    if tarea_finalizada(p_id_simulacion, p_cod_comuna_cnp, 'insert_predios_reavaluo_comuna') then
+    if tarea_finalizada(p_id_simulacion, p_cod_comuna_cnp, 'reav_ins_predios_comuna') then
         leave proc_label;
     end if;
 
-    call inicia_tarea(p_id_simulacion, p_cod_comuna_cnp, 'insert_predios_reavaluo_comuna');
+    call inicia_tarea(p_id_simulacion, p_cod_comuna_cnp, 'reav_ins_predios_comuna');
 
     insert into predio(
            id_simulacion,
@@ -164,7 +166,7 @@ begin
            and e.eac = r.eac
      where r.id = p_id_simulacion;
 
-    call finaliza_tarea(p_id_simulacion, p_cod_comuna_cnp, 'insert_predios_reavaluo_comuna');
+    call finaliza_tarea(p_id_simulacion, p_cod_comuna_cnp, 'reav_ins_predios_comuna');
 end;
 //
 

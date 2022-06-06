@@ -1,23 +1,23 @@
 use avaluo20;
 
 delimiter ;
-drop procedure if exists insert_lineas;
+drop procedure if exists cat_ins_lineas;
 
 delimiter //
 create 
 -- definer = jnavarro 
-procedure insert_lineas(
+procedure cat_ins_lineas(
     p_id_simulacion int,
     p_cod_comuna varchar(5)
 )
 modifies sql data
 proc_label:
 begin
-    if tarea_finalizada(p_id_simulacion, p_cod_comuna, 'insert_lineas') then
+    if tarea_finalizada(p_id_simulacion, p_cod_comuna, 'cat_ins_lineas') then
         leave proc_label;
     end if;
 
-    call inicia_tarea(p_id_simulacion, p_cod_comuna, 'insert_lineas');
+    call inicia_tarea(p_id_simulacion, p_cod_comuna, 'cat_ins_lineas');
 
     insert into linea(
            id_simulacion,
@@ -93,7 +93,7 @@ begin
     insert into avaluo20.log(id_simulacion, texto) 
     values(p_id_simulacion, concat('insert into linea realizado para comuna ', p_cod_comuna));
 
-    call finaliza_tarea(p_id_simulacion, p_cod_comuna, 'insert_lineas');
+    call finaliza_tarea(p_id_simulacion, p_cod_comuna, 'cat_ins_lineas');
 end;
 //
 

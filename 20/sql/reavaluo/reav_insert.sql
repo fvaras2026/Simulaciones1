@@ -1,10 +1,12 @@
+-- reav_insert: insert simulacion reavaluo
+
 delimiter ;
-drop procedure if exists insert_reavaluo;
+drop procedure if exists reav_insert;
 
 delimiter //
 create 
 -- definer = jnavarro
-procedure insert_reavaluo(
+procedure reav_insert(
           p_simulacion_catastro int,
     inout p_simulacion int,
     inout p_id_simulacion int
@@ -25,11 +27,11 @@ begin
       order by cod_comuna;
     declare continue handler for not found set l_done = true;
 
-    if tarea_finalizada(p_id_simulacion, '0', 'insert_reavaluo') then
+    if tarea_finalizada(p_id_simulacion, '0', 'reav_insert') then
         leave proc_label;
     end if;
 
-    insert into log(texto) values('insert_reavaluo() iniciado');
+    insert into log(texto) values('reav_insert() iniciado');
     set l_id_log = last_insert_id();
     commit;
 
@@ -56,13 +58,13 @@ begin
     update log set id_simulacion = p_id_simulacion where id >= l_id_log;
     commit;
 
-    call inicia_tarea(p_id_simulacion, '0', 'insert_reavaluo');
+    call inicia_tarea(p_id_simulacion, '0', 'reav_insert');
     
     call insert_parametros(p_id_simulacion);
     insert into log(id_simulacion, texto) values(p_id_simulacion, 'parametros insertados');
     commit;
     
-    call insert_predios_reavaluo(p_id_simulacion);
+    call reav_ins_predios(p_id_simulacion);
     insert into log(id_simulacion, texto) values(p_id_simulacion, 'predios reavaluo insertados');
     commit;
 
@@ -74,11 +76,11 @@ begin
             leave read_loop;
         end if;
 
-        call insert_bienes_comunes_reavaluo(p_id_simulacion, l_cod_comuna);
+        call reav_ins_bienes_comunes(p_id_simulacion, l_cod_comuna);
         insert into log(id_simulacion, texto) values(p_id_simulacion, 'bienes comunes reavaluo insertados');
         commit;
 
-        -- call insert_lineas_reavaluo(p_id_simulacion);
+        -- call reav_ins_lineas(p_id_simulacion, l_cod_comuna);
         insert into log(id_simulacion, texto) values(p_id_simulacion, 'lineas reavaluo insertadas');
         commit;
     end loop;
@@ -112,7 +114,7 @@ begin
     
     close l_cur_comuna;
 
-    call finaliza_tarea(p_id_simulacion, '0', 'insert_reavaluo');
+    call finaliza_tarea(p_id_simulacion, '0', 'reav_insert');
     commit;
 end;
 //
