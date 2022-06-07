@@ -16,6 +16,8 @@ source sql/predios/registra_factores_predios.sql;
 source sql/reavaluo/reav_ins_bienes_comunes.sql;
 source sql/reavaluo/reav_ins_lineas.sql;
 source sql/reavaluo/reav_ins_predios.sql;
+source sql/reavaluo/reav_insert.sql;
+source sql/reavaluo/reav_main.sql;
 source sql/reavaluo/reav_procesa.sql;
 source sql/reavaluo_informatica/reavinf_ins_bienes_comunes.sql;
 source sql/reavaluo_informatica/reavinf_ins_contribuciones.sql;

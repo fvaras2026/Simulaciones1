@@ -1,4 +1,4 @@
--- reavins_insert: insert reavaluo informatica
+-- reavinf_insert: insert reavaluo informatica
 
 use avaluo20;
 
@@ -9,7 +9,7 @@ delimiter //
 create 
 -- definer = jnavarro 
 procedure reavinf_insert(
-    p_simulacion int,       -- id simulacion informatica
+    p_simulacion int,         -- id simulacion informatica
     inout p_id_simulacion int -- id simulacion (interno)
 )
 modifies sql data

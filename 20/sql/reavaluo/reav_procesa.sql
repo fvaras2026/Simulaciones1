@@ -1,4 +1,4 @@
--- reav_procesa: insert simulacion reavaluo
+-- reav_procesa: procesa reavaluo (sobre una base creada previamente)
 
 delimiter ;
 drop procedure if exists reav_procesa;
@@ -7,13 +7,10 @@ delimiter //
 create 
 -- definer = jnavarro
 procedure reav_procesa(
-          p_simulacion_catastro int,
-    inout p_simulacion int,
-    inout p_id_simulacion int
+    p_id_simulacion int
 ) modifies sql data
 proc_label:
 begin
-    declare l_id_log mediumint;
     declare l_cod_comuna varchar(5);
     declare l_done int default false;
     declare l_cur_comuna cursor for
@@ -31,41 +28,8 @@ begin
         leave proc_label;
     end if;
 
-    insert into log(id_simulacion, texto) values(p_id_simulacion, 'reav_procesa() iniciado');
-    set l_id_log = last_insert_id();
-    commit;
-
-    if p_simulacion is null then
-        select coalesce(max(s.simulacion), 0) + 1
-          into p_simulacion
-          from simulacion s
-          join eac_operacion e
-                on e.eac = s.eac;
-    end if;
-
-    if p_id_simulacion is null then
-        call insert_simulacion(
-                p_simulacion,
-                p_simulacion_catastro,
-                'A', -- origen: avaluaciones
-                'P', -- tipo: poblamiento
-                concat('simulacion ', convert(p_simulacion, char)),
-                p_id_simulacion);
-        insert into log(id_simulacion, texto) values(p_id_simulacion, 'simulacion insertada');
-        update log set id_simulacion = p_id_simulacion where id >= l_id_log and id_simulacion is null;
-        commit;
-    end if;
-    
     call inicia_reinicia_tarea(p_id_simulacion, '0', 'reav_procesa');
     
-    -- insert parametros (global)
-    call insert_parametros(p_id_simulacion);
-    commit;
-
-    -- insert predios (por comuna, pero en ciclo propio, ya que el resto depende de predios)
-    call reav_ins_predios(p_id_simulacion);
-    commit;
-
     -- ciclo por comuna
     open l_cur_comuna;
     comuna_loop: loop
@@ -74,11 +38,6 @@ begin
         if l_done then
             leave comuna_loop;
         end if;
-
-        -- insert bienes comunes y lineas
-        call reav_ins_bienes_comunes(p_id_simulacion, l_cod_comuna);
-        call reav_ins_lineas(        p_id_simulacion, l_cod_comuna);
-        commit;
 
         -- registra datos terreno: cod_ah, cod_excepcion_ext, factor_excepcion_ext, factor_guia_terreno_ext
         call registra_datos_linea_terreno( p_id_simulacion, l_cod_comuna);
