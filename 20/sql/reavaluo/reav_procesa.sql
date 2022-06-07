@@ -44,8 +44,8 @@ begin
 
         -- calcula factores de terreno
         call calcula_factor_altura(        p_id_simulacion, l_cod_comuna);
-        -- call calcula_factor_frente_fondo(  p_id_simulacion, l_cod_comuna);
-        -- call calcula_factor_superficie(    p_id_simulacion, l_cod_comuna);
+        call calcula_factor_frente_fondo(  p_id_simulacion, l_cod_comuna);
+        call calcula_factor_superficie(    p_id_simulacion, l_cod_comuna);
         -- call calcula_avaluo_lineas_terreno(p_id_simulacion, l_cod_comuna);
         commit;
         
