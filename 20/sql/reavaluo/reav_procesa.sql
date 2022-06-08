@@ -48,10 +48,10 @@ begin
         call registra_datos_linea_terreno( p_id_simulacion, l_cod_comuna);
 
         -- calcula factores de terreno
-        call calcula_factor_altura(      p_id_simulacion, l_cod_comuna);
-        call calcula_factor_frente_fondo(p_id_simulacion, l_cod_comuna);
-        call calcula_factor_superficie(  p_id_simulacion, l_cod_comuna);
-        call calcula_valor_terreno(      p_id_simulacion, l_cod_comuna);
+        call calcula_factor_altura(            p_id_simulacion, l_cod_comuna);
+        call calcula_factor_frente_fondo(      p_id_simulacion, l_cod_comuna);
+        call calcula_factor_superficie(        p_id_simulacion, l_cod_comuna);
+        call calcula_valor_terreno(            p_id_simulacion, l_cod_comuna);
         commit;
         
         -- calcula factores de construccion
@@ -61,9 +61,10 @@ begin
         call calcula_factor_depreciacion(      p_id_simulacion, l_cod_comuna);
         call calcula_valor_construccion(       p_id_simulacion, l_cod_comuna);
 
+        -- calcula avaluo predios
+        call calcula_avaluo_total(             p_id_simulacion, l_cod_comuna);
+        
         /*
-        call modifica_clase_calidad(p_id_simulacion);
-        call calcula_avaluo_predios(p_id_simulacion);
         call calcula_avaluo_proyectado(p_id_simulacion);
         call calcula_factor_exencion(p_id_simulacion);
         call calcula_avaluo_exento_anterior(p_id_simulacion);
