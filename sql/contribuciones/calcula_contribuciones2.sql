@@ -167,7 +167,7 @@ begin
            rol,
            cont_sin_benef_alza_gradual,
            cont_adicional,
-           cont_sobretasa,
+           cont_sobretasa_calc,
            cont_neta_bam,
            cont_adicional_bam,
            cont_sobretasa_bam,

@@ -11,7 +11,7 @@ select 10 version,
   join avaluo.sim_linea l
         on l.id_simulacion = p.id_simulacion
        and l.rol = p.rol 
- where p.id_simulacion = 101
+ where p.id_simulacion = 114
    and p.cod_comuna_actual in ('01201',   -- Iquique
                                '01211',   -- Alto Hospicio
                                '03201',   -- Copiapo

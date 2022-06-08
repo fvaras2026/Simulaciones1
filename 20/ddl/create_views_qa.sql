@@ -1,7 +1,8 @@
-use avaluo;
+use avaluo20;
 
 /* drop views */
 
+drop view if exists v_dif_lineas_terreno cascade;
 drop view if exists v_simulacion0 cascade;
 
 /* create views */
@@ -18,3 +19,35 @@ select id,
        id_simulacion_avaluo
   from avaluo20.simulacion
  order by id;
+
+create view v_dif_lineas_terreno as
+select p.cod_comuna_actual cod_comuna,
+       count(*) lineas,
+       -- sum(case when l20.rol is not null then 1 else 0 end) lineas_20,
+       sum(case when coalesce(l.cod_ah,               '-') != coalesce(l20.cod_ah,               '-') then 1 else 0 end) dif_ah,
+       sum(case when coalesce(l.cod_excepcion,        '-') != coalesce(l20.cod_excepcion,        '-') then 1 else 0 end) dif_excepcion,
+       sum(case when coalesce(l.factor_altura,         -2) != coalesce(l20.factor_altura,         -2) then 1 else 0 end) dif_f_altura,
+       sum(case when coalesce(l.factor_comuna_ah,      -2) != coalesce(l20.factor_comuna_ah,      -2) then 1 else 0 end) dif_f_comuna_ah,
+       sum(case when coalesce(l.factor_excepcion,      -2) != coalesce(l20.factor_excepcion,      -2) then 1 else 0 end) dif_f_excepcion,
+       sum(case when coalesce(l.factor_frente_fondo,   -2) != coalesce(l20.factor_frente_fondo,   -2) then 1 else 0 end) dif_f_frente_fondo,
+       sum(case when coalesce(l.factor_guia_terreno,   -2) != coalesce(l20.factor_guia_terreno,   -2) then 1 else 0 end) dif_f_guia_terreno,
+       sum(case when coalesce(l.factor_superficie,     -2) != coalesce(l20.factor_superficie,     -2) then 1 else 0 end) dif_f_superficie,
+       sum(case when coalesce(round(l.valor_unitario), -2) != coalesce(round(l20.valor_unitario), -2) then 1 else 0 end) dif_valor_unitario
+  from avaluo.sim_predio p
+  join avaluo.sim_linea l
+        on l.id_simulacion = p.id_simulacion
+       and l.rol = p.rol 
+       and l.tipo_terreno = 1
+  left join avaluo20.linea l20
+        on l20.id_simulacion = 20
+       and l20.rol = l.rol
+       and l20.tipo = l.tipo
+       and l20.num_linea = l.num_linea
+ where p.id_simulacion = 114
+   and p.cod_comuna_actual in ('01201',   -- Iquique
+                               '01211',   -- Alto Hospicio
+                               '03201',   -- Copiapo
+                               '05301',   -- Valparaiso
+                               '14505')   -- Padre Hurtado)
+ group by p.cod_comuna_actual
+ order by 1;
