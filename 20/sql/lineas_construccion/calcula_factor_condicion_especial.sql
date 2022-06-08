@@ -1,3 +1,5 @@
+use avaluo20;
+
 delimiter ;
 drop procedure if exists calcula_factor_condicion_especial;
 

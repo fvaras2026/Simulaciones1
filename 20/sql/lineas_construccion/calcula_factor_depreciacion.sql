@@ -1,0 +1,104 @@
+use avaluo20;
+
+delimiter ;
+drop procedure if exists calcula_factor_depreciacion;
+
+delimiter //
+create procedure calcula_factor_depreciacion(
+    p_id_simulacion int,
+    p_cod_comuna varchar(5)
+) modifies sql data
+proc_label:
+begin
+    -- Realiza cambios de clase/calidad, desde EAC anterior (esto debe realizarse inicialmente, 
+    -- es anterior al avaluo de lineas)
+    --   se registra (SIM_LINEA.COD_CLASE_MAPEO, SIM_LINEA.CALIDAD_MAPEO) de acuerdo a tabla MAPEO_CLASE_CALIDAD
+    --   se registra SIM_LINEA.CALIDAD_PARTICULAR de acuerdo a tabla CALIDAD_LINEA    
+    -- Calcula factor de depreciacion, SIM_LINEA.FACTOR_DEPRECIACION (default 1)
+    -- si LINEA.ANO_CONSTRUCCION < EAC.ANO
+    --    SIM_LINEA.FACTOR_DEPRECIACION = 1 - min(CLASE.MAX_DEPRECIACION, (EAC.ANO - LINEA.ANO_CONSTRUCCION) * CLASE.DEPRECIACION)
+
+    if tarea_finalizada(p_id_simulacion, p_cod_comuna, 'calcula_factor_depreciacion') then
+        leave proc_label;
+    end if;
+
+    call inicia_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_depreciacion');
+
+    -- se registra cod_clase_mapeo, calidad_mapeo, a partir de mapeo_clase_calidad
+    update linea lin
+      join simulacion sim
+            on sim.eac = lin.eac_base
+           and sim.es_final = 1 
+      join mapeo_clase_calidad mcc
+            on mcc.id_simulacion_origen = sim.id
+           and mcc.cod_clase_origen = lin.cod_clase_catastro
+           and mcc.calidad_origen = lin.calidad_catastro
+           and mcc.id_simulacion = p_id_simulacion
+       set lin.cod_clase_mapeo = mcc.cod_clase,
+           lin.calidad_mapeo = mcc.calidad
+     where lin.id_simulacion = p_id_simulacion
+       and lin.tipo_construccion = 1;
+
+    insert into log(id_simulacion, texto) values(p_id_simulacion, concat('calcula_factor_depreciacion.update 1/3 finalizado, comuna ', p_cod_comuna));
+
+    -- se registra sim_linea.calidad_particular a partir de calidad_linea
+    update linea lin
+      left join calidad_linea cli_lin -- calidad configurada a nivel de linea
+            on cli_lin.id_simulacion = p_id_simulacion
+           and cli_lin.rol = lin.rol_actual
+           and cli_lin.num_linea = lin.num_linea
+      left join calidad_linea cli_pre -- calidad configurada a nivel de predio
+            on cli_pre.id_simulacion = p_id_simulacion
+           and cli_pre.rol = lin.rol_actual
+           and cli_pre.num_linea is null
+      left join calidad_linea cli_man -- calidad configurada a nivel de manzana
+            on cli_man.id_simulacion = p_id_simulacion
+           and cli_man.cod_comuna = lin.cod_comuna
+           and cli_man.manzana = lin.manzana
+           and cli_man.rol is null
+           and cli_man.num_linea is null
+      left join calidad_linea cli_com -- calidad configurada a nivel de comuna
+            on cli_com.id_simulacion = p_id_simulacion
+           and cli_com.cod_comuna = lin.cod_comuna
+           and cli_com.manzana is null
+           and cli_com.rol is null
+           and cli_com.num_linea is null
+       set lin.calidad_ext = coalesce(cli_lin.calidad,
+                                      cli_pre.calidad,
+                                      cli_man.calidad,
+                                      cli_com.calidad)
+     where lin.id_simulacion = p_id_simulacion
+       and lin.tipo_construccion = 1
+       and (cli_lin.id_simulacion is not null or
+            cli_pre.id_simulacion is not null or
+            cli_man.id_simulacion is not null or
+            cli_com.id_simulacion is not null);
+
+    insert into log(id_simulacion, texto) values(p_id_simulacion, concat('calcula_factor_depreciacion.update 2/3 finalizado, comuna ', p_cod_comuna));
+
+    update linea lin
+      join simulacion sim
+            on sim.id = p_id_simulacion
+      join eac
+            on eac.eac = sim.eac
+      join clase cla
+            on cla.id_simulacion = p_id_simulacion
+           and cla.cod_clase = lin.cod_clase
+       set lin.factor_depreciacion_calc = 1 - least(cla.max_depreciacion / 100, (eac.ano - coalesce(lin.ano_construccion, 0)) * cla.depreciacion / 100)
+     where lin.id_simulacion = p_id_simulacion
+       and lin.cod_comuna = p_cod_comuna
+       and lin.tipo_construccion = 1
+       and lin.ano_construccion < eac.ano
+       -- and lin.ano_construccion > 0
+       -- clases P y W (piscinas y pavimento) no se deprecian, segun anexo 3
+       and lin.cod_clase not in ('P', 'W')
+       -- clases con descripcion 'FALT*' no estan siendo consideradas por Informatica
+       and not cla.descripcion like 'FALT%';
+
+    insert into log(id_simulacion, texto) values(p_id_simulacion, concat('calcula_factor_depreciacion.update 3/3 finalizado, comuna ', p_cod_comuna));
+    insert into log(id_simulacion, texto) values(p_id_simulacion, concat('calcula_factor_depreciacion() finalizado, comuna ', p_cod_comuna));
+    call finaliza_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_depreciacion');
+end;
+//
+
+delimiter ;

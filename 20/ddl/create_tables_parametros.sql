@@ -95,6 +95,8 @@ create table calidad_linea
     unique (id_simulacion, _cod_comuna, _manzana, _rol, _num_linea)
 );
 
+alter table calidad_linea add index idx_callin_lin(id_simulacion, rol, num_linea);
+
 create table clase
 (
     id_simulacion mediumint not null default -1,
@@ -105,6 +107,8 @@ create table clase
     descripcion varchar(100) not null,
     primary key (id_simulacion, cod_clase)
 );
+
+alter table clase add index idx_clase_sim(id_simulacion);
 
 create table comuna_grupo_comunal
 (
@@ -263,6 +267,8 @@ create table mapeo_clase_calidad
     calidad decimal(2,0) not null,
     primary key (id_simulacion_origen, cod_clase_origen, calidad_origen, id_simulacion)
 );
+
+alter table mapeo_clase_calidad add index idx_mpclca_sim(id_simulacion);
 
 create table piso_comuna
 (
