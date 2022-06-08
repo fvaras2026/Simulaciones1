@@ -9,6 +9,7 @@ source sql/catastro/cat_insert.sql;
 source sql/lineas/registra_destino_predio_lineas.sql;
 source sql/lineas_construccion/calcula_factor_comercial.sql;
 source sql/lineas_construccion/calcula_factor_comunal.sql;
+source sql/lineas_construccion/calcula_factor_condicion_especial.sql;
 source sql/lineas_terreno/calcula_factor_altura.sql;
 source sql/lineas_terreno/calcula_factor_frente_fondo.sql;
 source sql/lineas_terreno/calcula_factor_superficie.sql;

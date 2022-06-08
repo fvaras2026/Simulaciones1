@@ -55,8 +55,9 @@ begin
         commit;
         
         -- calcula factores de construccion
-        call calcula_factor_comercial(   p_id_simulacion, l_cod_comuna);
-        call calcula_factor_comunal(     p_id_simulacion, l_cod_comuna);
+        call calcula_factor_comercial(         p_id_simulacion, l_cod_comuna);
+        call calcula_factor_comunal(           p_id_simulacion, l_cod_comuna);
+        call calcula_factor_condicion_especial(p_id_simulacion, l_cod_comuna);
         /*
         call modifica_clase_calidad(p_id_simulacion);
         call calcula_avaluo_predios(p_id_simulacion);
