@@ -296,6 +296,7 @@ create table predio
     cod_comuna varchar(5) not null,  -- comuna actual
     manzana varchar(5) not null,     -- manzana actual
     num_predio varchar(5) not null,  -- predio actual
+    rol_actual varchar(15) as (concat(cod_comuna, manzana, num_predio)),
     rol_padre varchar(15),
     direccion varchar(100),
     eac_base varchar(10),

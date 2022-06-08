@@ -203,6 +203,8 @@ create table factor_comercial
     unique (id_simulacion, _cod_comuna, _manzana, _rol, _num_linea)
 );
 
+alter table factor_comercial add index idx_fcomer_lin(id_simulacion, rol, num_linea);
+
 create table factor_frente_fondo
 (
     id_simulacion mediumint not null default -1,

@@ -1,3 +1,5 @@
+use avaluo20;
+
 -- reav_procesa: procesa reavaluo (sobre una base creada previamente)
 
 delimiter ;
@@ -24,6 +26,9 @@ begin
       order by cod_comuna;
     declare continue handler for not found set l_done = true;
 
+    -- por ahora, para poder invocar reav_procesa
+    update tarea set fin = null where id_simulacion = p_id_simulacion and tarea = 'reav_procesa';
+    
     if tarea_finalizada(p_id_simulacion, '0', 'reav_procesa') then
         leave proc_label;
     end if;
@@ -49,10 +54,11 @@ begin
         call calcula_valor_terreno(      p_id_simulacion, l_cod_comuna);
         commit;
         
+        -- calcula factores de construccion
+        call calcula_factor_comercial(   p_id_simulacion, l_cod_comuna);
+        call calcula_factor_comunal(     p_id_simulacion, l_cod_comuna);
         /*
-        call calcula_avaluo_lineas_terreno(p_id_simulacion);
         call modifica_clase_calidad(p_id_simulacion);
-        call calcula_avaluo_lineas_construccion(p_id_simulacion);
         call calcula_avaluo_predios(p_id_simulacion);
         call calcula_avaluo_proyectado(p_id_simulacion);
         call calcula_factor_exencion(p_id_simulacion);
