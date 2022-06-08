@@ -42,7 +42,8 @@ begin
            frente,
            cod_excepcion_catastro,
            factor_excepcion_catastro,
-           cod_condicion)
+           cod_condicion,
+           factor_otros_calc)
     select p_id_simulacion,
            l.eac_base,
            l.rol,
@@ -63,7 +64,8 @@ begin
            -- TOOD: revisar si es correcto tomar estos datos del catastro
            l.cod_excepcion,
            l.factor_excepcion,
-           l.cod_condicion
+           l.cod_condicion,
+           l.factor_otros
       from simulacion r -- simulacion reavaluo
       join simulacion c -- simulacion catastro
             on c.simulacion = r.simulacion_catastro

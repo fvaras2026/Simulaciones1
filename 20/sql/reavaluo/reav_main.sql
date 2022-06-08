@@ -23,16 +23,16 @@ begin
     set l_id_log = last_insert_id();
     commit;
 
-    call inicia_reinicia_tarea(p_id_simulacion, '0', 'reav_main');
-    commit;
-    
     if p_id_simulacion is null then
         call reav_insert(p_simulacion_catastro, p_simulacion, p_id_simulacion);
         update log set id_simulacion = p_id_simulacion where id >= l_id_log and id_simulacion is null;
         commit;
     end if;
     
-    call reav_calcula(p_id_simulacion);
+    call inicia_reinicia_tarea(p_id_simulacion, '0', 'reav_main');
+    commit;
+    
+    call reav_procesa(p_id_simulacion);
     commit;
 
     call finaliza_tarea(p_id_simulacion, '0', 'reav_main');
