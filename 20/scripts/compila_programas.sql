@@ -11,6 +11,7 @@ source sql/lineas_construccion/calcula_factor_comercial.sql;
 source sql/lineas_construccion/calcula_factor_comunal.sql;
 source sql/lineas_construccion/calcula_factor_condicion_especial.sql;
 source sql/lineas_construccion/calcula_factor_depreciacion.sql;
+source sql/lineas_construccion/calcula_valor_construccion.sql;
 source sql/lineas_terreno/calcula_factor_altura.sql;
 source sql/lineas_terreno/calcula_factor_frente_fondo.sql;
 source sql/lineas_terreno/calcula_factor_superficie.sql;
