@@ -1,3 +1,5 @@
+use avaluo20;
+
 delimiter ;
 drop procedure if exists calcula_avaluo_exento_anterior;
 
@@ -59,7 +61,7 @@ begin
               -- usamos simulacion catastro para obtener el monto exento directamente,
               -- sin el factor de actualizacion que esta considerado en predio.avaluo_exento_anterior
               -- (TODO: entender por que se usa el valor sin ajustar)
-              join avaluo20.simulacion sc
+              join simulacion sc
                     on sc.simulacion_catastro = s.simulacion_catastro
                    and sc.origen = 'C'
               join predio pp
@@ -83,14 +85,20 @@ begin
 
     -- para predios habitacionales (omitiendo bienes comunes y partes), 
     -- se asigna avaluo exento habitacional proyectado
-    update predio p
-      join simulacion s
-            on s.id = p_id_simulacion
-       set p.avaluo_exento_habita_anterior = least(s.avaluo_exento_hab_anterior, p.avaluo_total_anterior) 
+    update simulacion s
+      join simulacion sc
+            on sc.simulacion_catastro = s.simulacion_catastro
+           and sc.origen = 'C'
+      join predio p
+            on p.id_simulacion = p_id_simulacion
+           and p.tipo not in ('BC', 'PA')
+           and p.cod_destino = 'H'
+      join predio pc
+            on pc.id_simulacion = sc.id
+           and pc.rol = p.rol
+       set p.avaluo_exento_habita_anterior = least(sc.avaluo_exento_hab_anterior, pc.avaluo_total) 
                                           -- least para no excederse del monto del predio
-     where p.id_simulacion = p_id_simulacion
-       and p.tipo not in ('BC', 'PA')
-       and p.cod_destino = 'H';
+     where s.id = p_id_simulacion;
 
     call cierra_tarea(p_id_simulacion, p_cod_comuna, 'calcula_avaluo_exento_anterior, update predio.avaluo_exento_habita_anterior');
     call cierra_tarea(p_id_simulacion, p_cod_comuna, 'calcula_avaluo_exento_anterior');

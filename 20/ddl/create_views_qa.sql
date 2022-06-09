@@ -115,12 +115,14 @@ select p.cod_comuna_actual cod_comuna,
 create view v_dif_simulacion as
 select id,
        avaluo_total_anterior,
+       avaluo_exento_hab_anterior,
        avaluo_total
   from avaluo.simulacion
  where id = 114
  union
 select id,
        avaluo_total_anterior,
+       avaluo_exento_hab_anterior,
        avaluo_total
   from avaluo20.simulacion
  where id = 23;
