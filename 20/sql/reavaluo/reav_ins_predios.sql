@@ -112,6 +112,7 @@ begin
            tipo_abandono,
            inicio_sobretasa,
            fin_sobretasa,
+           avaluo_global,
 
            -- otros
            factor_avaluo_global,
@@ -149,6 +150,7 @@ begin
            p.tipo_abandono,
            p.inicio_sobretasa,
            p.fin_sobretasa,
+           p.avaluo_global,
 
            -- otros
            1, -- factor avaluo global

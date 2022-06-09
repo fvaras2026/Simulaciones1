@@ -63,6 +63,7 @@ begin
 
         -- calcula avaluo predios
         call calcula_avaluo_total(             p_id_simulacion, l_cod_comuna);
+        call calcula_avaluo_global(            p_id_simulacion, l_cod_comuna);
         
         /*
         call calcula_avaluo_proyectado(p_id_simulacion);

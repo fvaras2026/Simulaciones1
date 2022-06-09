@@ -33,14 +33,15 @@ select p.cod_comuna_actual cod_comuna,
        sum(case when coalesce(l.factor_frente_fondo,   -2) != coalesce(l20.factor_frente_fondo,   -2) then 1 else 0 end) dif_f_frente_fondo,
        sum(case when coalesce(l.factor_guia_terreno,   -2) != coalesce(l20.factor_guia_terreno,   -2) then 1 else 0 end) dif_f_guia_terreno,
        sum(case when coalesce(l.factor_superficie,     -2) != coalesce(l20.factor_superficie,     -2) then 1 else 0 end) dif_f_superficie,
-       sum(case when coalesce(round(l.valor_unitario), -2) != coalesce(round(l20.valor_unitario), -2) then 1 else 0 end) dif_valor_unitario
+       sum(case when coalesce(round(l.valor_unitario), -2) != coalesce(round(l20.valor_unitario), -2) then 1 else 0 end) dif_valor_unitario,
+       sum(case when coalesce(round(l.avaluo),         -2) != coalesce(round(l20.avaluo),         -2) then 1 else 0 end) dif_avaluo
   from avaluo.sim_predio p
   join avaluo.sim_linea l
         on l.id_simulacion = p.id_simulacion
        and l.rol = p.rol 
        and l.tipo_terreno = 1
   left join avaluo20.linea l20
-        on l20.id_simulacion = 22
+        on l20.id_simulacion = 23
        and l20.rol = l.rol
        and l20.tipo = l.tipo
        and l20.num_linea = l.num_linea
@@ -71,7 +72,7 @@ select p.cod_comuna_actual cod_comuna,
        and l.rol = p.rol 
        and l.tipo_construccion = 1
   left join avaluo20.linea l20
-        on l20.id_simulacion = 22
+        on l20.id_simulacion = 23
        and l20.rol = l.rol
        and l20.tipo = l.tipo
        and l20.num_linea = l.num_linea
@@ -87,12 +88,14 @@ select p.cod_comuna_actual cod_comuna,
 create view v_dif_predios as
 select p.cod_comuna_actual cod_comuna,
        count(*) predios,
-       sum(case when coalesce(p.avaluo_lineas_terreno,      -2) != coalesce(p20.avaluo_terreno,      -2) then 1 else 0 end) dif_av_terreno,
-       sum(case when coalesce(p.avaluo_lineas_construccion, -2) != coalesce(p20.avaluo_construccion, -2) then 1 else 0 end) dif_av_construccion,
-       sum(case when coalesce(p.avaluo_total,               -2) != coalesce(p20.avaluo_total,        -2) then 1 else 0 end) dif_av_total
+       sum(case when coalesce(p.avaluo_lineas_terreno,      -2) != coalesce(p20.avaluo_terreno,       -2) then 1 else 0 end) dif_av_terreno,
+       sum(case when coalesce(p.avaluo_lineas_construccion, -2) != coalesce(p20.avaluo_construccion,  -2) then 1 else 0 end) dif_av_construccion,
+       sum(case when coalesce(p.factor_avaluo_global,       -2) != coalesce(p20.factor_avaluo_global, -2) then 1 else 0 end) dif_f_av_global,
+       sum(case when coalesce(p.avaluo_global,              -2) != coalesce(p20.avaluo_global,        -2) then 1 else 0 end) dif_av_global,
+       sum(case when coalesce(p.avaluo_total,               -2) != coalesce(p20.avaluo_total,         -2) then 1 else 0 end) dif_av_total
   from avaluo.sim_predio p
   left join avaluo20.predio p20
-        on p20.id_simulacion = 22
+        on p20.id_simulacion = 23
        and p20.rol = p.rol
  where p.id_simulacion = 114
    and p.cod_comuna_actual in ('01201',   -- Iquique

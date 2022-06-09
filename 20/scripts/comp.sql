@@ -1,5 +1,6 @@
 use avaluo20;
 
+source sql/avaluo/calcula_avaluo_global.sql;
 source sql/avaluo/calcula_avaluo_total.sql;
 source sql/avaluo_exento/calcula_factor_exencion.sql;
 source sql/catastro/cat_corrige_superficie_lineas.sql;
