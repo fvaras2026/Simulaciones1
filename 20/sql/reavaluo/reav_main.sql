@@ -15,7 +15,7 @@ proc_label:
 begin
     declare l_id_log mediumint;
 
-    if tarea_finalizada(p_id_simulacion, '0', 'reav_main') then
+    if tarea_cerrada(p_id_simulacion, '0', 'reav_main') then
         leave proc_label;
     end if;
 
@@ -35,7 +35,7 @@ begin
     call reav_procesa(p_id_simulacion);
     commit;
 
-    call finaliza_tarea(p_id_simulacion, '0', 'reav_main');
+    call cierra_tarea(p_id_simulacion, '0', 'reav_main');
     commit;
 end;
 //

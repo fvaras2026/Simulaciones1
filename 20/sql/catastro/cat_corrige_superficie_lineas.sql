@@ -12,7 +12,7 @@ procedure cat_corrige_superficie_lineas(
 modifies sql data
 proc_label:
 begin
-    if tarea_finalizada(p_id_simulacion, '0', 'cat_corrige_superficie_lineas') then
+    if tarea_cerrada(p_id_simulacion, '0', 'cat_corrige_superficie_lineas') then
         leave proc_label;
     end if;
 
@@ -26,7 +26,7 @@ begin
     insert into log(id_simulacion, texto) 
     values(p_id_simulacion, 'cat_corrige_superficie_lineas procesado');
 
-    call finaliza_tarea(p_id_simulacion, '0', 'cat_corrige_superficie_lineas');
+    call cierra_tarea(p_id_simulacion, '0', 'cat_corrige_superficie_lineas');
 end;
 //
 

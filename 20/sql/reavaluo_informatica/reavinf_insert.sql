@@ -89,7 +89,7 @@ begin
 
     -- simulacion informatica cargada
     insert into log(id_simulacion, texto) values(p_id_simulacion, 'simulacion cargada');
-    call finaliza_tarea(p_id_simulacion, '0', 'reavinf_insert');
+    call cierra_tarea(p_id_simulacion, '0', 'reavinf_insert');
     commit;
 end;
 //

@@ -12,7 +12,7 @@ procedure calcula_avaluo_global(
 ) modifies sql data
 proc_label:
 begin
-    if tarea_finalizada(p_id_simulacion, p_cod_comuna, 'calcula_avaluo_global') then
+    if tarea_cerrada(p_id_simulacion, p_cod_comuna, 'calcula_avaluo_global') then
         leave proc_label;
     end if;
 
@@ -27,7 +27,7 @@ begin
      where pre.id_simulacion = p_id_simulacion
        and pre.cod_comuna = p_cod_comuna;
 
-    call finaliza_tarea(p_id_simulacion, p_cod_comuna, 'calcula_avaluo_global');
+    call cierra_tarea(p_id_simulacion, p_cod_comuna, 'calcula_avaluo_global');
 end;
 //
 

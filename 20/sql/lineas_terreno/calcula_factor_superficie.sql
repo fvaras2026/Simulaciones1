@@ -24,7 +24,7 @@ begin
     --     FACTOR_SUPERFICIE = suma(FS.FACTOR * (min(FS.SUPERFICIE_HASTA, SIM_PREDIO.SUPERFICIE) - FS.SUPERFICIE_DESDE + 1)) / SIM_PREDIO.SUPERFICIE
     -- (el ultimo bloque de la tabla debe tener superficie null)
     
-    if tarea_finalizada(p_id_simulacion, p_cod_comuna, 'calcula_factor_superficie') then
+    if tarea_cerrada(p_id_simulacion, p_cod_comuna, 'calcula_factor_superficie') then
         leave proc_label;
     end if;
 
@@ -45,7 +45,7 @@ begin
        and p.cod_comuna = p_cod_comuna
        and p.tipo = 'RP';
     
-    call finaliza_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_superficie, update superficie_partes (tipo = ''RP'')');
+    call cierra_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_superficie, update superficie_partes (tipo = ''RP'')');
 
     call inicia_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_superficie, update superficie_partes (tipo = ''PA'')');
 
@@ -59,7 +59,7 @@ begin
      where pa.id_simulacion = p_id_simulacion
        and pa.tipo = 'PA';
     
-    call finaliza_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_superficie, update superficie_partes (tipo = ''PA'')');
+    call cierra_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_superficie, update superficie_partes (tipo = ''PA'')');
 
     -- formula general, obsoleta:
     -- lin.factor_superficie_general = 1 + (1 - C) * (R - S) / (FR * R + S)
@@ -129,8 +129,8 @@ begin
      where lin.id_simulacion = p_id_simulacion
        and lin.tipo_terreno = 1;
 
-    call finaliza_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_superficie, update linea.factor_superficie_calc');
-    call finaliza_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_superficie');
+    call cierra_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_superficie, update linea.factor_superficie_calc');
+    call cierra_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_superficie');
 end;
 //
 

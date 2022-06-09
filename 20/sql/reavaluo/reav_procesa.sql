@@ -29,7 +29,7 @@ begin
     -- por ahora, para poder invocar reav_procesa
     update tarea set fin = null where id_simulacion = p_id_simulacion and tarea = 'reav_procesa';
     
-    if tarea_finalizada(p_id_simulacion, '0', 'reav_procesa') then
+    if tarea_cerrada(p_id_simulacion, '0', 'reav_procesa') then
         leave proc_label;
     end if;
 
@@ -67,11 +67,15 @@ begin
         call calcula_avaluo_bienes_comunes(    p_id_simulacion, l_cod_comuna);
         call calcula_avaluo_partes(            p_id_simulacion, l_cod_comuna);
         
+        -- calcula avaluo exento predios
+        call calcula_avaluo_proyectado(        p_id_simulacion, l_cod_comuna);
         /*
-        call calcula_avaluo_proyectado(p_id_simulacion);
         call calcula_factor_exencion(p_id_simulacion);
         call calcula_avaluo_exento_anterior(p_id_simulacion);
         call calcula_avaluo_exento(p_id_simulacion);
+        */
+        
+        /*
         call calcula_contribuciones2(p_id_simulacion);
         call completa_info_predios(p_id_simulacion);
         */
@@ -80,7 +84,7 @@ begin
     end loop;
     close l_cur_comuna;
 
-    call finaliza_tarea(p_id_simulacion, '0', 'reav_procesa');
+    call cierra_tarea(p_id_simulacion, '0', 'reav_procesa');
     commit;
 end;
 //

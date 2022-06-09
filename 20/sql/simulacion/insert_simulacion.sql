@@ -82,7 +82,7 @@ begin
     
     call inicia_tarea_en_tiempo(p_id_simulacion, '0', 'insert_simulacion', l_tiempo);
     
-    call finaliza_tarea(p_id_simulacion, '0', 'insert_simulacion');
+    call cierra_tarea(p_id_simulacion, '0', 'insert_simulacion');
 end;
 //
 

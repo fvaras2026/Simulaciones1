@@ -15,7 +15,7 @@ procedure reav_ins_lineas(
 modifies sql data
 proc_label:
 begin
-    if tarea_finalizada(p_id_simulacion, p_cod_comuna_cnp, 'reav_ins_lineas') then
+    if tarea_cerrada(p_id_simulacion, p_cod_comuna_cnp, 'reav_ins_lineas') then
         leave proc_label;
     end if;
 
@@ -75,7 +75,7 @@ begin
            and l.cod_comuna_cnp = p_cod_comuna_cnp
      where r.id = p_id_simulacion;
 
-    call finaliza_tarea(p_id_simulacion, p_cod_comuna_cnp, 'reav_ins_lineas');
+    call cierra_tarea(p_id_simulacion, p_cod_comuna_cnp, 'reav_ins_lineas');
 end;
 //
 

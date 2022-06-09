@@ -89,7 +89,7 @@ begin
 
     -- insert into catastro
     insert into log(id_simulacion, texto) values(p_id_simulacion, 'catastro insertado');
-    call finaliza_tarea(p_id_simulacion, '0', 'cat_insert');
+    call cierra_tarea(p_id_simulacion, '0', 'cat_insert');
     commit;
 end;
 //

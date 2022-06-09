@@ -13,7 +13,7 @@ procedure calcula_avaluo_bienes_comunes(
 ) modifies sql data
 proc_label:
 begin
-    if tarea_finalizada(p_id_simulacion, p_cod_comuna, 'calcula_avaluo_bienes_comunes') then
+    if tarea_cerrada(p_id_simulacion, p_cod_comuna, 'calcula_avaluo_bienes_comunes') then
         leave proc_label;
     end if;
 
@@ -38,7 +38,7 @@ begin
        and pre.tiene_bien_comun = 1
        and pre.tipo != 'BC'; -- para evitar errores en catastro (un bien comun no tiene bienes comunes)
 
-    call finaliza_tarea(p_id_simulacion, p_cod_comuna, 'calcula_avaluo_bienes_comunes');
+    call cierra_tarea(p_id_simulacion, p_cod_comuna, 'calcula_avaluo_bienes_comunes');
 end;
 //
 

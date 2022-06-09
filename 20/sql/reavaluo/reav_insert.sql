@@ -26,7 +26,7 @@ begin
       order by cod_comuna;
     declare continue handler for not found set l_done = true;
 
-    if tarea_finalizada(p_id_simulacion, '0', 'reav_insert') then
+    if tarea_cerrada(p_id_simulacion, '0', 'reav_insert') then
         leave proc_label;
     end if;
 
@@ -79,7 +79,7 @@ begin
     end loop;
     close l_cur_comuna;
 
-    call finaliza_tarea(p_id_simulacion, '0', 'reav_insert');
+    call cierra_tarea(p_id_simulacion, '0', 'reav_insert');
     commit;
 end;
 //

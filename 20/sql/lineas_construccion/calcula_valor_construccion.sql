@@ -24,7 +24,7 @@ begin
     --                    * FACTOR_OTROS
     --   SIM_LINEA.AVALUO es una columna calculada
 
-    if tarea_finalizada(p_id_simulacion, p_cod_comuna, 'calcula_valor_construccion') then
+    if tarea_cerrada(p_id_simulacion, p_cod_comuna, 'calcula_valor_construccion') then
         leave proc_label;
     end if;
 
@@ -42,7 +42,7 @@ begin
        and lin.cod_comuna = p_cod_comuna
        and lin.tipo_construccion = 1;
 
-    call finaliza_tarea(p_id_simulacion, p_cod_comuna, 'calcula_valor_construccion');
+    call cierra_tarea(p_id_simulacion, p_cod_comuna, 'calcula_valor_construccion');
 end;
 //
 

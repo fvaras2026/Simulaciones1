@@ -14,7 +14,7 @@ begin
     -- SIM_LINEA.FACTOR_GUIA_COMERCIAL = FACTOR_COMERCIAL.FACTOR_GUIA, para líneas con match (comuna, manzana, predio, linea)
     -- SIM_LINEA.FACTOR_CORRECTOR_COMERCIAL = FACTOR_COMERCIAL.FACTOR_CORRECTOR, para lineas con match (comuna, manzana, predio, linea)
 
-    if tarea_finalizada(p_id_simulacion, p_cod_comuna, 'calcula_factor_comercial') then
+    if tarea_cerrada(p_id_simulacion, p_cod_comuna, 'calcula_factor_comercial') then
         leave proc_label;
     end if;
 
@@ -59,7 +59,7 @@ begin
             fco_man.id_simulacion is not null or
             fco_com.id_simulacion is not null);
 
-    call finaliza_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_comercial');
+    call cierra_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_comercial');
 end;
 //
 

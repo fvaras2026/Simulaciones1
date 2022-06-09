@@ -1,12 +1,12 @@
 use avaluo20;
 
 delimiter ;
+drop procedure if exists cierra_tarea;
 drop procedure if exists inicia_tarea;
 drop procedure if exists inicia_tarea_en_tiempo;
 drop procedure if exists inicia_reinicia_tarea;
-drop procedure if exists finaliza_tarea;
-drop function if exists tarea_activa;
-drop function if exists tarea_finalizada;
+drop function if exists tarea_abierta;
+drop function if exists tarea_cerrada;
 
 delimiter //
 
@@ -66,7 +66,7 @@ end;
 
 create 
 -- definer = jnavarro 
-procedure finaliza_tarea(
+procedure cierra_tarea(
     p_id_simulacion int,
     p_cod_comuna varchar(5),
     p_tarea varchar(100)
@@ -83,7 +83,7 @@ end;
 
 create 
 -- definer = jnavarro 
-function tarea_activa(
+function tarea_abierta(
     p_id_simulacion int,
     p_cod_comuna varchar(5),
     p_tarea varchar(100)
@@ -106,7 +106,7 @@ end;
 
 create 
 -- definer = jnavarro 
-function tarea_finalizada(
+function tarea_cerrada(
     p_id_simulacion int,
     p_cod_comuna varchar(5),
     p_tarea varchar(100)

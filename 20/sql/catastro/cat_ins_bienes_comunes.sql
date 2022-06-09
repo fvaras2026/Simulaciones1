@@ -13,7 +13,7 @@ procedure cat_ins_bienes_comunes(
 modifies sql data
 proc_label:
 begin
-    if tarea_finalizada(p_id_simulacion, p_cod_comuna, 'cat_ins_bienes_comunes') then
+    if tarea_cerrada(p_id_simulacion, p_cod_comuna, 'cat_ins_bienes_comunes') then
         leave proc_label;
     end if;
 
@@ -41,7 +41,7 @@ begin
     insert into avaluo20.log(id_simulacion, texto) 
     values(p_id_simulacion, concat('insert into avaluo20.bien_comun realizado, comuna ', p_cod_comuna));
 
-    call finaliza_tarea(p_id_simulacion, p_cod_comuna, 'cat_ins_bienes_comunes');
+    call cierra_tarea(p_id_simulacion, p_cod_comuna, 'cat_ins_bienes_comunes');
 end;
 //
 

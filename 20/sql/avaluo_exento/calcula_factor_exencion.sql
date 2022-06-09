@@ -49,7 +49,7 @@ begin
     -- Calculo de factores de exencion: factor_exencion1, factor_exencion2, factor_exencion_particular
     -- (factor_exencion es una columna calculada)
 
-    if tarea_finalizada(p_id_simulacion, p_cod_comuna, 'calcula_factor_exencion_comuna') then
+    if tarea_cerrada(p_id_simulacion, p_cod_comuna, 'calcula_factor_exencion_comuna') then
         leave proc_label;
     end if;
 
@@ -193,7 +193,7 @@ begin
     insert into log(id_simulacion, texto) 
     values(p_id_simulacion, concat('calcula_factor_exencion_comuna, comuna ', p_cod_comuna, ' procesada'));
 
-    call finaliza_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_exencion_comuna');
+    call cierra_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_exencion_comuna');
 end;
 //
 

@@ -15,7 +15,7 @@ procedure reavinf_ins_lineas(
 modifies sql data
 proc_label:
 begin
-    if tarea_finalizada(p_id_simulacion, p_cod_comuna, 'reavinf_ins_lineas') then
+    if tarea_cerrada(p_id_simulacion, p_cod_comuna, 'reavinf_ins_lineas') then
         leave proc_label;
     end if;
 
@@ -117,7 +117,7 @@ begin
 
     insert into avaluo20.log(texto) values(concat('insert into avaluo20.linea realizado para comuna ', p_cod_comuna));
 
-    call finaliza_tarea(p_id_simulacion, p_cod_comuna, 'reavinf_ins_lineas');
+    call cierra_tarea(p_id_simulacion, p_cod_comuna, 'reavinf_ins_lineas');
 end;
 //
 

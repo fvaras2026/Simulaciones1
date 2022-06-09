@@ -24,7 +24,7 @@ begin
     -- COD_EXCEPCION, FACTOR_EXCEPCION y FACTOR_GUIA_TERRENO se sobre-escriben desde 
     -- FACTOR_PREDIO_AH, con match (manzana,predio)
 
-    if tarea_finalizada(p_id_simulacion, p_cod_comuna, 'registra_datos_linea_terreno') then
+    if tarea_cerrada(p_id_simulacion, p_cod_comuna, 'registra_datos_linea_terreno') then
         leave proc_label;
     end if;
 
@@ -66,7 +66,7 @@ begin
             dlt_pre.id_simulacion is not null or
             dlt_man.id_simulacion is not null);
 
-    call finaliza_tarea(p_id_simulacion, p_cod_comuna, 'registra_datos_linea_terreno');
+    call cierra_tarea(p_id_simulacion, p_cod_comuna, 'registra_datos_linea_terreno');
 end;
 //
 

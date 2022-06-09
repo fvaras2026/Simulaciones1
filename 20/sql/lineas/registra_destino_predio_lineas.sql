@@ -51,7 +51,7 @@ procedure registra_destino_predio_lineas_comuna(
 ) modifies sql data
 proc_label:
 begin
-    if tarea_finalizada(p_id_simulacion, p_cod_comuna_actual, 'registra_destino_predio_lineas_comuna') then
+    if tarea_cerrada(p_id_simulacion, p_cod_comuna_actual, 'registra_destino_predio_lineas_comuna') then
         leave proc_label;
     end if;
 
@@ -65,7 +65,7 @@ begin
      where l.id_simulacion = p_id_simulacion
        and l.cod_comuna = p_cod_comuna_actual;
 
-    call finaliza_tarea(p_id_simulacion, p_cod_comuna_actual, 'registra_destino_predio_lineas_comuna');
+    call cierra_tarea(p_id_simulacion, p_cod_comuna_actual, 'registra_destino_predio_lineas_comuna');
 end;
 //
 

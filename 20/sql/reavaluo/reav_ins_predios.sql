@@ -28,7 +28,7 @@ begin
       order by cod_comuna;
     declare continue handler for not found set l_done = true;
     
-    if tarea_finalizada(p_id_simulacion, '0', 'reav_ins_predios') then
+    if tarea_cerrada(p_id_simulacion, '0', 'reav_ins_predios') then
         leave proc_label;
     end if;
 
@@ -51,7 +51,7 @@ begin
     
     close l_cur_comuna;
 
-    call finaliza_tarea(p_id_simulacion, '0', 'reav_ins_predios');
+    call cierra_tarea(p_id_simulacion, '0', 'reav_ins_predios');
     commit;
 
     /*
@@ -73,7 +73,7 @@ procedure reav_ins_predios_comuna(
 modifies sql data
 proc_label:
 begin
-    if tarea_finalizada(p_id_simulacion, p_cod_comuna_cnp, 'reav_ins_predios_comuna') then
+    if tarea_cerrada(p_id_simulacion, p_cod_comuna_cnp, 'reav_ins_predios_comuna') then
         leave proc_label;
     end if;
 
@@ -167,7 +167,7 @@ begin
            and e.eac = r.eac
      where r.id = p_id_simulacion;
 
-    call finaliza_tarea(p_id_simulacion, p_cod_comuna_cnp, 'reav_ins_predios_comuna');
+    call cierra_tarea(p_id_simulacion, p_cod_comuna_cnp, 'reav_ins_predios_comuna');
 end;
 //
 

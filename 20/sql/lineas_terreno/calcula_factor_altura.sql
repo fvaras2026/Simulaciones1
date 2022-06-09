@@ -21,7 +21,7 @@ begin
     -- or (FACTOR_ALTURA.FACTOR > 1 and SIM_PREDIO.PISO_MAXIMO > SIMULACION.PISO_REF)
     --     SIM_LINEA.FACTOR_ALTURA = FACTOR_ALTURA.FACTOR
     
-    if tarea_finalizada(p_id_simulacion, p_cod_comuna, 'calcula_factor_altura') then
+    if tarea_cerrada(p_id_simulacion, p_cod_comuna, 'calcula_factor_altura') then
         leave proc_label;
     end if;
 
@@ -53,7 +53,7 @@ begin
        and (fal_aho.id_simulacion is not null /* or
             fal_com.id_simulacion is not null */);
 
-    call finaliza_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_altura');
+    call cierra_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_altura');
 end;
 //
 

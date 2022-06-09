@@ -26,7 +26,7 @@ begin
       order by cod_comuna;
     declare continue handler for not found set l_done = true;
 
-    if tarea_finalizada(p_id_simulacion, '0', 'cat_ins_predios') then
+    if tarea_cerrada(p_id_simulacion, '0', 'cat_ins_predios') then
         leave proc_label;
     end if;
 
@@ -50,7 +50,7 @@ begin
     close l_cur_comuna;
 
     insert into log(id_simulacion, texto) values(p_id_simulacion, 'cat_ins_predios() realizado');
-    call finaliza_tarea(p_id_simulacion, '0', 'cat_ins_predios');
+    call cierra_tarea(p_id_simulacion, '0', 'cat_ins_predios');
     commit;
 end;
 //
@@ -64,7 +64,7 @@ procedure cat_ins_predios_comuna(
 modifies sql data
 proc_label:
 begin
-    if tarea_finalizada(p_id_simulacion, p_cod_comuna_cnp, 'cat_ins_predios_comuna') then
+    if tarea_cerrada(p_id_simulacion, p_cod_comuna_cnp, 'cat_ins_predios_comuna') then
         leave proc_label;
     end if;
 
@@ -155,7 +155,7 @@ begin
            and rcc.num_predio_cnp = p.de_prd_cnp
      where p.de_cmn_cnp = p_cod_comuna_cnp;
 
-    call finaliza_tarea(p_id_simulacion, p_cod_comuna_cnp, 'cat_ins_predios_comuna');
+    call cierra_tarea(p_id_simulacion, p_cod_comuna_cnp, 'cat_ins_predios_comuna');
 end;
 //
 

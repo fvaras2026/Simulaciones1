@@ -24,7 +24,7 @@ begin
     --     SIM_LINEA.FACTOR_FRENTE_FONDO = FACTOR_FRENTE_FONDO.FACTOR,
     --                       donde FACTOR_FRENTE_FONDO.INICIO_CUO <= CUOC_FRENTE_FONDO < FACTOR_FRENTE_FONDO.FIN_CUO)
 
-    if tarea_finalizada(p_id_simulacion, p_cod_comuna, 'calcula_factor_frente_fondo') then
+    if tarea_cerrada(p_id_simulacion, p_cod_comuna, 'calcula_factor_frente_fondo') then
         leave proc_label;
     end if;
 
@@ -66,7 +66,7 @@ begin
        -- se verifica que predio tenga solo una linea de terreno
        and lin2.id_simulacion is null;
 
-    call finaliza_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_frente_fondo');
+    call cierra_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_frente_fondo');
 end;
 //
 

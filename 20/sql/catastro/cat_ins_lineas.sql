@@ -13,7 +13,7 @@ procedure cat_ins_lineas(
 modifies sql data
 proc_label:
 begin
-    if tarea_finalizada(p_id_simulacion, p_cod_comuna, 'cat_ins_lineas') then
+    if tarea_cerrada(p_id_simulacion, p_cod_comuna, 'cat_ins_lineas') then
         leave proc_label;
     end if;
 
@@ -93,7 +93,7 @@ begin
     insert into avaluo20.log(id_simulacion, texto) 
     values(p_id_simulacion, concat('insert into linea realizado para comuna ', p_cod_comuna));
 
-    call finaliza_tarea(p_id_simulacion, p_cod_comuna, 'cat_ins_lineas');
+    call cierra_tarea(p_id_simulacion, p_cod_comuna, 'cat_ins_lineas');
 end;
 //
 

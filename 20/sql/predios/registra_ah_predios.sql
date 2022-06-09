@@ -53,7 +53,7 @@ procedure registra_ah_predios_comuna(
 ) modifies sql data
 proc_label:
 begin
-    if tarea_finalizada(p_id_simulacion, p_cod_comuna_actual, 'registra_ah_predios_comuna') then
+    if tarea_cerrada(p_id_simulacion, p_cod_comuna_actual, 'registra_ah_predios_comuna') then
         leave proc_label;
     end if;
 
@@ -139,7 +139,7 @@ begin
     insert into log(id_simulacion, texto) 
     values(p_id_simulacion, concat('registra_ah_predios_comuna finalizado, comuna ', p_cod_comuna_actual));
 
-    call finaliza_tarea(p_id_simulacion, p_cod_comuna_actual, 'registra_ah_predios_comuna');
+    call cierra_tarea(p_id_simulacion, p_cod_comuna_actual, 'registra_ah_predios_comuna');
 end;
 //
 

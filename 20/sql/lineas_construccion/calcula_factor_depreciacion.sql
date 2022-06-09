@@ -18,7 +18,7 @@ begin
     -- si LINEA.ANO_CONSTRUCCION < EAC.ANO
     --    SIM_LINEA.FACTOR_DEPRECIACION = 1 - min(CLASE.MAX_DEPRECIACION, (EAC.ANO - LINEA.ANO_CONSTRUCCION) * CLASE.DEPRECIACION)
 
-    if tarea_finalizada(p_id_simulacion, p_cod_comuna, 'calcula_factor_depreciacion') then
+    if tarea_cerrada(p_id_simulacion, p_cod_comuna, 'calcula_factor_depreciacion') then
         leave proc_label;
     end if;
 
@@ -41,7 +41,7 @@ begin
      where lin.id_simulacion = p_id_simulacion
        and lin.tipo_construccion = 1;
 
-    call finaliza_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_depreciacion, update linea.[cod_clase_mapeo,calidad_mapeo]');
+    call cierra_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_depreciacion, update linea.[cod_clase_mapeo,calidad_mapeo]');
 
     call inicia_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_depreciacion, update linea.calidad_ext');
 
@@ -78,7 +78,7 @@ begin
             cli_man.id_simulacion is not null or
             cli_com.id_simulacion is not null);
 
-    call finaliza_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_depreciacion, update linea.calidad_ext');
+    call cierra_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_depreciacion, update linea.calidad_ext');
 
     call inicia_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_depreciacion, update linea.factor_depreciacion_calc');
 
@@ -101,8 +101,8 @@ begin
        -- clases con descripcion 'FALT*' no estan siendo consideradas por Informatica
        and not cla.descripcion like 'FALT%';
 
-    call finaliza_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_depreciacion, update linea.factor_depreciacion_calc');
-    call finaliza_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_depreciacion');
+    call cierra_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_depreciacion, update linea.factor_depreciacion_calc');
+    call cierra_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_depreciacion');
 end;
 //
 

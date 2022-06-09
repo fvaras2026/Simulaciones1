@@ -13,7 +13,7 @@ begin
     -- Registra factor de condicion especial (default 1)
     -- SIM_LINEA.FACTOR_CONDICION = CONDICION_LINEA_CONSTRUCCION.FACTOR
 
-    if tarea_finalizada(p_id_simulacion, p_cod_comuna, 'calcula_factor_condicion_especial') then
+    if tarea_cerrada(p_id_simulacion, p_cod_comuna, 'calcula_factor_condicion_especial') then
         leave proc_label;
     end if;
 
@@ -27,7 +27,7 @@ begin
        and lin.cod_comuna = p_cod_comuna
        and lin.tipo_construccion = 1;
 
-    call finaliza_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_condicion_especial');
+    call cierra_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_condicion_especial');
 end;
 //
 

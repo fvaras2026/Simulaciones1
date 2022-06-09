@@ -11,7 +11,7 @@ procedure insert_parametros(
 ) modifies sql data
 proc_label:
 begin
-    if tarea_finalizada(p_id_simulacion, '0', 'insert_parametros') then
+    if tarea_cerrada(p_id_simulacion, '0', 'insert_parametros') then
         leave proc_label;
     end if;
 
@@ -39,7 +39,7 @@ begin
       from area_homogenea
      where id_simulacion = -1;
 
-    call finaliza_tarea(p_id_simulacion, '0', 'insert_parametros, insert area_homogenea');
+    call cierra_tarea(p_id_simulacion, '0', 'insert_parametros, insert area_homogenea');
 
     commit;
 
@@ -59,7 +59,7 @@ begin
       from beneficio_adulto_mayor
      where id_simulacion = -1;
 
-    call finaliza_tarea(p_id_simulacion, '0', 'insert_parametros, insert beneficio_adulto_mayor');
+    call cierra_tarea(p_id_simulacion, '0', 'insert_parametros, insert beneficio_adulto_mayor');
 
     commit;
 
@@ -73,7 +73,7 @@ begin
       from brsimsobretasa
      where id_simulacion = -1;
 
-    call finaliza_tarea(p_id_simulacion, '0', 'insert_parametros, insert brsimsobretasa');
+    call cierra_tarea(p_id_simulacion, '0', 'insert_parametros, insert brsimsobretasa');
     
     commit;
 
@@ -87,7 +87,7 @@ begin
       from brtmpnosne
      where id_simulacion = -1;
 
-    call finaliza_tarea(p_id_simulacion, '0', 'insert_parametros, insert brtmpnosne');
+    call cierra_tarea(p_id_simulacion, '0', 'insert_parametros, insert brtmpnosne');
 
     commit;
 
@@ -103,7 +103,7 @@ begin
       from grupo_comunal
      where id_simulacion = -1;
 
-    call finaliza_tarea(p_id_simulacion, '0', 'insert_parametros, insert grupo_comunal');
+    call cierra_tarea(p_id_simulacion, '0', 'insert_parametros, insert grupo_comunal');
 
     commit;
 
@@ -119,7 +119,7 @@ begin
       from comuna_grupo_comunal
      where id_simulacion = -1;
 
-    call finaliza_tarea(p_id_simulacion, '0', 'insert_parametros, insert comuna_grupo_comunal');
+    call cierra_tarea(p_id_simulacion, '0', 'insert_parametros, insert comuna_grupo_comunal');
 
     commit;
 
@@ -141,7 +141,7 @@ begin
       from clase
      where id_simulacion = -1;
 
-    call finaliza_tarea(p_id_simulacion, '0', 'insert_parametros, insert clase');
+    call cierra_tarea(p_id_simulacion, '0', 'insert_parametros, insert clase');
 
     commit;
 
@@ -161,7 +161,7 @@ begin
       from calidad
      where id_simulacion = -1;
 
-    call finaliza_tarea(p_id_simulacion, '0', 'insert_parametros, insert calidad');
+    call cierra_tarea(p_id_simulacion, '0', 'insert_parametros, insert calidad');
 
     commit;
 
@@ -183,7 +183,7 @@ begin
       from mapeo_clase_calidad
      where id_simulacion = -1;
 
-    call finaliza_tarea(p_id_simulacion, '0', 'insert_parametros, insert mapeo_clase_calidad');
+    call cierra_tarea(p_id_simulacion, '0', 'insert_parametros, insert mapeo_clase_calidad');
 
     commit;
 
@@ -205,7 +205,7 @@ begin
       from calidad_linea
      where id_simulacion = -1;
 
-    call finaliza_tarea(p_id_simulacion, '0', 'insert_parametros, insert calidad_linea');
+    call cierra_tarea(p_id_simulacion, '0', 'insert_parametros, insert calidad_linea');
 
     commit;
 
@@ -233,7 +233,7 @@ begin
       from datos_linea_terreno
      where id_simulacion = -1;
     
-    call finaliza_tarea(p_id_simulacion, '0', 'insert_parametros, insert datos_linea_terreno');
+    call cierra_tarea(p_id_simulacion, '0', 'insert_parametros, insert datos_linea_terreno');
 
     commit;
 
@@ -249,7 +249,7 @@ begin
       from dfl2
      where id_simulacion = -1;
 
-    call finaliza_tarea(p_id_simulacion, '0', 'insert_parametros, insert dfl2');
+    call cierra_tarea(p_id_simulacion, '0', 'insert_parametros, insert dfl2');
 
     commit;
 
@@ -267,7 +267,7 @@ begin
       from exencion_predio
      where id_simulacion = -1;
 
-    call finaliza_tarea(p_id_simulacion, '0', 'insert_parametros, insert exencion_predio');
+    call cierra_tarea(p_id_simulacion, '0', 'insert_parametros, insert exencion_predio');
 
     commit;
 
@@ -291,7 +291,7 @@ begin
       from factor_altura
      where id_simulacion = -1;
     
-    call finaliza_tarea(p_id_simulacion, '0', 'insert_parametros, insert factor_altura');
+    call cierra_tarea(p_id_simulacion, '0', 'insert_parametros, insert factor_altura');
 
     commit;
 
@@ -307,7 +307,7 @@ begin
       from factor_avaluo_global
      where id_simulacion = -1;
     
-    call finaliza_tarea(p_id_simulacion, '0', 'insert_parametros, insert factor_avaluo_global');
+    call cierra_tarea(p_id_simulacion, '0', 'insert_parametros, insert factor_avaluo_global');
 
     commit;
 
@@ -331,7 +331,7 @@ begin
       from factor_comercial
      where id_simulacion = -1;
     
-    call finaliza_tarea(p_id_simulacion, '0', 'insert_parametros, insert factor_comercial');
+    call cierra_tarea(p_id_simulacion, '0', 'insert_parametros, insert factor_comercial');
 
     commit;
 
@@ -349,7 +349,7 @@ begin
       from factor_frente_fondo
      where id_simulacion = -1;
 
-    call finaliza_tarea(p_id_simulacion, '0', 'insert_parametros, insert factor_frente_fondo');
+    call cierra_tarea(p_id_simulacion, '0', 'insert_parametros, insert factor_frente_fondo');
 
     commit;
 
@@ -371,7 +371,7 @@ begin
       from factor_superficie
      where id_simulacion = -1;
 
-    call finaliza_tarea(p_id_simulacion, '0', 'insert_parametros, insert factor_superficie');
+    call cierra_tarea(p_id_simulacion, '0', 'insert_parametros, insert factor_superficie');
 
     commit;
 
@@ -387,7 +387,7 @@ begin
       from piso_comuna
      where id_simulacion = -1;
 
-    call finaliza_tarea(p_id_simulacion, '0', 'insert_parametros, insert piso_comuna');
+    call cierra_tarea(p_id_simulacion, '0', 'insert_parametros, insert piso_comuna');
 
     commit;
 
@@ -403,8 +403,8 @@ begin
       from tasa_comuna
      where id_simulacion = -1;
 
-    call finaliza_tarea(p_id_simulacion, '0', 'insert_parametros, insert tasa_comuna');
-    call finaliza_tarea(p_id_simulacion, '0', 'insert_parametros');
+    call cierra_tarea(p_id_simulacion, '0', 'insert_parametros, insert tasa_comuna');
+    call cierra_tarea(p_id_simulacion, '0', 'insert_parametros');
     commit;
 end;
 //

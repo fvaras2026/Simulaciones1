@@ -13,7 +13,7 @@ begin
     -- Registra factor comunal (default 1)
     -- SIM_LINEA.FACTOR_COMUNAL = GRUPO_COMUNAL.FACTOR, para comuna correspondiente
 
-    if tarea_finalizada(p_id_simulacion, p_cod_comuna, 'calcula_factor_comunal') then
+    if tarea_cerrada(p_id_simulacion, p_cod_comuna, 'calcula_factor_comunal') then
         leave proc_label;
     end if;
 
@@ -31,7 +31,7 @@ begin
        and lin.cod_comuna = p_cod_comuna
        and lin.tipo_construccion = 1;
 
-    call finaliza_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_comunal');
+    call cierra_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_comunal');
 end;
 //
 

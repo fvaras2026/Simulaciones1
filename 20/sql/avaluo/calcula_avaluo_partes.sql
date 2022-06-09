@@ -12,7 +12,7 @@ procedure calcula_avaluo_partes(
 ) modifies sql data
 proc_label:
 begin
-    if tarea_finalizada(p_id_simulacion, p_cod_comuna, 'calcula_avaluo_partes') then
+    if tarea_cerrada(p_id_simulacion, p_cod_comuna, 'calcula_avaluo_partes') then
         leave proc_label;
     end if;
 
@@ -32,7 +32,7 @@ begin
        and pre.cod_comuna = p_cod_comuna
        and pre.tipo = 'RP';
 
-    call finaliza_tarea(p_id_simulacion, p_cod_comuna, 'calcula_avaluo_partes');
+    call cierra_tarea(p_id_simulacion, p_cod_comuna, 'calcula_avaluo_partes');
 end;
 //
 

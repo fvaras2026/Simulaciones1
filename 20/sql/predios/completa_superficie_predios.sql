@@ -12,7 +12,7 @@ procedure completa_superficie_predios(
 modifies sql data
 proc_label:
 begin
-    if tarea_finalizada(p_id_simulacion, '0', 'completa_superficie_predios') then
+    if tarea_cerrada(p_id_simulacion, '0', 'completa_superficie_predios') then
         leave proc_label;
     end if;
 
@@ -30,7 +30,7 @@ begin
  
     insert into log(id_simulacion, texto) 
     values(p_id_simulacion, 'update predio set superficie=... where superficie is null');
-    call finaliza_tarea(p_id_simulacion, '0', 'completa_superficie_predios');
+    call cierra_tarea(p_id_simulacion, '0', 'completa_superficie_predios');
 end;
 //
 

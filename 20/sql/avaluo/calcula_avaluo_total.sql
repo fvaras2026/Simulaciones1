@@ -21,7 +21,7 @@ begin
     --                         + suma(SIM_PREDIO[parte].AVALUO_TOTAL) 
     --                         + suma(SIM_PREDIO[bien comun].(AVALUO_TOTAL * FACTOR_PRORRATEO))
 
-    if tarea_finalizada(p_id_simulacion, p_cod_comuna, 'calcula_avaluo_total') then
+    if tarea_cerrada(p_id_simulacion, p_cod_comuna, 'calcula_avaluo_total') then
         leave proc_label;
     end if;
 
@@ -43,7 +43,7 @@ begin
      where pre.id_simulacion = p_id_simulacion
        and pre.cod_comuna = p_cod_comuna;
 
-    call finaliza_tarea(p_id_simulacion, p_cod_comuna, 'calcula_avaluo_total');
+    call cierra_tarea(p_id_simulacion, p_cod_comuna, 'calcula_avaluo_total');
 end;
 //
 

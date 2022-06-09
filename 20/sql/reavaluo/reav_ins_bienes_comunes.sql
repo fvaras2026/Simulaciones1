@@ -15,7 +15,7 @@ procedure reav_ins_bienes_comunes(
 modifies sql data
 proc_label:
 begin
-    if tarea_finalizada(p_id_simulacion, p_cod_comuna_cnp, 'reav_ins_bienes_comunes') then
+    if tarea_cerrada(p_id_simulacion, p_cod_comuna_cnp, 'reav_ins_bienes_comunes') then
         leave proc_label;
     end if;
 
@@ -39,7 +39,7 @@ begin
            and bc.cod_comuna_cnp_predio = p_cod_comuna_cnp
      where r.id = p_id_simulacion;
 
-    call finaliza_tarea(p_id_simulacion, p_cod_comuna_cnp, 'reav_ins_bienes_comunes');
+    call cierra_tarea(p_id_simulacion, p_cod_comuna_cnp, 'reav_ins_bienes_comunes');
 end;
 //
 
