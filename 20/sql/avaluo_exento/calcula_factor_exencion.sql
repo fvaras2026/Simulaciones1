@@ -56,6 +56,9 @@ begin
     call inicia_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_exencion_comuna');
 
     -- correccion de exencion DFL/2 para predios no habitacionales
+
+    call inicia_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_exencion_comuna, update predio.[cod_exencion1,factor_exencion1] (cod destino != ''H'')');
+
     update predio p
       join exencion e
             on e.cod_exencion = p.cod_exencion1
@@ -66,7 +69,9 @@ begin
        and p.cod_comuna = p_cod_comuna
        and p.cod_destino <> 'H';
 
-    insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_factor_exencion.update 1/8 finalizado');
+    call cierra_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_exencion_comuna, update predio.[cod_exencion1,factor_exencion1] (cod destino != ''H'')');
+
+    call inicia_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_exencion_comuna, update predio.[cod_exencion2,factor_exencion2] (cod destino != ''H'')');
 
     update predio p
       join exencion e
@@ -78,9 +83,12 @@ begin
        and p.cod_comuna = p_cod_comuna
        and p.cod_destino <> 'H';
 
-    insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_factor_exencion.update 2/8 finalizado');
+    call cierra_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_exencion_comuna, update predio.[cod_exencion2,factor_exencion2] (cod destino != ''H'')');
 
     -- exencion por codigos de exencion
+
+    call inicia_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_exencion_comuna, update predio.[factor_exencion1,factor_exencion2]');
+
     update predio p
       join simulacion s
             on s.id = p_id_simulacion
@@ -97,9 +105,12 @@ begin
      where p.id_simulacion = p_id_simulacion
        and p.cod_comuna = p_cod_comuna;
 
-    insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_factor_exencion.update 3/8 finalizado');
+    call cierra_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_exencion_comuna, update predio.[factor_exencion1,factor_exencion2]');
 
     -- exencion especial para DFL/2, exencion 1
+
+    call inicia_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_exencion_comuna, update predio.factor_exencion1 (DFL/2, sup > 500)');
+
     update predio p
       join exencion e
             on e.cod_exencion = p.cod_exencion1
@@ -117,9 +128,12 @@ begin
        and p.ano_exencion1 >= eac.ano
        and p.superficie_agregada > 500;
 
-    insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_factor_exencion.update 4/8 finalizado');
+    call cierra_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_exencion_comuna, update predio.factor_exencion1 (DFL/2, sup > 500)');
 
     -- exencion factor especial para DFL/2, exencion 1
+
+    call inicia_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_exencion_comuna, update predio.factor_exencion1 (DFL/2)');
+
     update predio p
       join exencion e
             on e.cod_exencion = p.cod_exencion1
@@ -136,9 +150,12 @@ begin
        and p.cod_comuna = p_cod_comuna
        and p.ano_exencion1 >= eac.ano;
 
-    insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_factor_exencion.update 5/8 finalizado');
-    
+    call cierra_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_exencion_comuna, update predio.factor_exencion1 (DFL/2)');
+
     -- exencion especial para DFL/2, exencion 2
+
+    call inicia_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_exencion_comuna, update predio.factor_exencion2 (DFL/2, sup > 500)');
+
     update predio p
       join exencion e
             on e.cod_exencion = p.cod_exencion2
@@ -156,9 +173,12 @@ begin
        and p.ano_exencion2 >= eac.ano
        and p.superficie_agregada > 500;
     
-    insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_factor_exencion.update 6/8 finalizado');
+    call cierra_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_exencion_comuna, update predio.factor_exencion2 (DFL/2, sup > 500)');
 
     -- exencion factor especial para DFL/2, exencion 1
+
+    call inicia_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_exencion_comuna, update predio.factor_exencion2 (DFL/2)');
+
     update predio p
       join exencion e
             on e.cod_exencion = p.cod_exencion2
@@ -175,9 +195,12 @@ begin
        and p.cod_comuna = p_cod_comuna
        and p.ano_exencion2 >= eac.ano;
 
-    insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_factor_exencion.update 7/8 finalizado');
-    
+    call cierra_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_exencion_comuna, update predio.factor_exencion2 (DFL/2)');
+
     -- exencion configurada
+
+    call inicia_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_exencion_comuna, update predio.[cod_exencion_ext,factor_exencion_ext]');
+
     update predio p
       join exencion_predio e 
             on e.id_simulacion = p_id_simulacion
@@ -187,12 +210,7 @@ begin
      where p.id_simulacion = p_id_simulacion
        and p.cod_comuna = p_cod_comuna;
 
-    insert into log(id_simulacion, texto) 
-    values(p_id_simulacion, 'calcula_factor_exencion.update 8/8 finalizado');
-    
-    insert into log(id_simulacion, texto) 
-    values(p_id_simulacion, concat('calcula_factor_exencion_comuna, comuna ', p_cod_comuna, ' procesada'));
-
+    call cierra_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_exencion_comuna, update predio.[cod_exencion_ext,factor_exencion_ext]');
     call cierra_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_exencion_comuna');
 end;
 //
