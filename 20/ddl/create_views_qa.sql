@@ -7,6 +7,7 @@ drop view if exists v_dif_lineas_terreno cascade;
 drop view if exists v_dif_predios cascade;
 drop view if exists v_dif_simulacion cascade;
 drop view if exists v_simulacion0 cascade;
+drop view if exists v_dif_exencion_predios cascade;
 
 /* create views */
 
@@ -98,7 +99,14 @@ select p.cod_comuna_actual cod_comuna,
        sum(case when coalesce(p.avaluo_total,                  -2) != coalesce(p20.avaluo_total,                  -2) then 1 else 0 end) total,
        sum(case when coalesce(p.avaluo_exento_comuna_anterior, -2) != coalesce(p20.avaluo_exento_comuna_anterior, -2) then 1 else 0 end) exen_comuna_ant,
        sum(case when coalesce(p.avaluo_exento_partes_anterior, -2) != coalesce(p20.avaluo_exento_partes_anterior, -2) then 1 else 0 end) exen_partes_ant,
-       sum(case when coalesce(p.avaluo_exento_habita_anterior, -2) != coalesce(p20.avaluo_exento_habita_anterior, -2) then 1 else 0 end) exen_habita_ant
+       sum(case when coalesce(p.avaluo_exento_habita_anterior, -2) != coalesce(p20.avaluo_exento_habita_anterior, -2) then 1 else 0 end) exen_habita_ant,
+       sum(case when coalesce(p.avaluo_exento_anterior,        -2) != coalesce(p20.avaluo_exento_anterior,        -2) then 1 else 0 end) exen_ant,
+       sum(case when coalesce(p.avaluo_exento_comuna,          -2) != coalesce(p20.avaluo_exento_comuna,          -2) then 1 else 0 end) exen_comuna,
+       sum(case when coalesce(p.avaluo_exento_factor,          -2) != coalesce(p20.avaluo_exento_factor,          -2) then 1 else 0 end) exen_factor,
+       sum(case when coalesce(p.avaluo_exento_partes,          -2) != coalesce(p20.avaluo_exento_partes,          -2) then 1 else 0 end) exen_partes,
+       sum(case when coalesce(p.avaluo_exento_habitacional,    -2) != coalesce(p20.avaluo_exento_habitacional,    -2) then 1 else 0 end) exen_habitacional,
+       sum(case when coalesce(p.avaluo_exento_total,           -2) != coalesce(p20.avaluo_exento_total,           -2) then 1 else 0 end) exen_total,
+       sum(case when coalesce(p.avaluo_exento,                 -2) != coalesce(p20.avaluo_exento,                 -2) then 1 else 0 end) exen
   from avaluo.sim_predio p
   left join avaluo20.predio p20
         on p20.id_simulacion = 23
@@ -112,6 +120,22 @@ select p.cod_comuna_actual cod_comuna,
  group by p.cod_comuna_actual
  order by 1;
 
+create view v_dif_exencion_predios as
+select cod_comuna,
+       predios,
+       exen_comuna_ant,
+       exen_partes_ant,
+       exen_habita_ant,
+       exen_ant,
+       exen_comuna,
+       exen_factor,
+       exen_partes,
+       exen_habitacional,
+       exen_total,
+       exen
+  from v_dif_predios
+ order by 1;
+ 
 create view v_dif_simulacion as
 select id,
        avaluo_total_anterior,

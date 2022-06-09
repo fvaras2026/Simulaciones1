@@ -87,9 +87,7 @@ begin
         -- calcula avaluo exento predios
         call calcula_factor_exencion_comuna(   p_id_simulacion, l_cod_comuna);
         call calcula_avaluo_exento_anterior(   p_id_simulacion, l_cod_comuna);
-        /*
-        call calcula_avaluo_exento(p_id_simulacion);
-        */
+        call calcula_avaluo_exento(            p_id_simulacion, l_cod_comuna);
         
         /*
         call calcula_contribuciones2(p_id_simulacion);
