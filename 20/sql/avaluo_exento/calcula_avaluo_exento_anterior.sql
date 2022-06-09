@@ -54,15 +54,22 @@ begin
 
     update predio p
       join (select pp.rol,
-                   -- TODO: revisar avaluo_exento_anterior_ajustado en lugar de avaluo_exento_anterior (por que ajustado?)
-                   sum(pa.avaluo_exento_anterior) avaluo_exento_anterior
-              from predio pp
+                   sum(pa.avaluo_exento) avaluo_exento_anterior
+              from simulacion s
+              -- usamos simulacion catastro para obtener el monto exento directamente,
+              -- sin el factor de actualizacion que esta considerado en predio.avaluo_exento_anterior
+              -- (TODO: entender por que se usa el valor sin ajustar)
+              join avaluo20.simulacion sc
+                    on sc.simulacion_catastro = s.simulacion_catastro
+                   and sc.origen = 'C'
+              join predio pp
+                    on pp.id_simulacion = sc.id 
+                   and pp.cod_comuna = p_cod_comuna
               join predio pa
-                    on pa.id_simulacion = p_id_simulacion
+                    on pa.id_simulacion = sc.id
                    and pa.rol_padre = pp.rol
                    and pa.tipo = 'PA'
-             where pp.id_simulacion = p_id_simulacion
-               and pp.cod_comuna = p_cod_comuna
+             where s.id = p_id_simulacion
              group by pp.rol) partes
             on p.id_simulacion = p_id_simulacion and
                p.rol = partes.rol
