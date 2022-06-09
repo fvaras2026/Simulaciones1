@@ -16,6 +16,10 @@ procedure insert_simulacion(
 )
 modifies sql data
 begin
+    declare l_tiempo datetime(3);
+    
+    set l_tiempo := current_time(3);
+    
     insert into simulacion(
            eac,
            origen,
@@ -75,6 +79,10 @@ begin
      where id = -1;
 
     set p_id_simulacion = last_insert_id();
+    
+    call inicia_tarea_en_tiempo(p_id_simulacion, '0', 'insert_simulacion', l_tiempo);
+    
+    call finaliza_tarea(p_id_simulacion, '0', 'insert_simulacion');
 end;
 //
 

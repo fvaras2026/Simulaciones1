@@ -66,7 +66,6 @@ begin
        -- se verifica que predio tenga solo una linea de terreno
        and lin2.id_simulacion is null;
 
-    insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_factor_frente_fondo() finalizado');
     call finaliza_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_frente_fondo');
 end;
 //

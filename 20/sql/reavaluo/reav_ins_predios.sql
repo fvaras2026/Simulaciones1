@@ -51,7 +51,6 @@ begin
     
     close l_cur_comuna;
 
-    insert into log(id_simulacion, texto) values(p_id_simulacion, 'reav_ins_predios() realizado');
     call finaliza_tarea(p_id_simulacion, '0', 'reav_ins_predios');
     commit;
 

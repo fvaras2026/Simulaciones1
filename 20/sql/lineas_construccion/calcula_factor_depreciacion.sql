@@ -24,6 +24,8 @@ begin
 
     call inicia_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_depreciacion');
 
+    call inicia_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_depreciacion, update linea.[cod_clase_mapeo,calidad_mapeo]');
+
     -- se registra cod_clase_mapeo, calidad_mapeo, a partir de mapeo_clase_calidad
     update linea lin
       join simulacion sim
@@ -39,7 +41,9 @@ begin
      where lin.id_simulacion = p_id_simulacion
        and lin.tipo_construccion = 1;
 
-    insert into log(id_simulacion, texto) values(p_id_simulacion, concat('calcula_factor_depreciacion.update 1/3 finalizado, comuna ', p_cod_comuna));
+    call finaliza_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_depreciacion, update linea.[cod_clase_mapeo,calidad_mapeo]');
+
+    call inicia_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_depreciacion, update linea.calidad_ext');
 
     -- se registra sim_linea.calidad_particular a partir de calidad_linea
     update linea lin
@@ -74,7 +78,9 @@ begin
             cli_man.id_simulacion is not null or
             cli_com.id_simulacion is not null);
 
-    insert into log(id_simulacion, texto) values(p_id_simulacion, concat('calcula_factor_depreciacion.update 2/3 finalizado, comuna ', p_cod_comuna));
+    call finaliza_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_depreciacion, update linea.calidad_ext');
+
+    call inicia_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_depreciacion, update linea.factor_depreciacion_calc');
 
     update linea lin
       join simulacion sim
@@ -95,8 +101,7 @@ begin
        -- clases con descripcion 'FALT*' no estan siendo consideradas por Informatica
        and not cla.descripcion like 'FALT%';
 
-    insert into log(id_simulacion, texto) values(p_id_simulacion, concat('calcula_factor_depreciacion.update 3/3 finalizado, comuna ', p_cod_comuna));
-    insert into log(id_simulacion, texto) values(p_id_simulacion, concat('calcula_factor_depreciacion() finalizado, comuna ', p_cod_comuna));
+    call finaliza_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_depreciacion, update linea.factor_depreciacion_calc');
     call finaliza_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_depreciacion');
 end;
 //

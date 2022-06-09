@@ -96,7 +96,7 @@ create table tarea(
     id int not null auto_increment,
     id_simulacion mediumint not null,
     cod_comuna varchar(5) not null,
-    tarea varchar(100) not null,
+    tarea varchar(500) not null,
     inicio datetime(3) not null,
     fin datetime(3),
     duracion int as (round(timestampdiff(microsecond, inicio, fin) / 1000)),

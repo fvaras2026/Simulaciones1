@@ -34,7 +34,6 @@ begin
      where pre.id_simulacion = p_id_simulacion
        and pre.cod_comuna = p_cod_comuna;
 
-    insert into log(id_simulacion, texto) values(p_id_simulacion, concat('calcula_valor_terreno(), comuna ', p_cod_comuna, ' finalizado'));
     call finaliza_tarea(p_id_simulacion, p_cod_comuna, 'calcula_valor_terreno');
 end;
 //

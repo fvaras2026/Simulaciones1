@@ -30,6 +30,8 @@ begin
 
     call inicia_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_superficie');
 
+    call inicia_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_superficie, update superficie_partes (tipo = ''RP'')');
+
     -- padre.superficie_partes = sum(parte.superficie)
     update predio p
       join (select pa.rol_padre rol,
@@ -43,7 +45,9 @@ begin
        and p.cod_comuna = p_cod_comuna
        and p.tipo = 'RP';
     
-    insert into log(id_simulacion, texto) values(p_id_simulacion, concat('calcula_factor_superficie() udate 1/3, comuna ', p_cod_comuna, ' finalizado'));
+    call finaliza_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_superficie, update superficie_partes (tipo = ''RP'')');
+
+    call inicia_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_superficie, update superficie_partes (tipo = ''PA'')');
 
     -- parte.superficie_partes = padre.superficie_partes
     update predio pa
@@ -55,7 +59,7 @@ begin
      where pa.id_simulacion = p_id_simulacion
        and pa.tipo = 'PA';
     
-    insert into log(id_simulacion, texto) values(p_id_simulacion, concat('calcula_factor_superficie() udate 2/3, comuna ', p_cod_comuna, ' finalizado'));
+    call finaliza_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_superficie, update superficie_partes (tipo = ''PA'')');
 
     -- formula general, obsoleta:
     -- lin.factor_superficie_general = 1 + (1 - C) * (R - S) / (FR * R + S)
@@ -89,6 +93,8 @@ begin
     -- TODO: chequear que la superficie no tenga decimales (si tuviese, los límites de los rangos
     -- deberian coincidir, y habria que usar condicion: min < superficie <= max)
 
+    call inicia_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_superficie, update linea.factor_superficie_calc');
+    
     update linea lin
       join predio pre
             on pre.id_simulacion = p_id_simulacion
@@ -123,7 +129,7 @@ begin
      where lin.id_simulacion = p_id_simulacion
        and lin.tipo_terreno = 1;
 
-    insert into log(id_simulacion, texto) values(p_id_simulacion, concat('calcula_factor_superficie() udate 3/3, comuna ', p_cod_comuna, ' finalizado'));
+    call finaliza_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_superficie, update linea.factor_superficie_calc');
     call finaliza_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_superficie');
 end;
 //

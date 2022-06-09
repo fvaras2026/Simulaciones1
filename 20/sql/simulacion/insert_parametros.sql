@@ -19,6 +19,8 @@ begin
 
     -- replicacion entradas
 
+    call inicia_tarea(p_id_simulacion, '0', 'insert_parametros, insert area_homogenea');
+
     insert into area_homogenea(
            id_simulacion,
            cod_comuna,
@@ -37,8 +39,11 @@ begin
       from area_homogenea
      where id_simulacion = -1;
 
-    insert into log(id_simulacion, texto) values(p_id_simulacion, 'tabla area_homogenea iniciada');
+    call finaliza_tarea(p_id_simulacion, '0', 'insert_parametros, insert area_homogenea');
+
     commit;
+
+    call inicia_tarea(p_id_simulacion, '0', 'insert_parametros, insert beneficio_adulto_mayor');
 
     insert into beneficio_adulto_mayor(
            id_simulacion,
@@ -54,8 +59,11 @@ begin
       from beneficio_adulto_mayor
      where id_simulacion = -1;
 
-    insert into log(id_simulacion, texto) values(p_id_simulacion, 'tabla beneficio_adulto_mayor iniciada');
+    call finaliza_tarea(p_id_simulacion, '0', 'insert_parametros, insert beneficio_adulto_mayor');
+
     commit;
+
+    call inicia_tarea(p_id_simulacion, '0', 'insert_parametros, insert brsimsobretasa');
 
     insert into brsimsobretasa(
            id_simulacion,
@@ -65,8 +73,11 @@ begin
       from brsimsobretasa
      where id_simulacion = -1;
 
-    insert into log(id_simulacion, texto) values(p_id_simulacion, 'tabla brsimsobretasa iniciada');
+    call finaliza_tarea(p_id_simulacion, '0', 'insert_parametros, insert brsimsobretasa');
+    
     commit;
+
+    call inicia_tarea(p_id_simulacion, '0', 'insert_parametros, insert brtmpnosne');
 
     insert into brtmpnosne(
            id_simulacion,
@@ -76,8 +87,11 @@ begin
       from brtmpnosne
      where id_simulacion = -1;
 
-    insert into log(id_simulacion, texto) values(p_id_simulacion, 'tabla brtmpnosne iniciada');
+    call finaliza_tarea(p_id_simulacion, '0', 'insert_parametros, insert brtmpnosne');
+
     commit;
+
+    call inicia_tarea(p_id_simulacion, '0', 'insert_parametros, insert grupo_comunal');
 
     insert into grupo_comunal(
            id_simulacion,
@@ -89,8 +103,11 @@ begin
       from grupo_comunal
      where id_simulacion = -1;
 
-    insert into log(id_simulacion, texto) values(p_id_simulacion, 'tabla grupo_comunal iniciada');
+    call finaliza_tarea(p_id_simulacion, '0', 'insert_parametros, insert grupo_comunal');
+
     commit;
+
+    call inicia_tarea(p_id_simulacion, '0', 'insert_parametros, insert comuna_grupo_comunal');
 
     insert into comuna_grupo_comunal(
            id_simulacion,
@@ -102,8 +119,11 @@ begin
       from comuna_grupo_comunal
      where id_simulacion = -1;
 
-    insert into log(id_simulacion, texto) values(p_id_simulacion, 'tabla comuna_grupo_comunal iniciada');
+    call finaliza_tarea(p_id_simulacion, '0', 'insert_parametros, insert comuna_grupo_comunal');
+
     commit;
+
+    call inicia_tarea(p_id_simulacion, '0', 'insert_parametros, insert clase');
 
     insert into clase(
            id_simulacion,
@@ -121,8 +141,11 @@ begin
       from clase
      where id_simulacion = -1;
 
-    insert into log(id_simulacion, texto) values(p_id_simulacion, 'tabla clase iniciada');
+    call finaliza_tarea(p_id_simulacion, '0', 'insert_parametros, insert clase');
+
     commit;
+
+    call inicia_tarea(p_id_simulacion, '0', 'insert_parametros, insert calidad');
 
     insert into calidad(
            id_simulacion,
@@ -138,8 +161,11 @@ begin
       from calidad
      where id_simulacion = -1;
 
-    insert into log(id_simulacion, texto) values(p_id_simulacion, 'tabla calidad iniciada');
+    call finaliza_tarea(p_id_simulacion, '0', 'insert_parametros, insert calidad');
+
     commit;
+
+    call inicia_tarea(p_id_simulacion, '0', 'insert_parametros, insert mapeo_clase_calidad');
 
     insert into mapeo_clase_calidad(
            id_simulacion_origen,
@@ -157,8 +183,11 @@ begin
       from mapeo_clase_calidad
      where id_simulacion = -1;
 
-    insert into log(id_simulacion, texto) values(p_id_simulacion, 'tabla mapeo_clase_calidad iniciada');
+    call finaliza_tarea(p_id_simulacion, '0', 'insert_parametros, insert mapeo_clase_calidad');
+
     commit;
+
+    call inicia_tarea(p_id_simulacion, '0', 'insert_parametros, insert calidad_linea');
 
     insert into calidad_linea(
            id_simulacion,
@@ -176,8 +205,11 @@ begin
       from calidad_linea
      where id_simulacion = -1;
 
-    insert into log(id_simulacion, texto) values(p_id_simulacion, 'tabla calidad_linea iniciada');
+    call finaliza_tarea(p_id_simulacion, '0', 'insert_parametros, insert calidad_linea');
+
     commit;
+
+    call inicia_tarea(p_id_simulacion, '0', 'insert_parametros, insert datos_linea_terreno');
 
     insert into datos_linea_terreno(
            id_simulacion,
@@ -201,8 +233,11 @@ begin
       from datos_linea_terreno
      where id_simulacion = -1;
     
-    insert into log(id_simulacion, texto) values(p_id_simulacion, 'tabla datos_linea_terreno iniciada');
+    call finaliza_tarea(p_id_simulacion, '0', 'insert_parametros, insert datos_linea_terreno');
+
     commit;
+
+    call inicia_tarea(p_id_simulacion, '0', 'insert_parametros, insert dfl2');
 
     insert into dfl2(
            id_simulacion,
@@ -214,8 +249,11 @@ begin
       from dfl2
      where id_simulacion = -1;
 
-    insert into log(id_simulacion, texto) values(p_id_simulacion, 'tabla dfl2 iniciada');
+    call finaliza_tarea(p_id_simulacion, '0', 'insert_parametros, insert dfl2');
+
     commit;
+
+    call inicia_tarea(p_id_simulacion, '0', 'insert_parametros, insert exencion_predio');
 
     insert into exencion_predio(
            id_simulacion,
@@ -229,8 +267,11 @@ begin
       from exencion_predio
      where id_simulacion = -1;
 
-    insert into log(id_simulacion, texto) values(p_id_simulacion, 'tabla exencion_predio iniciada');
+    call finaliza_tarea(p_id_simulacion, '0', 'insert_parametros, insert exencion_predio');
+
     commit;
+
+    call inicia_tarea(p_id_simulacion, '0', 'insert_parametros, insert factor_altura');
 
     insert into factor_altura(
            id_simulacion,
@@ -250,8 +291,11 @@ begin
       from factor_altura
      where id_simulacion = -1;
     
-    insert into log(id_simulacion, texto) values(p_id_simulacion, 'tabla factor_altura iniciada');
+    call finaliza_tarea(p_id_simulacion, '0', 'insert_parametros, insert factor_altura');
+
     commit;
+
+    call inicia_tarea(p_id_simulacion, '0', 'insert_parametros, insert factor_avaluo_global');
 
     insert into factor_avaluo_global(
            id_simulacion,
@@ -263,8 +307,11 @@ begin
       from factor_avaluo_global
      where id_simulacion = -1;
     
-    insert into log(id_simulacion, texto) values(p_id_simulacion, 'tabla factor_avaluo_global iniciada');
+    call finaliza_tarea(p_id_simulacion, '0', 'insert_parametros, insert factor_avaluo_global');
+
     commit;
+
+    call inicia_tarea(p_id_simulacion, '0', 'insert_parametros, insert factor_comercial');
 
     insert into factor_comercial(
            id_simulacion,
@@ -284,8 +331,11 @@ begin
       from factor_comercial
      where id_simulacion = -1;
     
-    insert into log(id_simulacion, texto) values(p_id_simulacion, 'tabla factor_comercial iniciada');
+    call finaliza_tarea(p_id_simulacion, '0', 'insert_parametros, insert factor_comercial');
+
     commit;
+
+    call inicia_tarea(p_id_simulacion, '0', 'insert_parametros, insert factor_frente_fondo');
 
     insert into factor_frente_fondo(
            id_simulacion,
@@ -299,8 +349,11 @@ begin
       from factor_frente_fondo
      where id_simulacion = -1;
 
-    insert into log(id_simulacion, texto) values(p_id_simulacion, 'tabla factor_frente_fondo iniciada');
+    call finaliza_tarea(p_id_simulacion, '0', 'insert_parametros, insert factor_frente_fondo');
+
     commit;
+
+    call inicia_tarea(p_id_simulacion, '0', 'insert_parametros, insert factor_superficie');
 
     insert into factor_superficie(
            id_simulacion,
@@ -318,8 +371,11 @@ begin
       from factor_superficie
      where id_simulacion = -1;
 
-    insert into log(id_simulacion, texto) values(p_id_simulacion, 'tabla factor_superficie iniciada');
+    call finaliza_tarea(p_id_simulacion, '0', 'insert_parametros, insert factor_superficie');
+
     commit;
+
+    call inicia_tarea(p_id_simulacion, '0', 'insert_parametros, insert piso_comuna');
 
     insert into piso_comuna(
            id_simulacion,
@@ -331,8 +387,11 @@ begin
       from piso_comuna
      where id_simulacion = -1;
 
-    insert into log(id_simulacion, texto) values(p_id_simulacion, 'tabla piso_comuna iniciada');
+    call finaliza_tarea(p_id_simulacion, '0', 'insert_parametros, insert piso_comuna');
+
     commit;
+
+    call inicia_tarea(p_id_simulacion, '0', 'insert_parametros, insert tasa_comuna');
 
     insert into tasa_comuna(
            id_simulacion,
@@ -344,8 +403,7 @@ begin
       from tasa_comuna
      where id_simulacion = -1;
 
-    insert into log(id_simulacion, texto) values(p_id_simulacion, 'tabla tasa_comuna iniciada');
-    insert into log(id_simulacion, texto) values(p_id_simulacion, 'parametros insertados');
+    call finaliza_tarea(p_id_simulacion, '0', 'insert_parametros, insert tasa_comuna');
     call finaliza_tarea(p_id_simulacion, '0', 'insert_parametros');
     commit;
 end;

@@ -39,9 +39,6 @@ begin
            and bc.cod_comuna_cnp_predio = p_cod_comuna_cnp
      where r.id = p_id_simulacion;
 
-    insert into avaluo20.log(id_simulacion, texto) 
-    values(p_id_simulacion, concat('insert into avaluo20.bien_comun realizado, comuna ', p_cod_comuna_cnp));
-
     call finaliza_tarea(p_id_simulacion, p_cod_comuna_cnp, 'reav_ins_bienes_comunes');
 end;
 //

@@ -66,7 +66,6 @@ begin
             dlt_pre.id_simulacion is not null or
             dlt_man.id_simulacion is not null);
 
-    insert into log(id_simulacion, texto) values(p_id_simulacion, 'registra_datos_linea_terreno() finalizado');
     call finaliza_tarea(p_id_simulacion, p_cod_comuna, 'registra_datos_linea_terreno');
 end;
 //

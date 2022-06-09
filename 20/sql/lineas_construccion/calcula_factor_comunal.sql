@@ -31,7 +31,6 @@ begin
        and lin.cod_comuna = p_cod_comuna
        and lin.tipo_construccion = 1;
 
-    insert into log(id_simulacion, texto) values(p_id_simulacion, concat('calcula_factor_comunal() finalizado, comuna ', p_cod_comuna));
     call finaliza_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_comunal');
 end;
 //

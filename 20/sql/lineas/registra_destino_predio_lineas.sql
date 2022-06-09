@@ -65,9 +65,6 @@ begin
      where l.id_simulacion = p_id_simulacion
        and l.cod_comuna = p_cod_comuna_actual;
 
-    insert into log(id_simulacion, texto) 
-    values(p_id_simulacion, concat('registra_destino_predio_lineas_comuna, comuna ', p_cod_comuna_actual, ' registrada'));
-
     call finaliza_tarea(p_id_simulacion, p_cod_comuna_actual, 'registra_destino_predio_lineas_comuna');
 end;
 //
