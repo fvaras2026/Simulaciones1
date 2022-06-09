@@ -91,7 +91,7 @@ begin
       from predio_eac pea
       join predio pre
             on pre.rol = pea.rol
-      join stg_contribucion cnt
+      left join stg_contribucion cnt
             on cnt.rol = pea.rol
       join simulacion sant
             on sant.eac = pea.eac_base
