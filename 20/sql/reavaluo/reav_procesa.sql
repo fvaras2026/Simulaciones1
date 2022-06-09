@@ -65,6 +65,7 @@ begin
         call calcula_avaluo_total(             p_id_simulacion, l_cod_comuna);
         call calcula_avaluo_global(            p_id_simulacion, l_cod_comuna);
         call calcula_avaluo_bienes_comunes(    p_id_simulacion, l_cod_comuna);
+        call calcula_avaluo_partes(            p_id_simulacion, l_cod_comuna);
         
         /*
         call calcula_avaluo_proyectado(p_id_simulacion);
