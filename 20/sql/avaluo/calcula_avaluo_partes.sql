@@ -19,14 +19,18 @@ begin
     call inicia_tarea(p_id_simulacion, p_cod_comuna, 'calcula_avaluo_partes');
 
     update predio pre
-      join (select p.rol_padre,
+      join (select pp.rol,
                    sum(coalesce(p.avaluo_total, 0)) avaluo_partes
-              from predio p
-             where p.id_simulacion = p_id_simulacion
-               and p.tipo = 'PA'
-             group by p.rol_padre) par
+              from predio pp
+              join predio p
+                    on p.id_simulacion = p_id_simulacion
+                   and p.tipo = 'PA'
+                   and p.rol_padre = pp.rol
+             where pp.id_simulacion = p_id_simulacion
+               and pp.cod_comuna = p_cod_comuna
+             group by pp.rol) par
             on pre.id_simulacion = p_id_simulacion and
-               pre.rol = par.rol_padre
+               pre.rol = par.rol
        set pre.avaluo_partes = par.avaluo_partes
      where pre.id_simulacion = p_id_simulacion
        and pre.cod_comuna = p_cod_comuna

@@ -7,8 +7,7 @@ delimiter //
 create 
 -- definer = jnavarro 
 procedure calcula_avaluo_proyectado(
-    p_id_simulacion int,
-    p_cod_comuna varchar(5)
+    p_id_simulacion int
 ) modifies sql data
 proc_label:
 begin
@@ -24,13 +23,13 @@ begin
     declare l_avaluo_total_anterior decimal(20,2); 
     declare l_avaluo_total decimal(20,2); 
 
-    if tarea_cerrada(p_id_simulacion, p_cod_comuna, 'calcula_avaluo_proyectado') then
+    if tarea_cerrada(p_id_simulacion, '0', 'calcula_avaluo_proyectado') then
         leave proc_label;
     end if;
 
-    call inicia_tarea(p_id_simulacion, p_cod_comuna, 'calcula_avaluo_proyectado');
+    call inicia_tarea(p_id_simulacion, '0', 'calcula_avaluo_proyectado');
 
-    call inicia_tarea(p_id_simulacion, p_cod_comuna, 'calcula_avaluo_proyectado, select sum(predio.avaluo_total)');
+    call inicia_tarea(p_id_simulacion, '0', 'calcula_avaluo_proyectado, select sum(predio.avaluo_total)');
 
     select sum(p.avaluo_total_anterior), sum(p.avaluo_total)
       into l_avaluo_total_anterior, l_avaluo_total
@@ -41,9 +40,9 @@ begin
        and p.tipo not in ('BC', 'PA')
        and p.ano_vigencia_desde < e.ano;
 
-    call cierra_tarea(p_id_simulacion, p_cod_comuna, 'calcula_avaluo_proyectado, select sum(predio.avaluo_total)');
+    call cierra_tarea(p_id_simulacion, '0', 'calcula_avaluo_proyectado, select sum(predio.avaluo_total)');
 
-    call inicia_tarea(p_id_simulacion, p_cod_comuna, 'calcula_avaluo_proyectado, update simulacion.[avaluo_total_anterior,avaluo_total]');
+    call inicia_tarea(p_id_simulacion, '0', 'calcula_avaluo_proyectado, update simulacion.[avaluo_total_anterior,avaluo_total]');
 
     update simulacion sim
       join eac e on e.eac = sim.eac
@@ -51,8 +50,8 @@ begin
            sim.avaluo_total = l_avaluo_total
      where sim.id = p_id_simulacion;
 
-    call cierra_tarea(p_id_simulacion, p_cod_comuna, 'calcula_avaluo_proyectado, update simulacion.[avaluo_total_anterior,avaluo_total]');
-    call cierra_tarea(p_id_simulacion, p_cod_comuna, 'calcula_avaluo_proyectado');
+    call cierra_tarea(p_id_simulacion, '0', 'calcula_avaluo_proyectado, update simulacion.[avaluo_total_anterior,avaluo_total]');
+    call cierra_tarea(p_id_simulacion, '0', 'calcula_avaluo_proyectado');
 end;
 //
 

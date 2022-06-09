@@ -66,12 +66,28 @@ begin
         call calcula_avaluo_global(            p_id_simulacion, l_cod_comuna);
         call calcula_avaluo_bienes_comunes(    p_id_simulacion, l_cod_comuna);
         call calcula_avaluo_partes(            p_id_simulacion, l_cod_comuna);
+        commit;
+    end loop;
+    close l_cur_comuna;
+
+    -- calcula montos proyectados
+    call calcula_avaluo_proyectado(p_id_simulacion);
+    commit;
+
+    -- ciclo por comuna
+    set l_done := false;
+    open l_cur_comuna;
+    comuna_loop: loop
         
+        fetch l_cur_comuna into l_cod_comuna;
+        if l_done then
+            leave comuna_loop;
+        end if;
+
         -- calcula avaluo exento predios
-        call calcula_avaluo_proyectado(        p_id_simulacion, l_cod_comuna);
         call calcula_factor_exencion_comuna(   p_id_simulacion, l_cod_comuna);
+        call calcula_avaluo_exento_anterior(   p_id_simulacion, l_cod_comuna);
         /*
-        call calcula_avaluo_exento_anterior(p_id_simulacion);
         call calcula_avaluo_exento(p_id_simulacion);
         */
         
@@ -79,7 +95,6 @@ begin
         call calcula_contribuciones2(p_id_simulacion);
         call completa_info_predios(p_id_simulacion);
         */
-
         commit;
     end loop;
     close l_cur_comuna;

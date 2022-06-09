@@ -5,6 +5,7 @@ use avaluo20;
 drop view if exists v_dif_lineas_construccion cascade;
 drop view if exists v_dif_lineas_terreno cascade;
 drop view if exists v_dif_predios cascade;
+drop view if exists v_dif_simulacion cascade;
 drop view if exists v_simulacion0 cascade;
 
 /* create views */
@@ -88,18 +89,21 @@ select p.cod_comuna_actual cod_comuna,
 create view v_dif_predios as
 select p.cod_comuna_actual cod_comuna,
        count(*) predios,
-       sum(case when coalesce(p.avaluo_lineas_terreno,      -2) != coalesce(p20.avaluo_terreno,        -2) then 1 else 0 end) dif_av_terreno,
-       sum(case when coalesce(p.avaluo_lineas_construccion, -2) != coalesce(p20.avaluo_construccion,   -2) then 1 else 0 end) dif_av_construccion,
-       sum(case when coalesce(p.factor_avaluo_global,       -2) != coalesce(p20.factor_avaluo_global,  -2) then 1 else 0 end) dif_f_av_global,
-       sum(case when coalesce(p.avaluo_global,              -2) != coalesce(p20.avaluo_global,         -2) then 1 else 0 end) dif_av_global,
-       sum(case when coalesce(p.avaluo_bienes_comunes,      -2) != coalesce(p20.avaluo_bienes_comunes, -2) then 1 else 0 end) dif_av_bienes_comunes,
-       sum(case when coalesce(p.avaluo_partes,              -2) != coalesce(p20.avaluo_partes,         -2) then 1 else 0 end) dif_av_partes,
-       sum(case when coalesce(p.avaluo_total,               -2) != coalesce(p20.avaluo_total,          -2) then 1 else 0 end) dif_av_total
+       sum(case when coalesce(p.avaluo_lineas_terreno,         -2) != coalesce(p20.avaluo_terreno,                -2) then 1 else 0 end) terreno,
+       sum(case when coalesce(p.avaluo_lineas_construccion,    -2) != coalesce(p20.avaluo_construccion,           -2) then 1 else 0 end) construccion,
+       sum(case when coalesce(p.factor_avaluo_global,          -2) != coalesce(p20.factor_avaluo_global,          -2) then 1 else 0 end) f_global,
+       sum(case when coalesce(p.avaluo_global,                 -2) != coalesce(p20.avaluo_global,                 -2) then 1 else 0 end) global,
+       sum(case when coalesce(p.avaluo_bienes_comunes,         -2) != coalesce(p20.avaluo_bienes_comunes,         -2) then 1 else 0 end) bbcc,
+       sum(case when coalesce(p.avaluo_partes,                 -2) != coalesce(p20.avaluo_partes,                 -2) then 1 else 0 end) partes,
+       sum(case when coalesce(p.avaluo_total,                  -2) != coalesce(p20.avaluo_total,                  -2) then 1 else 0 end) total,
+       sum(case when coalesce(p.avaluo_exento_comuna_anterior, -2) != coalesce(p20.avaluo_exento_comuna_anterior, -2) then 1 else 0 end) exen_comuna_ant,
+       sum(case when coalesce(p.avaluo_exento_partes_anterior, -2) != coalesce(p20.avaluo_exento_partes_anterior, -2) then 1 else 0 end) exen_partes_ant,
+       sum(case when coalesce(p.avaluo_exento_habita_anterior, -2) != coalesce(p20.avaluo_exento_habita_anterior, -2) then 1 else 0 end) exen_habita_ant
   from avaluo.sim_predio p
   left join avaluo20.predio p20
         on p20.id_simulacion = 23
        and p20.rol = p.rol
- where p.id_simulacion = 114
+ where p.id_simulacion = 115
    and p.cod_comuna_actual in ('01201',   -- Iquique
                                '01211',   -- Alto Hospicio
                                '03201',   -- Copiapo
@@ -107,3 +111,17 @@ select p.cod_comuna_actual cod_comuna,
                                '14505')   -- Padre Hurtado)
  group by p.cod_comuna_actual
  order by 1;
+
+create view v_dif_simulacion as
+select id,
+       avaluo_total_anterior,
+       avaluo_total
+  from avaluo.simulacion
+ where id = 114
+ union
+select id,
+       avaluo_total_anterior,
+       avaluo_total
+  from avaluo20.simulacion
+ where id = 23;
+ 

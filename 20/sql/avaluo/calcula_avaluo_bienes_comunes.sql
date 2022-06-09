@@ -21,17 +21,21 @@ begin
 
     -- se calcula avaluo de bienes comunes
     update predio pre
-      join (select c.rol_predio,
+      join (select pp.rol,
                    sum(coalesce(b.avaluo_total, 0) * c.factor_prorrateo) avaluo_bienes_comunes
-              from bien_comun c
+              from predio pp
+              join bien_comun c
+                    on c.id_simulacion = p_id_simulacion
+                   and c.rol_predio = pp.rol 
               join predio b
                     on b.id_simulacion = p_id_simulacion
                    and b.rol = c.rol_bien_comun
                    and b.tipo = 'BC'
-             where c.id_simulacion = p_id_simulacion
-             group by c.rol_predio) bco
+             where pp.id_simulacion = p_id_simulacion
+               and pp.cod_comuna = p_cod_comuna
+             group by pp.rol) bco
             on pre.id_simulacion = p_id_simulacion and
-               pre.rol = bco.rol_predio
+               pre.rol = bco.rol
        set pre.avaluo_bienes_comunes = bco.avaluo_bienes_comunes
      where pre.id_simulacion = p_id_simulacion
        and pre.cod_comuna = p_cod_comuna
@@ -53,11 +57,11 @@ begin
 
     select sum(coalesce(b.avaluo_total, 0) * c.factor_prorrateo)
       into l_avaluo
-      from sim_predio p
-      join sim_participacion_bien_comun c
+      from predio p
+      join bien_comun c
             on c.id_simulacion = p_id_simulacion
            and c.rol_predio = p_rol
-      join sim_predio b
+      join predio b
             on b.id_simulacion = p_id_simulacion
            and b.rol = c.rol_bien_comun
            and b.tipo = 'BC'
