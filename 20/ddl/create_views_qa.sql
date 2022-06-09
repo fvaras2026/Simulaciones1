@@ -88,11 +88,13 @@ select p.cod_comuna_actual cod_comuna,
 create view v_dif_predios as
 select p.cod_comuna_actual cod_comuna,
        count(*) predios,
-       sum(case when coalesce(p.avaluo_lineas_terreno,      -2) != coalesce(p20.avaluo_terreno,       -2) then 1 else 0 end) dif_av_terreno,
-       sum(case when coalesce(p.avaluo_lineas_construccion, -2) != coalesce(p20.avaluo_construccion,  -2) then 1 else 0 end) dif_av_construccion,
-       sum(case when coalesce(p.factor_avaluo_global,       -2) != coalesce(p20.factor_avaluo_global, -2) then 1 else 0 end) dif_f_av_global,
-       sum(case when coalesce(p.avaluo_global,              -2) != coalesce(p20.avaluo_global,        -2) then 1 else 0 end) dif_av_global,
-       sum(case when coalesce(p.avaluo_total,               -2) != coalesce(p20.avaluo_total,         -2) then 1 else 0 end) dif_av_total
+       sum(case when coalesce(p.avaluo_lineas_terreno,      -2) != coalesce(p20.avaluo_terreno,        -2) then 1 else 0 end) dif_av_terreno,
+       sum(case when coalesce(p.avaluo_lineas_construccion, -2) != coalesce(p20.avaluo_construccion,   -2) then 1 else 0 end) dif_av_construccion,
+       sum(case when coalesce(p.factor_avaluo_global,       -2) != coalesce(p20.factor_avaluo_global,  -2) then 1 else 0 end) dif_f_av_global,
+       sum(case when coalesce(p.avaluo_global,              -2) != coalesce(p20.avaluo_global,         -2) then 1 else 0 end) dif_av_global,
+       sum(case when coalesce(p.avaluo_bienes_comunes,      -2) != coalesce(p20.avaluo_bienes_comunes, -2) then 1 else 0 end) dif_av_bienes_comunes,
+       sum(case when coalesce(p.avaluo_partes,              -2) != coalesce(p20.avaluo_partes,         -2) then 1 else 0 end) dif_av_partes,
+       sum(case when coalesce(p.avaluo_total,               -2) != coalesce(p20.avaluo_total,          -2) then 1 else 0 end) dif_av_total
   from avaluo.sim_predio p
   left join avaluo20.predio p20
         on p20.id_simulacion = 23
