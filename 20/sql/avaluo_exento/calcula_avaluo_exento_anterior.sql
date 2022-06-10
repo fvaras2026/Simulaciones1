@@ -56,22 +56,14 @@ begin
 
     update predio p
       join (select pp.rol,
-                   sum(pa.avaluo_exento) avaluo_exento_anterior
-              from simulacion s
-              -- usamos simulacion catastro para obtener el monto exento directamente,
-              -- sin el factor de actualizacion que esta considerado en predio.avaluo_exento_anterior
-              -- (TODO: entender por que se usa el valor sin ajustar)
-              join simulacion sc
-                    on sc.simulacion_catastro = s.simulacion_catastro
-                   and sc.origen = 'C'
-              join predio pp
-                    on pp.id_simulacion = sc.id 
-                   and pp.cod_comuna = p_cod_comuna
+                   sum(pa.avaluo_exento_anterior) avaluo_exento_anterior
+              from predio pp
               join predio pa
-                    on pa.id_simulacion = sc.id
+                    on pa.id_simulacion = p_id_simulacion
                    and pa.rol_padre = pp.rol
                    and pa.tipo = 'PA'
-             where s.id = p_id_simulacion
+             where pp.id_simulacion = p_id_simulacion
+               and pp.cod_comuna = p_cod_comuna
              group by pp.rol) partes
             on p.id_simulacion = p_id_simulacion and
                p.rol = partes.rol
@@ -85,20 +77,14 @@ begin
 
     -- para predios habitacionales (omitiendo bienes comunes y partes), 
     -- se asigna avaluo exento habitacional proyectado
-    update simulacion s
-      join simulacion sc
-            on sc.simulacion_catastro = s.simulacion_catastro
-           and sc.origen = 'C'
-      join predio p
-            on p.id_simulacion = p_id_simulacion
-           and p.tipo not in ('BC', 'PA')
-           and p.cod_destino = 'H'
-      join predio pc
-            on pc.id_simulacion = sc.id
-           and pc.rol = p.rol
-       set p.avaluo_exento_habita_anterior = least(sc.avaluo_exento_hab_anterior, pc.avaluo_total) 
+    update predio p
+      join simulacion s
+            on s.id = p_id_simulacion
+       set p.avaluo_exento_habita_anterior = least(s.avaluo_exento_hab_anterior, p.avaluo_total_anterior) 
                                           -- least para no excederse del monto del predio
-     where s.id = p_id_simulacion;
+     where p.id_simulacion = p_id_simulacion
+       and p.tipo not in ('BC', 'PA')
+       and p.cod_destino = 'H';
 
     call cierra_tarea(p_id_simulacion, p_cod_comuna, 'calcula_avaluo_exento_anterior, update predio.avaluo_exento_habita_anterior');
     call cierra_tarea(p_id_simulacion, p_cod_comuna, 'calcula_avaluo_exento_anterior');

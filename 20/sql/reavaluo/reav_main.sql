@@ -13,23 +13,19 @@ procedure reav_main(
 ) modifies sql data
 proc_label:
 begin
-    declare l_id_log mediumint;
+    declare l_tiempo datetime(3);
 
     if tarea_cerrada(p_id_simulacion, '0', 'reav_main') then
         leave proc_label;
     end if;
 
-    insert into log(id_simulacion, texto) values(p_id_simulacion, 'reav_main() iniciado');
-    set l_id_log = last_insert_id();
-    commit;
-
+    set l_tiempo = current_time(3);
+    
     if p_id_simulacion is null then
         call reav_insert(p_simulacion_catastro, p_simulacion, p_id_simulacion);
-        update log set id_simulacion = p_id_simulacion where id >= l_id_log and id_simulacion is null;
-        commit;
     end if;
     
-    call inicia_reinicia_tarea(p_id_simulacion, '0', 'reav_main');
+    call inicia_reinicia_tarea_en_tiempo(p_id_simulacion, '0', 'reav_main', l_tiempo);
     commit;
     
     call reav_procesa(p_id_simulacion);

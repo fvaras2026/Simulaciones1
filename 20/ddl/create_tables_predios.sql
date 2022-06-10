@@ -365,6 +365,9 @@ create table predio
     avaluo_exento_anterior_ext decimal(20,0),
     avaluo_exento_anterior decimal(20,0) as (coalesce(avaluo_exento_anterior_ext, avaluo_exento_anterior_calc)),
 
+    -- factor de actualizacion para ajustar valores anteriores 
+    factor_actualizacion decimal(7,6),
+
     avaluo_terreno decimal(20,0) not null default 0,
     avaluo_construccion decimal(20,0) not null default 0,
     avaluo_global decimal(20,0) not null default 0,

@@ -107,6 +107,7 @@ begin
            avaluo_construccion_anterior,
            avaluo_total_anterior_ext,
            avaluo_exento_anterior_ext,
+           factor_actualizacion,
            anulacion_sobretasa,
            tipo_abandono,
            inicio_sobretasa,
@@ -141,10 +142,11 @@ begin
            p.ano_exencion2,
            -- factor_exencion2,
            p.otro,
-           round(e.factor_actualizacion * p.avaluo_terreno),      -- avaluo terreno anterior
-           round(e.factor_actualizacion * p.avaluo_construccion), -- avaluo construccion anterior
-           round(e.factor_actualizacion * p.avaluo_total),        -- avaluo total anterior
-           round(e.factor_actualizacion * p.avaluo_exento),       -- avaluo exento anterior
+           p.avaluo_terreno,      -- avaluo terreno anterior
+           p.avaluo_construccion, -- avaluo construccion anterior
+           p.avaluo_total,        -- avaluo total anterior
+           p.avaluo_exento,       -- avaluo exento anterior
+           e.factor_actualizacion,
            p.anulacion_sobretasa,
            p.tipo_abandono,
            p.inicio_sobretasa,

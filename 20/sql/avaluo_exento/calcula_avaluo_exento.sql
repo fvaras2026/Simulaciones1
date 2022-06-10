@@ -114,7 +114,7 @@ begin
     update predio p
       join simulacion s
             on s.id = p_id_simulacion
-       set p.avaluo_exento_total_ext = p.avaluo_total
+       set p.avaluo_exento_total = p.avaluo_total
      where p.id_simulacion = p_id_simulacion
        and p.tipo not in ('BC', 'PA')
        and p.avaluo_total <= s.avaluo_no_agricola_exencion_total;
