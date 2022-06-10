@@ -101,6 +101,8 @@ begin
            tipo_abandono,
            inicio_sobretasa,
            fin_sobretasa,
+           tasa_menor,
+           tasa_mayor,
 
            -- otros
            factor_avaluo_global,
@@ -143,12 +145,16 @@ begin
            p.de_ind_abandono,
            p.de_per_ini_stasa,
            p.de_ia_per_term,
+           s.tasa_menor,
+           s.tasa_mayor,
 
            -- otros
            1, -- factor avaluo global
            0, -- hay reavaluo
            0  -- hay sobretasa
       from avaluo20_stage.stg_predio p
+      join simulacion s
+            on s.id = p_id_simulacion
       left join avaluo20.rol_cambio_comuna rcc
             on rcc.cod_comuna_cnp = p.de_cmn_cnp
            and rcc.manzana_cnp = p.de_mnz_cnp

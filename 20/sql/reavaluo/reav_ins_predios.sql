@@ -103,10 +103,14 @@ begin
            ano_exencion2,
            -- factor_exencion2,
            otro,
+           tasa_menor_anterior,
+           tasa_mayor_anterior,
+           tasa_menor,
+           tasa_mayor,
            avaluo_terreno_anterior,
            avaluo_construccion_anterior,
-           avaluo_total_anterior_ext,
-           avaluo_exento_anterior_ext,
+           avaluo_total_anterior_hist,
+           avaluo_exento_anterior_hist,
            factor_actualizacion,
            anulacion_sobretasa,
            tipo_abandono,
@@ -142,6 +146,14 @@ begin
            p.ano_exencion2,
            -- factor_exencion2,
            p.otro,
+           case when p.cod_destino = 'H' then coalesce(t.tasa, sant.tasa_menor)
+                                         else coalesce(t.tasa, sant.tasa_mayor)
+           end,
+           coalesce(t.tasa, sant.tasa_mayor),
+           case when p.cod_destino = 'H' then coalesce(t.tasa, r.tasa_menor)
+                                         else coalesce(t.tasa, r.tasa_mayor)
+           end,
+           coalesce(t.tasa, r.tasa_mayor),
            p.avaluo_terreno,      -- avaluo terreno anterior
            p.avaluo_construccion, -- avaluo construccion anterior
            p.avaluo_total,        -- avaluo total anterior
@@ -164,6 +176,12 @@ begin
       join predio p
             on p.id_simulacion = c.id
            and p.cod_comuna_cnp = p_cod_comuna_cnp
+      join simulacion sant
+            on sant.eac = p.eac_base
+           and sant.es_final = 1 
+      left join tasa_comuna t 
+            on t.id_simulacion = p_id_simulacion
+           and t.cod_comuna = p.cod_comuna 
       join eac_base e 
             on e.eac_base = p.eac_base
            and e.eac = r.eac

@@ -7,6 +7,7 @@ drop view if exists v_dif_lineas_terreno cascade;
 drop view if exists v_dif_predios cascade;
 drop view if exists v_dif_predios_avaluo cascade;
 drop view if exists v_dif_predios_avaluo_exento cascade;
+drop view if exists v_dif_predios_contribuciones cascade;
 drop view if exists v_dif_simulacion cascade;
 drop view if exists v_simulacion cascade;
 drop view if exists v_tablas cascade;
@@ -112,7 +113,9 @@ select p.cod_comuna_actual cod_comuna,
        sum(case when coalesce(p.avaluo_exento_partes,          -2) != coalesce(p20.avaluo_exento_partes,          -2) then 1 else 0 end) exen_partes,
        sum(case when coalesce(p.avaluo_exento_habitacional,    -2) != coalesce(p20.avaluo_exento_habitacional,    -2) then 1 else 0 end) exen_habitacional,
        sum(case when coalesce(p.avaluo_exento_total,           -2) != coalesce(p20.avaluo_exento_total,           -2) then 1 else 0 end) exen_total,
-       sum(case when coalesce(p.avaluo_exento,                 -2) != coalesce(p20.avaluo_exento,                 -2) then 1 else 0 end) exen
+       sum(case when coalesce(p.avaluo_exento,                 -2) != coalesce(p20.avaluo_exento,                 -2) then 1 else 0 end) exen,
+       sum(case when coalesce(p.cuota_comparacion,             -2) != coalesce(p20.cuota_comparacion,             -2) then 1 else 0 end) cuota_comparacion,
+       sum(case when coalesce(p.cuota_base,                    -2) != coalesce(p20.cuota_base,                    -2) then 1 else 0 end) cuota_base
   from qa.simulaciones_comparacion sc
   join avaluo.sim_predio p
         on p.id_simulacion = sc.id_simulacion_10
@@ -158,19 +161,37 @@ select cod_comuna,
   from v_dif_predios
  order by 1;
  
+create view v_dif_predios_contribuciones as
+select cod_comuna,
+       predios,
+       cuota_comparacion,
+       cuota_base
+  from v_dif_predios
+ order by 1;
+
 create view v_dif_simulacion as
 select s.id,
        s.avaluo_total_anterior,
+       s.avaluo_total,
        s.avaluo_exento_hab_anterior,
-       s.avaluo_total
+       s.avaluo_exento_hab_proyectado avaluo_exento_hab_calc,
+       s.avaluo_exento_hab,
+       s.avaluo_cambio_tasa_anterior,
+       s.avaluo_cambio_tasa_proyectado avaluo_cambio_tasa_calc,
+       s.avaluo_cambio_tasa
   from qa.simulaciones_comparacion sc
   join avaluo.simulacion s
         on s.id = sc.id_simulacion_10
  union
 select s.id,
        s.avaluo_total_anterior,
+       s.avaluo_total,
        s.avaluo_exento_hab_anterior,
-       s.avaluo_total
+       s.avaluo_exento_hab_calc,
+       s.avaluo_exento_hab,
+       s.avaluo_cambio_tasa_anterior,
+       s.avaluo_cambio_tasa_calc,
+       s.avaluo_cambio_tasa
   from qa.simulaciones_comparacion sc
   join avaluo20.simulacion s
         on s.id = sc.id_simulacion_20;

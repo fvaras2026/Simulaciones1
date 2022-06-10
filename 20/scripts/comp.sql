@@ -13,6 +13,7 @@ source sql/catastro/cat_ins_bienes_comunes.sql;
 source sql/catastro/cat_ins_lineas.sql;
 source sql/catastro/cat_ins_predios.sql;
 source sql/catastro/cat_insert.sql;
+source sql/contribuciones/calcula_cuota_comparacion.sql;
 source sql/lineas/registra_destino_predio_lineas.sql;
 source sql/lineas_construccion/calcula_factor_comercial.sql;
 source sql/lineas_construccion/calcula_factor_comunal.sql;

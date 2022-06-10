@@ -330,6 +330,11 @@ create table predio
         end),
     otro varchar(4),
     
+    tasa_menor_anterior decimal(5,3),
+    tasa_mayor_anterior decimal(5,3),
+    tasa_menor decimal(5,3) not null,
+    tasa_mayor decimal(5,3) not null,
+    
     -- datos de linea de terreno
     cod_ah_anterior varchar(6), -- ah de linea de terreno, de parte, o de bien comun
     cod_ah varchar(6), -- ah de linea de terreno, de parte, o de bien comun
@@ -346,10 +351,12 @@ create table predio
     avaluo_terreno_anterior decimal(20,0),
     avaluo_construccion_anterior decimal(20,0),
 
-    avaluo_total_anterior_calc decimal(20,0),
+    avaluo_total_anterior_hist decimal(20,0),
     avaluo_total_anterior_ext decimal(20,0),
-    avaluo_total_anterior decimal(20,0) as (coalesce(avaluo_total_anterior_ext, avaluo_total_anterior_calc)),
+    avaluo_total_anterior decimal(20,0) as (coalesce(avaluo_total_anterior_ext, 
+                                                     avaluo_total_anterior_hist)),
 
+    avaluo_exento_anterior_hist decimal(20,0),
     avaluo_exento_comuna_anterior decimal(20,0) not null default 0,
     avaluo_exento_factor_anterior decimal(20,0) as (
         case when tipo != 'BC' then coalesce(factor_exencion * avaluo_total_anterior, 0)
@@ -363,7 +370,9 @@ create table predio
                  avaluo_exento_partes_anterior,
                  avaluo_exento_habita_anterior)),
     avaluo_exento_anterior_ext decimal(20,0),
-    avaluo_exento_anterior decimal(20,0) as (coalesce(avaluo_exento_anterior_ext, avaluo_exento_anterior_calc)),
+    avaluo_exento_anterior decimal(20,0) as (coalesce(avaluo_exento_anterior_ext, 
+                                                      avaluo_exento_anterior_calc,
+                                                      avaluo_exento_anterior_hist)),
 
     -- factor de actualizacion para ajustar valores anteriores 
     factor_actualizacion decimal(7,6),
