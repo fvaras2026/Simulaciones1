@@ -28,72 +28,66 @@ select id,
  order by id;
 
 create view v_dif_lineas_terreno as
-select p.cod_comuna_actual cod_comuna,
+select sc.id_simulacion_10 sim10,
+       sc.id_simulacion_20 sim20,
+       l20.cod_comuna,
        count(*) lineas,
-       sum(case when coalesce(l.cod_ah,               '-') != coalesce(l20.cod_ah,               '-') then 1 else 0 end) dif_ah,
-       sum(case when coalesce(l.cod_excepcion,        '-') != coalesce(l20.cod_excepcion,        '-') then 1 else 0 end) dif_excepcion,
-       sum(case when coalesce(l.factor_altura,         -2) != coalesce(l20.factor_altura,         -2) then 1 else 0 end) dif_f_altura,
-       sum(case when coalesce(l.factor_comuna_ah,      -2) != coalesce(l20.factor_comuna_ah,      -2) then 1 else 0 end) dif_f_comuna_ah,
-       sum(case when coalesce(l.factor_excepcion,      -2) != coalesce(l20.factor_excepcion,      -2) then 1 else 0 end) dif_f_excepcion,
-       sum(case when coalesce(l.factor_frente_fondo,   -2) != coalesce(l20.factor_frente_fondo,   -2) then 1 else 0 end) dif_f_frente_fondo,
-       sum(case when coalesce(l.factor_guia_terreno,   -2) != coalesce(l20.factor_guia_terreno,   -2) then 1 else 0 end) dif_f_guia_terreno,
-       sum(case when coalesce(l.factor_superficie,     -2) != coalesce(l20.factor_superficie,     -2) then 1 else 0 end) dif_f_superficie,
-       sum(case when coalesce(round(l.valor_unitario), -2) != coalesce(round(l20.valor_unitario), -2) then 1 else 0 end) dif_valor_unitario,
-       sum(case when coalesce(round(l.avaluo),         -2) != coalesce(round(l20.avaluo),         -2) then 1 else 0 end) dif_avaluo
+       sum(case when coalesce(l.cod_ah,               '-') != coalesce(l20.cod_ah,               '-') then 1 else 0 end) ah,
+       sum(case when coalesce(l.cod_excepcion,        '-') != coalesce(l20.cod_excepcion,        '-') then 1 else 0 end) excepcion,
+       sum(case when coalesce(l.factor_altura,         -2) != coalesce(l20.factor_altura,         -2) then 1 else 0 end) f_altura,
+       sum(case when coalesce(l.factor_comuna_ah,      -2) != coalesce(l20.factor_comuna_ah,      -2) then 1 else 0 end) f_comuna_ah,
+       sum(case when coalesce(l.factor_excepcion,      -2) != coalesce(l20.factor_excepcion,      -2) then 1 else 0 end) f_excepcion,
+       sum(case when coalesce(l.factor_frente_fondo,   -2) != coalesce(l20.factor_frente_fondo,   -2) then 1 else 0 end) f_frente_fondo,
+       sum(case when coalesce(l.factor_guia_terreno,   -2) != coalesce(l20.factor_guia_terreno,   -2) then 1 else 0 end) f_guia_terreno,
+       sum(case when coalesce(l.factor_superficie,     -2) != coalesce(l20.factor_superficie,     -2) then 1 else 0 end) f_superficie,
+       sum(case when coalesce(round(l.valor_unitario), -2) != coalesce(round(l20.valor_unitario), -2) then 1 else 0 end) valor_unitario,
+       sum(case when coalesce(round(l.avaluo),         -2) != coalesce(round(l20.avaluo),         -2) then 1 else 0 end) avaluo
   from qa.simulaciones_comparacion sc
-  join avaluo.sim_predio p
-        on p.id_simulacion = sc.id_simulacion_10
-       and p.cod_comuna_actual in ('01201',   -- Iquique
-                                   '01211',   -- Alto Hospicio
-                                   '03201',   -- Copiapo
-                                   '05301',   -- Valparaiso
-                                   '14505')   -- Padre Hurtado)
-  join avaluo.sim_linea l
-        on l.id_simulacion = p.id_simulacion
-       and l.rol = p.rol 
-       and l.tipo_terreno = 1
-  left join avaluo20.linea l20
+  join avaluo20.linea l20
         on l20.id_simulacion = sc.id_simulacion_20
-       and l20.rol = l.rol
-       and l20.tipo = l.tipo
-       and l20.num_linea = l.num_linea
- group by p.cod_comuna_actual
- order by 1;
+       and l20.tipo_terreno = 1
+  join avaluo.sim_linea l
+        on l.id_simulacion = sc.id_simulacion_10
+       and l.rol = l20.rol
+       and l.tipo = l20.tipo
+       and l.num_linea = l20.num_linea
+ group by sc.id_simulacion_10,
+       sc.id_simulacion_20,
+       l20.cod_comuna
+ order by 1, 2, 3;
 
 create view v_dif_lineas_construccion as
-select p.cod_comuna_actual cod_comuna,
+select sc.id_simulacion_10 sim10,
+       sc.id_simulacion_20 sim20,
+       l20.cod_comuna,
        count(*) lineas,
-       sum(case when coalesce(l.superficie,                 -2) != coalesce(l20.superficie,                 -2) then 1 else 0 end) dif_superficie,
-       sum(case when coalesce(l.factor_comunal,             -2) != coalesce(l20.factor_comunal,             -2) then 1 else 0 end) dif_f_cormunal,
-       sum(case when coalesce(l.factor_condicion,           -2) != coalesce(l20.factor_condicion,           -2) then 1 else 0 end) dif_f_condicion,
-       sum(case when coalesce(l.factor_corrector_comercial, -2) != coalesce(l20.factor_corrector_comercial, -2) then 1 else 0 end) dif_f_corr_comercial,
-       sum(case when coalesce(l.factor_depreciacion,        -2) != coalesce(l20.factor_depreciacion,        -2) then 1 else 0 end) dif_f_depreciacion,
-       sum(case when coalesce(l.factor_guia_comercial,      -2) != coalesce(l20.factor_guia_comercial,      -2) then 1 else 0 end) dif_f_guia_comercial,
-       sum(case when coalesce(l.factor_otros,               -2) != coalesce(l20.factor_otros,               -2) then 1 else 0 end) dif_f_otros,
-       sum(case when coalesce(round(l.valor_unitario),      -2) != coalesce(round(l20.valor_unitario),      -2) then 1 else 0 end) dif_valor_unitario,
-       sum(case when coalesce(round(l.avaluo),              -2) != coalesce(round(l20.avaluo),              -2) then 1 else 0 end) dif_avaluo
+       sum(case when coalesce(l.superficie,                 -2) != coalesce(l20.superficie,                 -2) then 1 else 0 end) superficie,
+       sum(case when coalesce(l.factor_comunal,             -2) != coalesce(l20.factor_comunal,             -2) then 1 else 0 end) f_cormunal,
+       sum(case when coalesce(l.factor_condicion,           -2) != coalesce(l20.factor_condicion,           -2) then 1 else 0 end) f_condicion,
+       sum(case when coalesce(l.factor_corrector_comercial, -2) != coalesce(l20.factor_corrector_comercial, -2) then 1 else 0 end) f_corr_comercial,
+       sum(case when coalesce(l.factor_depreciacion,        -2) != coalesce(l20.factor_depreciacion,        -2) then 1 else 0 end) f_depreciacion,
+       sum(case when coalesce(l.factor_guia_comercial,      -2) != coalesce(l20.factor_guia_comercial,      -2) then 1 else 0 end) f_guia_comercial,
+       sum(case when coalesce(l.factor_otros,               -2) != coalesce(l20.factor_otros,               -2) then 1 else 0 end) f_otros,
+       sum(case when coalesce(round(l.valor_unitario),      -2) != coalesce(round(l20.valor_unitario),      -2) then 1 else 0 end) valor_unitario,
+       sum(case when coalesce(round(l.avaluo),              -2) != coalesce(round(l20.avaluo),              -2) then 1 else 0 end) avaluo
   from qa.simulaciones_comparacion sc
-  join avaluo.sim_predio p
-        on p.id_simulacion = sc.id_simulacion_10
-       and p.cod_comuna_actual in ('01201',   -- Iquique
-                                   '01211',   -- Alto Hospicio
-                                   '03201',   -- Copiapo
-                                   '05301',   -- Valparaiso
-                                   '14505')   -- Padre Hurtado)
-  join avaluo.sim_linea l
-        on l.id_simulacion = p.id_simulacion
-       and l.rol = p.rol 
-       and l.tipo_construccion = 1
-  left join avaluo20.linea l20
+  join avaluo20.linea l20
         on l20.id_simulacion = sc.id_simulacion_20
-       and l20.rol = l.rol
-       and l20.tipo = l.tipo
-       and l20.num_linea = l.num_linea
- group by p.cod_comuna_actual
- order by 1;
+       and l20.tipo_construccion = 1
+  join avaluo.sim_linea l
+        on l.id_simulacion = sc.id_simulacion_10
+       and l.rol = l20.rol
+       and l.tipo = l20.tipo
+       and l.num_linea = l20.num_linea
+ group by sc.id_simulacion_10,
+       sc.id_simulacion_20,
+       l20.cod_comuna
+ order by 1, 2, 3;
 
 create view v_dif_predios as
-select p.cod_comuna_actual cod_comuna,
+select sc.id_simulacion_10 sim10,
+       sc.id_simulacion_20 sim20,
+       p20.cod_comuna,
        count(*) predios,
        sum(case when coalesce(p.avaluo_lineas_terreno,         -2) != coalesce(p20.avaluo_terreno,                -2) then 1 else 0 end) terreno,
        sum(case when coalesce(p.avaluo_lineas_construccion,    -2) != coalesce(p20.avaluo_construccion,           -2) then 1 else 0 end) construccion,
@@ -107,7 +101,7 @@ select p.cod_comuna_actual cod_comuna,
        sum(case when coalesce(p.avaluo_exento_factor_anterior, -2) != coalesce(p20.avaluo_exento_factor_anterior, -2) then 1 else 0 end) exen_factor_ant,
        sum(case when coalesce(p.avaluo_exento_partes_anterior, -2) != coalesce(p20.avaluo_exento_partes_anterior, -2) then 1 else 0 end) exen_partes_ant,
        sum(case when coalesce(p.avaluo_exento_habita_anterior, -2) != coalesce(p20.avaluo_exento_habita_anterior, -2) then 1 else 0 end) exen_habita_ant,
-       sum(case when coalesce(p.avaluo_exento_anterior,        -2) != coalesce(p20.avaluo_exento_anterior,        -2) then 1 else 0 end) exen_ant,
+       sum(case when coalesce(p.avaluo_exento_anterior,        -2) != coalesce(p20.avaluo_exento_anterior_hist,   -2) then 1 else 0 end) exen_ant,
        sum(case when coalesce(p.avaluo_exento_comuna,          -2) != coalesce(p20.avaluo_exento_comuna,          -2) then 1 else 0 end) exen_comuna,
        sum(case when coalesce(p.avaluo_exento_factor,          -2) != coalesce(p20.avaluo_exento_factor,          -2) then 1 else 0 end) exen_factor,
        sum(case when coalesce(p.avaluo_exento_partes,          -2) != coalesce(p20.avaluo_exento_partes,          -2) then 1 else 0 end) exen_partes,
@@ -117,21 +111,20 @@ select p.cod_comuna_actual cod_comuna,
        sum(case when coalesce(p.cuota_comparacion,             -2) != coalesce(p20.cuota_comparacion,             -2) then 1 else 0 end) cuota_comparacion,
        sum(case when coalesce(p.cuota_base,                    -2) != coalesce(p20.cuota_base,                    -2) then 1 else 0 end) cuota_base
   from qa.simulaciones_comparacion sc
+  join avaluo20.predio p20
+        on p20.id_simulacion = sc.id_simulacion_20
   join avaluo.sim_predio p
         on p.id_simulacion = sc.id_simulacion_10
-       and p.cod_comuna_actual in ('01201',   -- Iquique
-                                   '01211',   -- Alto Hospicio
-                                   '03201',   -- Copiapo
-                                   '05301',   -- Valparaiso
-                                   '14505')   -- Padre Hurtado)
-  left join avaluo20.predio p20
-        on p20.id_simulacion = sc.id_simulacion_20
-       and p20.rol = p.rol
- group by p.cod_comuna_actual
- order by 1;
+       and p.rol = p20.rol
+ group by sc.id_simulacion_10,
+       sc.id_simulacion_20,
+       p20.cod_comuna
+ order by 1, 2, 3;
 
 create view v_dif_predios_avaluo as
-select cod_comuna,
+select sim10,
+       sim20,
+       cod_comuna,
        predios,
        terreno,
        construccion,
@@ -142,10 +135,12 @@ select cod_comuna,
        total,
        total_anterior
   from v_dif_predios
- order by 1;
+ order by 1, 2, 3;
  
 create view v_dif_predios_avaluo_exento as
-select cod_comuna,
+select sim10,
+       sim20,
+       cod_comuna,
        predios,
        exen_comuna_ant,
        exen_factor_ant,
@@ -159,15 +154,17 @@ select cod_comuna,
        exen_total,
        exen
   from v_dif_predios
- order by 1;
+ order by 1, 2, 3;
  
 create view v_dif_predios_contribuciones as
-select cod_comuna,
+select sim10,
+       sim20,
+       cod_comuna,
        predios,
        cuota_comparacion,
        cuota_base
   from v_dif_predios
- order by 1;
+ order by 1, 2, 3;
 
 create view v_dif_simulacion as
 select s.id,

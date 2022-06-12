@@ -18,11 +18,12 @@ begin
     declare l_cur_comuna cursor for
      select cod_comuna
        from comuna
-      where cod_comuna in ('01201',   -- Iquique
-                           '01211',   -- Alto Hospicio
-                           '03201',   -- Copiapo
-                           '05301',   -- Valparaiso
-                           '14505')   -- Padre Hurtado
+      where cod_comuna = '01211'
+--      where cod_comuna in ('01201',   -- Iquique
+--                           '01211',   -- Alto Hospicio
+--                           '03201',   -- Copiapo
+--                           '05301',   -- Valparaiso
+--                           '14505')   -- Padre Hurtado
       order by cod_comuna;
     declare continue handler for not found set l_done = true;
 
@@ -47,6 +48,10 @@ begin
                 concat('simulacion ', convert(p_simulacion, char)),
                 p_id_simulacion);
         insert into log(id_simulacion, texto) values(p_id_simulacion, 'simulacion insertada');
+        
+        -- mientras probamos...
+        update qa.simulaciones_comparacion set id_simulacion_20 = p_id_simulacion;
+        
         commit;
     end if;
     
@@ -54,13 +59,6 @@ begin
     
     -- insert parametros (global)
     call insert_parametros(p_id_simulacion);
-    commit;
-
-    -- insert predios (por comuna, pero en ciclo propio, 
-    -- ya que el resto depende de predios, y los datos de catastro vienen con id cnp,
-    -- en cambio los de parametro vienen con id actual, asi que es mas seguro
-    -- cargar todos los predios, y luego el resto por comuna actual)
-    call reav_ins_predios(p_id_simulacion);
     commit;
 
     -- ciclo por comuna
@@ -72,7 +70,8 @@ begin
             leave comuna_loop;
         end if;
 
-        -- insert bienes comunes y lineas
+        -- insert datos desde catastro
+        call reav_ins_predios(       p_id_simulacion, l_cod_comuna);
         call reav_ins_bienes_comunes(p_id_simulacion, l_cod_comuna);
         call reav_ins_lineas(        p_id_simulacion, l_cod_comuna);
         commit;

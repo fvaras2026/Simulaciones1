@@ -10,16 +10,16 @@ create
 -- definer = jnavarro 
 procedure reav_ins_lineas(
     p_id_simulacion int,
-    p_cod_comuna_cnp varchar(5)
+    p_cod_comuna varchar(5)
 )
 modifies sql data
 proc_label:
 begin
-    if tarea_cerrada(p_id_simulacion, p_cod_comuna_cnp, 'reav_ins_lineas') then
+    if tarea_cerrada(p_id_simulacion, p_cod_comuna, 'reav_ins_lineas') then
         leave proc_label;
     end if;
 
-    call inicia_tarea(p_id_simulacion, p_cod_comuna_cnp, 'reav_ins_lineas');
+    call inicia_tarea(p_id_simulacion, p_cod_comuna, 'reav_ins_lineas');
 
     insert into linea(
            id_simulacion,
@@ -70,12 +70,15 @@ begin
       join simulacion c -- simulacion catastro
             on c.simulacion = r.simulacion_catastro
            and c.origen = 'C' 
+      join predio p
+            on p.id_simulacion = c.id
+           and p.cod_comuna = p_cod_comuna
       join linea l
             on l.id_simulacion = c.id
-           and l.cod_comuna_cnp = p_cod_comuna_cnp
+           and l.rol = p.rol
      where r.id = p_id_simulacion;
 
-    call cierra_tarea(p_id_simulacion, p_cod_comuna_cnp, 'reav_ins_lineas');
+    call cierra_tarea(p_id_simulacion, p_cod_comuna, 'reav_ins_lineas');
 end;
 //
 

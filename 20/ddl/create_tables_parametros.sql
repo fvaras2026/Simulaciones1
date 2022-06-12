@@ -141,6 +141,7 @@ create table datos_linea_terreno
 );
 
 alter table datos_linea_terreno add index idx_dalite_rol(id_simulacion, rol);
+alter table datos_linea_terreno add index idx_dalite_sim(id_simulacion);
 
 -- se alimenta de archivo BRTMPREBDFL2
 create table dfl2
