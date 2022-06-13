@@ -9,6 +9,7 @@ drop view if exists v_dif_predios cascade;
 drop view if exists v_dif_predios_avaluo cascade;
 drop view if exists v_dif_predios_avaluo_exento cascade;
 drop view if exists v_dif_predios_contribuciones cascade;
+drop view if exists v_dif_predios_sas cascade;
 drop view if exists v_dif_simulacion cascade;
 drop view if exists v_simulacion cascade;
 drop view if exists v_tablas cascade;
@@ -62,6 +63,7 @@ select sc.id_simulacion_10 sim10,
        sc.id_simulacion_20 sim20,
        l20.cod_comuna,
        count(*) lineas,
+       sum(case when coalesce(l.cod_destino_predio,        '-') != coalesce(l20.cod_destino_predio,        '-') then 1 else 0 end) cod_destino_predio,
        sum(case when coalesce(l.superficie,                 -2) != coalesce(l20.superficie,                 -2) then 1 else 0 end) superficie,
        sum(case when coalesce(l.factor_comunal,             -2) != coalesce(l20.factor_comunal,             -2) then 1 else 0 end) f_cormunal,
        sum(case when coalesce(l.factor_condicion,           -2) != coalesce(l20.factor_condicion,           -2) then 1 else 0 end) f_condicion,
@@ -111,7 +113,15 @@ select sc.id_simulacion_10 sim10,
        sum(case when coalesce(p.avaluo_exento,                 -2) != coalesce(p20.avaluo_exento,                 -2) then 1 else 0 end) exen,
        sum(case when coalesce(p.cuota_comparacion,             -2) != coalesce(p20.cuota_comparacion,             -2) then 1 else 0 end) cuota_comparacion,
        sum(case when coalesce(p.cuota_base,                    -2) != coalesce(p20.cuota_base,                    -2) then 1 else 0 end) cuota_base,
-       sum(case when coalesce(p.hay_sobretasa,                 -2) != coalesce(p20.hay_sobretasa,                 -2) then 1 else 0 end) hay_sobretasa
+       sum(case when coalesce(p.hay_sobretasa,                 -2) != coalesce(p20.hay_sobretasa,                 -2) then 1 else 0 end) hay_sobretasa,
+       sum(case when coalesce(p.cod_ah,                        -2) != coalesce(p20.cod_ah,                        -2) then 1 else 0 end) cod_ah,
+       sum(case when coalesce(p.factor_altura,                 -2) != coalesce(p20.factor_altura,                 -2) then 1 else 0 end) factor_altura,
+       sum(case when coalesce(p.cod_excepcion,                 -2) != coalesce(p20.cod_excepcion,                 -2) then 1 else 0 end) cod_excepcion,
+       sum(case when coalesce(p.factor_excepcion,              -2) != coalesce(p20.factor_excepcion,              -2) then 1 else 0 end) factor_excepcion,
+       sum(case when coalesce(p.rol_bc,                        -2) != coalesce(p20.rol_bc,                        -2) then 1 else 0 end) rol_bc,
+       sum(case when coalesce(p.factor_prorrateo_bc,           -2) != coalesce(p20.factor_prorrateo_bc,           -2) then 1 else 0 end) factor_prorrateo_bc,
+       sum(case when coalesce(p.avaluo_bc,                     -2) != coalesce(p20.avaluo_bc,                     -2) then 1 else 0 end) avaluo_bc,
+       sum(case when coalesce(p.avaluo_bc_prorrateado,         -2) != coalesce(p20.avaluo_bc_prorrateado,         -2) then 1 else 0 end) avaluo_bc_prorrateado
   from qa.simulaciones_comparacion sc
   join avaluo20.predio p20
         on p20.id_simulacion = sc.id_simulacion_20
@@ -169,6 +179,22 @@ select sim10,
   from v_dif_predios
  order by 1, 2, 3;
 
+create view v_dif_predios_sas as
+select sim10,
+       sim20,
+       cod_comuna,
+       predios,
+       cod_ah,
+       factor_altura,
+       cod_excepcion,
+       factor_excepcion,
+       rol_bc,
+       factor_prorrateo_bc,
+       avaluo_bc,
+       avaluo_bc_prorrateado
+  from v_dif_predios
+ order by 1, 2, 3;
+ 
 create view v_dif_contribuciones as
 select sc.id_simulacion_10 sim10,
        sc.id_simulacion_20 sim20,

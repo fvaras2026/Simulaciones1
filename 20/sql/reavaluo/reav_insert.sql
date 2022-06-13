@@ -18,12 +18,11 @@ begin
     declare l_cur_comuna cursor for
      select cod_comuna
        from comuna
-      where cod_comuna = '01211'
---      where cod_comuna in ('01201',   -- Iquique
---                           '01211',   -- Alto Hospicio
---                           '03201',   -- Copiapo
---                           '05301',   -- Valparaiso
---                           '14505')   -- Padre Hurtado
+      where cod_comuna in ('01201',   -- Iquique
+                           '01211',   -- Alto Hospicio
+                           '03201',   -- Copiapo
+                           '05301',   -- Valparaiso
+                           '14505')   -- Padre Hurtado
       order by cod_comuna;
     declare continue handler for not found set l_done = true;
 
@@ -47,7 +46,6 @@ begin
                 'P', -- tipo: poblamiento
                 concat('simulacion ', convert(p_simulacion, char)),
                 p_id_simulacion);
-        insert into log(id_simulacion, texto) values(p_id_simulacion, 'simulacion insertada');
         
         -- mientras probamos...
         update qa.simulaciones_comparacion set id_simulacion_20 = p_id_simulacion;
