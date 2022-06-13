@@ -2,6 +2,7 @@ use qa;
 
 /* drop views */
 
+drop view if exists v_dif_contribuciones cascade;
 drop view if exists v_dif_lineas_construccion cascade;
 drop view if exists v_dif_lineas_terreno cascade;
 drop view if exists v_dif_predios cascade;
@@ -109,7 +110,8 @@ select sc.id_simulacion_10 sim10,
        sum(case when coalesce(p.avaluo_exento_total,           -2) != coalesce(p20.avaluo_exento_total,           -2) then 1 else 0 end) exen_total,
        sum(case when coalesce(p.avaluo_exento,                 -2) != coalesce(p20.avaluo_exento,                 -2) then 1 else 0 end) exen,
        sum(case when coalesce(p.cuota_comparacion,             -2) != coalesce(p20.cuota_comparacion,             -2) then 1 else 0 end) cuota_comparacion,
-       sum(case when coalesce(p.cuota_base,                    -2) != coalesce(p20.cuota_base,                    -2) then 1 else 0 end) cuota_base
+       sum(case when coalesce(p.cuota_base,                    -2) != coalesce(p20.cuota_base,                    -2) then 1 else 0 end) cuota_base,
+       sum(case when coalesce(p.hay_sobretasa,                 -2) != coalesce(p20.hay_sobretasa,                 -2) then 1 else 0 end) hay_sobretasa
   from qa.simulaciones_comparacion sc
   join avaluo20.predio p20
         on p20.id_simulacion = sc.id_simulacion_20
@@ -162,8 +164,33 @@ select sim10,
        cod_comuna,
        predios,
        cuota_comparacion,
-       cuota_base
+       cuota_base,
+       hay_sobretasa
   from v_dif_predios
+ order by 1, 2, 3;
+
+create view v_dif_contribuciones as
+select sc.id_simulacion_10 sim10,
+       sc.id_simulacion_20 sim20,
+       c20.cod_comuna,
+       count(*) contribuciones,
+       sum(case when coalesce(c.cont_sin_benef_alza_gradual, -2) != coalesce(c20.cuota_sin_benef_alza_gradual, -2) then 1 else 0 end) sin_alzagradual,
+       sum(case when coalesce(c.cont_adicional,              -2) != coalesce(c20.cuota_adicional,              -2) then 1 else 0 end) adicional,
+       sum(case when coalesce(c.cont_sobretasa_calc,         -2) != coalesce(c20.cuota_sobretasa,              -2) then 1 else 0 end) sobretasa,
+       sum(case when coalesce(c.cont_neta_bam,               -2) != coalesce(c20.cuota_neta_bam,               -2) then 1 else 0 end) neta_bam,
+       sum(case when coalesce(c.cont_adicional_bam,          -2) != coalesce(c20.cuota_adicional_bam,          -2) then 1 else 0 end) adicional_bam,
+       sum(case when coalesce(c.cont_sobretasa_bam,          -2) != coalesce(c20.cuota_sobretasa_bam,          -2) then 1 else 0 end) sobretasa_bam,
+       sum(case when coalesce(c.cont_neta_1,                 -2) != coalesce(c20.cuota_neta1,                  -2) then 1 else 0 end) neta1,
+       sum(case when coalesce(c.cont_neta_2,                 -2) != coalesce(c20.cuota_neta2,                  -2) then 1 else 0 end) neta2
+  from qa.simulaciones_comparacion sc
+  join avaluo20.contribucion c20
+        on c20.id_simulacion = sc.id_simulacion_20
+  join avaluo.sim_contribuciones2 c
+        on c.id_simulacion = sc.id_simulacion_10
+       and c.rol = c20.rol
+ group by sc.id_simulacion_10,
+       sc.id_simulacion_20,
+       c20.cod_comuna
  order by 1, 2, 3;
 
 create view v_dif_simulacion as

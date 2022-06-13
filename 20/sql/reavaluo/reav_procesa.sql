@@ -92,9 +92,10 @@ begin
         
         -- calcula contribuciones
         call calcula_cuota_comparacion(        p_id_simulacion, l_cod_comuna);
+        call calcula_sobretasa(                p_id_simulacion, l_cod_comuna);
+        call insert_contribuciones(            p_id_simulacion, l_cod_comuna);
 
         /*
-        call calcula_contribuciones2(p_id_simulacion);
         call completa_info_predios(p_id_simulacion);
         */
         commit;

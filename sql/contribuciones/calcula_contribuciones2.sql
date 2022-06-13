@@ -167,12 +167,9 @@ begin
            rol,
            cont_sin_benef_alza_gradual,
            cont_adicional,
-           cont_sobretasa_calc,
            cont_neta_bam,
            cont_adicional_bam,
-           cont_sobretasa_bam,
-           cont_neta_1,
-           cont_neta_2
+           cont_sobretasa_bam
            )
     select p.id_simulacion,
            p.rol,
@@ -184,16 +181,9 @@ begin
                  else
                      p.avaluo_total - p.avaluo_exento
                  end,
-           case when p.hay_sobretasa = 1 then p.cuota_sin_benef_alza_gradual else 0 end,
            bam.contribucion_neta,
            bam.contribucion_adicional,
-           bam.contribucion_sobretasa,
-           least(p.cuota_sin_benef_alza_gradual, p.cuota_base * (1 + coalesce(s.max_incremento_cuota_1, 0.25))),
-           least(
-               least(p.cuota_sin_benef_alza_gradual, 
-                     p.cuota_base * (1 + coalesce(s.max_incremento_cuota_1, 0.25))) 
-               * (1 + l_max_incremento_cuota_anual), 
-               p.cuota_sin_benef_alza_gradual)
+           bam.contribucion_sobretasa
       from sim_predio p
       join simulacion s
             on s.id = p_id_simulacion

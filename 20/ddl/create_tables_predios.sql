@@ -95,6 +95,7 @@ create table contribucion
 
     cuota_neta2_calc decimal(20,0) as (
            least(cuota_sin_benef_alza_gradual, cuota_neta1 * 1.1)), 
+
     cuota_neta2_ext decimal(20,0),
     cuota_neta2 decimal(20,0) as (coalesce(cuota_neta2_ext, cuota_neta2_calc)),
 
