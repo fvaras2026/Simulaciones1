@@ -23,7 +23,7 @@ alter table bien_comun add index idx_biencm_predio(id_simulacion, rol_predio);
 create table contribucion
 (
     id_simulacion mediumint not null default -1,
-    rol varchar(15) not null,            -- rol cnp
+    rol varchar(15) not null,        -- rol cnp
     cod_comuna_cnp varchar(5) as (substr(rol, 1, 5)),
     manzana_cnp varchar(5) as (substr(rol, 6, 5)),
     num_predio_cnp varchar(5) as (substr(rol, 11, 5)),
@@ -86,6 +86,8 @@ create table contribucion
     cuota_neta1 decimal(20,0) as (
         coalesce(cuota_neta1_ext, 
                  case when bam_aplica = 1 then cuota_neta_bam else cuota_neta1_calc end)),
+    cuota_neta1_sin_bam decimal(20,0) as (
+        coalesce(cuota_neta1_ext, cuota_neta1_calc)),
 
     cuota1_concepto varchar(1), -- concepto giro (1=sin beneficio, 2=alza gradual, 3=BAM)
 
@@ -100,7 +102,7 @@ create table contribucion
     cuota1 decimal(20,0) as (coalesce(cuota1_ext, cuota1_calc)),
 
     cuota_neta2_calc decimal(20,0) as (
-           least(cuota_sin_benef_alza_gradual, cuota_neta1 * 1.1)), 
+           least(cuota_sin_benef_alza_gradual, cuota_neta1_sin_bam * 1.1)), 
 
     cuota_neta2_ext decimal(20,0),
     cuota_neta2 decimal(20,0) as (coalesce(cuota_neta2_ext, cuota_neta2_calc)),
