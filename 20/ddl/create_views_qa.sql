@@ -182,7 +182,7 @@ select sc.id_simulacion_10 sim10,
        sum(case when coalesce(c.cont_neta_bam,               -2) != coalesce(c20.cuota_neta_bam,               -2) then 1 else 0 end) neta_bam,
        sum(case when coalesce(c.cont_adicional_bam,          -2) != coalesce(c20.cuota_adicional_bam,          -2) then 1 else 0 end) adicional_bam,
        sum(case when coalesce(c.cont_sobretasa_bam,          -2) != coalesce(c20.cuota_sobretasa_bam,          -2) then 1 else 0 end) sobretasa_bam,
-       sum(case when coalesce(c.cont_neta_1,                 -2) != coalesce(c20.cuota_neta1,                  -2) then 1 else 0 end) neta1,
+       sum(case when coalesce(c.cont_neta_1_final,           -2) != coalesce(c20.cuota_neta1,                  -2) then 1 else 0 end) neta1,
        sum(case when coalesce(c.cont_neta_2,                 -2) != coalesce(c20.cuota_neta2,                  -2) then 1 else 0 end) neta2
   from qa.simulaciones_comparacion sc
   join avaluo20.contribucion c20

@@ -63,6 +63,8 @@ begin
            manzana,
            num_predio,
            cod_destino,
+           cuota_comparacion,
+           cuota_base,
            cuota_sin_benef_alza_gradual,
            cuota_adicional,
            hay_sobretasa,
@@ -76,6 +78,8 @@ begin
            p.manzana,
            p.num_predio,
            p.cod_destino,
+           p.cuota_comparacion,
+           p.cuota_base,
            p.cuota_sin_benef_alza_gradual,
            coalesce(s.factor_contribucion_adicional, 0.00025)
                * 0.5                -- cuota semestral

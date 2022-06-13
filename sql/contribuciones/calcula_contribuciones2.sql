@@ -165,6 +165,8 @@ begin
     insert into sim_contribuciones2(
            id_simulacion,
            rol,
+           cnt_pre_cuota_compara,
+           cnt_pre_cbase,
            cont_sin_benef_alza_gradual,
            cont_adicional,
            hay_sobretasa,
@@ -174,6 +176,8 @@ begin
            )
     select p.id_simulacion,
            p.rol,
+           p.cuota_comparacion,
+           p.cuota_base,
            p.cuota_sin_benef_alza_gradual,
            coalesce(s.factor_contribucion_adicional, 0.00025)
                * 0.5                -- cuota semestral

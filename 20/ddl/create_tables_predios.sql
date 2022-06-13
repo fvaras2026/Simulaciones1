@@ -24,9 +24,13 @@ create table contribucion
 (
     id_simulacion mediumint not null default -1,
     rol varchar(15) not null,            -- rol cnp
-    cod_comuna varchar(5) not null,      -- comuna actual
-    manzana varchar(5) not null,         -- manzana actual
-    num_predio varchar(5) not null,      -- predio actual
+    cod_comuna_cnp varchar(5) as (substr(rol, 1, 5)),
+    manzana_cnp varchar(5) as (substr(rol, 6, 5)),
+    num_predio_cnp varchar(5) as (substr(rol, 11, 5)),
+    cod_comuna varchar(5) not null,  -- comuna actual
+    manzana varchar(5) not null,     -- manzana actual
+    num_predio varchar(5) not null,  -- predio actual
+    rol_actual varchar(15) as (concat(cod_comuna, manzana, num_predio)),
     ano_vigencia_desde decimal(4,0),
     cod_destino varchar(5) not null,
 
@@ -43,7 +47,7 @@ create table contribucion
     cuota_adicional_anterior decimal(20,0),
     cuota_sobretasa_anterior decimal(20,0),
     cuota_sobretasa_0275_anterior decimal(20,0),
-    cuota_comparacion decimal(20,0),
+    cuota_comparacion_anterior decimal(20,0),
     cuota_base_anterior decimal(20,0),
     cuota_base_anterior_ind decimal(20,0), -- indicador cuota base (1=normal, 2=ficticio, 3=BAM)
     cuota_anterior decimal(20,0),          -- total a pagar
@@ -51,6 +55,8 @@ create table contribucion
 
     hay_sobretasa decimal(1,0),
 
+    cuota_comparacion decimal(20,0),
+    cuota_base decimal(20,0),
     cuota_sin_benef_alza_gradual decimal(20,0) not null,
     cuota_adicional decimal(20,0) not null,
 
@@ -64,7 +70,7 @@ create table contribucion
     cuota_sobretasa_bam decimal(20,0),
 
     cuota_neta1_calc decimal(20,0) as (    
-        least(cuota_sin_benef_alza_gradual, cuota_base_anterior * 1.25)),
+        least(coalesce(cuota_sin_benef_alza_gradual, 0), coalesce(cuota_base, 0) * 1.25)),
 
     bam_aplica decimal(1,0) as (
         case 
@@ -118,6 +124,9 @@ create table contribucion
     
     primary key (id_simulacion, rol)
 );
+
+alter table contribucion add index idx_contri_cmn(id_simulacion, cod_comuna);
+alter table contribucion add index idx_contri_cmncnp(id_simulacion, cod_comuna_cnp);
 
 create table linea
 (
