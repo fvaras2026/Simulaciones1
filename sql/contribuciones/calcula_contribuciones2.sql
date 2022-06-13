@@ -167,6 +167,7 @@ begin
            rol,
            cont_sin_benef_alza_gradual,
            cont_adicional,
+           hay_sobretasa,
            cont_neta_bam,
            cont_adicional_bam,
            cont_sobretasa_bam
@@ -181,6 +182,7 @@ begin
                  else
                      p.avaluo_total - p.avaluo_exento
                  end,
+           p.hay_sobretasa,
            bam.contribucion_neta,
            bam.contribucion_adicional,
            bam.contribucion_sobretasa
