@@ -85,18 +85,20 @@ begin
         end if;
 
         -- calcula avaluo exento predios
-        call calcula_factor_exencion_comuna(   p_id_simulacion, l_cod_comuna);
-        call calcula_avaluo_exento_anterior(   p_id_simulacion, l_cod_comuna);
-        call calcula_avaluo_exento(            p_id_simulacion, l_cod_comuna);
+        call calcula_factor_exencion_comuna(     p_id_simulacion, l_cod_comuna);
+        call calcula_avaluo_exento_anterior(     p_id_simulacion, l_cod_comuna);
+        call calcula_avaluo_exento(              p_id_simulacion, l_cod_comuna);
         
         -- calcula contribuciones
-        call calcula_cuota_comparacion(        p_id_simulacion, l_cod_comuna);
-        call calcula_sobretasa(                p_id_simulacion, l_cod_comuna);
-        call insert_contribuciones(            p_id_simulacion, l_cod_comuna);
+        call calcula_cuota_comparacion(          p_id_simulacion, l_cod_comuna);
+        call calcula_sobretasa(                  p_id_simulacion, l_cod_comuna);
+        call insert_contribuciones(              p_id_simulacion, l_cod_comuna);
 
-        /*
-        call completa_info_predios(p_id_simulacion);
-        */
+        -- completa informacion de predios para reportes SAS
+        call registra_ah_predios_comuna(         p_id_simulacion, l_cod_comuna);
+        call registra_factores_predios_comuna(   p_id_simulacion, l_cod_comuna);
+        call registra_bien_comun_predios_comuna( p_id_simulacion, l_cod_comuna);
+
         commit;
     end loop;
     close l_cur_comuna;

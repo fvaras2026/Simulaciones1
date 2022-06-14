@@ -60,6 +60,9 @@ begin
     call inicia_tarea(p_id_simulacion, p_cod_comuna_actual, 'registra_ah_predios_comuna');
 
     -- asocia a predio cod_ah de linea de terreno
+
+    call inicia_tarea(p_id_simulacion, p_cod_comuna_actual, 'registra_ah_predios_comuna, update predio.cod_ah desde linea terreno');
+
     update predio p
       left join (
            select lt.rol,
@@ -75,10 +78,12 @@ begin
        and p.cod_comuna = p_cod_comuna_actual
        and p.cod_ah is null;
 
-    insert into log(id_simulacion, texto) 
-    values(p_id_simulacion, concat('registra_ah_predios_comuna 1/3, comuna ', p_cod_comuna_actual, ' registrada'));
+    call cierra_tarea(p_id_simulacion, p_cod_comuna_actual, 'registra_ah_predios_comuna, update predio.cod_ah desde linea terreno');
 
     -- asocia a predio padre cod_ah de parte (hijo)
+
+    call inicia_tarea(p_id_simulacion, p_cod_comuna_actual, 'registra_ah_predios_comuna, update predio.cod_ah desde parte');
+
     update predio p -- padre
       join predio h -- hijo 1 (con mayor avaluo entre hijos)
             on h.id_simulacion = p_id_simulacion
@@ -101,10 +106,12 @@ begin
        and p.tipo = 'RP'
        and h2.rol is null;
 
-    insert into log(id_simulacion, texto) 
-    values(p_id_simulacion, concat('registra_ah_predios_comuna 2/3, comuna ', p_cod_comuna_actual, ' registrada'));
+    call cierra_tarea(p_id_simulacion, p_cod_comuna_actual, 'registra_ah_predios_comuna, update predio.cod_ah desde parte');
 
     -- asocia a predio cod_ah de bien comun
+
+    call inicia_tarea(p_id_simulacion, p_cod_comuna_actual, 'registra_ah_predios_comuna, update predio.cod_ah desde bien comun');
+
     update predio p
       join bien_comun bc
             on bc.id_simulacion = p_id_simulacion
@@ -133,12 +140,7 @@ begin
        and p.tiene_bien_comun = 1
        and h2.rol is null;
 
-    insert into log(id_simulacion, texto) 
-    values(p_id_simulacion, concat('registra_ah_predios_comuna 3/3, comuna ', p_cod_comuna_actual, ' registrada'));
-
-    insert into log(id_simulacion, texto) 
-    values(p_id_simulacion, concat('registra_ah_predios_comuna finalizado, comuna ', p_cod_comuna_actual));
-
+    call cierra_tarea(p_id_simulacion, p_cod_comuna_actual, 'registra_ah_predios_comuna, update predio.cod_ah desde bien comun');
     call cierra_tarea(p_id_simulacion, p_cod_comuna_actual, 'registra_ah_predios_comuna');
 end;
 //

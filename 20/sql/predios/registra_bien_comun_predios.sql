@@ -88,9 +88,6 @@ begin
        and p.tiene_bien_comun = 1
        and h2.rol is null;
 
-    insert into log(id_simulacion, texto) 
-    values(p_id_simulacion, concat('registra_bien_comun_predios_comuna, comuna ', p_cod_comuna_actual, ' registrada'));
-
     call cierra_tarea(p_id_simulacion, p_cod_comuna_actual, 'registra_bien_comun_predios_comuna');
 end;
 //
