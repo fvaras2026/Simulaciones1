@@ -12,18 +12,16 @@ procedure cat_insert(
 )
 modifies sql data
 begin
+    declare l_tiempo datetime(3);
     declare l_cod_comuna varchar(5);
     declare l_done int default false;
     declare l_cur_comuna cursor for
      select cod_comuna
        from comuna
-      where cod_comuna in ('01201',   -- Iquique
-                           '01211',   -- Alto Hospicio
-                           '03201',   -- Copiapo
-                           '05301',   -- Valparaiso
-                           '14505')   -- Padre Hurtado
       order by cod_comuna;
     declare continue handler for not found set l_done = true;
+
+    set l_tiempo = current_time(3);
 
     if p_id_simulacion is null then
         select max(id)
@@ -41,11 +39,10 @@ begin
                 'P', -- tipo: poblamiento
                 concat('catastro simulacion ', convert(p_simulacion, char)),
                 p_id_simulacion);
-        insert into log(id_simulacion, texto) values(p_id_simulacion, 'simulacion insertada');
         commit;
     end if;
     
-    call inicia_reinicia_tarea(p_id_simulacion, '0', 'cat_insert');
+    call inicia_reinicia_tarea_en_tiempo(p_id_simulacion, '0', 'cat_insert', l_tiempo);
     
     call insert_parametros(p_id_simulacion);
     commit;
@@ -58,6 +55,10 @@ begin
         fetch l_cur_comuna into l_cod_comuna;
         if l_done then
             leave comuna_loop;
+        end if;
+
+        if not comuna_por_procesar(l_cod_comuna) then
+            iterate comuna_loop;
         end if;
 
         call cat_ins_bienes_comunes(p_id_simulacion, l_cod_comuna);
@@ -78,6 +79,10 @@ begin
             leave comuna_loop_2;
         end if;
 
+        if not comuna_por_procesar(l_cod_comuna) then
+            iterate comuna_loop_2;
+        end if;
+
         call registra_factores_predios_comuna(p_id_simulacion, l_cod_comuna);
         call calcula_factor_exencion_comuna(p_id_simulacion, l_cod_comuna);
         call registra_ah_predios_comuna(p_id_simulacion, l_cod_comuna);
@@ -87,8 +92,6 @@ begin
     end loop;        
     close l_cur_comuna;
 
-    -- insert into catastro
-    insert into log(id_simulacion, texto) values(p_id_simulacion, 'catastro insertado');
     call cierra_tarea(p_id_simulacion, '0', 'cat_insert');
     commit;
 end;

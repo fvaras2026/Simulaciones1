@@ -21,11 +21,6 @@ begin
     declare l_cur_comuna cursor for
      select cod_comuna
        from comuna
-      where cod_comuna in ('01201',   -- Iquique
-                           '01211',   -- Alto Hospicio
-                           '03201',   -- Copiapo
-                           '05301',   -- Valparaiso
-                           '14505')   -- Padre Hurtado
       order by cod_comuna;
     declare continue handler for not found set l_done = true;
     
@@ -35,6 +30,10 @@ begin
         fetch l_cur_comuna into l_cod_comuna;
         if l_done then
             leave read_loop;
+        end if;
+
+        if not comuna_por_procesar(l_cod_comuna) then
+            iterate read_loop;
         end if;
 
         call registra_ah_predios_comuna(p_id_simulacion, l_cod_comuna);

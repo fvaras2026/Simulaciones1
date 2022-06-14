@@ -13,24 +13,19 @@ procedure reavinf_insert(
     inout p_id_simulacion int -- id simulacion (interno)
 )
 modifies sql data
+proc_label:
 begin
-    declare l_id_log mediumint;
     declare l_cod_comuna varchar(5);
     declare l_done int default false;
     declare l_cur_comuna cursor for
      select cod_comuna
        from comuna
-      where cod_comuna in ('01201',   -- Iquique
-                           '01211',   -- Alto Hospicio
-                           '03201',   -- Copiapo
-                           '05301',   -- Valparaiso
-                           '14505')   -- Padre Hurtado
       order by cod_comuna;
     declare continue handler for not found set l_done = true;
 
-    insert into log(id_simulacion, texto) values(p_id_simulacion, 'insert_reavaluo() iniciado');
-    set l_id_log = last_insert_id();
-    commit;
+    if tarea_cerrada(p_id_simulacion, '0', 'reav_insert') then
+        leave proc_label;
+    end if;
 
     if p_id_simulacion is null then
         call insert_simulacion(
@@ -40,8 +35,6 @@ begin
                 'P', -- tipo: poblamiento
                 concat('simulacion informatica ', convert(p_simulacion, char)),
                 p_id_simulacion);
-        insert into log(id_simulacion, texto) values(p_id_simulacion, 'simulacion insertada');
-        update log set id_simulacion = p_id_simulacion where id >= l_id_log and id_simulacion is null;
         commit;
     end if;
     
@@ -58,6 +51,10 @@ begin
         fetch l_cur_comuna into l_cod_comuna;
         if l_done then
             leave comuna_loop;
+        end if;
+
+        if not comuna_por_procesar(l_cod_comuna) then
+            iterate comuna_loop;
         end if;
 
         call reavinf_ins_bienes_comunes(p_id_simulacion, l_cod_comuna);
@@ -78,6 +75,10 @@ begin
             leave comuna_loop_2;
         end if;
 
+        if not comuna_por_procesar(l_cod_comuna) then
+            iterate comuna_loop_2;
+        end if;
+
         call registra_factores_predios_comuna(p_id_simulacion, l_cod_comuna);
         call calcula_factor_exencion_comuna(p_id_simulacion, l_cod_comuna);
         call registra_ah_predios_comuna(p_id_simulacion, l_cod_comuna);
@@ -88,7 +89,6 @@ begin
     close l_cur_comuna;
 
     -- simulacion informatica cargada
-    insert into log(id_simulacion, texto) values(p_id_simulacion, 'simulacion cargada');
     call cierra_tarea(p_id_simulacion, '0', 'reavinf_insert');
     commit;
 end;

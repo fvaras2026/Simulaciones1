@@ -29,6 +29,12 @@ create table comuna
     primary key (cod_comuna)
 );
 
+create table comuna_proceso
+(
+    cod_comuna varchar(5) not null,
+    primary key (cod_comuna)
+);
+
 create table condicion_linea_construccion
 (
     cod_condicion varchar(5) not null,
@@ -85,3 +91,9 @@ create table rol_cambio_comuna
 
 alter table rol_cambio_comuna add index idx_rcc_actual(rol_actual);
 alter table rol_cambio_comuna add index idx_rcc_cnp(cod_comuna_cnp, manzana_cnp, num_predio_cnp);
+
+alter table comuna_proceso 
+ add constraint fk_comuna_proceso
+    foreign key (cod_comuna) 
+    references comuna (cod_comuna) 
+    on delete no action on update no action;

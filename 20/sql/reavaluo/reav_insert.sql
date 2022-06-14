@@ -18,11 +18,6 @@ begin
     declare l_cur_comuna cursor for
      select cod_comuna
        from comuna
-      where cod_comuna in ('01201',   -- Iquique
-                           '01211',   -- Alto Hospicio
-                           '03201',   -- Copiapo
-                           '05301',   -- Valparaiso
-                           '14505')   -- Padre Hurtado
       order by cod_comuna;
     declare continue handler for not found set l_done = true;
 
@@ -62,10 +57,13 @@ begin
     -- ciclo por comuna
     open l_cur_comuna;
     comuna_loop: loop
-        
         fetch l_cur_comuna into l_cod_comuna;
         if l_done then
             leave comuna_loop;
+        end if;
+
+        if not comuna_por_procesar(l_cod_comuna) then
+            iterate comuna_loop;
         end if;
 
         -- insert datos desde catastro

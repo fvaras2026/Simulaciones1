@@ -18,11 +18,6 @@ begin
     declare l_cur_comuna cursor for
      select cod_comuna
        from comuna
-      where cod_comuna in ('01201',   -- Iquique
-                           '01211',   -- Alto Hospicio
-                           '03201',   -- Copiapo
-                           '05301',   -- Valparaiso
-                           '14505')   -- Padre Hurtado
       order by cod_comuna;
     declare continue handler for not found set l_done = true;
 
@@ -38,10 +33,13 @@ begin
     -- ciclo por comuna
     open l_cur_comuna;
     comuna_loop: loop
-        
         fetch l_cur_comuna into l_cod_comuna;
         if l_done then
             leave comuna_loop;
+        end if;
+
+        if not comuna_por_procesar(l_cod_comuna) then
+            iterate comuna_loop;
         end if;
 
         -- registra datos terreno: cod_ah, cod_excepcion_ext, factor_excepcion_ext, factor_guia_terreno_ext
@@ -77,11 +75,14 @@ begin
     -- ciclo por comuna
     set l_done := false;
     open l_cur_comuna;
-    comuna_loop: loop
-        
+    comuna_loop_2: loop
         fetch l_cur_comuna into l_cod_comuna;
         if l_done then
-            leave comuna_loop;
+            leave comuna_loop_2;
+        end if;
+
+        if not comuna_por_procesar(l_cod_comuna) then
+            iterate comuna_loop_2;
         end if;
 
         -- calcula avaluo exento predios
