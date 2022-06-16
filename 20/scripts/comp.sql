@@ -16,6 +16,7 @@ source sql/contribuciones/calcula_cuota_comparacion.sql;
 source sql/contribuciones/calcula_sobretasa.sql;
 source sql/contribuciones/insert_contribuciones.sql;
 source sql/general/comuna_por_procesar.sql;
+source sql/general/debug.sql;
 source sql/general/tareas.sql;
 source sql/lineas/registra_destino_predio_lineas.sql;
 source sql/lineas_construccion/calcula_factor_comercial.sql;
