@@ -90,9 +90,6 @@ begin
            and p.rol = concat(l.dec_cmn_cnp, l.dec_mnz_cnp, l.dec_prd_cnp) 
      where l.dec_cmn_cnp = p_cod_comuna;
  
-    insert into avaluo20.log(id_simulacion, texto) 
-    values(p_id_simulacion, concat('insert into linea realizado para comuna ', p_cod_comuna));
-
     call cierra_tarea(p_id_simulacion, p_cod_comuna, 'cat_ins_lineas');
 end;
 //

@@ -23,9 +23,6 @@ begin
     update linea set superficie = 15 where id_simulacion = p_id_simulacion and rol = '082060007600027' and tipo = 'CO' and num_linea = 1;
     update linea set superficie = 10 where id_simulacion = p_id_simulacion and rol = '151050511600482' and tipo = 'CO' and num_linea = 1;
  
-    insert into log(id_simulacion, texto) 
-    values(p_id_simulacion, 'cat_corrige_superficie_lineas procesado');
-
     call cierra_tarea(p_id_simulacion, '0', 'cat_corrige_superficie_lineas');
 end;
 //

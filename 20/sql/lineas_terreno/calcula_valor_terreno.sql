@@ -18,11 +18,7 @@ begin
 
     call inicia_tarea(p_id_simulacion, p_cod_comuna, 'calcula_valor_terreno');
 
-    update predio pre
-      join linea lin
-            on lin.id_simulacion = p_id_simulacion
-           and lin.tipo_terreno = 1
-           and lin.rol = pre.rol
+    update linea lin
       join simulacion sim
             on sim.id = p_id_simulacion
       left join area_homogenea aho
@@ -31,8 +27,9 @@ begin
            and aho.cod_ah = lin.cod_ah
        set lin.factor_comuna_ah_calc = coalesce(aho.factor, 1),
            lin.valor_unitario = round(round(aho.valor_uf * coalesce(aho.factor, 1) * sim.factor_linea_terreno * sim.uf) * sim.ipc_desde_creacion)
-     where pre.id_simulacion = p_id_simulacion
-       and pre.cod_comuna = p_cod_comuna;
+     where lin.id_simulacion = p_id_simulacion
+       and lin.cod_comuna = p_cod_comuna
+       and lin.tipo_terreno = 1;
 
     call cierra_tarea(p_id_simulacion, p_cod_comuna, 'calcula_valor_terreno');
 end;

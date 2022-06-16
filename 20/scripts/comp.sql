@@ -1,7 +1,6 @@
 use avaluo20;
 
 source sql/avaluo/calcula_avaluo_bienes_comunes.sql;
-source sql/avaluo/calcula_avaluo_global.sql;
 source sql/avaluo/calcula_avaluo_partes.sql;
 source sql/avaluo/calcula_avaluo_total.sql;
 source sql/avaluo_exento/calcula_avaluo_exento.sql;
@@ -32,7 +31,9 @@ source sql/lineas_terreno/registra_datos_linea_terreno.sql;
 source sql/predios/completa_superficie_predios.sql;
 source sql/predios/registra_ah_predios.sql;
 source sql/predios/registra_bien_comun_predios.sql;
+source sql/predios/registra_factor_exencion.sql;
 source sql/predios/registra_factores_predios.sql;
+source sql/predios/registra_superficie_partes.sql;
 source sql/reavaluo/reav_ins_bienes_comunes.sql;
 source sql/reavaluo/reav_ins_lineas.sql;
 source sql/reavaluo/reav_ins_predios.sql;

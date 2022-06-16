@@ -28,8 +28,6 @@ begin
      where p.id_simulacion = p_id_simulacion
        and p.superficie is null;
  
-    insert into log(id_simulacion, texto) 
-    values(p_id_simulacion, 'update predio set superficie=... where superficie is null');
     call cierra_tarea(p_id_simulacion, '0', 'completa_superficie_predios');
 end;
 //

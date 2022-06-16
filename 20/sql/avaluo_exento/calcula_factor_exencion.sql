@@ -3,6 +3,7 @@ use avaluo20;
 delimiter ;
 drop procedure if exists calcula_factor_exencion;
 drop procedure if exists calcula_factor_exencion_comuna;
+drop procedure if exists registra_factor_exencion_comuna;
 
 delimiter //
 create 
@@ -28,6 +29,7 @@ begin
             leave read_loop;
         end if;
 
+        call registra_factor_exencion_comuna(p_id_simulacion, l_cod_comuna);
         call calcula_factor_exencion_comuna(p_id_simulacion, l_cod_comuna);
 
         commit;
@@ -37,10 +39,9 @@ begin
 end;
 //
 
-
 create 
 -- definer = jnavarro 
-procedure calcula_factor_exencion_comuna(
+procedure registra_factor_exencion_comuna(
     p_id_simulacion int,
     p_cod_comuna varchar(5)
 ) modifies sql data
@@ -49,15 +50,15 @@ begin
     -- Calculo de factores de exencion: factor_exencion1, factor_exencion2, factor_exencion_particular
     -- (factor_exencion es una columna calculada)
 
-    if tarea_cerrada(p_id_simulacion, p_cod_comuna, 'calcula_factor_exencion_comuna') then
+    if tarea_cerrada(p_id_simulacion, p_cod_comuna, 'registra_factor_exencion_comuna') then
         leave proc_label;
     end if;
 
-    call inicia_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_exencion_comuna');
+    call inicia_tarea(p_id_simulacion, p_cod_comuna, 'registra_factor_exencion_comuna');
 
     -- correccion de exencion DFL/2 para predios no habitacionales
 
-    call inicia_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_exencion_comuna, update predio.[cod_exencion1,factor_exencion1] (cod destino != ''H'')');
+    call inicia_tarea(p_id_simulacion, p_cod_comuna, 'registra_factor_exencion_comuna, update predio.[cod_exencion1,factor_exencion1] (cod destino != ''H'')');
 
     update predio p
       join exencion e
@@ -69,9 +70,9 @@ begin
        and p.cod_comuna = p_cod_comuna
        and p.cod_destino <> 'H';
 
-    call cierra_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_exencion_comuna, update predio.[cod_exencion1,factor_exencion1] (cod destino != ''H'')');
+    call cierra_tarea(p_id_simulacion, p_cod_comuna, 'registra_factor_exencion_comuna, update predio.[cod_exencion1,factor_exencion1] (cod destino != ''H'')');
 
-    call inicia_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_exencion_comuna, update predio.[cod_exencion2,factor_exencion2] (cod destino != ''H'')');
+    call inicia_tarea(p_id_simulacion, p_cod_comuna, 'registra_factor_exencion_comuna, update predio.[cod_exencion2,factor_exencion2] (cod destino != ''H'')');
 
     update predio p
       join exencion e
@@ -83,11 +84,11 @@ begin
        and p.cod_comuna = p_cod_comuna
        and p.cod_destino <> 'H';
 
-    call cierra_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_exencion_comuna, update predio.[cod_exencion2,factor_exencion2] (cod destino != ''H'')');
+    call cierra_tarea(p_id_simulacion, p_cod_comuna, 'registra_factor_exencion_comuna, update predio.[cod_exencion2,factor_exencion2] (cod destino != ''H'')');
 
     -- exencion por codigos de exencion
 
-    call inicia_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_exencion_comuna, update predio.[factor_exencion1,factor_exencion2]');
+    call inicia_tarea(p_id_simulacion, p_cod_comuna, 'registra_factor_exencion_comuna, update predio.[factor_exencion1,factor_exencion2]');
 
     update predio p
       join simulacion s
@@ -105,7 +106,27 @@ begin
      where p.id_simulacion = p_id_simulacion
        and p.cod_comuna = p_cod_comuna;
 
-    call cierra_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_exencion_comuna, update predio.[factor_exencion1,factor_exencion2]');
+    call cierra_tarea(p_id_simulacion, p_cod_comuna, 'registra_factor_exencion_comuna, update predio.[factor_exencion1,factor_exencion2]');
+    call cierra_tarea(p_id_simulacion, p_cod_comuna, 'registra_factor_exencion_comuna');
+end;
+//
+
+create 
+-- definer = jnavarro 
+procedure calcula_factor_exencion_comuna(
+    p_id_simulacion int,
+    p_cod_comuna varchar(5)
+) modifies sql data
+proc_label:
+begin
+    -- Calculo de factores de exencion: factor_exencion1, factor_exencion2, factor_exencion_particular
+    -- (factor_exencion es una columna calculada)
+
+    if tarea_cerrada(p_id_simulacion, p_cod_comuna, 'calcula_factor_exencion_comuna') then
+        leave proc_label;
+    end if;
+
+    call inicia_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_exencion_comuna');
 
     -- exencion especial para DFL/2, exencion 1
 

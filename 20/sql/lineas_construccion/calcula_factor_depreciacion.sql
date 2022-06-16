@@ -39,6 +39,7 @@ begin
        set lin.cod_clase_mapeo = mcc.cod_clase,
            lin.calidad_mapeo = mcc.calidad
      where lin.id_simulacion = p_id_simulacion
+       and lin.cod_comuna = p_cod_comuna
        and lin.tipo_construccion = 1;
 
     call cierra_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_depreciacion, update linea.[cod_clase_mapeo,calidad_mapeo]');
@@ -72,6 +73,7 @@ begin
                                       cli_man.calidad,
                                       cli_com.calidad)
      where lin.id_simulacion = p_id_simulacion
+       and lin.cod_comuna = p_cod_comuna
        and lin.tipo_construccion = 1
        and (cli_lin.id_simulacion is not null or
             cli_pre.id_simulacion is not null or

@@ -19,6 +19,10 @@ begin
         leave proc_label;
     end if;
 
+    set autocommit = 0;
+    
+    start transaction;
+
     set l_tiempo = current_time(3);
     
     if p_id_simulacion is null then
@@ -28,9 +32,11 @@ begin
     call inicia_reinicia_tarea_en_tiempo(p_id_simulacion, '0', 'reav_main', l_tiempo);
     commit;
     
+    start transaction;
     call reav_procesa(p_id_simulacion);
     commit;
 
+    start transaction;
     call cierra_tarea(p_id_simulacion, '0', 'reav_main');
     commit;
 end;

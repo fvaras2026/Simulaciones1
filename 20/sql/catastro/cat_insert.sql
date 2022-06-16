@@ -21,6 +21,10 @@ begin
       order by cod_comuna;
     declare continue handler for not found set l_done = true;
 
+    set autocommit = 0;
+    
+    start transaction;
+
     set l_tiempo = current_time(3);
 
     if p_id_simulacion is null then
@@ -39,7 +43,6 @@ begin
                 'P', -- tipo: poblamiento
                 concat('catastro simulacion ', convert(p_simulacion, char)),
                 p_id_simulacion);
-        commit;
     end if;
     
     call inicia_reinicia_tarea_en_tiempo(p_id_simulacion, '0', 'cat_insert', l_tiempo);
@@ -47,6 +50,7 @@ begin
     call insert_parametros(p_id_simulacion);
     commit;
 
+    start transaction;
     call cat_ins_predios(p_id_simulacion);
     commit;
 
@@ -61,12 +65,22 @@ begin
             iterate comuna_loop;
         end if;
 
+        if tarea_cerrada(p_id_simulacion, l_cod_comuna, 'cat_insert, insert comuna') then
+            iterate comuna_loop;
+        end if;
+
+        start transaction;
+        call inicia_tarea(p_id_simulacion, l_cod_comuna, 'cat_insert, insert comuna');
+
         call cat_ins_bienes_comunes(p_id_simulacion, l_cod_comuna);
         call cat_ins_lineas(p_id_simulacion, l_cod_comuna);
+
+        call cierra_tarea(p_id_simulacion, l_cod_comuna, 'cat_insert, insert comuna');
         commit;
     end loop;
     close l_cur_comuna;
 
+    start transaction;
     call cat_corrige_superficie_lineas(p_id_simulacion);
     call completa_superficie_predios(p_id_simulacion);
     commit;
@@ -83,15 +97,24 @@ begin
             iterate comuna_loop_2;
         end if;
 
+        if tarea_cerrada(p_id_simulacion, l_cod_comuna, 'cat_insert, update comuna') then
+            iterate comuna_loop_2;
+        end if;
+
+        start transaction;
+        call inicia_tarea(p_id_simulacion, l_cod_comuna, 'cat_insert, update comuna');
+
+        call registra_superficie_partes(p_id_simulacion, l_cod_comuna);
         call registra_factores_predios_comuna(p_id_simulacion, l_cod_comuna);
-        call calcula_factor_exencion_comuna(p_id_simulacion, l_cod_comuna);
-        call registra_ah_predios_comuna(p_id_simulacion, l_cod_comuna);
-        call registra_bien_comun_predios_comuna(p_id_simulacion, l_cod_comuna);
+        call registra_factor_exencion(p_id_simulacion, l_cod_comuna);
         call registra_destino_predio_lineas_comuna(p_id_simulacion, l_cod_comuna);
+
+        call cierra_tarea(p_id_simulacion, l_cod_comuna, 'cat_insert, update comuna');
         commit;
     end loop;        
     close l_cur_comuna;
 
+    start transaction;
     call cierra_tarea(p_id_simulacion, '0', 'cat_insert');
     commit;
 end;

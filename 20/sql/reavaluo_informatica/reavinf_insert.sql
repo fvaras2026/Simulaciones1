@@ -80,7 +80,7 @@ begin
         end if;
 
         call registra_factores_predios_comuna(p_id_simulacion, l_cod_comuna);
-        call calcula_factor_exencion_comuna(p_id_simulacion, l_cod_comuna);
+        call registra_factor_exencion(p_id_simulacion, l_cod_comuna);
         call registra_ah_predios_comuna(p_id_simulacion, l_cod_comuna);
         call registra_bien_comun_predios_comuna(p_id_simulacion, l_cod_comuna);
         call registra_destino_predio_lineas_comuna(p_id_simulacion, l_cod_comuna);

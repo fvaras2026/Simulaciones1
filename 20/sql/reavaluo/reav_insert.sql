@@ -66,10 +66,19 @@ begin
             iterate comuna_loop;
         end if;
 
+        if tarea_cerrada(p_id_simulacion, l_cod_comuna, 'reav_insert, insert comuna') then
+            iterate comuna_loop;
+        end if;
+
+        start transaction;
+        call inicia_tarea(p_id_simulacion, l_cod_comuna, 'reav_insert, insert comuna');
+
         -- insert datos desde catastro
         call reav_ins_predios(       p_id_simulacion, l_cod_comuna);
         call reav_ins_bienes_comunes(p_id_simulacion, l_cod_comuna);
         call reav_ins_lineas(        p_id_simulacion, l_cod_comuna);
+
+        call cierra_tarea(p_id_simulacion, l_cod_comuna, 'reav_insert, insert comuna');
         commit;
     end loop;
     close l_cur_comuna;

@@ -36,15 +36,16 @@ begin
            cod_destino,
            cod_ubicacion,
            superficie,
+           superficie_partes,
            ano_vigencia_desde,
            ano_vigencia_hasta,
            piso_maximo,
            cod_exencion1,
            ano_exencion1,
-           -- factor_exencion1,
+           factor_exencion1,
            cod_exencion2,
            ano_exencion2,
-           -- factor_exencion2,
+           factor_exencion2,
            otro,
            tasa_menor_anterior,
            tasa_mayor_anterior,
@@ -61,9 +62,9 @@ begin
            inicio_sobretasa,
            fin_sobretasa,
            avaluo_global,
+           factor_avaluo_global,
 
            -- otros
-           factor_avaluo_global,
            hay_reavaluo,
            hay_sobretasa
            )
@@ -80,15 +81,16 @@ begin
            p.cod_destino,
            p.cod_ubicacion,
            p.superficie,
+           p.superficie_partes,
            p.ano_vigencia_desde,
            p.ano_vigencia_hasta,
            p.piso_maximo,
            p.cod_exencion1,
            p.ano_exencion1,
-           -- factor_exencion1,
+           p.factor_exencion1,
            p.cod_exencion2,
            p.ano_exencion2,
-           -- factor_exencion2,
+           p.factor_exencion2,
            p.otro,
            case when p.cod_destino = 'H' then coalesce(t.tasa, sant.tasa_menor)
                                          else coalesce(t.tasa, sant.tasa_mayor)
@@ -110,9 +112,9 @@ begin
            p.inicio_sobretasa,
            p.fin_sobretasa,
            p.avaluo_global,
+           fag.factor,
 
            -- otros
-           1, -- factor avaluo global
            0, -- hay reavaluo
            0  -- hay sobretasa
       from simulacion r -- simulacion reavaluo
@@ -128,6 +130,9 @@ begin
       join eac_base e 
             on e.eac_base = p.eac_base
            and e.eac = r.eac
+      join factor_avaluo_global fag
+            on fag.id_simulacion = p_id_simulacion
+           and fag.eac_origen = p.eac_base
       left join tasa_comuna t 
             on t.id_simulacion = p_id_simulacion
            and t.cod_comuna = p.cod_comuna

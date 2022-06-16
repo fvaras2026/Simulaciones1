@@ -39,8 +39,6 @@ begin
         end if;
 
         call cat_ins_predios_comuna(p_id_simulacion, l_cod_comuna);
-
-        insert into log(id_simulacion, texto) values(p_id_simulacion, concat('insert into predio realizado para comuna ', l_cod_comuna));
         commit;
     end loop;
     

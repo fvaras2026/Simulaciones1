@@ -38,9 +38,6 @@ begin
      where p.id_simulacion = p_id_simulacion
        and p.cod_comuna = p_cod_comuna;
 
-    insert into avaluo20.log(id_simulacion, texto) 
-    values(p_id_simulacion, concat('insert into avaluo20.bien_comun realizado, comuna ', p_cod_comuna));
-
     call cierra_tarea(p_id_simulacion, p_cod_comuna, 'cat_ins_bienes_comunes');
 end;
 //

@@ -20,8 +20,7 @@ procedure inicia_tarea(
 )
 modifies sql data
 begin
-    insert into tarea(id_simulacion, cod_comuna, tarea, inicio) 
-    values(p_id_simulacion, p_cod_comuna, p_tarea, current_time(3));
+    call inicia_tarea_en_tiempo(p_id_simulacion, p_cod_comuna, p_tarea, current_time(3));
 end;
 //
 
@@ -35,8 +34,20 @@ procedure inicia_tarea_en_tiempo(
 )
 modifies sql data
 begin
-    insert into tarea(id_simulacion, cod_comuna, tarea, inicio) 
-    values(p_id_simulacion, p_cod_comuna, p_tarea, p_tiempo);
+    declare l_count int;
+
+    select count(*) 
+      into l_count
+      from tarea 
+     where id_simulacion = p_id_simulacion
+       and cod_comuna = p_cod_comuna 
+       and tarea = p_tarea
+       and fin is null;
+
+    if l_count = 0 then
+        insert into tarea(id_simulacion, cod_comuna, tarea, inicio) 
+        values(p_id_simulacion, p_cod_comuna, p_tarea, p_tiempo);
+    end if;
 end;
 //
 

@@ -30,37 +30,6 @@ begin
 
     call inicia_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_superficie');
 
-    call inicia_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_superficie, update superficie_partes (tipo = ''RP'')');
-
-    -- padre.superficie_partes = sum(parte.superficie)
-    update predio p
-      join (select pa.rol_padre rol,
-                   sum(pa.superficie) superficie
-			  from predio pa
-             where pa.id_simulacion = p_id_simulacion
-             group by pa.rol_padre) t
-            on t.rol = p.rol
-	   set p.superficie_partes = t.superficie
-     where p.id_simulacion = p_id_simulacion
-       and p.cod_comuna = p_cod_comuna
-       and p.tipo = 'RP';
-    
-    call cierra_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_superficie, update superficie_partes (tipo = ''RP'')');
-
-    call inicia_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_superficie, update superficie_partes (tipo = ''PA'')');
-
-    -- parte.superficie_partes = padre.superficie_partes
-    update predio pa
-      join predio p
-            on p.id_simulacion = p_id_simulacion
-           and p.cod_comuna = p_cod_comuna
-           and p.rol = pa.rol_padre
-       set pa.superficie_partes = p.superficie_partes
-     where pa.id_simulacion = p_id_simulacion
-       and pa.tipo = 'PA';
-    
-    call cierra_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_superficie, update superficie_partes (tipo = ''PA'')');
-
     -- formula general, obsoleta:
     -- lin.factor_superficie_general = 1 + (1 - C) * (R - S) / (FR * R + S)
     /*
@@ -93,8 +62,6 @@ begin
     -- TODO: chequear que la superficie no tenga decimales (si tuviese, los límites de los rangos
     -- deberian coincidir, y habria que usar condicion: min < superficie <= max)
 
-    call inicia_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_superficie, update linea.factor_superficie_calc');
-    
     update linea lin
       join predio pre
             on pre.id_simulacion = p_id_simulacion
@@ -129,7 +96,6 @@ begin
      where lin.id_simulacion = p_id_simulacion
        and lin.tipo_terreno = 1;
 
-    call cierra_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_superficie, update linea.factor_superficie_calc');
     call cierra_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_superficie');
 end;
 //

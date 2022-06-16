@@ -34,8 +34,6 @@ begin
       from avaluo20_stage.stg_sim_bien_comun bc
      where bc.comuna = p_cod_comuna;
 
-    insert into avaluo20.log(texto) values(concat('insert into avaluo20.bien_comun realizado, comuna ', p_cod_comuna));
-
     call cierra_tarea(p_id_simulacion, p_cod_comuna, 'reavinf_ins_bienes_comunes');
 end;
 //
