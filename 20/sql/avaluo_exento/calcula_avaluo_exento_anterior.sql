@@ -69,6 +69,7 @@ begin
                p.rol = partes.rol
        set p.avaluo_exento_partes_anterior = coalesce(partes.avaluo_exento_anterior, 0)
      where p.id_simulacion = p_id_simulacion
+       and p.cod_comuna = p_cod_comuna
        and p.tipo = 'RP';
 
     call cierra_tarea(p_id_simulacion, p_cod_comuna, 'calcula_avaluo_exento_anterior, update predio.avaluo_exento_partes_anterior');
@@ -83,6 +84,7 @@ begin
        set p.avaluo_exento_habita_anterior = least(s.avaluo_exento_hab_anterior, p.avaluo_total_anterior) 
                                           -- least para no excederse del monto del predio
      where p.id_simulacion = p_id_simulacion
+       and p.cod_comuna = p_cod_comuna
        and p.tipo not in ('BC', 'PA')
        and p.cod_destino = 'H';
 
