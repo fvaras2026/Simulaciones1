@@ -1,6 +1,7 @@
 use avaluo20;
 
 delimiter ;
+drop function if exists cuota_comparacion;
 drop procedure if exists calcula_cuota_comparacion;
 
 delimiter //
@@ -142,9 +143,45 @@ begin
 end;
 //
 
-delimiter ;
+create 
+-- definer = jnavarro 
+function cuota_comparacion(
+    p_id_simulacion int,
+    p_rol varchar(15)
+) returns decimal(20,0) deterministic
+begin
+    declare l_cuota_comparacion decimal(20,0);
 
-/*
-prueba:
-    call calcula_contribuciones('14', 0);
-*/
+    select case when p.tipo in ('BC', 'PA') then null
+                when p.cod_destino = 'H' then
+                    p.tasa_menor_anterior
+                    * greatest(0, least(p.avaluo_total_anterior * p.factor_actualizacion, 
+                                        s.avaluo_cambio_tasa_anterior * s.ipc_desde_creacion)
+                                  - coalesce(p.avaluo_exento_anterior_ext, 
+                                             p.avaluo_exento_anterior * p.factor_actualizacion)
+                              )
+                  + p.tasa_mayor_anterior 
+                    * greatest(0, p.avaluo_total_anterior * p.factor_actualizacion
+                                  - greatest(s.avaluo_cambio_tasa_anterior * s.ipc_desde_creacion, 
+                                             coalesce(p.avaluo_exento_anterior_ext, 
+                                                      p.avaluo_exento_anterior * s.ipc_desde_creacion)) 
+                              )
+                else
+                    p.tasa_mayor_anterior 
+                    * (p.avaluo_total_anterior * p.factor_actualizacion 
+                       - coalesce(p.avaluo_exento_anterior_ext, 0))
+                end
+                * 0.01 -- tasas son porcentajes
+                * 0.5  -- cuota semestral
+      into l_cuota_comparacion
+      from predio p
+      join simulacion s
+            on s.id = p_id_simulacion
+     where p.id_simulacion = p_id_simulacion
+       and p.rol = p_rol;
+
+    return l_cuota_comparacion;
+end;
+//
+
+delimiter ;

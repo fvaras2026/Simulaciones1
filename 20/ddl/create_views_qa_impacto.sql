@@ -112,7 +112,7 @@ select 20 as version,
        sum(c.cuota_neta_anterior) cuota_neta_vigente,  -- contribucion neta, columna "vigente" (fila 16)
        sum(c.cuota_neta1) cuota_neta_simulada          -- contribucion neta, columna "simulado" (filas 16 y 17)
   from avaluo20.simulacion_actual sa
-  join avaluo.simulacion s
+  join avaluo20.simulacion s
         on s.id = sa.id_simulacion_20
   join avaluo20.predio p
         on p.id_simulacion = s.id

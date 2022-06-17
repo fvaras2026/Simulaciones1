@@ -1,4 +1,5 @@
 delimiter ;
+drop function if exists cuota_comparacion;
 drop procedure if exists calcula_contribuciones2;
 drop procedure if exists calcula_contribuciones2_rol;
 drop procedure if exists calcula_copia_contribuciones2;
@@ -587,6 +588,47 @@ begin
     insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_contribuciones2.insert finalizado');
     insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_contribuciones2() finalizado');
     commit;
+end;
+//
+
+create 
+-- definer = jnavarro 
+function cuota_comparacion(
+    p_id_simulacion int,
+    p_rol varchar(15)
+) returns decimal(20,0) deterministic
+begin
+    declare l_cuota_comparacion decimal(20,0);
+
+    select case when p.tipo in ('BC', 'PA') then null
+                when p.cod_destino = 'H' then
+                    p.tasa_menor_anterior
+                    * greatest(0, least(p.avaluo_total_anterior * e.factor_actualizacion, 
+                                        s.avaluo_cambio_tasa_anterior * s.ipc_desde_creacion)
+                                  - coalesce(p.avaluo_exento_anterior_externo, 0) -- por ahora, cargado desde BRMAECONTOT.txt
+                              )
+                  + p.tasa_mayor_anterior 
+                    * greatest(0, p.avaluo_total_anterior * e.factor_actualizacion
+                                  - greatest(s.avaluo_cambio_tasa_anterior * s.ipc_desde_creacion, 
+                                             coalesce(p.avaluo_exento_anterior_externo, 0)) -- por ahora, cargado desde BRMAECONTOT.txt
+                              )
+                else
+                    p.tasa_mayor_anterior 
+                    * (p.avaluo_total_anterior * e.factor_actualizacion - coalesce(p.avaluo_exento_anterior_externo, 0))
+                end
+                * 0.01 -- tasas son porcentajes
+                * 0.5  -- cuota semestral
+      into l_cuota_comparacion
+      from sim_predio p
+      join simulacion s
+            on s.id = p_id_simulacion
+      join eac_base e
+            on e.eac = s.eac
+           and e.eac_base = p.eac_base 
+     where p.id_simulacion = p_id_simulacion
+       and p.rol = p_rol;
+
+    return l_cuota_comparacion;
 end;
 //
 

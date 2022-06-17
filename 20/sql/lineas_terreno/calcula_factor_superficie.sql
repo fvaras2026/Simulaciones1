@@ -103,8 +103,8 @@ end;
 create 
 -- definer = jnavarro 
 function factor_superficie(
-    p_rol varchar(15),
-    p_id_simulacion int
+    p_id_simulacion int,
+    p_rol varchar(15)
 ) returns decimal(5,2) deterministic
 begin
     declare l_factor decimal(5,2);
