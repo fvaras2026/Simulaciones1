@@ -3,6 +3,7 @@ use avaluo20;
 -- drop tables
 
 drop table if exists simulacion cascade;
+drop table if exists simulacion_actual cascade;
 drop table if exists eac_operacion cascade;
 drop table if exists eac_base cascade;
 drop table if exists eac cascade;
@@ -90,6 +91,12 @@ create table simulacion
     
     primary key (id),
     unique (eac, origen, simulacion)
+);
+
+create table simulacion_actual
+(
+    id_simulacion_10 mediumint not null,
+    id_simulacion_20 mediumint not null
 );
 
 create table tarea(

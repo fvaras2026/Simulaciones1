@@ -11,23 +11,8 @@ drop view if exists v_dif_predios_avaluo_exento cascade;
 drop view if exists v_dif_predios_contribuciones cascade;
 drop view if exists v_dif_predios_sas cascade;
 drop view if exists v_dif_simulacion cascade;
-drop view if exists v_simulacion cascade;
-drop view if exists v_tablas cascade;
 
 /* create views */
-
-create view v_simulacion as
-select id,
-       eac,
-       origen,
-       simulacion,
-       tipo,
-       es_final,
-       descripcion,
-       simulacion_catastro,
-       id_simulacion_avaluo
-  from avaluo20.simulacion
- order by id;
 
 create view v_dif_lineas_terreno as
 select sc.id_simulacion_10 sim10,
@@ -44,7 +29,7 @@ select sc.id_simulacion_10 sim10,
        sum(case when coalesce(l.factor_superficie,     -2) != coalesce(l20.factor_superficie,     -2) then 1 else 0 end) f_superficie,
        sum(case when coalesce(round(l.valor_unitario), -2) != coalesce(round(l20.valor_unitario), -2) then 1 else 0 end) valor_unitario,
        sum(case when coalesce(round(l.avaluo),         -2) != coalesce(round(l20.avaluo),         -2) then 1 else 0 end) avaluo
-  from qa.simulaciones_comparacion sc
+  from avaluo20.simulacion_actual sc
   join avaluo20.linea l20
         on l20.id_simulacion = sc.id_simulacion_20
        and l20.tipo_terreno = 1
@@ -73,7 +58,7 @@ select sc.id_simulacion_10 sim10,
        sum(case when coalesce(l.factor_otros,               -2) != coalesce(l20.factor_otros,               -2) then 1 else 0 end) f_otros,
        sum(case when coalesce(round(l.valor_unitario),      -2) != coalesce(round(l20.valor_unitario),      -2) then 1 else 0 end) valor_unitario,
        sum(case when coalesce(round(l.avaluo),              -2) != coalesce(round(l20.avaluo),              -2) then 1 else 0 end) avaluo
-  from qa.simulaciones_comparacion sc
+  from avaluo20.simulacion_actual sc
   join avaluo20.linea l20
         on l20.id_simulacion = sc.id_simulacion_20
        and l20.tipo_construccion = 1
@@ -122,7 +107,7 @@ select sc.id_simulacion_10 sim10,
        sum(case when coalesce(p.factor_prorrateo_bc,           -2) != coalesce(p20.factor_prorrateo_bc,           -2) then 1 else 0 end) factor_prorrateo_bc,
        sum(case when coalesce(p.avaluo_bc,                     -2) != coalesce(p20.avaluo_bc,                     -2) then 1 else 0 end) avaluo_bc,
        sum(case when coalesce(p.avaluo_bc_prorrateado,         -2) != coalesce(p20.avaluo_bc_prorrateado,         -2) then 1 else 0 end) avaluo_bc_prorrateado
-  from qa.simulaciones_comparacion sc
+  from avaluo20.simulacion_actual sc
   join avaluo20.predio p20
         on p20.id_simulacion = sc.id_simulacion_20
   join avaluo.sim_predio p
@@ -210,7 +195,7 @@ select sc.id_simulacion_10 sim10,
        sum(case when coalesce(c.cont_sobretasa_bam,          -2) != coalesce(c20.cuota_sobretasa_bam,          -2) then 1 else 0 end) sobretasa_bam,
        sum(case when coalesce(c.cont_neta_1_final,           -2) != coalesce(c20.cuota_neta1,                  -2) then 1 else 0 end) neta1,
        sum(case when coalesce(c.cont_neta_2,                 -2) != coalesce(c20.cuota_neta2,                  -2) then 1 else 0 end) neta2
-  from qa.simulaciones_comparacion sc
+  from avaluo20.simulacion_actual sc
   join avaluo20.contribucion c20
         on c20.id_simulacion = sc.id_simulacion_20
   join avaluo.sim_contribuciones2 c
@@ -231,7 +216,7 @@ select s.id,
        s.avaluo_cambio_tasa_anterior,
        s.avaluo_cambio_tasa_proyectado avaluo_cambio_tasa_calc,
        s.avaluo_cambio_tasa
-  from qa.simulaciones_comparacion sc
+  from avaluo20.simulacion_actual sc
   join avaluo.simulacion s
         on s.id = sc.id_simulacion_10
  union
@@ -244,14 +229,6 @@ select s.id,
        s.avaluo_cambio_tasa_anterior,
        s.avaluo_cambio_tasa_calc,
        s.avaluo_cambio_tasa
-  from qa.simulaciones_comparacion sc
+  from avaluo20.simulacion_actual sc
   join avaluo20.simulacion s
         on s.id = sc.id_simulacion_20;
- 
-create view v_tablas as
-select 
-     table_schema as base, 
-     table_name as tabla, 
-     round(((data_length + index_length) / 1024 / 1024), 2) `tamano (MB)` 
-from information_schema.tables 
-order by (data_length + index_length) desc;

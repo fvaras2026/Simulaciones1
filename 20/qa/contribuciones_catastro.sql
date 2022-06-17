@@ -31,7 +31,7 @@ select 10 version,
   join avaluo.sim_contribuciones2 c
         on c.id_simulacion = p.id_simulacion
        and c.rol = p.rol 
- where p.id_simulacion = 101
+ where p.id_simulacion = 115
    and p.cod_comuna_actual in ('01201',   -- Iquique
                                '01211',   -- Alto Hospicio
                                '03201',   -- Copiapo
@@ -54,7 +54,12 @@ select 20 version,
        sum(convert(c.cuota2_concepto, unsigned)) concepto_cuota2,
        sum(c.cuota2) cuota2
   from avaluo20.contribucion c
- where c.id_simulacion = 8
+ where c.id_simulacion = 52
+   and c.cod_comuna in ('01201',   -- Iquique
+                        '01211',   -- Alto Hospicio
+                        '03201',   -- Copiapo
+                        '05301',   -- Valparaiso
+                        '14505')   -- Padre Hurtado)
  group by c.cod_comuna) x20
     on x20.cod_comuna = x10.cod_comuna
    and (coalesce(x20.cuota_comparacion, -1) != coalesce(x10.cuota_comparacion, -1) or

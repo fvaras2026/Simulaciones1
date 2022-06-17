@@ -42,8 +42,7 @@ begin
                 concat('simulacion ', convert(p_simulacion, char)),
                 p_id_simulacion);
         
-        -- mientras probamos...
-        update qa.simulaciones_comparacion set id_simulacion_20 = p_id_simulacion;
+        update avaluo20.simulacion_actual set id_simulacion_20 = p_id_simulacion;
         
         commit;
     end if;
