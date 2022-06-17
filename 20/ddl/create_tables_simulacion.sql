@@ -95,8 +95,8 @@ create table simulacion
 
 create table simulacion_actual
 (
-    id_simulacion_10 mediumint not null,
-    id_simulacion_20 mediumint not null
+    id_simulacion_10 mediumint,
+    id_simulacion_20 mediumint
 );
 
 create table tarea(

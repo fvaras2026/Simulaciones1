@@ -71,7 +71,7 @@ select 'id_simulacion',
 
  union all
 
-select sp.id_simulacion,
+select s.id,
        concat(s.origen, lpad(s.simulacion, 3, '0')) as simulacion,
        'simulado' as tiempo,
        concat(sp.cod_comuna, sp.manzana, sp.num_predio) as rol_actual,
@@ -139,7 +139,10 @@ select sp.id_simulacion,
        sp.avaluo_bc,
        sp.avaluo_bc_prorrateado,
        sp.tiene_bien_comun
-  from simulacion s
+
+  from simulacion_actual sac
+  join simulacion s
+        on s.id = sac.id_simulacion_20
   join eac on eac.eac = s.eac
   join predio sp 
         on sp.id_simulacion = s.id
@@ -156,12 +159,11 @@ select sp.id_simulacion,
   left join destino d on d.cod_destino = sp.cod_destino
   left join caso_excepcional ce on ce.cod_excepcion = sp.cod_excepcion
   left join contribucion sc on sc.id_simulacion = s.id and sc.rol = sp.rol 
- where s.id = 8
 
  union all
 
-select sp.id_simulacion,
-       concat(s.origen, lpad(s.simulacion, 3, '0')) as simulacion,
+select ss.id,
+       concat(ss.origen, lpad(ss.simulacion, 3, '0')) as simulacion,
        'actual' as tiempo,
        concat(sp.cod_comuna, sp.manzana, sp.num_predio) as rol_actual,
        sp.rol as rol_cnp,
@@ -228,9 +230,12 @@ select sp.id_simulacion,
        0 as avaluo_bc,
        0 as avaluo_bc_prorrateado,
        sp.tiene_bien_comun
-  from simulacion ss
+
+  from simulacion_actual sac
+  join simulacion ss
+        on ss.id = sac.id_simulacion_20
   join simulacion s
-        on s.simulacion = ss.simulacion
+        on s.simulacion = ss.simulacion_catastro
        and s.origen = 'C'
   join eac on eac.eac = s.eac
   join predio sp 
@@ -248,7 +253,6 @@ select sp.id_simulacion,
   left join destino d on d.cod_destino = sp.cod_destino
   left join caso_excepcional ce on ce.cod_excepcion = sp.cod_excepcion
   left join contribucion sc on sc.id_simulacion = ss.id and sc.rol = sp.rol 
- where ss.id = 8
  -- order by 3, 5
   into outfile 'export/predios_test_20.csv' 
 fields optionally enclosed by '"' 
