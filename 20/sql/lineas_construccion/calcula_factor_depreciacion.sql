@@ -46,7 +46,7 @@ begin
 
     call inicia_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_depreciacion, update linea.calidad_ext');
 
-    -- se registra sim_linea.calidad_particular a partir de calidad_linea
+    -- se registra sim_linea.calidad_ext a partir de calidad_linea
     update linea lin
       left join calidad_linea cli_lin -- calidad configurada a nivel de linea
             on cli_lin.id_simulacion = p_id_simulacion

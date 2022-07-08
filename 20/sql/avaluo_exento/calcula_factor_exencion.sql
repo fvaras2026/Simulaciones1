@@ -196,7 +196,7 @@ begin
     
     call cierra_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_exencion_comuna, update predio.factor_exencion2 (DFL/2, sup > 500)');
 
-    -- exencion factor especial para DFL/2, exencion 1
+    -- exencion factor especial para DFL/2, exencion 2
 
     call inicia_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_exencion_comuna, update predio.factor_exencion2 (DFL/2)');
 

@@ -20,6 +20,8 @@ begin
 
     call inicia_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_comercial');
 
+    -- TODO: al parecer no se estan usando defaults, siempre se indica rol y linea,
+    -- por lo tanto bastaria un inner join con la tabla factor_comercial, confirmar
     update linea lin
       left join factor_comercial fco_lin -- factores comerciales configurados a nivel de linea
             on fco_lin.id_simulacion = p_id_simulacion

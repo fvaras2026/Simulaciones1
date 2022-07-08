@@ -46,7 +46,8 @@ begin
            avaluo_exento_hab_anterior,
            avaluo_cambio_tasa_anterior,
            avaluo_exento_hab_ext,
-           avaluo_cambio_tasa_ext
+           avaluo_cambio_tasa_ext,
+           avaluo_no_agricola_exencion_total
     )
     select 
            eac,
@@ -74,7 +75,8 @@ begin
            avaluo_exento_hab_anterior,
            avaluo_cambio_tasa_anterior,
            avaluo_exento_hab_ext,
-           avaluo_cambio_tasa_ext
+           avaluo_cambio_tasa_ext,
+           avaluo_no_agricola_exencion_total
       from simulacion
      where id = -1;
 
