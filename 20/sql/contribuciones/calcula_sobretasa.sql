@@ -54,6 +54,7 @@ begin
     update predio p
       join brtmpnosne s
             on s.id_simulacion = p_id_simulacion
+           -- TODO: probablemente la condicion sea s.rol = p.rol_actual, confirmar
            and s.rol = p.rol 
       left join brsimsobretasa n
             on n.id_simulacion = p_id_simulacion
