@@ -7,13 +7,15 @@ delimiter //
 create 
 -- definer = jnavarro
 procedure reav_insert(
-          p_simulacion_catastro int,
+          p_simulacion_catastro int,  -- TODO: este parametro puede obtenerse, si es que viene null
+          p_test int,
     inout p_simulacion int,
     inout p_id_simulacion int
 ) modifies sql data
 proc_label:
 begin
     declare l_cod_comuna varchar(5);
+    declare l_origen varchar(5);
     declare l_done int default false;
     declare l_cur_comuna cursor for
      select cod_comuna
@@ -34,10 +36,15 @@ begin
     end if;
 
     if p_id_simulacion is null then
+        if p_test = 1 then
+            set l_origen := 'Test';
+        else
+            set l_origen := 'A'; -- avaluaciones
+        end if;
         call insert_simulacion(
                 p_simulacion,
                 p_simulacion_catastro,
-                'A', -- origen: avaluaciones
+                l_origen,
                 'P', -- tipo: poblamiento
                 concat('simulacion ', convert(p_simulacion, char)),
                 p_id_simulacion);
@@ -52,6 +59,10 @@ begin
     -- insert parametros (global)
     call insert_parametros(p_id_simulacion);
     commit;
+
+    if p_test = 1 then
+        call reav_ins_predios_test(p_id_simulacion);
+    end if;
 
     -- ciclo por comuna
     open l_cur_comuna;
@@ -73,7 +84,9 @@ begin
         call inicia_tarea(p_id_simulacion, l_cod_comuna, 'reav_insert, insert comuna');
 
         -- insert datos desde catastro
-        call reav_ins_predios(       p_id_simulacion, l_cod_comuna);
+        if p_test = 0 then
+            call reav_ins_predios(p_id_simulacion, l_cod_comuna);
+        end if;
         call reav_ins_bienes_comunes(p_id_simulacion, l_cod_comuna);
         call reav_ins_lineas(        p_id_simulacion, l_cod_comuna);
 

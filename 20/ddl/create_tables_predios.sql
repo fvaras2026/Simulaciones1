@@ -6,6 +6,7 @@ drop table if exists contribucion cascade;
 drop table if exists linea cascade;
 drop table if exists bien_comun cascade;
 drop table if exists predio cascade;
+drop table if exists prueba cascade;
 
 -- create tables
 
@@ -439,6 +440,15 @@ alter table predio add index idx_predio_cmn(id_simulacion, cod_comuna);
 alter table predio add index idx_predio_cmncnp(id_simulacion, cod_comuna_cnp);
 alter table predio add index idx_predio_tipcmn(id_simulacion, tipo, cod_comuna_cnp);
 -- tal vez se pueda eliminar idx_predio_cmncnp, no me queda claro que se este usando
+
+-- predios a considerar en la prueba
+create table prueba 
+(
+    id_simulacion mediumint not null,
+    rol varchar(15) not null,        -- rol cnp
+    nombre varchar(50) not null,
+    primary key (id_simulacion, rol, nombre)
+);
 
 -- create foreign keys
 

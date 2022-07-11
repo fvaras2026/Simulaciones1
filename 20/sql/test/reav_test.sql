@@ -1,0 +1,47 @@
+use avaluo20;
+
+-- reav_test: prueba de reavaluo
+
+delimiter ;
+drop procedure if exists reav_test;
+
+delimiter //
+create 
+-- definer = jnavarro
+procedure reav_test(
+          p_simulacion_catastro int,  -- TODO: este parametro puede obtenerse, si es que viene null
+    inout p_simulacion int,
+    inout p_id_simulacion int
+) modifies sql data
+proc_label:
+begin
+    declare l_tiempo datetime(3);
+
+    if tarea_cerrada(p_id_simulacion, '0', 'reav_test') then
+        leave proc_label;
+    end if;
+
+    set autocommit = 0;
+    
+    start transaction;
+
+    set l_tiempo = current_time(3);
+    
+    if p_id_simulacion is null then
+        call reav_insert(p_simulacion_catastro, 1 /* test */, p_simulacion, p_id_simulacion);
+    end if;
+    
+    call inicia_reinicia_tarea_en_tiempo(p_id_simulacion, '0', 'reav_main', l_tiempo);
+    commit;
+    
+    start transaction;
+    call reav_procesa(p_id_simulacion);
+    commit;
+
+    start transaction;
+    call cierra_tarea(p_id_simulacion, '0', 'reav_test');
+    commit;
+end;
+//
+
+delimiter ;

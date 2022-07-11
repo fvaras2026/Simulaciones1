@@ -1,0 +1,149 @@
+-- reav_ins_predios_test: insert predios (simulacion reavaluo)
+
+use avaluo20;
+
+delimiter ;
+drop procedure if exists reav_ins_predios_test;
+
+delimiter //
+create 
+-- definer = jnavarro 
+procedure reav_ins_predios_test(
+    p_id_simulacion int
+)
+modifies sql data
+proc_label:
+begin
+    if tarea_cerrada(p_id_simulacion, p_cod_comuna, 'reav_ins_predios_test') then
+        leave proc_label;
+    end if;
+
+    call inicia_tarea(p_id_simulacion, p_cod_comuna, 'reav_ins_predios_test');
+
+    insert into predio(
+           id_simulacion,
+           rol,
+           cod_comuna,
+           manzana,
+           num_predio,
+           rol_padre,
+           eac_base,
+           tipo,
+           tiene_bien_comun,
+           cod_ah_anterior,
+           cod_destino,
+           cod_ubicacion,
+           superficie,
+           superficie_partes,
+           ano_vigencia_desde,
+           ano_vigencia_hasta,
+           piso_maximo,
+           cod_exencion1,
+           ano_exencion1,
+           factor_exencion1,
+           cod_exencion2,
+           ano_exencion2,
+           factor_exencion2,
+           otro,
+           tasa_menor_anterior,
+           tasa_mayor_anterior,
+           tasa_menor,
+           tasa_mayor,
+           avaluo_terreno_anterior,
+           avaluo_construccion_anterior,
+           avaluo_total_anterior_hist,
+           avaluo_exento_anterior_hist,
+           avaluo_exento_anterior_ext,
+           factor_actualizacion,
+           anulacion_sobretasa,
+           tipo_abandono,
+           inicio_sobretasa,
+           fin_sobretasa,
+           avaluo_global,
+           factor_avaluo_global,
+
+           -- otros
+           hay_reavaluo,
+           hay_sobretasa
+           )
+    select p_id_simulacion,
+           p.rol,
+           p.cod_comuna,
+           p.manzana,
+           p.num_predio,
+           p.rol_padre,
+           p.eac_base,
+           p.tipo,
+           p.tiene_bien_comun,
+           p.cod_ah, -- cod_ah_anterior
+           p.cod_destino,
+           p.cod_ubicacion,
+           p.superficie,
+           p.superficie_partes,
+           p.ano_vigencia_desde,
+           p.ano_vigencia_hasta,
+           p.piso_maximo,
+           p.cod_exencion1,
+           p.ano_exencion1,
+           p.factor_exencion1,
+           p.cod_exencion2,
+           p.ano_exencion2,
+           p.factor_exencion2,
+           p.otro,
+           case when p.cod_destino = 'H' then coalesce(t.tasa, sant.tasa_menor)
+                                         else coalesce(t.tasa, sant.tasa_mayor)
+           end,
+           coalesce(t.tasa, sant.tasa_mayor),
+           case when p.cod_destino = 'H' then coalesce(t.tasa, r.tasa_menor)
+                                         else coalesce(t.tasa, r.tasa_mayor)
+           end,
+           coalesce(t.tasa, r.tasa_mayor),
+           p.avaluo_terreno,         -- avaluo terreno anterior
+           p.avaluo_construccion,    -- avaluo construccion anterior
+           p.avaluo_total,           -- avaluo total anterior
+           p.avaluo_exento,          -- avaluo exento anterior
+           cnt.cnt_pre_avl_exe_ajus, -- avaluo exento anterior ajustado (por que? como generar este dato,
+                                     --                                  para no depender del proceso de informatica?)
+           e.factor_actualizacion,
+           p.anulacion_sobretasa,
+           p.tipo_abandono,
+           p.inicio_sobretasa,
+           p.fin_sobretasa,
+           p.avaluo_global,
+           fag.factor,
+
+           -- otros
+           0, -- hay reavaluo
+           0  -- hay sobretasa
+      from prueba tp    -- test predios
+      join simulacion r -- simulacion reavaluo
+            on r.id = p_id_simulacion
+      join simulacion c -- simulacion catastro
+            on c.simulacion = r.simulacion_catastro
+           and c.origen = 'C' 
+      join predio p
+            on p.id_simulacion = c.id
+           and p.rol = tp.rol
+      join simulacion sant
+            on sant.eac = p.eac_base
+           and sant.es_final = 1 
+      join eac_base e 
+            on e.eac_base = p.eac_base
+           and e.eac = r.eac
+      join factor_avaluo_global fag
+            on fag.id_simulacion = p_id_simulacion
+           and fag.eac_origen = p.eac_base
+      left join tasa_comuna t 
+            on t.id_simulacion = p_id_simulacion
+           and t.cod_comuna = p.cod_comuna
+
+      -- para cargar el avaluo exento anterior desde stg_contribucion,
+      -- si es que existe (de lo contrario, hay que ver de donde leer el dato)
+      left join avaluo20_stage.stg_contribucion cnt
+            on cnt.rol = p.rol;
+
+    call cierra_tarea(p_id_simulacion, p_cod_comuna, 'reav_ins_predios_test');
+end;
+//
+
+delimiter ;
