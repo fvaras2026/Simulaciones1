@@ -16,7 +16,8 @@ begin
 
     select count(*) 
       into l_count
-      from comuna_proceso;
+      from comuna_proceso
+     where procesar = 1;
 
     if l_count = 0 then
         -- no hay filtros, todas las comunas se procesan
@@ -26,7 +27,8 @@ begin
     select count(*) 
       into l_count
       from comuna_proceso
-     where cod_comuna = p_cod_comuna;
+     where cod_comuna = p_cod_comuna
+       and procesar = 1;
     
     -- dado que hay filtros, la comuna se procesa si se encuentra en la tabla
     return l_count > 0;

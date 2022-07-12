@@ -14,11 +14,11 @@ procedure reav_ins_predios_test(
 modifies sql data
 proc_label:
 begin
-    if tarea_cerrada(p_id_simulacion, p_cod_comuna, 'reav_ins_predios_test') then
+    if tarea_cerrada(p_id_simulacion, '0', 'reav_ins_predios_test') then
         leave proc_label;
     end if;
 
-    call inicia_tarea(p_id_simulacion, p_cod_comuna, 'reav_ins_predios_test');
+    call inicia_tarea(p_id_simulacion, '0', 'reav_ins_predios_test');
 
     insert into predio(
            id_simulacion,
@@ -142,7 +142,7 @@ begin
       left join avaluo20_stage.stg_contribucion cnt
             on cnt.rol = p.rol;
 
-    call cierra_tarea(p_id_simulacion, p_cod_comuna, 'reav_ins_predios_test');
+    call cierra_tarea(p_id_simulacion, '0', 'reav_ins_predios_test');
 end;
 //
 

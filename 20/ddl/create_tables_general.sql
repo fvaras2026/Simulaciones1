@@ -32,6 +32,7 @@ create table comuna
 create table comuna_proceso
 (
     cod_comuna varchar(5) not null,
+    procesar int,
     primary key (cod_comuna)
 );
 

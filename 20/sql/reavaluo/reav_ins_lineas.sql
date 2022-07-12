@@ -71,7 +71,7 @@ begin
             on c.simulacion = r.simulacion_catastro
            and c.origen = 'C' 
       join predio p
-            on p.id_simulacion = c.id
+            on p.id_simulacion = r.id
            and p.cod_comuna = p_cod_comuna
       join linea l
             on l.id_simulacion = c.id

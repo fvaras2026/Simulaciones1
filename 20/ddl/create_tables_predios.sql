@@ -437,6 +437,8 @@ create table predio
 );
 
 alter table predio add index idx_predio_cmn(id_simulacion, cod_comuna);
+alter table predio add index idx_predio_mnz(id_simulacion, cod_comuna, manzana);
+alter table predio add index idx_predio_rolact(id_simulacion, rol_actual);
 alter table predio add index idx_predio_cmncnp(id_simulacion, cod_comuna_cnp);
 alter table predio add index idx_predio_tipcmn(id_simulacion, tipo, cod_comuna_cnp);
 -- tal vez se pueda eliminar idx_predio_cmncnp, no me queda claro que se este usando

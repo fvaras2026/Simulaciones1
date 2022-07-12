@@ -49,3 +49,6 @@ source sql/reavaluo_informatica/reavinf_insert.sql;
 source sql/simulacion/delete_simulacion.sql;
 source sql/simulacion/insert_parametros.sql;
 source sql/simulacion/insert_simulacion.sql;
+source sql/simulacion/select_simulacion.sql;
+source sql/test/reav_ins_predios_test.sql;
+source sql/test/reav_test.sql;

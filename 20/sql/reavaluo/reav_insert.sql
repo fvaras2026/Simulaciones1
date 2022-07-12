@@ -7,13 +7,14 @@ delimiter //
 create 
 -- definer = jnavarro
 procedure reav_insert(
-          p_simulacion_catastro int,  -- TODO: este parametro puede obtenerse, si es que viene null
+          p_simulacion_catastro int,
           p_test int,
     inout p_simulacion int,
     inout p_id_simulacion int
 ) modifies sql data
 proc_label:
 begin
+    declare l_simulacion_catastro int;
     declare l_cod_comuna varchar(5);
     declare l_origen varchar(5);
     declare l_done int default false;
@@ -37,13 +38,16 @@ begin
 
     if p_id_simulacion is null then
         if p_test = 1 then
-            set l_origen := 'Test';
+            set l_origen := 'test';
         else
             set l_origen := 'A'; -- avaluaciones
         end if;
+        if p_simulacion_catastro is null then            
+            set l_simulacion_catastro := get_simulacion_catastro();
+        end if;
         call insert_simulacion(
                 p_simulacion,
-                p_simulacion_catastro,
+                coalesce(p_simulacion_catastro, l_simulacion_catastro),
                 l_origen,
                 'P', -- tipo: poblamiento
                 concat('simulacion ', convert(p_simulacion, char)),
@@ -85,7 +89,7 @@ begin
 
         -- insert datos desde catastro
         if p_test = 0 then
-            call reav_ins_predios(p_id_simulacion, l_cod_comuna);
+            call reav_ins_predios(   p_id_simulacion, l_cod_comuna);
         end if;
         call reav_ins_bienes_comunes(p_id_simulacion, l_cod_comuna);
         call reav_ins_lineas(        p_id_simulacion, l_cod_comuna);

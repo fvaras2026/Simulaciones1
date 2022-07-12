@@ -47,7 +47,7 @@ begin
            and c.cod_comuna = p.cod_comuna
        set p.avaluo_exento_comuna_anterior = (1 - c.tasa) * coalesce(p.avaluo_total_anterior, 0)
      where p.id_simulacion = p_id_simulacion
-       and p.cod_comuna_actual = p_cod_comuna;
+       and p.cod_comuna = p_cod_comuna;
 
     call cierra_tarea(p_id_simulacion, p_cod_comuna, 'calcula_avaluo_exento_anterior, update predio.avaluo_exento_comuna_anterior');
 
