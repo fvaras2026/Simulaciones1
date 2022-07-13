@@ -23,9 +23,9 @@ select p.nombre as prueba, l. *
 
 def setUpModule():
     with mysql.connector.connect(
-            host="localhost",
-            user="jnavarro",
-            password="Da1jo4NT!") as connection:
+            host='localhost',
+            user='jnavarro',
+            password='Da1jo4NT!') as connection:
         print("Conectado a MySQL (usuario='jnavarro')")
 
         cursor = connection.cursor()
@@ -69,33 +69,79 @@ class Linea:
         self.resultado = None
 
     def key(self):
-        return "{}/{}[{}]".format(self.rol, self.tipo[0], self.linea)
+        return '{}/{}[{}]'.format(self.rol, self.tipo[0], self.linea)
 
 
-class LineaTestCase(unittest.TestCase):
-    def assertLinea(self, linea, columna):
-        self.assertEqual(linea.esperado[columna], linea.resultado[columna],
-                         "{}: error en {} paea linea {}".format(linea.prueba, columna, linea.key()))
-
-    def test_terreno(self):
+class LineasTerrenoTestCase(unittest.TestCase):
+    def assert_lineas(self, columna):
         for linea in lineas.values():
-            if linea.tipo == 'T':
-                self.assertTrue(linea.esperado != None,
-                                 "{}: no hay resultado esperado para linea {}".format(
-                                     linea.prueba, linea.key()))
-                self.assertTrue(linea.resultado != None,
-                                 "{}: no hay resultado para linea {}".format(
-                                     linea.prueba, linea.key()))
-                self.assertLinea(linea, 'superficie')
-                self.assertLinea(linea, 'cod_ah')
-                self.assertLinea(linea, 'factor_frente_fondo')
-                self.assertLinea(linea, 'factor_excepcion')
-                self.assertLinea(linea, 'factor_altura')
-                self.assertLinea(linea, 'factor_comuna_ah')
-                self.assertLinea(linea, 'factor_guia_terreno')
-                self.assertLinea(linea, 'factor_corrector_terreno')
-                self.assertLinea(linea, 'valor_unitario')
-                self.assertLinea(linea, 'avaluo')
+            if linea.tipo[0] == 'T':
+                self.assertEqual(linea.esperado[columna], linea.resultado[columna],
+                                 '{}: error en {} para linea {}'.format(linea.prueba, columna, linea.key()))
+
+    def test_superficie(self):
+        self.assert_lineas('superficie')
+
+    def test_area_homogenea(self):
+        self.assert_lineas('cod_ah')
+
+    def test_altura(self):
+        self.assert_lineas('factor_altura')
+
+    def test_comuna_ah(self):
+        self.assert_lineas('factor_comuna_ah')
+
+    def test_corrector_terreno(self):
+        self.assert_lineas('factor_corrector_terreno')
+
+    def test_excepcion(self):
+        self.assert_lineas('factor_excepcion')
+
+    def test_frente_fondo(self):
+        self.assert_lineas('factor_frente_fondo')
+
+    def test_guia_terreno(self):
+        self.assert_lineas('factor_guia_terreno')
+
+    def test_valor_unitario(self):
+        self.assert_lineas('valor_unitario')
+
+    def test_avaluo(self):
+        self.assert_lineas('avaluo')
+
+
+class LineasConstruccionTestCase(unittest.TestCase):
+    def assert_lineas(self, columna):
+        for linea in lineas.values():
+            if linea.tipo[0] == 'C':
+                self.assertEqual(linea.esperado[columna], linea.resultado[columna],
+                                 '{}: error en {} para linea {}'.format(linea.prueba, columna, linea.key()))
+
+    # tests construccion
+
+    def test_depreciacion(self):
+        self.assert_lineas('factor_depreciacion')
+
+    def test_guia_comercial(self):
+        self.assert_lineas('factor_guia_comercial')
+
+    def test_corrector_comercial(self):
+        self.assert_lineas('factor_corrector_comercial')
+
+    def test_comunal(self):
+        self.assert_lineas('factor_comunal')
+
+    def test_otros(self):
+        self.assert_lineas('factor_otros')
+
+    def test_condicion(self):
+        self.assert_lineas('factor_condicion')
+
+    def test_valor_unitario(self):
+        self.assert_lineas('valor_unitario')
+
+    def test_avaluo(self):
+        self.assert_lineas('avaluo')
 
 
 class PredioTestCase(unittest.TestCase):

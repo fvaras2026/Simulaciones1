@@ -61,12 +61,42 @@ begin
     call inicia_reinicia_tarea(p_id_simulacion, '0', 'reav_insert');
     
     -- insert parametros (global)
-    call insert_parametros(p_id_simulacion);
+    call insert_parametros_1(p_id_simulacion);
     commit;
 
     if p_test = 1 then
         call reav_ins_predios_test(p_id_simulacion);
+    else
+        open l_cur_comuna;
+        predios_loop: loop
+            fetch l_cur_comuna into l_cod_comuna;
+            if l_done then
+                leave predios_loop;
+            end if;
+
+            if not comuna_por_procesar(l_cod_comuna) then
+                iterate predios_loop;
+            end if;
+
+            if tarea_cerrada(p_id_simulacion, l_cod_comuna, 'reav_insert, insert comuna') then
+                iterate predios_loop;
+            end if;
+
+            start transaction;
+            call inicia_tarea(p_id_simulacion, l_cod_comuna, 'reav_insert, insert comuna');
+
+            -- insert datos desde catastro
+            call reav_ins_predios(p_id_simulacion, l_cod_comuna);
+            call cierra_tarea(p_id_simulacion, l_cod_comuna, 'reav_insert, insert comuna');
+            commit;
+        end loop;
+        close l_cur_comuna;
+        set l_done := false;
     end if;
+
+    -- insert parametros (global)
+    call insert_parametros_2(p_id_simulacion);
+    commit;
 
     -- ciclo por comuna
     open l_cur_comuna;
@@ -88,9 +118,6 @@ begin
         call inicia_tarea(p_id_simulacion, l_cod_comuna, 'reav_insert, insert comuna');
 
         -- insert datos desde catastro
-        if p_test = 0 then
-            call reav_ins_predios(   p_id_simulacion, l_cod_comuna);
-        end if;
         call reav_ins_bienes_comunes(p_id_simulacion, l_cod_comuna);
         call reav_ins_lineas(        p_id_simulacion, l_cod_comuna);
 
