@@ -26,7 +26,6 @@ def setUpModule():
             host='localhost',
             user='jnavarro',
             password='Da1jo4NT!') as connection:
-        print("Conectado a MySQL (usuario='jnavarro')")
 
         cursor = connection.cursor()
         # args = [0, 0]
@@ -103,6 +102,9 @@ class LineasTerrenoTestCase(unittest.TestCase):
     def test_guia_terreno(self):
         self.assert_lineas('factor_guia_terreno')
 
+    def test_superficie(self):
+        self.assert_lineas('factor_superficie')
+
     def test_valor_unitario(self):
         self.assert_lineas('valor_unitario')
 
@@ -125,6 +127,9 @@ class LineasConstruccionTestCase(unittest.TestCase):
     def test_guia_comercial(self):
         self.assert_lineas('factor_guia_comercial')
 
+    def test_condicion(self):
+        self.assert_lineas('factor_condicion')
+
     def test_corrector_comercial(self):
         self.assert_lineas('factor_corrector_comercial')
 
@@ -133,9 +138,6 @@ class LineasConstruccionTestCase(unittest.TestCase):
 
     def test_otros(self):
         self.assert_lineas('factor_otros')
-
-    def test_condicion(self):
-        self.assert_lineas('factor_condicion')
 
     def test_valor_unitario(self):
         self.assert_lineas('valor_unitario')
