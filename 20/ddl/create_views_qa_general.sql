@@ -4,6 +4,7 @@ use qa;
 
 drop view if exists v_simulacion cascade;
 drop view if exists v_tablas cascade;
+drop view if exists v_test_contribuciones cascade;
 drop view if exists v_test_lineas cascade;
 drop view if exists v_test_predios cascade;
 
@@ -186,4 +187,64 @@ select pr.nombre as prueba,
   join avaluo20.predio p
         on p.id_simulacion = s.id
        and p.rol = pr.rol
+ order by prueba, rol, id_simulacion;
+
+create view v_test_contribuciones as
+select pr.nombre as prueba, 
+       s.id as id_simulacion,
+       s.origen,
+       c.rol,
+       p.tipo,
+       c.cuota_comparacion,
+       c.cuota_base,
+       c.cuota_sin_benef_alza_gradual,
+       c.cuota_adicional,
+       c.cuota_sobretasa,
+       c.cuota_neta_bam,
+       c.cuota_adicional_bam,
+       c.cuota_sobretasa_bam,
+       c.cuota_neta1,
+       c.cuota1_concepto,
+       c.cuota1,
+       c.cuota_neta2,
+       c.cuota2_concepto,
+       c.cuota2
+  from avaluo20.prueba pr
+  join avaluo20.simulacion s
+        on s.id = pr.id_simulacion
+  join avaluo20.predio p
+        on p.id_simulacion = pr.id_simulacion
+       and p.rol = pr.rol
+  join avaluo20.contribucion c
+        on c.id_simulacion = pr.id_simulacion
+       and c.rol = pr.rol
+ union
+select pr.nombre as prueba, 
+       s.id as id_simulacion,
+       s.origen,
+       c.rol,
+       p.tipo,
+       c.cuota_comparacion,
+       c.cuota_base,
+       c.cuota_sin_benef_alza_gradual,
+       c.cuota_adicional,
+       c.cuota_sobretasa,
+       c.cuota_neta_bam,
+       c.cuota_adicional_bam,
+       c.cuota_sobretasa_bam,
+       c.cuota_neta1,
+       c.cuota1_concepto,
+       c.cuota1,
+       c.cuota_neta2,
+       c.cuota2_concepto,
+       c.cuota2
+  from avaluo20.prueba pr
+  join avaluo20.simulacion s
+        on s.origen = 'test'
+  join avaluo20.predio p
+        on p.id_simulacion = s.id
+       and p.rol = pr.rol
+  join avaluo20.contribucion c
+        on c.id_simulacion = s.id
+       and c.rol = pr.rol
  order by prueba, rol, id_simulacion;
