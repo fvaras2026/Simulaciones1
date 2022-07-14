@@ -35,7 +35,7 @@ select pr.nombre as prueba, p.*
   join avaluo20.predio p
         on p.id_simulacion = ?
        and p.rol = pr.rol
- order by prueba, rol, id_simulacion;
+ order by prueba, rol, id_simulacion
 '''
 
 
@@ -51,7 +51,7 @@ select pr.nombre as prueba, c.*
   join avaluo20.contribucion c
         on c.id_simulacion = ?
        and c.rol = pr.rol
- order by prueba, rol, id_simulacion;
+ order by prueba, rol, id_simulacion
 '''
 
 
