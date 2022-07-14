@@ -3,6 +3,8 @@ import unittest
 
 id_result = None
 lineas = None
+predios = None
+contribuciones = None
 
 
 queryLineas = '''
@@ -19,6 +21,66 @@ select p.nombre as prueba, l. *
        and l.rol = p.rol
  order by prueba, rol, tipo, num_linea, id_simulacion
 '''
+
+
+queryPredios = '''
+select pr.nombre as prueba, p.*
+  from avaluo20.prueba pr
+  join avaluo20.predio p
+        on p.id_simulacion = pr.id_simulacion
+       and p.rol = pr.rol
+ union
+select pr.nombre as prueba, p.*
+  from avaluo20.prueba pr
+  join avaluo20.predio p
+        on p.id_simulacion = ?
+       and p.rol = pr.rol
+ order by prueba, rol, id_simulacion;
+'''
+
+
+queryContribuciones = '''
+select pr.nombre as prueba, c.*
+  from avaluo20.prueba pr
+  join avaluo20.contribucion c
+        on c.id_simulacion = pr.id_simulacion
+       and c.rol = pr.rol
+ union
+select pr.nombre as prueba, c.*
+  from avaluo20.prueba pr
+  join avaluo20.contribucion c
+        on c.id_simulacion = ?
+       and c.rol = pr.rol
+ order by prueba, rol, id_simulacion;
+'''
+
+
+def lee_registros(connection, query):
+    cursor = connection.cursor(prepared=True)
+    cursor.execute(query, (id_result,))
+    column_names = [col[0] for col in cursor.description]
+    data = [dict(zip(column_names, row)) for row in cursor.fetchall()]
+    registros = {}
+    for row in data:
+        prueba = row['prueba']
+        rol = row['rol']
+        tipo = None
+        linea = None
+        if 'num_linea' in row:
+            tipo = row['tipo']
+            linea = row['num_linea']
+        key = (prueba, rol, tipo, linea)
+        if key in registros:
+            registro = registros[key]
+        else:
+            registro = Registro(prueba, rol, tipo, linea)
+            registros[key] = registro
+        id_simulacion = row['id_simulacion']
+        if id_simulacion == id_result:
+            registro.resultado = row
+        else:
+            registro.esperado = row
+    return registros
 
 
 def setUpModule():
@@ -38,28 +100,21 @@ def setUpModule():
         global id_result
         id_result = cursor.fetchone()[0]
 
-        cursor = connection.cursor(prepared=True)
-        cursor.execute(queryLineas, (id_result,))
-        column_names = [col[0] for col in cursor.description]
-        data = [dict(zip(column_names, row)) for row in cursor.fetchall()]
+        # carga de lineas
         global lineas
-        lineas = {}
-        for row in data:
-            key = (row['prueba'], row['rol'], row['tipo'], row['num_linea'])
-            if key in lineas:
-                linea = lineas[key]
-            else:
-                linea = Linea(row['prueba'], row['rol'], row['tipo'], row['num_linea'])
-                lineas[key] = linea
-            id_simulacion = row['id_simulacion']
-            if id_simulacion == id_result:
-                linea.resultado = row
-            else:
-                linea.esperado = row
+        lineas = lee_registros(connection, queryLineas)
+
+        # carga de predios
+        global predios
+        predios = lee_registros(connection, queryPredios)
+
+        # carga de contribuciones
+        global contribuciones
+        contribuciones = lee_registros(connection, queryContribuciones)
 
 
-class Linea:
-    def __init__(self, prueba, rol, tipo, linea):
+class Registro:
+    def __init__(self, prueba, rol, tipo=None, linea=None):
         self.prueba = prueba
         self.rol = rol
         self.tipo = tipo
@@ -68,7 +123,10 @@ class Linea:
         self.resultado = None
 
     def key(self):
-        return '{}/{}[{}]'.format(self.rol, self.tipo[0], self.linea)
+        k = self.rol
+        if self.linea is not None:
+            k = k + '/{}[{}]'.format(self.tipo[0], self.linea)
+        return k
 
 
 class LineasTerrenoTestCase(unittest.TestCase):
@@ -146,20 +204,116 @@ class LineasConstruccionTestCase(unittest.TestCase):
         self.assert_lineas('avaluo')
 
 
-class PredioTestCase(unittest.TestCase):
-    def test_something(self):
-        self.assertEqual(True, True)  # add assertion here
+class AvaluoTestCase(unittest.TestCase):
+    def assert_predios(self, columna):
+        for predio in predios.values():
+            self.assertEqual(predio.esperado[columna], predio.resultado[columna],
+                             '{}: error en {} para predio {}'.format(predio.prueba, columna, predio.key()))
 
-    def test_something2(self):
+    def test_avaluo_terreno(self):
+        self.assert_predios('avaluo_terreno')
 
-        self.assertEqual(True, True)  # add assertion here
+    def test_avaluo_construccion(self):
+        self.assert_predios('avaluo_construccion')
+
+    def test_avaluo_global(self):
+        self.assert_predios('avaluo_global')
+
+    def test_factor_avaluo_global(self):
+        self.assert_predios('factor_avaluo_global')
+
+    def test_avaluo_partes(self):
+        self.assert_predios('avaluo_partes')
+
+    def test_avaluo_bienes_comunes(self):
+        self.assert_predios('avaluo_bienes_comunes')
+
+    def test_avaluo_total(self):
+        self.assert_predios('avaluo_total')
+
+
+class AvaluoExentoTestCase(unittest.TestCase):
+    def assert_predios(self, columna):
+        for predio in predios.values():
+            self.assertEqual(predio.esperado[columna], predio.resultado[columna],
+                             '{}: error en {} para predio {}'.format(predio.prueba, columna, predio.key()))
+
+    def test_avaluo_exento_comuna(self):
+        self.assert_predios('avaluo_exento_comuna')
+
+    def test_avaluo_exento_factor(self):
+        self.assert_predios('avaluo_exento_factor')
+
+    def test_avaluo_exento_partes(self):
+        self.assert_predios('avaluo_exento_partes')
+
+    def test_avaluo_exento_comuna(self):
+        self.assert_predios('avaluo_exento_comuna')
+
+    def test_avaluo_exento_habitacional(self):
+        self.assert_predios('avaluo_exento_habitacional')
+
+    def test_avaluo_exento_total(self):
+        self.assert_predios('avaluo_exento_total')
+
+
+class ContribucionTestCase(unittest.TestCase):
+    def assert_contribuciones(self, columna):
+        for contribucion in contribuciones.values():
+            self.assertEqual(contribucion.esperado[columna], contribucion.resultado[columna],
+                             '{}: error en {} para predio {}'.format(contribucion.prueba, columna, contribucion.key()))
+
+    def test_cuota_comparacion(self):
+        self.assert_contribuciones('cuota_comparacion')
+
+    def test_cuota_base(self):
+        self.assert_contribuciones('cuota_base')
+
+    def test_cuota_sin_alza_gradual(self):
+        self.assert_contribuciones('cuota_sin_benef_alza_gradual')
+
+    def test_cuota_adicional(self):
+        self.assert_contribuciones('cuota_adicional')
+
+    def test_cuota_sobretasa(self):
+        self.assert_contribuciones('cuota_sobretasa')
+
+    def test_cuota_neta_bam(self):
+        self.assert_contribuciones('cuota_neta_bam')
+
+    def test_cuota_adicional_bam(self):
+        self.assert_contribuciones('cuota_adicional_bam')
+
+    def test_cuota_sobretasa_bam(self):
+        self.assert_contribuciones('cuota_sobretasa_bam')
+
+    def test_cuota_neta1(self):
+        self.assert_contribuciones('cuota_neta1')
+
+    def test_cuota1_concepto(self):
+        self.assert_contribuciones('cuota1_concepto')
+
+    def test_cuota1(self):
+        self.assert_contribuciones('cuota1')
+
+    def test_cuota_neta2(self):
+        self.assert_contribuciones('cuota_neta2')
+
+    def test_cuota2_concepto(self):
+        self.assert_contribuciones('cuota2_concepto')
+
+    def test_cuota2(self):
+        self.assert_contribuciones('cuota2')
 
 
 if __name__ == '__main__':
 
     testSuite = unittest.TestSuite()
-    testSuite.addTest(unittest.makeSuite(LineaTestCase))
-    testSuite.addTest(unittest.makeSuite(PredioTestCase))
+    testSuite.addTest(unittest.makeSuite(LineasTerrenoTestCase))
+    testSuite.addTest(unittest.makeSuite(LineasConstruccionTestCase))
+    testSuite.addTest(unittest.makeSuite(AvaluoTestCase))
+    testSuite.addTest(unittest.makeSuite(AvaluoExentoTestCase))
+    testSuite.addTest(unittest.makeSuite(ContribucionTestCase))
 
     runner = unittest.TextTestRunner()
     runner.run(testSuite)
