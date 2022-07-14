@@ -47,6 +47,26 @@ begin
            and prbc.rol = bc.rol_bien_comun
      where prbc.id_simulacion is null;
      
+    -- completa partes si es necesario
+    insert into prueba(id_simulacion, rol, nombre)
+    select distinct
+           pr.id_simulacion,
+           pa.rol,
+           case when pa.cod_destino = 'H' then 'parte, habitacional' else 'parte, no habitacional' end as nombre
+      from prueba pr
+      join predio p
+            on p.id_simulacion = pr.id_simulacion
+           and p.rol = pr.rol
+           and p.tipo = 'RP'
+      join predio pa
+            on pa.id_simulacion = pr.id_simulacion
+           and pa.rol_padre = pr.rol
+           and pa.tipo = 'PA'
+      left join prueba ppa
+            on ppa.id_simulacion = pr.id_simulacion
+           and ppa.rol = pa.rol
+     where ppa.id_simulacion is null;
+     
     call reav_insert(get_simulacion_catastro(), 1 /* test */, l_simulacion, l_id_simulacion);
     
     call inicia_reinicia_tarea_en_tiempo(l_id_simulacion, '0', 'reav_test', l_tiempo);
