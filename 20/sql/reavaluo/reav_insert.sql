@@ -7,14 +7,14 @@ delimiter //
 create 
 -- definer = jnavarro
 procedure reav_insert(
-          p_proceso_catastro int,
+          p_id_catastro int,
           p_test int,
     inout p_simulacion int,
     inout p_id_proceso int
 ) modifies sql data
 proc_label:
 begin
-    declare l_proceso_catastro int;
+    declare l_id_catastro int;
     declare l_cod_comuna varchar(5);
     declare l_tipo varchar(20);
     declare l_done int default false;
@@ -42,12 +42,12 @@ begin
         else
             set l_tipo := 'simulacion';
         end if;
-        if p_proceso_catastro is null then            
-            set l_proceso_catastro := get_proceso_catastro();
+        if p_id_catastro is null then            
+            set l_id_catastro := get_id_catastro();
         end if;
         call insert_simulacion(
                 p_simulacion,
-                coalesce(p_proceso_catastro, l_proceso_catastro),
+                coalesce(p_id_catastro, l_id_catastro),
                 'A', -- origen: Avaluaciones 
                 l_tipo,
                 'P', -- tipo simulacion: poblamiento

@@ -32,8 +32,7 @@ begin
            bc.factor_prorrateo
       from proceso r -- simulacion reavaluo
       join proceso c -- simulacion catastro
-            on c.simulacion = r.proceso_catastro
-           and c.origen = 'C' 
+            on c.id = r.id_catastro
       join predio p
             on p.id_proceso = r.id
            and p.cod_comuna = p_cod_comuna

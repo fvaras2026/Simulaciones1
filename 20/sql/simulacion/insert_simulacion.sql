@@ -8,7 +8,7 @@ create
 -- definer = jnavarro 
 procedure insert_simulacion(
     p_simulacion int,
-    p_proceso_catastro int,
+    p_id_catastro int,
     p_origen varchar(5),
     p_tipo varchar(20),
     p_tipo_simulacion varchar(5),
@@ -25,7 +25,7 @@ begin
            eac,
            origen,
            simulacion,
-           proceso_catastro,
+           id_catastro,
            tipo,
            tipo_simulacion,
            es_final,
@@ -55,7 +55,7 @@ begin
            eac,
            p_origen,
            p_simulacion,
-           p_proceso_catastro,
+           p_id_catastro,
            p_tipo,
            p_tipo_simulacion,
            0,         -- es_final

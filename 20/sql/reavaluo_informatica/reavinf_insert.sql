@@ -9,7 +9,7 @@ delimiter //
 create 
 -- definer = jnavarro 
 procedure reavinf_insert(
-    p_simulacion int,         -- id simulacion informatica
+    p_simulacion int,      -- id simulacion informatica
     inout p_id_proceso int -- id simulacion (interno)
 )
 modifies sql data
@@ -29,8 +29,8 @@ begin
 
     if p_id_proceso is null then
         call insert_simulacion(
-                p_simulacion, -- proceso.proceso
-                p_simulacion, -- proceso.proceso_catastro
+                p_simulacion, -- proceso.simulacion
+                get_id_catastro_simulacion(p_simulacion),
                 'I', -- origen: informatica
                 'simulacion',
                 'P', -- tipo_simulacion: poblamiento

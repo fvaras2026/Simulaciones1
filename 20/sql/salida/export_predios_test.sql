@@ -235,8 +235,7 @@ select ss.id,
   join proceso ss
         on ss.id = sac.id_proceso_20
   join proceso s
-        on s.simulacion = ss.proceso_catastro
-       and s.origen = 'C'
+        on s.id = ss.id_catastro
   join eac on eac.eac = s.eac
   join predio sp 
         on sp.id_proceso = s.id

@@ -41,8 +41,9 @@ create table proceso
     -- simulacion informatica, o identificador logico interno si es de avaluaciones
     simulacion decimal(4,0) not null default -1,
 
-    -- simulacion catastro asociado (TODO: deberia ser id_proceso_catastro, y obtenerse automaticamente al procesar!)
-    proceso_catastro mediumint,
+    -- id simulacion catastro asociado
+    id_catastro mediumint,
+    -- proceso_catastro mediumint,
 
     -- id simulacion avaluo, en caso que se trate de una simulacion de tasas de contribuciones
     id_proceso_avaluo mediumint,

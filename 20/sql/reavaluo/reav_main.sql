@@ -25,7 +25,7 @@ begin
     set l_tiempo = current_time(3);
     
     if p_id_proceso is null then
-        call reav_insert(get_proceso_catastro(), 0 /* test */, p_simulacion, p_id_proceso);
+        call reav_insert(get_id_catastro(), 0 /* test */, p_simulacion, p_id_proceso);
     end if;
     
     call inicia_reinicia_tarea_en_tiempo(p_id_proceso, '0', 'reav_main', l_tiempo);

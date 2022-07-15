@@ -32,19 +32,20 @@ begin
           into p_id_proceso
           from proceso
          where simulacion = p_simulacion
-           and origen = 'C';
+           and tipo = 'catastro';
     end if;
 
     if p_id_proceso is null then
         call insert_simulacion(
                 p_simulacion,
-                p_simulacion,
-                'C', -- origen: catastro
-                'P', -- tipo: poblamiento
+                null,       -- id_catastro asociado (null, el nuevo registro es el catastro)
+                'C',        -- origen: catastro
+                'catastro', -- tipo
+                'P',        -- tipo simulacion: poblamiento
                 concat('catastro simulacion ', convert(p_simulacion, char)),
                 p_id_proceso);
     end if;
-    
+        
     call inicia_reinicia_tarea_en_tiempo(p_id_proceso, '0', 'cat_insert', l_tiempo);
     
     call insert_parametros(p_id_proceso);

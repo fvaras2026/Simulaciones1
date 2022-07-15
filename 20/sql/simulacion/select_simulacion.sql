@@ -1,36 +1,37 @@
 use avaluo20;
 
 delimiter ;
-drop function if exists get_id_proceso_catastro;
-drop function if exists get_proceso_catastro;
+drop function if exists get_id_catastro;
+drop function if exists get_id_catastro_simulacion;
 
 delimiter //
-create function get_id_proceso_catastro() returns int deterministic
+
+create function get_id_catastro() returns int deterministic
 begin
     declare l_id_proceso int;
     
     select max(id)
       into l_id_proceso
       from proceso
-     where origen = 'C'; -- catastro
+     where tipo = 'catastro';
 
     return l_id_proceso;
 end;
 //
 
--- esto tiene sentido mientras se asocia el catastro por su simulacion en lugar de su id, como deberia ser
-create function get_proceso_catastro() returns int deterministic
+create function get_id_catastro_simulacion(
+    p_simulacion int
+) returns int deterministic
 begin
-    declare l_simulacion int;
+    declare l_id_catastro int;
     
-    select simulacion
-      into l_simulacion
+    select id
+      into l_id_catastro
       from proceso
-     where origen = 'C' -- catastro
-     order by id desc
-     limit 1;
+     where tipo = 'catastro'
+       and simulacion = p_simulacion;
 
-    return l_simulacion;
+    return l_id_catastro;
 end;
 //
 

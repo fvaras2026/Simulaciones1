@@ -177,8 +177,7 @@ begin
       join avaluo20.proceso r -- simulacion reavaluo
             on r.id = p_id_proceso
       join avaluo20.proceso c -- catastro
-            on c.simulacion = r.proceso_catastro
-           and c.origen = 'C' 
+            on c.id = r.id_catastro
       join avaluo20.predio p
             on p.id_proceso = c.id
            and p.rol = concat(s.de_cmn_cnp, s.de_mnz_cnp, s.de_prd_cnp)
