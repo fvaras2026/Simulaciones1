@@ -117,14 +117,14 @@ begin
            -- otros
            0, -- hay reavaluo
            0  -- hay sobretasa
-      from simulacion r -- simulacion reavaluo
-      join simulacion c -- simulacion catastro
+      from proceso r -- simulacion reavaluo
+      join proceso c -- catastro
             on c.simulacion = r.simulacion_catastro
            and c.origen = 'C' 
       join predio p
             on p.id_simulacion = c.id
            and p.cod_comuna = p_cod_comuna
-      join simulacion sant
+      join proceso sant
             on sant.eac = p.eac_base
            and sant.es_final = 1 
       join eac_base e 

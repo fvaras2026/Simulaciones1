@@ -92,7 +92,7 @@ begin
     declare l_done int default false;
     declare l_cur_simulaciones cursor for
      select id
-       from simulacion
+       from proceso
       where origen = 'test'
       order by id;
     declare continue handler for not found set l_done = true;

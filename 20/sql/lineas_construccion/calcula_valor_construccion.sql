@@ -31,7 +31,7 @@ begin
     call inicia_tarea(p_id_simulacion, p_cod_comuna, 'calcula_valor_construccion');
 
     update linea lin
-      join simulacion sim
+      join proceso sim
             on sim.id = p_id_simulacion           
       join calidad cal
             on cal.id_simulacion = p_id_simulacion

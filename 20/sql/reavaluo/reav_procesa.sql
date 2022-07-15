@@ -116,12 +116,22 @@ begin
         -- calcula contribuciones
         call calcula_cuota_comparacion(          p_id_simulacion, l_cod_comuna);
         call calcula_sobretasa(                  p_id_simulacion, l_cod_comuna);
+commit;
+start transaction;
         call insert_contribuciones(              p_id_simulacion, l_cod_comuna);
+commit;
+start transaction;
 
         -- completa informacion de predios para reportes SAS
         call registra_ah_predios_comuna(         p_id_simulacion, l_cod_comuna);
+commit;
+start transaction;
         call registra_factores_predios_comuna(   p_id_simulacion, l_cod_comuna);
+commit;
+start transaction;
         call registra_bien_comun_predios_comuna( p_id_simulacion, l_cod_comuna);
+commit;
+start transaction;
 
         call cierra_tarea(p_id_simulacion, l_cod_comuna, 'reav_procesa, calculo contribuciones comuna');
         commit;

@@ -34,7 +34,7 @@ begin
     select sum(p.avaluo_total_anterior), sum(p.avaluo_total)
       into l_avaluo_total_anterior, l_avaluo_total
       from predio p
-      join simulacion s on s.id = p_id_simulacion
+      join proceso s on s.id = p_id_simulacion
       join eac e on e.eac = s.eac
      where p.id_simulacion = p_id_simulacion
        and p.tipo not in ('BC', 'PA')
@@ -42,15 +42,15 @@ begin
 
     call cierra_tarea(p_id_simulacion, '0', 'calcula_avaluo_proyectado, select sum(predio.avaluo_total)');
 
-    call inicia_tarea(p_id_simulacion, '0', 'calcula_avaluo_proyectado, update simulacion.[avaluo_total_anterior,avaluo_total]');
+    call inicia_tarea(p_id_simulacion, '0', 'calcula_avaluo_proyectado, update simulacion[avaluo_total_anterior,avaluo_total]');
 
-    update simulacion sim
+    update proceso sim
       join eac e on e.eac = sim.eac
        set sim.avaluo_total_anterior = l_avaluo_total_anterior,
            sim.avaluo_total = l_avaluo_total
      where sim.id = p_id_simulacion;
 
-    call cierra_tarea(p_id_simulacion, '0', 'calcula_avaluo_proyectado, update simulacion.[avaluo_total_anterior,avaluo_total]');
+    call cierra_tarea(p_id_simulacion, '0', 'calcula_avaluo_proyectado, update simulacion[avaluo_total_anterior,avaluo_total]');
     call cierra_tarea(p_id_simulacion, '0', 'calcula_avaluo_proyectado');
 end;
 //

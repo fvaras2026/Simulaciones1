@@ -11,7 +11,7 @@ begin
     
     select max(id)
       into l_id_simulacion
-      from simulacion
+      from proceso
      where origen = 'C'; -- catastro
 
     return l_id_simulacion;
@@ -25,7 +25,7 @@ begin
     
     select simulacion
       into l_simulacion
-      from simulacion
+      from proceso
      where origen = 'C' -- catastro
      order by id desc
      limit 1;

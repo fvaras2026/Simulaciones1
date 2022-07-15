@@ -91,7 +91,7 @@ begin
     call inicia_tarea(p_id_simulacion, p_cod_comuna, 'registra_factor_exencion_comuna, update predio.[factor_exencion1,factor_exencion2]');
 
     update predio p
-      join simulacion s
+      join proceso s
             on s.id = p_id_simulacion
       join eac 
             on eac.eac = s.eac
@@ -136,7 +136,7 @@ begin
       join exencion e
             on e.cod_exencion = p.cod_exencion1
            and e.exencion_dfl2 = 1
-      join simulacion s
+      join proceso s
             on s.id = p_id_simulacion
       join eac 
             on eac.eac = s.eac
@@ -159,7 +159,7 @@ begin
       join exencion e
             on e.cod_exencion = p.cod_exencion1
            and e.exencion_dfl2 = 1
-      join simulacion s
+      join proceso s
             on s.id = p_id_simulacion
       join eac 
             on eac.eac = s.eac
@@ -181,7 +181,7 @@ begin
       join exencion e
             on e.cod_exencion = p.cod_exencion2
            and e.exencion_dfl2 = 1
-      join simulacion s
+      join proceso s
             on s.id = p_id_simulacion
       join eac 
             on eac.eac = s.eac
@@ -204,7 +204,7 @@ begin
       join exencion e
             on e.cod_exencion = p.cod_exencion2
            and e.exencion_dfl2 = 1
-      join simulacion s
+      join proceso s
             on s.id = p_id_simulacion
       join eac 
             on eac.eac = s.eac

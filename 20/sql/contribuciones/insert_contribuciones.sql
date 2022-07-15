@@ -53,7 +53,7 @@ begin
     -- se obtiene maximo incremento de cuota anual
     select coalesce(max_incremento_cuota_anual, 0.1)
       into l_max_incremento_cuota_anual
-      from simulacion s
+      from proceso s
      where s.id = p_id_simulacion;
 
     insert into contribucion(
@@ -93,7 +93,7 @@ begin
            bam.contribucion_adicional,
            bam.contribucion_sobretasa
       from predio p
-      join simulacion s
+      join proceso s
             on s.id = p_id_simulacion
       join eac e 
             on e.eac = s.eac

@@ -140,8 +140,8 @@ select s.id,
        sp.avaluo_bc_prorrateado,
        sp.tiene_bien_comun
 
-  from simulacion_actual sac
-  join simulacion s
+  from proceso_actual sac
+  join proceso s
         on s.id = sac.id_simulacion_20
   join eac on eac.eac = s.eac
   join predio sp 
@@ -153,7 +153,7 @@ select s.id,
                              '14505')   -- Padre Hurtado
        and sp.ano_vigencia_desde < eac.ano
   join eac_base e on e.eac_base = sp.eac_base
-  left join simulacion sa on sa.eac = sp.eac_base and sa.es_final = 1
+  left join proceso sa on sa.eac = sp.eac_base and sa.es_final = 1
   left join comuna c on c.cod_comuna = sp.cod_comuna
   left join direccion_regional dr on dr.cod_direccion_regional = c.cod_direccion_regional
   left join destino d on d.cod_destino = sp.cod_destino
@@ -231,10 +231,10 @@ select ss.id,
        0 as avaluo_bc_prorrateado,
        sp.tiene_bien_comun
 
-  from simulacion_actual sac
-  join simulacion ss
+  from proceso_actual sac
+  join proceso ss
         on ss.id = sac.id_simulacion_20
-  join simulacion s
+  join proceso s
         on s.simulacion = ss.simulacion_catastro
        and s.origen = 'C'
   join eac on eac.eac = s.eac
@@ -247,7 +247,7 @@ select ss.id,
                              '14505')   -- Padre Hurtado
        and sp.ano_vigencia_desde < eac.ano
   left join eac_base e on e.eac_base = sp.eac_base
-  left join simulacion sa on sa.eac = sp.eac_base and sa.es_final = 1
+  left join proceso sa on sa.eac = sp.eac_base and sa.es_final = 1
   left join comuna c on c.cod_comuna = sp.cod_comuna
   left join direccion_regional dr on dr.cod_direccion_regional = c.cod_direccion_regional
   left join destino d on d.cod_destino = sp.cod_destino

@@ -148,7 +148,7 @@ begin
            0, -- hay reavaluo
            0  -- hay sobretasa
       from avaluo20_stage.stg_predio p
-      join simulacion s
+      join proceso s
             on s.id = p_id_simulacion
       left join avaluo20.rol_cambio_comuna rcc
             on rcc.cod_comuna_cnp = p.de_cmn_cnp

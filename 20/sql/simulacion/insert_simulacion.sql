@@ -20,7 +20,7 @@ begin
     
     set l_tiempo := current_time(3);
     
-    insert into simulacion(
+    insert into proceso(
            eac,
            origen,
            simulacion,
@@ -77,7 +77,7 @@ begin
            avaluo_exento_hab_ext,
            avaluo_cambio_tasa_ext,
            avaluo_no_agricola_exencion_total
-      from simulacion
+      from proceso
      where id = -1;
 
     set p_id_simulacion = last_insert_id();

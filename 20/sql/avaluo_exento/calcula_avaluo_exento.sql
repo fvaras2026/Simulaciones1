@@ -37,7 +37,7 @@ begin
     call inicia_tarea(p_id_simulacion, p_cod_comuna, 'calcula_avaluo_exento, update predio.avaluo_exento_comuna');
 
     update predio p
-      join simulacion s
+      join proceso s
             on s.id = p.id_simulacion
       join tasa_comuna c
             on c.id_simulacion = coalesce(s.id_simulacion_avaluo, s.id)
@@ -81,7 +81,7 @@ begin
     call inicia_tarea(p_id_simulacion, p_cod_comuna, 'calcula_avaluo_exento, update predio.avaluo_exento_habitacional');
     
     update predio p
-      join simulacion s
+      join proceso s
             on s.id = p_id_simulacion
        set p.avaluo_exento_habitacional = least(s.avaluo_exento_hab, p.avaluo_total)
                                         -- least para no excederse del monto del predio
@@ -99,7 +99,7 @@ begin
     call inicia_tarea(p_id_simulacion, p_cod_comuna, 'calcula_avaluo_exento, update predio.avaluo_exento_habitacional (predios que fueron habitacionales)');
     
     update predio p
-      join simulacion s
+      join proceso s
             on s.id = p_id_simulacion
        set p.avaluo_exento_habitacional = least(s.avaluo_exento_hab, p.avaluo_total)
                                         -- least para no excederse del monto del predio
@@ -115,7 +115,7 @@ begin
     call inicia_tarea(p_id_simulacion, p_cod_comuna, 'calcula_avaluo_exento, update predio.avaluo_exento_total');
     
     update predio p
-      join simulacion s
+      join proceso s
             on s.id = p_id_simulacion
        set p.avaluo_exento_total = p.avaluo_total
      where p.id_simulacion = p_id_simulacion

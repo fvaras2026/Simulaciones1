@@ -19,7 +19,7 @@ begin
     call inicia_tarea(p_id_simulacion, p_cod_comuna, 'calcula_valor_terreno');
 
     update linea lin
-      join simulacion sim
+      join proceso sim
             on sim.id = p_id_simulacion
       left join area_homogenea aho
             on aho.id_simulacion = p_id_simulacion

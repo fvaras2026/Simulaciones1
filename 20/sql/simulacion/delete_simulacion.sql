@@ -71,7 +71,7 @@ begin
     delete from area_homogenea where id_simulacion = p_id_simulacion;
     commit;
     
-    delete from simulacion where id = p_id_simulacion;
+    delete from proceso where id = p_id_simulacion;
     commit;
 end;
 //

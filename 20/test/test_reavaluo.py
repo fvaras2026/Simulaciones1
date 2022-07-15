@@ -96,7 +96,7 @@ def setUpModule():
 
         # obtenemos ultimo simulacion.id generado, dado que no esta funcionando
         # el parametro de salida
-        cursor.execute('select max(id) from avaluo20.simulacion')
+        cursor.execute('select max(id) from avaluo20.proceso')
         global id_result
         id_result = cursor.fetchone()[0]
 

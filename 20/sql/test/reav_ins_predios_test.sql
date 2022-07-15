@@ -116,15 +116,15 @@ begin
            0, -- hay reavaluo
            0  -- hay sobretasa
       from prueba tp    -- test predios
-      join simulacion r -- simulacion reavaluo
+      join proceso r -- simulacion reavaluo
             on r.id = p_id_simulacion
-      join simulacion c -- simulacion catastro
+      join proceso c -- catastro
             on c.simulacion = r.simulacion_catastro
            and c.origen = 'C' 
       join predio p
             on p.id_simulacion = c.id
            and p.rol = tp.rol
-      join simulacion sant
+      join proceso sant
             on sant.eac = p.eac_base
            and sant.es_final = 1 
       join eac_base e 

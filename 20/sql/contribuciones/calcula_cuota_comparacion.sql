@@ -54,7 +54,7 @@ begin
 
     -- se calcula cuota de comparacion (inicial) y cuota sin beneficio alza gradual (tope)
     update predio p
-      join simulacion s
+      join proceso s
             on s.id = p_id_simulacion
        set p.cuota_comparacion = 
                case when cod_destino = 'H' then
@@ -131,7 +131,7 @@ begin
     call inicia_tarea(p_id_simulacion, p_cod_comuna, 'calcula_cuota_comparacion, update predio.cuota_base');
 
     update predio p
-      join simulacion s
+      join proceso s
             on s.id = p_id_simulacion
        set p.cuota_base = greatest(p.cuota_comparacion, s.cuota_base_minima * s.ipc_desde_creacion)
      where p.id_simulacion = p_id_simulacion
@@ -175,7 +175,7 @@ begin
                 * 0.5  -- cuota semestral
       into l_cuota_comparacion
       from predio p
-      join simulacion s
+      join proceso s
             on s.id = p_id_simulacion
      where p.id_simulacion = p_id_simulacion
        and p.rol = p_rol;

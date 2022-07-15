@@ -30,8 +30,8 @@ begin
            bc.rol_predio,
            bc.rol_bien_comun,
            bc.factor_prorrateo
-      from simulacion r -- simulacion reavaluo
-      join simulacion c -- simulacion catastro
+      from proceso r -- simulacion reavaluo
+      join proceso c -- simulacion catastro
             on c.simulacion = r.simulacion_catastro
            and c.origen = 'C' 
       join predio p

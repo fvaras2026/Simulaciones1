@@ -30,7 +30,7 @@ begin
     if p_id_simulacion is null then
         select max(id)
           into p_id_simulacion
-          from simulacion
+          from proceso
          where simulacion = p_simulacion
            and origen = 'C';
     end if;

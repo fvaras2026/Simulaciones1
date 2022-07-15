@@ -28,7 +28,7 @@ begin
 
     -- se registra cod_clase_mapeo, calidad_mapeo, a partir de mapeo_clase_calidad
     update linea lin
-      join simulacion sim
+      join proceso sim
             on sim.eac = lin.eac_base
            and sim.es_final = 1 
       join mapeo_clase_calidad mcc
@@ -85,7 +85,7 @@ begin
     call inicia_tarea(p_id_simulacion, p_cod_comuna, 'calcula_factor_depreciacion, update linea.factor_depreciacion_calc');
 
     update linea lin
-      join simulacion sim
+      join proceso sim
             on sim.id = p_id_simulacion
       join eac
             on eac.eac = sim.eac

@@ -66,8 +66,8 @@ begin
            l.factor_excepcion,
            l.cod_condicion,
            l.factor_otros
-      from simulacion r -- simulacion reavaluo
-      join simulacion c -- simulacion catastro
+      from proceso r -- simulacion reavaluo
+      join proceso c -- catastro
             on c.simulacion = r.simulacion_catastro
            and c.origen = 'C' 
       join predio p

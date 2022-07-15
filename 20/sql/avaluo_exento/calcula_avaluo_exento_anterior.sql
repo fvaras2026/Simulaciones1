@@ -83,7 +83,7 @@ begin
     -- para predios habitacionales (omitiendo bienes comunes y partes), 
     -- se asigna avaluo exento habitacional proyectado
     update predio p
-      join simulacion s
+      join proceso s
             on s.id = p_id_simulacion
        set p.avaluo_exento_habita_anterior = least(s.avaluo_exento_hab_anterior, p.avaluo_total_anterior) 
                                           -- least para no excederse del monto del predio

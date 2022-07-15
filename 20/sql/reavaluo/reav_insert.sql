@@ -31,7 +31,7 @@ begin
     if p_simulacion is null then
         select coalesce(max(s.simulacion), 0) + 1
           into p_simulacion
-          from simulacion s
+          from proceso s
           join eac_operacion e
                 on e.eac = s.eac;
     end if;
@@ -53,7 +53,7 @@ begin
                 concat('simulacion ', convert(p_simulacion, char)),
                 p_id_simulacion);
         
-        update avaluo20.simulacion_actual set id_simulacion_20 = p_id_simulacion;
+        update avaluo20.proceso_actual set id_simulacion_20 = p_id_simulacion;
         
         commit;
     end if;

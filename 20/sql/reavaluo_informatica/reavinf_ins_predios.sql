@@ -174,9 +174,9 @@ begin
             on rcc.cod_comuna_cnp = s.de_cmn_cnp
            and rcc.manzana_cnp = s.de_mnz_cnp
            and rcc.num_predio_cnp = s.de_prd_cnp
-      join avaluo20.simulacion r -- simulacion reavaluo
+      join avaluo20.proceso r -- simulacion reavaluo
             on r.id = p_id_simulacion
-      join avaluo20.simulacion c -- simulacion catastro
+      join avaluo20.proceso c -- catastro
             on c.simulacion = r.simulacion_catastro
            and c.origen = 'C' 
       join avaluo20.predio p
