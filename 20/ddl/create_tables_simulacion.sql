@@ -55,7 +55,7 @@ create table proceso
         -- I: Informatica
         -- T: cambio de Tasas
 
-    tipo varchar(5) not null check (tipo in ('P','R','T')) comment 'P (con poblamiento), R (con refresco), T (solo modificacion de tasas)',
+    tipo_simulacion varchar(5) not null check (tipo in ('P','R','T')) comment 'P (con poblamiento), R (con refresco), T (solo modificacion de tasas)',
     es_final decimal(1,0) not null,
     descripcion varchar(100) not null,
     fecha_creacion datetime not null,

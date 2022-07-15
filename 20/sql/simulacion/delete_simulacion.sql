@@ -1,12 +1,12 @@
 use avaluo20;
 
 delimiter ;
-drop procedure if exists delete_simulacion;
+drop procedure if exists delete_proceso;
 
 delimiter //
 create 
 -- definer = jnavarro
-procedure delete_simulacion(
+procedure delete_proceso(
     p_id_proceso int
 ) modifies sql data
 begin

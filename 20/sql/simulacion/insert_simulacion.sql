@@ -10,7 +10,8 @@ procedure insert_simulacion(
     p_simulacion int,
     p_proceso_catastro int,
     p_origen varchar(5),
-    p_tipo varchar(5),
+    p_tipo varchar(20),
+    p_tipo_simulacion varchar(5),
     p_descripcion varchar(100),
     out p_id_proceso int
 )
@@ -26,6 +27,7 @@ begin
            simulacion,
            proceso_catastro,
            tipo,
+           tipo_simulacion,
            es_final,
            descripcion,
            fecha_creacion,
@@ -55,6 +57,7 @@ begin
            p_simulacion,
            p_proceso_catastro,
            p_tipo,
+           p_tipo_simulacion,
            0,         -- es_final
            p_descripcion,
            now(),

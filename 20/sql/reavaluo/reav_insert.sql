@@ -16,7 +16,7 @@ proc_label:
 begin
     declare l_proceso_catastro int;
     declare l_cod_comuna varchar(5);
-    declare l_origen varchar(5);
+    declare l_tipo varchar(20);
     declare l_done int default false;
     declare l_cur_comuna cursor for
      select cod_comuna
@@ -38,9 +38,9 @@ begin
 
     if p_id_proceso is null then
         if p_test = 1 then
-            set l_origen := 'test';
+            set l_tipo := 'test';
         else
-            set l_origen := 'A'; -- avaluaciones
+            set l_tipo := 'simulacion';
         end if;
         if p_proceso_catastro is null then            
             set l_proceso_catastro := get_proceso_catastro();
@@ -48,8 +48,9 @@ begin
         call insert_simulacion(
                 p_simulacion,
                 coalesce(p_proceso_catastro, l_proceso_catastro),
-                l_origen,
-                'P', -- tipo: poblamiento
+                'A', -- origen: Avaluaciones 
+                l_tipo,
+                'P', -- tipo simulacion: poblamiento
                 concat('simulacion ', convert(p_simulacion, char)),
                 p_id_proceso);
         

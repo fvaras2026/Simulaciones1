@@ -90,24 +90,24 @@ procedure delete_tests() modifies sql data
 begin
     declare l_id_proceso int;
     declare l_done int default false;
-    declare l_cur_simulaciones cursor for
+    declare l_cur_procesos cursor for
      select id
        from proceso
-      where origen = 'test'
+      where tipo = 'test'
       order by id;
     declare continue handler for not found set l_done = true;
 
-    -- ciclo por comuna
-    open l_cur_simulaciones;
-    simulaciones_loop: loop
-        fetch l_cur_simulaciones into l_id_proceso;
+    -- ciclo por proceso
+    open l_cur_procesos;
+    procesos_loop: loop
+        fetch l_cur_procesos into l_id_proceso;
         if l_done then
-            leave simulaciones_loop;
+            leave procesos_loop;
         end if;
 
-        call delete_simulacion(l_id_proceso);
+        call delete_proceso(l_id_proceso);
     end loop;
-    close l_cur_simulaciones;
+    close l_cur_procesos;
 end;
 //
 

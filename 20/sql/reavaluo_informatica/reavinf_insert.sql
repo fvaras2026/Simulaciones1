@@ -32,7 +32,8 @@ begin
                 p_simulacion, -- proceso.proceso
                 p_simulacion, -- proceso.proceso_catastro
                 'I', -- origen: informatica
-                'P', -- tipo: poblamiento
+                'simulacion',
+                'P', -- tipo_simulacion: poblamiento
                 concat('simulacion informatica ', convert(p_simulacion, char)),
                 p_id_proceso);
         commit;
