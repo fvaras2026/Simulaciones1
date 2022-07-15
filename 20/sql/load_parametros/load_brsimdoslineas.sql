@@ -2,7 +2,7 @@ use avaluo20;
 
 delete 
   from datos_linea_terreno
- where id_simulacion = -1
+ where id_proceso = -1
    and num_linea is not null;
 
 load data infile 'import/PLANOS_USUARIO/BRSIMDOSLINEAS.txt' 

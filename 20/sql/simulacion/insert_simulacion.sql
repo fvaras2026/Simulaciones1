@@ -8,11 +8,11 @@ create
 -- definer = jnavarro 
 procedure insert_simulacion(
     p_simulacion int,
-    p_simulacion_catastro int,
+    p_proceso_catastro int,
     p_origen varchar(5),
     p_tipo varchar(5),
     p_descripcion varchar(100),
-    out p_id_simulacion int
+    out p_id_proceso int
 )
 modifies sql data
 begin
@@ -24,7 +24,7 @@ begin
            eac,
            origen,
            simulacion,
-           simulacion_catastro,
+           proceso_catastro,
            tipo,
            es_final,
            descripcion,
@@ -53,7 +53,7 @@ begin
            eac,
            p_origen,
            p_simulacion,
-           p_simulacion_catastro,
+           p_proceso_catastro,
            p_tipo,
            0,         -- es_final
            p_descripcion,
@@ -80,11 +80,11 @@ begin
       from proceso
      where id = -1;
 
-    set p_id_simulacion = last_insert_id();
+    set p_id_proceso = last_insert_id();
     
-    call inicia_tarea_en_tiempo(p_id_simulacion, '0', 'insert_simulacion', l_tiempo);
+    call inicia_tarea_en_tiempo(p_id_proceso, '0', 'insert_simulacion', l_tiempo);
     
-    call cierra_tarea(p_id_simulacion, '0', 'insert_simulacion');
+    call cierra_tarea(p_id_proceso, '0', 'insert_simulacion');
 end;
 //
 

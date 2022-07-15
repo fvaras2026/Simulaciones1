@@ -4,7 +4,7 @@ use avaluo20;
 
 delete 
   from factor_superficie
- where id_simulacion = -1;
+ where id_proceso = -1;
 
 load data infile 'import/PLANOS_USUARIO/BRSIMCOEFSUP.txt' 
 into table factor_superficie
@@ -25,13 +25,13 @@ commit;
 
 update factor_superficie f
   left join factor_superficie x
-        on x.id_simulacion = -1
+        on x.id_proceso = -1
        and x.cod_comuna = f.cod_comuna
        and x.cod_ah = f.cod_ah
        and x.superficie_desde > f.superficie_desde
    set f.superficie_hasta = null
- where f.id_simulacion = -1
-   and x.id_simulacion is null;
+ where f.id_proceso = -1
+   and x.id_proceso is null;
 
 insert into log(texto) values('load_brsimcoefsup.sql: update factor_superficie realizado');
 commit;

@@ -12,18 +12,18 @@ drop table if exists prueba cascade;
 
 create table bien_comun
 (
-    id_simulacion mediumint not null default -1,
+    id_proceso mediumint not null default -1,
     rol_predio varchar(15) not null,
     rol_bien_comun varchar(15) not null,
     factor_prorrateo decimal(8,6) not null,
-    primary key (id_simulacion, rol_predio, rol_bien_comun)
+    primary key (id_proceso, rol_predio, rol_bien_comun)
 );
 
-alter table bien_comun add index idx_biencm_predio(id_simulacion, rol_predio);
+alter table bien_comun add index idx_biencm_predio(id_proceso, rol_predio);
 
 create table contribucion
 (
-    id_simulacion mediumint not null default -1,
+    id_proceso mediumint not null default -1,
     rol varchar(15) not null,        -- rol cnp
     cod_comuna_cnp varchar(5) as (substr(rol, 1, 5)),
     manzana_cnp varchar(5) as (substr(rol, 6, 5)),
@@ -125,15 +125,15 @@ create table contribucion
     
     es_afecto decimal(1,0) as (case when cuota1 > 0 then 1 else 0 end),
     
-    primary key (id_simulacion, rol)
+    primary key (id_proceso, rol)
 );
 
-alter table contribucion add index idx_contri_cmn(id_simulacion, cod_comuna);
-alter table contribucion add index idx_contri_cmncnp(id_simulacion, cod_comuna_cnp);
+alter table contribucion add index idx_contri_cmn(id_proceso, cod_comuna);
+alter table contribucion add index idx_contri_cmncnp(id_proceso, cod_comuna_cnp);
 
 create table linea
 (
-    id_simulacion mediumint not null default -1,
+    id_proceso mediumint not null default -1,
     eac_base varchar(10) not null,
     rol varchar(15) not null,        -- rol cnp
     cod_comuna_cnp varchar(5) as (substr(rol, 1, 5)),
@@ -292,15 +292,15 @@ create table linea
     det_ind_geo varchar(1),
     det_cfc_uso_exclu decimal(5,2),
     
-    primary key (id_simulacion, rol, tipo, num_linea)
+    primary key (id_proceso, rol, tipo, num_linea)
 );
 
-alter table linea add index idx_linea_cmn(id_simulacion, cod_comuna);
-alter table linea add index idx_linea_cmncnp(id_simulacion, cod_comuna_cnp);
+alter table linea add index idx_linea_cmn(id_proceso, cod_comuna);
+alter table linea add index idx_linea_cmncnp(id_proceso, cod_comuna_cnp);
 
 create table predio
 (
-    id_simulacion mediumint not null default -1,
+    id_proceso mediumint not null default -1,
     rol varchar(15) not null,        -- rol cnp
     cod_comuna_cnp varchar(5) as (substr(rol, 1, 5)),
     manzana_cnp varchar(5) as (substr(rol, 6, 5)),
@@ -433,24 +433,24 @@ create table predio
     cuota_comparacion decimal(20,0),
     cuota_base decimal(20,0),
     cuota_sin_benef_alza_gradual decimal(20,0),
-    primary key (id_simulacion, rol)
+    primary key (id_proceso, rol)
 );
 
-alter table predio add index idx_predio_cmn(id_simulacion, cod_comuna);
-alter table predio add index idx_predio_mnz(id_simulacion, cod_comuna, manzana);
-alter table predio add index idx_predio_padre(id_simulacion, rol_padre);
-alter table predio add index idx_predio_rolact(id_simulacion, rol_actual);
-alter table predio add index idx_predio_cmncnp(id_simulacion, cod_comuna_cnp);
-alter table predio add index idx_predio_tipcmn(id_simulacion, tipo, cod_comuna_cnp);
+alter table predio add index idx_predio_cmn(id_proceso, cod_comuna);
+alter table predio add index idx_predio_mnz(id_proceso, cod_comuna, manzana);
+alter table predio add index idx_predio_padre(id_proceso, rol_padre);
+alter table predio add index idx_predio_rolact(id_proceso, rol_actual);
+alter table predio add index idx_predio_cmncnp(id_proceso, cod_comuna_cnp);
+alter table predio add index idx_predio_tipcmn(id_proceso, tipo, cod_comuna_cnp);
 -- tal vez se pueda eliminar idx_predio_cmncnp, no me queda claro que se este usando
 
 -- predios a considerar en la prueba
 create table prueba 
 (
-    id_simulacion mediumint not null,
+    id_proceso mediumint not null,
     rol varchar(15) not null,        -- rol cnp
     nombre varchar(50) not null,
-    primary key (id_simulacion, rol, nombre)
+    primary key (id_proceso, rol, nombre)
 );
 
 -- create foreign keys
@@ -458,14 +458,14 @@ create table prueba
 /*
 alter table bien_comun 
  add constraint fk_bcomun_biencomun
-    foreign key (id_simulacion, rol_bien_comun) 
-    references predio (id_simulacion, rol) 
+    foreign key (id_proceso, rol_bien_comun) 
+    references predio (id_proceso, rol) 
     on delete cascade on update no action;
 
 alter table bien_comun 
  add constraint fk_bcomun_predio
-    foreign key (id_simulacion, rol_predio) 
-    references predio (id_simulacion, rol) 
+    foreign key (id_proceso, rol_predio) 
+    references predio (id_proceso, rol) 
     on delete cascade on update no action;
 */
 
@@ -483,8 +483,8 @@ alter table linea
 
 alter table linea 
  add constraint fk_linpre
-    foreign key (id_simulacion, rol) 
-    references predio (id_simulacion, rol) 
+    foreign key (id_proceso, rol) 
+    references predio (id_proceso, rol) 
     on delete cascade on update no action;
 
 alter table predio 
@@ -516,3 +516,5 @@ alter table predio
     foreign key (cod_exencion2) 
     references exencion (cod_exencion) 
     on delete no action on update no action;
+
+-- TODO: agregar FKs hacia tabla proceso!

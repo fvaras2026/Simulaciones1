@@ -9,11 +9,11 @@ delimiter //
 create 
 -- definer = jnavarro
 procedure insert_parametros(
-    p_id_simulacion int
+    p_id_proceso int
 ) modifies sql data
 begin
-    call insert_parametros_1(p_id_simulacion);
-    call insert_parametros_2(p_id_simulacion);
+    call insert_parametros_1(p_id_proceso);
+    call insert_parametros_2(p_id_proceso);
     commit;
 end;
 //
@@ -21,49 +21,49 @@ end;
 create 
 -- definer = jnavarro
 procedure insert_parametros_1(
-    p_id_simulacion int
+    p_id_proceso int
 ) modifies sql data
 proc_label:
 begin
-    if tarea_cerrada(p_id_simulacion, '0', 'insert_parametros_1') then
+    if tarea_cerrada(p_id_proceso, '0', 'insert_parametros_1') then
         leave proc_label;
     end if;
 
-    call inicia_tarea(p_id_simulacion, '0', 'insert_parametros_1');
+    call inicia_tarea(p_id_proceso, '0', 'insert_parametros_1');
 
     -- replicacion entradas
 
-    call inicia_tarea(p_id_simulacion, '0', 'insert_parametros_1, insert factor_avaluo_global');
+    call inicia_tarea(p_id_proceso, '0', 'insert_parametros_1, insert factor_avaluo_global');
 
     insert into factor_avaluo_global(
-           id_simulacion,
+           id_proceso,
            eac_origen,
            factor)
-    select p_id_simulacion,
+    select p_id_proceso,
            eac_origen,
            factor
       from factor_avaluo_global
-     where id_simulacion = -1;
+     where id_proceso = -1;
     
-    call cierra_tarea(p_id_simulacion, '0', 'insert_parametros_1, insert factor_avaluo_global');
+    call cierra_tarea(p_id_proceso, '0', 'insert_parametros_1, insert factor_avaluo_global');
 
     commit;
 
 
-    call inicia_tarea(p_id_simulacion, '0', 'insert_parametros_1, insert tasa_comuna');
+    call inicia_tarea(p_id_proceso, '0', 'insert_parametros_1, insert tasa_comuna');
 
     insert into tasa_comuna(
-           id_simulacion,
+           id_proceso,
            cod_comuna,
            tasa)
-    select p_id_simulacion,
+    select p_id_proceso,
            cod_comuna,
            tasa
       from tasa_comuna
-     where id_simulacion = -1;
+     where id_proceso = -1;
 
-    call cierra_tarea(p_id_simulacion, '0', 'insert_parametros_1, insert tasa_comuna');
-    call cierra_tarea(p_id_simulacion, '0', 'insert_parametros_1');
+    call cierra_tarea(p_id_proceso, '0', 'insert_parametros_1, insert tasa_comuna');
+    call cierra_tarea(p_id_proceso, '0', 'insert_parametros_1');
     commit;
 end;
 //
@@ -71,181 +71,181 @@ end;
 create 
 -- definer = jnavarro
 procedure insert_parametros_2(
-    p_id_simulacion int
+    p_id_proceso int
 ) modifies sql data
 proc_label:
 begin
-    if tarea_cerrada(p_id_simulacion, '0', 'insert_parametros_2') then
+    if tarea_cerrada(p_id_proceso, '0', 'insert_parametros_2') then
         leave proc_label;
     end if;
 
-    call inicia_tarea(p_id_simulacion, '0', 'insert_parametros_2');
+    call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2');
 
     -- replicacion entradas
 
-    call inicia_tarea(p_id_simulacion, '0', 'insert_parametros_2, insert beneficio_adulto_mayor');
+    call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2, insert beneficio_adulto_mayor');
 
     insert into beneficio_adulto_mayor(
-           id_simulacion,
+           id_proceso,
            rol,
            contribucion_neta,
            contribucion_adicional,
            contribucion_sobretasa)
-    select p_id_simulacion,
+    select p_id_proceso,
            b.rol,
            b.contribucion_neta,
            b.contribucion_adicional,
            b.contribucion_sobretasa
       from beneficio_adulto_mayor b
       join predio p
-            on p.id_simulacion = p_id_simulacion
+            on p.id_proceso = p_id_proceso
            and p.rol_actual = b.rol 
-     where b.id_simulacion = -1;
+     where b.id_proceso = -1;
 
-    call cierra_tarea(p_id_simulacion, '0', 'insert_parametros_2, insert beneficio_adulto_mayor');
+    call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert beneficio_adulto_mayor');
 
     commit;
 
-    call inicia_tarea(p_id_simulacion, '0', 'insert_parametros_2, insert brsimsobretasa');
+    call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2, insert brsimsobretasa');
 
     insert into brsimsobretasa(
-           id_simulacion,
+           id_proceso,
            rol)
-    select p_id_simulacion,
+    select p_id_proceso,
            b.rol
       from brsimsobretasa b
       join predio p
-            on p.id_simulacion = p_id_simulacion
+            on p.id_proceso = p_id_proceso
            and p.rol_actual = b.rol 
-     where b.id_simulacion = -1;
+     where b.id_proceso = -1;
 
-    call cierra_tarea(p_id_simulacion, '0', 'insert_parametros_2, insert brsimsobretasa');
+    call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert brsimsobretasa');
     
     commit;
 
-    call inicia_tarea(p_id_simulacion, '0', 'insert_parametros_2, insert brtmpnosne');
+    call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2, insert brtmpnosne');
 
     insert into brtmpnosne(
-           id_simulacion,
+           id_proceso,
            rol)
-    select p_id_simulacion,
+    select p_id_proceso,
            b.rol
       from brtmpnosne b
       join predio p
-            on p.id_simulacion = p_id_simulacion
+            on p.id_proceso = p_id_proceso
            and p.rol_actual = b.rol 
-     where b.id_simulacion = -1;
+     where b.id_proceso = -1;
 
-    call cierra_tarea(p_id_simulacion, '0', 'insert_parametros_2, insert brtmpnosne');
+    call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert brtmpnosne');
 
     commit;
 
-    call inicia_tarea(p_id_simulacion, '0', 'insert_parametros_2, insert grupo_comunal');
+    call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2, insert grupo_comunal');
 
     insert into grupo_comunal(
-           id_simulacion,
+           id_proceso,
            cod_grupo_comunal,
            factor)
-    select p_id_simulacion,
+    select p_id_proceso,
            cod_grupo_comunal,
            factor
       from grupo_comunal
-     where id_simulacion = -1;
+     where id_proceso = -1;
 
-    call cierra_tarea(p_id_simulacion, '0', 'insert_parametros_2, insert grupo_comunal');
+    call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert grupo_comunal');
 
     commit;
 
-    call inicia_tarea(p_id_simulacion, '0', 'insert_parametros_2, insert comuna_grupo_comunal');
+    call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2, insert comuna_grupo_comunal');
 
     insert into comuna_grupo_comunal(
-           id_simulacion,
+           id_proceso,
            cod_grupo_comunal,
            cod_comuna)
-    select p_id_simulacion,
+    select p_id_proceso,
            cod_grupo_comunal,
            cod_comuna
       from comuna_grupo_comunal
-     where id_simulacion = -1;
+     where id_proceso = -1;
 
-    call cierra_tarea(p_id_simulacion, '0', 'insert_parametros_2, insert comuna_grupo_comunal');
+    call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert comuna_grupo_comunal');
 
     commit;
 
-    call inicia_tarea(p_id_simulacion, '0', 'insert_parametros_2, insert clase');
+    call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2, insert clase');
 
     insert into clase(
-           id_simulacion,
+           id_proceso,
            cod_clase,
            tipo,
            depreciacion,
            max_depreciacion,
            descripcion)
-    select p_id_simulacion,
+    select p_id_proceso,
            cod_clase,
            tipo,
            depreciacion,
            max_depreciacion,
            descripcion
       from clase
-     where id_simulacion = -1;
+     where id_proceso = -1;
 
-    call cierra_tarea(p_id_simulacion, '0', 'insert_parametros_2, insert clase');
+    call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert clase');
 
     commit;
 
-    call inicia_tarea(p_id_simulacion, '0', 'insert_parametros_2, insert calidad');
+    call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2, insert calidad');
 
     insert into calidad(
-           id_simulacion,
+           id_proceso,
            cod_clase,
            calidad,
            valor_uf,
            descripcion)
-    select p_id_simulacion,
+    select p_id_proceso,
            cod_clase,
            calidad,
            valor_uf,
            descripcion
       from calidad
-     where id_simulacion = -1;
+     where id_proceso = -1;
 
-    call cierra_tarea(p_id_simulacion, '0', 'insert_parametros_2, insert calidad');
+    call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert calidad');
 
     commit;
 
-    call inicia_tarea(p_id_simulacion, '0', 'insert_parametros_2, insert mapeo_clase_calidad');
+    call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2, insert mapeo_clase_calidad');
 
     insert into mapeo_clase_calidad(
-           id_simulacion_origen,
+           id_proceso_origen,
            cod_clase_origen,
            calidad_origen,
-           id_simulacion,
+           id_proceso,
            cod_clase,
            calidad)
-    select id_simulacion_origen,
+    select id_proceso_origen,
            cod_clase_origen,
            calidad_origen,
-           p_id_simulacion,
+           p_id_proceso,
            cod_clase,
            calidad
       from mapeo_clase_calidad
-     where id_simulacion = -1;
+     where id_proceso = -1;
 
-    call cierra_tarea(p_id_simulacion, '0', 'insert_parametros_2, insert mapeo_clase_calidad');
+    call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert mapeo_clase_calidad');
 
     commit;
 
-    call inicia_tarea(p_id_simulacion, '0', 'insert_parametros_2, insert calidad_linea');
+    call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2, insert calidad_linea');
 
     insert into calidad_linea(
-           id_simulacion,
+           id_proceso,
            cod_comuna,
            manzana,
            rol,
            num_linea,
            calidad)
-    select p_id_simulacion,
+    select p_id_proceso,
            c.cod_comuna,
            c.manzana,
            c.rol,
@@ -253,19 +253,19 @@ begin
            c.calidad
       from calidad_linea c
       join predio p
-            on p.id_simulacion = p_id_simulacion
+            on p.id_proceso = p_id_proceso
            and p.rol_actual = c.rol 
-     where c.id_simulacion = -1;
+     where c.id_proceso = -1;
 
-    call cierra_tarea(p_id_simulacion, '0', 'insert_parametros_2, insert calidad_linea');
+    call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert calidad_linea');
 
     commit;
 
-    call inicia_tarea(p_id_simulacion, '0', 'insert_parametros_2, insert datos_linea_terreno');
+    call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2, insert datos_linea_terreno');
 
     -- insert datos_linea_terreno a nivel de predio o de linea
     insert into datos_linea_terreno(
-           id_simulacion,
+           id_proceso,
            cod_comuna,
            manzana,
            rol,
@@ -274,7 +274,7 @@ begin
            cod_excepcion,
            factor_excepcion,
            factor_guia_terreno)
-    select p_id_simulacion,
+    select p_id_proceso,
            d.cod_comuna,
            d.manzana,
            d.rol,
@@ -285,13 +285,13 @@ begin
            d.factor_guia_terreno
       from datos_linea_terreno d
       join predio p
-            on p.id_simulacion = p_id_simulacion
+            on p.id_proceso = p_id_proceso
            and p.rol_actual = d.rol 
-     where d.id_simulacion = -1;
+     where d.id_proceso = -1;
     
     -- insert datos_linea_terreno a nivel de manzana
     insert into datos_linea_terreno(
-           id_simulacion,
+           id_proceso,
            cod_comuna,
            manzana,
            rol,
@@ -300,7 +300,7 @@ begin
            cod_excepcion,
            factor_excepcion,
            factor_guia_terreno)
-    select p_id_simulacion,
+    select p_id_proceso,
            d.cod_comuna,
            d.manzana,
            d.rol,
@@ -310,29 +310,29 @@ begin
            d.factor_excepcion,
            d.factor_guia_terreno
       from datos_linea_terreno d
-     where d.id_simulacion = -1
+     where d.id_proceso = -1
        and d.rol is null
        and exists (select 1
                      from predio p
-                    where p.id_simulacion = p_id_simulacion
+                    where p.id_proceso = p_id_proceso
                       and p.cod_comuna = d.cod_comuna
                       and p.manzana = d.manzana);
 
-    call cierra_tarea(p_id_simulacion, '0', 'insert_parametros_2, insert datos_linea_terreno');
+    call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert datos_linea_terreno');
 
     commit;
 
-    call inicia_tarea(p_id_simulacion, '0', 'insert_parametros_2, insert area_homogenea');
+    call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2, insert area_homogenea');
 
     insert into area_homogenea(
-           id_simulacion,
+           id_proceso,
            cod_comuna,
            cod_ah,
            nombre_ah,
            factor,
            superficie_maxima,
            valor_uf)
-    select p_id_simulacion,
+    select p_id_proceso,
            a.cod_comuna,
            a.cod_ah,
            a.nombre_ah,
@@ -340,68 +340,68 @@ begin
            a.superficie_maxima,
            a.valor_uf
       from area_homogenea a
-     where a.id_simulacion = -1
+     where a.id_proceso = -1
        and exists (select 1
                      from datos_linea_terreno d
-                    where d.id_simulacion = p_id_simulacion
+                    where d.id_proceso = p_id_proceso
                       and d.cod_comuna = a.cod_comuna
                       and d.cod_ah = a.cod_ah);
 
-    call cierra_tarea(p_id_simulacion, '0', 'insert_parametros_2, insert area_homogenea');
+    call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert area_homogenea');
 
     commit;
 
-    call inicia_tarea(p_id_simulacion, '0', 'insert_parametros_2, insert dfl2');
+    call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2, insert dfl2');
 
     insert into dfl2(
-           id_simulacion,
+           id_proceso,
            rol,
            fraccion_dfl2)
-    select p_id_simulacion,
+    select p_id_proceso,
            d.rol,
            d.fraccion_dfl2
       from dfl2 d
       join predio p
-            on p.id_simulacion = p_id_simulacion
+            on p.id_proceso = p_id_proceso
            and p.rol_actual = d.rol 
-     where d.id_simulacion = -1;
+     where d.id_proceso = -1;
 
-    call cierra_tarea(p_id_simulacion, '0', 'insert_parametros_2, insert dfl2');
+    call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert dfl2');
 
     commit;
 
-    call inicia_tarea(p_id_simulacion, '0', 'insert_parametros_2, insert exencion_predio');
+    call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2, insert exencion_predio');
 
     insert into exencion_predio(
-           id_simulacion,
+           id_proceso,
            rol,
            cod_exencion,
            factor_exencion)
-    select p_id_simulacion,
+    select p_id_proceso,
            e.rol,
            e.cod_exencion,
            e.factor_exencion
       from exencion_predio e
       join predio p
-            on p.id_simulacion = p_id_simulacion
+            on p.id_proceso = p_id_proceso
            and p.rol_actual = e.rol 
-     where e.id_simulacion = -1;
+     where e.id_proceso = -1;
 
-    call cierra_tarea(p_id_simulacion, '0', 'insert_parametros_2, insert exencion_predio');
+    call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert exencion_predio');
 
     commit;
 
-    call inicia_tarea(p_id_simulacion, '0', 'insert_parametros_2, insert factor_altura');
+    call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2, insert factor_altura');
 
     insert into factor_altura(
-           id_simulacion,
+           id_proceso,
            cod_comuna,
            cod_ah,
            -- cod_ubicacion,
            piso_desde,
            piso_hasta,
            factor)
-    select p_id_simulacion,
+    select p_id_proceso,
            f.cod_comuna,
            f.cod_ah,
            -- cod_ubicacion,
@@ -409,28 +409,28 @@ begin
            f.piso_hasta,
            f.factor
       from factor_altura f
-     where f.id_simulacion = -1
+     where f.id_proceso = -1
        and exists (select 1
                      from datos_linea_terreno d
-                    where d.id_simulacion = p_id_simulacion
+                    where d.id_proceso = p_id_proceso
                       and d.cod_comuna = f.cod_comuna
                       and d.cod_ah = f.cod_ah);
     
-    call cierra_tarea(p_id_simulacion, '0', 'insert_parametros_2, insert factor_altura');
+    call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert factor_altura');
 
     commit;
 
-    call inicia_tarea(p_id_simulacion, '0', 'insert_parametros_2, insert factor_comercial');
+    call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2, insert factor_comercial');
 
     insert into factor_comercial(
-           id_simulacion,
+           id_proceso,
            cod_comuna,
            manzana,
            rol,
            num_linea,
            factor_guia,
            factor_corrector)
-    select p_id_simulacion,
+    select p_id_proceso,
            f.cod_comuna,
            f.manzana,
            f.rol,
@@ -439,77 +439,77 @@ begin
            f.factor_corrector
       from factor_comercial f
       join predio p
-            on p.id_simulacion = p_id_simulacion
+            on p.id_proceso = p_id_proceso
            and p.rol_actual = f.rol 
-     where f.id_simulacion = -1;
+     where f.id_proceso = -1;
     
-    call cierra_tarea(p_id_simulacion, '0', 'insert_parametros_2, insert factor_comercial');
+    call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert factor_comercial');
 
     commit;
 
-    call inicia_tarea(p_id_simulacion, '0', 'insert_parametros_2, insert factor_frente_fondo');
+    call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2, insert factor_frente_fondo');
 
     insert into factor_frente_fondo(
-           id_simulacion,
+           id_proceso,
            inicio_cuo,
            fin_cuo,
            factor)
-    select p_id_simulacion,
+    select p_id_proceso,
            inicio_cuo,
            fin_cuo,
            factor
       from factor_frente_fondo
-     where id_simulacion = -1;
+     where id_proceso = -1;
 
-    call cierra_tarea(p_id_simulacion, '0', 'insert_parametros_2, insert factor_frente_fondo');
+    call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert factor_frente_fondo');
 
     commit;
 
-    call inicia_tarea(p_id_simulacion, '0', 'insert_parametros_2, insert factor_superficie');
+    call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2, insert factor_superficie');
 
     insert into factor_superficie(
-           id_simulacion,
+           id_proceso,
            cod_comuna,
            cod_ah,
            superficie_desde,
            superficie_hasta,
            factor)
-    select p_id_simulacion,
+    select p_id_proceso,
            f.cod_comuna,
            f.cod_ah,
            f.superficie_desde,
            f.superficie_hasta,
            f.factor
       from factor_superficie f
-     where f.id_simulacion = -1
+     where f.id_proceso = -1
        and exists (select 1
                      from datos_linea_terreno d
-                    where d.id_simulacion = p_id_simulacion
+                    where d.id_proceso = p_id_proceso
                       and d.cod_comuna = f.cod_comuna
                       and d.cod_ah = f.cod_ah);
 
-    call cierra_tarea(p_id_simulacion, '0', 'insert_parametros_2, insert factor_superficie');
+    call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert factor_superficie');
 
     commit;
 
-    call inicia_tarea(p_id_simulacion, '0', 'insert_parametros_2, insert piso_comuna');
+    call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2, insert piso_comuna');
 
     insert into piso_comuna(
-           id_simulacion,
+           id_proceso,
            cod_comuna,
            piso)
-    select p_id_simulacion,
+    select p_id_proceso,
            p.cod_comuna,
            p.piso
       from piso_comuna p
-     where p.id_simulacion = -1
+     where p.id_proceso = -1
        and exists (select 1
                      from datos_linea_terreno d
-                    where d.id_simulacion = p_id_simulacion
+                    where d.id_proceso = p_id_proceso
                       and d.cod_comuna = p.cod_comuna);
 
-    call cierra_tarea(p_id_simulacion, '0', 'insert_parametros_2, insert piso_comuna');
-    call cierra_tarea(p_id_simulacion, '0', 'insert_parametros_2');
+    call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert piso_comuna');
+    call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2');
     commit;
 end;
 //

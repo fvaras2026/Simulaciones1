@@ -2,7 +2,7 @@ use avaluo20;
 
 delete 
   from beneficio_adulto_mayor
- where id_simulacion = -1;
+ where id_proceso = -1;
 
 load data infile 'import/PLANOS_USUARIO/BRTMPADUMAY.txt' 
 into table beneficio_adulto_mayor

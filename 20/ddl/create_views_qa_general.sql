@@ -19,7 +19,7 @@ select id,
        es_final,
        descripcion,
        simulacion_catastro,
-       id_simulacion_avaluo
+       id_proceso_avaluo
   from avaluo20.simulacion
  order by id;
 
@@ -33,7 +33,7 @@ order by (data_length + index_length) desc;
 
 create view v_test_lineas as
 select p.nombre as prueba, 
-       s.id id_simulacion,
+       s.id id_proceso,
        s.origen,
        l.rol,
        l.tipo,
@@ -66,13 +66,13 @@ select p.nombre as prueba,
        l.avaluo
   from avaluo20.prueba p
   join avaluo20.simulacion s
-        on s.id = p.id_simulacion
+        on s.id = p.id_proceso
   join avaluo20.linea l
-        on l.id_simulacion = p.id_simulacion
+        on l.id_proceso = p.id_proceso
        and l.rol = p.rol
  union
 select p.nombre as prueba, 
-       s.id id_simulacion,
+       s.id id_proceso,
        s.origen,
        l.rol,
        l.tipo,
@@ -107,13 +107,13 @@ select p.nombre as prueba,
   join avaluo20.simulacion s
         on s.origen = 'test'
   join avaluo20.linea l
-        on l.id_simulacion = s.id
+        on l.id_proceso = s.id
        and l.rol = p.rol
- order by prueba, rol, tipo, num_linea, id_simulacion;
+ order by prueba, rol, tipo, num_linea, id_proceso;
 
 create view v_test_predios as
 select pr.nombre as prueba, 
-       s.id as id_simulacion,
+       s.id as id_proceso,
        s.origen,
        p.rol,
        p.tipo,
@@ -145,13 +145,13 @@ select pr.nombre as prueba,
        p.avaluo_exento
   from avaluo20.prueba pr
   join avaluo20.simulacion s
-        on s.id = pr.id_simulacion
+        on s.id = pr.id_proceso
   join avaluo20.predio p
-        on p.id_simulacion = pr.id_simulacion
+        on p.id_proceso = pr.id_proceso
        and p.rol = pr.rol
  union
 select pr.nombre as prueba, 
-       s.id as id_simulacion,
+       s.id as id_proceso,
        s.origen,
        p.rol,
        p.tipo,
@@ -185,13 +185,13 @@ select pr.nombre as prueba,
   join avaluo20.simulacion s
         on s.origen = 'test'
   join avaluo20.predio p
-        on p.id_simulacion = s.id
+        on p.id_proceso = s.id
        and p.rol = pr.rol
- order by prueba, rol, id_simulacion;
+ order by prueba, rol, id_proceso;
 
 create view v_test_contribuciones as
 select pr.nombre as prueba, 
-       s.id as id_simulacion,
+       s.id as id_proceso,
        s.origen,
        c.rol,
        p.tipo,
@@ -211,16 +211,16 @@ select pr.nombre as prueba,
        c.cuota2
   from avaluo20.prueba pr
   join avaluo20.simulacion s
-        on s.id = pr.id_simulacion
+        on s.id = pr.id_proceso
   join avaluo20.predio p
-        on p.id_simulacion = pr.id_simulacion
+        on p.id_proceso = pr.id_proceso
        and p.rol = pr.rol
   join avaluo20.contribucion c
-        on c.id_simulacion = pr.id_simulacion
+        on c.id_proceso = pr.id_proceso
        and c.rol = pr.rol
  union
 select pr.nombre as prueba, 
-       s.id as id_simulacion,
+       s.id as id_proceso,
        s.origen,
        c.rol,
        p.tipo,
@@ -242,9 +242,9 @@ select pr.nombre as prueba,
   join avaluo20.simulacion s
         on s.origen = 'test'
   join avaluo20.predio p
-        on p.id_simulacion = s.id
+        on p.id_proceso = s.id
        and p.rol = pr.rol
   join avaluo20.contribucion c
-        on c.id_simulacion = s.id
+        on c.id_proceso = s.id
        and c.rol = pr.rol
- order by prueba, rol, id_simulacion;
+ order by prueba, rol, id_proceso;

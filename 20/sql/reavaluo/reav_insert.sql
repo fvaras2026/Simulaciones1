@@ -7,14 +7,14 @@ delimiter //
 create 
 -- definer = jnavarro
 procedure reav_insert(
-          p_simulacion_catastro int,
+          p_proceso_catastro int,
           p_test int,
     inout p_simulacion int,
-    inout p_id_simulacion int
+    inout p_id_proceso int
 ) modifies sql data
 proc_label:
 begin
-    declare l_simulacion_catastro int;
+    declare l_proceso_catastro int;
     declare l_cod_comuna varchar(5);
     declare l_origen varchar(5);
     declare l_done int default false;
@@ -24,7 +24,7 @@ begin
       order by cod_comuna;
     declare continue handler for not found set l_done = true;
 
-    if tarea_cerrada(p_id_simulacion, '0', 'reav_insert') then
+    if tarea_cerrada(p_id_proceso, '0', 'reav_insert') then
         leave proc_label;
     end if;
 
@@ -36,36 +36,36 @@ begin
                 on e.eac = s.eac;
     end if;
 
-    if p_id_simulacion is null then
+    if p_id_proceso is null then
         if p_test = 1 then
             set l_origen := 'test';
         else
             set l_origen := 'A'; -- avaluaciones
         end if;
-        if p_simulacion_catastro is null then            
-            set l_simulacion_catastro := get_simulacion_catastro();
+        if p_proceso_catastro is null then            
+            set l_proceso_catastro := get_proceso_catastro();
         end if;
         call insert_simulacion(
                 p_simulacion,
-                coalesce(p_simulacion_catastro, l_simulacion_catastro),
+                coalesce(p_proceso_catastro, l_proceso_catastro),
                 l_origen,
                 'P', -- tipo: poblamiento
                 concat('simulacion ', convert(p_simulacion, char)),
-                p_id_simulacion);
+                p_id_proceso);
         
-        update avaluo20.proceso_actual set id_simulacion_20 = p_id_simulacion;
+        -- update avaluo20.proceso set id_proceso_20 = p_id_proceso;
         
         commit;
     end if;
     
-    call inicia_reinicia_tarea(p_id_simulacion, '0', 'reav_insert');
+    call inicia_reinicia_tarea(p_id_proceso, '0', 'reav_insert');
     
     -- insert parametros (global)
-    call insert_parametros_1(p_id_simulacion);
+    call insert_parametros_1(p_id_proceso);
     commit;
 
     if p_test = 1 then
-        call reav_ins_predios_test(p_id_simulacion);
+        call reav_ins_predios_test(p_id_proceso);
     else
         open l_cur_comuna;
         predios_loop: loop
@@ -78,16 +78,16 @@ begin
                 iterate predios_loop;
             end if;
 
-            if tarea_cerrada(p_id_simulacion, l_cod_comuna, 'reav_insert, insert comuna') then
+            if tarea_cerrada(p_id_proceso, l_cod_comuna, 'reav_insert, insert comuna') then
                 iterate predios_loop;
             end if;
 
             start transaction;
-            call inicia_tarea(p_id_simulacion, l_cod_comuna, 'reav_insert, insert comuna');
+            call inicia_tarea(p_id_proceso, l_cod_comuna, 'reav_insert, insert comuna');
 
             -- insert datos desde catastro
-            call reav_ins_predios(p_id_simulacion, l_cod_comuna);
-            call cierra_tarea(p_id_simulacion, l_cod_comuna, 'reav_insert, insert comuna');
+            call reav_ins_predios(p_id_proceso, l_cod_comuna);
+            call cierra_tarea(p_id_proceso, l_cod_comuna, 'reav_insert, insert comuna');
             commit;
         end loop;
         close l_cur_comuna;
@@ -95,7 +95,7 @@ begin
     end if;
 
     -- insert parametros (global)
-    call insert_parametros_2(p_id_simulacion);
+    call insert_parametros_2(p_id_proceso);
     commit;
 
     -- ciclo por comuna
@@ -110,23 +110,23 @@ begin
             iterate comuna_loop;
         end if;
 
-        if tarea_cerrada(p_id_simulacion, l_cod_comuna, 'reav_insert, insert comuna') then
+        if tarea_cerrada(p_id_proceso, l_cod_comuna, 'reav_insert, insert comuna') then
             iterate comuna_loop;
         end if;
 
         start transaction;
-        call inicia_tarea(p_id_simulacion, l_cod_comuna, 'reav_insert, insert comuna');
+        call inicia_tarea(p_id_proceso, l_cod_comuna, 'reav_insert, insert comuna');
 
         -- insert datos desde catastro
-        call reav_ins_bienes_comunes(p_id_simulacion, l_cod_comuna);
-        call reav_ins_lineas(        p_id_simulacion, l_cod_comuna);
+        call reav_ins_bienes_comunes(p_id_proceso, l_cod_comuna);
+        call reav_ins_lineas(        p_id_proceso, l_cod_comuna);
 
-        call cierra_tarea(p_id_simulacion, l_cod_comuna, 'reav_insert, insert comuna');
+        call cierra_tarea(p_id_proceso, l_cod_comuna, 'reav_insert, insert comuna');
         commit;
     end loop;
     close l_cur_comuna;
 
-    call cierra_tarea(p_id_simulacion, '0', 'reav_insert');
+    call cierra_tarea(p_id_proceso, '0', 'reav_insert');
     commit;
 end;
 //

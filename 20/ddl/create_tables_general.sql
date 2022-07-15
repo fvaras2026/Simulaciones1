@@ -71,7 +71,7 @@ create table exencion
 create table log
 (
     id mediumint not null auto_increment,
-    id_simulacion mediumint,
+    id_proceso mediumint,
     fecha timestamp(6) not null default current_timestamp(6),
     texto varchar(1000),
     primary key (id)

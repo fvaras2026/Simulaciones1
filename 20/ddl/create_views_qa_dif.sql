@@ -15,8 +15,8 @@ drop view if exists v_dif_simulacion cascade;
 /* create views */
 
 create view v_dif_lineas_terreno as
-select sc.id_simulacion_10 sim10,
-       sc.id_simulacion_20 sim20,
+select sc.id_proceso_10 sim10,
+       sc.id_proceso_20 sim20,
        l20.cod_comuna,
        count(*) lineas,
        sum(case when coalesce(l.cod_ah,               '-') != coalesce(l20.cod_ah,               '-') then 1 else 0 end) ah,
@@ -31,21 +31,21 @@ select sc.id_simulacion_10 sim10,
        sum(case when coalesce(round(l.avaluo),         -2) != coalesce(round(l20.avaluo),         -2) then 1 else 0 end) avaluo
   from avaluo20.simulacion_actual sc
   join avaluo20.linea l20
-        on l20.id_simulacion = sc.id_simulacion_20
+        on l20.id_proceso = sc.id_proceso_20
        and l20.tipo_terreno = 1
   join avaluo.sim_linea l
-        on l.id_simulacion = sc.id_simulacion_10
+        on l.id_proceso = sc.id_proceso_10
        and l.rol = l20.rol
        and l.tipo = l20.tipo
        and l.num_linea = l20.num_linea
- group by sc.id_simulacion_10,
-       sc.id_simulacion_20,
+ group by sc.id_proceso_10,
+       sc.id_proceso_20,
        l20.cod_comuna
  order by 1, 2, 3;
 
 create view v_dif_lineas_construccion as
-select sc.id_simulacion_10 sim10,
-       sc.id_simulacion_20 sim20,
+select sc.id_proceso_10 sim10,
+       sc.id_proceso_20 sim20,
        l20.cod_comuna,
        count(*) lineas,
        sum(case when coalesce(l.cod_destino_predio,        '-') != coalesce(l20.cod_destino_predio,        '-') then 1 else 0 end) cod_destino_predio,
@@ -60,21 +60,21 @@ select sc.id_simulacion_10 sim10,
        sum(case when coalesce(round(l.avaluo),              -2) != coalesce(round(l20.avaluo),              -2) then 1 else 0 end) avaluo
   from avaluo20.simulacion_actual sc
   join avaluo20.linea l20
-        on l20.id_simulacion = sc.id_simulacion_20
+        on l20.id_proceso = sc.id_proceso_20
        and l20.tipo_construccion = 1
   join avaluo.sim_linea l
-        on l.id_simulacion = sc.id_simulacion_10
+        on l.id_proceso = sc.id_proceso_10
        and l.rol = l20.rol
        and l.tipo = l20.tipo
        and l.num_linea = l20.num_linea
- group by sc.id_simulacion_10,
-       sc.id_simulacion_20,
+ group by sc.id_proceso_10,
+       sc.id_proceso_20,
        l20.cod_comuna
  order by 1, 2, 3;
 
 create view v_dif_predios as
-select sc.id_simulacion_10 sim10,
-       sc.id_simulacion_20 sim20,
+select sc.id_proceso_10 sim10,
+       sc.id_proceso_20 sim20,
        p20.cod_comuna,
        count(*) predios,
        sum(case when coalesce(p.avaluo_lineas_terreno,         -2) != coalesce(p20.avaluo_terreno,                -2) then 1 else 0 end) terreno,
@@ -109,12 +109,12 @@ select sc.id_simulacion_10 sim10,
        sum(case when coalesce(p.avaluo_bc_prorrateado,         -2) != coalesce(p20.avaluo_bc_prorrateado,         -2) then 1 else 0 end) avaluo_bc_prorrateado
   from avaluo20.simulacion_actual sc
   join avaluo20.predio p20
-        on p20.id_simulacion = sc.id_simulacion_20
+        on p20.id_proceso = sc.id_proceso_20
   join avaluo.sim_predio p
-        on p.id_simulacion = sc.id_simulacion_10
+        on p.id_proceso = sc.id_proceso_10
        and p.rol = p20.rol
- group by sc.id_simulacion_10,
-       sc.id_simulacion_20,
+ group by sc.id_proceso_10,
+       sc.id_proceso_20,
        p20.cod_comuna
  order by 1, 2, 3;
 
@@ -181,8 +181,8 @@ select sim10,
  order by 1, 2, 3;
  
 create view v_dif_contribuciones as
-select sc.id_simulacion_10 sim10,
-       sc.id_simulacion_20 sim20,
+select sc.id_proceso_10 sim10,
+       sc.id_proceso_20 sim20,
        c20.cod_comuna,
        count(*) contribuciones,
        sum(case when coalesce(c.cont_sin_benef_alza_gradual, -2) != coalesce(c20.cuota_sin_benef_alza_gradual, -2) then 1 else 0 end) sin_alzagradual,
@@ -197,12 +197,12 @@ select sc.id_simulacion_10 sim10,
        sum(case when coalesce(c.cont_neta_2,                 -2) != coalesce(c20.cuota_neta2,                  -2) then 1 else 0 end) neta2
   from avaluo20.simulacion_actual sc
   join avaluo20.contribucion c20
-        on c20.id_simulacion = sc.id_simulacion_20
+        on c20.id_proceso = sc.id_proceso_20
   join avaluo.sim_contribuciones2 c
-        on c.id_simulacion = sc.id_simulacion_10
+        on c.id_proceso = sc.id_proceso_10
        and c.rol = c20.rol
- group by sc.id_simulacion_10,
-       sc.id_simulacion_20,
+ group by sc.id_proceso_10,
+       sc.id_proceso_20,
        c20.cod_comuna
  order by 1, 2, 3;
 
@@ -218,7 +218,7 @@ select s.id,
        s.avaluo_cambio_tasa
   from avaluo20.simulacion_actual sc
   join avaluo.simulacion s
-        on s.id = sc.id_simulacion_10
+        on s.id = sc.id_proceso_10
  union
 select s.id,
        s.avaluo_total_anterior,
@@ -231,4 +231,4 @@ select s.id,
        s.avaluo_cambio_tasa
   from avaluo20.simulacion_actual sc
   join avaluo20.simulacion s
-        on s.id = sc.id_simulacion_20;
+        on s.id = sc.id_proceso_20;

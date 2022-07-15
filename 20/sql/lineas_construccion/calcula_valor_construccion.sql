@@ -5,7 +5,7 @@ drop procedure if exists calcula_valor_construccion;
 
 delimiter //
 create procedure calcula_valor_construccion(
-    p_id_simulacion int,
+    p_id_proceso int,
     p_cod_comuna varchar(5)
 ) modifies sql data
 proc_label:
@@ -24,25 +24,25 @@ begin
     --                    * FACTOR_OTROS
     --   SIM_LINEA.AVALUO es una columna calculada
 
-    if tarea_cerrada(p_id_simulacion, p_cod_comuna, 'calcula_valor_construccion') then
+    if tarea_cerrada(p_id_proceso, p_cod_comuna, 'calcula_valor_construccion') then
         leave proc_label;
     end if;
 
-    call inicia_tarea(p_id_simulacion, p_cod_comuna, 'calcula_valor_construccion');
+    call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_valor_construccion');
 
     update linea lin
       join proceso sim
-            on sim.id = p_id_simulacion           
+            on sim.id = p_id_proceso           
       join calidad cal
-            on cal.id_simulacion = p_id_simulacion
+            on cal.id_proceso = p_id_proceso
            and cal.cod_clase = lin.cod_clase
            and cal.calidad = lin.calidad
        set lin.valor_unitario = round(round(cal.valor_uf * sim.factor_linea_construccion * sim.uf) * sim.ipc_desde_creacion)
-     where lin.id_simulacion = p_id_simulacion
+     where lin.id_proceso = p_id_proceso
        and lin.cod_comuna = p_cod_comuna
        and lin.tipo_construccion = 1;
 
-    call cierra_tarea(p_id_simulacion, p_cod_comuna, 'calcula_valor_construccion');
+    call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_valor_construccion');
 end;
 //
 

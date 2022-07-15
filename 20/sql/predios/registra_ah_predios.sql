@@ -13,7 +13,7 @@ delimiter //
 create 
 -- definer = jnavarro 
 procedure registra_ah_predios(
-    p_id_simulacion int
+    p_id_proceso int
 ) modifies sql data
 begin
     declare l_cod_comuna varchar(5);
@@ -36,7 +36,7 @@ begin
             iterate read_loop;
         end if;
 
-        call registra_ah_predios_comuna(p_id_simulacion, l_cod_comuna);
+        call registra_ah_predios_comuna(p_id_proceso, l_cod_comuna);
         commit;
     end loop;
     
@@ -47,50 +47,50 @@ end;
 create 
 -- definer = jnavarro 
 procedure registra_ah_predios_comuna(
-    p_id_simulacion int,
+    p_id_proceso int,
     p_cod_comuna_actual varchar(5)
 ) modifies sql data
 proc_label:
 begin
-    if tarea_cerrada(p_id_simulacion, p_cod_comuna_actual, 'registra_ah_predios_comuna') then
+    if tarea_cerrada(p_id_proceso, p_cod_comuna_actual, 'registra_ah_predios_comuna') then
         leave proc_label;
     end if;
 
-    call inicia_tarea(p_id_simulacion, p_cod_comuna_actual, 'registra_ah_predios_comuna');
+    call inicia_tarea(p_id_proceso, p_cod_comuna_actual, 'registra_ah_predios_comuna');
 
     -- asocia a predio cod_ah de linea de terreno
 
-    call inicia_tarea(p_id_simulacion, p_cod_comuna_actual, 'registra_ah_predios_comuna, update predio.cod_ah desde linea terreno');
+    call inicia_tarea(p_id_proceso, p_cod_comuna_actual, 'registra_ah_predios_comuna, update predio.cod_ah desde linea terreno');
 
     update predio p
       left join (
            select lt.rol,
                   min(lt.cod_ah) cod_ah
              from linea lt
-            where lt.id_simulacion = p_id_simulacion
+            where lt.id_proceso = p_id_proceso
               and lt.cod_comuna = p_cod_comuna_actual
               and lt.tipo_terreno = 1
             group by lt.rol) t
             on t.rol = p.rol  
        set p.cod_ah = t.cod_ah
-     where p.id_simulacion = p_id_simulacion
+     where p.id_proceso = p_id_proceso
        and p.cod_comuna = p_cod_comuna_actual
        and p.cod_ah is null;
 
-    call cierra_tarea(p_id_simulacion, p_cod_comuna_actual, 'registra_ah_predios_comuna, update predio.cod_ah desde linea terreno');
+    call cierra_tarea(p_id_proceso, p_cod_comuna_actual, 'registra_ah_predios_comuna, update predio.cod_ah desde linea terreno');
 
     -- asocia a predio padre cod_ah de parte (hijo)
 
-    call inicia_tarea(p_id_simulacion, p_cod_comuna_actual, 'registra_ah_predios_comuna, update predio.cod_ah desde parte');
+    call inicia_tarea(p_id_proceso, p_cod_comuna_actual, 'registra_ah_predios_comuna, update predio.cod_ah desde parte');
 
     update predio p -- padre
       join predio h -- hijo 1 (con mayor avaluo entre hijos)
-            on h.id_simulacion = p_id_simulacion
+            on h.id_proceso = p_id_proceso
            and h.cod_ah is not null
            and h.tipo = 'PA'
            and h.rol_padre = p.rol
       left join predio h2 -- hijo 2, con mayor avaluo que hijo 1 (para indicar en where que no existe)
-            on h2.id_simulacion = p_id_simulacion
+            on h2.id_proceso = p_id_proceso
            and h2.cod_ah is not null
            and h2.tipo = 'PA'
            and h2.rol_padre = p.rol
@@ -99,32 +99,32 @@ begin
                 (coalesce(h2.avaluo_total, 0) = coalesce(h.avaluo_total, 0) and h2.rol > h.rol)
                ) 
        set p.cod_ah = h.cod_ah
-     where p.id_simulacion = p_id_simulacion
+     where p.id_proceso = p_id_proceso
        and p.cod_comuna = p_cod_comuna_actual
        and p.cod_ah is null
        and p.tipo = 'RP'
        and h2.rol is null;
 
-    call cierra_tarea(p_id_simulacion, p_cod_comuna_actual, 'registra_ah_predios_comuna, update predio.cod_ah desde parte');
+    call cierra_tarea(p_id_proceso, p_cod_comuna_actual, 'registra_ah_predios_comuna, update predio.cod_ah desde parte');
 
     -- asocia a predio cod_ah de bien comun
 
-    call inicia_tarea(p_id_simulacion, p_cod_comuna_actual, 'registra_ah_predios_comuna, update predio.cod_ah desde bien comun');
+    call inicia_tarea(p_id_proceso, p_cod_comuna_actual, 'registra_ah_predios_comuna, update predio.cod_ah desde bien comun');
 
     update predio p
       join bien_comun bc
-            on bc.id_simulacion = p_id_simulacion
+            on bc.id_proceso = p_id_proceso
            and bc.rol_predio = p.rol
       join predio h -- bien comun 1 (con mayor avaluo entre bienes comunes)
-            on h.id_simulacion = p_id_simulacion
+            on h.id_proceso = p_id_proceso
            and h.cod_ah is not null
            and h.tipo = 'BC'
            and h.rol = bc.rol_bien_comun
       left join bien_comun bc2 -- bien comun 2 (con mayor avaluo que bien comun 1, para indicar que no existe)
-            on bc2.id_simulacion = p_id_simulacion
+            on bc2.id_proceso = p_id_proceso
            and bc2.rol_predio = p.rol
       left join predio h2
-            on h2.id_simulacion = p_id_simulacion
+            on h2.id_proceso = p_id_proceso
            and h2.cod_ah is not null
            and h2.tipo = 'BC'
            and h2.rol = bc2.rol_bien_comun
@@ -133,14 +133,14 @@ begin
                 (coalesce(h2.avaluo_total * bc2.factor_prorrateo, 0) = coalesce(h.avaluo_total * bc.factor_prorrateo, 0) and h2.rol > h.rol)
                ) 
        set p.cod_ah = h.cod_ah
-     where p.id_simulacion = p_id_simulacion
+     where p.id_proceso = p_id_proceso
        and p.cod_comuna = p_cod_comuna_actual
        and p.cod_ah is null
        and p.tiene_bien_comun = 1
        and h2.rol is null;
 
-    call cierra_tarea(p_id_simulacion, p_cod_comuna_actual, 'registra_ah_predios_comuna, update predio.cod_ah desde bien comun');
-    call cierra_tarea(p_id_simulacion, p_cod_comuna_actual, 'registra_ah_predios_comuna');
+    call cierra_tarea(p_id_proceso, p_cod_comuna_actual, 'registra_ah_predios_comuna, update predio.cod_ah desde bien comun');
+    call cierra_tarea(p_id_proceso, p_cod_comuna_actual, 'registra_ah_predios_comuna');
 end;
 //
 

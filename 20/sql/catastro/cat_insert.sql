@@ -8,7 +8,7 @@ create
 -- definer = jnavarro 
 procedure cat_insert(
     p_simulacion int,         -- id catastro simulacion informatica
-    inout p_id_simulacion int -- id simulacion catastro (interno)
+    inout p_id_proceso int -- id simulacion catastro (interno)
 )
 modifies sql data
 begin
@@ -27,31 +27,31 @@ begin
 
     set l_tiempo = current_time(3);
 
-    if p_id_simulacion is null then
+    if p_id_proceso is null then
         select max(id)
-          into p_id_simulacion
+          into p_id_proceso
           from proceso
          where simulacion = p_simulacion
            and origen = 'C';
     end if;
 
-    if p_id_simulacion is null then
+    if p_id_proceso is null then
         call insert_simulacion(
                 p_simulacion,
                 p_simulacion,
                 'C', -- origen: catastro
                 'P', -- tipo: poblamiento
                 concat('catastro simulacion ', convert(p_simulacion, char)),
-                p_id_simulacion);
+                p_id_proceso);
     end if;
     
-    call inicia_reinicia_tarea_en_tiempo(p_id_simulacion, '0', 'cat_insert', l_tiempo);
+    call inicia_reinicia_tarea_en_tiempo(p_id_proceso, '0', 'cat_insert', l_tiempo);
     
-    call insert_parametros(p_id_simulacion);
+    call insert_parametros(p_id_proceso);
     commit;
 
     start transaction;
-    call cat_ins_predios(p_id_simulacion);
+    call cat_ins_predios(p_id_proceso);
     commit;
 
     open l_cur_comuna;
@@ -65,24 +65,24 @@ begin
             iterate comuna_loop;
         end if;
 
-        if tarea_cerrada(p_id_simulacion, l_cod_comuna, 'cat_insert, insert comuna') then
+        if tarea_cerrada(p_id_proceso, l_cod_comuna, 'cat_insert, insert comuna') then
             iterate comuna_loop;
         end if;
 
         start transaction;
-        call inicia_tarea(p_id_simulacion, l_cod_comuna, 'cat_insert, insert comuna');
+        call inicia_tarea(p_id_proceso, l_cod_comuna, 'cat_insert, insert comuna');
 
-        call cat_ins_bienes_comunes(p_id_simulacion, l_cod_comuna);
-        call cat_ins_lineas(p_id_simulacion, l_cod_comuna);
+        call cat_ins_bienes_comunes(p_id_proceso, l_cod_comuna);
+        call cat_ins_lineas(p_id_proceso, l_cod_comuna);
 
-        call cierra_tarea(p_id_simulacion, l_cod_comuna, 'cat_insert, insert comuna');
+        call cierra_tarea(p_id_proceso, l_cod_comuna, 'cat_insert, insert comuna');
         commit;
     end loop;
     close l_cur_comuna;
 
     start transaction;
-    call cat_corrige_superficie_lineas(p_id_simulacion);
-    call completa_superficie_predios(p_id_simulacion);
+    call cat_corrige_superficie_lineas(p_id_proceso);
+    call completa_superficie_predios(p_id_proceso);
     commit;
 
     set l_done := false;
@@ -97,25 +97,25 @@ begin
             iterate comuna_loop_2;
         end if;
 
-        if tarea_cerrada(p_id_simulacion, l_cod_comuna, 'cat_insert, update comuna') then
+        if tarea_cerrada(p_id_proceso, l_cod_comuna, 'cat_insert, update comuna') then
             iterate comuna_loop_2;
         end if;
 
         start transaction;
-        call inicia_tarea(p_id_simulacion, l_cod_comuna, 'cat_insert, update comuna');
+        call inicia_tarea(p_id_proceso, l_cod_comuna, 'cat_insert, update comuna');
 
-        call registra_superficie_partes(p_id_simulacion, l_cod_comuna);
-        call registra_factores_predios_comuna(p_id_simulacion, l_cod_comuna);
-        call registra_factor_exencion(p_id_simulacion, l_cod_comuna);
-        call registra_destino_predio_lineas_comuna(p_id_simulacion, l_cod_comuna);
+        call registra_superficie_partes(p_id_proceso, l_cod_comuna);
+        call registra_factores_predios_comuna(p_id_proceso, l_cod_comuna);
+        call registra_factor_exencion(p_id_proceso, l_cod_comuna);
+        call registra_destino_predio_lineas_comuna(p_id_proceso, l_cod_comuna);
 
-        call cierra_tarea(p_id_simulacion, l_cod_comuna, 'cat_insert, update comuna');
+        call cierra_tarea(p_id_proceso, l_cod_comuna, 'cat_insert, update comuna');
         commit;
     end loop;        
     close l_cur_comuna;
 
     start transaction;
-    call cierra_tarea(p_id_simulacion, '0', 'cat_insert');
+    call cierra_tarea(p_id_proceso, '0', 'cat_insert');
     commit;
 end;
 //

@@ -10,7 +10,7 @@ select 10 version,
        sum(p.avaluo_total) avaluo_total,
        sum(p.avaluo_exento) avaluo_exento
   from avaluo.sim_predio p
- where p.id_simulacion = 101
+ where p.id_proceso = 101
    and p.cod_comuna_actual in ('01201',   -- Iquique
                                '01211',   -- Alto Hospicio
                                '03201',   -- Copiapo
@@ -25,7 +25,7 @@ select 20 version,
        sum(avaluo_total) avaluo_total,
        sum(avaluo_exento) avaluo_exento
   from avaluo20.predio
- where id_simulacion = 8
+ where id_proceso = 8
  group by cod_comuna) x20
 
     on x20.cod_comuna = x10.cod_comuna
@@ -39,12 +39,12 @@ select p.cod_comuna_actual cod_comuna,
        count(*)
   from avaluo.sim_predio p
   join avaluo20.predio p20
-        on p20.id_simulacion = 8
+        on p20.id_proceso = 8
        and p20.rol = p.rol 
        and (coalesce(p20.factor_altura, -2) != coalesce(p.factor_altura, -2) or
             coalesce(p20.cod_excepcion, '-') != coalesce(p.cod_excepcion, '-') or
             coalesce(p20.factor_excepcion, -2) != coalesce(p.factor_excepcion, -2))
- where p.id_simulacion = 101
+ where p.id_proceso = 101
    and p.cod_comuna_actual in ('01201',   -- Iquique
                                '01211',   -- Alto Hospicio
                                '03201',   -- Copiapo
@@ -58,11 +58,11 @@ select p.cod_comuna_actual cod_comuna,
        count(*)
   from avaluo.sim_predio p
   join avaluo20.predio p20
-        on p20.id_simulacion = 8
+        on p20.id_proceso = 8
        and p20.rol = p.rol 
        and (coalesce(p20.cod_exencion, '-') != coalesce(p.cod_exencion, '-') or
             coalesce(p20.factor_exencion, -2) != coalesce(p.factor_exencion, -2))
- where p.id_simulacion = 101
+ where p.id_proceso = 101
    and p.cod_comuna_actual in ('01201',   -- Iquique
                                '01211',   -- Alto Hospicio
                                '03201',   -- Copiapo
@@ -76,10 +76,10 @@ select p.cod_comuna_actual cod_comuna,
        count(*)
   from avaluo.sim_predio p
   join avaluo20.predio p20
-        on p20.id_simulacion = 8
+        on p20.id_proceso = 8
        and p20.rol = p.rol 
        and coalesce(p20.cod_ah, '-') != coalesce(p.cod_ah, '-')
- where p.id_simulacion = 101
+ where p.id_proceso = 101
    and p.cod_comuna_actual in ('01201',   -- Iquique
                                '01211',   -- Alto Hospicio
                                '03201',   -- Copiapo
@@ -93,13 +93,13 @@ select p.cod_comuna_actual cod_comuna,
        count(*)
   from avaluo.sim_predio p
   join avaluo20.predio p20
-        on p20.id_simulacion = 8
+        on p20.id_proceso = 8
        and p20.rol = p.rol 
        and (coalesce(p20.rol_bc, '-') != coalesce(p.rol_bc, '-') or
             coalesce(p20.factor_prorrateo_bc, -2) != coalesce(p.factor_prorrateo_bc, -2) or
             coalesce(p20.avaluo_bc, -2) != coalesce(p.avaluo_bc, -2) or
             coalesce(p20.avaluo_bc_prorrateado, -2) != coalesce(p.avaluo_bc_prorrateado, -2))
- where p.id_simulacion = 101
+ where p.id_proceso = 101
    and p.cod_comuna_actual in ('01201',   -- Iquique
                                '01211',   -- Alto Hospicio
                                '03201',   -- Copiapo
@@ -119,7 +119,7 @@ select 10 version,
        sum(p.avaluo_total) avaluo_total,
        sum(p.avaluo_exento) avaluo_exento
   from avaluo.sim_predio p
- where p.id_simulacion = 101
+ where p.id_proceso = 101
    and p.cod_comuna_actual in ('01201',   -- Iquique
                                '01211',   -- Alto Hospicio
                                '03201',   -- Copiapo
@@ -135,7 +135,7 @@ select 20 version,
        sum(avaluo_total) avaluo_total,
        sum(avaluo_exento) avaluo_exento
   from avaluo20.predio
- where id_simulacion = 10
+ where id_proceso = 10
  group by cod_comuna
  order by 2, 1;
 
@@ -146,12 +146,12 @@ select p.rol,
        p.factor_excepcion, p20.factor_excepcion
   from avaluo.sim_predio p
   join avaluo20.predio p20
-        on p20.id_simulacion = 8
+        on p20.id_proceso = 8
        and p20.rol = p.rol 
        and (coalesce(p20.factor_altura, -2) != coalesce(p.factor_altura, -2) or
             coalesce(p20.cod_excepcion, '-') != coalesce(p.cod_excepcion, '-') or
             coalesce(p20.factor_excepcion, -2) != coalesce(p.factor_excepcion, -2))
- where p.id_simulacion = 101
+ where p.id_proceso = 101
    and p.cod_comuna_actual = '01201'
  limit 20;
 
@@ -162,7 +162,7 @@ select lt.rol,
        lt.cod_excepcion,
        lt.factor_excepcion
   from avaluo20.linea lt
- where lt.id_simulacion = 8
+ where lt.id_proceso = 8
    and lt.rol = '012010008500001'
    and lt.tipo_terreno = 1;
 
@@ -182,11 +182,11 @@ select p.rol,
        p.factor_exencion, p20.factor_exencion
   from avaluo.sim_predio p
   join avaluo20.predio p20
-        on p20.id_simulacion = 8
+        on p20.id_proceso = 8
        and p20.rol = p.rol 
        and (coalesce(p20.cod_exencion, '-') != coalesce(p.cod_exencion, '-') or
             coalesce(p20.factor_exencion, -2) != coalesce(p.factor_exencion, -2))
- where p.id_simulacion = 101
+ where p.id_proceso = 101
    and p.cod_comuna_actual = '01201'
  limit 20;
 
@@ -197,10 +197,10 @@ select p.rol,
        p20.cod_ah
   from avaluo.sim_predio p
   join avaluo20.predio p20
-        on p20.id_simulacion = 8
+        on p20.id_proceso = 8
        and p20.rol = p.rol 
        and coalesce(p20.cod_ah, '-') != coalesce(p.cod_ah, '-')
- where p.id_simulacion = 101
+ where p.id_proceso = 101
    and p.cod_comuna_actual = '03201'
  limit 20;
 
@@ -221,12 +221,12 @@ select p.rol,
        p.avaluo_bc_prorrateado, p20.avaluo_bc_prorrateado
   from avaluo.sim_predio p
   join avaluo20.predio p20
-        on p20.id_simulacion = 8
+        on p20.id_proceso = 8
        and p20.rol = p.rol 
        and (coalesce(p20.rol_bc, '-') != coalesce(p.rol_bc, '-') or
             coalesce(p20.factor_prorrateo_bc, -2) != coalesce(p.factor_prorrateo_bc, -2) or
             coalesce(p20.avaluo_bc, -2) != coalesce(p.avaluo_bc, -2) or
             coalesce(p20.avaluo_bc_prorrateado, -2) != coalesce(p.avaluo_bc_prorrateado, -2))
- where p.id_simulacion = 101
+ where p.id_proceso = 101
    and p.cod_comuna_actual = '05301'
  limit 20;

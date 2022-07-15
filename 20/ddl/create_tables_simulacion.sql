@@ -2,8 +2,8 @@ use avaluo20;
 
 -- drop tables
 
-drop table if exists simulacion cascade;
-drop table if exists simulacion_actual cascade;
+drop table if exists proceso cascade;
+drop table if exists proceso_actual cascade;
 drop table if exists eac_operacion cascade;
 drop table if exists eac_base cascade;
 drop table if exists eac cascade;
@@ -34,18 +34,18 @@ create table eac_operacion
     primary key (eac)
 );
 
-create table simulacion
+create table proceso
 (
     id mediumint not null auto_increment,
 
     -- simulacion informatica, o identificador logico interno si es de avaluaciones
     simulacion decimal(4,0) not null default -1,
 
-    -- simulacion catastro asociado (TODO: deberia ser id_simulacion_catastro, y obtenerse automaticamente al procesar!)
-    simulacion_catastro mediumint,
+    -- simulacion catastro asociado (TODO: deberia ser id_proceso_catastro, y obtenerse automaticamente al procesar!)
+    proceso_catastro mediumint,
 
     -- id simulacion avaluo, en caso que se trate de una simulacion de tasas de contribuciones
-    id_simulacion_avaluo mediumint,
+    id_proceso_avaluo mediumint,
 
     eac varchar(10) not null,
     
@@ -93,22 +93,23 @@ create table simulacion
     unique (eac, origen, simulacion)
 );
 
-create table simulacion_actual
+create table proceso_actual
 (
-    id_simulacion_10 mediumint,
-    id_simulacion_20 mediumint
+    id_proceso_10 mediumint,
+    id_proceso_20 mediumint
 );
 
-create table tarea(
+create table tarea
+(
     id int not null auto_increment,
-    id_simulacion mediumint not null,
+    id_proceso mediumint not null,
     cod_comuna varchar(5) not null,
     tarea varchar(500) not null,
     inicio datetime(3) not null,
     fin datetime(3),
     duracion int as (round(timestampdiff(microsecond, inicio, fin) / 1000)),
     primary key (id),
-    unique (id_simulacion, cod_comuna, tarea)
+    unique (id_proceso, cod_comuna, tarea)
 );
 
 
@@ -124,7 +125,7 @@ alter table eac_base
     references eac (eac) 
     on delete no action on update no action;
 
-alter table simulacion 
+alter table proceso 
  add constraint fk_simeac
     foreign key (eac) references eac (eac) 
     on delete cascade on update no action;

@@ -17,7 +17,7 @@ select 10 as version,
        s.avaluo_cambio_tasa
   from avaluo20.simulacion_actual sa
   join avaluo.simulacion s
-        on s.id = sa.id_simulacion_10
+        on s.id = sa.id_proceso_10
  union all
 select 20 as version,
        s.id,
@@ -32,7 +32,7 @@ select 20 as version,
        s.avaluo_cambio_tasa
   from avaluo20.simulacion_actual sa
   join avaluo20.simulacion s
-        on s.id = sa.id_simulacion_20;
+        on s.id = sa.id_proceso_20;
 
 -- query que genera filas 12 a 14
 create view qa.v_impacto2 as
@@ -48,9 +48,9 @@ select 10 as version,
        sum(p.avaluo_lineas_construccion) avaluo_construccion             -- fila 14, reavaluo
   from avaluo20.simulacion_actual sa
   join avaluo.simulacion s
-        on s.id = sa.id_simulacion_10
+        on s.id = sa.id_proceso_10
   join avaluo.sim_predio p
-        on p.id_simulacion = s.id
+        on p.id_proceso = s.id
        and p.ano_vigencia_desde < 2022 -- eac.ano
        -- and p.tipo not in ('PA', 'BC') -- se reemplaza esta condicion para calzar con Informática
        and p.num_predio < '70000'
@@ -70,9 +70,9 @@ select 20 as version,
        sum(p.avaluo_construccion) avaluo_construccion                    -- fila 14, reavaluo
   from avaluo20.simulacion_actual sa
   join avaluo20.simulacion s
-        on s.id = sa.id_simulacion_20
+        on s.id = sa.id_proceso_20
   join avaluo20.predio p
-        on p.id_simulacion = s.id
+        on p.id_proceso = s.id
        and p.ano_vigencia_desde < 2022 -- eac.ano
        -- and p.tipo not in ('PA', 'BC') -- se reemplaza esta condicion para calzar con Informática
        and p.num_predio < '70000'
@@ -91,14 +91,14 @@ select 10 as version,
        sum(c.cont_neta_1_final) cuota_neta_simulada    -- contribucion neta, columna "simulado" (filas 16 y 17)
   from avaluo20.simulacion_actual sa
   join avaluo.simulacion s
-        on s.id = sa.id_simulacion_10
+        on s.id = sa.id_proceso_10
   join avaluo.sim_predio p
-        on p.id_simulacion = s.id
+        on p.id_proceso = s.id
        and p.ano_vigencia_desde < 2022 -- eac.ano
        -- and p.tipo not in ('PA', 'BC') -- se reemplaza esta condicion para calzar con Informática
        and p.num_predio < '70000'
   join avaluo.sim_contribuciones2 c
-        on c.id_simulacion = s.id
+        on c.id_proceso = s.id
        and c.rol = p.rol 
  group by s.id,
        s.simulacion,
@@ -113,14 +113,14 @@ select 20 as version,
        sum(c.cuota_neta1) cuota_neta_simulada          -- contribucion neta, columna "simulado" (filas 16 y 17)
   from avaluo20.simulacion_actual sa
   join avaluo20.simulacion s
-        on s.id = sa.id_simulacion_20
+        on s.id = sa.id_proceso_20
   join avaluo20.predio p
-        on p.id_simulacion = s.id
+        on p.id_proceso = s.id
        and p.ano_vigencia_desde < 2022 -- eac.ano
        -- and p.tipo not in ('PA', 'BC') -- se reemplaza esta condicion para calzar con Informática
        and p.num_predio < '70000'
   join avaluo20.contribucion c
-        on c.id_simulacion = s.id
+        on c.id_proceso = s.id
        and c.rol = p.rol 
  group by s.id,
        s.simulacion,

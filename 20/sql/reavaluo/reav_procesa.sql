@@ -9,7 +9,7 @@ delimiter //
 create 
 -- definer = jnavarro
 procedure reav_procesa(
-    p_id_simulacion int
+    p_id_proceso int
 ) modifies sql data
 proc_label:
 begin
@@ -26,13 +26,13 @@ begin
     start transaction;
     
     -- por ahora, para poder invocar reav_procesa
-    update tarea set fin = null where id_simulacion = p_id_simulacion and tarea = 'reav_procesa';
+    update tarea set fin = null where id_proceso = p_id_proceso and tarea = 'reav_procesa';
     
-    if tarea_cerrada(p_id_simulacion, '0', 'reav_procesa') then
+    if tarea_cerrada(p_id_proceso, '0', 'reav_procesa') then
         leave proc_label;
     end if;
 
-    call inicia_reinicia_tarea(p_id_simulacion, '0', 'reav_procesa');
+    call inicia_reinicia_tarea(p_id_proceso, '0', 'reav_procesa');
     commit;
     
     -- ciclo por comuna
@@ -47,45 +47,45 @@ begin
             iterate comuna_loop;
         end if;
 
-        if tarea_cerrada(p_id_simulacion, l_cod_comuna, 'reav_procesa, calculo avaluo comuna') then
+        if tarea_cerrada(p_id_proceso, l_cod_comuna, 'reav_procesa, calculo avaluo comuna') then
             iterate comuna_loop;
         end if;
 
         start transaction;
-        call inicia_tarea(p_id_simulacion, l_cod_comuna, 'reav_procesa, calculo avaluo comuna');
+        call inicia_tarea(p_id_proceso, l_cod_comuna, 'reav_procesa, calculo avaluo comuna');
 
         -- registra datos terreno: cod_ah, cod_excepcion_ext, factor_excepcion_ext, factor_guia_terreno_ext
-        call registra_datos_linea_terreno(     p_id_simulacion, l_cod_comuna);
+        call registra_datos_linea_terreno(     p_id_proceso, l_cod_comuna);
 
         -- registra ah predios (desde linea terreno, parte, o bien comun)
-        call registra_ah_predios_comuna(       p_id_simulacion, l_cod_comuna);
+        call registra_ah_predios_comuna(       p_id_proceso, l_cod_comuna);
 
         -- calcula factores de terreno
-        call calcula_factor_altura(            p_id_simulacion, l_cod_comuna);
-        call calcula_factor_frente_fondo(      p_id_simulacion, l_cod_comuna);
-        call calcula_factor_superficie(        p_id_simulacion, l_cod_comuna);
-        call calcula_valor_terreno(            p_id_simulacion, l_cod_comuna);
+        call calcula_factor_altura(            p_id_proceso, l_cod_comuna);
+        call calcula_factor_frente_fondo(      p_id_proceso, l_cod_comuna);
+        call calcula_factor_superficie(        p_id_proceso, l_cod_comuna);
+        call calcula_valor_terreno(            p_id_proceso, l_cod_comuna);
 
         -- calcula factores de construccion
-        call calcula_factor_comercial(         p_id_simulacion, l_cod_comuna);
-        call calcula_factor_comunal(           p_id_simulacion, l_cod_comuna);
-        call calcula_factor_condicion_especial(p_id_simulacion, l_cod_comuna);
-        call calcula_factor_depreciacion(      p_id_simulacion, l_cod_comuna);
-        call calcula_valor_construccion(       p_id_simulacion, l_cod_comuna);
+        call calcula_factor_comercial(         p_id_proceso, l_cod_comuna);
+        call calcula_factor_comunal(           p_id_proceso, l_cod_comuna);
+        call calcula_factor_condicion_especial(p_id_proceso, l_cod_comuna);
+        call calcula_factor_depreciacion(      p_id_proceso, l_cod_comuna);
+        call calcula_valor_construccion(       p_id_proceso, l_cod_comuna);
 
         -- calcula avaluo predios
-        call calcula_avaluo_total(             p_id_simulacion, l_cod_comuna);
-        call calcula_avaluo_bienes_comunes(    p_id_simulacion, l_cod_comuna);
-        call calcula_avaluo_partes(            p_id_simulacion, l_cod_comuna);
+        call calcula_avaluo_total(             p_id_proceso, l_cod_comuna);
+        call calcula_avaluo_bienes_comunes(    p_id_proceso, l_cod_comuna);
+        call calcula_avaluo_partes(            p_id_proceso, l_cod_comuna);
 
-        call cierra_tarea(p_id_simulacion, l_cod_comuna, 'reav_procesa, calculo avaluo comuna');
+        call cierra_tarea(p_id_proceso, l_cod_comuna, 'reav_procesa, calculo avaluo comuna');
         commit;
     end loop;
     close l_cur_comuna;
 
     -- calcula montos proyectados
     start transaction;
-    call calcula_avaluo_proyectado(p_id_simulacion);
+    call calcula_avaluo_proyectado(p_id_proceso);
     commit;
 
     -- ciclo por comuna
@@ -101,45 +101,35 @@ begin
             iterate comuna_loop_2;
         end if;
 
-        if tarea_cerrada(p_id_simulacion, l_cod_comuna, 'reav_procesa, calculo contribuciones comuna') then
+        if tarea_cerrada(p_id_proceso, l_cod_comuna, 'reav_procesa, calculo contribuciones comuna') then
             iterate comuna_loop_2;
         end if;
 
         start transaction;
-        call inicia_tarea(p_id_simulacion, l_cod_comuna, 'reav_procesa, calculo contribuciones comuna');
+        call inicia_tarea(p_id_proceso, l_cod_comuna, 'reav_procesa, calculo contribuciones comuna');
 
         -- calcula avaluo exento predios
-        call calcula_factor_exencion_comuna(     p_id_simulacion, l_cod_comuna);
-        call calcula_avaluo_exento_anterior(     p_id_simulacion, l_cod_comuna);
-        call calcula_avaluo_exento(              p_id_simulacion, l_cod_comuna);
+        call calcula_factor_exencion_comuna(     p_id_proceso, l_cod_comuna);
+        call calcula_avaluo_exento_anterior(     p_id_proceso, l_cod_comuna);
+        call calcula_avaluo_exento(              p_id_proceso, l_cod_comuna);
         
         -- calcula contribuciones
-        call calcula_cuota_comparacion(          p_id_simulacion, l_cod_comuna);
-        call calcula_sobretasa(                  p_id_simulacion, l_cod_comuna);
-commit;
-start transaction;
-        call insert_contribuciones(              p_id_simulacion, l_cod_comuna);
-commit;
-start transaction;
+        call calcula_cuota_comparacion(          p_id_proceso, l_cod_comuna);
+        call calcula_sobretasa(                  p_id_proceso, l_cod_comuna);
+        call insert_contribuciones(              p_id_proceso, l_cod_comuna);
 
         -- completa informacion de predios para reportes SAS
-        call registra_ah_predios_comuna(         p_id_simulacion, l_cod_comuna);
-commit;
-start transaction;
-        call registra_factores_predios_comuna(   p_id_simulacion, l_cod_comuna);
-commit;
-start transaction;
-        call registra_bien_comun_predios_comuna( p_id_simulacion, l_cod_comuna);
-commit;
-start transaction;
+        call registra_ah_predios_comuna(         p_id_proceso, l_cod_comuna);
+        call registra_factores_predios_comuna(   p_id_proceso, l_cod_comuna);
+        call registra_bien_comun_predios_comuna( p_id_proceso, l_cod_comuna);
 
-        call cierra_tarea(p_id_simulacion, l_cod_comuna, 'reav_procesa, calculo contribuciones comuna');
+        call cierra_tarea(p_id_proceso, l_cod_comuna, 'reav_procesa, calculo contribuciones comuna');
         commit;
     end loop;
     close l_cur_comuna;
 
     start transaction;
-    call cierra_tarea(p_id_simulacion, '0', 'reav_procesa');
+    call cierra_tarea(p_id_proceso, '0', 'reav_procesa');
     commit;
 end;
 //

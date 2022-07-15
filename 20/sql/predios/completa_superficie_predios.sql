@@ -7,28 +7,28 @@ delimiter //
 create 
 -- definer = jnavarro 
 procedure completa_superficie_predios(
-    p_id_simulacion int
+    p_id_proceso int
 )
 modifies sql data
 proc_label:
 begin
-    if tarea_cerrada(p_id_simulacion, '0', 'completa_superficie_predios') then
+    if tarea_cerrada(p_id_proceso, '0', 'completa_superficie_predios') then
         leave proc_label;
     end if;
 
-    call inicia_tarea(p_id_simulacion, '0', 'completa_superficie_predios');
+    call inicia_tarea(p_id_proceso, '0', 'completa_superficie_predios');
 
     -- para predios con superficie null
     update predio p
        set p.superficie = (select coalesce(sum(l.superficie), 0)
                              from linea l
-                            where l.id_simulacion = p_id_simulacion
+                            where l.id_proceso = p_id_proceso
                               and l.rol = p.rol
                               and l.tipo_terreno = 1)
-     where p.id_simulacion = p_id_simulacion
+     where p.id_proceso = p_id_proceso
        and p.superficie is null;
  
-    call cierra_tarea(p_id_simulacion, '0', 'completa_superficie_predios');
+    call cierra_tarea(p_id_proceso, '0', 'completa_superficie_predios');
 end;
 //
 

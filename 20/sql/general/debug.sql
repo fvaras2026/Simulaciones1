@@ -8,7 +8,7 @@ delimiter //
 create 
 -- definer = jnavarro 
 procedure debug(
-    p_id_simulacion int,
+    p_id_proceso int,
     p_cod_comuna varchar(5),
     p_prefijo varchar(100)
 )
@@ -20,10 +20,10 @@ begin
         select p.factor_exencion
           into l_factor
           from avaluo20.predio p
-         where p.id_simulacion = p_id_simulacion
+         where p.id_proceso = p_id_proceso
            and p.rol = '012010016900501';
     
-        insert into log(id_simulacion, texto) values(p_id_simulacion, 
+        insert into log(id_proceso, texto) values(p_id_proceso, 
                                                      concat(p_prefijo,
                                                             ' - factor exencion rol 012010016900501: ', 
                                                             cast(l_factor as char(10))));

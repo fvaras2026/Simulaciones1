@@ -11,7 +11,7 @@ delimiter //
 create 
 -- definer = jnavarro 
 procedure registra_destino_predio_lineas(
-    p_id_simulacion int
+    p_id_proceso int
 ) modifies sql data
 begin
     declare l_cod_comuna varchar(5);
@@ -34,7 +34,7 @@ begin
             iterate read_loop;
         end if;
 
-        call registra_destino_predio_lineas_comuna(p_id_simulacion, l_cod_comuna);
+        call registra_destino_predio_lineas_comuna(p_id_proceso, l_cod_comuna);
         commit;
     end loop;
     
@@ -45,26 +45,26 @@ end;
 create 
 -- definer = jnavarro 
 procedure registra_destino_predio_lineas_comuna(
-    p_id_simulacion int,
+    p_id_proceso int,
     p_cod_comuna_actual varchar(5)
 ) modifies sql data
 proc_label:
 begin
-    if tarea_cerrada(p_id_simulacion, p_cod_comuna_actual, 'registra_destino_predio_lineas_comuna') then
+    if tarea_cerrada(p_id_proceso, p_cod_comuna_actual, 'registra_destino_predio_lineas_comuna') then
         leave proc_label;
     end if;
 
-    call inicia_reinicia_tarea(p_id_simulacion, p_cod_comuna_actual, 'registra_destino_predio_lineas_comuna');
+    call inicia_reinicia_tarea(p_id_proceso, p_cod_comuna_actual, 'registra_destino_predio_lineas_comuna');
 
     update linea l
       join predio p
-            on p.id_simulacion = p_id_simulacion
+            on p.id_proceso = p_id_proceso
            and p.rol = l.rol 
        set l.cod_destino_predio = p.cod_destino 
-     where l.id_simulacion = p_id_simulacion
+     where l.id_proceso = p_id_proceso
        and l.cod_comuna = p_cod_comuna_actual;
 
-    call cierra_tarea(p_id_simulacion, p_cod_comuna_actual, 'registra_destino_predio_lineas_comuna');
+    call cierra_tarea(p_id_proceso, p_cod_comuna_actual, 'registra_destino_predio_lineas_comuna');
 end;
 //
 

@@ -8,7 +8,7 @@ delimiter //
 create 
 -- definer = jnavarro 
 procedure cat_ins_predios(
-    p_id_simulacion int
+    p_id_proceso int
 )
 modifies sql data
 proc_label:
@@ -21,11 +21,11 @@ begin
       order by cod_comuna;
     declare continue handler for not found set l_done = true;
 
-    if tarea_cerrada(p_id_simulacion, '0', 'cat_ins_predios') then
+    if tarea_cerrada(p_id_proceso, '0', 'cat_ins_predios') then
         leave proc_label;
     end if;
 
-    call inicia_reinicia_tarea(p_id_simulacion, '0', 'cat_ins_predios');
+    call inicia_reinicia_tarea(p_id_proceso, '0', 'cat_ins_predios');
 
     open l_cur_comuna;
     read_loop: loop
@@ -38,14 +38,14 @@ begin
             iterate read_loop;
         end if;
 
-        call cat_ins_predios_comuna(p_id_simulacion, l_cod_comuna);
+        call cat_ins_predios_comuna(p_id_proceso, l_cod_comuna);
         commit;
     end loop;
     
     close l_cur_comuna;
 
-    insert into log(id_simulacion, texto) values(p_id_simulacion, 'cat_ins_predios() realizado');
-    call cierra_tarea(p_id_simulacion, '0', 'cat_ins_predios');
+    insert into log(id_proceso, texto) values(p_id_proceso, 'cat_ins_predios() realizado');
+    call cierra_tarea(p_id_proceso, '0', 'cat_ins_predios');
     commit;
 end;
 //
@@ -53,20 +53,20 @@ end;
 create 
 -- definer = jnavarro 
 procedure cat_ins_predios_comuna(
-    p_id_simulacion int,
+    p_id_proceso int,
     p_cod_comuna_cnp varchar(5)
 )
 modifies sql data
 proc_label:
 begin
-    if tarea_cerrada(p_id_simulacion, p_cod_comuna_cnp, 'cat_ins_predios_comuna') then
+    if tarea_cerrada(p_id_proceso, p_cod_comuna_cnp, 'cat_ins_predios_comuna') then
         leave proc_label;
     end if;
 
-    call inicia_reinicia_tarea(p_id_simulacion, p_cod_comuna_cnp, 'cat_ins_predios_comuna');
+    call inicia_reinicia_tarea(p_id_proceso, p_cod_comuna_cnp, 'cat_ins_predios_comuna');
 
     insert into predio(
-           id_simulacion,
+           id_proceso,
            rol,
            cod_comuna,
            manzana,
@@ -104,7 +104,7 @@ begin
            hay_reavaluo,
            hay_sobretasa
            )
-    select p_id_simulacion,
+    select p_id_proceso,
            concat(p.de_cmn_cnp, p.de_mnz_cnp, p.de_prd_cnp) as rol,
            coalesce(rcc.cod_comuna_actual, p.de_cmn_cnp),
            coalesce(rcc.manzana_actual, p.de_mnz_cnp),
@@ -149,14 +149,14 @@ begin
            0  -- hay sobretasa
       from avaluo20_stage.stg_predio p
       join proceso s
-            on s.id = p_id_simulacion
+            on s.id = p_id_proceso
       left join avaluo20.rol_cambio_comuna rcc
             on rcc.cod_comuna_cnp = p.de_cmn_cnp
            and rcc.manzana_cnp = p.de_mnz_cnp
            and rcc.num_predio_cnp = p.de_prd_cnp
      where p.de_cmn_cnp = p_cod_comuna_cnp;
 
-    call cierra_tarea(p_id_simulacion, p_cod_comuna_cnp, 'cat_ins_predios_comuna');
+    call cierra_tarea(p_id_proceso, p_cod_comuna_cnp, 'cat_ins_predios_comuna');
 end;
 //
 

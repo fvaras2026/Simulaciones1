@@ -11,15 +11,15 @@ queryLineas = '''
 select p.nombre as prueba, l. *
   from avaluo20.prueba p
   join avaluo20.linea l
-        on l.id_simulacion = p.id_simulacion
+        on l.id_proceso = p.id_proceso
        and l.rol = p.rol
  union
 select p.nombre as prueba, l. *
   from avaluo20.prueba p
   join avaluo20.linea l
-        on l.id_simulacion = ?
+        on l.id_proceso = ?
        and l.rol = p.rol
- order by prueba, rol, tipo, num_linea, id_simulacion
+ order by prueba, rol, tipo, num_linea, id_proceso
 '''
 
 
@@ -27,15 +27,15 @@ queryPredios = '''
 select pr.nombre as prueba, p.*
   from avaluo20.prueba pr
   join avaluo20.predio p
-        on p.id_simulacion = pr.id_simulacion
+        on p.id_proceso = pr.id_proceso
        and p.rol = pr.rol
  union
 select pr.nombre as prueba, p.*
   from avaluo20.prueba pr
   join avaluo20.predio p
-        on p.id_simulacion = ?
+        on p.id_proceso = ?
        and p.rol = pr.rol
- order by prueba, rol, id_simulacion
+ order by prueba, rol, id_proceso
 '''
 
 
@@ -43,15 +43,15 @@ queryContribuciones = '''
 select pr.nombre as prueba, c.*
   from avaluo20.prueba pr
   join avaluo20.contribucion c
-        on c.id_simulacion = pr.id_simulacion
+        on c.id_proceso = pr.id_proceso
        and c.rol = pr.rol
  union
 select pr.nombre as prueba, c.*
   from avaluo20.prueba pr
   join avaluo20.contribucion c
-        on c.id_simulacion = ?
+        on c.id_proceso = ?
        and c.rol = pr.rol
- order by prueba, rol, id_simulacion
+ order by prueba, rol, id_proceso
 '''
 
 
@@ -75,8 +75,8 @@ def lee_registros(connection, query):
         else:
             registro = Registro(prueba, rol, tipo, linea)
             registros[key] = registro
-        id_simulacion = row['id_simulacion']
-        if id_simulacion == id_result:
+        id_proceso = row['id_proceso']
+        if id_proceso == id_result:
             registro.resultado = row
         else:
             registro.esperado = row

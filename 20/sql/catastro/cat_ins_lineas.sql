@@ -7,20 +7,20 @@ delimiter //
 create 
 -- definer = jnavarro 
 procedure cat_ins_lineas(
-    p_id_simulacion int,
+    p_id_proceso int,
     p_cod_comuna varchar(5)
 )
 modifies sql data
 proc_label:
 begin
-    if tarea_cerrada(p_id_simulacion, p_cod_comuna, 'cat_ins_lineas') then
+    if tarea_cerrada(p_id_proceso, p_cod_comuna, 'cat_ins_lineas') then
         leave proc_label;
     end if;
 
-    call inicia_tarea(p_id_simulacion, p_cod_comuna, 'cat_ins_lineas');
+    call inicia_tarea(p_id_proceso, p_cod_comuna, 'cat_ins_lineas');
 
     insert into linea(
-           id_simulacion,
+           id_proceso,
            eac_base,
            rol,
            cod_comuna,
@@ -51,7 +51,7 @@ begin
            factor_otros_ext,
            cod_condicion,
            avaluo_ext)
-    select p_id_simulacion,
+    select p_id_proceso,
            l.dec_cod_eac,
            concat(l.dec_cmn_cnp, l.dec_mnz_cnp, l.dec_prd_cnp) as rol,
            p.cod_comuna,
@@ -86,11 +86,11 @@ begin
            l.dec_avaluo
       from avaluo20_stage.stg_linea l
       join avaluo20.predio p
-            on p.id_simulacion = p_id_simulacion
+            on p.id_proceso = p_id_proceso
            and p.rol = concat(l.dec_cmn_cnp, l.dec_mnz_cnp, l.dec_prd_cnp) 
      where l.dec_cmn_cnp = p_cod_comuna;
  
-    call cierra_tarea(p_id_simulacion, p_cod_comuna, 'cat_ins_lineas');
+    call cierra_tarea(p_id_proceso, p_cod_comuna, 'cat_ins_lineas');
 end;
 //
 

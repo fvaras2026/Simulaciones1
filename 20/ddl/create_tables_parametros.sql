@@ -31,55 +31,55 @@ drop table if exists area_homogenea cascade;
 
 create table area_homogenea
 (
-    id_simulacion mediumint not null default -1,
+    id_proceso mediumint not null default -1,
     cod_comuna varchar(5) not null,
     cod_ah varchar(6) not null,
     nombre_ah varchar(100) not null,
     factor decimal(8,2) not null,
     superficie_maxima decimal(12,2) not null,
     valor_uf decimal(10,4) not null,
-    primary key (id_simulacion, cod_comuna, cod_ah)
+    primary key (id_proceso, cod_comuna, cod_ah)
 );
 
 create table beneficio_adulto_mayor
 (
-    id_simulacion mediumint not null default -1,
+    id_proceso mediumint not null default -1,
     rol varchar(15) not null,
     contribucion_neta decimal(20,0) not null,
     contribucion_adicional decimal(20,0) not null,
     contribucion_sobretasa decimal(20,0) not null,
-    primary key (id_simulacion, rol)
+    primary key (id_proceso, rol)
 );
 
 -- predios exentos de sobretasa
 create table brsimsobretasa
 (
-    id_simulacion mediumint not null default -1,
+    id_proceso mediumint not null default -1,
     rol varchar(15) not null,
-    primary key (id_simulacion, rol)
+    primary key (id_proceso, rol)
 );
 
 -- predios con sobretasa
 create table brtmpnosne
 (
-    id_simulacion mediumint not null default -1,
+    id_proceso mediumint not null default -1,
     rol varchar(15) not null,
-    primary key (id_simulacion, rol)
+    primary key (id_proceso, rol)
 );
 
 create table calidad
 (
-    id_simulacion mediumint not null default -1,
+    id_proceso mediumint not null default -1,
     cod_clase varchar(5) not null,
     calidad decimal(2,0) not null,
     valor_uf decimal(10,4) not null,
     descripcion varchar(100) not null,
-    primary key (id_simulacion, cod_clase, calidad)
+    primary key (id_proceso, cod_clase, calidad)
 );
 
 create table calidad_linea
 (
-    id_simulacion mediumint not null default -1,
+    id_proceso mediumint not null default -1,
     cod_comuna varchar(5),
     manzana varchar(5),
     rol varchar(15),
@@ -92,35 +92,35 @@ create table calidad_linea
     _rol varchar(15) as (coalesce(rol, '_')),
     _num_linea decimal(4,0) as (coalesce(num_linea, -1)),
     
-    unique (id_simulacion, _cod_comuna, _manzana, _rol, _num_linea)
+    unique (id_proceso, _cod_comuna, _manzana, _rol, _num_linea)
 );
 
-alter table calidad_linea add index idx_callin_lin(id_simulacion, rol, num_linea);
+alter table calidad_linea add index idx_callin_lin(id_proceso, rol, num_linea);
 
 create table clase
 (
-    id_simulacion mediumint not null default -1,
+    id_proceso mediumint not null default -1,
     cod_clase varchar(5) not null,
     tipo varchar(1) not null check (tipo in ('C','S')) comment 'C (construccion), S (suelo)',
     depreciacion decimal(8,4) not null,
     max_depreciacion decimal(8,4) not null,
     descripcion varchar(100) not null,
-    primary key (id_simulacion, cod_clase)
+    primary key (id_proceso, cod_clase)
 );
 
-alter table clase add index idx_clase_sim(id_simulacion);
+alter table clase add index idx_clase_sim(id_proceso);
 
 create table comuna_grupo_comunal
 (
-    id_simulacion mediumint not null default -1,
+    id_proceso mediumint not null default -1,
     cod_comuna varchar(5) not null,
     cod_grupo_comunal varchar(5) not null,
-    primary key (id_simulacion, cod_comuna, cod_grupo_comunal)
+    primary key (id_proceso, cod_comuna, cod_grupo_comunal)
 );
 
 create table datos_linea_terreno
 (
-    id_simulacion mediumint not null default -1,
+    id_proceso mediumint not null default -1,
     cod_comuna varchar(5),
     manzana varchar(5),
     rol varchar(15),
@@ -137,62 +137,62 @@ create table datos_linea_terreno
     _rol varchar(15) as (coalesce(rol, '_')),
     _num_linea decimal(4,0) as (coalesce(num_linea, -1)),
     
-    unique (id_simulacion, _cod_comuna, _manzana, _rol, _num_linea)
+    unique (id_proceso, _cod_comuna, _manzana, _rol, _num_linea)
 );
 
-alter table datos_linea_terreno add index idx_dalite_rol(id_simulacion, rol);
-alter table datos_linea_terreno add index idx_dalite_sim(id_simulacion);
-alter table datos_linea_terreno add index idx_dalite_aho(id_simulacion, cod_comuna, cod_ah);
+alter table datos_linea_terreno add index idx_dalite_rol(id_proceso, rol);
+alter table datos_linea_terreno add index idx_dalite_sim(id_proceso);
+alter table datos_linea_terreno add index idx_dalite_aho(id_proceso, cod_comuna, cod_ah);
 
 -- se alimenta de archivo BRTMPREBDFL2
 create table dfl2
 (
-    id_simulacion mediumint not null default -1,
+    id_proceso mediumint not null default -1,
     rol varchar(15),
     fraccion_dfl2 decimal(5,4),
-    primary key (id_simulacion, rol)
+    primary key (id_proceso, rol)
 );
 
 create table exencion_predio
 (
-    id_simulacion mediumint not null default -1,
+    id_proceso mediumint not null default -1,
     rol varchar(15) not null,
     cod_exencion varchar(5) not null,
     factor_exencion decimal(4,2) not null,
-    primary key (id_simulacion, rol, cod_exencion)
+    primary key (id_proceso, rol, cod_exencion)
 );
 
 -- se alimenta de archivo BRSNECOEF
 create table factor_ah
 (
-    id_simulacion mediumint not null default -1,
+    id_proceso mediumint not null default -1,
     cod_ah varchar(6) not null,
     factor decimal(5,2) not null,
-    primary key (id_simulacion, cod_ah)
+    primary key (id_proceso, cod_ah)
 );
 
 create table factor_altura
 (
-    id_simulacion mediumint not null default -1,
+    id_proceso mediumint not null default -1,
     cod_comuna varchar(5) not null,
     cod_ah varchar(6) not null,
     piso_desde decimal(3,0) not null,
     piso_hasta decimal(3,0),
     factor decimal(5,2) not null,
-    primary key (id_simulacion, cod_comuna, cod_ah, piso_desde)
+    primary key (id_proceso, cod_comuna, cod_ah, piso_desde)
 );
 
 create table factor_avaluo_global
 (
-    id_simulacion mediumint not null default -1,
+    id_proceso mediumint not null default -1,
     eac_origen varchar(10) not null,
     factor decimal(5,2) not null,
-    primary key (id_simulacion, eac_origen)
+    primary key (id_proceso, eac_origen)
 );
 
 create table factor_comercial
 (
-    id_simulacion mediumint not null default -1,
+    id_proceso mediumint not null default -1,
     cod_comuna varchar(5),
     manzana varchar(5),
     rol varchar(15),
@@ -206,23 +206,23 @@ create table factor_comercial
     _rol varchar(15) as (coalesce(rol, '_')),
     _num_linea decimal(4,0) as (coalesce(num_linea, -1)),
     
-    unique (id_simulacion, _cod_comuna, _manzana, _rol, _num_linea)
+    unique (id_proceso, _cod_comuna, _manzana, _rol, _num_linea)
 );
 
-alter table factor_comercial add index idx_fcomer_lin(id_simulacion, rol, num_linea);
+alter table factor_comercial add index idx_fcomer_lin(id_proceso, rol, num_linea);
 
 create table factor_frente_fondo
 (
-    id_simulacion mediumint not null default -1,
+    id_proceso mediumint not null default -1,
     inicio_cuo decimal(8,3) not null,
     fin_cuo decimal(8,3),
     factor decimal(5,2) not null,
-    primary key (id_simulacion, inicio_cuo)
+    primary key (id_proceso, inicio_cuo)
 );
 
 create table factor_predio_ah
 (
-    id_simulacion mediumint not null default -1,
+    id_proceso mediumint not null default -1,
     cod_comuna varchar(5),
     cod_ah varchar(6),
     manzana varchar(5),
@@ -237,77 +237,77 @@ create table factor_predio_ah
     _manzana varchar(5) as (coalesce(manzana, '_')),
     _rol varchar(15) as (coalesce(rol, '_')),
     
-    unique (id_simulacion, _cod_comuna, _cod_ah, _manzana, _rol)
+    unique (id_proceso, _cod_comuna, _cod_ah, _manzana, _rol)
 );
 
 create table factor_superficie
 (
-    id_simulacion mediumint not null default -1,
+    id_proceso mediumint not null default -1,
     cod_comuna varchar(5) not null,
     cod_ah varchar(6) not null,
     superficie_desde decimal(9) not null,
     superficie_hasta decimal(9),
     factor decimal(5,2) not null,
-    primary key (id_simulacion, cod_comuna, cod_ah, superficie_desde)
+    primary key (id_proceso, cod_comuna, cod_ah, superficie_desde)
 );
 
 create table grupo_comunal
 (
-    id_simulacion mediumint not null default -1,
+    id_proceso mediumint not null default -1,
     cod_grupo_comunal varchar(5) not null,
     factor decimal(5,2) not null,
-    primary key (id_simulacion, cod_grupo_comunal)
+    primary key (id_proceso, cod_grupo_comunal)
 );
 
 create table mapeo_clase_calidad
 (
-    id_simulacion_origen mediumint not null,
+    id_proceso_origen mediumint not null,
     cod_clase_origen varchar(5) not null,
     calidad_origen decimal(2,0) not null,
-    id_simulacion mediumint not null default -1,
+    id_proceso mediumint not null default -1,
     cod_clase varchar(5) not null,
     calidad decimal(2,0) not null,
-    primary key (id_simulacion_origen, cod_clase_origen, calidad_origen, id_simulacion)
+    primary key (id_proceso_origen, cod_clase_origen, calidad_origen, id_proceso)
 );
 
-alter table mapeo_clase_calidad add index idx_mpclca_sim(id_simulacion);
+alter table mapeo_clase_calidad add index idx_mpclca_sim(id_proceso);
 
 create table piso_comuna
 (
-    id_simulacion mediumint not null default -1,
+    id_proceso mediumint not null default -1,
     cod_comuna varchar(5) not null,
     piso decimal(3,0) not null,
-    primary key (id_simulacion, cod_comuna)
+    primary key (id_proceso, cod_comuna)
 );
 
 create table tasa_comuna
 (
-    id_simulacion mediumint not null default -1,
+    id_proceso mediumint not null default -1,
     cod_comuna varchar(5) not null,
     tasa decimal(5,3) not null,
-    primary key (id_simulacion, cod_comuna)
+    primary key (id_proceso, cod_comuna)
 );
 
 create table tasa_contribucion
 (
-    id_simulacion mediumint not null default -1,
+    id_proceso mediumint not null default -1,
     cod_comuna varchar(5),
     cod_destino varchar(5),
     desde_avaluo decimal(20,0),
     hasta_avaluo decimal(20,0),
     tasa decimal(5,3) not null,
-    unique key (id_simulacion, cod_comuna, cod_destino, hasta_avaluo)
+    unique key (id_proceso, cod_comuna, cod_destino, hasta_avaluo)
 );
 
 -- TODO: simplificar: cod_ubicacion debe estar en area_homogenea,
 --       y esta tabla debe tener prefijo stg_
 create table ubicacion_ah
 (
-    id_simulacion mediumint not null default -1,
+    id_proceso mediumint not null default -1,
     cod_comuna varchar(5) not null,
     cod_ah varchar(6) not null,
     cod_ubicacion varchar(5) not null,
-    primary key (id_simulacion, cod_comuna, cod_ah)
+    primary key (id_proceso, cod_comuna, cod_ah)
 );
 
 -- create foreign keys
@@ -320,20 +320,20 @@ alter table area_homogenea
 
 alter table area_homogenea 
  add constraint fk_ahosim 
-    foreign key (id_simulacion) 
-    references simulacion (id) 
+    foreign key (id_proceso) 
+    references proceso (id) 
     on delete cascade on update no action;
 
 alter table beneficio_adulto_mayor 
  add constraint fk_bamsim
-    foreign key (id_simulacion) 
-    references simulacion (id) 
+    foreign key (id_proceso) 
+    references proceso (id) 
     on delete cascade on update no action;
 
 alter table calidad 
  add constraint fk_calcla
-    foreign key (id_simulacion, cod_clase) 
-    references clase (id_simulacion, cod_clase) 
+    foreign key (id_proceso, cod_clase) 
+    references clase (id_proceso, cod_clase) 
     on delete cascade on update no action;
 
 alter table calidad_linea 
@@ -344,14 +344,14 @@ alter table calidad_linea
 
 alter table calidad_linea 
  add constraint fk_calsim
-    foreign key (id_simulacion) 
-    references simulacion (id) 
+    foreign key (id_proceso) 
+    references proceso (id) 
     on delete cascade on update no action;
 
 alter table clase 
  add constraint fk_clasim
-    foreign key (id_simulacion) 
-    references simulacion (id) 
+    foreign key (id_proceso) 
+    references proceso (id) 
     on delete cascade on update no action;
 
 alter table comuna_grupo_comunal 
@@ -362,8 +362,8 @@ alter table comuna_grupo_comunal
 
 alter table comuna_grupo_comunal 
  add constraint fk_cgcgcm
-    foreign key (id_simulacion, cod_grupo_comunal) 
-    references grupo_comunal (id_simulacion, cod_grupo_comunal) 
+    foreign key (id_proceso, cod_grupo_comunal) 
+    references grupo_comunal (id_proceso, cod_grupo_comunal) 
     on delete cascade on update no action;
 
 alter table exencion_predio 
@@ -374,8 +374,8 @@ alter table exencion_predio
 
 alter table exencion_predio 
  add constraint fk_expsim
-    foreign key (id_simulacion) 
-    references simulacion (id) 
+    foreign key (id_proceso) 
+    references proceso (id) 
     on delete cascade on update no action;
 
 alter table factor_altura 
@@ -386,8 +386,8 @@ alter table factor_altura
 
 alter table factor_altura 
  add constraint fk_falsim
-    foreign key (id_simulacion) 
-    references simulacion (id) 
+    foreign key (id_proceso) 
+    references proceso (id) 
     on delete no action on update no action;
 
 alter table factor_avaluo_global 
@@ -398,8 +398,8 @@ alter table factor_avaluo_global
 
 alter table factor_avaluo_global 
  add constraint fk_fagsim
-    foreign key (id_simulacion) 
-    references simulacion (id) 
+    foreign key (id_proceso) 
+    references proceso (id) 
     on delete cascade on update no action;
 
 alter table factor_comercial 
@@ -410,20 +410,20 @@ alter table factor_comercial
 
 alter table factor_comercial 
  add constraint fk_fcmsim
-    foreign key (id_simulacion) 
-    references simulacion (id) 
+    foreign key (id_proceso) 
+    references proceso (id) 
     on delete cascade on update no action;
 
 alter table factor_frente_fondo 
  add constraint fk_fffsim
-    foreign key (id_simulacion) 
-    references simulacion (id) 
+    foreign key (id_proceso) 
+    references proceso (id) 
     on delete cascade on update no action;
 
 alter table factor_predio_ah 
  add constraint fk_fpaaho
-    foreign key (id_simulacion, cod_comuna, cod_ah) 
-    references area_homogenea (id_simulacion, cod_comuna, cod_ah) 
+    foreign key (id_proceso, cod_comuna, cod_ah) 
+    references area_homogenea (id_proceso, cod_comuna, cod_ah) 
     on delete cascade on update no action;
 
 alter table factor_predio_ah 
@@ -434,8 +434,8 @@ alter table factor_predio_ah
 
 alter table factor_predio_ah 
  add constraint fk_fpasim
-    foreign key (id_simulacion) 
-    references simulacion (id) 
+    foreign key (id_proceso) 
+    references proceso (id) 
     on delete cascade on update no action;
 
 alter table factor_superficie 
@@ -446,32 +446,32 @@ alter table factor_superficie
 
 alter table factor_superficie 
  add constraint fk_fsusim
-    foreign key (id_simulacion) 
-    references simulacion (id) 
+    foreign key (id_proceso) 
+    references proceso (id) 
     on delete cascade on update no action;
 
 alter table grupo_comunal 
  add constraint fk_gcosim
-    foreign key (id_simulacion) 
-    references simulacion (id) 
+    foreign key (id_proceso) 
+    references proceso (id) 
     on delete cascade on update no action;
 
 alter table mapeo_clase_calidad 
  add constraint fk_mccsim
-    foreign key (id_simulacion_origen) 
-    references simulacion (id) 
+    foreign key (id_proceso_origen) 
+    references proceso (id) 
     on delete no action on update no action;
 
 alter table mapeo_clase_calidad 
  add constraint fk_mcccal
-    foreign key (id_simulacion, cod_clase, calidad) 
-    references calidad (id_simulacion, cod_clase, calidad) 
+    foreign key (id_proceso, cod_clase, calidad) 
+    references calidad (id_proceso, cod_clase, calidad) 
     on delete cascade on update no action;
 
 alter table mapeo_clase_calidad 
  add constraint fk_mcccor
-    foreign key (id_simulacion_origen, cod_clase_origen, calidad_origen) 
-    references calidad (id_simulacion, cod_clase, calidad) 
+    foreign key (id_proceso_origen, cod_clase_origen, calidad_origen) 
+    references calidad (id_proceso, cod_clase, calidad) 
     on delete cascade on update no action;
 
 alter table piso_comuna 
@@ -482,6 +482,6 @@ alter table piso_comuna
 
 alter table piso_comuna 
  add constraint fk_picsim
-    foreign key (id_simulacion) 
-    references simulacion (id) 
+    foreign key (id_proceso) 
+    references proceso (id) 
     on delete cascade on update no action;

@@ -9,20 +9,20 @@ delimiter //
 create 
 -- definer = jnavarro 
 procedure reavinf_ins_contribuciones(
-    p_id_simulacion int,
+    p_id_proceso int,
     p_cod_comuna varchar(5)
 )
 modifies sql data
 proc_label:
 begin
-    if tarea_cerrada(p_id_simulacion, p_cod_comuna, 'reavinf_ins_contribuciones') then
+    if tarea_cerrada(p_id_proceso, p_cod_comuna, 'reavinf_ins_contribuciones') then
         leave proc_label;
     end if;
 
-    call inicia_tarea(p_id_simulacion, p_cod_comuna, 'reavinf_ins_contribuciones');
+    call inicia_tarea(p_id_proceso, p_cod_comuna, 'reavinf_ins_contribuciones');
 
     insert into avaluo20.contribucion(
-           id_simulacion,
+           id_proceso,
            rol,
            cod_comuna,
            manzana,
@@ -55,7 +55,7 @@ begin
            cuota_neta2_ext,
            cuota2_concepto,
            cuota2_ext)
-    select p_id_simulacion,
+    select p_id_proceso,
            coalesce(concat(c.cnt_comuna_cnp, c.cnt_manzana_cnp, c.cnt_predio_cnp),
                     rcc.rol_cnp, 
                     concat(c.cnt_comuna_actual, c.cnt_manzana_actual, c.cnt_predio_actual)),
@@ -94,7 +94,7 @@ begin
       left join avaluo20.rol_cambio_comuna rcc
             on rcc.rol_actual = concat(c.cnt_comuna_actual, c.cnt_manzana_actual, c.cnt_predio_actual)
       left join avaluo20.predio p
-            on p.id_simulacion = p_id_simulacion
+            on p.id_proceso = p_id_proceso
            and p.rol = coalesce(concat(c.cnt_comuna_cnp, c.cnt_manzana_cnp, c.cnt_predio_cnp),
                                 rcc.rol_cnp, 
                                 concat(c.cnt_comuna_actual, c.cnt_manzana_actual, c.cnt_predio_actual))
@@ -102,7 +102,7 @@ begin
  
     insert into avaluo20.log(texto) values(concat('insert into avaluo20.contribucion realizado, comuna ', p_cod_comuna));
 
-    call cierra_tarea(p_id_simulacion, p_cod_comuna, 'reavinf_ins_contribuciones');
+    call cierra_tarea(p_id_proceso, p_cod_comuna, 'reavinf_ins_contribuciones');
 end;
 //
 

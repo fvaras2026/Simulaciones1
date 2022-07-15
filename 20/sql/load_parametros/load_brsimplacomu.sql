@@ -1,7 +1,7 @@
 use avaluo20;
 
 delete from ubicacion_ah
- where id_simulacion = -1;
+ where id_proceso = -1;
 
 commit;
 

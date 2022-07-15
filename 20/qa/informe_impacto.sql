@@ -18,7 +18,7 @@ select sum(p.avaluo_total_anterior) avaluo_total_anterior,               -- fila
        sum(p.avaluo_construccion_anterior) avaluo_construccion_anterior, -- fila 14, vigente
        sum(p.avaluo_construccion) avaluo_construccion                    -- fila 14, reavaluo
   from predio p
- where p.id_simulacion = 8
+ where p.id_proceso = 8
    and p.ano_vigencia_desde < 2022 -- eac.ano
    -- and p.tipo not in ('PA', 'BC') -- se reemplaza esta condicion para calzar con Informática
    and p.num_predio < '70000';
@@ -29,9 +29,9 @@ select sum(c.cnt_pre_cuota_compara) cuota_comparacion, -- cuota comparacion, col
        sum(c.cont_neta_1_final) cuota_neta_simulada    -- contribucion neta, columna "simulado" (filas 16 y 17)
   from sim_contribuciones2 c
   join sim_predio p
-        on p.id_simulacion = 101
+        on p.id_proceso = 101
        and p.rol = c.rol
        and p.ano_vigencia_desde < 2022 -- eac.ano
        -- and p.tipo not in ('PA', 'BC') -- importante omitir esta condicion para calzar con Informática
                                          -- (quizas esto refleje un error de Informatica)
- where c.id_simulacion = 101;
+ where c.id_proceso = 101;

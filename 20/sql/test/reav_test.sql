@@ -11,12 +11,12 @@ create
 -- definer = jnavarro
 procedure reav_test(
     -- out p_simulacion int,
-    -- out p_id_simulacion int
+    -- out p_id_proceso int
 ) modifies sql data
 proc_label:
 begin
     declare l_simulacion int;
-    declare l_id_simulacion int;
+    declare l_id_proceso int;
     declare l_tiempo datetime(3);
 
     set autocommit = 0;
@@ -26,69 +26,69 @@ begin
     set l_tiempo = current_time(3);
     
     -- completa bienes comunes si es necesario
-    insert into prueba(id_simulacion, rol, nombre)
+    insert into prueba(id_proceso, rol, nombre)
     select distinct
-           pr.id_simulacion,
+           pr.id_proceso,
            bc.rol_bien_comun,
            case when pbc.cod_destino = 'H' then 'bien comun, habitacional' else 'bien comun, no habitacional' end as nombre
       from prueba pr
       join predio p
-            on p.id_simulacion = pr.id_simulacion
+            on p.id_proceso = pr.id_proceso
            and p.rol = pr.rol
            and p.tiene_bien_comun = 1
       join bien_comun bc
-            on bc.id_simulacion = pr.id_simulacion
+            on bc.id_proceso = pr.id_proceso
            and bc.rol_predio = p.rol
       join predio pbc
-            on pbc.id_simulacion = pr.id_simulacion
+            on pbc.id_proceso = pr.id_proceso
            and pbc.rol = bc.rol_bien_comun
       left join prueba prbc
-            on prbc.id_simulacion = pr.id_simulacion
+            on prbc.id_proceso = pr.id_proceso
            and prbc.rol = bc.rol_bien_comun
-     where prbc.id_simulacion is null;
+     where prbc.id_proceso is null;
      
     -- completa partes si es necesario
-    insert into prueba(id_simulacion, rol, nombre)
+    insert into prueba(id_proceso, rol, nombre)
     select distinct
-           pr.id_simulacion,
+           pr.id_proceso,
            pa.rol,
            case when pa.cod_destino = 'H' then 'parte, habitacional' else 'parte, no habitacional' end as nombre
       from prueba pr
       join predio p
-            on p.id_simulacion = pr.id_simulacion
+            on p.id_proceso = pr.id_proceso
            and p.rol = pr.rol
            and p.tipo = 'RP'
       join predio pa
-            on pa.id_simulacion = pr.id_simulacion
+            on pa.id_proceso = pr.id_proceso
            and pa.rol_padre = pr.rol
            and pa.tipo = 'PA'
       left join prueba ppa
-            on ppa.id_simulacion = pr.id_simulacion
+            on ppa.id_proceso = pr.id_proceso
            and ppa.rol = pa.rol
-     where ppa.id_simulacion is null;
+     where ppa.id_proceso is null;
      
-    call reav_insert(get_simulacion_catastro(), 1 /* test */, l_simulacion, l_id_simulacion);
+    call reav_insert(get_proceso_catastro(), 1 /* test */, l_simulacion, l_id_proceso);
     
-    call inicia_reinicia_tarea_en_tiempo(l_id_simulacion, '0', 'reav_test', l_tiempo);
+    call inicia_reinicia_tarea_en_tiempo(l_id_proceso, '0', 'reav_test', l_tiempo);
     commit;
     
     start transaction;
-    call reav_procesa(l_id_simulacion);
+    call reav_procesa(l_id_proceso);
     commit;
 
     start transaction;
-    call cierra_tarea(l_id_simulacion, '0', 'reav_test');
+    call cierra_tarea(l_id_proceso, '0', 'reav_test');
     commit;
     
     -- set p_simulacion := l_simulacion;
-    -- set p_id_simulacion := l_id_simulacion;
+    -- set p_id_proceso := l_id_proceso;
 end;
 
 create 
 -- definer = jnavarro
 procedure delete_tests() modifies sql data
 begin
-    declare l_id_simulacion int;
+    declare l_id_proceso int;
     declare l_done int default false;
     declare l_cur_simulaciones cursor for
      select id
@@ -100,12 +100,12 @@ begin
     -- ciclo por comuna
     open l_cur_simulaciones;
     simulaciones_loop: loop
-        fetch l_cur_simulaciones into l_id_simulacion;
+        fetch l_cur_simulaciones into l_id_proceso;
         if l_done then
             leave simulaciones_loop;
         end if;
 
-        call delete_simulacion(l_id_simulacion);
+        call delete_simulacion(l_id_proceso);
     end loop;
     close l_cur_simulaciones;
 end;

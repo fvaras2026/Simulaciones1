@@ -2,7 +2,7 @@ use avaluo20;
 
 delete 
   from factor_ah
- where id_simulacion = -1;
+ where id_proceso = -1;
 
 load data infile 'import/PLANOS_USUARIO/BRSNECOEF.txt' 
 into table factor_ah
@@ -21,10 +21,10 @@ commit;
 -- se actualiza area_homogenea, por si este script se ejecutara con independencia del resto
 update area_homogenea a
   join factor_ah f
-        on f.id_simulacion = -1
+        on f.id_proceso = -1
        and f.cod_ah = a.cod_ah
    set a.factor = f.factor
- where a.id_simulacion = -1;
+ where a.id_proceso = -1;
   
 insert into log(texto) values('load_brsnecoef.sql: update area_homogenea realizado');
 commit;

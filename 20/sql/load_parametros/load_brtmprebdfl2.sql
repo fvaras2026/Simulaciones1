@@ -1,6 +1,6 @@
 use avaluo20;
 
-delete from dfl2 where id_simulacion = -1;
+delete from dfl2 where id_proceso = -1;
 commit;
 
 load data infile 'import/PLANOS_USUARIO/BRTMPREBDFL2.txt' 

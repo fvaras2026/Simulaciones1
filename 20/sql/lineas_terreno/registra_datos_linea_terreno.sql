@@ -7,7 +7,7 @@ delimiter //
 create 
 -- definer = jnavarro 
 procedure registra_datos_linea_terreno(
-    p_id_simulacion int,
+    p_id_proceso int,
     p_cod_comuna varchar(5)
 ) modifies sql data
 proc_label:
@@ -24,25 +24,25 @@ begin
     -- COD_EXCEPCION, FACTOR_EXCEPCION y FACTOR_GUIA_TERRENO se sobre-escriben desde 
     -- FACTOR_PREDIO_AH, con match (manzana,predio)
 
-    if tarea_cerrada(p_id_simulacion, p_cod_comuna, 'registra_datos_linea_terreno') then
+    if tarea_cerrada(p_id_proceso, p_cod_comuna, 'registra_datos_linea_terreno') then
         leave proc_label;
     end if;
 
-    call inicia_tarea(p_id_simulacion, p_cod_comuna, 'registra_datos_linea_terreno');
+    call inicia_tarea(p_id_proceso, p_cod_comuna, 'registra_datos_linea_terreno');
 
     -- se registra cod_ah y factor excepcional desde datos_linea_terreno
     update linea l
       left join datos_linea_terreno dlt_lin -- configurado a nivel de predio
-            on dlt_lin.id_simulacion = p_id_simulacion
+            on dlt_lin.id_proceso = p_id_proceso
            and dlt_lin.rol = l.rol_actual
            and dlt_lin.num_linea = l.num_linea
       left join datos_linea_terreno dlt_pre -- configurado a nivel de predio
-            on dlt_pre.id_simulacion = p_id_simulacion
+            on dlt_pre.id_proceso = p_id_proceso
            and dlt_pre.rol = l.rol_actual
            and dlt_pre.num_linea is null
       left join datos_linea_terreno dlt_man -- configurado a nivel de manzana
-            on dlt_man.id_simulacion = p_id_simulacion
-           and dlt_man._cod_comuna = l.cod_comuna -- se usa _cod_comuna, ..., para usar el indice de unique (id_simulacion, _cod_comuna, etc.)
+            on dlt_man.id_proceso = p_id_proceso
+           and dlt_man._cod_comuna = l.cod_comuna -- se usa _cod_comuna, ..., para usar el indice de unique (id_proceso, _cod_comuna, etc.)
            and dlt_man._manzana = l.manzana
            and dlt_man._rol = '_' -- rol is null
        set l.cod_ah                  = coalesce(dlt_lin.cod_ah,
@@ -59,14 +59,14 @@ begin
                                                 dlt_pre.factor_guia_terreno,
                                                 dlt_man.factor_guia_terreno, 
                                                 1)
-     where l.id_simulacion = p_id_simulacion
+     where l.id_proceso = p_id_proceso
        and l.cod_comuna = p_cod_comuna
        and l.tipo_terreno = 1
-       and (dlt_lin.id_simulacion is not null or
-            dlt_pre.id_simulacion is not null or
-            dlt_man.id_simulacion is not null);
+       and (dlt_lin.id_proceso is not null or
+            dlt_pre.id_proceso is not null or
+            dlt_man.id_proceso is not null);
 
-    call cierra_tarea(p_id_simulacion, p_cod_comuna, 'registra_datos_linea_terreno');
+    call cierra_tarea(p_id_proceso, p_cod_comuna, 'registra_datos_linea_terreno');
 end;
 //
 

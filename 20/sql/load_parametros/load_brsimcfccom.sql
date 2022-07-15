@@ -4,7 +4,7 @@ use avaluo20;
 
 delete 
   from factor_comercial
- where id_simulacion = -1;
+ where id_proceso = -1;
 
 load data infile 'import/PLANOS_USUARIO/BRSIMCFCCOM.txt' 
 into table factor_comercial

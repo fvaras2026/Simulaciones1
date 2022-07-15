@@ -8,7 +8,7 @@ delimiter //
 create 
 -- definer = jnavarro 
 procedure calcula_cuota_comparacion(
-    p_id_simulacion int,
+    p_id_proceso int,
     p_cod_comuna varchar(5)
 ) modifies sql data
 proc_label:
@@ -42,20 +42,20 @@ begin
     --  12 (eriazo - sne) |          X |      1.131 |                                    
     --  14                |      0.933 |      1.088 | 131.591.830 |            47.360.490 |                199.931
 
-    if tarea_cerrada(p_id_simulacion, p_cod_comuna, 'calcula_cuota_comparacion') then
+    if tarea_cerrada(p_id_proceso, p_cod_comuna, 'calcula_cuota_comparacion') then
         leave proc_label;
     end if;
 
-    call inicia_tarea(p_id_simulacion, p_cod_comuna, 'calcula_cuota_comparacion');
+    call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_comparacion');
 
     -- TODO: falta calcular/registrar cont_cuota1_concepto, cont_cuota2_concepto
     
-    call inicia_tarea(p_id_simulacion, p_cod_comuna, 'calcula_cuota_comparacion, update predio.cuota_comparacion');
+    call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_comparacion, update predio.cuota_comparacion');
 
     -- se calcula cuota de comparacion (inicial) y cuota sin beneficio alza gradual (tope)
     update predio p
       join proceso s
-            on s.id = p_id_simulacion
+            on s.id = p_id_proceso
        set p.cuota_comparacion = 
                case when cod_destino = 'H' then
                         p.tasa_menor_anterior
@@ -120,33 +120,33 @@ begin
                     end
                     * 0.01 -- tasas son porcentajes
                     * 0.5  -- cuota semestral
-     where p.id_simulacion = p_id_simulacion
+     where p.id_proceso = p_id_proceso
        and p.cod_comuna = p_cod_comuna
        and p.tipo not in ('BC', 'PA');
 
-    call cierra_tarea(p_id_simulacion, p_cod_comuna, 'calcula_cuota_comparacion, update predio.cuota_comparacion');
+    call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_comparacion, update predio.cuota_comparacion');
 
     -- se calcula cuota base = max(cuota_comparacion, cuota_base_minima)
 
-    call inicia_tarea(p_id_simulacion, p_cod_comuna, 'calcula_cuota_comparacion, update predio.cuota_base');
+    call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_comparacion, update predio.cuota_base');
 
     update predio p
       join proceso s
-            on s.id = p_id_simulacion
+            on s.id = p_id_proceso
        set p.cuota_base = greatest(p.cuota_comparacion, s.cuota_base_minima * s.ipc_desde_creacion)
-     where p.id_simulacion = p_id_simulacion
+     where p.id_proceso = p_id_proceso
        and p.cod_comuna = p_cod_comuna
        and p.tipo not in ('BC', 'PA');
     
-    call cierra_tarea(p_id_simulacion, p_cod_comuna, 'calcula_cuota_comparacion, update predio.cuota_base');
-    call cierra_tarea(p_id_simulacion, p_cod_comuna, 'calcula_cuota_comparacion');
+    call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_comparacion, update predio.cuota_base');
+    call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_comparacion');
 end;
 //
 
 create 
 -- definer = jnavarro 
 function cuota_comparacion(
-    p_id_simulacion int,
+    p_id_proceso int,
     p_rol varchar(15)
 ) returns decimal(20,0) deterministic
 begin
@@ -176,8 +176,8 @@ begin
       into l_cuota_comparacion
       from predio p
       join proceso s
-            on s.id = p_id_simulacion
-     where p.id_simulacion = p_id_simulacion
+            on s.id = p_id_proceso
+     where p.id_proceso = p_id_proceso
        and p.rol = p_rol;
 
     return l_cuota_comparacion;

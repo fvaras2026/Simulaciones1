@@ -13,7 +13,7 @@ select 10 version,
   join avaluo.predio_eac pe
         on pe.eac = '14'
        and pe.rol = p.rol 
- where p.id_simulacion = 101
+ where p.id_proceso = 101
    and p.cod_comuna_actual in ('01201',   -- Iquique
                                '01211',   -- Alto Hospicio
                                '03201',   -- Copiapo
@@ -28,7 +28,7 @@ select 20 version,
        sum(avaluo_total) avaluo_total,
        sum(avaluo_exento) avaluo_exento
   from avaluo20.predio
- where id_simulacion = 7
+ where id_proceso = 7
  group by cod_comuna) x20
     on x20.cod_comuna = x10.cod_comuna
    and (x20.avaluo_terreno != x10.avaluo_terreno or
@@ -49,7 +49,7 @@ select 10 version,
   join avaluo.predio_eac pe
         on pe.eac = '14'
        and pe.rol = p.rol 
- where p.id_simulacion = 101
+ where p.id_proceso = 101
    and p.cod_comuna_actual in ('01201',   -- Iquique
                                '01211',   -- Alto Hospicio
                                '03201',   -- Copiapo
@@ -64,6 +64,6 @@ select 20 version,
        sum(avaluo_total) avaluo_total,
        sum(avaluo_exento) avaluo_exento
   from avaluo20.predio
- where id_simulacion = 7
+ where id_proceso = 7
  group by cod_comuna
  order by 2, 1;

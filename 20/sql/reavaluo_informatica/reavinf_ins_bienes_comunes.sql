@@ -9,32 +9,32 @@ delimiter //
 create 
 -- definer = jnavarro 
 procedure reavinf_ins_bienes_comunes(
-    p_id_simulacion int,
+    p_id_proceso int,
     p_cod_comuna varchar(5)
 )
 modifies sql data
 proc_label:
 begin
-    if tarea_cerrada(p_id_simulacion, p_cod_comuna, 'reavinf_ins_bienes_comunes') then
+    if tarea_cerrada(p_id_proceso, p_cod_comuna, 'reavinf_ins_bienes_comunes') then
         leave proc_label;
     end if;
 
-    call inicia_tarea(p_id_simulacion, p_cod_comuna, 'reavinf_ins_bienes_comunes');
+    call inicia_tarea(p_id_proceso, p_cod_comuna, 'reavinf_ins_bienes_comunes');
 
     insert into bien_comun(
-           id_simulacion,
+           id_proceso,
            rol_predio,
            rol_bien_comun,
            factor_prorrateo
            )
-    select p_id_simulacion,
+    select p_id_proceso,
            concat(bc.comuna, bc.manzana, bc.predio),
            concat(bc.comuna_bc, bc.manzana_bc, bc.predio_bc),
            bc.factor_prorrateo
       from avaluo20_stage.stg_sim_bien_comun bc
      where bc.comuna = p_cod_comuna;
 
-    call cierra_tarea(p_id_simulacion, p_cod_comuna, 'reavinf_ins_bienes_comunes');
+    call cierra_tarea(p_id_proceso, p_cod_comuna, 'reavinf_ins_bienes_comunes');
 end;
 //
 

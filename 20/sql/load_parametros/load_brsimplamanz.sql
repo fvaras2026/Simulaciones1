@@ -1,7 +1,7 @@
 use avaluo20;
 
 delete from datos_linea_terreno
- where id_simulacion = -1
+ where id_proceso = -1
    and rol is null
    and num_linea is null;
 

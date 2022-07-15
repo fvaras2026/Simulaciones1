@@ -7,7 +7,7 @@ delimiter //
 create 
 -- definer = jnavarro 
 procedure cat_ins_bienes_comunes(
-    p_id_simulacion int,
+    p_id_proceso int,
     p_cod_comuna varchar(5)
 )
 modifies sql data

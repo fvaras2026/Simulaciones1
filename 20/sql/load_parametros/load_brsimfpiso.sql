@@ -2,7 +2,7 @@ use avaluo20;
 
 delete 
   from piso_comuna
- where id_simulacion = -1;
+ where id_proceso = -1;
 
 load data infile 'import/PLANOS_USUARIO/BRSIMFPISO.txt' 
 into table piso_comuna

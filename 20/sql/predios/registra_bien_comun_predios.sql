@@ -14,7 +14,7 @@ delimiter //
 create 
 -- definer = jnavarro 
 procedure registra_bien_comun_predios(
-    p_id_simulacion int
+    p_id_proceso int
 ) modifies sql data
 begin
     declare l_cod_comuna varchar(5);
@@ -37,7 +37,7 @@ begin
             iterate read_loop;
         end if;
 
-        call registra_bien_comun_predios_comuna(p_id_simulacion, l_cod_comuna);
+        call registra_bien_comun_predios_comuna(p_id_proceso, l_cod_comuna);
         commit;
     end loop;
     
@@ -48,30 +48,30 @@ end;
 create 
 -- definer = jnavarro 
 procedure registra_bien_comun_predios_comuna(
-    p_id_simulacion int,
+    p_id_proceso int,
     p_cod_comuna_actual varchar(5)
 ) modifies sql data
 proc_label:
 begin
-    if tarea_cerrada(p_id_simulacion, p_cod_comuna_actual, 'registra_bien_comun_predios_comuna') then
+    if tarea_cerrada(p_id_proceso, p_cod_comuna_actual, 'registra_bien_comun_predios_comuna') then
         leave proc_label;
     end if;
 
-    call inicia_tarea(p_id_simulacion, p_cod_comuna_actual, 'registra_bien_comun_predios_comuna');
+    call inicia_tarea(p_id_proceso, p_cod_comuna_actual, 'registra_bien_comun_predios_comuna');
 
     update predio p
       join bien_comun bc
-            on bc.id_simulacion = p_id_simulacion
+            on bc.id_proceso = p_id_proceso
            and bc.rol_predio = p.rol
       join predio h
-            on h.id_simulacion = p_id_simulacion
+            on h.id_proceso = p_id_proceso
            and h.tipo = 'BC'
            and h.rol = bc.rol_bien_comun
       left join bien_comun bc2
-            on bc2.id_simulacion = p_id_simulacion
+            on bc2.id_proceso = p_id_proceso
            and bc2.rol_predio = p.rol
       left join predio h2
-            on h2.id_simulacion = p_id_simulacion
+            on h2.id_proceso = p_id_proceso
            and h2.tipo = 'BC'
            and h2.rol = bc2.rol_bien_comun
            and h2.rol != h.rol
@@ -82,12 +82,12 @@ begin
            p.factor_prorrateo_bc = bc.factor_prorrateo,
            p.avaluo_bc = h.avaluo_total,
            p.avaluo_bc_prorrateado = h.avaluo_total * bc.factor_prorrateo
-     where p.id_simulacion = p_id_simulacion
+     where p.id_proceso = p_id_proceso
        and p.cod_comuna = p_cod_comuna_actual
        and p.tiene_bien_comun = 1
        and h2.rol is null;
 
-    call cierra_tarea(p_id_simulacion, p_cod_comuna_actual, 'registra_bien_comun_predios_comuna');
+    call cierra_tarea(p_id_proceso, p_cod_comuna_actual, 'registra_bien_comun_predios_comuna');
 end;
 //
 

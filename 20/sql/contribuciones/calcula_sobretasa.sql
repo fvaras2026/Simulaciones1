@@ -7,7 +7,7 @@ delimiter //
 create 
 -- definer = jnavarro 
 procedure calcula_sobretasa(
-    p_id_simulacion int,
+    p_id_proceso int,
     p_cod_comuna varchar(5)
 ) modifies sql data
 proc_label:
@@ -44,26 +44,26 @@ begin
     declare l_cuota int;
     declare l_max_incremento_cuota_anual decimal(5,3);
 
-    if tarea_cerrada(p_id_simulacion, p_cod_comuna, 'calcula_sobretasa') then
+    if tarea_cerrada(p_id_proceso, p_cod_comuna, 'calcula_sobretasa') then
         leave proc_label;
     end if;
 
-    call inicia_tarea(p_id_simulacion, p_cod_comuna, 'calcula_sobretasa');
+    call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_sobretasa');
 
     -- se determina que predios tienen sobretasa
     update predio p
       join brtmpnosne s
-            on s.id_simulacion = p_id_simulacion
+            on s.id_proceso = p_id_proceso
            -- TODO: probablemente la condicion sea s.rol = p.rol_actual, confirmar
            and s.rol = p.rol 
       left join brsimsobretasa n
-            on n.id_simulacion = p_id_simulacion
+            on n.id_proceso = p_id_proceso
            and n.rol = p.rol 
        set p.hay_sobretasa = 1
-     where p.id_simulacion = p_id_simulacion
+     where p.id_proceso = p_id_proceso
        and p.cod_comuna = p_cod_comuna
        and p.cod_ubicacion = 'U'
-       and n.id_simulacion is null
+       and n.id_proceso is null
        and not ((coalesce(p.anulacion_sobretasa, '_') like '%T%' or
                  coalesce(p.anulacion_sobretasa, '_') like '%U%'
                 ) 
@@ -76,7 +76,7 @@ begin
                ) 
        ;
     
-    call cierra_tarea(p_id_simulacion, p_cod_comuna, 'calcula_sobretasa');
+    call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_sobretasa');
 end;
 //
 

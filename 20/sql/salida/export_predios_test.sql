@@ -1,6 +1,6 @@
 use avaluo20;
 
-select 'id_simulacion',
+select 'id_proceso',
        'simulacion',
        'tiempo',
        'rol',
@@ -142,10 +142,10 @@ select s.id,
 
   from proceso_actual sac
   join proceso s
-        on s.id = sac.id_simulacion_20
+        on s.id = sac.id_proceso_20
   join eac on eac.eac = s.eac
   join predio sp 
-        on sp.id_simulacion = s.id
+        on sp.id_proceso = s.id
        and sp.cod_comuna in ('01201',   -- Iquique
                              '01211',   -- Alto Hospicio
                              '03201',   -- Copiapo
@@ -158,7 +158,7 @@ select s.id,
   left join direccion_regional dr on dr.cod_direccion_regional = c.cod_direccion_regional
   left join destino d on d.cod_destino = sp.cod_destino
   left join caso_excepcional ce on ce.cod_excepcion = sp.cod_excepcion
-  left join contribucion sc on sc.id_simulacion = s.id and sc.rol = sp.rol 
+  left join contribucion sc on sc.id_proceso = s.id and sc.rol = sp.rol 
 
  union all
 
@@ -233,13 +233,13 @@ select ss.id,
 
   from proceso_actual sac
   join proceso ss
-        on ss.id = sac.id_simulacion_20
+        on ss.id = sac.id_proceso_20
   join proceso s
-        on s.simulacion = ss.simulacion_catastro
+        on s.simulacion = ss.proceso_catastro
        and s.origen = 'C'
   join eac on eac.eac = s.eac
   join predio sp 
-        on sp.id_simulacion = s.id
+        on sp.id_proceso = s.id
        and sp.cod_comuna in ('01201',   -- Iquique
                              '01211',   -- Alto Hospicio
                              '03201',   -- Copiapo
@@ -252,7 +252,7 @@ select ss.id,
   left join direccion_regional dr on dr.cod_direccion_regional = c.cod_direccion_regional
   left join destino d on d.cod_destino = sp.cod_destino
   left join caso_excepcional ce on ce.cod_excepcion = sp.cod_excepcion
-  left join contribucion sc on sc.id_simulacion = ss.id and sc.rol = sp.rol 
+  left join contribucion sc on sc.id_proceso = ss.id and sc.rol = sp.rol 
  -- order by 3, 5
   into outfile 'export/predios_test_20.csv' 
 fields optionally enclosed by '"' 

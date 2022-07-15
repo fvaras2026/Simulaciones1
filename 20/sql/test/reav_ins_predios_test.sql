@@ -9,19 +9,19 @@ delimiter //
 create 
 -- definer = jnavarro 
 procedure reav_ins_predios_test(
-    p_id_simulacion int
+    p_id_proceso int
 )
 modifies sql data
 proc_label:
 begin
-    if tarea_cerrada(p_id_simulacion, '0', 'reav_ins_predios_test') then
+    if tarea_cerrada(p_id_proceso, '0', 'reav_ins_predios_test') then
         leave proc_label;
     end if;
 
-    call inicia_tarea(p_id_simulacion, '0', 'reav_ins_predios_test');
+    call inicia_tarea(p_id_proceso, '0', 'reav_ins_predios_test');
 
     insert into predio(
-           id_simulacion,
+           id_proceso,
            rol,
            cod_comuna,
            manzana,
@@ -66,7 +66,7 @@ begin
            hay_reavaluo,
            hay_sobretasa
            )
-    select p_id_simulacion,
+    select p_id_proceso,
            p.rol,
            p.cod_comuna,
            p.manzana,
@@ -117,12 +117,12 @@ begin
            0  -- hay sobretasa
       from prueba tp    -- test predios
       join proceso r -- simulacion reavaluo
-            on r.id = p_id_simulacion
+            on r.id = p_id_proceso
       join proceso c -- catastro
-            on c.simulacion = r.simulacion_catastro
+            on c.simulacion = r.proceso_catastro
            and c.origen = 'C' 
       join predio p
-            on p.id_simulacion = c.id
+            on p.id_proceso = c.id
            and p.rol = tp.rol
       join proceso sant
             on sant.eac = p.eac_base
@@ -131,10 +131,10 @@ begin
             on e.eac_base = p.eac_base
            and e.eac = r.eac
       join factor_avaluo_global fag
-            on fag.id_simulacion = p_id_simulacion
+            on fag.id_proceso = p_id_proceso
            and fag.eac_origen = p.eac_base
       left join tasa_comuna t 
-            on t.id_simulacion = p_id_simulacion
+            on t.id_proceso = p_id_proceso
            and t.cod_comuna = p.cod_comuna
 
       -- para cargar el avaluo exento anterior desde stg_contribucion,
@@ -142,7 +142,7 @@ begin
       left join avaluo20_stage.stg_contribucion cnt
             on cnt.rol = p.rol;
 
-    call cierra_tarea(p_id_simulacion, '0', 'reav_ins_predios_test');
+    call cierra_tarea(p_id_proceso, '0', 'reav_ins_predios_test');
 end;
 //
 

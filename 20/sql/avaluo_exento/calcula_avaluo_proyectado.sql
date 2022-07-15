@@ -7,7 +7,7 @@ delimiter //
 create 
 -- definer = jnavarro 
 procedure calcula_avaluo_proyectado(
-    p_id_simulacion int
+    p_id_proceso int
 ) modifies sql data
 proc_label:
 begin
@@ -23,35 +23,35 @@ begin
     declare l_avaluo_total_anterior decimal(20,2); 
     declare l_avaluo_total decimal(20,2); 
 
-    if tarea_cerrada(p_id_simulacion, '0', 'calcula_avaluo_proyectado') then
+    if tarea_cerrada(p_id_proceso, '0', 'calcula_avaluo_proyectado') then
         leave proc_label;
     end if;
 
-    call inicia_tarea(p_id_simulacion, '0', 'calcula_avaluo_proyectado');
+    call inicia_tarea(p_id_proceso, '0', 'calcula_avaluo_proyectado');
 
-    call inicia_tarea(p_id_simulacion, '0', 'calcula_avaluo_proyectado, select sum(predio.avaluo_total)');
+    call inicia_tarea(p_id_proceso, '0', 'calcula_avaluo_proyectado, select sum(predio.avaluo_total)');
 
     select sum(p.avaluo_total_anterior), sum(p.avaluo_total)
       into l_avaluo_total_anterior, l_avaluo_total
       from predio p
-      join proceso s on s.id = p_id_simulacion
+      join proceso s on s.id = p_id_proceso
       join eac e on e.eac = s.eac
-     where p.id_simulacion = p_id_simulacion
+     where p.id_proceso = p_id_proceso
        and p.tipo not in ('BC', 'PA')
        and p.ano_vigencia_desde < e.ano;
 
-    call cierra_tarea(p_id_simulacion, '0', 'calcula_avaluo_proyectado, select sum(predio.avaluo_total)');
+    call cierra_tarea(p_id_proceso, '0', 'calcula_avaluo_proyectado, select sum(predio.avaluo_total)');
 
-    call inicia_tarea(p_id_simulacion, '0', 'calcula_avaluo_proyectado, update simulacion[avaluo_total_anterior,avaluo_total]');
+    call inicia_tarea(p_id_proceso, '0', 'calcula_avaluo_proyectado, update simulacion[avaluo_total_anterior,avaluo_total]');
 
     update proceso sim
       join eac e on e.eac = sim.eac
        set sim.avaluo_total_anterior = l_avaluo_total_anterior,
            sim.avaluo_total = l_avaluo_total
-     where sim.id = p_id_simulacion;
+     where sim.id = p_id_proceso;
 
-    call cierra_tarea(p_id_simulacion, '0', 'calcula_avaluo_proyectado, update simulacion[avaluo_total_anterior,avaluo_total]');
-    call cierra_tarea(p_id_simulacion, '0', 'calcula_avaluo_proyectado');
+    call cierra_tarea(p_id_proceso, '0', 'calcula_avaluo_proyectado, update simulacion[avaluo_total_anterior,avaluo_total]');
+    call cierra_tarea(p_id_proceso, '0', 'calcula_avaluo_proyectado');
 end;
 //
 

@@ -13,7 +13,7 @@ delimiter //
 create 
 -- definer = jnavarro 
 procedure registra_factores_predios(
-    p_id_simulacion int
+    p_id_proceso int
 ) modifies sql data
 begin
     declare l_cod_comuna varchar(5);
@@ -37,7 +37,7 @@ begin
         end if;
 
         -- asocia a predio valores de linea de terreno: cod_ah, factor_altura, cod_excepcion, factor_excepcion
-        call registra_factores_predios_comuna(p_id_simulacion, l_cod_comuna);
+        call registra_factores_predios_comuna(p_id_proceso, l_cod_comuna);
 
         commit;
     end loop;
@@ -48,16 +48,16 @@ end;
 create 
 -- definer = jnavarro 
 procedure registra_factores_predios_comuna(
-    p_id_simulacion int,
+    p_id_proceso int,
     p_cod_comuna varchar(5)
 ) modifies sql data
 proc_label:
 begin
-    if tarea_cerrada(p_id_simulacion, p_cod_comuna, 'registra_factores_predios_comuna') then
+    if tarea_cerrada(p_id_proceso, p_cod_comuna, 'registra_factores_predios_comuna') then
         leave proc_label;
     end if;
 
-    call inicia_tarea(p_id_simulacion, p_cod_comuna, 'registra_factores_predios_comuna');
+    call inicia_tarea(p_id_proceso, p_cod_comuna, 'registra_factores_predios_comuna');
 
     -- asocia a predio valores de linea de terreno: cod_ah, factor_altura, cod_excepcion, factor_excepcion
     update predio p
@@ -67,7 +67,7 @@ begin
                   max(lt.cod_excepcion) cod_excepcion,
                   max(lt.factor_excepcion) factor_excepcion
              from linea lt
-            where lt.id_simulacion = p_id_simulacion
+            where lt.id_proceso = p_id_proceso
               and lt.cod_comuna = p_cod_comuna
               and lt.tipo_terreno = 1
             group by lt.rol) t
@@ -75,10 +75,10 @@ begin
        set p.factor_altura = t.factor_altura,
            p.cod_excepcion = t.cod_excepcion,
            p.factor_excepcion = t.factor_excepcion
-     where p.id_simulacion = p_id_simulacion
+     where p.id_proceso = p_id_proceso
        and p.cod_comuna = p_cod_comuna;
 
-    call cierra_tarea(p_id_simulacion, p_cod_comuna, 'registra_factores_predios_comuna');
+    call cierra_tarea(p_id_proceso, p_cod_comuna, 'registra_factores_predios_comuna');
 end;
 //
 

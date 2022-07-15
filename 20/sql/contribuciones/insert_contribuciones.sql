@@ -7,7 +7,7 @@ delimiter //
 create 
 -- definer = jnavarro 
 procedure insert_contribuciones(
-    p_id_simulacion int,
+    p_id_proceso int,
     p_cod_comuna varchar(5)
 ) modifies sql data
 proc_label:
@@ -44,20 +44,20 @@ begin
     declare l_cuota int;
     declare l_max_incremento_cuota_anual decimal(5,3);
 
-    if tarea_cerrada(p_id_simulacion, p_cod_comuna, 'insert_contribuciones') then
+    if tarea_cerrada(p_id_proceso, p_cod_comuna, 'insert_contribuciones') then
         leave proc_label;
     end if;
 
-    call inicia_tarea(p_id_simulacion, p_cod_comuna, 'insert_contribuciones');
+    call inicia_tarea(p_id_proceso, p_cod_comuna, 'insert_contribuciones');
 
     -- se obtiene maximo incremento de cuota anual
     select coalesce(max_incremento_cuota_anual, 0.1)
       into l_max_incremento_cuota_anual
       from proceso s
-     where s.id = p_id_simulacion;
+     where s.id = p_id_proceso;
 
     insert into contribucion(
-           id_simulacion,
+           id_proceso,
            rol,
            cod_comuna,
            manzana,
@@ -72,7 +72,7 @@ begin
            cuota_adicional_bam,
            cuota_sobretasa_bam
            )
-    select p.id_simulacion,
+    select p.id_proceso,
            p.rol,
            p.cod_comuna,
            p.manzana,
@@ -94,17 +94,17 @@ begin
            bam.contribucion_sobretasa
       from predio p
       join proceso s
-            on s.id = p_id_simulacion
+            on s.id = p_id_proceso
       join eac e 
             on e.eac = s.eac
       left join beneficio_adulto_mayor bam
-            on bam.id_simulacion = p_id_simulacion
+            on bam.id_proceso = p_id_proceso
            and bam.rol = p.rol_actual
-     where p.id_simulacion = p_id_simulacion
+     where p.id_proceso = p_id_proceso
        and p.cod_comuna = p_cod_comuna
        and p.tipo not in ('BC', 'PA');
     
-    call cierra_tarea(p_id_simulacion, p_cod_comuna, 'insert_contribuciones');
+    call cierra_tarea(p_id_proceso, p_cod_comuna, 'insert_contribuciones');
 end;
 //
 

@@ -7,7 +7,7 @@ delimiter //
 create 
 -- definer = jnavarro 
 procedure calcula_avaluo_total(
-    p_id_simulacion int,
+    p_id_proceso int,
     p_cod_comuna varchar(5)
 ) modifies sql data
 proc_label:
@@ -21,11 +21,11 @@ begin
     --                         + suma(SIM_PREDIO[parte].AVALUO_TOTAL) 
     --                         + suma(SIM_PREDIO[bien comun].(AVALUO_TOTAL * FACTOR_PRORRATEO))
 
-    if tarea_cerrada(p_id_simulacion, p_cod_comuna, 'calcula_avaluo_total') then
+    if tarea_cerrada(p_id_proceso, p_cod_comuna, 'calcula_avaluo_total') then
         leave proc_label;
     end if;
 
-    call inicia_tarea(p_id_simulacion, p_cod_comuna, 'calcula_avaluo_total');
+    call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_avaluo_total');
 
     -- se calcula avaluo de lineas (terreno y construccion)
     update predio pre
@@ -33,17 +33,17 @@ begin
                    sum(case when l.tipo_terreno      = 1 then l.avaluo else 0 end) avaluo_terreno,
                    sum(case when l.tipo_construccion = 1 then l.avaluo else 0 end) avaluo_construccion
               from linea l
-             where l.id_simulacion = p_id_simulacion 
+             where l.id_proceso = p_id_proceso 
                and l.cod_comuna = p_cod_comuna
              group by l.rol) lin 
-            on pre.id_simulacion = p_id_simulacion and
+            on pre.id_proceso = p_id_proceso and
                pre.rol = lin.rol
        set pre.avaluo_terreno      = coalesce(lin.avaluo_terreno, 0),
            pre.avaluo_construccion = coalesce(lin.avaluo_construccion, 0)
-     where pre.id_simulacion = p_id_simulacion
+     where pre.id_proceso = p_id_proceso
        and pre.cod_comuna = p_cod_comuna;
 
-    call cierra_tarea(p_id_simulacion, p_cod_comuna, 'calcula_avaluo_total');
+    call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_avaluo_total');
 end;
 //
 

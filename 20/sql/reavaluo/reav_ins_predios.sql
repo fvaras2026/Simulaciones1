@@ -10,20 +10,20 @@ delimiter //
 create 
 -- definer = jnavarro 
 procedure reav_ins_predios(
-    p_id_simulacion int,
+    p_id_proceso int,
     p_cod_comuna varchar(5)
 )
 modifies sql data
 proc_label:
 begin
-    if tarea_cerrada(p_id_simulacion, p_cod_comuna, 'reav_ins_predios') then
+    if tarea_cerrada(p_id_proceso, p_cod_comuna, 'reav_ins_predios') then
         leave proc_label;
     end if;
 
-    call inicia_tarea(p_id_simulacion, p_cod_comuna, 'reav_ins_predios');
+    call inicia_tarea(p_id_proceso, p_cod_comuna, 'reav_ins_predios');
 
     insert into predio(
-           id_simulacion,
+           id_proceso,
            rol,
            cod_comuna,
            manzana,
@@ -68,7 +68,7 @@ begin
            hay_reavaluo,
            hay_sobretasa
            )
-    select p_id_simulacion,
+    select p_id_proceso,
            p.rol,
            p.cod_comuna,
            p.manzana,
@@ -119,10 +119,10 @@ begin
            0  -- hay sobretasa
       from proceso r -- simulacion reavaluo
       join proceso c -- catastro
-            on c.simulacion = r.simulacion_catastro
+            on c.simulacion = r.proceso_catastro
            and c.origen = 'C' 
       join predio p
-            on p.id_simulacion = c.id
+            on p.id_proceso = c.id
            and p.cod_comuna = p_cod_comuna
       join proceso sant
             on sant.eac = p.eac_base
@@ -131,10 +131,10 @@ begin
             on e.eac_base = p.eac_base
            and e.eac = r.eac
       join factor_avaluo_global fag
-            on fag.id_simulacion = p_id_simulacion
+            on fag.id_proceso = p_id_proceso
            and fag.eac_origen = p.eac_base
       left join tasa_comuna t 
-            on t.id_simulacion = p_id_simulacion
+            on t.id_proceso = p_id_proceso
            and t.cod_comuna = p.cod_comuna
 
       -- para cargar el avaluo exento anterior desde stg_contribucion,
@@ -142,9 +142,9 @@ begin
       left join avaluo20_stage.stg_contribucion cnt
             on cnt.rol = p.rol
 
-     where r.id = p_id_simulacion;
+     where r.id = p_id_proceso;
 
-    call cierra_tarea(p_id_simulacion, p_cod_comuna, 'reav_ins_predios');
+    call cierra_tarea(p_id_proceso, p_cod_comuna, 'reav_ins_predios');
 end;
 //
 
@@ -152,7 +152,7 @@ end;
 create 
 -- definer = jnavarro 
 procedure reav_ins_predios(
-    p_id_simulacion int
+    p_id_proceso int
 )
 modifies sql data
 proc_label:
@@ -165,11 +165,11 @@ begin
       order by cod_comuna;
     declare continue handler for not found set l_done = true;
     
-    if tarea_cerrada(p_id_simulacion, '0', 'reav_ins_predios') then
+    if tarea_cerrada(p_id_proceso, '0', 'reav_ins_predios') then
         leave proc_label;
     end if;
 
-    call inicia_tarea(p_id_simulacion, '0', 'reav_ins_predios');
+    call inicia_tarea(p_id_proceso, '0', 'reav_ins_predios');
 
     open l_cur_comuna;
     read_loop: loop
@@ -183,23 +183,23 @@ begin
             iterate read_loop;
         end if;
 
-        call reav_ins_predios_comuna(p_id_simulacion, l_cod_comuna);
+        call reav_ins_predios_comuna(p_id_proceso, l_cod_comuna);
 
-        insert into log(id_simulacion, texto) values(p_id_simulacion, concat('insert into avaluo20.predio realizado para comuna ', l_cod_comuna));
+        insert into log(id_proceso, texto) values(p_id_proceso, concat('insert into avaluo20.predio realizado para comuna ', l_cod_comuna));
         commit;
 
     end loop;
     
     close l_cur_comuna;
 
-    call cierra_tarea(p_id_simulacion, '0', 'reav_ins_predios');
+    call cierra_tarea(p_id_proceso, '0', 'reav_ins_predios');
     commit;
 
     -- esto es de version 1.0:
 	-- se actualiza cuota_comparacion y hay_sobretasa,
 	-- para dejar preparado el calculo de contribuciones
 	-- variando las tasas
-    -- call prepara_calculo_contribuciones2(p_id_simulacion);
+    -- call prepara_calculo_contribuciones2(p_id_proceso);
 end;
 //
 */
