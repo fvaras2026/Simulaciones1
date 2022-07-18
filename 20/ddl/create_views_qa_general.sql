@@ -2,7 +2,7 @@ use qa;
 
 /* drop views */
 
-drop view if exists v_simulacion cascade;
+drop view if exists v_proceso cascade;
 drop view if exists v_tablas cascade;
 drop view if exists v_test_contribuciones cascade;
 drop view if exists v_test_lineas cascade;
@@ -10,17 +10,18 @@ drop view if exists v_test_predios cascade;
 
 /* create views */
 
-create view v_simulacion as
+create view v_proceso as
 select id,
+       tipo,
        eac,
        origen,
        simulacion,
-       tipo,
+       tipo_simulacion,
        es_final,
        descripcion,
-       simulacion_catastro,
+       id_catastro,
        id_proceso_avaluo
-  from avaluo20.simulacion
+  from avaluo20.proceso
  order by id;
 
 create view v_tablas as
@@ -65,7 +66,7 @@ select p.nombre as prueba,
        l.valor_unitario,
        l.avaluo
   from avaluo20.prueba p
-  join avaluo20.simulacion s
+  join avaluo20.proceso s
         on s.id = p.id_proceso
   join avaluo20.linea l
         on l.id_proceso = p.id_proceso
@@ -104,8 +105,8 @@ select p.nombre as prueba,
        l.valor_unitario,
        l.avaluo
   from avaluo20.prueba p
-  join avaluo20.simulacion s
-        on s.origen = 'test'
+  join avaluo20.proceso s
+        on s.tipo = 'test'
   join avaluo20.linea l
         on l.id_proceso = s.id
        and l.rol = p.rol
@@ -144,7 +145,7 @@ select pr.nombre as prueba,
        p.avaluo_exento_total,
        p.avaluo_exento
   from avaluo20.prueba pr
-  join avaluo20.simulacion s
+  join avaluo20.proceso s
         on s.id = pr.id_proceso
   join avaluo20.predio p
         on p.id_proceso = pr.id_proceso
@@ -182,8 +183,8 @@ select pr.nombre as prueba,
        p.avaluo_exento_total,
        p.avaluo_exento
   from avaluo20.prueba pr
-  join avaluo20.simulacion s
-        on s.origen = 'test'
+  join avaluo20.proceso s
+        on s.tipo = 'test'
   join avaluo20.predio p
         on p.id_proceso = s.id
        and p.rol = pr.rol
@@ -210,7 +211,7 @@ select pr.nombre as prueba,
        c.cuota2_concepto,
        c.cuota2
   from avaluo20.prueba pr
-  join avaluo20.simulacion s
+  join avaluo20.proceso s
         on s.id = pr.id_proceso
   join avaluo20.predio p
         on p.id_proceso = pr.id_proceso
@@ -239,8 +240,8 @@ select pr.nombre as prueba,
        c.cuota2_concepto,
        c.cuota2
   from avaluo20.prueba pr
-  join avaluo20.simulacion s
-        on s.origen = 'test'
+  join avaluo20.proceso s
+        on s.tipo = 'test'
   join avaluo20.predio p
         on p.id_proceso = s.id
        and p.rol = pr.rol

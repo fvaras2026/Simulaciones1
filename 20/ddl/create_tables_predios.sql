@@ -59,12 +59,10 @@ create table contribucion
     cuota_comparacion decimal(20,0),
     cuota_base decimal(20,0),
     cuota_sin_benef_alza_gradual decimal(20,0) not null,
-    cuota_adicional decimal(20,0) not null,
+    cuota_adicional_calc decimal(20,0) not null,
 
     cuota_sobretasa_calc decimal(20,0) as (
         case when hay_sobretasa = 1 then cuota_sin_benef_alza_gradual else 0 end),
-    cuota_sobretasa_ext decimal(20,0),
-    cuota_sobretasa decimal(20,0) as (coalesce(cuota_sobretasa_ext, cuota_sobretasa_calc)),
 
     cuota_neta_bam decimal(20,0),
     cuota_adicional_bam decimal(20,0),
@@ -77,7 +75,7 @@ create table contribucion
         case 
             when cuota_neta_bam is null and cuota_adicional_bam is null and cuota_sobretasa_bam is null then
                  0
-            when cuota_neta1_calc + cuota_adicional + cuota_sobretasa <=
+            when cuota_neta1_calc + cuota_adicional_calc + cuota_sobretasa_calc <=
                  coalesce(cuota_neta_bam, 0) + coalesce(cuota_adicional_bam, 0) + coalesce(cuota_sobretasa_bam, 0) then
                  0
             else 1 
@@ -87,23 +85,23 @@ create table contribucion
     cuota_neta1 decimal(20,0) as (
         coalesce(cuota_neta1_ext, 
                  case when bam_aplica = 1 then cuota_neta_bam else cuota_neta1_calc end)),
-    cuota_neta1_sin_bam decimal(20,0) as (
-        coalesce(cuota_neta1_ext, cuota_neta1_calc)),
 
+    cuota_adicional decimal(20,0) as (
+                 case when bam_aplica = 1 then cuota_adicional_bam else cuota_adicional_calc end),
+
+    cuota_sobretasa_ext decimal(20,0),
+    cuota_sobretasa decimal(20,0) as (
+        coalesce(cuota_sobretasa_ext, 
+                 case when bam_aplica = 1 then cuota_sobretasa_bam else cuota_sobretasa_calc end)),
+    
     cuota1_concepto varchar(1), -- concepto giro (1=sin beneficio, 2=alza gradual, 3=BAM)
 
-    cuota1_calc decimal(20,0) as (
-        case when cuota_neta_bam is null and cuota_adicional_bam is null and cuota_sobretasa_bam is null then
-            cuota_neta1 + cuota_adicional + cuota_sobretasa
-        else
-            least(cuota_neta1 + cuota_adicional + cuota_sobretasa,
-                  coalesce(cuota_neta_bam, 0) + coalesce(cuota_adicional_bam, 0) + coalesce(cuota_sobretasa_bam, 0))
-        end),
+    cuota1_calc decimal(20,0) as (cuota_neta1 + cuota_adicional + cuota_sobretasa),
     cuota1_ext decimal(20,0),
     cuota1 decimal(20,0) as (coalesce(cuota1_ext, cuota1_calc)),
 
     cuota_neta2_calc decimal(20,0) as (
-           least(cuota_sin_benef_alza_gradual, cuota_neta1_sin_bam * 1.1)), 
+           least(cuota_sin_benef_alza_gradual, coalesce(cuota_neta1_ext, cuota_neta1_calc) * 1.1)), 
 
     cuota_neta2_ext decimal(20,0),
     cuota_neta2 decimal(20,0) as (coalesce(cuota_neta2_ext, cuota_neta2_calc)),
@@ -114,14 +112,16 @@ create table contribucion
     cuota2_ext decimal(20,0),
     cuota2 decimal(20,0) as (coalesce(cuota2_ext, cuota2_calc)),
 
+    /*
     cuota_neta8_calc decimal(20,0) as (
-           least(cuota_sin_benef_alza_gradual, cuota_neta1 * power(1.1, 7))), 
+           least(cuota_sin_benef_alza_gradual, coalesce(cuota_neta1_ext, cuota_neta1_calc) * power(1.1, 7))), 
     cuota_neta8_ext decimal(20,0),
     cuota_neta8 decimal(20,0) as (coalesce(cuota_neta8_ext, cuota_neta8_calc)),
     
     cuota8_calc decimal(20,0) as (cuota_neta8 + cuota_sobretasa),
     cuota8_ext decimal(20,0),
     cuota8 decimal(20,0) as (coalesce(cuota8_ext, cuota8_calc)),
+    */
     
     es_afecto decimal(1,0) as (case when cuota1 > 0 then 1 else 0 end),
     

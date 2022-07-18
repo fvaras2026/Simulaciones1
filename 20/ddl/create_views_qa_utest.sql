@@ -1,0 +1,88 @@
+use qa;
+
+/* drop views */
+
+drop view if exists v_utest_contribuciones cascade;
+
+/* create views */
+
+create view qa.v_utest_contribuciones as
+select c.nombre_comuna,
+       substr(a.rol_actual, 6, 5) manzana,
+       substr(a.rol_actual, 11, 5) predio,
+       a.rol,
+       case 
+           when a.tipo = 'BC' then 'bien comun' 
+           when a.tiene_bien_comun = 1 then 'copropiedad' 
+           when a.tipo = 'PA' then 'parte' 
+           when a.tipo = 'RI' then 'individual' 
+           when a.tipo = 'RP' then 'compuesto' 
+           else a.tipo
+       end tipo,
+       a.eac_base,
+       a.cod_destino,
+       -- a.cod_ubicacion,
+       a.inicio_sobretasa,
+       a.fin_sobretasa,
+       a.anulacion_sobretasa,
+       a.tipo_abandono,
+       
+       round(a.avaluo_total_anterior * e.factor_actualizacion) as avaluo_total_anterior,
+       coalesce(
+           a.avaluo_exento_anterior_ext,
+           round(a.avaluo_exento_anterior * e.factor_actualizacion)
+           ) as avaluo_exento_anterior,
+
+       a.avaluo_total,
+       a.avaluo_exento,
+       coalesce(a.hay_sobretasa, '') hay_sobretasa,
+
+       a.tasa_menor_anterior,
+       a.tasa_mayor_anterior,
+       s.avaluo_cambio_tasa_anterior,
+       e.factor_actualizacion,
+
+       a.tasa_menor,
+       a.tasa_mayor,
+       s.avaluo_cambio_tasa,
+       round(round(s.cuota_base_minima) * s.ipc_desde_creacion),
+       
+       ca.cuota_adicional_bam adicional_bam,
+       ca.cuota_sobretasa_bam sobretasa_bam,
+       ca.cuota_neta_bam neta_bam,
+
+       a.cuota_comparacion,
+       a.cuota_base,
+       a.cuota_sin_benef_alza_gradual sin_alza_gradual,
+       
+       ca.cuota_adicional adicional,
+       ca.cuota_sobretasa sobretasa,
+       
+       ca.bam_aplica,
+       
+       ca.cuota_neta1 neta1,
+       ca.cuota_neta2 neta2,
+       ca.cuota1,
+       ca.cuota2
+  from (select max(s1.id) id from avaluo20.proceso s1 where binary s1.tipo = 'test') sa
+  join avaluo20.proceso s
+        on s.id = sa.id
+  join avaluo20.predio a
+        on a.id_proceso = sa.id
+       -- and a.cod_comuna = '01201' -- Iquique, por ahora
+       -- and a.cod_comuna = '04101' -- La Serena, por ahora
+       and a.ano_vigencia_desde < 2022 -- eac.ano
+       and a.tipo not in ('BC', 'PA')
+  join avaluo20.eac_base e
+        on e.eac = s.eac
+       and e.eac_base = a.eac_base 
+  join avaluo20.contribucion ca
+        on ca.id_proceso = s.id
+       and ca.rol = a.rol 
+  left join avaluo20.comuna c
+        on c.cod_comuna = a.cod_comuna
+  left join avaluo20.tasa_comuna t
+        on t.id_proceso = sa.id
+       and t.cod_comuna = a.cod_comuna
+ order by a.rol
+ limit 200;

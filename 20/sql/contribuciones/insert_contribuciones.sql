@@ -66,7 +66,7 @@ begin
            cuota_comparacion,
            cuota_base,
            cuota_sin_benef_alza_gradual,
-           cuota_adicional,
+           cuota_adicional_calc,
            hay_sobretasa,
            cuota_neta_bam,
            cuota_adicional_bam,
