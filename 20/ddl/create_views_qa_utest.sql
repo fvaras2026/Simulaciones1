@@ -27,11 +27,14 @@ select c.nombre_comuna,
        a.anulacion_sobretasa,
        a.tipo_abandono,
        
-       round(a.avaluo_total_anterior * e.factor_actualizacion) as avaluo_total_anterior,
-       coalesce(
-           a.avaluo_exento_anterior_ext,
-           round(a.avaluo_exento_anterior * e.factor_actualizacion)
-           ) as avaluo_exento_anterior,
+       -- round(a.avaluo_total_anterior * e.factor_actualizacion) as avaluo_total_anterior,
+       a.avaluo_total_anterior,
+       -- coalesce(
+       --     a.avaluo_exento_anterior_ext,
+       --     round(a.avaluo_exento_anterior_calc * s.ipc_desde_creacion)
+       --     ) as avaluo_exento_anterior,
+       a.avaluo_exento_anterior_calc,
+       a.avaluo_exento_anterior_ext,
 
        a.avaluo_total,
        a.avaluo_exento,
@@ -45,19 +48,21 @@ select c.nombre_comuna,
        a.tasa_menor,
        a.tasa_mayor,
        s.avaluo_cambio_tasa,
-       round(round(s.cuota_base_minima) * s.ipc_desde_creacion),
+       s.cuota_base_minima,
+       -- round(round(s.cuota_base_minima) * s.ipc_desde_creacion),
+       s.ipc_desde_creacion,
        
-       ca.cuota_adicional_bam adicional_bam,
-       ca.cuota_sobretasa_bam sobretasa_bam,
-       ca.cuota_neta_bam neta_bam,
-
        a.cuota_comparacion,
        a.cuota_base,
        a.cuota_sin_benef_alza_gradual sin_alza_gradual,
        
-       ca.cuota_adicional adicional,
-       ca.cuota_sobretasa sobretasa,
+       ca.cuota_neta1_calc neta1_calc,
+       ca.cuota_adicional_calc adicional,
+       ca.cuota_sobretasa_calc sobretasa,
        
+       ca.cuota_neta_bam neta_bam,
+       ca.cuota_adicional_bam adicional_bam,
+       ca.cuota_sobretasa_bam sobretasa_bam,
        ca.bam_aplica,
        
        ca.cuota_neta1 neta1,

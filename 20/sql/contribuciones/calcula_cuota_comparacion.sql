@@ -67,7 +67,7 @@ begin
                                       --       cargado desde BRMAECONTOT.txt
                                       -- - p.avaluo_exento_anterior * e.factor_actualizacion
                                       - coalesce(p.avaluo_exento_anterior_ext, 
-                                                 p.avaluo_exento_anterior * p.factor_actualizacion)
+                                                 p.avaluo_exento_anterior_calc * s.ipc_desde_creacion)
                                   )
                       + p.tasa_mayor_anterior 
                         * greatest(0, p.avaluo_total_anterior * p.factor_actualizacion
@@ -79,14 +79,15 @@ begin
                                                  -- p.avaluo_exento_anterior * e.factor_actualizacion)
                                                  coalesce(p.avaluo_exento_anterior_ext, 
                                                           -- p.avaluo_exento_anterior * p.factor_actualizacion)) 
-                                                          p.avaluo_exento_anterior * s.ipc_desde_creacion)) 
+                                                          p.avaluo_exento_anterior_calc * s.ipc_desde_creacion)) 
                                   )
                     else
                         p.tasa_mayor_anterior 
                         -- * (p.avaluo_total_anterior - p.avaluo_exento_anterior) 
                         -- * e.factor_actualizacion
                         * (p.avaluo_total_anterior * p.factor_actualizacion 
-                           - coalesce(p.avaluo_exento_anterior_ext, 0))
+                           - coalesce(p.avaluo_exento_anterior_ext,
+                                      p.avaluo_exento_anterior_calc * s.ipc_desde_creacion))
                     end
                     * 0.01 -- tasas son porcentajes
                     * 0.5, -- cuota semestral
@@ -158,18 +159,19 @@ begin
                     * greatest(0, least(p.avaluo_total_anterior * p.factor_actualizacion, 
                                         s.avaluo_cambio_tasa_anterior * s.ipc_desde_creacion)
                                   - coalesce(p.avaluo_exento_anterior_ext, 
-                                             p.avaluo_exento_anterior * p.factor_actualizacion)
+                                             p.avaluo_exento_anterior_calc * s.ipc_desde_creacion)
                               )
                   + p.tasa_mayor_anterior 
                     * greatest(0, p.avaluo_total_anterior * p.factor_actualizacion
                                   - greatest(s.avaluo_cambio_tasa_anterior * s.ipc_desde_creacion, 
                                              coalesce(p.avaluo_exento_anterior_ext, 
-                                                      p.avaluo_exento_anterior * s.ipc_desde_creacion)) 
+                                                      p.avaluo_exento_anterior_calc * s.ipc_desde_creacion)) 
                               )
                 else
                     p.tasa_mayor_anterior 
                     * (p.avaluo_total_anterior * p.factor_actualizacion 
-                       - coalesce(p.avaluo_exento_anterior_ext, 0))
+                       - coalesce(p.avaluo_exento_anterior_ext,
+                                  p.avaluo_exento_anterior_calc * s.ipc_desde_creacion))
                 end
                 * 0.01 -- tasas son porcentajes
                 * 0.5  -- cuota semestral

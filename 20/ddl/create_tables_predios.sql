@@ -108,7 +108,7 @@ create table contribucion
 
     cuota2_concepto varchar(1), -- concepto giro (1=sin beneficio, 2=alza gradual, 3=BAM)
     
-    cuota2_calc decimal(20,0) as (cuota_neta2 + cuota_sobretasa),
+    cuota2_calc decimal(20,0) as (cuota_neta2 + coalesce(cuota_sobretasa_ext, cuota_sobretasa_calc)),
     cuota2_ext decimal(20,0),
     cuota2 decimal(20,0) as (coalesce(cuota2_ext, cuota2_calc)),
 
