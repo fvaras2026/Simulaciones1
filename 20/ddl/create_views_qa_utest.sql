@@ -3,6 +3,9 @@ use qa;
 /* drop views */
 
 drop view if exists v_utest_contribuciones cascade;
+drop view if exists v_utest_contribuciones_h cascade;
+drop view if exists v_utest_contribuciones_nh cascade;
+
 
 /* create views */
 
@@ -35,18 +38,22 @@ select c.nombre_comuna,
        --     ) as avaluo_exento_anterior,
        a.avaluo_exento_anterior_calc,
        a.avaluo_exento_anterior_ext,
+       a.tipo_avaluo_exento_anterior,
 
        a.avaluo_total,
        a.avaluo_exento,
+       a.tipo_avaluo_exento,
        coalesce(a.hay_sobretasa, '') hay_sobretasa,
 
        a.tasa_menor_anterior,
        a.tasa_mayor_anterior,
+       s.avaluo_exento_hab_anterior,
        s.avaluo_cambio_tasa_anterior,
        e.factor_actualizacion,
 
        a.tasa_menor,
        a.tasa_mayor,
+       s.avaluo_exento_hab,
        s.avaluo_cambio_tasa,
        s.cuota_base_minima,
        -- round(round(s.cuota_base_minima) * s.ipc_desde_creacion),
@@ -88,6 +95,50 @@ select c.nombre_comuna,
         on c.cod_comuna = a.cod_comuna
   left join avaluo20.tasa_comuna t
         on t.id_proceso = sa.id
-       and t.cod_comuna = a.cod_comuna
- order by a.rol
+       and t.cod_comuna = a.cod_comuna;
+
+create view qa.v_utest_contribuciones_h as
+select *
+  from qa.v_utest_contribuciones
+ where cod_destino = 'H'
+ order by rol
+ limit 200;
+
+create view qa.v_utest_contribuciones_nh as
+select nombre_comuna,
+       manzana,
+       predio,
+       rol,
+       tipo,
+       eac_base,
+       cod_destino,
+       inicio_sobretasa,
+       fin_sobretasa,
+       anulacion_sobretasa,
+       tipo_abandono,
+       avaluo_total_anterior,
+       avaluo_exento_anterior_calc,
+       avaluo_exento_anterior_ext,
+       tipo_avaluo_exento_anterior,
+       avaluo_total,
+       avaluo_exento,
+       tipo_avaluo_exento,
+       hay_sobretasa,
+       tasa_mayor_anterior tasa_anterior,
+       factor_actualizacion,
+       tasa_mayor tasa,
+       cuota_base_minima,
+       ipc_desde_creacion,
+       cuota_comparacion,
+       cuota_base,
+       sin_alza_gradual,
+       adicional,
+       sobretasa,       
+       neta1,
+       neta2,
+       cuota1,
+       cuota2
+  from qa.v_utest_contribuciones
+ where cod_destino <> 'H'
+ order by rol
  limit 200;

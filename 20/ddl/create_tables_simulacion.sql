@@ -43,7 +43,6 @@ create table proceso
 
     -- id simulacion catastro asociado
     id_catastro mediumint,
-    -- proceso_catastro mediumint,
 
     -- id simulacion avaluo, en caso que se trate de una simulacion de tasas de contribuciones
     id_proceso_avaluo mediumint,

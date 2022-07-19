@@ -385,6 +385,12 @@ create table predio
     avaluo_exento_anterior decimal(20,0) as (coalesce(avaluo_exento_anterior_ext, 
                                                       avaluo_exento_anterior_calc,
                                                       avaluo_exento_anterior_hist)),
+    tipo_avaluo_exento_anterior varchar(5) as (
+        case when avaluo_exento_anterior_calc = avaluo_exento_comuna_anterior then 'CMUNA'
+             when avaluo_exento_anterior_calc = avaluo_exento_factor_anterior then 'FCTOR'
+             when avaluo_exento_anterior_calc = avaluo_exento_partes_anterior then 'PARTE'
+             when avaluo_exento_anterior_calc = avaluo_exento_habita_anterior then 'HBTCN'
+             else 'OTRO' end),
 
     -- factor de actualizacion para ajustar valores anteriores 
     factor_actualizacion decimal(7,6),
@@ -420,6 +426,14 @@ create table predio
                  avaluo_exento_total)),
     avaluo_exento_ext decimal(20,0),
     avaluo_exento decimal(20,0) as (coalesce(avaluo_exento_ext, avaluo_exento_calc)),
+
+    tipo_avaluo_exento varchar(5) as (
+        case when avaluo_exento_calc = avaluo_exento_comuna then 'CMUNA'
+             when avaluo_exento_calc = avaluo_exento_factor then 'FCTOR'
+             when avaluo_exento_calc = avaluo_exento_partes then 'PARTE'
+             when avaluo_exento_calc = avaluo_exento_habitacional then 'HBTCN'
+             when avaluo_exento_calc = avaluo_exento_total then 'TOTAL'
+             else 'OTRO' end),
 
     avaluo_afecto decimal(20,0) as (avaluo_total - avaluo_exento),
     afecto decimal(1,0) as (case when avaluo_afecto > 0 then 1 else 0 end),
