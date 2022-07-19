@@ -65,6 +65,31 @@ begin
     call cierra_tarea(p_id_proceso, '0', 'insert_parametros_1, insert tasa_comuna');
     call cierra_tarea(p_id_proceso, '0', 'insert_parametros_1');
     commit;
+
+
+    call inicia_tarea(p_id_proceso, '0', 'insert_parametros_1, insert proceso_tasa');
+
+    insert into proceso_tasa(
+           id_proceso,
+           cod_comuna,
+           cod_destino,
+           desde_avaluo,
+           hasta_avaluo,
+           es_final,
+           tasa)
+    select p_id_proceso,
+           cod_comuna,
+           cod_destino,
+           desde_avaluo,
+           hasta_avaluo,
+           es_final,
+           tasa
+      from proceso_tasa
+     where id_proceso = -1;
+
+    call cierra_tarea(p_id_proceso, '0', 'insert_parametros_1, insert proceso_tasa');
+    call cierra_tarea(p_id_proceso, '0', 'insert_parametros_1');
+    commit;
 end;
 //
 

@@ -67,3 +67,63 @@ alter table predio add
              when avaluo_exento_calc = avaluo_exento_habitacional then 'HBTCN'
              when avaluo_exento_calc = avaluo_exento_total then 'TOTAL'
              else 'OTRO' end);
+
+create table eac_tasa
+(
+    eac varchar(10) not null,
+    cod_comuna varchar(5),
+    cod_destino varchar(5),
+    desde_avaluo decimal(20,0) not null,
+    hasta_avaluo decimal(20,0),
+    tasa decimal(5,3) not null,
+    unique (eac, cod_comuna, cod_destino, desde_avaluo)
+);
+
+create table proceso_tasa
+(
+    id_proceso mediumint not null,
+    cod_comuna varchar(5),
+    cod_destino varchar(5),
+    desde_avaluo decimal(20,0) not null,
+    hasta_avaluo decimal(20,0),
+    es_final mediumint not null default 0,
+    tasa decimal(5,3) not null,
+    unique (id_proceso, cod_comuna, cod_destino, desde_avaluo)
+);
+
+alter table eac_tasa
+ add constraint fk_etaeac
+    foreign key (eac) 
+    references eac (eac) 
+    on delete no action on update no action;
+
+alter table proceso_tasa
+ add constraint fk_ptapro
+    foreign key (id_proceso) 
+    references proceso (id) 
+    on delete no action on update no action;
+
+select id,
+       tasa_menor, -- 0.933
+       tasa_mayor, -- 1.088
+       avaluo_exento_hab_anterior, --  36.845.717
+       avaluo_cambio_tasa_anterior -- 131.591.830
+  from avaluo20.proceso
+ order by 1;
+ 
+insert into eac_tasa(eac, cod_destino, desde_avaluo, hasta_avaluo, tasa) values(11, 'H', 0,         36845717, 0);
+insert into eac_tasa(eac, cod_destino, desde_avaluo, hasta_avaluo, tasa) values(11, 'H', 36845717, 131591830, 0.933);
+insert into eac_tasa(eac, cod_destino, desde_avaluo,               tasa) values(11, 'H', 131591830,           1.088);
+insert into eac_tasa(eac,              desde_avaluo,               tasa) values(11,      0,                   1.088);
+insert into eac_tasa(eac,              desde_avaluo,               tasa) values(12,      0,                   1.088);
+
+insert into proceso_tasa(id_proceso, cod_destino, desde_avaluo, hasta_avaluo, tasa) values(-1, 'H', 0,         47360490, 0);
+insert into proceso_tasa(id_proceso, cod_destino, desde_avaluo, hasta_avaluo, tasa) values(-1, 'H', 47360490, 169144585, 0.933);
+insert into proceso_tasa(id_proceso, cod_destino, desde_avaluo,               tasa) values(-1, 'H', 169144585,           1.088);
+insert into proceso_tasa(id_proceso,              desde_avaluo,               tasa) values(-1,      0,                   1.088);
+insert into proceso_tasa(id_proceso,              desde_avaluo,               tasa) values(-1,      0,                   1.088);
+
+alter table predio add
+    avaluo_total_anterior_ajustado decimal(20,0);
+alter table predio add
+    avaluo_exento_anterior_ajustado decimal(20,0);

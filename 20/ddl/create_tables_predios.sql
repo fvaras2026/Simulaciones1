@@ -367,6 +367,7 @@ create table predio
     avaluo_total_anterior_ext decimal(20,0),
     avaluo_total_anterior decimal(20,0) as (coalesce(avaluo_total_anterior_ext, 
                                                      avaluo_total_anterior_hist)),
+    avaluo_total_anterior_ajustado decimal(20,0),
 
     avaluo_exento_anterior_hist decimal(20,0),
     avaluo_exento_comuna_anterior decimal(20,0) not null default 0,
@@ -391,6 +392,7 @@ create table predio
              when avaluo_exento_anterior_calc = avaluo_exento_partes_anterior then 'PARTE'
              when avaluo_exento_anterior_calc = avaluo_exento_habita_anterior then 'HBTCN'
              else 'OTRO' end),
+    avaluo_exento_anterior_ajustado decimal(20,0),
 
     -- factor de actualizacion para ajustar valores anteriores 
     factor_actualizacion decimal(7,6),

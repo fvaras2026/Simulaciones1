@@ -32,11 +32,13 @@ select c.nombre_comuna,
        
        -- round(a.avaluo_total_anterior * e.factor_actualizacion) as avaluo_total_anterior,
        a.avaluo_total_anterior,
+       a.avaluo_total_anterior_ajustado,
        -- coalesce(
        --     a.avaluo_exento_anterior_ext,
        --     round(a.avaluo_exento_anterior_calc * s.ipc_desde_creacion)
        --     ) as avaluo_exento_anterior,
        a.avaluo_exento_anterior_calc,
+       a.avaluo_exento_anterior_ajustado,
        a.avaluo_exento_anterior_ext,
        a.tipo_avaluo_exento_anterior,
 
@@ -117,7 +119,9 @@ select nombre_comuna,
        anulacion_sobretasa,
        tipo_abandono,
        avaluo_total_anterior,
+       avaluo_total_anterior_ajustado,
        avaluo_exento_anterior_calc,
+       avaluo_exento_anterior_ajustado,
        avaluo_exento_anterior_ext,
        tipo_avaluo_exento_anterior,
        avaluo_total,

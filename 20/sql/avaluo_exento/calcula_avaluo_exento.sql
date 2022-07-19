@@ -80,10 +80,24 @@ begin
 
     call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_avaluo_exento, update predio.avaluo_exento_habitacional');
     
+    /* version anterior, configuracion mas dura
     update predio p
       join proceso s
             on s.id = p_id_proceso
        set p.avaluo_exento_habitacional = least(s.avaluo_exento_hab, p.avaluo_total)
+                                        -- least para no excederse del monto del predio
+     where p.id_proceso = p_id_proceso
+       and p.cod_comuna = p_cod_comuna
+       and p.tipo not in ('BC', 'PA')
+       and p.cod_destino = 'H';
+    */
+    update predio p
+      join proceso_tasa t
+            on t.id_proceso = p.id_proceso
+           and t.cod_comuna is null
+           and t.cod_destino = 'H'
+           and t.tasa = 0 
+       set p.avaluo_exento_habitacional = least(t.hasta_avaluo, p.avaluo_total)
                                         -- least para no excederse del monto del predio
      where p.id_proceso = p_id_proceso
        and p.cod_comuna = p_cod_comuna
@@ -98,6 +112,7 @@ begin
 
     call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_avaluo_exento, update predio.avaluo_exento_habitacional (predios que fueron habitacionales)');
     
+    /* version anterior, configuracion mas dura
     update predio p
       join proceso s
             on s.id = p_id_proceso
@@ -109,6 +124,21 @@ begin
        and p.cod_destino <> 'H'
        and p.otro like '%H%'
        and p.avaluo_total <= s.avaluo_exento_hab;
+    */
+    update predio p
+      join proceso_tasa t
+            on t.id_proceso = p.id_proceso
+           and t.cod_comuna is null
+           and t.cod_destino = 'H'
+           and t.tasa = 0 
+       set p.avaluo_exento_habitacional = least(t.hasta_avaluo, p.avaluo_total)
+                                        -- least para no excederse del monto del predio
+     where p.id_proceso = p_id_proceso
+       and p.cod_comuna = p_cod_comuna
+       and p.tipo not in ('BC', 'PA')
+       and p.cod_destino <> 'H'
+       and p.otro like '%H%'
+       and p.avaluo_total <= t.hasta_avaluo;
 
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_avaluo_exento, update predio.avaluo_exento_habitacional (predios que fueron habitacionales)');
     

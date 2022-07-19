@@ -49,7 +49,27 @@ begin
     call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_comparacion');
 
     -- TODO: falta calcular/registrar cont_cuota1_concepto, cont_cuota2_concepto
+
+    call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_comparacion, update predio.avaluo_ajustado');
+
+    update predio p
+      join proceso s
+            on s.id = p_id_proceso
+       set avaluo_total_anterior_ajustado = p.avaluo_total_anterior * p.factor_actualizacion,
+           avaluo_exento_anterior_ajustado = 
+               case when p.tipo_avaluo_exento_anterior = 'HBTCN' 
+                          and p.avaluo_total_anterior > s.avaluo_exento_hab_anterior 
+                         then p.avaluo_exento_anterior_calc * s.ipc_desde_creacion
+                    when p.tipo_avaluo_exento_anterior = 'HBTCN' 
+                         then p.avaluo_total_anterior * p.factor_actualizacion
+                    else p.avaluo_exento_anterior_calc * p.factor_actualizacion
+               end
+     where p.id_proceso = p_id_proceso
+       and p.cod_comuna = p_cod_comuna
+       and p.tipo not in ('BC', 'PA');
     
+    call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_comparacion, update predio.avaluo_ajustado');
+
     call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_comparacion, update predio.cuota_comparacion');
 
     -- se calcula cuota de comparacion (inicial) y cuota sin beneficio alza gradual (tope)
@@ -59,35 +79,22 @@ begin
        set p.cuota_comparacion = 
                case when cod_destino = 'H' then
                         p.tasa_menor_anterior
-                        * greatest(0, least(p.avaluo_total_anterior * p.factor_actualizacion, 
+                        * greatest(0, least(p.avaluo_total_anterior_ajustado,
                                             s.avaluo_cambio_tasa_anterior * s.ipc_desde_creacion)
-                                      -- TODO: el avaluo exento anterior debe multiplicarse por s.ipc_desde_creacion 
-                                      --       cuando el tipo de avaluo exento es 3, y por e.factor_actualizacion
-                                      --       en caso contrario; por ahora usamos p.avaluo_exento_anterior_ext,
-                                      --       cargado desde BRMAECONTOT.txt
-                                      -- - p.avaluo_exento_anterior * e.factor_actualizacion
                                       - coalesce(p.avaluo_exento_anterior_ext, 
-                                                 p.avaluo_exento_anterior_calc * s.ipc_desde_creacion)
+                                                 p.avaluo_exento_anterior_ajustado)
                                   )
                       + p.tasa_mayor_anterior 
-                        * greatest(0, p.avaluo_total_anterior * p.factor_actualizacion
+                        * greatest(0, p.avaluo_total_anterior_ajustado
                                       - greatest(s.avaluo_cambio_tasa_anterior * s.ipc_desde_creacion, 
-                                      -- TODO: el avaluo exento anterior debe multiplicarse por s.ipc_desde_creacion 
-                                      --       cuando el tipo de avaluo exento es 3, y por e.factor_actualizacion
-                                      --       en caso contrario; por ahora usamos p.avaluo_exento_anterior_ext,
-                                      --       cargado desde BRMAECONTOT.txt
-                                                 -- p.avaluo_exento_anterior * e.factor_actualizacion)
                                                  coalesce(p.avaluo_exento_anterior_ext, 
-                                                          -- p.avaluo_exento_anterior * p.factor_actualizacion)) 
-                                                          p.avaluo_exento_anterior_calc * s.ipc_desde_creacion)) 
+                                                          p.avaluo_exento_anterior_ajustado))
                                   )
                     else
                         p.tasa_mayor_anterior 
-                        -- * (p.avaluo_total_anterior - p.avaluo_exento_anterior) 
-                        -- * e.factor_actualizacion
-                        * (p.avaluo_total_anterior * p.factor_actualizacion 
+                        * (p.avaluo_total_anterior_ajustado
                            - coalesce(p.avaluo_exento_anterior_ext,
-                                      p.avaluo_exento_anterior_calc * s.ipc_desde_creacion))
+                                      p.avaluo_exento_anterior_ajustado))
                     end
                     * 0.01 -- tasas son porcentajes
                     * 0.5, -- cuota semestral

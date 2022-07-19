@@ -19,6 +19,17 @@ create table eac
     primary key (eac)
 );
 
+create table eac_tasa
+(
+    eac varchar(10) not null,
+    cod_comuna varchar(5),
+    cod_destino varchar(5),
+    desde_avaluo decimal(20,0) not null,
+    hasta_avaluo decimal(20,0),
+    tasa decimal(5,3) not null,
+    unique (eac, cod_comuna, cod_destino, desde_avaluo)
+);
+
 create table eac_base
 (
     eac varchar(10) not null,
@@ -93,6 +104,18 @@ create table proceso
     unique (eac, origen, simulacion)
 );
 
+create table proceso_tasa
+(
+    id_proceso mediumint not null,
+    cod_comuna varchar(5),
+    cod_destino varchar(5),
+    desde_avaluo decimal(20,0) not null,
+    hasta_avaluo decimal(20,0),
+    es_final mediumint not null default 0,
+    tasa decimal(5,3) not null,
+    unique (id_proceso, cod_comuna, cod_destino, desde_avaluo)
+);
+
 create table proceso_actual
 (
     id_proceso_10 mediumint,
@@ -125,7 +148,19 @@ alter table eac_base
     references eac (eac) 
     on delete no action on update no action;
 
+alter table eac_tasa
+ add constraint fk_etaeac
+    foreign key (eac) 
+    references eac (eac) 
+    on delete no action on update no action;
+
 alter table proceso 
  add constraint fk_simeac
     foreign key (eac) references eac (eac) 
     on delete cascade on update no action;
+
+alter table proceso_tasa
+ add constraint fk_ptapro
+    foreign key (id_proceso) 
+    references proceso (id) 
+    on delete no action on update no action;
