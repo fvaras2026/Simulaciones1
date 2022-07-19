@@ -28,7 +28,7 @@ begin
     end if;
 
     if p_id_proceso is null then
-        call insert_simulacion(
+        call insert_proceso(
                 p_simulacion, -- proceso.simulacion
                 get_id_catastro_simulacion(p_simulacion),
                 'I', -- origen: informatica

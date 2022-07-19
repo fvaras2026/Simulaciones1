@@ -7,7 +7,7 @@ delimiter //
 create 
 -- definer = jnavarro 
 procedure cat_insert(
-    p_simulacion int,         -- id catastro simulacion informatica
+    p_simulacion int,      -- id catastro simulacion informatica
     inout p_id_proceso int -- id simulacion catastro (interno)
 )
 modifies sql data
@@ -36,7 +36,7 @@ begin
     end if;
 
     if p_id_proceso is null then
-        call insert_simulacion(
+        call insert_proceso(
                 p_simulacion,
                 null,       -- id_catastro asociado (null, el nuevo registro es el catastro)
                 'C',        -- origen: catastro

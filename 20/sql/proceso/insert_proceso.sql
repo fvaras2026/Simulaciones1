@@ -1,12 +1,12 @@
 use avaluo20;
 
 delimiter ;
-drop procedure if exists insert_simulacion;
+drop procedure if exists insert_proceso;
 
 delimiter //
 create 
 -- definer = jnavarro 
-procedure insert_simulacion(
+procedure insert_proceso(
     p_simulacion int,
     p_id_catastro int,
     p_origen varchar(5),
@@ -85,9 +85,9 @@ begin
 
     set p_id_proceso = last_insert_id();
     
-    call inicia_tarea_en_tiempo(p_id_proceso, '0', 'insert_simulacion', l_tiempo);
+    call inicia_tarea_en_tiempo(p_id_proceso, '0', 'insert_proceso', l_tiempo);
     
-    call cierra_tarea(p_id_proceso, '0', 'insert_simulacion');
+    call cierra_tarea(p_id_proceso, '0', 'insert_proceso');
 end;
 //
 

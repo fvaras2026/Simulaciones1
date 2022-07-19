@@ -45,7 +45,7 @@ begin
         if p_id_catastro is null then            
             set l_id_catastro := get_id_catastro();
         end if;
-        call insert_simulacion(
+        call insert_proceso(
                 p_simulacion,
                 coalesce(p_id_catastro, l_id_catastro),
                 'A', -- origen: Avaluaciones 
