@@ -22,9 +22,6 @@ begin
     delete from predio where id_proceso = p_id_proceso;
     commit;
     
-    delete from tasa_comuna where id_proceso = p_id_proceso;
-    commit;
-    
     delete from factor_superficie where id_proceso = p_id_proceso;
     commit;
     

@@ -21,7 +21,6 @@ source sql/load_parametros/load_brsimplamanz.sql;     -- -> datos_linea_terreno
 source sql/load_parametros/load_brsimplapred.sql;     -- -> datos_linea_terreno
 source sql/load_parametros/load_brsimsobretasa.sql;   -- -> brsimsobretasa
 -- source sql/load_parametros/load_brsimtasas.sql;    -- -> simulacion.tasa_menor/tasa_mayor (a mano por ahora, chico)
--- source sql/load_parametros/load_brsimvalorpc.sql;  -- -> simulacion.factor_pc (a mano por ahora, chico)
 source sql/load_parametros/load_brsnecoef.sql;        -- -> factor_ah
 source sql/load_parametros/load_brsneterr.sql;        -- -> area_homogenea
 source sql/load_parametros/load_brtmpadumay.sql;      -- -> beneficio_adulto_mayor

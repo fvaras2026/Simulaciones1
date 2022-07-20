@@ -63,6 +63,7 @@ begin
             on s.id = p.id_proceso
       join proceso_tasa t
             on t.id_proceso = p.id_proceso
+           and t.es_final = 1 
            and t.cod_comuna is null
            and t.cod_destino is null
            and t.desde_avaluo < p.avaluo_total
@@ -96,6 +97,7 @@ begin
             on s.id = p.id_proceso
       join proceso_tasa t
             on t.id_proceso = p.id_proceso
+           and t.es_final = 1 
            and t.cod_comuna is null
            and t.cod_destino = p.cod_destino
            and t.desde_avaluo < p.avaluo_total

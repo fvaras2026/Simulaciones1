@@ -40,12 +40,25 @@ begin
 
     call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_avaluo_exento_anterior, update predio.avaluo_exento_comuna_anterior');
 
-    -- exencion para predios en comunas en TASA_COMUNA
+    -- exencion para predios en comunas exentas
+    /*
     update predio p
       join tasa_comuna c 
             on c.id_proceso = p_id_proceso
            and c.cod_comuna = p.cod_comuna
        set p.avaluo_exento_comuna_anterior = (1 - c.tasa) * coalesce(p.avaluo_total_anterior, 0)
+     where p.id_proceso = p_id_proceso
+       and p.cod_comuna = p_cod_comuna;
+    */
+    update predio p
+      join eac_tasa t
+            on t.eac = p.eac_base
+           and t.cod_comuna = p.cod_comuna
+           and t.cod_destino is null
+           and t.tasa = 0 
+           and t.desde_avaluo = 0
+           and t.hasta_avaluo is null
+       set p.avaluo_exento_comuna_anterior = p.avaluo_total_anterior
      where p.id_proceso = p_id_proceso
        and p.cod_comuna = p_cod_comuna;
 
@@ -82,17 +95,6 @@ begin
 
     -- para predios habitacionales (omitiendo bienes comunes y partes), 
     -- se asigna avaluo exento habitacional proyectado
-    /* version anterior, configuracion mas dura
-    update predio p
-      join proceso s
-            on s.id = p_id_proceso
-       set p.avaluo_exento_habita_anterior = least(s.avaluo_exento_hab_anterior, p.avaluo_total_anterior) 
-                                          -- least para no excederse del monto del predio
-     where p.id_proceso = p_id_proceso
-       and p.cod_comuna = p_cod_comuna
-       and p.tipo not in ('BC', 'PA')
-       and p.cod_destino = 'H';
-    */
     update predio p
       join eac_tasa t
             on t.eac = p.eac_base

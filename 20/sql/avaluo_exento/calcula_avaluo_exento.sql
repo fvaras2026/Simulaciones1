@@ -32,17 +32,20 @@ begin
 
     call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_avaluo_exento');
 
-    -- exencion para predios en comunas en TASA_COMUNA
+    -- exencion para predios en comunas exentas
 
     call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_avaluo_exento, update predio.avaluo_exento_comuna');
 
     update predio p
-      join proceso s
-            on s.id = p.id_proceso
-      join tasa_comuna c
-            on c.id_proceso = coalesce(s.id_proceso_avaluo, s.id)
-           and c.cod_comuna = p.cod_comuna
-       set p.avaluo_exento_comuna = (1 - c.tasa) * coalesce(p.avaluo_total, 0)
+      join proceso_tasa t
+            on t.id_proceso = p.id_proceso
+           and t.cod_comuna = p.cod_comuna
+           and t.cod_destino is null
+           and t.tasa = 0 
+           and t.desde_avaluo = 0
+           and t.hasta_avaluo is null
+           and t.es_final = 1
+       set p.avaluo_exento_comuna = p.avaluo_total
      where p.id_proceso = p_id_proceso
        and p.cod_comuna = p_cod_comuna;
 
@@ -80,17 +83,6 @@ begin
 
     call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_avaluo_exento, update predio.avaluo_exento_habitacional');
     
-    /* version anterior, configuracion mas dura
-    update predio p
-      join proceso s
-            on s.id = p_id_proceso
-       set p.avaluo_exento_habitacional = least(s.avaluo_exento_hab, p.avaluo_total)
-                                        -- least para no excederse del monto del predio
-     where p.id_proceso = p_id_proceso
-       and p.cod_comuna = p_cod_comuna
-       and p.tipo not in ('BC', 'PA')
-       and p.cod_destino = 'H';
-    */
     update predio p
       join proceso_tasa t
             on t.id_proceso = p.id_proceso
@@ -112,19 +104,6 @@ begin
 
     call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_avaluo_exento, update predio.avaluo_exento_habitacional (predios que fueron habitacionales)');
     
-    /* version anterior, configuracion mas dura
-    update predio p
-      join proceso s
-            on s.id = p_id_proceso
-       set p.avaluo_exento_habitacional = least(s.avaluo_exento_hab, p.avaluo_total)
-                                        -- least para no excederse del monto del predio
-     where p.id_proceso = p_id_proceso
-       and p.cod_comuna = p_cod_comuna
-       and p.tipo not in ('BC', 'PA')
-       and p.cod_destino <> 'H'
-       and p.otro like '%H%'
-       and p.avaluo_total <= s.avaluo_exento_hab;
-    */
     update predio p
       join proceso_tasa t
             on t.id_proceso = p.id_proceso

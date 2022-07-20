@@ -42,19 +42,12 @@ begin
     --  14                |      0.933 |      1.088 | 131.591.830 |            47.360.490 |                199.931
 
     declare l_cuota int;
-    declare l_max_incremento_cuota_anual decimal(5,3);
 
     if tarea_cerrada(p_id_proceso, p_cod_comuna, 'insert_contribuciones') then
         leave proc_label;
     end if;
 
     call inicia_tarea(p_id_proceso, p_cod_comuna, 'insert_contribuciones');
-
-    -- se obtiene maximo incremento de cuota anual
-    select coalesce(max_incremento_cuota_anual, 0.1)
-      into l_max_incremento_cuota_anual
-      from proceso s
-     where s.id = p_id_proceso;
 
     insert into contribucion(
            id_proceso,
@@ -81,7 +74,7 @@ begin
            p.cuota_comparacion,
            p.cuota_base,
            p.cuota_sin_benef_alza_gradual,
-           coalesce(s.factor_contribucion_adicional, 0.00025)
+           0.00025                  -- factor contribucion adicional
                * 0.5                -- cuota semestral
                * case when p.cod_destino = 'H' then
                      greatest(0, p.avaluo_total - greatest(p.avaluo_exento, s.avaluo_cambio_tasa))

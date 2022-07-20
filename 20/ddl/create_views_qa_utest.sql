@@ -24,56 +24,41 @@ select c.nombre_comuna,
        end tipo,
        a.eac_base,
        a.cod_destino,
-       -- a.cod_ubicacion,
        a.inicio_sobretasa,
        a.fin_sobretasa,
        a.anulacion_sobretasa,
        a.tipo_abandono,
-       
-       -- round(a.avaluo_total_anterior * e.factor_actualizacion) as avaluo_total_anterior,
        a.avaluo_total_anterior,
        a.avaluo_total_anterior_ajustado,
-       -- coalesce(
-       --     a.avaluo_exento_anterior_ext,
-       --     round(a.avaluo_exento_anterior_calc * s.ipc_desde_creacion)
-       --     ) as avaluo_exento_anterior,
        a.avaluo_exento_anterior_calc,
        a.avaluo_exento_anterior_ajustado,
        a.avaluo_exento_anterior_ext,
        a.tipo_avaluo_exento_anterior,
-
        a.avaluo_total,
        a.avaluo_exento,
        a.tipo_avaluo_exento,
        coalesce(a.hay_sobretasa, '') hay_sobretasa,
-
        a.tasa_menor_anterior,
        a.tasa_mayor_anterior,
        s.avaluo_exento_hab_anterior,
        s.avaluo_cambio_tasa_anterior,
        e.factor_actualizacion,
-
        a.tasa_menor,
        a.tasa_mayor,
        s.avaluo_exento_hab,
        s.avaluo_cambio_tasa,
        s.cuota_base_minima,
-       -- round(round(s.cuota_base_minima) * s.ipc_desde_creacion),
        s.ipc_desde_creacion,
-       
        a.cuota_comparacion,
        a.cuota_base,
        a.cuota_sin_benef_alza_gradual sin_alza_gradual,
-       
        ca.cuota_neta1_calc neta1_calc,
        ca.cuota_adicional_calc adicional,
        ca.cuota_sobretasa_calc sobretasa,
-       
        ca.cuota_neta_bam neta_bam,
        ca.cuota_adicional_bam adicional_bam,
        ca.cuota_sobretasa_bam sobretasa_bam,
        ca.bam_aplica,
-       
        ca.cuota_neta1 neta1,
        ca.cuota_neta2 neta2,
        ca.cuota1,
@@ -94,10 +79,7 @@ select c.nombre_comuna,
         on ca.id_proceso = s.id
        and ca.rol = a.rol 
   left join avaluo20.comuna c
-        on c.cod_comuna = a.cod_comuna
-  left join avaluo20.tasa_comuna t
-        on t.id_proceso = sa.id
-       and t.cod_comuna = a.cod_comuna;
+        on c.cod_comuna = a.cod_comuna;
 
 create view qa.v_utest_contribuciones_h as
 select *

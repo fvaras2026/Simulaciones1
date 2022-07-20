@@ -46,23 +46,6 @@ begin
      where id_proceso = -1;
     
     call cierra_tarea(p_id_proceso, '0', 'insert_parametros_1, insert factor_avaluo_global');
-
-    commit;
-
-
-    call inicia_tarea(p_id_proceso, '0', 'insert_parametros_1, insert tasa_comuna');
-
-    insert into tasa_comuna(
-           id_proceso,
-           cod_comuna,
-           tasa)
-    select p_id_proceso,
-           cod_comuna,
-           tasa
-      from tasa_comuna
-     where id_proceso = -1;
-
-    call cierra_tarea(p_id_proceso, '0', 'insert_parametros_1, insert tasa_comuna');
     call cierra_tarea(p_id_proceso, '0', 'insert_parametros_1');
     commit;
 

@@ -95,6 +95,8 @@ begin
            p.ano_exencion2,
            p.factor_exencion2,
            p.otro,
+           
+           /*
            case when p.cod_destino = 'H' then coalesce(t.tasa, sant.tasa_menor)
                                          else coalesce(t.tasa, sant.tasa_mayor)
            end,
@@ -103,6 +105,12 @@ begin
                                          else coalesce(t.tasa, r.tasa_mayor)
            end,
            coalesce(t.tasa, r.tasa_mayor),
+           */
+           coalesce(t.tasa, min(etd.tasa), min(et.tasa)),
+           coalesce(t.tasa, max(etd.tasa), max(et.tasa)),
+           coalesce(t.tasa, min(ptd.tasa), min(pt.tasa)),
+           coalesce(t.tasa, max(ptd.tasa), max(pt.tasa)),
+           
            p.avaluo_terreno,         -- avaluo terreno anterior
            p.avaluo_construccion,    -- avaluo construccion anterior
            p.avaluo_total,           -- avaluo total anterior
@@ -138,16 +146,88 @@ begin
       join factor_avaluo_global fag
             on fag.id_proceso = p_id_proceso
            and fag.eac_origen = p.eac_base
+      /*
       left join tasa_comuna t 
             on t.id_proceso = p_id_proceso
            and t.cod_comuna = p.cod_comuna
+      */
+      
+      left join eac_tasa etd
+            on etd.eac = p.eac_base
+           and etd.cod_comuna is null
+           and etd.cod_destino = p.cod_destino
+           and etd.tasa > 0
+      left join eac_tasa et
+            on et.eac = p.eac_base
+           and et.cod_comuna is null
+           and et.cod_destino is null
+           and et.tasa > 0      
+      left join proceso_tasa t
+            on t.id_proceso = p_id_proceso
+           and t.es_final = 1
+           and t.cod_comuna = p.cod_comuna
+           and t.cod_destino is null
+           and t.desde_avaluo = 0
+           and t.hasta_avaluo is null
+           and t.tasa = 0
+      left join proceso_tasa ptd
+            on ptd.id_proceso = p_id_proceso
+           and ptd.es_final = 1
+           and ptd.cod_comuna is null
+           and ptd.cod_destino = p.cod_destino
+           and ptd.tasa > 0
+      left join proceso_tasa pt
+            on pt.id_proceso = p_id_proceso
+           and pt.es_final = 1
+           and pt.cod_comuna is null
+           and pt.cod_destino is null
+           and pt.tasa > 0
 
       -- para cargar el avaluo exento anterior desde stg_contribucion,
       -- si es que existe (de lo contrario, hay que ver de donde leer el dato)
       left join avaluo20_stage.stg_contribucion cnt
             on cnt.rol = p.rol
 
-     where r.id = p_id_proceso;
+     where r.id = p_id_proceso
+     
+     group by
+           p.rol,
+           p.cod_comuna,
+           p.manzana,
+           p.num_predio,
+           p.rol_padre,
+           p.eac_base,
+           p.tipo,
+           p.tiene_bien_comun,
+           p.cod_ah,
+           p.cod_destino,
+           p.cod_ubicacion,
+           p.superficie,
+           p.superficie_partes,
+           p.ano_vigencia_desde,
+           p.ano_vigencia_hasta,
+           p.piso_maximo,
+           p.cod_exencion1,
+           p.ano_exencion1,
+           p.factor_exencion1,
+           p.cod_exencion2,
+           p.ano_exencion2,
+           p.factor_exencion2,
+           p.otro,
+           t.tasa,
+           p.avaluo_terreno,         -- avaluo terreno anterior
+           p.avaluo_construccion,    -- avaluo construccion anterior
+           p.avaluo_total,           -- avaluo total anterior
+           p.avaluo_exento,          -- avaluo exento anterior
+           cnt.cnt_pre_avl_exe_ajus, -- avaluo exento anterior ajustado (por que? como generar este dato,
+           e.factor_actualizacion,
+           p.anulacion_sobretasa,
+           p.tipo_abandono,
+           p.inicio_sobretasa,
+           p.fin_sobretasa,
+           p.avaluo_global,
+           fag.factor
+     ;
 
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'reav_ins_predios');
 end;

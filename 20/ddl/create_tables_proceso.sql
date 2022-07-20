@@ -71,14 +71,10 @@ create table proceso
     descripcion varchar(100) not null,
     fecha_creacion datetime not null,
     fecha_proceso datetime not null,
-    max_incremento_cuota_1 decimal(5,3) not null,         -- 0.25
-    max_incremento_cuota_anual decimal(5,3) not null,     -- 0.1
-    factor_contribucion_adicional decimal(7,5) not null,  -- 0.00025
     tasa_menor decimal(5,3) not null,
     tasa_mayor decimal(5,3) not null,
     cuota_base_minima decimal(8,2) not null,
     ipc_desde_creacion decimal(10,6) not null,
-    factor_pc decimal(9,2) not null,
     factor_linea_terreno decimal(5,2) not null,
     factor_linea_construccion decimal(5,2) not null,
     factor_r decimal(3,1) not null default 1,

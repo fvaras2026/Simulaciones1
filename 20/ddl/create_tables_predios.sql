@@ -466,6 +466,7 @@ create table prueba
     id_proceso mediumint not null,
     rol varchar(15) not null,        -- rol cnp
     nombre varchar(50) not null,
+    descripcion varchar(100),
     primary key (id_proceso, rol, nombre)
 );
 

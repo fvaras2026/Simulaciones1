@@ -42,7 +42,6 @@ begin
     --  14                |      0.933 |      1.088 | 131.591.830 |            47.360.490 |                199.931
 
     declare l_cuota int;
-    declare l_max_incremento_cuota_anual decimal(5,3);
 
     if tarea_cerrada(p_id_proceso, p_cod_comuna, 'calcula_sobretasa') then
         leave proc_label;
