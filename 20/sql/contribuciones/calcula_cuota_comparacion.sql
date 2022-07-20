@@ -2,7 +2,6 @@ use avaluo20;
 
 delimiter ;
 drop function if exists cuota_comparacion;
-drop function if exists cuota_comparacion_0;
 drop procedure if exists calcula_cuota_comparacion;
 
 delimiter //
@@ -229,36 +228,84 @@ end;
 
 create 
 -- definer = jnavarro 
-function cuota_comparacion_0(
+function cuota_comparacion(
     p_id_proceso int,
     p_rol varchar(15)
 ) returns decimal(20,0) deterministic
 begin
-    -- TODO: programar nueva version!
     declare l_cuota_comparacion decimal(20,0);
 
-    select case when p.tipo in ('BC', 'PA') then null
-                when p.cod_destino = 'H' then
-                    p.tasa_menor_anterior
-                    * greatest(0, least(p.avaluo_total_anterior_ajustado, 
-                                        s.avaluo_cambio_tasa_anterior * s.ipc_desde_creacion)
-                                  - p.avaluo_exento_anterior_ajustado
-                              )
-                  + p.tasa_mayor_anterior 
-                    * greatest(0, p.avaluo_total_anterior_ajustado
-                                  - greatest(s.avaluo_cambio_tasa_anterior * s.ipc_desde_creacion, 
-                                             p.avaluo_exento_anterior_ajustado) 
-                              )
-                else
-                    p.tasa_mayor_anterior 
-                    * (p.avaluo_total_anterior_ajustado - p.avaluo_exento_anterior_ajustado)
-                end
-                * 0.01 -- tasas son porcentajes
-                * 0.5  -- cuota semestral
+    -- calculo para comuna exenta
+    select t.tasa
       into l_cuota_comparacion
       from predio p
       join proceso s
-            on s.id = p_id_proceso
+            on s.id = p.id_proceso
+      left join eac_tasa t
+            on t.eac = p.eac_base
+           and t.cod_comuna = p.cod_comuna
+           and t.cod_destino is null
+           and t.desde_avaluo = 0
+           and t.hasta_avaluo is null
+           and t.tasa = 0
+     where p.id_proceso = p_id_proceso
+       and p.rol = p_rol;
+
+	if l_cuota_comparacion is not null then
+        return l_cuota_comparacion;
+    end if;
+
+    -- calculo para destino
+    select round(sum(t.tasa * (least(p.avaluo_total_anterior_ajustado, 
+                                     coalesce(round(t.hasta_avaluo * s.ipc_desde_creacion), 
+                                              p.avaluo_total_anterior_ajustado)) 
+                               - greatest(round(t.desde_avaluo * s.ipc_desde_creacion), 
+                                          coalesce(p.avaluo_exento_anterior_ext, p.avaluo_exento_anterior_ajustado)))
+                    )
+                    * 0.01 -- tasas son porcentajes
+                    * 0.5  -- cuota semestral
+                ) 
+      into l_cuota_comparacion
+      from predio p
+      join proceso s
+            on s.id = p.id_proceso
+      left join eac_tasa t
+            on t.eac = p.eac_base
+           and t.cod_comuna is null
+           and t.cod_destino = p.cod_destino
+           and round(t.desde_avaluo * s.ipc_desde_creacion) < p.avaluo_total_anterior_ajustado
+           and (t.hasta_avaluo is null
+                or round(t.hasta_avaluo * s.ipc_desde_creacion) 
+                   > coalesce(p.avaluo_exento_anterior_ext, p.avaluo_exento_anterior_ajustado))
+     where p.id_proceso = p_id_proceso
+       and p.rol = p_rol;
+
+	if l_cuota_comparacion is not null then
+        return l_cuota_comparacion;
+    end if;
+
+    -- calculo general
+    select round(sum(t.tasa * (least(p.avaluo_total_anterior_ajustado, 
+                                     coalesce(round(t.hasta_avaluo * s.ipc_desde_creacion), 
+                                              p.avaluo_total_anterior_ajustado)) 
+                               - greatest(round(t.desde_avaluo * s.ipc_desde_creacion), 
+                                          coalesce(p.avaluo_exento_anterior_ext, p.avaluo_exento_anterior_ajustado)))
+                    )
+                    * 0.01 -- tasas son porcentajes
+                    * 0.5  -- cuota semestral
+                ) 
+      into l_cuota_comparacion
+      from predio p
+      join proceso s
+            on s.id = p.id_proceso
+      left join eac_tasa t
+            on t.eac = p.eac_base
+           and t.cod_comuna is null
+           and t.cod_destino is null
+           and round(t.desde_avaluo * s.ipc_desde_creacion) < p.avaluo_total_anterior_ajustado
+           and (t.hasta_avaluo is null
+                or round(t.hasta_avaluo * s.ipc_desde_creacion) 
+                   > coalesce(p.avaluo_exento_anterior_ext, p.avaluo_exento_anterior_ajustado))
      where p.id_proceso = p_id_proceso
        and p.rol = p_rol;
 

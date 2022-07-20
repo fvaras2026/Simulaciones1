@@ -71,8 +71,6 @@ create table proceso
     descripcion varchar(100) not null,
     fecha_creacion datetime not null,
     fecha_proceso datetime not null,
-    tasa_menor decimal(5,3) not null,
-    tasa_mayor decimal(5,3) not null,
     cuota_base_minima decimal(8,2) not null,
     ipc_desde_creacion decimal(10,6) not null,
     factor_linea_terreno decimal(5,2) not null,

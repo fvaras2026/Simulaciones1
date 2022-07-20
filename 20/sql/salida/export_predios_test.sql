@@ -98,10 +98,10 @@ select s.id,
        sp.piso_maximo,
        sp.factor_exencion,
        sp.cod_exencion,
-       sa.tasa_menor,
-       sa.tasa_mayor,
-       s.tasa_menor,
-       s.tasa_mayor,
+       sp.tasa_menor_anterior,
+       sp.tasa_mayor_anterior,
+       sp.tasa_menor,
+       sp.tasa_mayor,
        sp.avaluo_terreno_anterior,
        sp.avaluo_construccion_anterior,
        sp.avaluo_total_anterior,
@@ -153,7 +153,6 @@ select s.id,
                              '14505')   -- Padre Hurtado
        and sp.ano_vigencia_desde < eac.ano
   join eac_base e on e.eac_base = sp.eac_base
-  left join proceso sa on sa.eac = sp.eac_base and sa.es_final = 1
   left join comuna c on c.cod_comuna = sp.cod_comuna
   left join direccion_regional dr on dr.cod_direccion_regional = c.cod_direccion_regional
   left join destino d on d.cod_destino = sp.cod_destino
@@ -189,10 +188,10 @@ select ss.id,
        sp.piso_maximo,
        sp.factor_exencion,
        sp.cod_exencion,
-       sa.tasa_menor,
-       sa.tasa_mayor,
-       s.tasa_menor,
-       s.tasa_mayor,
+       sp.tasa_menor_anterior,
+       sp.tasa_mayor_anterior,
+       sp.tasa_menor,
+       sp.tasa_mayor,
        0 as avaluo_terreno_anterior,
        0 as avaluo_construccion_anterior,
        0 as avaluo_total_anterior,
@@ -246,7 +245,6 @@ select ss.id,
                              '14505')   -- Padre Hurtado
        and sp.ano_vigencia_desde < eac.ano
   left join eac_base e on e.eac_base = sp.eac_base
-  left join proceso sa on sa.eac = sp.eac_base and sa.es_final = 1
   left join comuna c on c.cod_comuna = sp.cod_comuna
   left join direccion_regional dr on dr.cod_direccion_regional = c.cod_direccion_regional
   left join destino d on d.cod_destino = sp.cod_destino

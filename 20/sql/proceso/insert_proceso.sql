@@ -32,8 +32,6 @@ begin
            descripcion,
            fecha_creacion,
            fecha_proceso,
-           tasa_menor,
-           tasa_mayor,
            cuota_base_minima,
            ipc_desde_creacion,
            factor_linea_terreno,
@@ -58,8 +56,6 @@ begin
            p_descripcion,
            now(),
            sysdate(), -- revisar esto!
-           tasa_menor,
-           tasa_mayor,
            cuota_base_minima,
            ipc_desde_creacion,
            factor_linea_terreno,

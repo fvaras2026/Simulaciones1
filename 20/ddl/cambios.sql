@@ -103,14 +103,6 @@ alter table proceso_tasa
     references proceso (id) 
     on delete no action on update no action;
 
-select id,
-       tasa_menor, -- 0.933
-       tasa_mayor, -- 1.088
-       avaluo_exento_hab_anterior, --  36.845.717
-       avaluo_cambio_tasa_anterior -- 131.591.830
-  from avaluo20.proceso
- order by 1;
- 
 insert into eac_tasa(eac, cod_destino, desde_avaluo, hasta_avaluo, tasa) values(11, 'H', 0,         36845717, 0);
 insert into eac_tasa(eac, cod_destino, desde_avaluo, hasta_avaluo, tasa) values(11, 'H', 36845717, 131591830, 0.933);
 insert into eac_tasa(eac, cod_destino, desde_avaluo,               tasa) values(11, 'H', 131591830,           1.088);

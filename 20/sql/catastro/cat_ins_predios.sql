@@ -140,21 +140,72 @@ begin
            p.de_ind_abandono,
            p.de_per_ini_stasa,
            p.de_ia_per_term,
+           
+           /*
            s.tasa_menor,
            s.tasa_mayor,
+           */
+           min(t.tasa),
+           max(t.tasa),
 
            -- otros
            1, -- factor avaluo global
            0, -- hay reavaluo
            0  -- hay sobretasa
       from avaluo20_stage.stg_predio p
+      /*
       join proceso s
             on s.id = p_id_proceso
+      */
+      join proceso_tasa t
+            on t.id_proceso = p_id_proceso
+           and t.es_final = 1
+           and t.cod_comuna is null
+           and t.cod_destino = 'H'
+           and t.tasa > 0
       left join avaluo20.rol_cambio_comuna rcc
             on rcc.cod_comuna_cnp = p.de_cmn_cnp
            and rcc.manzana_cnp = p.de_mnz_cnp
            and rcc.num_predio_cnp = p.de_prd_cnp
-     where p.de_cmn_cnp = p_cod_comuna_cnp;
+     where p.de_cmn_cnp = p_cod_comuna_cnp
+     
+     group by
+           concat(p.de_cmn_cnp, p.de_mnz_cnp, p.de_prd_cnp),
+           coalesce(rcc.cod_comuna_actual, p.de_cmn_cnp),
+           coalesce(rcc.manzana_actual, p.de_mnz_cnp),
+           coalesce(rcc.num_predio_actual, p.de_prd_cnp),
+           case when p.de_rol_cnp_padre != '000000000000000' then p.de_rol_cnp_padre else null end,
+           p.de_cod_eac,
+           case when p.de_ind_es_bcm    = 'S' then 'BC'
+                when p.de_ind_prd_padre = 'S' then 'RP'
+                when p.de_eac_padre <> '00'   then 'PA'
+                else 'RI' 
+           end,
+           case when p.de_ind_tiene_bcm = 'S' then 1 
+                else null 
+           end,
+           p.de_area_homogenea,
+           p.de_cod_dst,
+           p.de_ubc,
+           p.de_sup_terreno,
+           nullif(p.ano_vigencia_desde, 0),
+           nullif(p.ano_vigencia_hasta, 0),
+           p.de_piso_max,
+           nullif(p.de_cod_exen_1, '000'),
+           nullif(p.de_ano_ter_exen_1, 0),
+           nullif(p.de_cod_exen_2, '000'),
+           nullif(p.de_ano_ter_exen_2, 0),
+           p.de_otro,
+           coalesce(p.de_mon_avl_ter, 0),
+           coalesce(p.de_mon_avl_con, 0),
+           coalesce(p.de_mon_avl_glo, 0),
+           coalesce(p.de_mon_avl_tot, 0),
+           coalesce(p.de_mon_avl_exe, 0),
+           p.de_tip_anul_sobret,
+           p.de_ind_abandono,
+           p.de_per_ini_stasa,
+           p.de_ia_per_term
+     ;
 
     call cierra_tarea(p_id_proceso, p_cod_comuna_cnp, 'cat_ins_predios_comuna');
 end;
