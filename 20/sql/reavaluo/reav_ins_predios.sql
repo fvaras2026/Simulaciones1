@@ -63,6 +63,9 @@ begin
            fin_sobretasa,
            avaluo_global,
            factor_avaluo_global,
+           cuota_comparacion,
+           cuota_base,
+           cuota_sin_benef_alza_gradual,
 
            -- otros
            hay_reavaluo,
@@ -112,7 +115,10 @@ begin
            p.inicio_sobretasa,
            p.fin_sobretasa,
            p.avaluo_global,
-           fag.factor,
+           fag.factor,           
+           0, -- cuota_comparacion
+           0, -- cuota_base
+           0, -- cuota_sin_benef_alza_gradual
 
            -- otros
            0, -- hay reavaluo

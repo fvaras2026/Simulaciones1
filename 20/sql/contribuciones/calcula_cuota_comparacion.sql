@@ -2,6 +2,7 @@ use avaluo20;
 
 delimiter ;
 drop function if exists cuota_comparacion;
+drop function if exists cuota_comparacion_0;
 drop procedure if exists calcula_cuota_comparacion;
 
 delimiter //
@@ -70,9 +71,84 @@ begin
     
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_comparacion, update predio.avaluo_ajustado');
 
+    call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_comparacion, update predio.cuota_comparacion, general');
+
+    -- cuota comparacion para destino general
+    update predio pr
+      join (
+    select p.rol,
+           round(sum(t.tasa * (least(p.avaluo_total_anterior_ajustado, 
+                                     coalesce(round(t.hasta_avaluo * s.ipc_desde_creacion), 
+                                              p.avaluo_total_anterior_ajustado)) 
+                               - greatest(round(t.desde_avaluo * s.ipc_desde_creacion), 
+                                          coalesce(p.avaluo_exento_anterior_ext, p.avaluo_exento_anterior_ajustado)))
+                )) cuota_comparacion
+      from predio p
+      join proceso s
+            on s.id = p.id_proceso
+      join eac_tasa t
+            on t.eac = p.eac_base
+           and t.cod_comuna is null
+           and t.cod_destino is null
+           and round(t.desde_avaluo * s.ipc_desde_creacion) < p.avaluo_total_anterior_ajustado
+           and (t.hasta_avaluo is null
+                or round(t.hasta_avaluo * s.ipc_desde_creacion) 
+                   > coalesce(p.avaluo_exento_anterior_ext, p.avaluo_exento_anterior_ajustado))
+     where p.id_proceso = p_id_proceso
+       and p.cod_comuna = p_cod_comuna
+       and p.tipo not in ('BC', 'PA')
+     group by p.rol) a
+            on a.rol = pr.rol
+       set pr.cuota_comparacion = coalesce(a.cuota_comparacion, 0)
+                                * 0.01 -- tasas son porcentajes
+                                * 0.5  -- cuota semestral
+     where pr.id_proceso = p_id_proceso
+       and pr.cod_comuna = p_cod_comuna
+       and pr.tipo not in ('BC', 'PA');
+
+    call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_comparacion, update predio.cuota_comparacion, general');
+
+    call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_comparacion, update predio.cuota_comparacion, particular');
+
+    -- cuota comparacion para destino particular (habitacional)
+    update predio pr
+      join (
+    select p.rol,
+           round(sum(t.tasa * (least(p.avaluo_total_anterior_ajustado, 
+                                     coalesce(round(t.hasta_avaluo * s.ipc_desde_creacion), 
+                                              p.avaluo_total_anterior_ajustado)) 
+                               - greatest(round(t.desde_avaluo * s.ipc_desde_creacion), 
+                                          coalesce(p.avaluo_exento_anterior_ext, p.avaluo_exento_anterior_ajustado)))
+                )) contrib
+      from predio p
+      join proceso s
+            on s.id = p.id_proceso
+      join eac_tasa t
+            on t.eac = p.eac_base
+           and t.cod_comuna is null
+           and t.cod_destino = p.cod_destino
+           and round(t.desde_avaluo * s.ipc_desde_creacion) < p.avaluo_total_anterior_ajustado
+           and (t.hasta_avaluo is null
+                or round(t.hasta_avaluo * s.ipc_desde_creacion) 
+                   > coalesce(p.avaluo_exento_anterior_ext, p.avaluo_exento_anterior_ajustado))
+     where p.id_proceso = p_id_proceso
+       and p.cod_comuna = p_cod_comuna
+       and p.tipo not in ('BC', 'PA')
+     group by p.rol) a
+            on a.rol = pr.rol
+       set pr.cuota_comparacion = coalesce(a.contrib, 0)
+                                * 0.01 -- tasas son porcentajes
+                                * 0.5  -- cuota semestral
+     where pr.id_proceso = p_id_proceso
+       and pr.cod_comuna = p_cod_comuna
+       and pr.tipo not in ('BC', 'PA');
+
+    call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_comparacion, update predio.cuota_comparacion, particular');
+
+    /*
+    -- se calcula cuota de comparacion (inicial) y cuota sin beneficio alza gradual (tope)
     call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_comparacion, update predio.cuota_comparacion');
 
-    -- se calcula cuota de comparacion (inicial) y cuota sin beneficio alza gradual (tope)
     update predio p
       join proceso s
             on s.id = p_id_proceso
@@ -99,24 +175,23 @@ begin
                     * 0.01 -- tasas son porcentajes
                     * 0.5, -- cuota semestral
 
-               /* creo que esto seria lo logico 
-               case when cod_destino = 'H' then
-                        p.tasa_menor_anterior
-                        * greatest(0, least(p.avaluo_total_anterior, s.avaluo_cambio_tasa_anterior * s.ipc_desde_creacion)
-                                       - p.avaluo_exento_anterior
-                                  )
-                      + p.tasa_mayor_anterior 
-                        * greatest(0, p.avaluo_total_anterior
-                                      - greatest(s.avaluo_cambio_tasa_anterior * s.ipc_desde_creacion, p.avaluo_exento_anterior)
-                                  )
-                    else
-                        p.tasa_mayor_anterior 
-                        * (p.avaluo_total_anterior - p.avaluo_exento_anterior)
-                    end
-                    * e.factor_actualizacion
-                    * 0.01
-                    * 0.5, -- cuota semestral
-               */
+               -- creo que esto seria lo logico 
+               -- case when cod_destino = 'H' then
+               --          p.tasa_menor_anterior
+               --          * greatest(0, least(p.avaluo_total_anterior, s.avaluo_cambio_tasa_anterior * s.ipc_desde_creacion)
+               --                         - p.avaluo_exento_anterior
+               --                    )
+               --        + p.tasa_mayor_anterior 
+               --          * greatest(0, p.avaluo_total_anterior
+               --                        - greatest(s.avaluo_cambio_tasa_anterior * s.ipc_desde_creacion, p.avaluo_exento_anterior)
+               --                    )
+               --      else
+               --          p.tasa_mayor_anterior 
+               --          * (p.avaluo_total_anterior - p.avaluo_exento_anterior)
+               --      end
+               --      * e.factor_actualizacion
+               --      * 0.01
+               --      * 0.5, -- cuota semestral
            p.cuota_sin_benef_alza_gradual =
                case when cod_destino = 'H' then
                         p.tasa_menor 
@@ -133,7 +208,8 @@ begin
        and p.tipo not in ('BC', 'PA');
 
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_comparacion, update predio.cuota_comparacion');
-
+    */
+    
     -- se calcula cuota base = max(cuota_comparacion, cuota_base_minima)
 
     call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_comparacion, update predio.cuota_base');
@@ -153,32 +229,29 @@ end;
 
 create 
 -- definer = jnavarro 
-function cuota_comparacion(
+function cuota_comparacion_0(
     p_id_proceso int,
     p_rol varchar(15)
 ) returns decimal(20,0) deterministic
 begin
+    -- TODO: programar nueva version!
     declare l_cuota_comparacion decimal(20,0);
 
     select case when p.tipo in ('BC', 'PA') then null
                 when p.cod_destino = 'H' then
                     p.tasa_menor_anterior
-                    * greatest(0, least(p.avaluo_total_anterior * p.factor_actualizacion, 
+                    * greatest(0, least(p.avaluo_total_anterior_ajustado, 
                                         s.avaluo_cambio_tasa_anterior * s.ipc_desde_creacion)
-                                  - coalesce(p.avaluo_exento_anterior_ext, 
-                                             p.avaluo_exento_anterior_calc * s.ipc_desde_creacion)
+                                  - p.avaluo_exento_anterior_ajustado
                               )
                   + p.tasa_mayor_anterior 
-                    * greatest(0, p.avaluo_total_anterior * p.factor_actualizacion
+                    * greatest(0, p.avaluo_total_anterior_ajustado
                                   - greatest(s.avaluo_cambio_tasa_anterior * s.ipc_desde_creacion, 
-                                             coalesce(p.avaluo_exento_anterior_ext, 
-                                                      p.avaluo_exento_anterior_calc * s.ipc_desde_creacion)) 
+                                             p.avaluo_exento_anterior_ajustado) 
                               )
                 else
                     p.tasa_mayor_anterior 
-                    * (p.avaluo_total_anterior * p.factor_actualizacion 
-                       - coalesce(p.avaluo_exento_anterior_ext,
-                                  p.avaluo_exento_anterior_calc * s.ipc_desde_creacion))
+                    * (p.avaluo_total_anterior_ajustado - p.avaluo_exento_anterior_ajustado)
                 end
                 * 0.01 -- tasas son porcentajes
                 * 0.5  -- cuota semestral

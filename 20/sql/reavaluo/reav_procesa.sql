@@ -115,6 +115,7 @@ begin
         
         -- calcula contribuciones
         call calcula_cuota_comparacion(          p_id_proceso, l_cod_comuna);
+        call calcula_cuota_sin_alza_gradual(     p_id_proceso, l_cod_comuna);
         call calcula_sobretasa(                  p_id_proceso, l_cod_comuna);
         call insert_contribuciones(              p_id_proceso, l_cod_comuna);
 

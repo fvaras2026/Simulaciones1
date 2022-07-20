@@ -13,6 +13,7 @@ source sql/catastro/cat_ins_lineas.sql;
 source sql/catastro/cat_ins_predios.sql;
 source sql/catastro/cat_insert.sql;
 source sql/contribuciones/calcula_cuota_comparacion.sql;
+source sql/contribuciones/calcula_cuota_sin_alza_gradual.sql;
 source sql/contribuciones/calcula_sobretasa.sql;
 source sql/contribuciones/insert_contribuciones.sql;
 source sql/general/comuna_por_procesar.sql;

@@ -71,6 +71,7 @@ begin
     delete from area_homogenea where id_proceso = p_id_proceso;
     commit;
     
+    delete from proceso_tasa where id_proceso = p_id_proceso;
     delete from proceso where id = p_id_proceso;
     commit;
 end;
