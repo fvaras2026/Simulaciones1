@@ -57,6 +57,7 @@ begin
             on s.id = p_id_proceso
       left join eac_tasa t
             on t.eac = p.eac_base
+           and t.cod_comuna is null
            and t.cod_destino = 'H'
            and t.tasa = 0 
        set avaluo_total_anterior_ajustado = p.avaluo_total_anterior * p.factor_actualizacion,

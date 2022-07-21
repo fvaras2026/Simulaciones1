@@ -77,7 +77,8 @@ begin
            0.00025                  -- factor contribucion adicional
                * 0.5                -- cuota semestral
                * case when p.cod_destino = 'H' then
-                     greatest(0, p.avaluo_total - greatest(p.avaluo_exento, s.avaluo_cambio_tasa))
+                     -- greatest(0, p.avaluo_total - greatest(p.avaluo_exento, s.avaluo_cambio_tasa))
+                     greatest(0, p.avaluo_total - greatest(p.avaluo_exento, pt.desde_avaluo))
                  else
                      p.avaluo_total - p.avaluo_exento
                  end,
@@ -86,12 +87,17 @@ begin
            bam.contribucion_adicional,
            bam.contribucion_sobretasa
       from predio p
-      join proceso s
-            on s.id = p_id_proceso
-      join eac e 
-            on e.eac = s.eac
+      -- join proceso s
+      --       on s.id = p_id_proceso
+      -- join eac e 
+      --       on e.eac = s.eac
+      left join proceso_tasa pt
+            on pt.id_proceso = p.id_proceso
+           and pt.cod_comuna is null
+           and pt.cod_destino = 'H'
+           and pt.hasta_avaluo is null
       left join beneficio_adulto_mayor bam
-            on bam.id_proceso = p_id_proceso
+            on bam.id_proceso = p.id_proceso
            and bam.rol = p.rol_actual
      where p.id_proceso = p_id_proceso
        and p.cod_comuna = p_cod_comuna
