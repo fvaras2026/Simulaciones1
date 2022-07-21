@@ -55,10 +55,15 @@ begin
     update predio p
       join proceso s
             on s.id = p_id_proceso
+      left join eac_tasa t
+            on t.eac = p.eac_base
+           and t.cod_destino = 'H'
+           and t.tasa = 0 
        set avaluo_total_anterior_ajustado = p.avaluo_total_anterior * p.factor_actualizacion,
            avaluo_exento_anterior_ajustado = 
                case when p.tipo_avaluo_exento_anterior = 'HBTCN' 
-                          and p.avaluo_total_anterior > s.avaluo_exento_hab_anterior 
+                          -- and p.avaluo_total_anterior > s.avaluo_exento_hab_anterior 
+                          and p.avaluo_total_anterior > t.hasta_avaluo
                          then p.avaluo_exento_anterior_calc * s.ipc_desde_creacion
                     when p.tipo_avaluo_exento_anterior = 'HBTCN' 
                          then p.avaluo_total_anterior * p.factor_actualizacion
