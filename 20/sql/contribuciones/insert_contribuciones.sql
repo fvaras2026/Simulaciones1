@@ -93,6 +93,7 @@ begin
       --       on e.eac = s.eac
       left join proceso_tasa pt
             on pt.id_proceso = p.id_proceso
+           and pt.es_final = 1 
            and pt.cod_comuna is null
            and pt.cod_destino = 'H'
            and pt.hasta_avaluo is null

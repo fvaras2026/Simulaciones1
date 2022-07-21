@@ -78,20 +78,9 @@ create table proceso
     factor_r decimal(3,1) not null default 1,
     piso_ref decimal(3,0) not null,
     uf decimal(8,2) not null,
-    avaluo_exento_hab_anterior decimal(20,0) not null,
-    avaluo_cambio_tasa_anterior decimal(20,0) not null,
     avaluo_total_anterior decimal(20,0),
     avaluo_total decimal(20,0),
     variacion_avaluo decimal(5,3) as (case when avaluo_total_anterior = 0 then 0 else avaluo_total / avaluo_total_anterior end),
-
-    avaluo_exento_hab_calc decimal(20,0) as (variacion_avaluo * avaluo_exento_hab_anterior),
-    avaluo_exento_hab_ext decimal(20,0),
-    avaluo_exento_hab decimal(20,0) as (coalesce(avaluo_exento_hab_ext, avaluo_exento_hab_calc)),
-
-    avaluo_cambio_tasa_calc decimal(20,0) as (variacion_avaluo * avaluo_cambio_tasa_anterior),
-    avaluo_cambio_tasa_ext decimal(20,0),
-    avaluo_cambio_tasa decimal(20,0) as (coalesce(avaluo_cambio_tasa_ext, avaluo_cambio_tasa_calc)),
-
     avaluo_no_agricola_exencion_total decimal(20,0), -- monto para exencion total, ley 17.235
     
     primary key (id),
@@ -107,6 +96,7 @@ create table proceso_tasa
     hasta_avaluo decimal(20,0),
     es_final mediumint not null default 0,
     tasa decimal(5,3) not null,
+    descripcion varchar(100),
     unique (id_proceso, cod_comuna, cod_destino, desde_avaluo)
 );
 

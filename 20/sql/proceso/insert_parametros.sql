@@ -47,8 +47,6 @@ begin
     
     call cierra_tarea(p_id_proceso, '0', 'insert_parametros_1, insert factor_avaluo_global');
     call cierra_tarea(p_id_proceso, '0', 'insert_parametros_1');
-    commit;
-
 
     call inicia_tarea(p_id_proceso, '0', 'insert_parametros_1, insert proceso_tasa');
 

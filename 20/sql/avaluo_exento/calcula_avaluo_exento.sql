@@ -86,6 +86,7 @@ begin
     update predio p
       join proceso_tasa t
             on t.id_proceso = p.id_proceso
+           and t.es_final = 1
            and t.cod_comuna is null
            and t.cod_destino = 'H'
            and t.tasa = 0 
@@ -107,6 +108,7 @@ begin
     update predio p
       join proceso_tasa t
             on t.id_proceso = p.id_proceso
+           and t.es_final = 1
            and t.cod_comuna is null
            and t.cod_destino = 'H'
            and t.tasa = 0 

@@ -22,6 +22,7 @@ begin
 
     declare l_avaluo_total_anterior decimal(20,2); 
     declare l_avaluo_total decimal(20,2); 
+    declare l_count int; 
 
     if tarea_cerrada(p_id_proceso, '0', 'calcula_avaluo_proyectado') then
         leave proc_label;
@@ -42,15 +43,41 @@ begin
 
     call cierra_tarea(p_id_proceso, '0', 'calcula_avaluo_proyectado, select sum(predio.avaluo_total)');
 
-    call inicia_tarea(p_id_proceso, '0', 'calcula_avaluo_proyectado, update simulacion[avaluo_total_anterior,avaluo_total]');
+    call inicia_tarea(p_id_proceso, '0', 'calcula_avaluo_proyectado, update proceso[avaluo_total_anterior,avaluo_total]');
 
-    update proceso sim
-      join eac e on e.eac = sim.eac
-       set sim.avaluo_total_anterior = l_avaluo_total_anterior,
-           sim.avaluo_total = l_avaluo_total
-     where sim.id = p_id_proceso;
+    update proceso p
+      join eac e on e.eac = p.eac
+       set p.avaluo_total_anterior = l_avaluo_total_anterior,
+           p.avaluo_total = l_avaluo_total
+     where p.id = p_id_proceso;
 
-    call cierra_tarea(p_id_proceso, '0', 'calcula_avaluo_proyectado, update simulacion[avaluo_total_anterior,avaluo_total]');
+    call cierra_tarea(p_id_proceso, '0', 'calcula_avaluo_proyectado, update proceso[avaluo_total_anterior,avaluo_total]');
+    
+    call inicia_tarea(p_id_proceso, '0', 'calcula_avaluo_proyectado, insert proceso_tasa');
+
+    insert into proceso_tasa(
+           id_proceso,
+           cod_comuna,
+           cod_destino,
+           desde_avaluo,
+           hasta_avaluo,
+           es_final,
+           tasa,
+           descripcion)
+    select p_id_proceso,
+           pt.cod_comuna,
+           pt.cod_destino,
+           pt.desde_avaluo * p.variacion_avaluo,
+           pt.hasta_avaluo * p.variacion_avaluo,
+           0,
+           tasa,
+           'tasas proyectadas'
+      from proceso_tasa pt
+      join proceso p
+            on p.id = p_id_proceso
+     where pt.id_proceso = -1;
+        
+    call cierra_tarea(p_id_proceso, '0', 'calcula_avaluo_proyectado, insert proceso_tasa');
     call cierra_tarea(p_id_proceso, '0', 'calcula_avaluo_proyectado');
 end;
 //

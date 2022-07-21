@@ -2,10 +2,10 @@ use avaluo20;
 
 source sql/avaluo/calcula_avaluo_bienes_comunes.sql;
 source sql/avaluo/calcula_avaluo_partes.sql;
+source sql/avaluo/calcula_avaluo_proyectado.sql;
 source sql/avaluo/calcula_avaluo_total.sql;
 source sql/avaluo_exento/calcula_avaluo_exento.sql;
 source sql/avaluo_exento/calcula_avaluo_exento_anterior.sql;
-source sql/avaluo_exento/calcula_avaluo_proyectado.sql;
 source sql/avaluo_exento/calcula_factor_exencion.sql;
 source sql/catastro/cat_corrige_superficie_lineas.sql;
 source sql/catastro/cat_ins_bienes_comunes.sql;
