@@ -223,13 +223,13 @@ begin
     call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2, insert mapeo_clase_calidad');
 
     insert into mapeo_clase_calidad(
-           id_proceso_origen,
+           eac_origen,
            cod_clase_origen,
            calidad_origen,
            id_proceso,
            cod_clase,
            calidad)
-    select id_proceso_origen,
+    select eac_origen,
            cod_clase_origen,
            calidad_origen,
            p_id_proceso,

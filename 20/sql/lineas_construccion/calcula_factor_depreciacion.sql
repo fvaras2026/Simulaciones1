@@ -28,11 +28,8 @@ begin
 
     -- se registra cod_clase_mapeo, calidad_mapeo, a partir de mapeo_clase_calidad
     update linea lin
-      join proceso sim
-            on sim.eac = lin.eac_base
-           and sim.es_final = 1 
       join mapeo_clase_calidad mcc
-            on mcc.id_proceso_origen = sim.id
+            on mcc.eac_origen = lin.eac_base
            and mcc.cod_clase_origen = lin.cod_clase_catastro
            and mcc.calidad_origen = lin.calidad_catastro
            and mcc.id_proceso = p_id_proceso

@@ -261,13 +261,13 @@ create table grupo_comunal
 
 create table mapeo_clase_calidad
 (
-    id_proceso_origen mediumint not null,
+    eac_origen varchar(10) not null,
     cod_clase_origen varchar(5) not null,
     calidad_origen decimal(2,0) not null,
     id_proceso mediumint not null default -1,
     cod_clase varchar(5) not null,
     calidad decimal(2,0) not null,
-    primary key (id_proceso_origen, cod_clase_origen, calidad_origen, id_proceso)
+    primary key (eac_origen, cod_clase_origen, calidad_origen, id_proceso)
 );
 
 alter table mapeo_clase_calidad add index idx_mpclca_sim(id_proceso);
@@ -457,20 +457,14 @@ alter table grupo_comunal
     on delete cascade on update no action;
 
 alter table mapeo_clase_calidad 
- add constraint fk_mccsim
-    foreign key (id_proceso_origen) 
-    references proceso (id) 
+ add constraint fk_mcceac
+    foreign key (eac_origen) 
+    references eac (eac) 
     on delete no action on update no action;
 
 alter table mapeo_clase_calidad 
  add constraint fk_mcccal
     foreign key (id_proceso, cod_clase, calidad) 
-    references calidad (id_proceso, cod_clase, calidad) 
-    on delete cascade on update no action;
-
-alter table mapeo_clase_calidad 
- add constraint fk_mcccor
-    foreign key (id_proceso_origen, cod_clase_origen, calidad_origen) 
     references calidad (id_proceso, cod_clase, calidad) 
     on delete cascade on update no action;
 

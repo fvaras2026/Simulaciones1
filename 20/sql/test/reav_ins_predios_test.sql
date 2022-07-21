@@ -91,20 +91,10 @@ begin
            p.factor_exencion2,
            p.otro,
            
-           /*
-           case when p.cod_destino = 'H' then coalesce(t.tasa, sant.tasa_menor)
-                                         else coalesce(t.tasa, sant.tasa_mayor)
-           end,
-           coalesce(t.tasa, sant.tasa_mayor),
-           case when p.cod_destino = 'H' then coalesce(t.tasa, r.tasa_menor)
-                                         else coalesce(t.tasa, r.tasa_mayor)
-           end,
-           coalesce(t.tasa, r.tasa_mayor),
-           */
-           coalesce(t.tasa, min(etd.tasa), min(et.tasa)),
-           coalesce(t.tasa, max(etd.tasa), max(et.tasa)),
-           coalesce(t.tasa, min(ptd.tasa), min(pt.tasa)),
-           coalesce(t.tasa, max(ptd.tasa), max(pt.tasa)),
+           coalesce(t.tasa, min(etd.tasa), min(et.tasa)), -- tasa menor anterior
+           coalesce(t.tasa, max(etd.tasa), max(et.tasa)), -- tasa mayor anterior
+           coalesce(t.tasa, min(ptd.tasa), min(pt.tasa)), -- tasa menor simulacion
+           coalesce(t.tasa, max(ptd.tasa), max(pt.tasa)), -- tasa mayor simulacion
            
            p.avaluo_terreno,         -- avaluo terreno anterior
            p.avaluo_construccion,    -- avaluo construccion anterior
@@ -131,9 +121,6 @@ begin
       join predio p
             on p.id_proceso = c.id
            and p.rol = tp.rol
-      join proceso sant
-            on sant.eac = p.eac_base
-           and sant.es_final = 1 
       join eac_base e 
             on e.eac_base = p.eac_base
            and e.eac = r.eac
