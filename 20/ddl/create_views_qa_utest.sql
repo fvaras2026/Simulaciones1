@@ -2,12 +2,54 @@ use qa;
 
 /* drop views */
 
-drop view if exists v_utest_contribuciones cascade;
-drop view if exists v_utest_contribuciones_h cascade;
-drop view if exists v_utest_contribuciones_nh cascade;
+drop view if exists qa.v_utest_coef_depreciacion cascade;
+drop view if exists qa.v_utest_coef_superficie cascade;
+drop view if exists qa.v_utest_contribuciones cascade;
+drop view if exists qa.v_utest_contribuciones_h cascade;
+drop view if exists qa.v_utest_contribuciones_nh cascade;
 
 
 /* create views */
+
+create view qa.v_utest_coef_depreciacion as
+select c.nombre_comuna,
+       p.manzana,
+       p.num_predio,
+       p.rol,
+       case 
+           when p.tipo = 'BC' then 'bien comun' 
+           when p.tiene_bien_comun = 1 then 'copropiedad' 
+           when p.tipo = 'PA' then 'parte' 
+           when p.tipo = 'RI' then 'individual' 
+           when p.tipo = 'RP' then 'compuesto' 
+           else p.tipo
+       end tipo,
+       l.num_linea,
+       l.ano_construccion,
+       cl.cod_clase,
+       cl.descripcion,
+       l.calidad,
+       cl.depreciacion,
+       cl.max_depreciacion,
+       l.factor_depreciacion
+  from (select max(s.id) id from avaluo20.proceso s where binary s.tipo = 'test') s
+  join avaluo20.predio p
+        on p.id_proceso = s.id
+  join avaluo20.linea l
+        on l.id_proceso = p.id_proceso
+       and l.rol = p.rol 
+       and l.tipo_construccion = 1
+  join avaluo20.comuna c
+        on c.cod_comuna = l.cod_comuna
+  join avaluo20.clase cl
+        on cl.id_proceso = l.id_proceso
+       and cl.cod_clase = l.cod_clase
+  left join avaluo20.calidad ca
+        on ca.id_proceso = l.id_proceso
+       and ca.cod_clase = l.cod_clase
+       and ca.calidad = l.calidad
+ order by p.rol,
+       l.num_linea;
 
 create view qa.v_utest_coef_superficie as
 select c.nombre_comuna,
@@ -85,13 +127,13 @@ select c.nombre_comuna,
        coalesce(a.hay_sobretasa, '') hay_sobretasa,
        a.tasa_menor_anterior,
        a.tasa_mayor_anterior,
-       s.avaluo_exento_hab_anterior,
-       s.avaluo_cambio_tasa_anterior,
+       min(et.desde_avaluo) avaluo_exento_hab_anterior,
+       max(et.desde_avaluo) avaluo_cambio_tasa_anterior,
        e.factor_actualizacion,
        a.tasa_menor,
        a.tasa_mayor,
-       s.avaluo_exento_hab,
-       s.avaluo_cambio_tasa,
+       min(pt.desde_avaluo) avaluo_exento_hab,
+       max(pt.desde_avaluo) avaluo_cambio_tasa,
        s.cuota_base_minima,
        s.ipc_desde_creacion,
        a.cuota_comparacion,
@@ -123,8 +165,69 @@ select c.nombre_comuna,
   join avaluo20.contribucion ca
         on ca.id_proceso = s.id
        and ca.rol = a.rol 
+  join avaluo20.proceso_tasa pt
+        on pt.id_proceso = s.id
+       and pt.es_final = 1
+       and pt.cod_comuna is null
+       and pt.cod_destino = 'H' 
+       and pt.tasa > 0
+  left join avaluo20.eac_tasa et
+        on et.eac = a.eac_base
+       and et.cod_comuna is null
+       and et.cod_destino = 'H' 
+       and et.tasa > 0
   left join avaluo20.comuna c
-        on c.cod_comuna = a.cod_comuna;
+        on c.cod_comuna = a.cod_comuna
+ group by
+       c.nombre_comuna,
+       substr(a.rol_actual, 6, 5),
+       substr(a.rol_actual, 11, 5),
+       a.rol,
+       case 
+           when a.tipo = 'BC' then 'bien comun' 
+           when a.tiene_bien_comun = 1 then 'copropiedad' 
+           when a.tipo = 'PA' then 'parte' 
+           when a.tipo = 'RI' then 'individual' 
+           when a.tipo = 'RP' then 'compuesto' 
+           else a.tipo
+       end,
+       a.eac_base,
+       a.cod_destino,
+       a.inicio_sobretasa,
+       a.fin_sobretasa,
+       a.anulacion_sobretasa,
+       a.tipo_abandono,
+       a.avaluo_total_anterior,
+       a.avaluo_total_anterior_ajustado,
+       a.avaluo_exento_anterior_calc,
+       a.avaluo_exento_anterior_ajustado,
+       a.avaluo_exento_anterior_ext,
+       a.tipo_avaluo_exento_anterior,
+       a.avaluo_total,
+       a.avaluo_exento,
+       a.tipo_avaluo_exento,
+       coalesce(a.hay_sobretasa, ''),
+       a.tasa_menor_anterior,
+       a.tasa_mayor_anterior,
+       e.factor_actualizacion,
+       a.tasa_menor,
+       a.tasa_mayor,
+       s.cuota_base_minima,
+       s.ipc_desde_creacion,
+       a.cuota_comparacion,
+       a.cuota_base,
+       a.cuota_sin_benef_alza_gradual,
+       ca.cuota_neta1_calc,
+       ca.cuota_adicional_calc,
+       ca.cuota_sobretasa_calc,
+       ca.cuota_neta_bam,
+       ca.cuota_adicional_bam,
+       ca.cuota_sobretasa_bam,
+       ca.bam_aplica,
+       ca.cuota_neta1,
+       ca.cuota_neta2,
+       ca.cuota1,
+       ca.cuota2;
 
 create view qa.v_utest_contribuciones_h as
 select *
