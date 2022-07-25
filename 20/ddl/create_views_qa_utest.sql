@@ -2,14 +2,115 @@ use qa;
 
 /* drop views */
 
+drop view if exists qa.v_utest_avaluo cascade;
+drop view if exists qa.v_utest_avaluo_exento cascade;
 drop view if exists qa.v_utest_coef_depreciacion cascade;
 drop view if exists qa.v_utest_coef_superficie cascade;
+drop view if exists qa.v_utest_construccion cascade;
 drop view if exists qa.v_utest_contribuciones cascade;
 drop view if exists qa.v_utest_contribuciones_h cascade;
 drop view if exists qa.v_utest_contribuciones_nh cascade;
+drop view if exists qa.v_utest_terreno cascade;
 
 
 /* create views */
+
+create view qa.v_utest_avaluo as
+select c.nombre_comuna,
+       substr(p.rol_actual, 6, 5) manzana,
+       substr(p.rol_actual, 11, 5) predio,
+       p.rol,
+       case 
+           when p.tipo = 'BC' then 'bien comun' 
+           when p.tiene_bien_comun = 1 then 'copropiedad' 
+           when p.tipo = 'PA' then 'parte' 
+           when p.tipo = 'RI' then 'individual' 
+           when p.tipo = 'RP' then 'compuesto' 
+           else p.tipo
+       end tipo,
+       p.cod_destino,
+       p1.rol rol_bc1,
+       bc1.factor_prorrateo prorrateo_bc1,
+       p1.avaluo_total avaluo_bc1,
+       p2.rol rol_bc2,
+       bc2.factor_prorrateo prorrateo_bc2,
+       p2.avaluo_total avaluo_bc2,
+       p.avaluo_terreno,
+       p.avaluo_construccion,
+       p.avaluo_global,
+       p.factor_avaluo_global,
+       p.avaluo_partes,
+       p.avaluo_bienes_comunes,
+       p.avaluo_total
+  from (select * from avaluo20.proceso s where binary s.tipo = 'test' order by s.id desc limit 1) s
+  join avaluo20.predio p
+        on p.id_proceso = s.id
+       and p.ano_vigencia_desde < 2022 -- eac.ano
+  left join avaluo20.comuna c
+        on c.cod_comuna = p.cod_comuna
+  left join avaluo20.bien_comun bc1
+        on bc1.id_proceso = p.id_proceso
+       and bc1.rol_predio = p.rol
+  left join avaluo20.predio p1
+        on p1.id_proceso = p.id_proceso
+       and p1.rol = bc1.rol_bien_comun
+       and p1.tipo = 'BC'
+  left join avaluo20.bien_comun bc2
+        on bc2.id_proceso = p.id_proceso
+       and bc2.rol_predio = p.rol
+       and bc2.rol_bien_comun > bc1.rol_bien_comun
+  left join avaluo20.predio p2
+        on p2.id_proceso = p.id_proceso
+       and p2.rol = bc2.rol_bien_comun
+       and p2.tipo = 'BC'
+  left join avaluo20.bien_comun bc0
+        on bc0.id_proceso = p.id_proceso
+       and bc0.rol_predio = p.rol
+       and bc0.rol_bien_comun < bc1.rol_bien_comun
+ where bc0.id_proceso is null
+ order by p.rol;
+
+create view qa.v_utest_avaluo_exento as
+select c.nombre_comuna,
+       substr(p.rol_actual, 6, 5) manzana,
+       substr(p.rol_actual, 11, 5) predio,
+       p.rol,
+       case 
+           when p.tipo = 'BC' then 'bien comun' 
+           when p.tiene_bien_comun = 1 then 'copropiedad' 
+           when p.tipo = 'PA' then 'parte' 
+           when p.tipo = 'RI' then 'individual' 
+           when p.tipo = 'RP' then 'compuesto' 
+           else p.tipo
+       end tipo,
+       p.cod_destino,
+       p.avaluo_total,
+       pt.hasta_avaluo exencion_habitacional,
+       p.cod_exencion1,
+       p.ano_exencion1,
+       p.factor_exencion1,
+       p.cod_exencion2,
+       p.ano_exencion2,
+       p.factor_exencion2,
+       p.avaluo_exento_comuna,
+       p.avaluo_exento_partes,
+       p.avaluo_exento_factor,
+       p.avaluo_exento_habitacional,
+       p.avaluo_exento_total,
+       avaluo_exento_calc
+  from (select * from avaluo20.proceso s where binary s.tipo = 'test' order by s.id desc limit 1) s
+  join avaluo20.proceso_tasa pt
+        on pt.id_proceso = s.id
+       and pt.es_final = 1 
+       and pt.cod_comuna is null
+       and pt.cod_destino = 'H'
+       and pt.tasa = 0
+  join avaluo20.predio p
+        on p.id_proceso = s.id
+       and p.ano_vigencia_desde < 2022 -- eac.ano
+  left join avaluo20.comuna c
+        on c.cod_comuna = p.cod_comuna
+ order by p.rol;
 
 create view qa.v_utest_coef_depreciacion as
 select c.nombre_comuna,
@@ -95,6 +196,54 @@ select c.nombre_comuna,
  order by p.rol,
        l.num_linea,
        f.superficie_desde;
+
+create view qa.v_utest_construccion as
+select c.nombre_comuna,
+       substr(p.rol_actual, 6, 5) manzana,
+       substr(p.rol_actual, 11, 5) predio,
+       p.rol,
+       case 
+           when p.tipo = 'BC' then 'bien comun' 
+           when p.tiene_bien_comun = 1 then 'copropiedad' 
+           when p.tipo = 'PA' then 'parte' 
+           when p.tipo = 'RI' then 'individual' 
+           when p.tipo = 'RP' then 'compuesto' 
+           else p.tipo
+       end tipo,
+       p.cod_destino,
+       l.eac_base,
+       l.num_linea,
+       l.superficie,
+       l.factor_depreciacion,
+       l.factor_guia_comercial,
+       l.factor_corrector_comercial,
+       l.factor_comunal,
+       l.factor_otros,
+       l.cod_condicion,
+       l.factor_condicion,
+       l.cod_clase,
+       l.calidad,
+       ca.valor_uf,
+       s.factor_linea_construccion,
+       s.uf,
+       s.ipc_desde_creacion,
+       l.valor_unitario,
+       l.avaluo
+  from (select * from avaluo20.proceso s where binary s.tipo = 'test' order by s.id desc limit 1) s
+  join avaluo20.predio p
+        on p.id_proceso = s.id
+       and p.ano_vigencia_desde < 2022 -- eac.ano
+  join avaluo20.linea l
+        on l.id_proceso = s.id
+       and l.rol = p.rol
+       and l.tipo_construccion = 1
+  left join avaluo20.comuna c
+        on c.cod_comuna = l.cod_comuna
+  left join avaluo20.calidad ca
+        on ca.id_proceso = s.id
+       and ca.cod_clase = l.cod_clase
+       and ca.calidad = l.calidad
+ order by p.rol, l.num_linea;
 
 create view qa.v_utest_contribuciones as
 select c.nombre_comuna,
@@ -233,8 +382,7 @@ create view qa.v_utest_contribuciones_h as
 select *
   from qa.v_utest_contribuciones
  where cod_destino = 'H'
- order by rol
- limit 200;
+ order by rol;
 
 create view qa.v_utest_contribuciones_nh as
 select nombre_comuna,
@@ -274,5 +422,53 @@ select nombre_comuna,
        cuota2
   from qa.v_utest_contribuciones
  where cod_destino <> 'H'
- order by rol
- limit 200;
+ order by rol;
+
+create view qa.v_utest_terreno as
+select c.nombre_comuna,
+       substr(p.rol_actual, 6, 5) manzana,
+       substr(p.rol_actual, 11, 5) predio,
+       p.rol,
+       case 
+           when p.tipo = 'BC' then 'bien comun' 
+           when p.tiene_bien_comun = 1 then 'copropiedad' 
+           when p.tipo = 'PA' then 'parte' 
+           when p.tipo = 'RI' then 'individual' 
+           when p.tipo = 'RP' then 'compuesto' 
+           else p.tipo
+       end tipo,
+       p.cod_destino,
+       l.eac_base,
+       l.num_linea,
+       l.superficie,
+       l.factor_altura,
+       l.cod_excepcion,
+       l.factor_excepcion,
+       l.factor_frente_fondo,
+       l.factor_guia_terreno,
+       l.factor_superficie,
+       l.factor_corrector_terreno,
+       ah.cod_ah,
+       ah.valor_uf,
+       ah.factor,
+       s.factor_linea_terreno,
+       s.uf,
+       s.ipc_desde_creacion,
+       l.valor_unitario,
+       l.avaluo
+  from (select * from avaluo20.proceso s where binary s.tipo = 'test' order by s.id desc limit 1) s
+  join avaluo20.predio p
+        on p.id_proceso = s.id
+       and p.ano_vigencia_desde < 2022 -- eac.ano
+  join avaluo20.linea l
+        on l.id_proceso = s.id
+       and l.rol = p.rol
+       and l.tipo_terreno = 1
+  left join avaluo20.comuna c
+        on c.cod_comuna = l.cod_comuna
+  left join avaluo20.area_homogenea ah
+        on ah.id_proceso = s.id
+       and ah.cod_comuna = l.cod_comuna
+       and ah.cod_ah = l.cod_ah
+ order by p.rol, l.num_linea;
+

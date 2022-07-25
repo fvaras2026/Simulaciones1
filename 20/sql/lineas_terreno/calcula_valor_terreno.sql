@@ -26,7 +26,11 @@ begin
            and aho.cod_comuna = p_cod_comuna 
            and aho.cod_ah = lin.cod_ah
        set lin.factor_comuna_ah_calc = coalesce(aho.factor, 1),
-           lin.valor_unitario = round(round(aho.valor_uf * coalesce(aho.factor, 1) * sim.factor_linea_terreno * sim.uf) * sim.ipc_desde_creacion)
+           lin.valor_unitario = round(round(aho.valor_uf 
+                                            * coalesce(aho.factor, 1) 
+                                            * sim.factor_linea_terreno 
+                                            * sim.uf) 
+                                      * sim.ipc_desde_creacion)
      where lin.id_proceso = p_id_proceso
        and lin.cod_comuna = p_cod_comuna
        and lin.tipo_terreno = 1;
