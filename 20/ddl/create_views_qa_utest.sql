@@ -16,7 +16,8 @@ drop view if exists qa.v_utest_terreno cascade;
 /* create views */
 
 create view qa.v_utest_avaluo as
-select c.nombre_comuna,
+select prb.nombre prueba,
+       c.nombre_comuna,
        substr(p.rol_actual, 6, 5) manzana,
        substr(p.rol_actual, 11, 5) predio,
        p.rol,
@@ -67,11 +68,14 @@ select c.nombre_comuna,
         on bc0.id_proceso = p.id_proceso
        and bc0.rol_predio = p.rol
        and bc0.rol_bien_comun < bc1.rol_bien_comun
+  left join avaluo20.prueba prb
+        on prb.rol = p.rol
  where bc0.id_proceso is null
  order by p.rol;
 
 create view qa.v_utest_avaluo_exento as
-select c.nombre_comuna,
+select prb.nombre prueba,
+       c.nombre_comuna,
        substr(p.rol_actual, 6, 5) manzana,
        substr(p.rol_actual, 11, 5) predio,
        p.rol,
@@ -110,10 +114,13 @@ select c.nombre_comuna,
        and p.ano_vigencia_desde < 2022 -- eac.ano
   left join avaluo20.comuna c
         on c.cod_comuna = p.cod_comuna
+  left join avaluo20.prueba prb
+        on prb.rol = p.rol
  order by p.rol;
 
 create view qa.v_utest_coef_depreciacion as
-select c.nombre_comuna,
+select prb.nombre prueba,
+       c.nombre_comuna,
        p.manzana,
        p.num_predio,
        p.rol,
@@ -149,11 +156,14 @@ select c.nombre_comuna,
         on ca.id_proceso = l.id_proceso
        and ca.cod_clase = l.cod_clase
        and ca.calidad = l.calidad
+  left join avaluo20.prueba prb
+        on prb.rol = p.rol
  order by p.rol,
        l.num_linea;
 
 create view qa.v_utest_coef_superficie as
-select c.nombre_comuna,
+select prb.nombre prueba,
+       c.nombre_comuna,
        p.manzana,
        p.num_predio,
        p.rol,
@@ -193,12 +203,15 @@ select c.nombre_comuna,
        and f.cod_comuna = l.cod_comuna
        and f.cod_ah = l.cod_ah
        and f.superficie_desde <= p.superficie_agregada
+  left join avaluo20.prueba prb
+        on prb.rol = p.rol
  order by p.rol,
        l.num_linea,
        f.superficie_desde;
 
 create view qa.v_utest_construccion as
-select c.nombre_comuna,
+select prb.nombre prueba,
+       c.nombre_comuna,
        substr(p.rol_actual, 6, 5) manzana,
        substr(p.rol_actual, 11, 5) predio,
        p.rol,
@@ -243,10 +256,13 @@ select c.nombre_comuna,
         on ca.id_proceso = s.id
        and ca.cod_clase = l.cod_clase
        and ca.calidad = l.calidad
+  left join avaluo20.prueba prb
+        on prb.rol = p.rol
  order by p.rol, l.num_linea;
 
 create view qa.v_utest_contribuciones as
-select c.nombre_comuna,
+select prb.nombre prueba,
+       c.nombre_comuna,
        substr(a.rol_actual, 6, 5) manzana,
        substr(a.rol_actual, 11, 5) predio,
        a.rol,
@@ -258,8 +274,12 @@ select c.nombre_comuna,
            when a.tipo = 'RP' then 'compuesto' 
            else a.tipo
        end tipo,
+       a.tiene_bien_comun,
        a.eac_base,
        a.cod_destino,
+       a.cod_ubicacion,
+       case when sne.id_proceso > 0 then 1 else 0 end incl_sobretasa,
+       case when n.id_proceso   > 0 then 1 else 0 end excl_sobretasa,
        a.inicio_sobretasa,
        a.fin_sobretasa,
        a.anulacion_sobretasa,
@@ -273,7 +293,6 @@ select c.nombre_comuna,
        a.avaluo_total,
        a.avaluo_exento,
        a.tipo_avaluo_exento,
-       coalesce(a.hay_sobretasa, '') hay_sobretasa,
        a.tasa_menor_anterior,
        a.tasa_mayor_anterior,
        min(et.desde_avaluo) avaluo_exento_hab_anterior,
@@ -290,6 +309,7 @@ select c.nombre_comuna,
        a.cuota_sin_benef_alza_gradual sin_alza_gradual,
        ca.cuota_neta1_calc neta1_calc,
        ca.cuota_adicional_calc adicional,
+       coalesce(a.hay_sobretasa, '') hay_sobretasa,
        ca.cuota_sobretasa_calc sobretasa,
        ca.cuota_neta_bam neta_bam,
        ca.cuota_adicional_bam adicional_bam,
@@ -327,7 +347,16 @@ select c.nombre_comuna,
        and et.tasa > 0
   left join avaluo20.comuna c
         on c.cod_comuna = a.cod_comuna
+  left join avaluo20.brtmpnosne sne
+        on sne.id_proceso = sa.id
+       and sne.rol = a.rol_actual
+  left join avaluo20.brsimsobretasa n
+        on n.id_proceso = sa.id
+       and n.rol = a.rol 
+  left join avaluo20.prueba prb
+        on prb.rol = a.rol
  group by
+       prb.nombre,
        c.nombre_comuna,
        substr(a.rol_actual, 6, 5),
        substr(a.rol_actual, 11, 5),
@@ -340,8 +369,12 @@ select c.nombre_comuna,
            when a.tipo = 'RP' then 'compuesto' 
            else a.tipo
        end,
+       a.tiene_bien_comun,
        a.eac_base,
        a.cod_destino,
+       a.cod_ubicacion,
+       case when sne.id_proceso > 0 then 1 else 0 end,
+       case when n.id_proceso   > 0 then 1 else 0 end,
        a.inicio_sobretasa,
        a.fin_sobretasa,
        a.anulacion_sobretasa,
@@ -355,7 +388,6 @@ select c.nombre_comuna,
        a.avaluo_total,
        a.avaluo_exento,
        a.tipo_avaluo_exento,
-       coalesce(a.hay_sobretasa, ''),
        a.tasa_menor_anterior,
        a.tasa_mayor_anterior,
        e.factor_actualizacion,
@@ -368,6 +400,7 @@ select c.nombre_comuna,
        a.cuota_sin_benef_alza_gradual,
        ca.cuota_neta1_calc,
        ca.cuota_adicional_calc,
+       coalesce(a.hay_sobretasa, ''),
        ca.cuota_sobretasa_calc,
        ca.cuota_neta_bam,
        ca.cuota_adicional_bam,
@@ -385,13 +418,18 @@ select *
  order by rol;
 
 create view qa.v_utest_contribuciones_nh as
-select nombre_comuna,
+select prueba,
+       nombre_comuna,
        manzana,
        predio,
        rol,
        tipo,
+       tiene_bien_comun,
        eac_base,
        cod_destino,
+       cod_ubicacion,
+       incl_sobretasa,
+       excl_sobretasa,
        inicio_sobretasa,
        fin_sobretasa,
        anulacion_sobretasa,
@@ -405,7 +443,6 @@ select nombre_comuna,
        avaluo_total,
        avaluo_exento,
        tipo_avaluo_exento,
-       hay_sobretasa,
        tasa_mayor_anterior tasa_anterior,
        factor_actualizacion,
        tasa_mayor tasa,
@@ -415,6 +452,7 @@ select nombre_comuna,
        cuota_base,
        sin_alza_gradual,
        adicional,
+       hay_sobretasa,
        sobretasa,       
        neta1,
        neta2,
@@ -425,7 +463,8 @@ select nombre_comuna,
  order by rol;
 
 create view qa.v_utest_terreno as
-select c.nombre_comuna,
+select prb.nombre prueba,
+       c.nombre_comuna,
        substr(p.rol_actual, 6, 5) manzana,
        substr(p.rol_actual, 11, 5) predio,
        p.rol,
@@ -470,5 +509,7 @@ select c.nombre_comuna,
         on ah.id_proceso = s.id
        and ah.cod_comuna = l.cod_comuna
        and ah.cod_ah = l.cod_ah
+  left join avaluo20.prueba prb
+        on prb.rol = p.rol
  order by p.rol, l.num_linea;
 

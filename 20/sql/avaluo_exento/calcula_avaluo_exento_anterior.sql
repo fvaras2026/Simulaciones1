@@ -41,15 +41,6 @@ begin
     call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_avaluo_exento_anterior, update predio.avaluo_exento_comuna_anterior');
 
     -- exencion para predios en comunas exentas
-    /*
-    update predio p
-      join tasa_comuna c 
-            on c.id_proceso = p_id_proceso
-           and c.cod_comuna = p.cod_comuna
-       set p.avaluo_exento_comuna_anterior = (1 - c.tasa) * coalesce(p.avaluo_total_anterior, 0)
-     where p.id_proceso = p_id_proceso
-       and p.cod_comuna = p_cod_comuna;
-    */
     update predio p
       join eac_tasa t
             on t.eac = p.eac_base

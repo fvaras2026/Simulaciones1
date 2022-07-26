@@ -51,10 +51,14 @@ begin
 
     -- se determina que predios tienen sobretasa
     update predio p
+      join proceso pr
+            on pr.id = p.id_proceso
+      join eac
+            on eac.eac = pr.eac
       join brtmpnosne s
             on s.id_proceso = p_id_proceso
-           -- TODO: probablemente la condicion sea s.rol = p.rol_actual, confirmar
-           and s.rol = p.rol 
+           -- TODO: confirmar uso de p.rol_actual (y no CNP)
+           and s.rol = p.rol_actual
       left join brsimsobretasa n
             on n.id_proceso = p_id_proceso
            and n.rol = p.rol 
@@ -71,7 +75,7 @@ begin
        and not ((coalesce(p.tipo_abandono, '_') like '%F%' or
                  coalesce(p.tipo_abandono, '_') like '%S%'
                 ) 
-                and (p.fin_sobretasa = 0 or p.fin_sobretasa >= 20221) -- por ahora en duro el ano, TODO: generalizar!
+                and (p.fin_sobretasa = 0 or p.fin_sobretasa > eac.ano * 10)
                ) 
        ;
     

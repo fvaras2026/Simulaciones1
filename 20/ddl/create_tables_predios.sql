@@ -149,7 +149,6 @@ create table linea
     num_linea decimal(4,0) not null,
     ano_construccion decimal(4,0),
     cod_ah varchar(6),
-    superficie_maxima_ah decimal(12,2),
     cod_destino_predio varchar(5),
     cod_destino varchar(5),
     
@@ -387,7 +386,8 @@ create table predio
                                                       avaluo_exento_anterior_calc,
                                                       avaluo_exento_anterior_hist)),
     tipo_avaluo_exento_anterior varchar(5) as (
-        case when avaluo_exento_anterior_calc = avaluo_exento_comuna_anterior then 'CMUNA'
+        case when coalesce(avaluo_exento_anterior_calc, 0) = 0 then ''
+             when avaluo_exento_anterior_calc = avaluo_exento_comuna_anterior then 'CMUNA'
              when avaluo_exento_anterior_calc = avaluo_exento_factor_anterior then 'FCTOR'
              when avaluo_exento_anterior_calc = avaluo_exento_partes_anterior then 'PARTE'
              when avaluo_exento_anterior_calc = avaluo_exento_habita_anterior then 'HBTCN'
@@ -430,7 +430,8 @@ create table predio
     avaluo_exento decimal(20,0) as (coalesce(avaluo_exento_ext, avaluo_exento_calc)),
 
     tipo_avaluo_exento varchar(5) as (
-        case when avaluo_exento_calc = avaluo_exento_comuna then 'CMUNA'
+        case when coalesce(avaluo_exento_calc, 0) = 0 then ''
+             when avaluo_exento_calc = avaluo_exento_comuna then 'CMUNA'
              when avaluo_exento_calc = avaluo_exento_factor then 'FCTOR'
              when avaluo_exento_calc = avaluo_exento_partes then 'PARTE'
              when avaluo_exento_calc = avaluo_exento_habitacional then 'HBTCN'
@@ -439,6 +440,8 @@ create table predio
 
     avaluo_afecto decimal(20,0) as (avaluo_total - avaluo_exento),
     afecto decimal(1,0) as (case when avaluo_afecto > 0 then 1 else 0 end),
+
+    tipo_sne varchar(5),
 
     hay_reavaluo decimal(1,0),
     anulacion_sobretasa varchar(5),
