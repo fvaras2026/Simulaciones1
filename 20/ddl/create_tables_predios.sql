@@ -447,7 +447,7 @@ create table predio
     anulacion_sobretasa varchar(5),
     tipo_abandono varchar(5),
     inicio_sobretasa decimal(5,0),
-    fin_sobretasa decimal(5,0),
+    fin_periodo decimal(5,0),
     hay_sobretasa decimal(1,0),
     cuota_comparacion decimal(20,0),
     cuota_base decimal(20,0),

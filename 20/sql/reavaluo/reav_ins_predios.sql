@@ -60,7 +60,7 @@ begin
            anulacion_sobretasa,
            tipo_abandono,
            inicio_sobretasa,
-           fin_sobretasa,
+           fin_periodo,
            avaluo_global,
            factor_avaluo_global,
            cuota_comparacion,
@@ -111,7 +111,7 @@ begin
            p.anulacion_sobretasa,
            p.tipo_abandono,
            p.inicio_sobretasa,
-           p.fin_sobretasa,
+           p.fin_periodo,
            p.avaluo_global,
            fag.factor,           
            0, -- cuota_comparacion
@@ -205,7 +205,7 @@ begin
            p.anulacion_sobretasa,
            p.tipo_abandono,
            p.inicio_sobretasa,
-           p.fin_sobretasa,
+           p.fin_periodo,
            p.avaluo_global,
            fag.factor
      ;

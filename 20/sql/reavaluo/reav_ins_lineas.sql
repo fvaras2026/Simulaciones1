@@ -31,7 +31,7 @@ begin
            tipo,
            num_linea,
            ano_construccion,
-           -- cod_ah,               -- TODO: al parecer se calcula, si es asi eliminar de aca
+           -- cod_ah,               -- se calcula en calcula_ah_y_factores_predio
            -- superficie_maxima_ah, -- TODO: al parecer se calcula, si es asi eliminar de aca
            cod_destino,
            cod_destino_predio,           

@@ -95,7 +95,7 @@ begin
            anulacion_sobretasa,
            tipo_abandono,
            inicio_sobretasa,
-           fin_sobretasa,
+           fin_periodo,
            tasa_menor,
            tasa_mayor,
 

@@ -75,10 +75,10 @@ begin
        and not ((coalesce(p.tipo_abandono, '_') like '%F%' or
                  coalesce(p.tipo_abandono, '_') like '%S%'
                 ) 
-                and (p.fin_sobretasa = 0 or p.fin_sobretasa > eac.ano * 10)
+                and (coalesce(p.fin_periodo, 0) = 0 or p.fin_periodo > eac.ano * 10)
                ) 
        ;
-    
+
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_sobretasa');
 end;
 //

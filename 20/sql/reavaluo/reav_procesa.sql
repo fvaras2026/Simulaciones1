@@ -54,6 +54,9 @@ begin
         start transaction;
         call inicia_tarea(p_id_proceso, l_cod_comuna, 'reav_procesa, calculo avaluo comuna');
 
+        -- determina tipo SNE
+        call calcula_tipo_sne(                 p_id_proceso, l_cod_comuna);
+
         -- registra datos terreno: cod_ah, cod_excepcion_ext, factor_excepcion_ext, factor_guia_terreno_ext
         call registra_datos_linea_terreno(     p_id_proceso, l_cod_comuna);
 

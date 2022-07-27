@@ -114,7 +114,7 @@ begin
            anulacion_sobretasa,
            tipo_abandono,
            inicio_sobretasa,
-           fin_sobretasa,
+           fin_periodo,
 
            -- otros
            factor_avaluo_global,

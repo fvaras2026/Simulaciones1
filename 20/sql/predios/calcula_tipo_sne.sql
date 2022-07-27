@@ -19,71 +19,110 @@ begin
 
     call inicia_tarea(p_id_proceso, '0', 'calcula_tipo_sne');
 
-FALTA AGREGAR CONDICIONES DE EXCLUSION!
-FALTAN CASOS C Y D
-FALTA SETEAR TIPO DE HIJOS Y BIENES COMUNES
-
     -- (a) predios no padres, hijos, ni bienes comunes (es decir, individuales)
     update predio p
-      left join linea lc
-            on lc.id_proceso = p.id_proceso
-           and lc.rol = p.rol
-           and lc.tipo_construccion = 1
-           and coalesce(lc.cod_clase, '_') != 'P'
-       set p.tipo_SNE = 'SNE'
+       set p.tipo_sne = 'SNE'
      where p.id_proceso = p_id_proceso
        and p.cod_comuna = p_cod_comuna_actual
        and p.tipo not in ('RP', 'PA', 'BC') -- != rol padre, parte, bien comun
        and p.cod_ubicacion in ('E', 'U')
        and p.cod_destino != 'H'
-       and exists (select 1 
-                     from linea lt
-                    where lt.id_proceso = p.id_proceso
-                      and lt.rol = p.rol
-                      and lt.tipo_terreno = 1)
-       and lc.id_proceso is null;
+       and coalesce(p.anulacion_sobretasa, '_') not in ('C', 'N')
+       and exists (
+           select 1 
+             from linea lt
+            where lt.id_proceso = p.id_proceso
+              and lt.rol = p.rol
+              and lt.tipo_terreno = 1)
+       and not exists (
+           select 1 
+             from linea lc
+            where lc.id_proceso = p.id_proceso
+              and lc.rol = p.rol
+              and lc.tipo_construccion = 1
+              and coalesce(lc.cod_clase, '_') != 'P');
 
-    -- (b) predios padre
+    -- (b.1) predios padre sin lineas de construccion salvo pavimento
     update predio p
-       set p.tipo_SNE = 'SNE'
+      left join predio h
+            on h.id_proceso = p.id_proceso
+           and h.tipo = 'PA'
+           and h.rol_padre = p.rol
+           and exists (select 1
+                         from linea lc
+                        where lc.id_proceso = p.id_proceso
+                          and lc.rol = h.rol
+                          and lc.tipo_construccion = 1
+                          and coalesce(lc.cod_clase, '_') != 'P')
+       set p.tipo_sne = 'SNE'
      where p.id_proceso = p_id_proceso
        and p.cod_comuna = p_cod_comuna_actual
        and p.tipo = 'RP' -- rol padre
        and p.cod_ubicacion in ('E', 'U')
        and p.cod_destino != 'H'
+       and coalesce(p.anulacion_sobretasa, '_') not in ('C', 'N')
+       and h.id_proceso is null;
 
-       -- tiene al menos un predio hijo con linea de terreno
-       and exists (select 1
-                     from predio h
-                     join linea lt
-                           on lt.id_proceso = p.id_proceso
-                          and lt.rol = h.rol
-                          and lt.tipo_terreno = 1)
-                    where h.id_proceso = p.id_proceso
-                      and h.rol_padre = p.rol)
-
-       -- no tiene predios hijos sin lineas de terreno
-       and not exists (select 1
-                         from predio h
-                         left join linea lt
-                               on lt.id_proceso = p.id_proceso
+    -- (b.2) se descartan predios padre con algun hijo sin terreno
+    update predio p
+      join predio h
+            on h.id_proceso = p.id_proceso
+           and h.tipo = 'PA'
+           and h.rol_padre = p.rol
+           and not exists (select 1
+                             from linea lt
+                            where lt.id_proceso = p.id_proceso
                               and lt.rol = h.rol
-                              and lt.tipo_terreno = 1
-                        where h.id_proceso = p.id_proceso
-                          and h.rol_padre = p.rol
-                          and lt.id_proceso is null)
+                              and lt.tipo_terreno = 1)
+       set p.tipo_sne = null
+     where p.id_proceso = p_id_proceso
+       and p.cod_comuna = p_cod_comuna_actual
+       and p.tipo = 'RP' -- rol padre
+       and p.cod_ubicacion in ('E', 'U')
+       and p.cod_destino != 'H'
+       and coalesce(p.anulacion_sobretasa, '_') not in ('C', 'N')
+       and p.tipo_sne = 'SNE';
 
-       -- no tiene predios hijos con lineas de construccion que no sean pavimento
-       and not exists (select 1 
-                         from predio h
-                         join linea lc
-                               on lc.id_proceso = p.id_proceso
-                              and lc.rol = h.rol
-                              and lc.tipo_construccion = 1
-                              and coalesce(lc.cod_clase, '_') != 'P'
-                        where h.id_proceso = p.id_proceso
-                          and h.rol_padre = p.rol
-                          and lt.id_proceso is null);
+    -- (c) predios "no hijos" con marcas
+    update predio p
+      join proceso pr
+            on pr.id = p.id_proceso
+      join eac
+            on eac.eac = pr.eac
+       set p.tipo_sne = case when p.tipo_abandono = 'A' then 'PA' else 'PL' end
+     where p.id_proceso = p_id_proceso
+       and p.cod_comuna = p_cod_comuna_actual
+       and p.tipo in ('RI', 'RP')
+       and p.cod_ubicacion in ('E', 'U')
+       and p.cod_destino != 'H'
+       and coalesce(p.anulacion_sobretasa, '_') not in ('C', 'N')
+       and p.tipo_abandono in ('A', 'P')
+       and (coalesce(p.fin_periodo, 0) = 0 or p.fin_periodo > eac.ano * 10);
+
+    -- (d) marca de bienes comunes asociados a predios SNE
+    update predio p
+      join bien_comun bc
+            on bc.id_proceso = p_id_proceso
+           and bc.rol_predio = p.rol
+      join predio pbc
+            on pbc.id_proceso = p_id_proceso
+           and pbc.tipo = 'BC' 
+           and pbc.rol = bc.rol_bien_comun
+       set pbc.tipo_sne = p.tipo_sne
+     where p.id_proceso = p_id_proceso
+       and p.cod_comuna = p_cod_comuna_actual
+       and p.tipo_sne is not null;
+    
+    -- (e) marca de hijos asociados a padres SNE
+    update predio p
+      join predio pa
+            on pa.id_proceso = p_id_proceso
+           and pa.tipo = 'PA' 
+           and pa.rol_padre = p.rol
+       set pa.tipo_sne = p.tipo_sne
+     where p.id_proceso = p_id_proceso
+       and p.cod_comuna = p_cod_comuna_actual
+       and p.tipo_sne is not null;
 
     call cierra_tarea(p_id_proceso, '0', 'calcula_tipo_sne');
 end;
