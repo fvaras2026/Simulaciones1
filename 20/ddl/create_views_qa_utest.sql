@@ -2,6 +2,7 @@ use qa;
 
 /* drop views */
 
+drop view if exists qa.v_ultimo_test cascade;
 drop view if exists qa.v_utest_avaluo cascade;
 drop view if exists qa.v_utest_avaluo_exento cascade;
 drop view if exists qa.v_utest_coef_depreciacion cascade;
@@ -15,6 +16,13 @@ drop view if exists qa.v_utest_terreno cascade;
 
 /* create views */
 
+create view qa.v_ultimo_test as
+select * 
+  from avaluo20.proceso s 
+ where binary s.tipo = 'test' 
+ order by s.id desc 
+ limit 1;
+
 create view qa.v_utest_avaluo as
 select prb.nombre prueba,
        c.nombre_comuna,
@@ -24,12 +32,17 @@ select prb.nombre prueba,
        case 
            when p.tipo = 'BC' then 'bien comun' 
            when p.tiene_bien_comun = 1 then 'copropiedad' 
-           when p.tipo = 'PA' then 'parte' 
+           when p.tipo = 'PA' then 'hijo' 
            when p.tipo = 'RI' then 'individual' 
-           when p.tipo = 'RP' then 'compuesto' 
+           when p.tipo = 'RP' then 'padre' 
            else p.tipo
        end tipo,
        p.cod_destino,
+       p.cod_ubicacion,
+       p.tipo_abandono,
+       p.fin_periodo,
+       p.anulacion_sobretasa,
+       p.tipo_sne,
        p1.rol rol_bc1,
        bc1.factor_prorrateo prorrateo_bc1,
        p1.avaluo_total avaluo_bc1,
@@ -43,7 +56,7 @@ select prb.nombre prueba,
        p.avaluo_partes,
        p.avaluo_bienes_comunes,
        p.avaluo_total
-  from (select * from avaluo20.proceso s where binary s.tipo = 'test' order by s.id desc limit 1) s
+  from qa.v_ultimo_test s
   join avaluo20.predio p
         on p.id_proceso = s.id
        and p.ano_vigencia_desde < 2022 -- eac.ano
@@ -82,9 +95,9 @@ select prb.nombre prueba,
        case 
            when p.tipo = 'BC' then 'bien comun' 
            when p.tiene_bien_comun = 1 then 'copropiedad' 
-           when p.tipo = 'PA' then 'parte' 
+           when p.tipo = 'PA' then 'hijo' 
            when p.tipo = 'RI' then 'individual' 
-           when p.tipo = 'RP' then 'compuesto' 
+           when p.tipo = 'RP' then 'padre' 
            else p.tipo
        end tipo,
        p.cod_destino,
@@ -102,7 +115,7 @@ select prb.nombre prueba,
        p.avaluo_exento_habitacional,
        p.avaluo_exento_total,
        avaluo_exento_calc
-  from (select * from avaluo20.proceso s where binary s.tipo = 'test' order by s.id desc limit 1) s
+  from qa.v_ultimo_test s
   join avaluo20.proceso_tasa pt
         on pt.id_proceso = s.id
        and pt.es_final = 1 
@@ -127,9 +140,9 @@ select prb.nombre prueba,
        case 
            when p.tipo = 'BC' then 'bien comun' 
            when p.tiene_bien_comun = 1 then 'copropiedad' 
-           when p.tipo = 'PA' then 'parte' 
+           when p.tipo = 'PA' then 'hijo' 
            when p.tipo = 'RI' then 'individual' 
-           when p.tipo = 'RP' then 'compuesto' 
+           when p.tipo = 'RP' then 'padre' 
            else p.tipo
        end tipo,
        l.num_linea,
@@ -140,7 +153,7 @@ select prb.nombre prueba,
        cl.depreciacion,
        cl.max_depreciacion,
        l.factor_depreciacion
-  from (select max(s.id) id from avaluo20.proceso s where binary s.tipo = 'test') s
+  from qa.v_ultimo_test s
   join avaluo20.predio p
         on p.id_proceso = s.id
   join avaluo20.linea l
@@ -170,9 +183,9 @@ select prb.nombre prueba,
        case 
            when p.tipo = 'BC' then 'bien comun' 
            when p.tiene_bien_comun = 1 then 'copropiedad' 
-           when p.tipo = 'PA' then 'parte' 
+           when p.tipo = 'PA' then 'hijo' 
            when p.tipo = 'RI' then 'individual' 
-           when p.tipo = 'RP' then 'compuesto' 
+           when p.tipo = 'RP' then 'padre' 
            else p.tipo
        end tipo,
        p.rol_padre,
@@ -185,7 +198,7 @@ select prb.nombre prueba,
        f.superficie_hasta,
        f.factor,
        l.factor_superficie
-  from (select max(s.id) id from avaluo20.proceso s where binary s.tipo = 'test') s
+  from qa.v_ultimo_test s
   join avaluo20.predio p
         on p.id_proceso = s.id
   join avaluo20.linea l
@@ -218,9 +231,9 @@ select prb.nombre prueba,
        case 
            when p.tipo = 'BC' then 'bien comun' 
            when p.tiene_bien_comun = 1 then 'copropiedad' 
-           when p.tipo = 'PA' then 'parte' 
+           when p.tipo = 'PA' then 'hijo' 
            when p.tipo = 'RI' then 'individual' 
-           when p.tipo = 'RP' then 'compuesto' 
+           when p.tipo = 'RP' then 'padre' 
            else p.tipo
        end tipo,
        p.cod_destino,
@@ -242,7 +255,7 @@ select prb.nombre prueba,
        s.ipc_desde_creacion,
        l.valor_unitario,
        l.avaluo
-  from (select * from avaluo20.proceso s where binary s.tipo = 'test' order by s.id desc limit 1) s
+  from qa.v_ultimo_test s
   join avaluo20.predio p
         on p.id_proceso = s.id
        and p.ano_vigencia_desde < 2022 -- eac.ano
@@ -269,9 +282,9 @@ select prb.nombre prueba,
        case 
            when a.tipo = 'BC' then 'bien comun' 
            when a.tiene_bien_comun = 1 then 'copropiedad' 
-           when a.tipo = 'PA' then 'parte' 
+           when a.tipo = 'PA' then 'hijo' 
            when a.tipo = 'RI' then 'individual' 
-           when a.tipo = 'RP' then 'compuesto' 
+           when a.tipo = 'RP' then 'padre' 
            else a.tipo
        end tipo,
        a.tiene_bien_comun,
@@ -319,7 +332,7 @@ select prb.nombre prueba,
        ca.cuota_neta2 neta2,
        ca.cuota1,
        ca.cuota2
-  from (select max(s1.id) id from avaluo20.proceso s1 where binary s1.tipo = 'test') sa
+  from qa.v_ultimo_test sa
   join avaluo20.proceso s
         on s.id = sa.id
   join avaluo20.predio a
@@ -364,9 +377,9 @@ select prb.nombre prueba,
        case 
            when a.tipo = 'BC' then 'bien comun' 
            when a.tiene_bien_comun = 1 then 'copropiedad' 
-           when a.tipo = 'PA' then 'parte' 
+           when a.tipo = 'PA' then 'hijo' 
            when a.tipo = 'RI' then 'individual' 
-           when a.tipo = 'RP' then 'compuesto' 
+           when a.tipo = 'RP' then 'padre' 
            else a.tipo
        end,
        a.tiene_bien_comun,
@@ -471,9 +484,9 @@ select prb.nombre prueba,
        case 
            when p.tipo = 'BC' then 'bien comun' 
            when p.tiene_bien_comun = 1 then 'copropiedad' 
-           when p.tipo = 'PA' then 'parte' 
+           when p.tipo = 'PA' then 'hijo' 
            when p.tipo = 'RI' then 'individual' 
-           when p.tipo = 'RP' then 'compuesto' 
+           when p.tipo = 'RP' then 'padre' 
            else p.tipo
        end tipo,
        p.cod_destino,
@@ -495,7 +508,7 @@ select prb.nombre prueba,
        s.ipc_desde_creacion,
        l.valor_unitario,
        l.avaluo
-  from (select * from avaluo20.proceso s where binary s.tipo = 'test' order by s.id desc limit 1) s
+  from qa.v_ultimo_test s
   join avaluo20.predio p
         on p.id_proceso = s.id
        and p.ano_vigencia_desde < 2022 -- eac.ano

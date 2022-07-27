@@ -13,11 +13,11 @@ procedure calcula_tipo_sne(
 modifies sql data
 proc_label:
 begin
-    if tarea_cerrada(p_id_proceso, '0', 'calcula_tipo_sne') then
+    if tarea_cerrada(p_id_proceso, p_cod_comuna_actual, 'calcula_tipo_sne') then
         leave proc_label;
     end if;
 
-    call inicia_tarea(p_id_proceso, '0', 'calcula_tipo_sne');
+    call inicia_tarea(p_id_proceso, p_cod_comuna_actual, 'calcula_tipo_sne');
 
     -- (a) predios no padres, hijos, ni bienes comunes (es decir, individuales)
     update predio p
@@ -111,6 +111,7 @@ begin
        set pbc.tipo_sne = p.tipo_sne
      where p.id_proceso = p_id_proceso
        and p.cod_comuna = p_cod_comuna_actual
+       and p.tiene_bien_comun = 1
        and p.tipo_sne is not null;
     
     -- (e) marca de hijos asociados a padres SNE
@@ -122,9 +123,10 @@ begin
        set pa.tipo_sne = p.tipo_sne
      where p.id_proceso = p_id_proceso
        and p.cod_comuna = p_cod_comuna_actual
+       and p.tipo = 'RP'
        and p.tipo_sne is not null;
 
-    call cierra_tarea(p_id_proceso, '0', 'calcula_tipo_sne');
+    call cierra_tarea(p_id_proceso, p_cod_comuna_actual, 'calcula_tipo_sne');
 end;
 //
 
