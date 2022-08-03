@@ -2,8 +2,52 @@ use avaluo20;
 
 delimiter ;
 drop procedure if exists cat_ins_lineas;
+drop procedure if exists cat_ins_lineas_pais;
 
 delimiter //
+create 
+-- definer = jnavarro 
+procedure cat_ins_lineas_pais(
+    p_id_proceso int
+)
+modifies sql data
+proc_label:
+begin
+    declare l_cod_comuna varchar(5);
+    declare l_done int default false;
+    declare l_cur_comuna cursor for
+     select cod_comuna
+       from comuna
+      order by cod_comuna;
+    declare continue handler for not found set l_done = true;
+
+    if tarea_cerrada(p_id_proceso, '0', 'cat_ins_lineas_pais') then
+        leave proc_label;
+    end if;
+
+    call inicia_tarea(p_id_proceso, '0', 'cat_ins_lineas_pais');
+
+    open l_cur_comuna;
+    read_loop: loop
+        fetch l_cur_comuna into l_cod_comuna;
+        if l_done then
+            leave read_loop;
+        end if;
+
+        if not comuna_por_procesar(l_cod_comuna) then
+            iterate read_loop;
+        end if;
+
+        call cat_ins_lineas(p_id_proceso, l_cod_comuna);
+        commit;
+    end loop;
+    
+    close l_cur_comuna;
+
+    call cierra_tarea(p_id_proceso, '0', 'cat_ins_lineas_pais');
+end;
+//
+
 create 
 -- definer = jnavarro 
 procedure cat_ins_lineas(
@@ -53,7 +97,7 @@ begin
            avaluo_ext)
     select p_id_proceso,
            l.dec_cod_eac,
-           concat(l.dec_cmn_cnp, l.dec_mnz_cnp, l.dec_prd_cnp) as rol,
+           l.rol,
            p.cod_comuna,
            p.manzana,
            p.num_predio,
@@ -87,9 +131,16 @@ begin
       from avaluo20_stage.stg_linea l
       join avaluo20.predio p
             on p.id_proceso = p_id_proceso
-           and p.rol = concat(l.dec_cmn_cnp, l.dec_mnz_cnp, l.dec_prd_cnp) 
-     where l.dec_cmn_cnp = p_cod_comuna;
- 
+           and p.rol = l.rol
+      left join avaluo20_stage.stg_linea l0
+            on l0.rol = l.rol
+           and l0.dec_tipo_lin = l.dec_tipo_lin
+           and l0.dec_nro = l.dec_nro
+           and (l0.dec_cod_eac > l.dec_cod_eac or 
+                (l0.dec_cod_eac = l.dec_cod_eac and l0.fecha_carga_dw > l.fecha_carga_dw))
+     where l.comuna = p_cod_comuna
+       and l0.rol is null;
+
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'cat_ins_lineas');
 end;
 //

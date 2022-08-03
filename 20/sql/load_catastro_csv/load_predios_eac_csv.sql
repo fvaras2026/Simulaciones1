@@ -4,7 +4,7 @@ truncate table stg_predio;
 
 load data infile 'import/predios_eac.csv'
 into table stg_predio
-character set utf8
+character set latin1
 fields terminated by ';' optionally enclosed by '"'
 lines terminated by '\n'
 ignore 1 rows

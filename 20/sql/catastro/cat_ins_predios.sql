@@ -47,7 +47,6 @@ begin
     
     close l_cur_comuna;
 
-    insert into log(id_proceso, texto) values(p_id_proceso, 'cat_ins_predios() realizado');
     call cierra_tarea(p_id_proceso, '0', 'cat_ins_predios');
     commit;
 end;

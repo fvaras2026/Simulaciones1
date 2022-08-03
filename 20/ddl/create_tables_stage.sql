@@ -15,19 +15,29 @@ drop table if exists stg_sim_predio cascade;
 create table stg_bien_comun -- BRMAEBCM
 (
     eac varchar(10),
-    comuna varchar(5),
-    manzana varchar(5),
-    predio varchar(5),
+    cmn_cnp varchar(5),
+    comuna varchar(5) as (lpad(cmn_cnp, 5, '0')),
+    mnz_cnp varchar(5),
+    manzana varchar(5) as (lpad(mnz_cnp, 5, '0')),
+    prd_cnp varchar(5),
+    predio varchar(5) as (lpad(prd_cnp, 5, '0')),
+    rol varchar(15) as (concat(comuna, manzana, predio)),
     eac_bc varchar(10),
-    comuna_bc varchar(5),
-    manzana_bc varchar(5),
-    predio_bc varchar(5),
-    cnp varchar(15),
+    cmn_bc_cnp varchar(5),
+    comuna_bc varchar(5) as (lpad(cmn_bc_cnp, 5, '0')),
+    mnz_bc_cnp varchar(5),
+    manzana_bc varchar(5) as (lpad(mnz_bc_cnp, 5, '0')),
+    prd_bc_cnp varchar(5),
+    predio_bc varchar(5) as (lpad(prd_bc_cnp, 5, '0')),
+    rol_bc varchar(15) as (concat(comuna_bc, manzana_bc, predio_bc)),
     pos varchar(1),
-    factor_prorrateo decimal(8,6)
+    factor_prorrateo decimal(8,6),
+    fecha_carga_dw datetime,
+    periodo mediumint
 );
 
-alter table stg_bien_comun add index idx_stgbcm_pre(comuna, manzana, predio, eac);
+alter table stg_bien_comun add index idx_stgbcm_cmn(comuna);
+alter table stg_bien_comun add index idx_stgbcm_rol(rol);
 
 create table stg_contribucion -- BRMAECONTOT
 (
@@ -95,8 +105,12 @@ alter table stg_contribucion add index idx_stgcnt_rol(rol);
 create table stg_linea -- BRMAELINPRE
 (
     dec_cmn_cnp varchar(5),
+    comuna varchar(5) as (lpad(dec_cmn_cnp, 5, '0')),
     dec_mnz_cnp varchar(5),
+    manzana varchar(5) as (lpad(dec_mnz_cnp, 5, '0')),
     dec_prd_cnp varchar(5),
+    predio varchar(5) as (lpad(dec_prd_cnp, 5, '0')),
+    rol varchar(15) as (concat(comuna, manzana, predio)),
     dec_cod_eac varchar(2),
     dec_tipo_lin varchar(1),
     dec_nro decimal(4,0),
@@ -129,14 +143,13 @@ create table stg_linea -- BRMAELINPRE
     det_aj_ff decimal(4,2),
     det_aj_alt decimal(4,2),
     det_aj_fac_excep decimal(4,2),
-    det_aj_cod_excep varchar(2)
+    det_aj_cod_excep varchar(2),
+    fecha_carga_dw datetime,
+    periodo mediumint
 );
 
-alter table stg_linea add index idx_stgpre_cmn(dec_cmn_cnp);
-
-alter table avaluo20_stage.stg_predio -- BRMAEPREEAC
-    add tipo_camino varchar(25),
-    add distancia_camino mediumint;
+alter table avaluo20_stage.stg_linea add index idx_stgpre_cmn(comuna);
+alter table avaluo20_stage.stg_linea add index idx_stgpre_rol(rol);
 
 create table stg_predio -- BRMAEPREEAC
 (
