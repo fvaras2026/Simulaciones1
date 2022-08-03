@@ -134,12 +134,19 @@ create table stg_linea -- BRMAELINPRE
 
 alter table stg_linea add index idx_stgpre_cmn(dec_cmn_cnp);
 
+alter table avaluo20_stage.stg_predio -- BRMAEPREEAC
+    add tipo_camino varchar(25),
+    add distancia_camino mediumint;
+
 create table stg_predio -- BRMAEPREEAC
 (
     de_cmn_cnp varchar(5),
+    comuna varchar(5) as (lpad(de_cmn_cnp, 5, '0')),
     de_mnz_cnp varchar(5),
+    manzana varchar(5) as (lpad(de_mnz_cnp, 5, '0')),
     de_prd_cnp varchar(5),
-    rol varchar(15) as (concat(de_cmn_cnp, de_mnz_cnp, de_prd_cnp)),
+    predio varchar(5) as (lpad(de_prd_cnp, 5, '0')),
+    rol varchar(15) as (concat(comuna, manzana, predio)),
     de_cod_eac varchar(2),
     de_cod_dst varchar(1),
     de_cod_per_vgn_ini varchar(5),
@@ -177,11 +184,38 @@ create table stg_predio -- BRMAEPREEAC
     porc_exe_2 decimal(9,3),
     de_piso_max decimal(3,0),
     de_marca_mun varchar(3),
-    de_sup_terreno decimal(12,2)
+    de_sup_terreno decimal(12,2),
+    tipo_camino varchar(25),
+    distancia_camino mediumint,
+    fecha_carga_dw datetime
 );
 
-alter table stg_predio add index idx_stgpre_cmn(de_cmn_cnp);
+alter table stg_predio add index idx_stgpre_cmn(comuna);
 alter table stg_predio add index idx_stgpre_rol(rol);
+
+create table stg_predio_ext -- DW_BR_PREDIO_NACIONAL_BASE_NOM
+(
+    cmn_cnp varchar(5),
+    mnz_cnp varchar(5),
+    prd_cnp varchar(5),
+    rol varchar(15) as (concat(cmn_cnp, mnz_cnp, prd_cnp)),
+    existencia varchar(5),
+    ano_vigencia mediumint,
+    semestre_vigencia mediumint,
+    direccion varchar(100),
+    poblacion varchar(100),
+    rut_contribuyente varchar(20),
+    dv_contribuyente varchar(1),
+    rut_propietario varchar(20),
+    dv_propietario varchar(1),
+    nombre_propietario varchar(100),
+    comuna_actual varchar(5),
+    manzana_actual varchar(5),
+    predio_actual varchar(5),
+    ultimo_eac_aplicado varchar(5)
+);
+
+alter table stg_predio_ext add index idx_stgprx_rol(rol);
 
 create table stg_sim_bien_comun -- SIMPARBCM
 (

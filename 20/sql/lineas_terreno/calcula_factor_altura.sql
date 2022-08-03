@@ -27,10 +27,19 @@ begin
 
     call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_factor_altura');
 
+    -- TODO: ver como tratar casos con piso_maximo null:
+    --       1. omitirlos en calculo de factor altura (es decir, factor altura = 1)
+    --       2. asumir piso_maximo 0
+    --       3. asumir piso_maximo 1
+    --       4. error, piso_maximo debe estar definido
+    --       por ahora, escojo (1)
+
     update linea lin
       join predio pre
             on pre.id_proceso = p_id_proceso
            and pre.rol = lin.rol
+           -- TODO: verificar que esta sea la decision para predios sin piso maximo!
+           and pre.piso_maximo is not null
       left join factor_altura fal_aho -- factor de altura configurado a nivel de area homogenea
             on fal_aho.id_proceso = p_id_proceso
            and fal_aho.cod_comuna = lin.cod_comuna

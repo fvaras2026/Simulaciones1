@@ -27,6 +27,9 @@ begin
 
     call inicia_reinicia_tarea(p_id_proceso, '0', 'cat_ins_predios');
 
+    -- TODO: averiguar si hay datos en stg_predio_csv,
+    --       si fuese asi, invocar a cat_ins_predios_comuna_csv
+    
     open l_cur_comuna;
     read_loop: loop
         fetch l_cur_comuna into l_cod_comuna;
@@ -74,6 +77,9 @@ begin
            rol_padre,
            eac_base,
            tipo,
+           -- direccion,
+           -- propietario,
+           -- rut_propietario,
            tiene_bien_comun,
            cod_ah,
            cod_destino,
@@ -105,10 +111,10 @@ begin
            hay_sobretasa
            )
     select p_id_proceso,
-           concat(p.de_cmn_cnp, p.de_mnz_cnp, p.de_prd_cnp) as rol,
-           coalesce(rcc.cod_comuna_actual, p.de_cmn_cnp),
-           coalesce(rcc.manzana_actual, p.de_mnz_cnp),
-           coalesce(rcc.num_predio_actual, p.de_prd_cnp),
+           p.rol,
+           coalesce(rcc.cod_comuna_actual, p.comuna),
+           coalesce(rcc.manzana_actual, p.manzana),
+           coalesce(rcc.num_predio_actual, p.predio),
            case when p.de_rol_cnp_padre != '000000000000000' then p.de_rol_cnp_padre else null end,
            p.de_cod_eac,
            case when p.de_ind_es_bcm    = 'S' then 'BC'
@@ -116,6 +122,9 @@ begin
                 when p.de_eac_padre <> '00'   then 'PA'
                 else 'RI' 
            end,
+           -- pe.direccion,
+           -- pe.nombre_propietario,
+           -- concat(pe.rut_propietario, '-', pe.dv_propietario),
            case when p.de_ind_tiene_bcm = 'S' then 1 
                 else null 
            end,
@@ -126,9 +135,9 @@ begin
            nullif(p.ano_vigencia_desde, 0),
            nullif(p.ano_vigencia_hasta, 0),
            p.de_piso_max,
-           nullif(p.de_cod_exen_1, '000') de_cod_exen_1,
+           nullif(lpad(p.de_cod_exen_1, 3, '0'), '000') de_cod_exen_1,
            nullif(p.de_ano_ter_exen_1, 0) de_ano_ter_exen_1,
-           nullif(p.de_cod_exen_2, '000') de_cod_exen_2,
+           nullif(lpad(p.de_cod_exen_2, 3, '0'), '000') de_cod_exen_2,
            nullif(p.de_ano_ter_exen_2, 0) de_ano_ter_exen_2,
            p.de_otro,
            coalesce(p.de_mon_avl_ter, 0),
@@ -140,40 +149,40 @@ begin
            p.de_ind_abandono,
            p.de_per_ini_stasa,
            p.de_ia_per_term,
-           
-           /*
-           s.tasa_menor,
-           s.tasa_mayor,
-           */
            min(t.tasa),
            max(t.tasa),
-
            -- otros
            1, -- factor avaluo global
            0, -- hay reavaluo
            0  -- hay sobretasa
       from avaluo20_stage.stg_predio p
-      /*
-      join proceso s
-            on s.id = p_id_proceso
-      */
-      join proceso_tasa t
+      join avaluo20.proceso_tasa t
             on t.id_proceso = p_id_proceso
            and t.es_final = 1
            and t.cod_comuna is null
-           and t.cod_destino = 'H'
+           -- por ahora, destino habitacional es el unico con configuracion propia
+           and ((t.cod_destino = 'H' and p.de_cod_dst = 'H') or
+                (t.cod_destino is null and p.de_cod_dst != 'H')
+               )
            and t.tasa > 0
+      left join avaluo20_stage.stg_predio p0
+            on p0.rol = p.rol
+           and (p0.de_cod_eac > p.de_cod_eac or 
+                (p0.de_cod_eac = p.de_cod_eac and p0.fecha_carga_dw > p.fecha_carga_dw))
+      -- left join avaluo20_stage.stg_predio_ext pe
+      --       on pe.rol = p.rol
       left join avaluo20.rol_cambio_comuna rcc
-            on rcc.cod_comuna_cnp = p.de_cmn_cnp
-           and rcc.manzana_cnp = p.de_mnz_cnp
-           and rcc.num_predio_cnp = p.de_prd_cnp
-     where p.de_cmn_cnp = p_cod_comuna_cnp
-     
+            on rcc.cod_comuna_cnp = p.comuna
+           and rcc.manzana_cnp = p.manzana
+           and rcc.num_predio_cnp = p.predio
+     where p.comuna = p_cod_comuna_cnp
+       and p0.rol is null
+
      group by
-           concat(p.de_cmn_cnp, p.de_mnz_cnp, p.de_prd_cnp),
-           coalesce(rcc.cod_comuna_actual, p.de_cmn_cnp),
-           coalesce(rcc.manzana_actual, p.de_mnz_cnp),
-           coalesce(rcc.num_predio_actual, p.de_prd_cnp),
+           p.rol,
+           coalesce(rcc.cod_comuna_actual, p.comuna),
+           coalesce(rcc.manzana_actual, p.manzana),
+           coalesce(rcc.num_predio_actual, p.predio),
            case when p.de_rol_cnp_padre != '000000000000000' then p.de_rol_cnp_padre else null end,
            p.de_cod_eac,
            case when p.de_ind_es_bcm    = 'S' then 'BC'
@@ -181,6 +190,9 @@ begin
                 when p.de_eac_padre <> '00'   then 'PA'
                 else 'RI' 
            end,
+           -- pe.direccion,
+           -- pe.nombre_propietario,
+           -- concat(pe.rut_propietario, '-', pe.dv_propietario),
            case when p.de_ind_tiene_bcm = 'S' then 1 
                 else null 
            end,
@@ -191,9 +203,9 @@ begin
            nullif(p.ano_vigencia_desde, 0),
            nullif(p.ano_vigencia_hasta, 0),
            p.de_piso_max,
-           nullif(p.de_cod_exen_1, '000'),
+           nullif(lpad(p.de_cod_exen_1, 3, '0'), '000'),
            nullif(p.de_ano_ter_exen_1, 0),
-           nullif(p.de_cod_exen_2, '000'),
+           nullif(lpad(p.de_cod_exen_2, 3, '0'), '000'),
            nullif(p.de_ano_ter_exen_2, 0),
            p.de_otro,
            coalesce(p.de_mon_avl_ter, 0),
@@ -204,8 +216,7 @@ begin
            p.de_tip_anul_sobret,
            p.de_ind_abandono,
            p.de_per_ini_stasa,
-           p.de_ia_per_term
-     ;
+           p.de_ia_per_term;
 
     call cierra_tarea(p_id_proceso, p_cod_comuna_cnp, 'cat_ins_predios_comuna');
 end;

@@ -13,19 +13,19 @@ procedure cat_ins_bienes_comunes(
 modifies sql data
 proc_label:
 begin
-    if tarea_cerrada(p_id_simulacion, p_cod_comuna, 'cat_ins_bienes_comunes') then
+    if tarea_cerrada(p_id_proceso, p_cod_comuna, 'cat_ins_bienes_comunes') then
         leave proc_label;
     end if;
 
-    call inicia_tarea(p_id_simulacion, p_cod_comuna, 'cat_ins_bienes_comunes');
+    call inicia_tarea(p_id_proceso, p_cod_comuna, 'cat_ins_bienes_comunes');
 
     insert into avaluo20.bien_comun(
-           id_simulacion,
+           id_proceso,
            rol_predio,
            rol_bien_comun,
            factor_prorrateo
            )
-    select p_id_simulacion,
+    select p_id_proceso,
            p.rol,
            concat(bc.comuna_bc, bc.manzana_bc, bc.predio_bc),
            bc.factor_prorrateo
@@ -35,7 +35,7 @@ begin
            and bc.manzana = substr(p.rol, 6, 5)
            and bc.predio = substr(p.rol, 11, 5)
            and bc.eac = p.eac_base
-     where p.id_simulacion = p_id_simulacion
+     where p.id_proceso = p_id_proceso
        and p.cod_comuna = p_cod_comuna;
 
     call cierra_tarea(p_id_simulacion, p_cod_comuna, 'cat_ins_bienes_comunes');

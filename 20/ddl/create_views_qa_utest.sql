@@ -37,6 +37,7 @@ select prb.nombre prueba,
            when p.tipo = 'RP' then 'padre' 
            else p.tipo
        end tipo,
+       p.rol_padre,
        p.cod_destino,
        p.cod_ubicacion,
        p.tipo_abandono,
