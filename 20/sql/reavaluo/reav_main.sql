@@ -2,11 +2,24 @@
 
 delimiter ;
 drop procedure if exists reav_main;
+drop procedure if exists reav_main_sim;
 
 delimiter //
 create 
 -- definer = jnavarro
 procedure reav_main(
+) modifies sql data
+begin
+    declare l_simulacion int;
+    declare l_id_proceso int;
+    
+    call reav_main_sim(l_simulacion, l_id_proceso);
+end;
+//
+
+create 
+-- definer = jnavarro
+procedure reav_main_sim(
     inout p_simulacion int,
     inout p_id_proceso int
 ) modifies sql data
@@ -14,7 +27,7 @@ proc_label:
 begin
     declare l_tiempo datetime(3);
 
-    if tarea_cerrada(p_id_proceso, '0', 'reav_main') then
+    if tarea_cerrada(p_id_proceso, '0', 'reav_main_sim') then
         leave proc_label;
     end if;
 
@@ -28,7 +41,7 @@ begin
         call reav_insert(get_id_catastro(), 0 /* test */, p_simulacion, p_id_proceso);
     end if;
     
-    call inicia_reinicia_tarea_en_tiempo(p_id_proceso, '0', 'reav_main', l_tiempo);
+    call inicia_reinicia_tarea_en_tiempo(p_id_proceso, '0', 'reav_main_sim', l_tiempo);
     commit;
     
     start transaction;
@@ -36,7 +49,7 @@ begin
     commit;
 
     start transaction;
-    call cierra_tarea(p_id_proceso, '0', 'reav_main');
+    call cierra_tarea(p_id_proceso, '0', 'reav_main_sim');
     commit;
 end;
 //
