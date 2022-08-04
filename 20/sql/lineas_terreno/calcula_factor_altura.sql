@@ -2,6 +2,7 @@ use avaluo20;
 
 delimiter ;
 drop procedure if exists calcula_factor_altura;
+drop function if exists factor_altura;
 
 delimiter //
 create 
@@ -31,15 +32,12 @@ begin
       join predio pre
             on pre.id_proceso = p_id_proceso
            and pre.rol = lin.rol
-           -- factor altura no se define (-> 1) si piso maximo no esta definido,
-           -- TODO: generar pruebas unitarias con esta situacion
-           and pre.piso_maximo is not null
       left join factor_altura fal_aho -- factor de altura configurado a nivel de area homogenea
             on fal_aho.id_proceso = p_id_proceso
            and fal_aho.cod_comuna = lin.cod_comuna
            and fal_aho.cod_ah = lin.cod_ah
-           and fal_aho.piso_desde <= pre.piso_maximo 
-           and (fal_aho.piso_hasta is null or pre.piso_maximo <= fal_aho.piso_hasta)
+           and fal_aho.piso_desde <= coalesce(pre.piso_maximo, 0) 
+           and (fal_aho.piso_hasta is null or coalesce(pre.piso_maximo, 0) <= fal_aho.piso_hasta)
       /*  
       left join factor_altura fal_com -- factor de altura configurado a nivel de comuna
             on fal_com.id_proceso = p_id_proceso
@@ -57,6 +55,36 @@ begin
             fal_com.id_proceso is not null */);
 
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_factor_altura');
+end;
+//
+
+create 
+-- definer = jnavarro 
+function factor_altura(
+    p_id_proceso int,
+    p_rol varchar(15)
+) returns decimal(5,2) deterministic
+begin
+    declare l_factor decimal(5,2);
+
+    select fal_aho.factor
+      into l_factor
+      from linea lin
+      join predio pre
+            on pre.id_proceso = p_id_proceso
+           and pre.rol = lin.rol
+      join factor_altura fal_aho -- factor de altura configurado a nivel de area homogenea
+            on fal_aho.id_proceso = p_id_proceso
+           and fal_aho.cod_comuna = lin.cod_comuna
+           and fal_aho.cod_ah = lin.cod_ah
+           and fal_aho.piso_desde <= coalesce(pre.piso_maximo, 0)
+           and (fal_aho.piso_hasta is null or coalesce(pre.piso_maximo, 0) <= fal_aho.piso_hasta)
+     where lin.id_proceso = p_id_proceso
+       and lin.rol = p_rol
+       and lin.tipo_terreno = 1
+       ;
+    
+    return l_factor;
 end;
 //
 
