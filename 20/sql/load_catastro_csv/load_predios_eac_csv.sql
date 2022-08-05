@@ -72,12 +72,12 @@ ignore 1 rows
  @peac_tica_codigo,
  @peac_ind_otro_4,
  @peac_tian_codigo,
- @pren_comuna_cnp_padre,
- @pren_manzana_cnp_padre,
- @pren_predio_cnp_padre,
+ @pren_comuna_cnp_padre,  -- -> padre
+ @pren_manzana_cnp_padre, -- -> padre
+ @pren_predio_cnp_padre,  -- -> padre
  @peac_ind_renovacion_urbana,
- @peac_ind_padre_hijo,
- @peac_ind_copropiedad,        -- !!!!
+ @peac_ind_padre_hijo,    -- -> 'P', 'H'
+ @peac_ind_copropiedad,   -- -> 'B', 'C'
  @peac_rnur_numero,
  @peac_ultima_linea_tierra,
  @peac_ultima_linea_cons,
@@ -91,7 +91,7 @@ ignore 1 rows
  @peac_huso,
  @peac_utm_este,
  @peac_utm_norte,
- @peac_bc_tipo_coprop,         -- !!!!!!
+ @peac_bc_tipo_coprop,
  @peac_causal_anu_stasa,
  @peac_cas_anu_ano,
  @peac_cas_anu_sem,
@@ -110,7 +110,11 @@ ignore 1 rows
  @peac_subdestino,
  @peri_agno_mes,
  @fecha_carga_dw)
-set 
+set
+ de_ind_es_bcm    = case when @peac_ind_copropiedad = 'B' then 'S'  else 'N'  end,
+ de_ind_tiene_bcm = case when @peac_ind_copropiedad = 'C' then 'S'  else 'N'  end,
+ de_ind_prd_padre = case when @peac_ind_padre_hijo  = 'P' then 'S'  else 'N'  end,
+ de_eac_padre     = case when @peac_ind_padre_hijo  = 'H' then '01' else '00' end, -- por ahora...
  de_cod_grp_cmn_excep = nullif(@de_cod_grp_cmn_excep, ''),
  de_ubc = nullif(@de_ubc, ''),
  de_cod_dst = nullif(@de_cod_dst, ''),
@@ -128,7 +132,10 @@ set
  de_cod_per_vgn_fin = nullif(@de_cod_per_vgn_fin, ''),
  de_sup_terreno = nullif(@de_sup_terreno, ''),
  distancia_camino = nullif(@distancia_camino, ''),
- de_rol_cnp_padre = nullif(concat(@pren_comuna_cnp_padre, @pren_manzana_cnp_padre, @pren_predio_cnp_padre), ''),
+ de_rol_cnp_padre = nullif(concat(lpad(@pren_comuna_cnp_padre,  5, '0'), 
+                                  lpad(@pren_manzana_cnp_padre, 5, '0'),
+                                  lpad(@pren_predio_cnp_padre,  5, '0')), 
+                           '000000000000000'),
  de_tip_avl_exe = nullif(@de_tip_avl_exe, ''),
  de_piso_max = nullif(@de_piso_max, ''),
  de_marca_mun = nullif(@de_marca_mun, ''),

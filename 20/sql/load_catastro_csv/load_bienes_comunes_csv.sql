@@ -1,6 +1,6 @@
 use avaluo20_stage;
 
-truncate table stg_linea;
+truncate table stg_bien_comun;
 
 load data infile 'import/bienes_comunes.csv'
 into table stg_bien_comun

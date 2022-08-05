@@ -30,7 +30,7 @@ ignore 1 rows
  @det_cfc_crr,
  @dec_cod_cnd_esp,
  @des_cod_tip_exn,
- @lp_zdcs_codigo,
+ det_cod_ah,
  @dec_cod_dst,
  @dec_cod_cld_cons,
  @dec_cod_cls_cons,

@@ -69,7 +69,7 @@ begin
            rol_bien_comun,
            factor_prorrateo
            )
-    select p_id_proceso,
+    select p.id_proceso,
            p.rol,
            bc.rol_bc,
            bc.factor_prorrateo
