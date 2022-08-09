@@ -71,7 +71,7 @@ set
  det_aj_ff = nullif(@det_aj_ff, ''),
  det_aj_alt = nullif(@det_aj_alt, ''),
  det_aj_fac_excep = nullif(@det_aj_fac_excep, ''),
- det_aj_cod_excep = nullif(@det_aj_cod_excep, ''),
+ det_aj_cod_excep = lpad(nullif(@det_aj_cod_excep, ''), 2, '0'),
  fecha_carga_dw = str_to_date(@fecha_carga_dw,'%d%b%Y:%T.%f'),
  periodo = nullif(@periodo, '')
  ;

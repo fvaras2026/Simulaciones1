@@ -37,6 +37,7 @@ source sql/predios/registra_bien_comun_predios.sql;
 source sql/predios/registra_factor_exencion.sql;
 source sql/predios/registra_factores_predios.sql;
 source sql/predios/registra_superficie_partes.sql;
+source sql/predios/registra_superficie_terreno.sql;
 source sql/proceso/delete_proceso.sql;
 source sql/proceso/insert_parametros.sql;
 source sql/proceso/insert_proceso.sql;

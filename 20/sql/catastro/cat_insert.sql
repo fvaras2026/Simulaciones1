@@ -105,6 +105,7 @@ begin
         start transaction;
         call inicia_tarea(p_id_proceso, l_cod_comuna, 'cat_insert, update comuna');
 
+        call registra_superficie_terreno(p_id_proceso, l_cod_comuna);
         call registra_superficie_partes(p_id_proceso, l_cod_comuna);
         call registra_factores_predios_comuna(p_id_proceso, l_cod_comuna);
         call registra_factor_exencion(p_id_proceso, l_cod_comuna);

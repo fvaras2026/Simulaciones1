@@ -62,8 +62,8 @@ begin
            l.frente,
            
            -- TOOD: revisar si es correcto tomar estos datos del catastro
-           l.cod_excepcion,
-           l.factor_excepcion,
+           l.cod_excepcion_catastro,
+           l.factor_excepcion_catastro,
            l.cod_condicion,
            l.factor_otros
       from proceso r -- simulacion reavaluo
