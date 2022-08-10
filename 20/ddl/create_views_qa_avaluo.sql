@@ -1,0 +1,149 @@
+use qa;
+
+/* drop views */
+
+drop view if exists qa.v_avaluo_ok cascade;
+drop view if exists qa.v_dif_avaluo cascade;
+
+
+create view qa.v_avaluo_ok as
+select coalesce(d.situacion, 'ok') as nombre,
+       c.nombre_comuna,
+       p.manzana,
+       p.num_predio,
+       p.rol,
+       case 
+           when p.tipo = 'BC' then 'bien comun' 
+           when p.tiene_bien_comun = 1 then 'copropiedad' 
+           when p.tipo = 'PA' then 'hijo' 
+           when p.tipo = 'RI' then 'individual' 
+           when p.tipo = 'RP' then 'padre' 
+           else p.tipo
+       end tipo,
+       p.rol_padre,
+       p.cod_destino,
+       p.cod_ubicacion,
+       p.tipo_abandono,
+       p.fin_periodo,
+       p.anulacion_sobretasa,
+       p.tipo_sne,
+       p1.rol rol_bc1,
+       bc1.factor_prorrateo prorrateo_bc1,
+       p1.avaluo_total avaluo_bc1,
+       p2.rol rol_bc2,
+       bc2.factor_prorrateo prorrateo_bc2,
+       p2.avaluo_total avaluo_bc2,
+       p.avaluo_terreno,
+       p.avaluo_construccion,
+       p.avaluo_global,
+       p.factor_avaluo_global,
+       p.avaluo_partes,
+       p.avaluo_bienes_comunes,
+       pc.avaluo_total avaluo_catastro,
+       p.avaluo_total avaluo_simulacion
+  from qa.v_ultima_simulacion s
+  join avaluo20.predio p
+        on p.id_proceso = s.id
+       and p.ano_vigencia_desde < 2023 -- eac.ano
+  join avaluo20.predio pc
+        on pc.id_proceso = s.id_catastro
+       and pc.rol = p.rol
+       and coalesce(pc.avaluo_total, 0) = coalesce(p.avaluo_total, 0)
+  left join avaluo20.comuna c
+        on c.cod_comuna = p.cod_comuna
+  left join avaluo20.bien_comun bc1
+        on bc1.id_proceso = p.id_proceso
+       and bc1.rol_predio = p.rol
+  left join avaluo20.predio p1
+        on p1.id_proceso = p.id_proceso
+       and p1.rol = bc1.rol_bien_comun
+       and p1.tipo = 'BC'
+  left join avaluo20.bien_comun bc2
+        on bc2.id_proceso = p.id_proceso
+       and bc2.rol_predio = p.rol
+       and bc2.rol_bien_comun > bc1.rol_bien_comun
+  left join avaluo20.predio p2
+        on p2.id_proceso = p.id_proceso
+       and p2.rol = bc2.rol_bien_comun
+       and p2.tipo = 'BC'
+  left join avaluo20.bien_comun bc0
+        on bc0.id_proceso = p.id_proceso
+       and bc0.rol_predio = p.rol
+       and bc0.rol_bien_comun < bc1.rol_bien_comun
+  left join (select rol, max(situacion) situacion 
+               from qa.diferencia 
+              group by rol) d
+        on d.rol = p.rol
+ where bc0.id_proceso is null
+ order by p.rol;
+
+create view qa.v_dif_avaluo as
+select coalesce(d.situacion, 'diferente') as nombre,
+       c.nombre_comuna,
+       p.manzana,
+       p.num_predio,
+       p.rol,
+       case 
+           when p.tipo = 'BC' then 'bien comun' 
+           when p.tiene_bien_comun = 1 then 'copropiedad' 
+           when p.tipo = 'PA' then 'hijo' 
+           when p.tipo = 'RI' then 'individual' 
+           when p.tipo = 'RP' then 'padre' 
+           else p.tipo
+       end tipo,
+       p.rol_padre,
+       p.cod_destino,
+       p.cod_ubicacion,
+       p.tipo_abandono,
+       p.fin_periodo,
+       p.anulacion_sobretasa,
+       p.tipo_sne,
+       p1.rol rol_bc1,
+       bc1.factor_prorrateo prorrateo_bc1,
+       p1.avaluo_total avaluo_bc1,
+       p2.rol rol_bc2,
+       bc2.factor_prorrateo prorrateo_bc2,
+       p2.avaluo_total avaluo_bc2,
+       p.avaluo_terreno,
+       p.avaluo_construccion,
+       p.avaluo_global,
+       p.factor_avaluo_global,
+       p.avaluo_partes,
+       p.avaluo_bienes_comunes,
+       pc.avaluo_total avaluo_catastro,
+       p.avaluo_total avaluo_simulacion
+  from qa.v_ultima_simulacion s
+  join avaluo20.predio p
+        on p.id_proceso = s.id
+       and p.ano_vigencia_desde < 2023 -- eac.ano
+  join avaluo20.predio pc
+        on pc.id_proceso = s.id_catastro
+       and pc.rol = p.rol
+       and coalesce(pc.avaluo_total, 0) != coalesce(p.avaluo_total, 0)
+  left join avaluo20.comuna c
+        on c.cod_comuna = p.cod_comuna
+  left join avaluo20.bien_comun bc1
+        on bc1.id_proceso = p.id_proceso
+       and bc1.rol_predio = p.rol
+  left join avaluo20.predio p1
+        on p1.id_proceso = p.id_proceso
+       and p1.rol = bc1.rol_bien_comun
+       and p1.tipo = 'BC'
+  left join avaluo20.bien_comun bc2
+        on bc2.id_proceso = p.id_proceso
+       and bc2.rol_predio = p.rol
+       and bc2.rol_bien_comun > bc1.rol_bien_comun
+  left join avaluo20.predio p2
+        on p2.id_proceso = p.id_proceso
+       and p2.rol = bc2.rol_bien_comun
+       and p2.tipo = 'BC'
+  left join avaluo20.bien_comun bc0
+        on bc0.id_proceso = p.id_proceso
+       and bc0.rol_predio = p.rol
+       and bc0.rol_bien_comun < bc1.rol_bien_comun
+  left join (select rol, max(situacion) situacion 
+               from qa.diferencia 
+              group by rol) d
+        on d.rol = p.rol
+ where bc0.id_proceso is null
+ order by p.rol;

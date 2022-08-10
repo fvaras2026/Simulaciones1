@@ -2,6 +2,7 @@ use qa;
 
 /* drop views */
 
+drop view if exists qa.v_avaluo_terreno_ok cascade;
 drop view if exists qa.v_dif_avaluo_terreno cascade;
 drop view if exists qa.v_dif_coef_altura cascade;
 drop view if exists qa.v_dif_coef_corrector_terreno cascade;
@@ -24,6 +25,22 @@ select *
 
 
 -- lineas terreno
+
+create view qa.v_avaluo_terreno_ok as
+select count(*)
+  from qa.v_ultima_simulacion s
+  join avaluo20.predio p
+        on p.id_proceso = s.id
+  join avaluo20.linea l
+        on l.id_proceso = s.id
+       and l.rol = p.rol 
+       and l.tipo_terreno = 1
+  join avaluo20.linea lc
+        on lc.id_proceso = s.id_catastro
+       and lc.rol = p.rol 
+       and lc.tipo_terreno = 1
+       and lc.num_linea = l.num_linea
+       and coalesce(lc.avaluo, 0) = coalesce(l.avaluo, 0);
 
 create view qa.v_dif_avaluo_terreno as
 select coalesce(d.situacion, 'diferente') as nombre,

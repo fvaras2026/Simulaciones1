@@ -269,14 +269,16 @@ create table linea
     
     valor_unitario decimal(10,0),
     
-    avaluo_calc decimal(20,0) as (case when tipo = 'CO' then valor_unitario
-                                                           * superficie
-                                                           * coalesce(factor_depreciacion, 1)
-                                                           * coalesce(factor_guia_comercial, 1)
-                                                           * coalesce(factor_corrector_comercial, 1)
-                                                           * coalesce(factor_comunal, 1)
-                                                           * coalesce(factor_condicion, 1)
-                                                           * coalesce(factor_otros, 1)
+    avaluo_calc decimal(20,0) as (case when tipo = 'CO' then truncate(
+                                                                 valor_unitario
+                                                               * superficie
+                                                               * coalesce(factor_depreciacion, 1)
+                                                               * coalesce(factor_guia_comercial, 1)
+                                                               * coalesce(factor_corrector_comercial, 1)
+                                                               * coalesce(factor_comunal, 1)
+                                                               * coalesce(factor_condicion, 1)
+                                                               * coalesce(factor_otros, 1),
+                                                             0)
                                                         else valor_unitario 
                                                            * superficie 
                                                            * coalesce(factor_guia_terreno, 1)

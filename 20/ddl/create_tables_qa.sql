@@ -132,6 +132,28 @@ select s.id_catastro,
        substr(rol, 1, 5) cod_comuna, 
        'TA' tipo_linea, 
        v.num_linea, 
+       'dif coef guia terreno', 
+       1 dif_factores_terreno 
+  from qa.v_ultima_simulacion s,
+       qa.v_dif_coef_guia_terreno v;
+
+insert into qa.diferencia(
+       id_proceso_1,
+       id_proceso_2,
+       rol,
+       tipo,
+       cod_comuna,
+       tipo_linea,
+       num_linea,
+       situacion,
+       dif_factores_terreno)
+select s.id_catastro, 
+       s.id, 
+       v.rol, 
+       v.tipo, 
+       substr(rol, 1, 5) cod_comuna, 
+       'TA' tipo_linea, 
+       v.num_linea, 
        'dif coef superficie', 
        1 dif_factores_terreno 
   from qa.v_ultima_simulacion s,
