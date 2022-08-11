@@ -76,9 +76,9 @@ begin
            rol_padre,
            eac_base,
            tipo,
-           -- direccion,
-           -- propietario,
-           -- rut_propietario,
+           direccion,
+           propietario,
+           rut_propietario,
            tiene_bien_comun,
            cod_ah,
            cod_destino,
@@ -121,9 +121,9 @@ begin
                 when p.de_eac_padre <> '00'   then 'PA'
                 else 'RI' 
            end,
-           -- pe.direccion,
-           -- pe.nombre_propietario,
-           -- concat(pe.rut_propietario, '-', pe.dv_propietario),
+           pe.direccion,
+           pe.nombre_propietario,
+           concat(pe.rut_propietario, '-', pe.dv_propietario),
            case when p.de_ind_tiene_bcm = 'S' then 1 
                 else null 
            end,
@@ -155,6 +155,8 @@ begin
            0, -- hay reavaluo
            0  -- hay sobretasa
       from avaluo20_stage.stg_predio p
+      join avaluo20_stage.stg_predio_ext pe
+            on pe.rol = p.rol
       join avaluo20.proceso_tasa t
             on t.id_proceso = p_id_proceso
            and t.es_final = 1
@@ -168,8 +170,6 @@ begin
             on p0.rol = p.rol
            and (p0.de_cod_eac > p.de_cod_eac or 
                 (p0.de_cod_eac = p.de_cod_eac and p0.fecha_carga_dw > p.fecha_carga_dw))
-      -- left join avaluo20_stage.stg_predio_ext pe
-      --       on pe.rol = p.rol
       left join avaluo20.rol_cambio_comuna rcc
             on rcc.cod_comuna_cnp = p.comuna
            and rcc.manzana_cnp = p.manzana
@@ -189,9 +189,9 @@ begin
                 when p.de_eac_padre <> '00'   then 'PA'
                 else 'RI' 
            end,
-           -- pe.direccion,
-           -- pe.nombre_propietario,
-           -- concat(pe.rut_propietario, '-', pe.dv_propietario),
+           pe.direccion,
+           pe.nombre_propietario,
+           concat(pe.rut_propietario, '-', pe.dv_propietario),
            case when p.de_ind_tiene_bcm = 'S' then 1 
                 else null 
            end,

@@ -6,7 +6,7 @@ load data infile 'import/predios.csv'
 into table stg_predio_ext
 -- character set utf8
 character set latin1
-fields terminated by ';' optionally enclosed by '"'
+fields terminated by '|' optionally enclosed by '"'
 lines terminated by '\n'
 ignore 1 rows
 (cmn_cnp,

@@ -4,6 +4,7 @@ use qa;
 
 drop view if exists qa.v_avaluo_ok cascade;
 drop view if exists qa.v_dif_avaluo cascade;
+drop view if exists qa.v_dif_avaluo_desc cascade;
 
 
 create view qa.v_avaluo_ok as
@@ -104,12 +105,18 @@ select coalesce(d.situacion, 'diferente') as nombre,
        p2.rol rol_bc2,
        bc2.factor_prorrateo prorrateo_bc2,
        p2.avaluo_total avaluo_bc2,
-       p.avaluo_terreno,
-       p.avaluo_construccion,
-       p.avaluo_global,
-       p.factor_avaluo_global,
-       p.avaluo_partes,
-       p.avaluo_bienes_comunes,
+       pc.avaluo_terreno av_terreno_catastro,
+       p.avaluo_terreno av_terreno_simulacion,
+       pc.avaluo_construccion av_construccion_catastro,
+       p.avaluo_construccion av_construccion_simulacion,
+       pc.avaluo_global av_global_catastro,
+       p.avaluo_global av_global_simulacion,
+       pc.factor_avaluo_global factor_av_global_catastro,
+       p.factor_avaluo_global factor_av_global_simulacion,
+       pc.avaluo_partes av_partes_catastro,
+       p.avaluo_partes av_partes_simulacion,
+       pc.avaluo_bienes_comunes av_bc_catastro,
+       p.avaluo_bienes_comunes av_bc_simulacion,
        pc.avaluo_total avaluo_catastro,
        p.avaluo_total avaluo_simulacion
   from qa.v_ultima_simulacion s
@@ -147,3 +154,9 @@ select coalesce(d.situacion, 'diferente') as nombre,
         on d.rol = p.rol
  where bc0.id_proceso is null
  order by p.rol;
+
+create view qa.v_dif_avaluo_desc as
+select *
+  from qa.v_dif_avaluo
+ where nombre = 'diferente'
+ order by abs(avaluo_simulacion - avaluo_catastro) desc;

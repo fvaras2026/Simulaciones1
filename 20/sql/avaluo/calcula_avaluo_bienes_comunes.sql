@@ -22,7 +22,7 @@ begin
     -- se calcula avaluo de bienes comunes
     update predio pre
       join (select pp.rol,
-                   sum(coalesce(b.avaluo_total, 0) * c.factor_prorrateo) avaluo_bienes_comunes
+                   sum(truncate(coalesce(b.avaluo_total, 0) * c.factor_prorrateo, 0)) avaluo_bienes_comunes
               from predio pp
               join bien_comun c
                     on c.id_proceso = p_id_proceso
@@ -55,7 +55,7 @@ function avaluo_bienes_comunes(
 begin
     declare l_avaluo decimal(20,0);
 
-    select sum(coalesce(b.avaluo_total, 0) * c.factor_prorrateo)
+    select sum(truncate(coalesce(b.avaluo_total, 0) * c.factor_prorrateo, 0))
       into l_avaluo
       from predio p
       join bien_comun c
