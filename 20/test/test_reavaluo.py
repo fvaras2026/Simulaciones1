@@ -130,12 +130,20 @@ class Registro:
 
 
 class LineasTerrenoTestCase(unittest.TestCase):
-    def assert_lineas(self, columna):
+    def assert_lineas(self, columna, tolerancia=0):
         for linea in lineas.values():
             if linea.tipo[0] == 'T':
-                self.assertEqual(linea.esperado[columna], linea.resultado[columna],
-                                 '{}: error en {} para linea {}'.format(linea.prueba, columna, linea.key()))
-
+                if tolerancia > 0:
+                    self.assertTrue(0 <= linea.esperado[columna] - linea.resultado[columna] <= tolerancia,
+                                     '{}: error en {} para linea {}, {} != {}'.format(
+                                         linea.prueba, 
+                                         columna, 
+                                         linea.key(),
+                                         linea.esperado[columna],
+                                         linea.resultado[columna]))
+                else:
+                    self.assertEqual(linea.esperado[columna], linea.resultado[columna],
+                                     '{}: error en {} para linea {}'.format(linea.prueba, columna, linea.key()))
     def test_superficie(self):
         self.assert_lineas('superficie')
 
@@ -171,11 +179,20 @@ class LineasTerrenoTestCase(unittest.TestCase):
 
 
 class LineasConstruccionTestCase(unittest.TestCase):
-    def assert_lineas(self, columna):
+    def assert_lineas(self, columna, tolerancia=0):
         for linea in lineas.values():
             if linea.tipo[0] == 'C':
-                self.assertEqual(linea.esperado[columna], linea.resultado[columna],
-                                 '{}: error en {} para linea {}'.format(linea.prueba, columna, linea.key()))
+                if tolerancia > 0:
+                    self.assertTrue(0 <= linea.esperado[columna] - linea.resultado[columna] <= tolerancia,
+                                     '{}: error en {} para linea {}, {} != {}'.format(
+                                         linea.prueba, 
+                                         columna, 
+                                         linea.key(),
+                                         linea.esperado[columna],
+                                         linea.resultado[columna]))
+                else:
+                    self.assertEqual(linea.esperado[columna], linea.resultado[columna],
+                                     '{}: error en {} para linea {}'.format(linea.prueba, columna, linea.key()))
 
     # tests construccion
 
@@ -201,20 +218,29 @@ class LineasConstruccionTestCase(unittest.TestCase):
         self.assert_lineas('valor_unitario')
 
     def test_avaluo(self):
-        self.assert_lineas('avaluo')
+        self.assert_lineas('avaluo', 1)
 
 
 class AvaluoTestCase(unittest.TestCase):
-    def assert_predios(self, columna):
+    def assert_predios(self, columna, tolerancia=0):
         for predio in predios.values():
-            self.assertEqual(predio.esperado[columna], predio.resultado[columna],
-                             '{}: error en {} para predio {}'.format(predio.prueba, columna, predio.key()))
+            if tolerancia > 0:
+                self.assertTrue(0 <= predio.esperado[columna] - predio.resultado[columna] <= tolerancia,
+                                 '{}: error en {} para predio {}, {} != {}'.format(
+                                     predio.prueba, 
+                                     columna, 
+                                     predio.key(), 
+                                     predio.esperado[columna], 
+                                     predio.resultado[columna]))
+            else:
+                self.assertEqual(predio.esperado[columna], predio.resultado[columna],
+                                 '{}: error en {} para predio {}'.format(predio.prueba, columna, predio.key()))
 
     def test_avaluo_terreno(self):
         self.assert_predios('avaluo_terreno')
 
     def test_avaluo_construccion(self):
-        self.assert_predios('avaluo_construccion')
+        self.assert_predios('avaluo_construccion', 500)
 
     def test_avaluo_global(self):
         self.assert_predios('avaluo_global')
@@ -223,38 +249,44 @@ class AvaluoTestCase(unittest.TestCase):
         self.assert_predios('factor_avaluo_global')
 
     def test_avaluo_partes(self):
-        self.assert_predios('avaluo_partes')
+        self.assert_predios('avaluo_partes', 2000)
 
     def test_avaluo_bienes_comunes(self):
-        self.assert_predios('avaluo_bienes_comunes')
+        self.assert_predios('avaluo_bienes_comunes', 2)
 
     def test_avaluo_total(self):
-        self.assert_predios('avaluo_total')
+        self.assert_predios('avaluo_total', 2000)
 
 
 class AvaluoExentoTestCase(unittest.TestCase):
-    def assert_predios(self, columna):
+    def assert_predios(self, columna, tolerancia=0):
         for predio in predios.values():
-            self.assertEqual(predio.esperado[columna], predio.resultado[columna],
-                             '{}: error en {} para predio {}'.format(predio.prueba, columna, predio.key()))
+            if tolerancia > 0:
+                self.assertTrue(0 <= predio.esperado[columna] - predio.resultado[columna] <= tolerancia,
+                                 '{}: error en {} para predio {}, {} != {}'.format(
+                                     predio.prueba, 
+                                     columna, 
+                                     predio.key(), 
+                                     predio.esperado[columna], 
+                                     predio.resultado[columna]))
+            else:
+                self.assertEqual(predio.esperado[columna], predio.resultado[columna],
+                                 '{}: error en {} para predio {}'.format(predio.prueba, columna, predio.key()))
 
     def test_avaluo_exento_comuna(self):
-        self.assert_predios('avaluo_exento_comuna')
+        self.assert_predios('avaluo_exento_comuna', 2000)
 
     def test_avaluo_exento_factor(self):
-        self.assert_predios('avaluo_exento_factor')
+        self.assert_predios('avaluo_exento_factor', 2000)
 
     def test_avaluo_exento_partes(self):
-        self.assert_predios('avaluo_exento_partes')
-
-    def test_avaluo_exento_comuna(self):
-        self.assert_predios('avaluo_exento_comuna')
+        self.assert_predios('avaluo_exento_partes', 2000)
 
     def test_avaluo_exento_habitacional(self):
-        self.assert_predios('avaluo_exento_habitacional')
+        self.assert_predios('avaluo_exento_habitacional', 2000)
 
     def test_avaluo_exento_total(self):
-        self.assert_predios('avaluo_exento_total')
+        self.assert_predios('avaluo_exento_total', 2000)
 
 
 class ContribucionTestCase(unittest.TestCase):
