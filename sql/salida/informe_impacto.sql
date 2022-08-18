@@ -7,7 +7,7 @@ select simulacion,
        1 as fator_ajuste_avaluo_global, -- TODO: ver esto!
        avaluo_exento_hab,
        avaluo_cambio_tasa
-  from simulacion
+  from avaluo.simulacion
  where simulacion = 98;
 
 -- query que genera filas 12 a 14, columna "vigente"

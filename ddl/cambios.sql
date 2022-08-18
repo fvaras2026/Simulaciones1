@@ -1159,3 +1159,20 @@ alter table sal_contribucion
 alter table sal_contribucion
     add cont_concepto_anterior varchar(1);
 
+-- 17/08/2022:
+alter table avaluo.sal_linea
+    add factor_frente_fondo_ant decimal(5,2),
+    add factor_superficie_ant decimal(5,2),
+    add cod_excepcion_ant varchar(5),
+    add factor_excepcion_ant decimal(4,2),
+    add factor_altura_ant decimal(5,2),
+    add factor_comuna_ah_ant decimal(5,2),
+    add factor_guia_terreno_ant decimal(5,2),
+    add factor_terreno_ant decimal(5,2),
+    add factor_depreciacion_ant decimal(6,3),
+    add factor_guia_comercial_ant decimal(6,2),
+    add factor_corrector_comercial_ant decimal(6,2),
+    add factor_comunal_ant decimal(5,2),
+    add factor_otros_ant decimal(6,2),
+    add cod_condicion_ant varchar(5),
+    add factor_condicion_ant decimal(5,2);

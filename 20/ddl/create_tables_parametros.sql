@@ -182,6 +182,7 @@ create table factor_altura
     primary key (id_proceso, cod_comuna, cod_ah, piso_desde)
 );
 
+-- creo que deberia unirse con datos de un eac a otro: eac_base (que deberia incluir id_proceso)
 create table factor_avaluo_global
 (
     id_proceso mediumint not null default -1,

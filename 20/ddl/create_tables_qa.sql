@@ -26,7 +26,6 @@ create table diferencia(
     index idx_dif(rol)
 );
 
-/*
 insert into qa.diferencia(
        id_proceso_1,
        id_proceso_2,
@@ -158,4 +157,3 @@ select s.id_catastro,
        1 dif_factores_terreno 
   from qa.v_ultima_simulacion s,
        qa.v_dif_coef_superficie v;
-*/

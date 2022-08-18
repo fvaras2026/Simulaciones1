@@ -3,6 +3,7 @@ use avaluo20;
 delimiter ;
 drop function if exists get_id_catastro;
 drop function if exists get_id_catastro_simulacion;
+drop function if exists get_id_catastro_prueba;
 
 delimiter //
 
@@ -14,6 +15,18 @@ begin
       into l_id_proceso
       from proceso
      where tipo = 'catastro';
+
+    return l_id_proceso;
+end;
+//
+
+create function get_id_catastro_prueba() returns int deterministic
+begin
+    declare l_id_proceso int;
+    
+    select min(id_proceso)
+      into l_id_proceso
+      from prueba;
 
     return l_id_proceso;
 end;

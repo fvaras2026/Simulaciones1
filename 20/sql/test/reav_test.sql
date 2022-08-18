@@ -67,7 +67,7 @@ begin
            and ppa.rol = pa.rol
      where ppa.id_proceso is null;
      
-    call reav_insert(get_id_catastro(), 1 /* test */, l_simulacion, l_id_proceso);
+    call reav_insert(get_id_catastro_prueba(), 1 /* test */, l_simulacion, l_id_proceso);
     
     call inicia_reinicia_tarea_en_tiempo(l_id_proceso, '0', 'reav_test', l_tiempo);
     commit;

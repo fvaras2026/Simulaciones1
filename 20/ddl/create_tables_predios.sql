@@ -2,9 +2,9 @@ use avaluo20;
 
 -- drop tables
 
+drop table if exists bien_comun cascade;
 drop table if exists contribucion cascade;
 drop table if exists linea cascade;
-drop table if exists bien_comun cascade;
 drop table if exists predio cascade;
 drop table if exists prueba cascade;
 

@@ -134,6 +134,16 @@ create table sal_linea(
     frente decimal(8,2),
     fondo decimal(9,0),
 
+    -- factores lineas terreno (anterior)
+    factor_frente_fondo_ant decimal(5,2),
+    factor_superficie_ant decimal(5,2),
+    cod_excepcion_ant varchar(5),
+    factor_excepcion_ant decimal(4,2),
+    factor_altura_ant decimal(5,2),
+    factor_comuna_ah_ant decimal(5,2),
+    factor_guia_terreno_ant decimal(5,2),
+    factor_terreno_ant decimal(5,2),
+
     -- factores lineas terreno
     factor_frente_fondo decimal(5,2),
     factor_superficie decimal(5,2),
@@ -143,6 +153,15 @@ create table sal_linea(
     factor_comuna_ah decimal(5,2),
     factor_guia_terreno decimal(5,2),
     factor_terreno decimal(5,2),
+
+    -- factores lineas construccion (anterior)
+    factor_depreciacion_ant decimal(6,3),
+    factor_guia_comercial_ant decimal(6,2),
+    factor_corrector_comercial_ant decimal(6,2),
+    factor_comunal_ant decimal(5,2),
+    factor_otros_ant decimal(6,2),
+    cod_condicion_ant varchar(5),
+    factor_condicion_ant decimal(5,2),
 
     -- factores lineas construccion
     factor_depreciacion decimal(6,3),

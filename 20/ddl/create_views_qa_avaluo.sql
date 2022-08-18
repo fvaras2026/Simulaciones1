@@ -5,6 +5,7 @@ use qa;
 drop view if exists qa.v_avaluo_ok cascade;
 drop view if exists qa.v_dif_avaluo cascade;
 drop view if exists qa.v_dif_avaluo_desc cascade;
+drop view if exists qa.v_no_sne cascade;
 
 
 create view qa.v_avaluo_ok as
@@ -160,3 +161,56 @@ select *
   from qa.v_dif_avaluo
  where nombre = 'diferente'
  order by abs(avaluo_simulacion - avaluo_catastro) desc;
+
+create view qa.v_no_sne as
+select 'no SNE' as nombre,
+       c.nombre_comuna,
+       p.manzana,
+       p.num_predio,
+       p.rol,
+       case 
+           when p.tipo = 'BC' then 'bien comun' 
+           when p.tiene_bien_comun = 1 then 'copropiedad' 
+           when p.tipo = 'PA' then 'hijo' 
+           when p.tipo = 'RI' then 'individual' 
+           when p.tipo = 'RP' then 'padre' 
+           else p.tipo
+       end tipo,
+       p.rol_padre,
+       p.cod_destino,
+       p.cod_ubicacion,
+       (select count(*)
+          from avaluo20.linea lt
+         where lt.id_proceso = s.id
+           and lt.rol = p.rol
+           and lt.tipo_terreno = 1) num_lineas_terreno,
+       (select count(*)
+          from avaluo20.linea lc
+         where lc.id_proceso = s.id
+           and lc.rol = p.rol
+           and lc.tipo_construccion = 1
+           and coalesce(lc.cod_clase, '_') != 'P') num_lineas_construccion,
+       (select count(*)
+          from avaluo20.predio h
+         where p.tipo = 'RP'
+           and h.id_proceso = s.id
+           and h.rol_padre = p.rol
+           and h.tipo = 'PA'
+           and exists (select 1
+                         from avaluo20.linea l
+                        where l.id_proceso = s.id
+                          and l.rol = h.rol
+                          and l.tipo_construccion = 1
+                          and coalesce(l.cod_clase, '_') != 'P')) num_hijos_construccion,  
+       p.tipo_abandono,
+       p.fin_periodo,
+       p.anulacion_sobretasa,
+       p.tipo_sne
+  from qa.v_ultima_simulacion s
+  join avaluo20.predio p
+        on p.id_proceso = s.id
+       and p.ano_vigencia_desde < 2023 -- eac.ano
+  left join avaluo20.comuna c
+        on c.cod_comuna = p.cod_comuna
+ where coalesce(p.tipo_sne, '-') not in ('PA', 'PL', 'SNE')
+ order by p.rol;

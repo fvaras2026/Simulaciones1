@@ -8,13 +8,13 @@ contribuciones = None
 
 
 queryLineas = '''
-select p.nombre as prueba, l. *
+select p.nombre as prueba, l.*
   from avaluo20.prueba p
   join avaluo20.linea l
         on l.id_proceso = p.id_proceso
        and l.rol = p.rol
  union
-select p.nombre as prueba, l. *
+select p.nombre as prueba, l.*
   from avaluo20.prueba p
   join avaluo20.linea l
         on l.id_proceso = ?

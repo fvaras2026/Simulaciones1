@@ -61,7 +61,7 @@ begin
            uf,
            avaluo_no_agricola_exencion_total
       from proceso
-     where id = -1;
+     where id = case when p_tipo = 'test' then p_id_catastro else -1 end;
 
     set p_id_proceso = last_insert_id();
     

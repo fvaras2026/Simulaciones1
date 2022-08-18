@@ -1,5 +1,6 @@
 -- query que genera filas 2 a 9
-select simulacion,
+select id,
+       simulacion,
        tasa_mayor,
        tasa_menor,
        factor_linea_terreno,
@@ -7,7 +8,7 @@ select simulacion,
        1 as fator_ajuste_avaluo_global, -- TODO: ver esto!
        avaluo_exento_hab,
        avaluo_cambio_tasa
-  from simulacion
+  from avaluo20.proceso
  where simulacion = 98;
 
 -- query que genera filas 12 a 14
@@ -17,8 +18,8 @@ select sum(p.avaluo_total_anterior) avaluo_total_anterior,               -- fila
        sum(p.avaluo_terreno) avaluo_terreno,                             -- fila 13, reavaluo
        sum(p.avaluo_construccion_anterior) avaluo_construccion_anterior, -- fila 14, vigente
        sum(p.avaluo_construccion) avaluo_construccion                    -- fila 14, reavaluo
-  from predio p
- where p.id_proceso = 8
+  from avaluo20.predio p
+ where p.id_proceso = 2083
    and p.ano_vigencia_desde < 2022 -- eac.ano
    -- and p.tipo not in ('PA', 'BC') -- se reemplaza esta condicion para calzar con Informática
    and p.num_predio < '70000';

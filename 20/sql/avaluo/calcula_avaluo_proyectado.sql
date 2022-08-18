@@ -67,8 +67,8 @@ begin
     select p_id_proceso,
            pt.cod_comuna,
            pt.cod_destino,
-           pt.desde_avaluo * p.variacion_avaluo,
-           pt.hasta_avaluo * p.variacion_avaluo,
+           pt.desde_avaluo * coalesce(p.variacion_avaluo, 1),
+           pt.hasta_avaluo * coalesce(p.variacion_avaluo, 1),
            0,
            tasa,
            'tasas proyectadas'
