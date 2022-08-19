@@ -32,11 +32,13 @@ create table eac_tasa
 
 create table eac_base
 (
+    id_proceso mediumint not null,
     eac varchar(10) not null,
     eac_base varchar(10) not null,
     ipc decimal(8,2) not null,
-    factor_actualizacion decimal(7,6),
-    primary key (eac, eac_base)
+    factor_actualizacion decimal(7,6) not null,
+    factor_avaluo_global decimal(5,2) not null,
+    primary key (id_proceso, eac, eac_base)
 );
 
 create table eac_operacion
@@ -119,6 +121,12 @@ create table tarea
     unique (id_proceso, cod_comuna, tarea)
 );
 
+
+alter table eac_base 
+ add constraint fk_ebaeac_prc
+    foreign key (id_proceso) 
+    references proceso (id) 
+    on delete no action on update no action;
 
 alter table eac_base 
  add constraint fk_ebaeac_eac

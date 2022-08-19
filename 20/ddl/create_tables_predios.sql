@@ -410,7 +410,7 @@ create table predio
     avaluo_terreno decimal(20,0) not null default 0,
     avaluo_construccion decimal(20,0) not null default 0,
     avaluo_global decimal(20,0) not null default 0,
-    factor_avaluo_global decimal(5,2) not null default 0,
+    factor_avaluo_global decimal(5,2) not null default 1,
     avaluo_partes decimal(20,0) not null default 0,
     avaluo_bienes_comunes decimal(20,0) not null default 0,
     avaluo_total_calc decimal(20,0) as (

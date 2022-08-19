@@ -13,7 +13,7 @@ source sql/load_parametros/load_brsimcons.sql;        -- -> calidad
 source sql/load_parametros/load_brsimdoslineas.sql;   -- -> datos_linea_terreno
 -- pendiente carga de grupos comunales
 source sql/load_parametros/load_brsimeac.sql;         -- -> comuna_grupo_comunal
--- source sql/load_parametros/load_brsimfag.sql;      -- -> factor_avaluo_global (a mano por ahora, chico)
+-- source sql/load_parametros/load_brsimfag.sql;      -- -> proceso (a mano por ahora, chico)
 source sql/load_parametros/load_brsimfpiso.sql;       -- -> piso_comuna
 -- source sql/load_parametros/load_brsimparcoefs.sql; -- -> factor para coeficiente superficie, mantencion? pendiente
 source sql/load_parametros/load_brsimplacomu.sql;     -- -> ubicacion_ah

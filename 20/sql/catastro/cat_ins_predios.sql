@@ -151,12 +151,18 @@ begin
            min(t.tasa),
            max(t.tasa),
            -- otros
-           1, -- factor avaluo global
+           e.factor_avaluo_global,
            0, -- hay reavaluo
            0  -- hay sobretasa
       from avaluo20_stage.stg_predio p
       join avaluo20_stage.stg_predio_ext pe
             on pe.rol = p.rol
+      join avaluo20.proceso pr
+            on pr.id = p_id_proceso
+      join avaluo20.eac_base e
+            on e.id_proceso = p_id_proceso
+           and e.eac_base = p.de_cod_eac
+           and e.eac = pr.eac 
       join avaluo20.proceso_tasa t
             on t.id_proceso = p_id_proceso
            and t.es_final = 1
@@ -215,7 +221,8 @@ begin
            p.de_tip_anul_sobret,
            p.de_ind_abandono,
            p.de_per_ini_stasa,
-           p.de_ia_per_term;
+           p.de_ia_per_term,
+           e.factor_avaluo_global;
 
     call cierra_tarea(p_id_proceso, p_cod_comuna_cnp, 'cat_ins_predios_comuna');
 end;

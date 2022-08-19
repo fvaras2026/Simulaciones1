@@ -166,7 +166,7 @@ begin
            s.de_ia_per_term,
 
            -- otros
-           1, -- factor avaluo global
+           e.factor_avaluo_global,
            0, -- hay reavaluo
            0  -- hay sobretasa
       from avaluo20_stage.stg_sim_predio s

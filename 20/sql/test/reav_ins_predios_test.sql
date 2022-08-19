@@ -108,7 +108,7 @@ begin
            p.inicio_sobretasa,
            p.fin_periodo,
            p.avaluo_global,
-           fag.factor,
+           e.factor_avaluo_global,
 
            -- otros
            0, -- hay reavaluo
@@ -124,9 +124,9 @@ begin
       join eac_base e 
             on e.eac_base = p.eac_base
            and e.eac = r.eac
-      join factor_avaluo_global fag
-            on fag.id_proceso = p_id_proceso
-           and fag.eac_origen = p.eac_base
+      -- join factor_avaluo_global fag
+      --       on fag.id_proceso = p_id_proceso
+      --      and fag.eac_origen = p.eac_base
 
       /*
       left join tasa_comuna t 

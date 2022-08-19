@@ -33,6 +33,7 @@ begin
 
     -- replicacion entradas
 
+    /*
     call inicia_tarea(p_id_proceso, '0', 'insert_parametros_1, insert factor_avaluo_global');
 
     insert into factor_avaluo_global(
@@ -47,7 +48,28 @@ begin
     
     call cierra_tarea(p_id_proceso, '0', 'insert_parametros_1, insert factor_avaluo_global');
     call cierra_tarea(p_id_proceso, '0', 'insert_parametros_1');
+    */
+    
+    call inicia_tarea(p_id_proceso, '0', 'insert_parametros_1, insert eac_base');
 
+    insert into eac_base(
+           id_proceso,
+           eac,
+           eac_base,
+           ipc,
+           factor_actualizacion,
+           factor_avaluo_global)
+    select p_id_proceso,
+           eac,
+           eac_base,
+           ipc,
+           factor_actualizacion,
+           factor_avaluo_global
+      from eac_base
+     where id_proceso = -1;
+    
+    call cierra_tarea(p_id_proceso, '0', 'insert_parametros_1, insert eac_base');
+    
     call inicia_tarea(p_id_proceso, '0', 'insert_parametros_1, insert proceso_tasa');
 
     insert into proceso_tasa(

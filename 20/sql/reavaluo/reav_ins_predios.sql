@@ -115,7 +115,7 @@ begin
            p.inicio_sobretasa,
            p.fin_periodo,
            p.avaluo_global,
-           fag.factor,           
+           e.factor_avaluo_global,
            0, -- cuota_comparacion
            0, -- cuota_base
            0, -- cuota_sin_benef_alza_gradual
@@ -132,9 +132,9 @@ begin
       join eac_base e 
             on e.eac_base = p.eac_base
            and e.eac = r.eac
-      join factor_avaluo_global fag
-            on fag.id_proceso = p_id_proceso
-           and fag.eac_origen = p.eac_base
+      -- join factor_avaluo_global fag
+      --       on fag.id_proceso = p_id_proceso
+      --      and fag.eac_origen = p.eac_base
       left join eac_tasa etd
             on etd.eac = p.eac_base
            and etd.cod_comuna is null
@@ -210,7 +210,7 @@ begin
            p.inicio_sobretasa,
            p.fin_periodo,
            p.avaluo_global,
-           fag.factor
+           e.factor_avaluo_global
      ;
 
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'reav_ins_predios');

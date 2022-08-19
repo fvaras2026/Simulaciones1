@@ -34,8 +34,8 @@ begin
     delete from factor_comercial where id_proceso = p_id_proceso;
     commit;
     
-    delete from factor_avaluo_global where id_proceso = p_id_proceso;
-    commit;
+    -- delete from factor_avaluo_global where id_proceso = p_id_proceso;
+    -- commit;
     
     delete from factor_altura where id_proceso = p_id_proceso;
     commit;
