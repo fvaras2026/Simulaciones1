@@ -4,7 +4,6 @@ use avaluo20;
 
 delimiter ;
 drop procedure if exists reav_ins_predios;
-drop procedure if exists reav_ins_predios_comuna;
 
 delimiter //
 create 
@@ -130,7 +129,8 @@ begin
             on p.id_proceso = c.id
            and p.cod_comuna = p_cod_comuna
       join eac_base e 
-            on e.eac_base = p.eac_base
+            on e.id_proceso = r.id
+           and e.eac_base = p.eac_base
            and e.eac = r.eac
       -- join factor_avaluo_global fag
       --       on fag.id_proceso = p_id_proceso

@@ -102,10 +102,9 @@ create table proceso_tasa
     unique (id_proceso, cod_comuna, cod_destino, desde_avaluo)
 );
 
-create table proceso_actual
+create table proceso_export
 (
-    id_proceso_10 mediumint,
-    id_proceso_20 mediumint
+    id_proceso mediumint
 );
 
 create table tarea

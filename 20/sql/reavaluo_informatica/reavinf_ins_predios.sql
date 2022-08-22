@@ -182,7 +182,8 @@ begin
             on p.id_proceso = c.id
            and p.rol = concat(s.de_cmn_cnp, s.de_mnz_cnp, s.de_prd_cnp)
       join avaluo20.eac_base e 
-            on e.eac_base = p.eac_base
+            on e.id_proceso = p_id_proceso
+           and e.eac_base = p.eac_base
            and e.eac = r.eac
      where s.de_cmn_cnp = p_cod_comuna_cnp;
 end;

@@ -122,7 +122,8 @@ begin
             on p.id_proceso = c.id
            and p.rol = tp.rol
       join eac_base e 
-            on e.eac_base = p.eac_base
+            on e.id_proceso = r.id
+           and e.eac_base = p.eac_base
            and e.eac = r.eac
       -- join factor_avaluo_global fag
       --       on fag.id_proceso = p_id_proceso

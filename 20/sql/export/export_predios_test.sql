@@ -152,7 +152,7 @@ select s.id,
                              '05301',   -- Valparaiso
                              '14505')   -- Padre Hurtado
        and sp.ano_vigencia_desde < eac.ano
-  join eac_base e on e.eac_base = sp.eac_base
+  join eac_base e on e.id_proceso = s.id and e.eac_base = sp.eac_base
   left join comuna c on c.cod_comuna = sp.cod_comuna
   left join direccion_regional dr on dr.cod_direccion_regional = c.cod_direccion_regional
   left join destino d on d.cod_destino = sp.cod_destino
@@ -244,7 +244,7 @@ select ss.id,
                              '05301',   -- Valparaiso
                              '14505')   -- Padre Hurtado
        and sp.ano_vigencia_desde < eac.ano
-  left join eac_base e on e.eac_base = sp.eac_base
+  left join eac_base e on e.id_proceso = ss.id and e.eac_base = sp.eac_base
   left join comuna c on c.cod_comuna = sp.cod_comuna
   left join direccion_regional dr on dr.cod_direccion_regional = c.cod_direccion_regional
   left join destino d on d.cod_destino = sp.cod_destino
