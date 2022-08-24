@@ -10,18 +10,9 @@ drop view if exists qa.v_dif_coef_excepcion cascade;
 drop view if exists qa.v_dif_coef_frente_fondo cascade;
 drop view if exists qa.v_dif_coef_guia_terreno cascade;
 drop view if exists qa.v_dif_coef_superficie cascade;
-drop view if exists qa.v_ultima_simulacion cascade;
 
 
 /* create views */
-
-create view qa.v_ultima_simulacion as
-select * 
-  from avaluo20.proceso s 
- where binary s.tipo = 'simulacion' 
- order by s.id desc 
- limit 1;
-
 
 -- lineas terreno
 

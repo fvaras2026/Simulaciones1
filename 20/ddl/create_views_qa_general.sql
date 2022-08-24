@@ -7,6 +7,7 @@ drop view if exists v_tablas cascade;
 drop view if exists v_test_contribuciones cascade;
 drop view if exists v_test_lineas cascade;
 drop view if exists v_test_predios cascade;
+drop view if exists v_ultima_simulacion cascade;
 
 /* create views */
 
@@ -249,3 +250,12 @@ select pr.nombre as prueba,
         on c.id_proceso = s.id
        and c.rol = pr.rol
  order by prueba, rol, id_proceso;
+
+create view v_ultima_simulacion as
+select * 
+  from avaluo20.proceso s 
+  join (select max(id_proceso) id_proceso from qa.ultima_simulacion) u
+        on (u.id_proceso is null or s.id <= u.id_proceso)
+ where binary s.tipo = 'simulacion' 
+ order by s.id desc 
+ limit 1;

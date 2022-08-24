@@ -8,11 +8,11 @@ select 'id_simulacion',
  union all
 
 select id as id_simulacion,
-       concat(origen, lpad(simulacion, 3, '0')) as simulacion,
+       simulacion as simulacion,
        descripcion,
        1 as activo
   from proceso
- where id >= 40
+ where id >= 303
 
   into outfile 'export/simulaciones.csv' 
 fields optionally enclosed by '"' 
