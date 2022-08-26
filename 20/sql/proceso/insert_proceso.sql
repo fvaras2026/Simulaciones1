@@ -39,7 +39,10 @@ begin
            factor_r,
            piso_ref,
            uf,
-           avaluo_no_agricola_exencion_total
+           moneda,
+           avaluo_no_agricola_exencion_total,
+           calcula_factor_frente_fondo,
+           calcula_avaluo_exento_habitacional
     )
     select 
            eac,
@@ -59,7 +62,10 @@ begin
            factor_r,
            piso_ref,
            uf,
-           avaluo_no_agricola_exencion_total
+           moneda,
+           avaluo_no_agricola_exencion_total,
+           calcula_factor_frente_fondo,
+           calcula_avaluo_exento_habitacional
       from proceso
      where id = case when p_tipo = 'test' then p_id_catastro else -1 end;
 

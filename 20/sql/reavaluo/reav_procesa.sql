@@ -13,6 +13,8 @@ procedure reav_procesa(
 ) modifies sql data
 proc_label:
 begin
+    declare l_calcula_factor_frente_fondo int;
+    declare l_calcula_avaluo_exento_habitacional int;
     declare l_cod_comuna varchar(5);
     declare l_done int default false;
     declare l_cur_comuna cursor for
@@ -35,6 +37,13 @@ begin
     call inicia_reinicia_tarea(p_id_proceso, '0', 'reav_procesa');
     commit;
     
+    select calcula_factor_frente_fondo,
+           calcula_avaluo_exento_habitacional
+      into l_calcula_factor_frente_fondo,
+           l_calcula_avaluo_exento_habitacional
+      from proceso
+     where id = p_id_proceso;
+
     -- ciclo por comuna
     open l_cur_comuna;
     comuna_loop: loop
@@ -65,7 +74,9 @@ begin
 
         -- calcula factores de terreno
         call calcula_factor_altura(            p_id_proceso, l_cod_comuna);
-        call calcula_factor_frente_fondo(      p_id_proceso, l_cod_comuna);
+        if l_calcula_factor_frente_fondo = 1 then
+            call calcula_factor_frente_fondo(  p_id_proceso, l_cod_comuna);
+        end if;
         call calcula_factor_superficie(        p_id_proceso, l_cod_comuna);
         call calcula_valor_terreno(            p_id_proceso, l_cod_comuna);
 
@@ -114,7 +125,7 @@ begin
         -- calcula avaluo exento predios
         call calcula_factor_exencion_comuna(     p_id_proceso, l_cod_comuna);
         call calcula_avaluo_exento_anterior(     p_id_proceso, l_cod_comuna);
-        call calcula_avaluo_exento(              p_id_proceso, l_cod_comuna);
+        call calcula_avaluo_exento(              p_id_proceso, l_calcula_avaluo_exento_habitacional, l_cod_comuna);
         
         -- calcula contribuciones
         call calcula_cuota_comparacion(          p_id_proceso, l_cod_comuna);
