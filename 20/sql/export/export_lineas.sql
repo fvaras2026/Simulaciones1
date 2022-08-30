@@ -154,24 +154,24 @@ select pro.id,
        and lic.rol = lin.rol 
        and lic.tipo = lin.tipo 
        and lic.num_linea = lin.num_linea
-  join avaluo20.eac eab
+  join avaluo20.eac eab -- eac base (origen)
         on eab.eac = lic.eac_base
-  join comuna cmn
+  join avaluo20.comuna cmn
         on cmn.cod_comuna = lic.cod_comuna
-  join direccion_regional dre
+  join avaluo20.direccion_regional dre
         on dre.cod_direccion_regional = cmn.cod_direccion_regional
-  left join area_homogenea aho 
+  left join avaluo20.area_homogenea aho 
         on aho.id_proceso = pro.id
        and aho.cod_comuna = lic.cod_comuna
        and aho.cod_ah = lic.cod_ah
-  left join destino dep 
+  left join avaluo20.destino dep 
         on dep.cod_destino = prc.cod_destino
-  left join destino del 
+  left join avaluo20.destino del 
         on del.cod_destino = lic.cod_destino
-  left join clase cls -- ojo, deberia buscarse la clase en el catastro, no en la simulacion (pero no he cargado parametros del catastro!)
+  left join avaluo20.clase cls -- ojo, deberia buscarse la clase en el catastro, no en la simulacion (pero no he cargado parametros del catastro!)
         on cls.id_proceso = pro.id 
        and cls.cod_clase = lic.cod_clase 
-  left join avaluo20.cambio_moneda cam
+  left join avaluo20.cambio_moneda cam -- cambio moneda desde eac base
         on cam.moneda1 = eab.moneda
        and cam.moneda2 = pro.moneda
 
@@ -261,14 +261,14 @@ select pro.id,
   join avaluo20.linea lin 
         on lin.id_proceso = pro.id
        and lin.rol = pre.rol
-  join avaluo20.eac eas
+  join avaluo20.eac eas -- eac simulado
         on eas.eac = lin.eac_base
   left join avaluo20.linea lic
         on lic.id_proceso = pro.id_catastro 
        and lic.rol = lin.rol 
        and lic.tipo = lin.tipo 
        and lic.num_linea = lin.num_linea
-  join avaluo20.eac eaa
+  join avaluo20.eac eaa -- eac anterior
         on eaa.eac = lic.eac_base
   left join avaluo20.comuna cmn 
         on cmn.cod_comuna = lin.cod_comuna
@@ -278,17 +278,17 @@ select pro.id,
         on aho.id_proceso = pro.id
        and aho.cod_comuna = pre.cod_comuna 
        and aho.cod_ah = lic.cod_ah
-  left join destino dep 
+  left join avaluo20.destino dep 
         on dep.cod_destino = pre.cod_destino
-  left join destino del 
+  left join avaluo20.destino del 
         on del.cod_destino = lin.cod_destino
-  left join clase cls -- deberia ser la clase del catastro
+  left join avaluo20.clase cls -- deberia ser la clase del catastro
         on cls.id_proceso = pro.id
        and cls.cod_clase = lin.cod_clase
-  left join avaluo20.cambio_moneda cma
+  left join avaluo20.cambio_moneda cma -- cambio moneda anterior
         on cma.moneda1 = eaa.moneda
        and cma.moneda2 = pro.moneda
-  left join avaluo20.cambio_moneda cms
+  left join avaluo20.cambio_moneda cms -- cambio moneda simulado
         on cms.moneda1 = eas.moneda
        and cms.moneda2 = pro.moneda
 

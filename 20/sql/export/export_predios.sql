@@ -35,13 +35,11 @@ select 'id_proceso',
        'avaluo_construccion_anterior',
        'avaluo_total_anterior',
        'avaluo_exento_anterior',
-       'avaluo_afecto_anterior',
-       'afecto_anterior',
        'avaluo_exento_comuna_anterior',
        'avaluo_exento_factor_anterior',
        'avaluo_exento_partes_anterior',
        'avaluo_exento_habita_anterior',
-       'avaluo_exento_anterior_ajustado',
+       'factor_actualizacion_anterior',
        'avaluo_terreno',
        'avaluo_construccion',
        'avaluo_global',
@@ -65,6 +63,7 @@ select 'id_proceso',
        'factor_prorrateo_bc',
        'avaluo_bc',
        'avaluo_bc_prorrateado',
+       'factor_actualizacion',
        'tiene_bien_comun'
 
  union all
@@ -72,177 +71,198 @@ select 'id_proceso',
 select pro.id,
        cast(pro.simulacion as signed) as simulacion,
        0 as simulado,
-       concat(sp.cod_comuna, sp.manzana, sp.num_predio) as rol_actual,
-       sp.rol as rol_cnp,
-       sp.eac_base,
-       sp.tipo,
-       c.cod_comuna,
-       c.nombre_comuna as comuna,
-       dr.cod_direccion_regional,
-       dr.nombre_direccion_regional as direccion_regional,
-       dr.orden as orden_direccion_regional,
-       coalesce(sp.cod_ah, ''),
-       coalesce(sp.factor_altura, ''),
-       coalesce(sp.cod_excepcion, ''),
-       coalesce(concat(sp.cod_excepcion, ' - ', coalesce(ce.descripcion, ' ')), '') as excepcion,
-       coalesce(sp.factor_excepcion, ''),
-       coalesce(sp.manzana, ''),
-       coalesce(sp.num_predio, ''),
-       coalesce(sp.cod_destino, ''),
-       coalesce(d.descripcion, '') destino,
-       coalesce(sp.superficie, ''),
-       coalesce(sp.ano_vigencia_desde, ''),
-       coalesce(sp.ano_vigencia_hasta, ''),
-       coalesce(sp.piso_maximo, ''),
-       coalesce(sp.factor_exencion, ''),
-       coalesce(sp.cod_exencion, ''),
-       coalesce(sp.tasa_menor_anterior, ''),
-       coalesce(sp.tasa_mayor_anterior, ''),
-       coalesce(sp.tasa_menor, ''),
-       coalesce(sp.tasa_mayor, ''),
+       prc.rol_actual,
+       prc.rol as rol_cnp,
+       prc.eac_base,
+       prc.tipo,
+       prc.cod_comuna,
+       cmn.nombre_comuna as comuna,
+       cmn.cod_direccion_regional,
+       dre.nombre_direccion_regional as direccion_regional,
+       dre.orden as orden_direccion_regional,
+       coalesce(prc.cod_ah, ''),
+       coalesce(prc.factor_altura, ''),
+       coalesce(prc.cod_excepcion, ''),
+       coalesce(concat(prc.cod_excepcion, ' - ', coalesce(cex.descripcion, ' ')), '') as excepcion,
+       coalesce(prc.factor_excepcion, ''),
+       coalesce(prc.manzana, ''),
+       coalesce(prc.num_predio, ''),
+       coalesce(prc.cod_destino, ''),
+       coalesce(dep.descripcion, '') destino,
+       coalesce(prc.superficie, ''),
+       coalesce(prc.ano_vigencia_desde, ''),
+       coalesce(prc.ano_vigencia_hasta, ''),
+       coalesce(prc.piso_maximo, ''),
+       coalesce(prc.factor_exencion, ''),
+       coalesce(prc.cod_exencion, ''),
+       coalesce(prc.tasa_menor_anterior, ''),
+       coalesce(prc.tasa_mayor_anterior, ''),
+       coalesce(prc.tasa_menor, ''),
+       coalesce(prc.tasa_mayor, ''),
        0 as avaluo_terreno_anterior,
        0 as avaluo_construccion_anterior,
        0 as avaluo_total_anterior,
        0 as avaluo_exento_anterior,
-       0 as avaluo_afecto_anterior,
-       0 as afecto_anterior,
        0 as avaluo_exento_comuna_anterior,
        0 as avaluo_exento_factor_anterior,
        0 as avaluo_exento_partes_anterior,
        0 as avaluo_exento_habita_anterior,
-       0 as avaluo_exento_anterior_ajustado,
-       coalesce(e.factor_actualizacion * sp.avaluo_terreno, ''),
-       coalesce(e.factor_actualizacion * sp.avaluo_construccion, ''),
-       coalesce(e.factor_actualizacion * sp.avaluo_global, ''),
-       coalesce(e.factor_actualizacion * sp.factor_avaluo_global, ''),
-       coalesce(e.factor_actualizacion * sp.avaluo_partes, ''),
-       coalesce(e.factor_actualizacion * sp.avaluo_bienes_comunes, ''),
-       coalesce(e.factor_actualizacion * sp.avaluo_total, ''),
-       coalesce(e.factor_actualizacion * sp.avaluo_exento_comuna, ''),
-       coalesce(e.factor_actualizacion * sp.avaluo_exento_factor, ''),
-       coalesce(e.factor_actualizacion * sp.avaluo_exento_partes, ''),
-       coalesce(e.factor_actualizacion * sp.avaluo_exento_habitacional, ''),
-       coalesce(e.factor_actualizacion * sp.avaluo_exento, ''),
+       0.000000 as factor_actualizacion_anterior,
+       coalesce(prc.avaluo_terreno, ''),
+       coalesce(prc.avaluo_construccion, ''),
+       coalesce(prc.avaluo_global, ''),
+       coalesce(prc.factor_avaluo_global, ''),
+       coalesce(prc.avaluo_partes, ''),
+       coalesce(prc.avaluo_bienes_comunes, ''),
+       coalesce(prc.avaluo_total, ''),
+       coalesce(prc.avaluo_exento_comuna, ''),
+       coalesce(prc.avaluo_exento_factor, ''),
+       coalesce(prc.avaluo_exento_partes, ''),
+       coalesce(prc.avaluo_exento_habitacional, ''),
+       coalesce(prc.avaluo_exento, ''),
        0 as hay_reavaluo,
        0 as hay_sobretasa,
        0 as cuota_comparacion,
        0 as cuota_base,
        0 as cuota_sin_benef_alza_gradual,
-       coalesce(round(e.factor_actualizacion * sc.cuota_anterior), ''),
-       coalesce(round(e.factor_actualizacion * sc.cuota_anterior), ''),
+       coalesce(cnt.cuota_anterior, ''),
+       coalesce(cnt.cuota_anterior, ''),
        '' as rol_bc,
        '' as factor_prorrateo_bc,
        0 as avaluo_bc,
        0 as avaluo_bc_prorrateado,
-       coalesce(sp.tiene_bien_comun, '')
+       coalesce(cam.factor_actualizacion, ''),
+       coalesce(prc.tiene_bien_comun, '')
 
-  from proceso_export exp
-  join proceso pro
+  from avaluo20.proceso_export exp
+  join avaluo20.proceso pro
         on pro.id = exp.id_proceso
-  join eac on eac.eac = s.eac
-  join predio ssp 
-        on ssp.id_proceso = pro.id
-       and ssp.ano_vigencia_desde < eac.ano
-  join predio sp 
-        on sp.id_proceso = pro.id_catastro
-       and sp.rol = ssp.rol
-  left join eac_base e 
-        on e.id_proceso = pro.id 
-       and e.eac_base = sp.eac_base
-  left join comuna c 
-        on c.cod_comuna = sp.cod_comuna
-  left join direccion_regional dr 
-        on dr.cod_direccion_regional = c.cod_direccion_regional
-  left join destino d 
-        on d.cod_destino = sp.cod_destino
-  left join caso_excepcional ce 
-        on ce.cod_excepcion = sp.cod_excepcion
-  left join contribucion sc 
-        on sc.id_proceso = pro.id 
-       and sc.rol = sp.rol 
+  join avaluo20.eac 
+        on eac.eac = pro.eac
+  join avaluo20.predio pre
+        on pre.id_proceso = pro.id
+       and pre.ano_vigencia_desde < eac.ano
+  join avaluo20.predio prc -- predio catastro
+        on prc.id_proceso = pro.id_catastro
+       and prc.rol = pre.rol
+  join avaluo20.eac eab -- eac base (origen)
+        on eab.eac = prc.eac_base
+  left join avaluo20.comuna cmn
+        on cmn.cod_comuna = prc.cod_comuna
+  left join avaluo20.direccion_regional dre
+        on dre.cod_direccion_regional = cmn.cod_direccion_regional
+  left join avaluo20.destino dep
+        on dep.cod_destino = prc.cod_destino
+  left join avaluo20.caso_excepcional cex 
+        on cex.cod_excepcion = prc.cod_excepcion
+  left join avaluo20.contribucion cnt
+        on cnt.id_proceso = pro.id 
+       and cnt.rol = prc.rol 
+  left join avaluo20.cambio_moneda cam -- cambio moneda desde eac base
+        on cam.moneda1 = eab.moneda
+       and cam.moneda2 = pro.moneda
+ where prc.ano_vigencia_desde < eac.ano
 
  union all
 
-select s.id,
-       cast(s.simulacion as signed) as simulacion,
+select pro.id,
+       cast(pro.simulacion as signed) as simulacion,
        1 as simulado,
-       concat(sp.cod_comuna, sp.manzana, sp.num_predio) as rol_actual,
-       sp.rol as rol_cnp,
-       sp.eac_base,
-       sp.tipo,
-       c.cod_comuna,
-       c.nombre_comuna as comuna,
-       dr.cod_direccion_regional,
-       dr.nombre_direccion_regional as direccion_regional,
-       dr.orden as orden_direccion_regional,
-       coalesce(sp.cod_ah, ''),
-       coalesce(sp.factor_altura, ''),
-       coalesce(sp.cod_excepcion, ''),
-       coalesce(concat(sp.cod_excepcion, ' - ', coalesce(ce.descripcion, ' ')), '') as excepcion,
-       coalesce(sp.factor_excepcion, ''),
-       coalesce(sp.manzana, ''),
-       coalesce(sp.num_predio, ''),
-       coalesce(sp.cod_destino, ''),
-       coalesce(d.descripcion, '') destino,
-       coalesce(sp.superficie, ''),
-       coalesce(sp.ano_vigencia_desde, ''),
-       coalesce(sp.ano_vigencia_hasta, ''),
-       coalesce(sp.piso_maximo, ''),
-       coalesce(sp.factor_exencion, ''),
-       coalesce(sp.cod_exencion, ''),
-       coalesce(sp.tasa_menor_anterior, ''),
-       coalesce(sp.tasa_mayor_anterior, ''),
-       coalesce(sp.tasa_menor, ''),
-       coalesce(sp.tasa_mayor, ''),
-       coalesce(sp.avaluo_terreno_anterior, ''),
-       coalesce(sp.avaluo_construccion_anterior, ''),
-       coalesce(sp.avaluo_total_anterior, ''),
-       coalesce(sp.avaluo_exento_anterior, ''),
-       coalesce(sp.avaluo_total_anterior - sp.avaluo_exento_anterior, '') avaluo_afecto_anterior,
-       coalesce(case when sp.avaluo_total_anterior > sp.avaluo_exento_anterior then 1 else 0 end, '') as afecto_anterior,
+       pre.rol_actual,
+       pre.rol as rol_cnp,
+       pre.eac_base,
+       pre.tipo,
+       pre.cod_comuna,
+       cmn.nombre_comuna as comuna,
+       cmn.cod_direccion_regional,
+       dre.nombre_direccion_regional as direccion_regional,
+       dre.orden as orden_direccion_regional,
+       coalesce(pre.cod_ah, ''),
+       coalesce(pre.factor_altura, ''),
+       coalesce(pre.cod_excepcion, ''),
+       coalesce(concat(pre.cod_excepcion, ' - ', coalesce(cex.descripcion, ' ')), '') as excepcion,
+       coalesce(pre.factor_excepcion, ''),
+       coalesce(pre.manzana, ''),
+       coalesce(pre.num_predio, ''),
+       coalesce(pre.cod_destino, ''),
+       coalesce(dep.descripcion, '') destino,
+       coalesce(pre.superficie, ''),
+       coalesce(pre.ano_vigencia_desde, ''),
+       coalesce(pre.ano_vigencia_hasta, ''),
+       coalesce(pre.piso_maximo, ''),
+       coalesce(pre.factor_exencion, ''),
+       coalesce(pre.cod_exencion, ''),
+       coalesce(pre.tasa_menor_anterior, ''),
+       coalesce(pre.tasa_mayor_anterior, ''),
+       coalesce(pre.tasa_menor, ''),
+       coalesce(pre.tasa_mayor, ''),
+       coalesce(pre.avaluo_terreno_anterior, ''),
+       coalesce(pre.avaluo_construccion_anterior, ''),
+       coalesce(pre.avaluo_total_anterior, ''),
+       coalesce(pre.avaluo_exento_anterior, ''),
        0 as avaluo_exento_comuna_anterior,
        0 as avaluo_exento_factor_anterior,
        0 as avaluo_exento_partes_anterior,
        0 as avaluo_exento_habita_anterior,
-       0 as avaluo_exento_anterior_ajustado,
-       coalesce(sp.avaluo_terreno, ''),
-       coalesce(sp.avaluo_construccion, ''),
-       coalesce(sp.avaluo_global, ''),
-       coalesce(sp.factor_avaluo_global, ''),
-       coalesce(sp.avaluo_partes, ''),
-       coalesce(sp.avaluo_bienes_comunes, ''),
-       coalesce(sp.avaluo_total, ''),
-       coalesce(sp.avaluo_exento_comuna, ''),
-       coalesce(sp.avaluo_exento_factor, ''),
-       coalesce(sp.avaluo_exento_partes, ''),
-       coalesce(sp.avaluo_exento_habitacional, ''),
-       coalesce(sp.avaluo_exento, ''),
-       coalesce(sp.hay_reavaluo, ''),
-       coalesce(sp.hay_sobretasa, ''),
-       coalesce(sc.cuota_comparacion, ''),
-       coalesce(sp.cuota_base, ''),
-       coalesce(sc.cuota_sin_benef_alza_gradual, ''),
-       coalesce(sc.cuota1, ''),
-       coalesce(sc.cuota2, ''),
-       coalesce(sp.rol_bc, ''),
-       coalesce(sp.factor_prorrateo_bc, ''),
-       coalesce(sp.avaluo_bc, ''),
-       coalesce(sp.avaluo_bc_prorrateado, ''),
-       coalesce(sp.tiene_bien_comun, '')
+       coalesce(cma.factor_actualizacion, '') as factor_actualizacion_anterior,
+       coalesce(pre.avaluo_terreno, ''),
+       coalesce(pre.avaluo_construccion, ''),
+       coalesce(pre.avaluo_global, ''),
+       coalesce(pre.factor_avaluo_global, ''),
+       coalesce(pre.avaluo_partes, ''),
+       coalesce(pre.avaluo_bienes_comunes, ''),
+       coalesce(pre.avaluo_total, ''),
+       coalesce(pre.avaluo_exento_comuna, ''),
+       coalesce(pre.avaluo_exento_factor, ''),
+       coalesce(pre.avaluo_exento_partes, ''),
+       coalesce(pre.avaluo_exento_habitacional, ''),
+       coalesce(pre.avaluo_exento, ''),
+       coalesce(pre.hay_reavaluo, ''),
+       coalesce(pre.hay_sobretasa, ''),
+       coalesce(cnt.cuota_comparacion, ''),
+       coalesce(pre.cuota_base, ''),
+       coalesce(cnt.cuota_sin_benef_alza_gradual, ''),
+       coalesce(cnt.cuota1, ''),
+       coalesce(cnt.cuota2, ''),
+       coalesce(pre.rol_bc, ''),
+       coalesce(pre.factor_prorrateo_bc, ''),
+       coalesce(pre.avaluo_bc, ''),
+       coalesce(pre.avaluo_bc_prorrateado, ''),
+       coalesce(cms.factor_actualizacion, ''),
+       coalesce(pre.tiene_bien_comun, '')
 
-  from proceso_export exp
-  join proceso s
-        on s.id = exp.id_proceso
-  join eac on eac.eac = s.eac
-  join predio sp 
-        on sp.id_proceso = s.id
-       and sp.ano_vigencia_desde < eac.ano
-  join eac_base e on e.id_proceso = s.id and e.eac_base = sp.eac_base
-  left join comuna c on c.cod_comuna = sp.cod_comuna
-  left join direccion_regional dr on dr.cod_direccion_regional = c.cod_direccion_regional
-  left join destino d on d.cod_destino = sp.cod_destino
-  left join caso_excepcional ce on ce.cod_excepcion = sp.cod_excepcion
-  left join contribucion sc on sc.id_proceso = s.id and sc.rol = sp.rol 
+  from avaluo20.proceso_export exp
+  join avaluo20.proceso pro
+        on pro.id = exp.id_proceso
+  join avaluo20.eac on eac.eac = pro.eac
+  join avaluo20.predio pre
+        on pre.id_proceso = pro.id
+       and pre.ano_vigencia_desde < eac.ano
+  join avaluo20.eac eas -- eac simulado
+        on eas.eac = pre.eac_base
+  join avaluo20.predio prc -- predio catastro
+        on prc.id_proceso = pro.id_catastro
+       and prc.rol = pre.rol
+  join avaluo20.eac eaa -- eac anterior
+        on eaa.eac = prc.eac_base
+  left join avaluo20.comuna cmn
+        on cmn.cod_comuna = pre.cod_comuna
+  left join avaluo20.direccion_regional dre
+        on dre.cod_direccion_regional = cmn.cod_direccion_regional
+  left join avaluo20.destino dep 
+        on dep.cod_destino = pre.cod_destino
+  left join avaluo20.caso_excepcional cex
+        on cex.cod_excepcion = pre.cod_excepcion
+  left join avaluo20.contribucion cnt
+        on cnt.id_proceso = pro.id 
+       and cnt.rol = pre.rol 
+  left join avaluo20.cambio_moneda cma -- cambio moneda anterior
+        on cma.moneda1 = eaa.moneda
+       and cma.moneda2 = pro.moneda
+  left join avaluo20.cambio_moneda cms -- cambio moneda simulado
+        on cms.moneda1 = eas.moneda
+       and cms.moneda2 = pro.moneda
+ where pre.ano_vigencia_desde < eac.ano
 
  -- order by 3, 5
 
