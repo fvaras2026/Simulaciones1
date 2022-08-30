@@ -7,6 +7,7 @@ drop view if exists v_tablas cascade;
 drop view if exists v_test_contribuciones cascade;
 drop view if exists v_test_lineas cascade;
 drop view if exists v_test_predios cascade;
+drop view if exists v_totales cascade;
 drop view if exists v_ultima_simulacion cascade;
 
 /* create views */
@@ -259,3 +260,26 @@ select *
  where binary s.tipo = 'simulacion' 
  order by s.id desc 
  limit 1;
+
+create view v_totales as
+select pro.id id_proceso, 
+       pro.id_catastro,
+       pro.tipo,
+       pro.descripcion,
+       sum(p.avaluo_total) total, 
+       sum(round(p.avaluo_total * coalesce(cam.factor_actualizacion, 1))) total_ajustado
+  from avaluo20.predio p
+  join avaluo20.proceso pro
+        on pro.id = p.id_proceso
+  join avaluo20.eac
+        on eac.eac = pro.eac
+  left join avaluo20.cambio_moneda cam
+        on cam.moneda1 = eac.moneda
+       and cam.moneda2 = pro.moneda
+ where p.ano_vigencia_desde < eac.ano
+   and p.num_predio < '70000'
+ group by pro.id,
+       pro.id_catastro,
+       pro.tipo,
+       pro.descripcion
+ order by 1;

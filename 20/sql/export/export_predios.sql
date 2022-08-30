@@ -238,8 +238,8 @@ select pro.id,
   join avaluo20.predio pre
         on pre.id_proceso = pro.id
        and pre.ano_vigencia_desde < eac.ano
-  join avaluo20.eac eas -- eac simulado
-        on eas.eac = pre.eac_base
+  -- join avaluo20.eac eas -- eac simulado
+  --      on eas.eac = pre.eac_base
   join avaluo20.predio prc -- predio catastro
         on prc.id_proceso = pro.id_catastro
        and prc.rol = pre.rol
@@ -260,7 +260,8 @@ select pro.id,
         on cma.moneda1 = eaa.moneda
        and cma.moneda2 = pro.moneda
   left join avaluo20.cambio_moneda cms -- cambio moneda simulado
-        on cms.moneda1 = eas.moneda
+        -- on cms.moneda1 = eas.moneda
+        on cms.moneda1 = eac.moneda
        and cms.moneda2 = pro.moneda
  where pre.ano_vigencia_desde < eac.ano
 

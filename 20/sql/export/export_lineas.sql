@@ -261,8 +261,8 @@ select pro.id,
   join avaluo20.linea lin 
         on lin.id_proceso = pro.id
        and lin.rol = pre.rol
-  join avaluo20.eac eas -- eac simulado
-        on eas.eac = lin.eac_base
+  -- join avaluo20.eac eas -- eac simulado
+  --       on eas.eac = lin.eac_base
   left join avaluo20.linea lic
         on lic.id_proceso = pro.id_catastro 
        and lic.rol = lin.rol 
@@ -289,7 +289,8 @@ select pro.id,
         on cma.moneda1 = eaa.moneda
        and cma.moneda2 = pro.moneda
   left join avaluo20.cambio_moneda cms -- cambio moneda simulado
-        on cms.moneda1 = eas.moneda
+        -- on cms.moneda1 = eas.moneda
+        on cms.moneda1 = eac.moneda
        and cms.moneda2 = pro.moneda
 
  -- where pre.cod_comuna = '01211' -- Alto Hospicio
