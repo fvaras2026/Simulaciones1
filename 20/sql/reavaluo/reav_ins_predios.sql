@@ -108,7 +108,7 @@ begin
            p.avaluo_exento,          -- avaluo exento anterior
            cnt.cnt_pre_avl_exe_ajus, -- avaluo exento anterior ajustado (por que? como generar este dato,
                                      --                                  para no depender del proceso de informatica?)
-           e.factor_actualizacion,
+           coalesce(cam.factor_actualizacion, 1),
            p.anulacion_sobretasa,
            p.tipo_abandono,
            p.inicio_sobretasa,
@@ -128,10 +128,13 @@ begin
       join predio p
             on p.id_proceso = c.id
            and p.cod_comuna = p_cod_comuna
+      join avaluo20.eac -- eac base (origen)
+            on eac.eac = p.eac_base
       join eac_base e 
             on e.id_proceso = r.id
            and e.eac_base = p.eac_base
            and e.eac = r.eac
+           and e.procesar = 1
       -- join factor_avaluo_global fag
       --       on fag.id_proceso = p_id_proceso
       --      and fag.eac_origen = p.eac_base
@@ -170,6 +173,9 @@ begin
       -- si es que existe (de lo contrario, hay que ver de donde leer el dato)
       left join avaluo20_stage.stg_contribucion cnt
             on cnt.rol = p.rol
+      left join avaluo20.cambio_moneda cam -- cambio moneda desde eac base
+            on cam.moneda1 = eac.moneda
+           and cam.moneda2 = r.moneda
 
      where r.id = p_id_proceso
      
@@ -204,7 +210,7 @@ begin
            p.avaluo_total,           -- avaluo total anterior
            p.avaluo_exento,          -- avaluo exento anterior
            cnt.cnt_pre_avl_exe_ajus, -- avaluo exento anterior ajustado (por que? como generar este dato,
-           e.factor_actualizacion,
+           coalesce(cam.factor_actualizacion, 1),
            p.anulacion_sobretasa,
            p.tipo_abandono,
            p.inicio_sobretasa,

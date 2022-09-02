@@ -4,7 +4,6 @@ use qa;
 
 drop view if exists qa.v_avaluo_ok cascade;
 drop view if exists qa.v_dif_avaluo cascade;
-drop view if exists qa.v_dif_avaluo_desc cascade;
 drop view if exists qa.v_dif_avaluo_exento cascade;
 drop view if exists qa.v_no_sne cascade;
 
@@ -155,16 +154,14 @@ select coalesce(d.situacion, 'diferente') as nombre,
               group by rol) d
         on d.rol = p.rol
  where bc0.id_proceso is null
+   and d.rol is null
  order by p.rol;
 
-create view qa.v_dif_avaluo_desc as
-select *
-  from qa.v_dif_avaluo
- where nombre = 'diferente'
- order by abs(avaluo_simulacion - avaluo_catastro) desc;
-
 create view qa.v_no_sne as
-select 'no SNE' as nombre,
+select case when p.tipo = 'PA' and pa.rol is null then 'padre no existe'
+            when p.tipo = 'PA' and pa.tipo != 'RP' then 'hijo no reconocido'
+            else 'no SNE'
+       end as nombre,
        c.nombre_comuna,
        p.manzana,
        p.num_predio,
@@ -213,6 +210,9 @@ select 'no SNE' as nombre,
        and p.ano_vigencia_desde < 2023 -- eac.ano
   left join avaluo20.comuna c
         on c.cod_comuna = p.cod_comuna
+  left join avaluo20.predio pa
+        on pa.id_proceso = s.id
+       and pa.rol = p.rol_padre
  where coalesce(p.tipo_sne, '-') not in ('PA', 'PL', 'SNE')
  order by p.rol;
 
@@ -281,5 +281,9 @@ select -- s.id_catastro,
                from qa.diferencia 
               group by rol) d
         on d.rol = p.rol
+  left join qa.v_dif_avaluo da
+        on da.rol = p.rol
  where bc0.id_proceso is null
+   and d.rol is null
+   and da.rol is null
  order by p.rol;

@@ -146,8 +146,8 @@ begin
            coalesce(p.de_mon_avl_exe, 0),
            p.de_tip_anul_sobret,
            p.de_ind_abandono,
-           p.de_per_ini_stasa,
-           p.de_ia_per_term,
+           cast(p.de_per_ini_stasa as unsigned),
+           cast(p.de_ia_per_term as unsigned),
            min(t.tasa),
            max(t.tasa),
            -- otros

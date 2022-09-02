@@ -42,8 +42,14 @@ alter table stg_bien_comun add index idx_stgbcm_rol(rol);
 create table stg_contribucion -- BRMAECONTOT
 (
     cnt_comuna_actual varchar(5),
+    comuna_actual varchar(5) as (lpad(cnt_comuna_actual, 5, '0')),
     cnt_manzana_actual varchar(5),
+    manzana_actual varchar(5) as (lpad(cnt_manzana_actual, 5, '0')),
     cnt_predio_actual varchar(5),
+    predio_actual varchar(5) as (lpad(cnt_predio_actual, 5, '0')),
+    rol_actual varchar(15) as (concat(comuna_actual, manzana_actual, predio_actual)),
+    cod_ubicacion varchar(5),
+    cod_destino varchar(5),
     cnt_pre_avl_total decimal(20,0),
     cnt_pre_avl_exento decimal(20,0),
     cnt_pre_avl_afecto decimal(20,0),
@@ -63,6 +69,7 @@ create table stg_contribucion -- BRMAECONTOT
     cnt_reav1_neta decimal(20,0),
     cnt_reav1_adic decimal(20,0),
     cnt_reav1_sobretasa decimal(20,0),
+    cnt_reav1_st_0275 decimal(20,0),
     cnt_reav1_tot_sinb decimal(20,0),
     cnt_reav1_tot_pago decimal(20,0),
     cnt_reav1_concepto varchar(1),
@@ -96,11 +103,15 @@ create table stg_contribucion -- BRMAECONTOT
     cnt_comuna_cnp varchar(5),
     cnt_manzana_cnp varchar(5),
     cnt_predio_cnp varchar(5),
+    concepto varchar(5),
+    afecto int,
+    exento int,
     rol varchar(15) as (concat(cnt_comuna_cnp, cnt_manzana_cnp, cnt_predio_cnp))
 );
 
-alter table stg_contribucion add index idx_stgcnt_cmn(cnt_comuna_actual);
+alter table stg_contribucion add index idx_stgcnt_cmn(comuna_actual);
 alter table stg_contribucion add index idx_stgcnt_rol(rol);
+alter table stg_contribucion add index idx_stgcnt_rla(rol_actual);
 
 create table stg_linea -- BRMAELINPRE
 (

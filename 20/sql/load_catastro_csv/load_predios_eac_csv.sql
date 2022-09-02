@@ -92,10 +92,10 @@ ignore 1 rows
  @peac_utm_este,
  @peac_utm_norte,
  @peac_bc_tipo_coprop,
- @peac_causal_anu_stasa,
+ de_tip_anul_sobret,
  @peac_cas_anu_ano,
  @peac_cas_anu_sem,
- @peac_causal_apli_stasa,
+ de_ind_abandono,
  @peac_cas_ini_ano,
  @peac_cas_ini_sem,
  @peac_cas_ter_ano,
@@ -139,7 +139,13 @@ set
  de_tip_avl_exe = nullif(@de_tip_avl_exe, ''),
  de_piso_max = nullif(@de_piso_max, ''),
  de_marca_mun = nullif(@de_marca_mun, ''),
- fecha_carga_dw = str_to_date(@fecha_carga_dw,'%d%b%Y:%T.%f')
+ fecha_carga_dw = str_to_date(@fecha_carga_dw,'%d%b%Y:%T.%f'),
+ de_per_ini_stasa = nullif(concat(lpad(@peac_cas_ini_ano, 4, '0'), 
+                                  lpad(@peac_cas_ini_sem, 1, '0')), 
+                           '00000'),
+ de_ia_per_term   = nullif(concat(lpad(@peac_cas_ter_ano, 4, '0'), 
+                                  lpad(@peac_cas_ter_sem, 1, '0')), 
+                           '00000')
  ;
 
 insert into avaluo20.log(texto) values('load_predios_eac_csv.sql: load into stg_predio realizado');

@@ -24,6 +24,7 @@ alter table bien_comun add index idx_biencm_predio(id_proceso, rol_predio);
 create table contribucion
 (
     id_proceso mediumint not null default -1,
+    eac_base varchar(10),
     rol varchar(15) not null,        -- rol cnp
     cod_comuna_cnp varchar(5) as (substr(rol, 1, 5)),
     manzana_cnp varchar(5) as (substr(rol, 6, 5)),
@@ -33,7 +34,7 @@ create table contribucion
     num_predio varchar(5) not null,  -- predio actual
     rol_actual varchar(15) as (concat(cod_comuna, manzana, num_predio)),
     ano_vigencia_desde decimal(4,0),
-    cod_destino varchar(5) not null,
+    cod_destino varchar(5),
 
     avaluo_total_anterior decimal(20,0),
     avaluo_exento_anterior decimal(20,0),
@@ -94,6 +95,8 @@ create table contribucion
         coalesce(cuota_sobretasa_ext, 
                  case when bam_aplica = 1 then cuota_sobretasa_bam else cuota_sobretasa_calc end)),
     
+    cuota_sobretasa_0275 decimal(20,0),
+
     cuota1_concepto varchar(1), -- concepto giro (1=sin beneficio, 2=alza gradual, 3=BAM)
 
     cuota1_calc decimal(20,0) as (cuota_neta1 + cuota_adicional + cuota_sobretasa),
@@ -124,6 +127,9 @@ create table contribucion
     */
     
     es_afecto decimal(1,0) as (case when cuota1 > 0 then 1 else 0 end),
+    
+    afecto int,
+    exento int,
     
     primary key (id_proceso, rol)
 );

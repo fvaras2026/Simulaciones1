@@ -26,9 +26,11 @@ create table diferencia(
     index idx_dif(rol)
 );
 
+/*
 create table ultima_simulacion(
     id_proceso mediumint
 );
+*/
 
 insert into qa.diferencia(
        id_proceso_1,
@@ -161,3 +163,25 @@ select s.id_catastro,
        1 dif_factores_terreno 
   from qa.v_ultima_simulacion s,
        qa.v_dif_coef_superficie v;
+
+insert into qa.diferencia(
+       id_proceso_1,
+       id_proceso_2,
+       rol,
+       tipo,
+       situacion
+       )
+select distinct
+       d.id_proceso_1,
+       d.id_proceso_2,
+       p.rol_padre,
+       'padre',
+       'diferencia en hijos'
+  from qa.v_ultima_simulacion s
+  join qa.diferencia d
+        on d.tipo = 'hijo'
+  join avaluo20.predio p
+        on p.id_proceso = s.id
+       and p.rol = d.rol; 
+
+commit;

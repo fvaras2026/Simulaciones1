@@ -57,14 +57,16 @@ begin
            eac,
            eac_base,
            -- ipc,
-           factor_actualizacion,
-           factor_avaluo_global)
+           -- factor_actualizacion,
+           factor_avaluo_global,
+           procesar)
     select p_id_proceso,
            eac,
            eac_base,
            -- ipc,
-           factor_actualizacion,
-           factor_avaluo_global
+           -- factor_actualizacion,
+           factor_avaluo_global,
+           procesar
       from eac_base
      where id_proceso = -1;
     
