@@ -50,8 +50,10 @@ begin
 
     -- TODO: falta calcular/registrar cont_cuota1_concepto, cont_cuota2_concepto
 
-    call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_comparacion, update predio.avaluo_ajustado');
+    call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_comparacion, update predio.avaluo_anterior_ajustado');
 
+    -- TODO: seria mas claro obtener en este momento el factor de actualizacion,
+    --       en lugar de tenerlo registrado en el predio... (y hay un error en la obtencion inicial!!!)
     update predio p
       join proceso s
             on s.id = p_id_proceso
@@ -63,9 +65,11 @@ begin
        set avaluo_total_anterior_ajustado = p.avaluo_total_anterior * p.factor_actualizacion,
            avaluo_exento_anterior_ajustado = 
                case when p.tipo_avaluo_exento_anterior = 'HBTCN' 
-                          -- and p.avaluo_total_anterior > s.avaluo_exento_hab_anterior 
                           and p.avaluo_total_anterior > t.hasta_avaluo
-                         then p.avaluo_exento_anterior_calc * s.ipc_desde_creacion
+                         -- 2022/09/07: por ahora usamos factor actualizacion,
+                         --             TODO: revisar esto en proximo reavaluo habitacional!
+                         -- then p.avaluo_exento_anterior_calc * s.ipc_desde_creacion
+                         then p.avaluo_exento_anterior_calc * p.factor_actualizacion
                     when p.tipo_avaluo_exento_anterior = 'HBTCN' 
                          then p.avaluo_total_anterior * p.factor_actualizacion
                     else p.avaluo_exento_anterior_calc * p.factor_actualizacion
@@ -83,22 +87,31 @@ begin
       join (
     select p.rol,
            round(sum(t.tasa * (least(p.avaluo_total_anterior_ajustado, 
-                                     coalesce(round(t.hasta_avaluo * s.ipc_desde_creacion), 
+                                     -- coalesce(round(t.hasta_avaluo * s.ipc_desde_creacion), 
+                                     coalesce(round(t.hasta_avaluo * coalesce(cam.factor_actualizacion, 1)), 
                                               p.avaluo_total_anterior_ajustado)) 
-                               - greatest(round(t.desde_avaluo * s.ipc_desde_creacion), 
+                               -- - greatest(round(t.desde_avaluo * s.ipc_desde_creacion), 
+                               - greatest(round(t.desde_avaluo * coalesce(cam.factor_actualizacion, 1)), 
                                           coalesce(p.avaluo_exento_anterior_ext, p.avaluo_exento_anterior_ajustado)))
                 )) cuota_comparacion
       from predio p
       join proceso s
             on s.id = p.id_proceso
+      join eac
+            on eac.eac = s.eac
       join eac_tasa t
             on t.eac = p.eac_base
            and t.cod_comuna is null
            and t.cod_destino is null
-           and round(t.desde_avaluo * s.ipc_desde_creacion) < p.avaluo_total_anterior_ajustado
+           -- and round(t.desde_avaluo * s.ipc_desde_creacion) < p.avaluo_total_anterior_ajustado
+           and round(t.desde_avaluo * coalesce(cam.factor_actualizacion, 1)) < p.avaluo_total_anterior_ajustado
            and (t.hasta_avaluo is null
-                or round(t.hasta_avaluo * s.ipc_desde_creacion) 
+                -- or round(t.hasta_avaluo * s.ipc_desde_creacion) 
+                or round(t.hasta_avaluo * coalesce(cam.factor_actualizacion, 1)) 
                    > coalesce(p.avaluo_exento_anterior_ext, p.avaluo_exento_anterior_ajustado))
+      left join cambio_moneda cam -- cambio moneda desde eac destino a moneda actual
+            on cam.moneda1 = eac.moneda
+           and cam.moneda2 = s.moneda
      where p.id_proceso = p_id_proceso
        and p.cod_comuna = p_cod_comuna
        and p.tipo not in ('BC', 'PA')
@@ -120,22 +133,31 @@ begin
       join (
     select p.rol,
            round(sum(t.tasa * (least(p.avaluo_total_anterior_ajustado, 
-                                     coalesce(round(t.hasta_avaluo * s.ipc_desde_creacion), 
+                                     -- coalesce(round(t.hasta_avaluo * s.ipc_desde_creacion), 
+                                     coalesce(round(t.hasta_avaluo * coalesce(cam.factor_actualizacion, 1)), 
                                               p.avaluo_total_anterior_ajustado)) 
-                               - greatest(round(t.desde_avaluo * s.ipc_desde_creacion), 
+                               -- - greatest(round(t.desde_avaluo * s.ipc_desde_creacion), 
+                               - greatest(round(t.desde_avaluo * coalesce(cam.factor_actualizacion, 1)), 
                                           coalesce(p.avaluo_exento_anterior_ext, p.avaluo_exento_anterior_ajustado)))
                 )) contrib
       from predio p
       join proceso s
             on s.id = p.id_proceso
+      join eac
+            on eac.eac = s.eac
       join eac_tasa t
             on t.eac = p.eac_base
            and t.cod_comuna is null
            and t.cod_destino = p.cod_destino
-           and round(t.desde_avaluo * s.ipc_desde_creacion) < p.avaluo_total_anterior_ajustado
+           -- and round(t.desde_avaluo * s.ipc_desde_creacion) < p.avaluo_total_anterior_ajustado
+           and round(t.desde_avaluo * coalesce(cam.factor_actualizacion, 1)) < p.avaluo_total_anterior_ajustado
            and (t.hasta_avaluo is null
-                or round(t.hasta_avaluo * s.ipc_desde_creacion) 
+                -- or round(t.hasta_avaluo * s.ipc_desde_creacion) 
+                or round(t.hasta_avaluo * coalesce(cam.factor_actualizacion, 1)) 
                    > coalesce(p.avaluo_exento_anterior_ext, p.avaluo_exento_anterior_ajustado))
+      left join cambio_moneda cam -- cambio moneda desde eac destino a moneda actual
+            on cam.moneda1 = eac.moneda
+           and cam.moneda2 = s.moneda
      where p.id_proceso = p_id_proceso
        and p.cod_comuna = p_cod_comuna
        and p.tipo not in ('BC', 'PA')
@@ -222,7 +244,13 @@ begin
     update predio p
       join proceso s
             on s.id = p_id_proceso
-       set p.cuota_base = greatest(p.cuota_comparacion, s.cuota_base_minima * s.ipc_desde_creacion)
+      join eac
+            on eac.eac = s.eac
+      left join cambio_moneda cam -- cambio moneda desde eac destino a moneda actual
+            on cam.moneda1 = eac.moneda
+           and cam.moneda2 = s.moneda
+       -- set p.cuota_base = greatest(p.cuota_comparacion, s.cuota_base_minima * s.ipc_desde_creacion)
+       set p.cuota_base = greatest(p.cuota_comparacion, s.cuota_base_minima * coalesce(cam.factor_actualizacion, 1))
      where p.id_proceso = p_id_proceso
        and p.cod_comuna = p_cod_comuna
        and p.tipo not in ('BC', 'PA');
@@ -263,9 +291,11 @@ begin
 
     -- calculo para destino
     select round(sum(t.tasa * (least(p.avaluo_total_anterior_ajustado, 
-                                     coalesce(round(t.hasta_avaluo * s.ipc_desde_creacion), 
+                                     -- coalesce(round(t.hasta_avaluo * s.ipc_desde_creacion), 
+                                     coalesce(round(t.hasta_avaluo * coalesce(cam.factor_actualizacion, 1)), 
                                               p.avaluo_total_anterior_ajustado)) 
-                               - greatest(round(t.desde_avaluo * s.ipc_desde_creacion), 
+                               -- - greatest(round(t.desde_avaluo * s.ipc_desde_creacion), 
+                               - greatest(round(t.desde_avaluo * coalesce(cam.factor_actualizacion, 1)), 
                                           coalesce(p.avaluo_exento_anterior_ext, p.avaluo_exento_anterior_ajustado)))
                     )
                     * 0.01 -- tasas son porcentajes
@@ -275,14 +305,21 @@ begin
       from predio p
       join proceso s
             on s.id = p.id_proceso
+      join eac
+            on eac.eac = s.eac
       left join eac_tasa t
             on t.eac = p.eac_base
            and t.cod_comuna is null
            and t.cod_destino = p.cod_destino
-           and round(t.desde_avaluo * s.ipc_desde_creacion) < p.avaluo_total_anterior_ajustado
+           -- and round(t.desde_avaluo * s.ipc_desde_creacion) < p.avaluo_total_anterior_ajustado
+           and round(t.desde_avaluo * coalesce(cam.factor_actualizacion, 1)) < p.avaluo_total_anterior_ajustado
            and (t.hasta_avaluo is null
-                or round(t.hasta_avaluo * s.ipc_desde_creacion) 
+                -- or round(t.hasta_avaluo * s.ipc_desde_creacion) 
+                or round(t.hasta_avaluo * coalesce(cam.factor_actualizacion, 1)) 
                    > coalesce(p.avaluo_exento_anterior_ext, p.avaluo_exento_anterior_ajustado))
+      left join cambio_moneda cam -- cambio moneda desde eac destino a moneda actual
+            on cam.moneda1 = eac.moneda
+           and cam.moneda2 = s.moneda
      where p.id_proceso = p_id_proceso
        and p.rol = p_rol;
 
@@ -292,9 +329,11 @@ begin
 
     -- calculo general
     select round(sum(t.tasa * (least(p.avaluo_total_anterior_ajustado, 
-                                     coalesce(round(t.hasta_avaluo * s.ipc_desde_creacion), 
+                                     -- coalesce(round(t.hasta_avaluo * s.ipc_desde_creacion), 
+                                     coalesce(round(t.hasta_avaluo * coalesce(cam.factor_actualizacion, 1)), 
                                               p.avaluo_total_anterior_ajustado)) 
-                               - greatest(round(t.desde_avaluo * s.ipc_desde_creacion), 
+                               -- - greatest(round(t.desde_avaluo * s.ipc_desde_creacion), 
+                               - greatest(round(t.desde_avaluo * coalesce(cam.factor_actualizacion, 1)), 
                                           coalesce(p.avaluo_exento_anterior_ext, p.avaluo_exento_anterior_ajustado)))
                     )
                     * 0.01 -- tasas son porcentajes
@@ -304,14 +343,21 @@ begin
       from predio p
       join proceso s
             on s.id = p.id_proceso
+      join eac
+            on eac.eac = s.eac
       left join eac_tasa t
             on t.eac = p.eac_base
            and t.cod_comuna is null
            and t.cod_destino is null
-           and round(t.desde_avaluo * s.ipc_desde_creacion) < p.avaluo_total_anterior_ajustado
+           -- and round(t.desde_avaluo * s.ipc_desde_creacion) < p.avaluo_total_anterior_ajustado
+           and round(t.desde_avaluo * coalesce(cam.factor_actualizacion, 1)) < p.avaluo_total_anterior_ajustado
            and (t.hasta_avaluo is null
-                or round(t.hasta_avaluo * s.ipc_desde_creacion) 
+                -- or round(t.hasta_avaluo * s.ipc_desde_creacion) 
+                or round(t.hasta_avaluo * coalesce(cam.factor_actualizacion, 1)) 
                    > coalesce(p.avaluo_exento_anterior_ext, p.avaluo_exento_anterior_ajustado))
+      left join cambio_moneda cam -- cambio moneda desde eac destino a moneda actual
+            on cam.moneda1 = eac.moneda
+           and cam.moneda2 = s.moneda
      where p.id_proceso = p_id_proceso
        and p.rol = p_rol;
 
