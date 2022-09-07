@@ -21,16 +21,22 @@ begin
     update linea lin
       join proceso sim
             on sim.id = p_id_proceso
+      join eac
+            on eac.eac = sim.eac        
       left join area_homogenea aho
             on aho.id_proceso = p_id_proceso
            and aho.cod_comuna = p_cod_comuna 
            and aho.cod_ah = lin.cod_ah
+      -- actualizacion valor UF a moneda EAC
+      left join cambio_moneda cam
+            on cam.moneda1 = sim.semestre_uf
+           and cam.moneda2 = eac.moneda
        set lin.factor_comuna_ah_calc = coalesce(aho.factor, 1),
            lin.valor_unitario = round(round(aho.valor_uf 
                                             * coalesce(aho.factor, 1) 
                                             * sim.factor_linea_terreno 
                                             * sim.uf) 
-                                      * sim.ipc_desde_creacion)
+                                      * coalesce(cam.factor_actualizacion, 1))
      where lin.id_proceso = p_id_proceso
        and lin.cod_comuna = p_cod_comuna
        and lin.tipo_terreno = 1;

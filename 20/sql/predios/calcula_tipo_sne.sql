@@ -20,6 +20,7 @@ begin
     call inicia_tarea(p_id_proceso, p_cod_comuna_actual, 'calcula_tipo_sne');
 
     -- (a) predios no padres, hijos, ni bienes comunes (es decir, individuales)
+    --     sin lineas de construccion salvo pavimento
     update predio p
        set p.tipo_sne = 'SNE'
      where p.id_proceso = p_id_proceso

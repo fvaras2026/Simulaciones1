@@ -11,7 +11,6 @@ drop table if exists dfl2 cascade;
 drop table if exists exencion_predio cascade;
 drop table if exists factor_ah cascade;
 drop table if exists factor_altura cascade;
-drop table if exists factor_avaluo_global cascade;
 drop table if exists factor_comercial cascade;
 drop table if exists factor_frente_fondo cascade;
 drop table if exists factor_predio_ah cascade;
@@ -180,15 +179,6 @@ create table factor_altura
     piso_hasta decimal(3,0),
     factor decimal(5,2) not null,
     primary key (id_proceso, cod_comuna, cod_ah, piso_desde)
-);
-
--- creo que deberia unirse con datos de un eac a otro: eac_base (que deberia incluir id_proceso)
-create table factor_avaluo_global
-(
-    id_proceso mediumint not null default -1,
-    eac_origen varchar(10) not null,
-    factor decimal(5,2) not null,
-    primary key (id_proceso, eac_origen)
 );
 
 create table factor_comercial

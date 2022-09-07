@@ -32,12 +32,19 @@ begin
 
     update linea lin
       join proceso sim
-            on sim.id = p_id_proceso           
+            on sim.id = p_id_proceso
+      join eac
+            on eac.eac = sim.eac        
       join calidad cal
             on cal.id_proceso = p_id_proceso
            and cal.cod_clase = lin.cod_clase
            and cal.calidad = lin.calidad
-       set lin.valor_unitario = round(round(cal.valor_uf * sim.factor_linea_construccion * sim.uf) * sim.ipc_desde_creacion)
+      -- actualizacion valor UF a moneda EAC
+      left join cambio_moneda cam
+            on cam.moneda1 = sim.semestre_uf
+           and cam.moneda2 = eac.moneda
+       set lin.valor_unitario = round(round(cal.valor_uf * sim.factor_linea_construccion * sim.uf) 
+                                      * coalesce(cam.factor_actualizacion, 1))
      where lin.id_proceso = p_id_proceso
        and lin.cod_comuna = p_cod_comuna
        and lin.tipo_construccion = 1;
