@@ -20,7 +20,9 @@ begin
 
     update predio pre
       join (select pp.rol,
-                   sum(coalesce(p.avaluo_total, 0)) avaluo_partes
+                   sum(coalesce(p.avaluo_terreno, 0)) avaluo_terreno,
+                   sum(coalesce(p.avaluo_construccion, 0)) avaluo_construccion,
+                   sum(coalesce(p.avaluo_total, 0)) avaluo_total
               from predio pp
               join predio p
                     on p.id_proceso = p_id_proceso
@@ -31,7 +33,9 @@ begin
              group by pp.rol) par
             on pre.id_proceso = p_id_proceso and
                pre.rol = par.rol
-       set pre.avaluo_partes = par.avaluo_partes
+       set pre.avaluo_terreno_partes = par.avaluo_terreno,
+           pre.avaluo_construccion_partes = par.avaluo_construccion,
+           pre.avaluo_partes = par.avaluo_total
      where pre.id_proceso = p_id_proceso
        and pre.cod_comuna = p_cod_comuna
        and pre.tipo = 'RP';

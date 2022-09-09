@@ -1,7 +1,38 @@
-drop view if exists qa.v_impacto1 cascade;
-drop view if exists qa.v_impacto2 cascade;
-drop view if exists qa.v_impacto3 cascade;
+drop view if exists qa.v_avaluo cascade;
 
+create view qa.v_avaluo as
+select s.id,
+       s.simulacion,
+       s.origen,
+       count(*) cnt,
+       sum(p.avaluo_total_anterior) av_total_vigente,               -- fila 12, vigente
+       sum(p.avaluo_total) av_total,                                -- fila 12, reavaluo, con error 0.00000015% en prueba
+       sum(p.avaluo_terreno_anterior) av_terreno_vigente,           -- fila 13, vigente
+       sum(p.avaluo_terreno) av_terreno,                            -- fila 13, reavaluo
+       sum(p.avaluo_construccion_anterior) av_construccion_vigente, -- fila 14, vigente
+       sum(p.avaluo_construccion) av_construccion,                  -- fila 14, reavaluo
+       sum(round(coalesce(cam.factor_actualizacion, 1) * p.avaluo_total_anterior)) av_total_vigente_ajust,               -- avaluo vigente ajustado
+       sum(round(coalesce(cam.factor_actualizacion, 1) * p.avaluo_total)) av_total_ajust,                                -- reavaluo ajustado
+       sum(round(coalesce(cam.factor_actualizacion, 1) * p.avaluo_terreno_anterior)) av_terreno_vigente_ajust,           -- avaluo terreno vigente ajustado
+       sum(round(coalesce(cam.factor_actualizacion, 1) * p.avaluo_terreno)) av_terreno_ajust,                            -- reavaluo terreno ajustado
+       sum(round(coalesce(cam.factor_actualizacion, 1) * p.avaluo_construccion_anterior)) av_construccion_vigente_ajust, -- avaluo construccion vigente ajustado
+       sum(round(coalesce(cam.factor_actualizacion, 1) * p.avaluo_construccion)) av_construccion_ajust                   -- reavaluo construccion ajustado
+  from avaluo20.proceso s
+  join avaluo20.eac
+        on eac.eac = s.eac
+  join avaluo20.predio p
+        on p.id_proceso = s.id
+       and p.ano_vigencia_desde < eac.ano
+       -- and p.tipo not in ('PA', 'BC') -- se reemplaza esta condicion para calzar con Informática
+       and p.num_predio < '70000'
+  left join avaluo20.cambio_moneda cam
+        on cam.moneda1 = eac.moneda
+       and cam.moneda2 = s.moneda
+ group by s.id,
+       s.simulacion,
+       s.origen;
+
+/*
 -- query que genera filas 2 a 9
 create view qa.v_impacto1 as
 select 10 as version,
@@ -125,4 +156,4 @@ select 20 as version,
  group by s.id,
        s.simulacion,
        s.origen;
-
+*/

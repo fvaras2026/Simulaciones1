@@ -128,8 +128,10 @@ begin
       join predio p
             on p.id_proceso = c.id
            and p.cod_comuna = p_cod_comuna
-      join avaluo20.eac -- eac base (origen)
-            on eac.eac = p.eac_base
+      join avaluo20.eac -- eac proceso
+            on eac.eac = r.eac
+      join avaluo20.eac eab -- eac base
+            on eab.eac = p.eac_base
       join eac_base e 
             on e.id_proceso = r.id
            and e.eac_base = p.eac_base
@@ -173,9 +175,12 @@ begin
       -- si es que existe (de lo contrario, hay que ver de donde leer el dato)
       left join avaluo20_stage.stg_contribucion cnt
             on cnt.rol = p.rol
+           -- por ahora omitimos el avaluo exento de stg_contribucion
+           and 1 = 2
+            
       left join avaluo20.cambio_moneda cam -- cambio moneda desde eac base
-            on cam.moneda1 = eac.moneda
-           and cam.moneda2 = r.moneda
+            on cam.moneda1 = eab.moneda
+           and cam.moneda2 = eac.moneda
 
      where r.id = p_id_proceso
      

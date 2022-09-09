@@ -52,33 +52,55 @@ begin
 
     call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_comparacion, update predio.avaluo_anterior_ajustado');
 
-    -- TODO: seria mas claro obtener en este momento el factor de actualizacion,
-    --       en lugar de tenerlo registrado en el predio... (y hay un error en la obtencion inicial!!!)
     update predio p
       join proceso s
             on s.id = p_id_proceso
+      join eac
+            on eac.eac = s.eac
+      join eac eab
+            on eab.eac = p.eac_base
       left join eac_tasa t
             on t.eac = p.eac_base
            and t.cod_comuna is null
            and t.cod_destino = 'H'
            and t.tasa = 0 
-       set avaluo_total_anterior_ajustado = p.avaluo_total_anterior * p.factor_actualizacion,
+      left join cambio_moneda cab -- cambio moneda desde eac base a eac destino
+            on cab.moneda1 = eab.moneda
+           and cab.moneda2 = eac.moneda
+      left join cambio_moneda cam -- cambio moneda desde eac destino a moneda actual
+            on cam.moneda1 = eac.moneda
+           and cam.moneda2 = s.moneda
+       set avaluo_total_anterior_ajustado = p.avaluo_total_anterior 
+                                          * coalesce(cab.factor_actualizacion, 1)
+                                          * coalesce(cam.factor_actualizacion, 1),
            avaluo_exento_anterior_ajustado = 
-               case when p.tipo_avaluo_exento_anterior = 'HBTCN' 
+               -- la multiplicacion por factor actualizacion puede factorizarse,
+               -- extrayendose fuera del case, revisar esto cuando se haya clarificado
+               -- la logica para destino habitacional
+               case when coalesce(s.calcula_avaluo_exento_habitacional, 0) = 1
+                          and p.tipo_avaluo_exento_anterior = 'HBTCN' 
                           and p.avaluo_total_anterior > t.hasta_avaluo
                          -- 2022/09/07: por ahora usamos factor actualizacion,
-                         --             TODO: revisar esto en proximo reavaluo habitacional!
+                         --             TODO: revisar esto en proximo reavaluo habitacional,
+                         --                   al parecer la documentacion indica estas diferencias!
                          -- then p.avaluo_exento_anterior_calc * s.ipc_desde_creacion
-                         then p.avaluo_exento_anterior_calc * p.factor_actualizacion
-                    when p.tipo_avaluo_exento_anterior = 'HBTCN' 
-                         then p.avaluo_total_anterior * p.factor_actualizacion
-                    else p.avaluo_exento_anterior_calc * p.factor_actualizacion
+                         then p.avaluo_exento_anterior_calc
+                                          * coalesce(cab.factor_actualizacion, 1)
+                                          * coalesce(cam.factor_actualizacion, 1)
+                    when coalesce(s.calcula_avaluo_exento_habitacional, 0) = 1
+                          and p.tipo_avaluo_exento_anterior = 'HBTCN' 
+                         then p.avaluo_total_anterior
+                                          * coalesce(cab.factor_actualizacion, 1)
+                                          * coalesce(cam.factor_actualizacion, 1)
+                    else p.avaluo_exento_anterior_calc
+                                          * coalesce(cab.factor_actualizacion, 1)
+                                          * coalesce(cam.factor_actualizacion, 1)
                end
      where p.id_proceso = p_id_proceso
        and p.cod_comuna = p_cod_comuna
        and p.tipo not in ('BC', 'PA');
     
-    call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_comparacion, update predio.avaluo_ajustado');
+    call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_comparacion, update predio.avaluo_anterior_ajustado');
 
     call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_comparacion, update predio.cuota_comparacion, general');
 
@@ -103,18 +125,18 @@ begin
             on t.eac = p.eac_base
            and t.cod_comuna is null
            and t.cod_destino is null
-           -- and round(t.desde_avaluo * s.ipc_desde_creacion) < p.avaluo_total_anterior_ajustado
-           and round(t.desde_avaluo * coalesce(cam.factor_actualizacion, 1)) < p.avaluo_total_anterior_ajustado
-           and (t.hasta_avaluo is null
-                -- or round(t.hasta_avaluo * s.ipc_desde_creacion) 
-                or round(t.hasta_avaluo * coalesce(cam.factor_actualizacion, 1)) 
-                   > coalesce(p.avaluo_exento_anterior_ext, p.avaluo_exento_anterior_ajustado))
       left join cambio_moneda cam -- cambio moneda desde eac destino a moneda actual
             on cam.moneda1 = eac.moneda
            and cam.moneda2 = s.moneda
      where p.id_proceso = p_id_proceso
        and p.cod_comuna = p_cod_comuna
        and p.tipo not in ('BC', 'PA')
+       -- and round(t.desde_avaluo * s.ipc_desde_creacion) < p.avaluo_total_anterior_ajustado
+       and round(t.desde_avaluo * coalesce(cam.factor_actualizacion, 1)) < p.avaluo_total_anterior_ajustado
+       and (t.hasta_avaluo is null
+            -- or round(t.hasta_avaluo * s.ipc_desde_creacion) 
+            or round(t.hasta_avaluo * coalesce(cam.factor_actualizacion, 1)) 
+               > coalesce(p.avaluo_exento_anterior_ext, p.avaluo_exento_anterior_ajustado))
      group by p.rol) a
             on a.rol = pr.rol
        set pr.cuota_comparacion = coalesce(a.cuota_comparacion, 0)
@@ -149,18 +171,18 @@ begin
             on t.eac = p.eac_base
            and t.cod_comuna is null
            and t.cod_destino = p.cod_destino
-           -- and round(t.desde_avaluo * s.ipc_desde_creacion) < p.avaluo_total_anterior_ajustado
-           and round(t.desde_avaluo * coalesce(cam.factor_actualizacion, 1)) < p.avaluo_total_anterior_ajustado
-           and (t.hasta_avaluo is null
-                -- or round(t.hasta_avaluo * s.ipc_desde_creacion) 
-                or round(t.hasta_avaluo * coalesce(cam.factor_actualizacion, 1)) 
-                   > coalesce(p.avaluo_exento_anterior_ext, p.avaluo_exento_anterior_ajustado))
       left join cambio_moneda cam -- cambio moneda desde eac destino a moneda actual
             on cam.moneda1 = eac.moneda
            and cam.moneda2 = s.moneda
      where p.id_proceso = p_id_proceso
        and p.cod_comuna = p_cod_comuna
        and p.tipo not in ('BC', 'PA')
+       -- and round(t.desde_avaluo * s.ipc_desde_creacion) < p.avaluo_total_anterior_ajustado
+       and round(t.desde_avaluo * coalesce(cam.factor_actualizacion, 1)) < p.avaluo_total_anterior_ajustado
+       and (t.hasta_avaluo is null
+            -- or round(t.hasta_avaluo * s.ipc_desde_creacion) 
+            or round(t.hasta_avaluo * coalesce(cam.factor_actualizacion, 1)) 
+               > coalesce(p.avaluo_exento_anterior_ext, p.avaluo_exento_anterior_ajustado))
      group by p.rol) a
             on a.rol = pr.rol
        set pr.cuota_comparacion = coalesce(a.contrib, 0)
@@ -311,17 +333,17 @@ begin
             on t.eac = p.eac_base
            and t.cod_comuna is null
            and t.cod_destino = p.cod_destino
-           -- and round(t.desde_avaluo * s.ipc_desde_creacion) < p.avaluo_total_anterior_ajustado
-           and round(t.desde_avaluo * coalesce(cam.factor_actualizacion, 1)) < p.avaluo_total_anterior_ajustado
-           and (t.hasta_avaluo is null
-                -- or round(t.hasta_avaluo * s.ipc_desde_creacion) 
-                or round(t.hasta_avaluo * coalesce(cam.factor_actualizacion, 1)) 
-                   > coalesce(p.avaluo_exento_anterior_ext, p.avaluo_exento_anterior_ajustado))
       left join cambio_moneda cam -- cambio moneda desde eac destino a moneda actual
             on cam.moneda1 = eac.moneda
            and cam.moneda2 = s.moneda
      where p.id_proceso = p_id_proceso
-       and p.rol = p_rol;
+       and p.rol = p_rol
+       -- and round(t.desde_avaluo * s.ipc_desde_creacion) < p.avaluo_total_anterior_ajustado
+       and round(t.desde_avaluo * coalesce(cam.factor_actualizacion, 1)) < p.avaluo_total_anterior_ajustado
+       and (t.hasta_avaluo is null
+            -- or round(t.hasta_avaluo * s.ipc_desde_creacion) 
+            or round(t.hasta_avaluo * coalesce(cam.factor_actualizacion, 1)) 
+               > coalesce(p.avaluo_exento_anterior_ext, p.avaluo_exento_anterior_ajustado));
 
 	if l_cuota_comparacion is not null then
         return l_cuota_comparacion;
@@ -349,17 +371,17 @@ begin
             on t.eac = p.eac_base
            and t.cod_comuna is null
            and t.cod_destino is null
-           -- and round(t.desde_avaluo * s.ipc_desde_creacion) < p.avaluo_total_anterior_ajustado
-           and round(t.desde_avaluo * coalesce(cam.factor_actualizacion, 1)) < p.avaluo_total_anterior_ajustado
-           and (t.hasta_avaluo is null
-                -- or round(t.hasta_avaluo * s.ipc_desde_creacion) 
-                or round(t.hasta_avaluo * coalesce(cam.factor_actualizacion, 1)) 
-                   > coalesce(p.avaluo_exento_anterior_ext, p.avaluo_exento_anterior_ajustado))
       left join cambio_moneda cam -- cambio moneda desde eac destino a moneda actual
             on cam.moneda1 = eac.moneda
            and cam.moneda2 = s.moneda
      where p.id_proceso = p_id_proceso
-       and p.rol = p_rol;
+       and p.rol = p_rol
+       -- and round(t.desde_avaluo * s.ipc_desde_creacion) < p.avaluo_total_anterior_ajustado
+       and round(t.desde_avaluo * coalesce(cam.factor_actualizacion, 1)) < p.avaluo_total_anterior_ajustado
+       and (t.hasta_avaluo is null
+            -- or round(t.hasta_avaluo * s.ipc_desde_creacion) 
+            or round(t.hasta_avaluo * coalesce(cam.factor_actualizacion, 1)) 
+               > coalesce(p.avaluo_exento_anterior_ext, p.avaluo_exento_anterior_ajustado));
 
     return l_cuota_comparacion;
 end;

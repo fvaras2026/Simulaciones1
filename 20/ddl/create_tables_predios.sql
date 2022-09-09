@@ -414,7 +414,9 @@ create table predio
     factor_actualizacion decimal(7,6),
 
     avaluo_terreno decimal(20,0) not null default 0,
+    avaluo_terreno_partes decimal(20,0),
     avaluo_construccion decimal(20,0) not null default 0,
+    avaluo_construccion_partes decimal(20,0),
     avaluo_global decimal(20,0) not null default 0,
     factor_avaluo_global decimal(5,2) not null default 1,
     avaluo_partes decimal(20,0) not null default 0,
