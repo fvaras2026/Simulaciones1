@@ -42,6 +42,8 @@ begin
     --  12 (eriazo - sne) |          X |      1.131 |                                    
     --  14                |      0.933 |      1.088 | 131.591.830 |            47.360.490 |                199.931
 
+    declare l_calcula_avaluo_exento_habitacional int;
+
     if tarea_cerrada(p_id_proceso, p_cod_comuna, 'calcula_cuota_comparacion') then
         leave proc_label;
     end if;
@@ -148,51 +150,61 @@ begin
 
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_comparacion, update predio.cuota_comparacion, general');
 
-    call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_comparacion, update predio.cuota_comparacion, particular');
-
     -- cuota comparacion para destino particular (habitacional)
-    update predio pr
-      join (
-    select p.rol,
-           round(sum(t.tasa * (least(p.avaluo_total_anterior_ajustado, 
-                                     -- coalesce(round(t.hasta_avaluo * s.ipc_desde_creacion), 
-                                     coalesce(round(t.hasta_avaluo * coalesce(cam.factor_actualizacion, 1)), 
-                                              p.avaluo_total_anterior_ajustado)) 
-                               -- - greatest(round(t.desde_avaluo * s.ipc_desde_creacion), 
-                               - greatest(round(t.desde_avaluo * coalesce(cam.factor_actualizacion, 1)), 
-                                          coalesce(p.avaluo_exento_anterior_ext, p.avaluo_exento_anterior_ajustado)))
-                )) contrib
-      from predio p
-      join proceso s
-            on s.id = p.id_proceso
-      join eac
-            on eac.eac = s.eac
-      join eac_tasa t
-            on t.eac = p.eac_base
-           and t.cod_comuna is null
-           and t.cod_destino = p.cod_destino
-      left join cambio_moneda cam -- cambio moneda desde eac destino a moneda actual
-            on cam.moneda1 = eac.moneda
-           and cam.moneda2 = s.moneda
-     where p.id_proceso = p_id_proceso
-       and p.cod_comuna = p_cod_comuna
-       and p.tipo not in ('BC', 'PA')
-       -- and round(t.desde_avaluo * s.ipc_desde_creacion) < p.avaluo_total_anterior_ajustado
-       and round(t.desde_avaluo * coalesce(cam.factor_actualizacion, 1)) < p.avaluo_total_anterior_ajustado
-       and (t.hasta_avaluo is null
-            -- or round(t.hasta_avaluo * s.ipc_desde_creacion) 
-            or round(t.hasta_avaluo * coalesce(cam.factor_actualizacion, 1)) 
-               > coalesce(p.avaluo_exento_anterior_ext, p.avaluo_exento_anterior_ajustado))
-     group by p.rol) a
-            on a.rol = pr.rol
-       set pr.cuota_comparacion = coalesce(a.contrib, 0)
-                                * 0.01 -- tasas son porcentajes
-                                * 0.5  -- cuota semestral
-     where pr.id_proceso = p_id_proceso
-       and pr.cod_comuna = p_cod_comuna
-       and pr.tipo not in ('BC', 'PA');
+    -- por ahora solo consideramos esto si se procesa destino habitacional,
+    -- dado que hay casos de predios con destino habitacional en reavaluo SNE
+    select calcula_avaluo_exento_habitacional
+      into l_calcula_avaluo_exento_habitacional
+      from proceso
+     where id = p_id_proceso;
+    
+    if l_calcula_avaluo_exento_habitacional = 1 then
 
-    call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_comparacion, update predio.cuota_comparacion, particular');
+        call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_comparacion, update predio.cuota_comparacion, particular');
+
+        update predio pr
+          join (
+        select p.rol,
+               round(sum(t.tasa * (least(p.avaluo_total_anterior_ajustado, 
+                                         -- coalesce(round(t.hasta_avaluo * s.ipc_desde_creacion), 
+                                         coalesce(round(t.hasta_avaluo * coalesce(cam.factor_actualizacion, 1)), 
+                                                  p.avaluo_total_anterior_ajustado)) 
+                                   -- - greatest(round(t.desde_avaluo * s.ipc_desde_creacion), 
+                                   - greatest(round(t.desde_avaluo * coalesce(cam.factor_actualizacion, 1)), 
+                                              coalesce(p.avaluo_exento_anterior_ext, p.avaluo_exento_anterior_ajustado)))
+                    )) contrib
+          from predio p
+          join proceso s
+                on s.id = p.id_proceso
+          join eac
+                on eac.eac = s.eac
+          join eac_tasa t
+                on t.eac = p.eac_base
+               and t.cod_comuna is null
+               and t.cod_destino = p.cod_destino
+          left join cambio_moneda cam -- cambio moneda desde eac destino a moneda actual
+                on cam.moneda1 = eac.moneda
+               and cam.moneda2 = s.moneda
+         where p.id_proceso = p_id_proceso
+           and p.cod_comuna = p_cod_comuna
+           and p.tipo not in ('BC', 'PA')
+           -- and round(t.desde_avaluo * s.ipc_desde_creacion) < p.avaluo_total_anterior_ajustado
+           and round(t.desde_avaluo * coalesce(cam.factor_actualizacion, 1)) < p.avaluo_total_anterior_ajustado
+           and (t.hasta_avaluo is null
+                -- or round(t.hasta_avaluo * s.ipc_desde_creacion) 
+                or round(t.hasta_avaluo * coalesce(cam.factor_actualizacion, 1)) 
+                   > coalesce(p.avaluo_exento_anterior_ext, p.avaluo_exento_anterior_ajustado))
+         group by p.rol) a
+                on a.rol = pr.rol
+           set pr.cuota_comparacion = coalesce(a.contrib, 0)
+                                    * 0.01 -- tasas son porcentajes
+                                    * 0.5  -- cuota semestral
+         where pr.id_proceso = p_id_proceso
+           and pr.cod_comuna = p_cod_comuna
+           and pr.tipo not in ('BC', 'PA');
+
+        call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_comparacion, update predio.cuota_comparacion, particular');
+    end if;
 
     /*
     -- se calcula cuota de comparacion (inicial) y cuota sin beneficio alza gradual (tope)
