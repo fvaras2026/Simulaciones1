@@ -2,8 +2,92 @@ use qa;
 
 /* drop views */
 
+drop view if exists qa.v_contrib cascade;
 drop view if exists qa.v_dif_contrib cascade;
-drop view if exists qa.v_rangos_contrib cascade;
+drop view if exists qa.v_distrib_cuota1 cascade;
+
+create view v_contrib as
+select '' as situacion,
+       c.nombre_comuna,
+       p.manzana,
+       p.num_predio,
+       p.rol,
+       case 
+           when p.tipo = 'BC' then 'bien comun' 
+           when p.tiene_bien_comun = 1 then 'copropiedad' 
+           when p.tipo = 'PA' then 'hijo' 
+           when p.tipo = 'RI' then 'individual' 
+           when p.tipo = 'RP' then 'padre' 
+           else p.tipo
+       end tipo,
+       p.tiene_bien_comun,
+       p.eac_base,
+       p.cod_destino,
+       p.cod_ubicacion,
+       case when inc.id_proceso is null then 0 else 1 end as incluido,
+       case when exc.id_proceso is null then 0 else 1 end as excluido,
+       p.inicio_sobretasa,
+       p.fin_periodo,
+       p.anulacion_sobretasa,
+       p.tipo_abandono,
+       p.avaluo_total,
+       round(p.avaluo_total 
+           * coalesce(cam.factor_actualizacion, 1))
+	     as avaluo_total_ajustado,
+       p.avaluo_exento,
+       round(p.avaluo_exento 
+           * coalesce(cam.factor_actualizacion, 1))
+	     as avaluo_exento_ajustado,
+	   p.tipo_avaluo_exento,
+       t.tasa,
+       round(round(s.cuota_base_minima) * coalesce(cam.factor_actualizacion, 1)),
+       coalesce(cam.factor_actualizacion, 1) as factor_actualizacion,
+
+       p.cuota_comparacion,
+       p.cuota_base,
+       p.cuota_sin_benef_alza_gradual,
+       c1.cuota_adicional,
+       c1.hay_sobretasa,
+       c1.cuota_sobretasa,
+       c1.cuota_neta1 neta1,
+       c1.cuota_neta2 neta2,
+       c1.cuota1,
+       c1.cuota2
+
+  from qa.v_ultima_simulacion s
+  join avaluo20.eac
+        on eac.eac = s.eac
+  join avaluo20.contribucion c1
+        on c1.id_proceso = s.id         
+  join avaluo20.predio p
+        on p.id_proceso = s.id
+       and p.rol = c1.rol
+
+  -- ojo, falta incluir tasa 0 para comunas excluidas,
+  -- no basta con un or sobre t.cod_comuna, 
+  -- porque recuperaria 2 filas...
+  -- ademas, esto esta en duro en el query que destino = null,
+  -- esto es diferente para reavaluos habitacionales
+  join avaluo20.proceso_tasa t
+        on t.id_proceso = s.id
+       and t.es_final = 1
+       and t.cod_comuna is null
+       and t.cod_destino is null
+  join avaluo20.comuna c
+        on c.cod_comuna = p.cod_comuna
+  left join avaluo20.brtmpnosne inc
+        on inc.id_proceso = s.id
+       and inc.rol = p.rol_actual
+  left join avaluo20.brsimsobretasa exc
+        on exc.id_proceso = s.id
+       and exc.rol = p.rol 
+  left join avaluo20.cambio_moneda cam
+        on cam.moneda1 = eac.moneda
+       and cam.moneda2 = s.moneda
+       
+ order by 2, 3, 4
+ limit 200
+;
 
 create view v_dif_contrib as
 select '' as situacion,
@@ -94,12 +178,16 @@ select '' as situacion,
        and c1.rol = c0.rol 
        and c1.avaluo_total = c0.avaluo_total
        and c1.avaluo_exento = c0.avaluo_exento
-       and c1.cuota1 != c0.cuota1 
+       -- and c1.cuota1 != c0.cuota1 
        
        -- por ahora
-       and -1000 <= c1.cuota1 - c0.cuota1 
-       and c1.cuota1 - c0.cuota1 < 0
+       -- and -1000 <= c1.cuota1 - c0.cuota1 
+       -- and c1.cuota1 - c0.cuota1 < 0
 
+  -- por ahora
+  join qa.dif_contrib d
+        on d.rol = c0.rol
+        
   join avaluo20.predio p
         on p.id_proceso = s.id
        and p.rol = c1.rol
@@ -135,30 +223,13 @@ select '' as situacion,
   left join avaluo20.cambio_moneda cam
         on cam.moneda1 = eac.moneda
        and cam.moneda2 = s.moneda
- -- order by c1.cuota1 - c0.cuota1 desc,
- --       c0.rol
+       
+ order by c1.cuota1 - c0.cuota1 desc,
+       c0.rol
  -- limit 200
 ;
 
 create view v_distrib_cuota1 as
-select r.desde,
-       r.hasta,
-       count(*) 
-  from qa.v_ultima_simulacion s
-  join avaluo20.contribucion c0 
-        on c0.id_proceso = s.id_catastro
-  join avaluo20.contribucion c1
-        on c1.id_proceso = s.id
-       and c1.rol = c0.rol 
-  join qa.rango r
-        on (r.desde is null or r.desde <= c1.cuota1 - c0.cuota1)
-       and (r.hasta is null or c1.cuota1 - c0.cuota1 < r.hasta)
- group by r.desde,
-       r.hasta
- order by r.desde;
-
-
-create view v_distrib_sag as
 select r.desde,
        r.hasta,
        count(*) 

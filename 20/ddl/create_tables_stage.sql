@@ -76,6 +76,7 @@ create table stg_contribucion -- BRMAECONTOT
     cnt_reav2_neta decimal(20,0),
     cnt_reav2_adic decimal(20,0),
     cnt_reav2_sobretasa decimal(20,0),
+    cnt_reav2_st_0275 decimal(20,0),
     cnt_reav2_tot_sinb decimal(20,0),
     cnt_reav2_tot_pago decimal(20,0),
     cnt_reav2_concepto varchar(1),

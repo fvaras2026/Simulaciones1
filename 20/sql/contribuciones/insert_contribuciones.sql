@@ -75,14 +75,15 @@ begin
            p.manzana,
            p.num_predio,
            p.cod_destino,
-           p.avaluo_total_anterior,
-           p.avaluo_exento_anterior,
-           p.avaluo_total,
-           p.avaluo_exento,
-           p.cuota_comparacion,
-           p.cuota_base,
-           p.cuota_sin_benef_alza_gradual,
-           0.00025                  -- factor contribucion adicional
+           coalesce(cam.factor_actualizacion, 1) * coalesce(cab.factor_actualizacion, 1) * p.avaluo_total_anterior,
+           coalesce(cam.factor_actualizacion, 1) * coalesce(cab.factor_actualizacion, 1) * p.avaluo_exento_anterior,
+           coalesce(cam.factor_actualizacion, 1) * p.avaluo_total,
+           coalesce(cam.factor_actualizacion, 1) * p.avaluo_exento,
+           coalesce(cam.factor_actualizacion, 1) * p.cuota_comparacion,
+           coalesce(cam.factor_actualizacion, 1) * p.cuota_base,
+           coalesce(cam.factor_actualizacion, 1) * p.cuota_sin_benef_alza_gradual,
+           coalesce(cam.factor_actualizacion, 1) 
+               * 0.00025            -- factor contribucion adicional
                * 0.5                -- cuota semestral
                * case when p.cod_destino = 'H' then
                      -- greatest(0, p.avaluo_total - greatest(p.avaluo_exento, s.avaluo_cambio_tasa))
@@ -91,14 +92,22 @@ begin
                      p.avaluo_total - p.avaluo_exento
                  end,
            p.hay_sobretasa,
-           bam.contribucion_neta,
-           bam.contribucion_adicional,
-           bam.contribucion_sobretasa
+           coalesce(cam.factor_actualizacion, 1) * bam.contribucion_neta,
+           coalesce(cam.factor_actualizacion, 1) * bam.contribucion_adicional,
+           coalesce(cam.factor_actualizacion, 1) * bam.contribucion_sobretasa
       from predio p
-      -- join proceso s
-      --       on s.id = p_id_proceso
-      -- join eac e 
-      --       on e.eac = s.eac
+      join proceso s
+            on s.id = p.id_proceso
+      join eac e
+            on e.eac = s.eac
+      join eac eb
+            on eb.eac = p.eac_base
+      left join cambio_moneda cab -- cambio moneda desde eac vigente a eac destino
+            on cab.moneda1 = eb.moneda
+           and cab.moneda2 = e.moneda
+      left join cambio_moneda cam -- cambio moneda desde eac destino a moneda actual
+            on cam.moneda1 = e.moneda
+           and cam.moneda2 = s.moneda
       left join proceso_tasa pt
             on pt.id_proceso = p.id_proceso
            and pt.es_final = 1 

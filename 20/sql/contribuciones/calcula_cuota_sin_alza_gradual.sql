@@ -54,13 +54,12 @@ begin
     update predio pr
       join (
     select p.rol,
-           round(sum(t.tasa * (least(p.avaluo_total, 
-                                     coalesce(t.hasta_avaluo, p.avaluo_total)) 
-                               - greatest(t.desde_avaluo, p.avaluo_exento))
-                )) sin_alza_gradual
+           round(sum(t.tasa 
+                     * (least(p.avaluo_total, 
+                              coalesce(t.hasta_avaluo, p.avaluo_total)) 
+                        - greatest(t.desde_avaluo, p.avaluo_exento))
+                     )) sin_alza_gradual
       from predio p
-      join proceso s
-            on s.id = p.id_proceso
       join proceso_tasa t
             on t.id_proceso = p.id_proceso
            and t.es_final = 1 
@@ -88,13 +87,12 @@ begin
     update predio pr
       join (
     select p.rol,
-           round(sum(t.tasa * (least(p.avaluo_total, 
-                                     coalesce(t.hasta_avaluo, p.avaluo_total)) 
-                               - greatest(t.desde_avaluo, p.avaluo_exento))
-                )) sin_alza_gradual
+           round(sum(t.tasa 
+                     * (least(p.avaluo_total, 
+                              coalesce(t.hasta_avaluo, p.avaluo_total)) 
+                        - greatest(t.desde_avaluo, p.avaluo_exento))
+                     )) sin_alza_gradual
       from predio p
-      join proceso s
-            on s.id = p.id_proceso
       join proceso_tasa t
             on t.id_proceso = p.id_proceso
            and t.es_final = 1 
@@ -107,9 +105,17 @@ begin
        and p.tipo not in ('BC', 'PA')
      group by p.rol) a
             on a.rol = pr.rol
+      join proceso s
+            on s.id = pr.id_proceso
+      join eac
+            on eac.eac = s.eac
+      left join cambio_moneda cam -- cambio moneda desde eac destino a moneda actual
+            on cam.moneda1 = eac.moneda
+           and cam.moneda2 = s.moneda
        set pr.cuota_sin_benef_alza_gradual = coalesce(a.sin_alza_gradual, 0)
                                            * 0.01 -- tasas son porcentajes
                                            * 0.5  -- cuota semestral
+                                           * coalesce(cam.factor_actualizacion, 1)
      where pr.id_proceso = p_id_proceso
        and pr.cod_comuna = p_cod_comuna
        and pr.tipo not in ('BC', 'PA');

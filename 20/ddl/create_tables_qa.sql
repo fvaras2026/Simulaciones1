@@ -26,6 +26,12 @@ create table diferencia(
     index idx_dif(rol)
 );
 
+
+create table qa.dif_contrib(
+    rol varchar(15) not null,
+    primary key (rol)
+);
+
 /*
 create table ultima_simulacion(
     id_proceso mediumint

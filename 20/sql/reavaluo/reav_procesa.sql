@@ -15,6 +15,7 @@ proc_label:
 begin
     declare l_calcula_factor_frente_fondo int;
     declare l_calcula_avaluo_exento_habitacional int;
+    declare l_calcula_cuota_comparacion int;
     declare l_cod_comuna varchar(5);
     declare l_done int default false;
     declare l_cur_comuna cursor for
@@ -38,9 +39,11 @@ begin
     commit;
     
     select calcula_factor_frente_fondo,
-           calcula_avaluo_exento_habitacional
+           calcula_avaluo_exento_habitacional,
+           calcula_cuota_comparacion
       into l_calcula_factor_frente_fondo,
-           l_calcula_avaluo_exento_habitacional
+           l_calcula_avaluo_exento_habitacional,
+           l_calcula_cuota_comparacion
       from proceso
      where id = p_id_proceso;
 
@@ -128,7 +131,11 @@ begin
         call calcula_avaluo_exento(              p_id_proceso, l_calcula_avaluo_exento_habitacional, l_cod_comuna);
         
         -- calcula contribuciones
-        call calcula_cuota_comparacion(          p_id_proceso, l_cod_comuna);
+        if l_calcula_cuota_comparacion = 1 then
+            call calcula_cuota_comparacion(      p_id_proceso, l_cod_comuna);
+        else
+            call registra_cuota_comparacion(     p_id_proceso, l_cod_comuna);
+        end if;
         call calcula_cuota_sin_alza_gradual(     p_id_proceso, l_cod_comuna);
         call calcula_sobretasa(                  p_id_proceso, l_cod_comuna);
         call insert_contribuciones(              p_id_proceso, l_cod_comuna);

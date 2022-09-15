@@ -43,7 +43,8 @@ begin
            moneda,
            avaluo_no_agricola_exencion_total,
            calcula_factor_frente_fondo,
-           calcula_avaluo_exento_habitacional
+           calcula_avaluo_exento_habitacional,
+           calcula_cuota_comparacion
     )
     select 
            eac,
@@ -67,7 +68,8 @@ begin
            moneda,
            avaluo_no_agricola_exencion_total,
            calcula_factor_frente_fondo,
-           calcula_avaluo_exento_habitacional
+           calcula_avaluo_exento_habitacional,
+           calcula_cuota_comparacion
       from proceso
      where id = case when p_tipo = 'test' then p_id_catastro else -1 end;
 

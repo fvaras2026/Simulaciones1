@@ -89,9 +89,9 @@ begin
       join clase cla
             on cla.id_proceso = p_id_proceso
            and cla.cod_clase = lin.cod_clase
-       -- set lin.factor_depreciacion_calc = 1 - least(cla.max_depreciacion / 100, (eac.ano - coalesce(lin.ano_construccion, 0)) * cla.depreciacion / 100)
+       set lin.factor_depreciacion_calc = 1 - least(cla.max_depreciacion / 100, (eac.ano - coalesce(lin.ano_construccion, 0)) * cla.depreciacion / 100)
        -- JCN, 08/08: se considera año 2022 para coincidir con calculo simulacion 0:
-       set lin.factor_depreciacion_calc = 1 - least(cla.max_depreciacion / 100, (2022 - coalesce(lin.ano_construccion, 0)) * cla.depreciacion / 100)
+       -- set lin.factor_depreciacion_calc = 1 - least(cla.max_depreciacion / 100, (2022 - coalesce(lin.ano_construccion, 0)) * cla.depreciacion / 100)
      where lin.id_proceso = p_id_proceso
        and lin.cod_comuna = p_cod_comuna
        and lin.tipo_construccion = 1

@@ -100,6 +100,7 @@ create table proceso
     
     calcula_avaluo_exento_habitacional decimal(1,0) not null default 1,
     calcula_factor_frente_fondo decimal(1,0) not null default 1,
+    calcula_cuota_comparacion decimal(1,0) not null default 1,
     
     primary key (id),
     unique (eac, origen, simulacion)

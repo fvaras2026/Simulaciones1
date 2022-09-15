@@ -7,11 +7,16 @@ select 'id_proceso',
        'rol_cnp',
        'eac_base',
        'tipo',
+       'tipo_sne',
+       'rol_padre',
        'cod_comuna',
        'comuna',
        'cod_direccion_regional',
        'direccion_regional',
        'orden_direccion_regional',
+       'anulacion_sobretasa',
+       'tipo_abandono',
+       'fin_periodo',
        'cod_ah',
        'factor_altura',
        'cod_excepcion',
@@ -21,6 +26,7 @@ select 'id_proceso',
        'num_predio',
        'cod_destino',
        'destino',
+       'cod_ubicacion',
        'superficie',
        'ano_vigencia_desde',
        'ano_vigencia_hasta',
@@ -64,7 +70,13 @@ select 'id_proceso',
        'avaluo_bc',
        'avaluo_bc_prorrateado',
        'factor_actualizacion',
-       'tiene_bien_comun'
+       'tiene_bien_comun',
+       'bc1_rol',
+       'bc1_avaluo',
+       'bc1_factor_prorrateo',
+       'bc2_rol',
+       'bc2_avaluo',
+       'bc2_factor_prorrateo'
 
  union all
 
@@ -75,11 +87,16 @@ select pro.id,
        prc.rol as rol_cnp,
        prc.eac_base,
        prc.tipo,
+       coalesce(prc.tipo_sne, ''),
+       coalesce(prc.rol_padre, ''),
        prc.cod_comuna,
        cmn.nombre_comuna as comuna,
        cmn.cod_direccion_regional,
        dre.nombre_direccion_regional as direccion_regional,
        dre.orden as orden_direccion_regional,
+       coalesce(pre.anulacion_sobretasa, ''),
+       coalesce(pre.tipo_abandono, ''),
+       coalesce(pre.fin_periodo, ''),
        coalesce(prc.cod_ah, ''),
        coalesce(prc.factor_altura, ''),
        coalesce(prc.cod_excepcion, ''),
@@ -89,6 +106,7 @@ select pro.id,
        coalesce(prc.num_predio, ''),
        coalesce(prc.cod_destino, ''),
        coalesce(dep.descripcion, '') destino,
+       coalesce(pre.cod_ubicacion, ''),
        coalesce(prc.superficie, ''),
        coalesce(prc.ano_vigencia_desde, ''),
        coalesce(prc.ano_vigencia_hasta, ''),
@@ -132,7 +150,13 @@ select pro.id,
        0 as avaluo_bc,
        0 as avaluo_bc_prorrateado,
        coalesce(cam.factor_actualizacion, ''),
-       coalesce(prc.tiene_bien_comun, '')
+       coalesce(prc.tiene_bien_comun, ''),
+       '' as bc1_rol,
+       0 as bc1_avaluo,
+       0 as bc1_factor_prorrateo,
+       '' as bc2_rol,
+       0 as bc2_avaluo,
+       0 as bc2_factor_prorrateo
 
   from avaluo20.proceso_export exp
   join avaluo20.proceso pro
@@ -172,11 +196,16 @@ select pro.id,
        pre.rol as rol_cnp,
        pre.eac_base,
        pre.tipo,
+       coalesce(prc.tipo_sne, ''),
+       coalesce(pre.rol_padre, ''),
        pre.cod_comuna,
        cmn.nombre_comuna as comuna,
        cmn.cod_direccion_regional,
        dre.nombre_direccion_regional as direccion_regional,
        dre.orden as orden_direccion_regional,
+       coalesce(pre.anulacion_sobretasa, ''),
+       coalesce(pre.tipo_abandono, ''),
+       coalesce(pre.fin_periodo, ''),
        coalesce(pre.cod_ah, ''),
        coalesce(pre.factor_altura, ''),
        coalesce(pre.cod_excepcion, ''),
@@ -186,6 +215,7 @@ select pro.id,
        coalesce(pre.num_predio, ''),
        coalesce(pre.cod_destino, ''),
        coalesce(dep.descripcion, '') destino,
+       coalesce(pre.cod_ubicacion, ''),
        coalesce(pre.superficie, ''),
        coalesce(pre.ano_vigencia_desde, ''),
        coalesce(pre.ano_vigencia_hasta, ''),
@@ -229,7 +259,13 @@ select pro.id,
        coalesce(pre.avaluo_bc, ''),
        coalesce(pre.avaluo_bc_prorrateado, ''),
        coalesce(cms.factor_actualizacion, ''),
-       coalesce(pre.tiene_bien_comun, '')
+       coalesce(pre.tiene_bien_comun, ''),
+       coalesce(b1.rol, ''),
+       coalesce(b1.avaluo_total, 0),
+       case when b1.rol is null then 0 else bc1.factor_prorrateo end,
+       coalesce(b2.rol, ''),
+       coalesce(b2.avaluo_total, 0),
+       case when b2.rol is null then 0 else bc2.factor_prorrateo end
 
   from avaluo20.proceso_export exp
   join avaluo20.proceso pro
@@ -261,7 +297,36 @@ select pro.id,
   left join avaluo20.cambio_moneda cms -- cambio moneda simulado
         on cms.moneda1 = eac.moneda
        and cms.moneda2 = pro.moneda
+
+  left join avaluo20.bien_comun bc1
+        on bc1.id_proceso = pro.id
+       and bc1.rol_predio = pre.rol
+  left join avaluo20.predio b1
+        on b1.id_proceso = pro.id
+       and b1.rol = bc1.rol_bien_comun
+       and b1.tipo = 'BC'
+  left join avaluo20.bien_comun bc1p
+        on bc1p.id_proceso = pro.id
+       and bc1p.rol_predio = pre.rol
+       and bc1p.rol_bien_comun < bc1.rol_bien_comun
+
+  left join avaluo20.bien_comun bc2
+        on bc2.id_proceso = pro.id
+       and bc2.rol_predio = pre.rol
+       and bc2.rol_bien_comun > bc1.rol_bien_comun
+  left join avaluo20.predio b2
+        on b2.id_proceso = pro.id
+       and b2.rol = bc2.rol_bien_comun
+       and b2.tipo = 'BC'
+  left join avaluo20.bien_comun bc2p
+        on bc2p.id_proceso = pro.id
+       and bc2p.rol_predio = pre.rol
+       and bc2p.rol_bien_comun <> bc1.rol_bien_comun
+       and bc2p.rol_bien_comun < bc2.rol_bien_comun
+
  where pre.ano_vigencia_desde < eac.ano
+   and bc1p.rol_bien_comun is null
+   and bc2p.rol_bien_comun is null
 
  -- order by 3, 5
 
