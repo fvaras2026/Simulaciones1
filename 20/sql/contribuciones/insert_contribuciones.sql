@@ -61,10 +61,12 @@ begin
            avaluo_total,
            avaluo_exento,
            cuota_comparacion,
+           /*
            cuota_base,
            cuota_sin_benef_alza_gradual,
            cuota_adicional_calc,
            hay_sobretasa,
+           */
            cuota_neta_bam,
            cuota_adicional_bam,
            cuota_sobretasa_bam
@@ -79,6 +81,8 @@ begin
            coalesce(cam.factor_actualizacion, 1) * coalesce(cab.factor_actualizacion, 1) * p.avaluo_exento_anterior,
            coalesce(cam.factor_actualizacion, 1) * p.avaluo_total,
            coalesce(cam.factor_actualizacion, 1) * p.avaluo_exento,
+           coalesce(cam.factor_actualizacion, 1) * coalesce(c.cuota2, 0), -- confirmar si corresponde ademas factor cab.factor
+           /*
            coalesce(cam.factor_actualizacion, 1) * p.cuota_comparacion,
            coalesce(cam.factor_actualizacion, 1) * p.cuota_base,
            coalesce(cam.factor_actualizacion, 1) * p.cuota_sin_benef_alza_gradual,
@@ -92,6 +96,7 @@ begin
                      p.avaluo_total - p.avaluo_exento
                  end,
            p.hay_sobretasa,
+           */
            coalesce(cam.factor_actualizacion, 1) * bam.contribucion_neta,
            coalesce(cam.factor_actualizacion, 1) * bam.contribucion_adicional,
            coalesce(cam.factor_actualizacion, 1) * bam.contribucion_sobretasa
@@ -102,18 +107,23 @@ begin
             on e.eac = s.eac
       join eac eb
             on eb.eac = p.eac_base
+      left join contribucion c
+            on c.id_proceso = s.id_catastro
+           and c.rol = p.rol      
       left join cambio_moneda cab -- cambio moneda desde eac vigente a eac destino
             on cab.moneda1 = eb.moneda
            and cab.moneda2 = e.moneda
       left join cambio_moneda cam -- cambio moneda desde eac destino a moneda actual
             on cam.moneda1 = e.moneda
            and cam.moneda2 = s.moneda
+      /*
       left join proceso_tasa pt
             on pt.id_proceso = p.id_proceso
            and pt.es_final = 1 
            and pt.cod_comuna is null
            and pt.cod_destino = 'H'
            and pt.hasta_avaluo is null
+      */
       left join beneficio_adulto_mayor bam
             on bam.id_proceso = p.id_proceso
            and bam.rol = p.rol_actual

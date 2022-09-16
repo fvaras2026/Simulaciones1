@@ -1,12 +1,13 @@
 use avaluo20;
 
 delimiter ;
-drop procedure if exists calcula_sobretasa;
+drop procedure if exists calcula_cuota_base;
+drop procedure if exists registra_cuota_comparacion;
 
 delimiter //
 create 
 -- definer = jnavarro 
-procedure calcula_sobretasa(
+procedure calcula_cuota_base(
     p_id_proceso int,
     p_cod_comuna varchar(5)
 ) modifies sql data
@@ -41,45 +42,34 @@ begin
     --  12 (eriazo - sne) |          X |      1.131 |                                    
     --  14                |      0.933 |      1.088 | 131.591.830 |            47.360.490 |                199.931
 
-    declare l_cuota int;
+    declare l_calcula_avaluo_exento_habitacional int;
 
-    if tarea_cerrada(p_id_proceso, p_cod_comuna, 'calcula_sobretasa') then
+    if tarea_cerrada(p_id_proceso, p_cod_comuna, 'calcula_cuota_base') then
         leave proc_label;
     end if;
 
-    call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_sobretasa');
+    call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_base');
 
-    -- se determina que predios tienen sobretasa
-    update predio p
-      join proceso pr
-            on pr.id = p.id_proceso
+    -- TODO: falta calcular/registrar cont_cuota1_concepto, cont_cuota2_concepto
+
+    call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_base, update contribucion.cuota_base');
+
+    update contribucion c
+      join proceso s
+            on s.id = p_id_proceso
       join eac
-            on eac.eac = pr.eac
-      join brtmpnosne s
-            on s.id_proceso = p_id_proceso
-           -- TODO: confirmar uso de p.rol_actual (y no CNP)
-           and s.rol = p.rol_actual
-      left join brsimsobretasa n
-            on n.id_proceso = p_id_proceso
-           and n.rol = p.rol 
-       set p.hay_sobretasa = 1
-     where p.id_proceso = p_id_proceso
-       and p.cod_comuna = p_cod_comuna
-       and p.cod_ubicacion = 'U'
-       and n.id_proceso is null
-       and not ((coalesce(p.anulacion_sobretasa, '_') like '%T%' or
-                 coalesce(p.anulacion_sobretasa, '_') like '%U%'
-                ) 
-                and (p.tipo = 'BC' or coalesce(p.tiene_bien_comun, 0) = 1)
-               ) 
-       and not ((coalesce(p.tipo_abandono, '_') like '%F%' or
-                 coalesce(p.tipo_abandono, '_') like '%S%'
-                ) 
-                and (coalesce(p.fin_periodo, 0) = 0 or p.fin_periodo > eac.ano * 10)
-               ) 
-       ;
-
-    call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_sobretasa');
+            on eac.eac = s.eac
+      left join cambio_moneda cam -- cambio moneda desde eac destino a moneda actual
+            on cam.moneda1 = eac.moneda
+           and cam.moneda2 = s.moneda
+       -- set p.cuota_base = greatest(p.cuota_comparacion, s.cuota_base_minima * s.ipc_desde_creacion)
+       set c.cuota_base = greatest(c.cuota_comparacion, 
+                                   s.cuota_base_minima * coalesce(cam.factor_actualizacion, 1))
+     where c.id_proceso = p_id_proceso
+       and c.cod_comuna = p_cod_comuna;
+    
+    call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_base, update contribucion.cuota_base');
+    call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_base');
 end;
 //
 

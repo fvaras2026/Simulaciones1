@@ -48,10 +48,13 @@ begin
 
     call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_sin_alza_gradual');
 
-    call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_sin_alza_gradual, update predio.cuota_sin_benef_alza_gradual, general');
+    call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_sin_alza_gradual, update contribucion.cuota_sin_benef_alza_gradual, general');
 
+    -- TODO: ver si hay que actualizar los rangos de tasas con IPC
+    --       para avaluo SNE da lo mismo, solo hay una tasa
+    
     -- cuota sin beneficio de alza gradual para destino general
-    update predio pr
+    update contribucion c
       join (
     select p.rol,
            round(sum(t.tasa 
@@ -59,7 +62,7 @@ begin
                               coalesce(t.hasta_avaluo, p.avaluo_total)) 
                         - greatest(t.desde_avaluo, p.avaluo_exento))
                      )) sin_alza_gradual
-      from predio p
+      from contribucion p
       join proceso_tasa t
             on t.id_proceso = p.id_proceso
            and t.es_final = 1 
@@ -69,22 +72,20 @@ begin
            and (t.hasta_avaluo is null or t.hasta_avaluo > p.avaluo_exento)
      where p.id_proceso = p_id_proceso
        and p.cod_comuna = p_cod_comuna
-       and p.tipo not in ('BC', 'PA')
      group by p.rol) a
-            on a.rol = pr.rol
-       set pr.cuota_sin_benef_alza_gradual = coalesce(a.sin_alza_gradual, 0)
-                                           * 0.01 -- tasas son porcentajes
-                                           * 0.5  -- cuota semestral
-     where pr.id_proceso = p_id_proceso
-       and pr.cod_comuna = p_cod_comuna
-       and pr.tipo not in ('BC', 'PA');
+            on a.rol = c.rol
+       set c.cuota_sin_benef_alza_gradual = coalesce(a.sin_alza_gradual, 0)
+                                          * 0.01 -- tasas son porcentajes
+                                          * 0.5  -- cuota semestral
+     where c.id_proceso = p_id_proceso
+       and c.cod_comuna = p_cod_comuna;
 
-    call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_sin_alza_gradual, update predio.cuota_sin_benef_alza_gradual, general');
+    call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_sin_alza_gradual, update contribucion.cuota_sin_benef_alza_gradual, general');
 
-    call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_sin_alza_gradual, update predio.cuota_sin_benef_alza_gradual, particular');
+    call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_sin_alza_gradual, update contribucion.cuota_sin_benef_alza_gradual, particular');
 
     -- cuota sin beneficio de alza gradual para destino particular
-    update predio pr
+    update contribucion c
       join (
     select p.rol,
            round(sum(t.tasa 
@@ -92,7 +93,7 @@ begin
                               coalesce(t.hasta_avaluo, p.avaluo_total)) 
                         - greatest(t.desde_avaluo, p.avaluo_exento))
                      )) sin_alza_gradual
-      from predio p
+      from contribucion p
       join proceso_tasa t
             on t.id_proceso = p.id_proceso
            and t.es_final = 1 
@@ -102,25 +103,15 @@ begin
            and (t.hasta_avaluo is null or t.hasta_avaluo > p.avaluo_exento)
      where p.id_proceso = p_id_proceso
        and p.cod_comuna = p_cod_comuna
-       and p.tipo not in ('BC', 'PA')
      group by p.rol) a
-            on a.rol = pr.rol
-      join proceso s
-            on s.id = pr.id_proceso
-      join eac
-            on eac.eac = s.eac
-      left join cambio_moneda cam -- cambio moneda desde eac destino a moneda actual
-            on cam.moneda1 = eac.moneda
-           and cam.moneda2 = s.moneda
-       set pr.cuota_sin_benef_alza_gradual = coalesce(a.sin_alza_gradual, 0)
-                                           * 0.01 -- tasas son porcentajes
-                                           * 0.5  -- cuota semestral
-                                           * coalesce(cam.factor_actualizacion, 1)
-     where pr.id_proceso = p_id_proceso
-       and pr.cod_comuna = p_cod_comuna
-       and pr.tipo not in ('BC', 'PA');
+            on a.rol = c.rol
+       set c.cuota_sin_benef_alza_gradual = coalesce(a.sin_alza_gradual, 0)
+                                          * 0.01 -- tasas son porcentajes
+                                          * 0.5  -- cuota semestral
+     where c.id_proceso = p_id_proceso
+       and c.cod_comuna = p_cod_comuna;
 
-    call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_sin_alza_gradual, update predio.cuota_sin_benef_alza_gradual, particular');
+    call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_sin_alza_gradual, update contribucion.cuota_sin_benef_alza_gradual, particular');
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_sin_alza_gradual');
 end;
 //

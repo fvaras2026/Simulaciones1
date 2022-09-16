@@ -131,14 +131,13 @@ begin
         call calcula_avaluo_exento(              p_id_proceso, l_calcula_avaluo_exento_habitacional, l_cod_comuna);
         
         -- calcula contribuciones
+        call insert_contribuciones(              p_id_proceso, l_cod_comuna);
         if l_calcula_cuota_comparacion = 1 then
             call calcula_cuota_comparacion(      p_id_proceso, l_cod_comuna);
-        else
-            call registra_cuota_comparacion(     p_id_proceso, l_cod_comuna);
         end if;
+        call calcula_cuota_base(                 p_id_proceso, l_cod_comuna);
         call calcula_cuota_sin_alza_gradual(     p_id_proceso, l_cod_comuna);
-        call calcula_sobretasa(                  p_id_proceso, l_cod_comuna);
-        call insert_contribuciones(              p_id_proceso, l_cod_comuna);
+        call calcula_cuota_adicional(            p_id_proceso, l_cod_comuna);
 
         -- completa informacion de predios para reportes SAS
         call registra_ah_predios_comuna(         p_id_proceso, l_cod_comuna);

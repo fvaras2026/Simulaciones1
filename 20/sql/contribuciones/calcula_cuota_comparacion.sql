@@ -55,6 +55,8 @@ begin
     -- TODO: ordenar! el ideal es actualizar vigente a moneda de EAC, y operar con moneda de EAC;
     --       luego, al pasar de tabla predio a contribucion se actualiza a moneda en curso (proceso.moneda)
     
+    -- TODO: actualizar! (por ahora me preocupo de version que registra la cuota anterior)
+    
     call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_comparacion, update predio.avaluo_anterior_ajustado');
 
     update predio p
