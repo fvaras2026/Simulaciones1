@@ -7,7 +7,7 @@ drop view if exists qa.v_dif_contrib cascade;
 drop view if exists qa.v_distrib_cuota1 cascade;
 
 create view v_contrib as
-select '' as situacion,
+select inf.situacion,
        c.nombre_comuna,
        p.manzana,
        p.num_predio,
@@ -40,12 +40,13 @@ select '' as situacion,
 	     as avaluo_exento_ajustado,
 	   p.tipo_avaluo_exento,
        t.tasa,
-       round(round(s.cuota_base_minima) * coalesce(cam.factor_actualizacion, 1)),
+       s.cuota_base_minima,
        coalesce(cam.factor_actualizacion, 1) as factor_actualizacion,
 
-       p.cuota_comparacion,
-       p.cuota_base,
-       p.cuota_sin_benef_alza_gradual,
+       c0.cuota2 cuota_anterior,
+       c1.cuota_comparacion,
+       c1.cuota_base,
+       c1.cuota_sin_benef_alza_gradual,
        c1.cuota_adicional,
        c1.hay_sobretasa,
        c1.cuota_sobretasa,
@@ -62,6 +63,8 @@ select '' as situacion,
   join avaluo20.predio p
         on p.id_proceso = s.id
        and p.rol = c1.rol
+  join qa.predio_informe inf
+        on inf.rol = p.rol
 
   -- ojo, falta incluir tasa 0 para comunas excluidas,
   -- no basta con un or sobre t.cod_comuna, 
@@ -84,9 +87,12 @@ select '' as situacion,
   left join avaluo20.cambio_moneda cam
         on cam.moneda1 = eac.moneda
        and cam.moneda2 = s.moneda
+  left join avaluo20.contribucion c0
+        on c0.id_proceso = s.id_catastro
+       and c0.rol = c1.rol          
        
- order by 2, 3, 4
- limit 200
+ order by 1, 2, 3, 4
+ -- limit 200
 ;
 
 create view v_dif_contrib as

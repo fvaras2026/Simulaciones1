@@ -32,6 +32,12 @@ create table qa.dif_contrib(
     primary key (rol)
 );
 
+create table qa.predio_informe(
+    situacion varchar(100),
+    rol varchar(15) not null,
+    primary key (situacion, rol)
+);
+
 /*
 create table ultima_simulacion(
     id_proceso mediumint

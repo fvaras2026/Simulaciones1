@@ -65,8 +65,8 @@ begin
            cuota_base,
            cuota_sin_benef_alza_gradual,
            cuota_adicional_calc,
-           hay_sobretasa,
            */
+           hay_sobretasa,
            cuota_neta_bam,
            cuota_adicional_bam,
            cuota_sobretasa_bam
@@ -77,8 +77,8 @@ begin
            p.manzana,
            p.num_predio,
            p.cod_destino,
-           coalesce(cam.factor_actualizacion, 1) * coalesce(cab.factor_actualizacion, 1) * p.avaluo_total_anterior,
-           coalesce(cam.factor_actualizacion, 1) * coalesce(cab.factor_actualizacion, 1) * p.avaluo_exento_anterior,
+           coalesce(cam.factor_actualizacion, 1) * round(coalesce(cab.factor_actualizacion, 1) * p.avaluo_total_anterior),
+           coalesce(cam.factor_actualizacion, 1) * round(coalesce(cab.factor_actualizacion, 1) * p.avaluo_exento_anterior),
            coalesce(cam.factor_actualizacion, 1) * p.avaluo_total,
            coalesce(cam.factor_actualizacion, 1) * p.avaluo_exento,
            coalesce(cam.factor_actualizacion, 1) * coalesce(c.cuota2, 0), -- confirmar si corresponde ademas factor cab.factor
@@ -97,6 +97,23 @@ begin
                  end,
            p.hay_sobretasa,
            */
+ 
+           case when sne.id_proceso is not null
+                 and n.id_proceso is null
+                 and p.cod_ubicacion = 'U'
+                 and not ((coalesce(p.anulacion_sobretasa, '_') like '%T%' or
+                           coalesce(p.anulacion_sobretasa, '_') like '%U%'
+                          ) 
+                          and (p.tipo = 'BC' or coalesce(p.tiene_bien_comun, 0) = 1)
+                         ) 
+                 and not ((coalesce(p.tipo_abandono, '_') like '%F%' or
+                           coalesce(p.tipo_abandono, '_') like '%S%'
+                          ) 
+                          and (coalesce(p.fin_periodo, 0) = 0 or p.fin_periodo >= e.ano * 10 + 1) -- TODO: confirmar, flexibilizar el semestre!!
+                         )
+               then 1 
+               else 0
+           end,
            coalesce(cam.factor_actualizacion, 1) * bam.contribucion_neta,
            coalesce(cam.factor_actualizacion, 1) * bam.contribucion_adicional,
            coalesce(cam.factor_actualizacion, 1) * bam.contribucion_sobretasa
@@ -127,6 +144,12 @@ begin
       left join beneficio_adulto_mayor bam
             on bam.id_proceso = p.id_proceso
            and bam.rol = p.rol_actual
+      left join brtmpnosne sne
+            on sne.id_proceso = p.id_proceso
+           and sne.rol = p.rol 
+      left join brsimsobretasa n
+            on n.id_proceso = p.id_proceso
+           and n.rol = p.rol 
      where p.id_proceso = p_id_proceso
        and p.cod_comuna = p_cod_comuna
        and p.tipo not in ('BC', 'PA');

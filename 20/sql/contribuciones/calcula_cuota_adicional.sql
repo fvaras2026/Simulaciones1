@@ -2,7 +2,6 @@ use avaluo20;
 
 delimiter ;
 drop procedure if exists calcula_cuota_adicional;
-drop procedure if exists calcula_sobretasa;
 
 delimiter //
 create 
@@ -44,37 +43,21 @@ begin
 
     declare l_cuota int;
 
-    if tarea_cerrada(p_id_proceso, p_cod_comuna, 'calcula_cuota_adicional') then
+    if tarea_cerrada(p_id_proceso, p_cod_comuna, 'calcula_sobretasa') then
         leave proc_label;
     end if;
 
-    call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_adicional');
+    call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_sobretasa');
 
-    -- se determina que predios tienen sobretasa
+    -- se determina monto de cuota adicional
     update contribucion c
-      join predio p
-            on p.id_proceso = c.id_proceso
-           and p.rol = c.rol
-           and p.cod_ubicacion = 'U'
-      join proceso pr
-            on pr.id = p.id_proceso
-      join eac
-            on eac.eac = pr.eac
-      join brtmpnosne s
-            on s.id_proceso = p_id_proceso
-           -- TODO: confirmar uso de p.rol_actual (y no CNP)
-           and s.rol = p.rol_actual
       left join proceso_tasa pt
             on pt.id_proceso = c.id_proceso
            and pt.es_final = 1 
            and pt.cod_comuna is null
            and pt.cod_destino = 'H'
            and pt.hasta_avaluo is null
-      left join brsimsobretasa n
-            on n.id_proceso = p_id_proceso
-           and n.rol = p.rol 
-       set c.hay_sobretasa = 1,
-           c.cuota_adicional_calc = 
+       set c.cuota_adicional_calc = 
                  0.00025            -- factor contribucion adicional
                * 0.5                -- cuota semestral
                * case when c.cod_destino = 'H' then
@@ -83,21 +66,9 @@ begin
                      c.avaluo_total - c.avaluo_exento
                  end
      where c.id_proceso = p_id_proceso
-       and c.cod_comuna = p_cod_comuna
-       and n.id_proceso is null
-       and not ((coalesce(p.anulacion_sobretasa, '_') like '%T%' or
-                 coalesce(p.anulacion_sobretasa, '_') like '%U%'
-                ) 
-                and (p.tipo = 'BC' or coalesce(p.tiene_bien_comun, 0) = 1)
-               ) 
-       and not ((coalesce(p.tipo_abandono, '_') like '%F%' or
-                 coalesce(p.tipo_abandono, '_') like '%S%'
-                ) 
-                and (coalesce(p.fin_periodo, 0) = 0 or p.fin_periodo > eac.ano * 10)
-               ) 
-       ;
+       and c.cod_comuna = p_cod_comuna;
 
-    call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_adicional');
+    call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_sobretasa');
 end;
 //
 
