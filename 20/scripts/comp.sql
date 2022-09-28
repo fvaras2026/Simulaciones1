@@ -19,6 +19,7 @@ source sql/contribuciones/calcula_cuota_base.sql;
 source sql/contribuciones/calcula_cuota_comparacion.sql;
 source sql/contribuciones/calcula_cuota_sin_alza_gradual.sql;
 source sql/contribuciones/insert_contribuciones.sql;
+source sql/contribuciones/procesa_contribuciones.sql;
 source sql/general/comuna_por_procesar.sql;
 source sql/general/debug.sql;
 source sql/general/tareas.sql;

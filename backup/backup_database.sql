@@ -1,1 +1,2 @@
-mysqldump -u root -p avaluo > avaluo_20220517.sql
+mysqldump -u root -p avaluo20 > avaluo_20220921.sql
+

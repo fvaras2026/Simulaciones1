@@ -240,6 +240,42 @@ create table linea
     factor_guia_terreno_ext decimal(5,2),
     factor_guia_terreno decimal(5,2) as (coalesce(factor_guia_terreno_ext, factor_guia_terreno_calc, 1)),
 
+    usa_factor_excepcion decimal(1,0) as 
+        (case when tipo_terreno = 0 then 0
+              when factor_excepcion > 1 then 1
+              when factor_excepcion = 1 then 0
+              when factor_excepcion < factor_frente_fondo_sup then 1
+              else 0
+         end),
+
+    usa_factor_frente_fondo decimal(1,0) as 
+        (case when tipo_terreno = 0 then 0
+              when factor_excepcion > 1 then 0
+              when factor_excepcion < factor_frente_fondo_sup then 0
+              when factor_frente_fondo = 1 then 0
+              else 1
+         end),
+
+    usa_factor_superficie decimal(1,0) as 
+        (case when tipo_terreno = 0 then 0
+              when factor_excepcion > 1 then 0
+              when factor_excepcion < factor_frente_fondo_sup then 0
+              when factor_superficie = 1 then 0
+              else 1
+         end),
+
+    factor_terreno_utilizado varchar(3) as
+        (case when tipo_terreno = 0 then null
+              when coalesce(factor_excepcion, 1) = 1 
+                   and coalesce(factor_frente_fondo, 1) = 1
+                   and coalesce(factor_superficie, 1) = 1
+                   then null
+              when factor_excepcion > 1 then 'exc'
+              when factor_excepcion = 1 then 'ffs'
+              when factor_excepcion < factor_frente_fondo_sup then 'exc'
+              else 'ffs'
+         end),
+
     -- coeficiente_corrector
     factor_corrector_terreno_calc decimal(5,2) as (case when factor_excepcion > 1 
                                                         then factor_excepcion * factor_altura 

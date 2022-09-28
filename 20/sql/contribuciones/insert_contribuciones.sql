@@ -95,7 +95,6 @@ begin
                  else
                      p.avaluo_total - p.avaluo_exento
                  end,
-           p.hay_sobretasa,
            */
  
            case when sne.id_proceso is not null
