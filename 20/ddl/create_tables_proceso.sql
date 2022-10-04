@@ -9,6 +9,23 @@ drop table if exists eac_base cascade;
 drop table if exists eac cascade;
 drop table if exists cambio_moneda cascade;
 
+-- create functions
+drop function if exists nombre_moneda;
+
+delimiter //
+
+create 
+-- definer = jnavarro 
+function nombre_moneda(
+    moneda int
+) returns varchar(6) deterministic
+begin
+    return concat(cast((moneda div 10) as char(4)), '/', cast((moneda mod 10) as char(1)));
+end;
+//
+
+delimiter ;
+
 -- create tables
 
 create table eac
@@ -53,7 +70,9 @@ create table eac_operacion
 create table cambio_moneda
 (
     moneda1 mediumint not null,
+    moneda1_nombre varchar(6) as (concat(cast((moneda1 div 10) as char(4)), '/', cast((moneda1 mod 10) as char(1)))),
     moneda2 mediumint not null,
+    moneda2_nombre varchar(6) as (concat(cast((moneda2 div 10) as char(4)), '/', cast((moneda2 mod 10) as char(1)))),
     factor_actualizacion decimal(7,6) not null,
     primary key (moneda1, moneda2)
 );
@@ -101,7 +120,9 @@ create table proceso
     calcula_avaluo_exento_habitacional decimal(1,0) not null default 1,
     calcula_factor_frente_fondo decimal(1,0) not null default 1,
     calcula_cuota_comparacion decimal(1,0) not null default 1,
-    
+
+    nombre varchar(110) as (concat(cast(cast(s.simulacion as decimal) as char(10)), ' - ', descripcion)),
+
     primary key (id),
     unique (eac, origen, simulacion)
 );
@@ -135,6 +156,10 @@ create table tarea
     duracion int as (round(timestampdiff(microsecond, inicio, fin) / 1000)),
     primary key (id),
     unique (id_proceso, cod_comuna, tarea)
+);
+
+create table ultima_simulacion(
+    id_proceso mediumint
 );
 
 

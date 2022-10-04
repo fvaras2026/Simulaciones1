@@ -69,6 +69,11 @@ create table contribucion
     cuota_adicional_bam decimal(20,0),
     cuota_sobretasa_bam decimal(20,0),
 
+    alza_gradual1_aplica decimal(1,0) as (
+        case
+            when coalesce(cuota_sin_benef_alza_gradual, 0) <= coalesce(cuota_base, 0) * 1.25 then 0 else 1
+        end),
+    
     cuota_neta1_calc decimal(20,0) as (    
         least(coalesce(cuota_sin_benef_alza_gradual, 0), coalesce(cuota_base, 0) * 1.25)),
 
@@ -97,19 +102,36 @@ create table contribucion
     
     cuota_sobretasa_0275 decimal(20,0),
 
-    cuota1_concepto varchar(1), -- concepto giro (1=sin beneficio, 2=alza gradual, 3=BAM)
-
+    cuota1_concepto_calc varchar(1) as (
+        case when bam_aplica = 1 then '3'
+             when alza_gradual1_aplica = 1 then '2'
+             else '1'
+        end),
+    cuota1_concepto_ext varchar(1), -- concepto giro (1=sin beneficio, 2=alza gradual, 3=BAM)
+    cuota1_concepto varchar(1) as (coalesce(cuota1_concepto_ext, cuota1_concepto_calc)),
+        
     cuota1_calc decimal(20,0) as (coalesce(cuota_neta1, 0) + coalesce(cuota_adicional, 0) + coalesce(cuota_sobretasa, 0)),
     cuota1_ext decimal(20,0),
     cuota1 decimal(20,0) as (coalesce(cuota1_ext, cuota1_calc)),
 
+    alza_gradual2_aplica decimal(1,0) as (
+        case
+            when coalesce(cuota_sin_benef_alza_gradual, 0) <= coalesce(cuota_neta1_ext, cuota_neta1_calc) * 1.1 then 0 else 1
+        end),
+    
     cuota_neta2_calc decimal(20,0) as (
            least(cuota_sin_benef_alza_gradual, coalesce(cuota_neta1_ext, cuota_neta1_calc) * 1.1)), 
 
     cuota_neta2_ext decimal(20,0),
     cuota_neta2 decimal(20,0) as (coalesce(cuota_neta2_ext, cuota_neta2_calc)),
 
-    cuota2_concepto varchar(1), -- concepto giro (1=sin beneficio, 2=alza gradual, 3=BAM)
+    cuota2_concepto_calc varchar(1) as (
+        case when bam_aplica = 1 then '3'
+             when alza_gradual2_aplica = 1 then '2'
+             else '1'
+        end),
+    cuota2_concepto_ext varchar(1), -- concepto giro (1=sin beneficio, 2=alza gradual, 3=BAM)
+    cuota2_concepto varchar(1) as (coalesce(cuota2_concepto_ext, cuota2_concepto_calc)),
     
     cuota2_calc decimal(20,0) as (cuota_neta2 + coalesce(cuota_sobretasa_ext, cuota_sobretasa_calc)),
     cuota2_ext decimal(20,0),
@@ -270,6 +292,7 @@ create table linea
                    and coalesce(factor_frente_fondo, 1) = 1
                    and coalesce(factor_superficie, 1) = 1
                    then null
+              when factor_excepcion = factor_frente_fondo_sup then 'dos'
               when factor_excepcion > 1 then 'exc'
               when factor_excepcion = 1 then 'ffs'
               when factor_excepcion < factor_frente_fondo_sup then 'exc'
@@ -359,6 +382,8 @@ create table predio
     direccion varchar(100),
     propietario varchar(100),
     rut_propietario varchar(20),
+    rut_propietario_num varchar(20) as (left(rut_propietario, length(rut_propietario) - 2)),
+    rut_propietario_dv varchar(1) as (case when trim(rut_propietario) = '-' then ' ' else right(rut_propietario, 1) end),
     tipo_camino varchar(25),
     distancia_camino mediumint,
     eac_base varchar(10),
@@ -389,6 +414,14 @@ create table predio
              when factor_exencion1 then cod_exencion1
              when factor_exencion2 then cod_exencion2
              when factor_exencion_ext then cod_exencion_ext
+             else null
+        end),
+    ano_exencion decimal(4,0) as (
+        case factor_exencion
+             when 0 then null
+             when factor_exencion1 then ano_exencion1
+             when factor_exencion2 then ano_exencion2
+             when factor_exencion_ext then null
              else null
         end),
     otro varchar(4),
@@ -496,6 +529,8 @@ create table predio
     afecto decimal(1,0) as (case when avaluo_afecto > 0 then 1 else 0 end),
 
     tipo_sne varchar(5),
+    
+    es_sne decimal(1,0) as (case when tipo_sne in ('PA', 'PL', 'SNE') then 1 else 0 end),
 
     hay_reavaluo decimal(1,0),
     anulacion_sobretasa varchar(5),

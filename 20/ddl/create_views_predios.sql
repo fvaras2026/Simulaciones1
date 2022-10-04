@@ -78,7 +78,7 @@ select p.id_proceso,
            else p.tipo
        end tipo,
        cast(substring(p.rol_padre, 11, 5) as unsigned) padre,
-       l.num_linea,
+       lt.num_linea,
        p.cod_destino,
        d.descripcion destino,
        p.cod_ubicacion,
@@ -87,22 +87,23 @@ select p.id_proceso,
        p.anulacion_sobretasa,
        p.tipo_abandono,
        p.fin_periodo,
-       lc.factor_altura factor_altura_ant,
-       lc.cod_excepcion cod_excepcion_ant,
-       lc.factor_excepcion factor_excepcion_ant,
-       lc.factor_frente_fondo factor_frente_fondo_ant,
-       lc.factor_superficie factor_superficie_ant,
-       lc.factor_guia_terreno factor_guia_terreno_ant,
-       lc.factor_corrector_terreno factor_corrector_terreno_ant,
-       lc.factor_terreno_utilizado factor_terreno_utilizado_ant,
-       l.factor_altura,
-       l.cod_excepcion,
-       l.factor_excepcion,
-       l.factor_frente_fondo,
-       l.factor_superficie,
-       l.factor_guia_terreno,
-       l.factor_corrector_terreno,
-       l.factor_terreno_utilizado,
+       ltc.factor_altura factor_altura_ant,
+       ltc.cod_excepcion cod_excepcion_ant,
+       ltc.factor_excepcion factor_excepcion_ant,
+       ltc.factor_frente_fondo factor_frente_fondo_ant,
+       ltc.factor_superficie factor_superficie_ant,
+       ltc.factor_guia_terreno factor_guia_terreno_ant,
+       ltc.factor_corrector_terreno factor_corrector_terreno_ant,
+       ltc.factor_terreno_utilizado factor_terreno_utilizado_ant,
+       lt.factor_altura,
+       lt.cod_excepcion,
+       lt.factor_excepcion,
+       lt.factor_frente_fondo,
+       lt.factor_superficie,
+       lt.factor_guia_terreno,
+       lt.factor_corrector_terreno,
+       lt.factor_terreno_utilizado,
+       min(lc.num_linea) num_linea_comercial,
        p.avaluo_terreno_anterior,
        p.avaluo_terreno,
        p.avaluo_construccion_anterior,
@@ -164,27 +165,33 @@ select p.id_proceso,
         on cam.moneda1 = eac.moneda
        and cam.moneda2 = s.moneda
        
-  left join linea l
-        on l.id_proceso = p.id_proceso
-       and l.rol = p.rol
-       and l.tipo_terreno = 1
+  left join linea lt
+        on lt.id_proceso = p.id_proceso
+       and lt.rol = p.rol
+       and lt.tipo_terreno = 1
+
+  left join linea ltc
+        on ltc.id_proceso = s.id_catastro
+       and ltc.rol = p.rol
+       and ltc.tipo_terreno = 1
+       and ltc.num_linea = lt.num_linea
+
+  left join linea lt0
+        on lt0.id_proceso = p.id_proceso
+       and lt0.rol = p.rol
+       and lt0.tipo_terreno = lt.tipo_terreno
+       and lt0.num_linea < lt.num_linea
 
   left join linea lc
-        on lc.id_proceso = s.id_catastro
+        on lc.id_proceso = p.id_proceso
        and lc.rol = p.rol
-       and lc.tipo_terreno = 1
-       and lc.num_linea = l.num_linea
+       and lc.tipo_construccion = 1
+       and (coalesce(lc.factor_guia_comercial, 1) <> 1 or coalesce(lc.factor_corrector_comercial, 1) <> 1)
 
-  left join linea l0
-        on l0.id_proceso = p.id_proceso
-       and l0.rol = p.rol
-       and l0.tipo_terreno = l.tipo_terreno
-       and l0.num_linea < l.num_linea
-       
  where p.ano_vigencia_desde < eac.ano
    and bc1p.rol_bien_comun is null
    and bc2p.rol_bien_comun is null
-   and l0.id_proceso is null
+   and lt0.id_proceso is null
  
  --   and p.id_proceso = 331
  --   and c.nombre_comuna = 'SANTIAGO CENTRO'
@@ -204,7 +211,7 @@ group by p.id_proceso,
            else p.tipo
        end,
        cast(substring(p.rol_padre, 11, 5) as unsigned),
-       l.num_linea,
+       lt.num_linea,
        p.cod_destino,
        d.descripcion,
        p.cod_ubicacion,
@@ -213,22 +220,22 @@ group by p.id_proceso,
        p.anulacion_sobretasa,
        p.tipo_abandono,
        p.fin_periodo,
-       lc.factor_altura,
-       lc.cod_excepcion,
-       lc.factor_excepcion,
-       lc.factor_frente_fondo,
-       lc.factor_superficie,
-       lc.factor_guia_terreno,
-       lc.factor_corrector_terreno,
-       lc.factor_terreno_utilizado,
-       l.factor_altura,
-       l.cod_excepcion,
-       l.factor_excepcion,
-       l.factor_frente_fondo,
-       l.factor_superficie,
-       l.factor_guia_terreno,
-       l.factor_corrector_terreno,
-       l.factor_terreno_utilizado,
+       ltc.factor_altura,
+       ltc.cod_excepcion,
+       ltc.factor_excepcion,
+       ltc.factor_frente_fondo,
+       ltc.factor_superficie,
+       ltc.factor_guia_terreno,
+       ltc.factor_corrector_terreno,
+       ltc.factor_terreno_utilizado,
+       lt.factor_altura,
+       lt.cod_excepcion,
+       lt.factor_excepcion,
+       lt.factor_frente_fondo,
+       lt.factor_superficie,
+       lt.factor_guia_terreno,
+       lt.factor_corrector_terreno,
+       lt.factor_terreno_utilizado,
        p.avaluo_terreno_anterior,
        p.avaluo_terreno,
        p.avaluo_construccion_anterior,

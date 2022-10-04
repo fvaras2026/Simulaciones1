@@ -38,12 +38,6 @@ create table qa.predio_informe(
     primary key (situacion, rol)
 );
 
-/*
-create table ultima_simulacion(
-    id_proceso mediumint
-);
-*/
-
 insert into qa.diferencia(
        id_proceso_1,
        id_proceso_2,

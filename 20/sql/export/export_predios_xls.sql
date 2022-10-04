@@ -84,11 +84,13 @@ select cod_comuna,
        coalesce(factor_corrector_terreno_ant, ''),
        coalesce(factor_corrector_terreno, ''),
        case factor_terreno_utilizado_ant 
+           when 'dos' then 'caso excepcional, frente fondo * superficie'
            when 'exc' then 'caso excepcional'
            when 'ffs' then 'frente fondo * superficie'
            else ''
        end,
        case factor_terreno_utilizado
+           when 'dos' then 'caso excepcional, frente fondo * superficie'
            when 'exc' then 'caso excepcional'
            when 'ffs' then 'frente fondo * superficie'
            else ''
@@ -114,7 +116,7 @@ select cod_comuna,
        coalesce(f_rea_con, 1)
 
   from v_detalle_predios
- -- where id_proceso in (select id from qa.v_ultima_simulacion)
+ -- where id_proceso in (select id from v_ultima_simulacion)
  where id_proceso = 334
 
   -- into outfile 'export/predios_detalle_sim0_dep2022.csv' 

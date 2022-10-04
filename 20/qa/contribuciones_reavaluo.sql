@@ -70,3 +70,72 @@ select 20 version,
         coalesce(x20.concepto_cuota1, -1) != coalesce(x10.concepto_cuota1, -1) or
         coalesce(x20.concepto_cuota2, -1) != coalesce(x10.concepto_cuota2, -1))
  order by 1;
+
+use avaluo20;
+select dr.nombre_direccion_regional,
+       count(*),
+       sum(c.cuota_comparacion) cuota_comparacion,
+       sum(round(c0.cuota_neta1 * 1.071)) cuota_neta1_vigente,
+       sum(c.cuota_neta1) cuota_neta1_simulacion,
+       sum(coalesce(c.cuota_neta1, 0) - round(coalesce(c0.cuota_neta1, 0) * 1.071)) dif,
+       sum(round(c0.cuota1 * 1.071)) cuota1_vigente,
+       sum(c.cuota1) cuota1_simulacion,
+       sum(round(p0.avaluo_total * 1.071)) avaluo_vigente,
+       sum(round(p.avaluo_total * 1.071)) avaluo_simulacion,
+       sum(round(p.avaluo_total * 1.071)) - sum(round(p0.avaluo_total * 1.071)) dif_avaluo
+  from proceso s
+  join predio p
+        on p.id_proceso = s.id
+       and p.ano_vigencia_desde < 2023
+       and p.num_predio < '70000'
+  join contribucion c
+        on c.id_proceso = p.id_proceso
+       and c.rol = p.rol
+  left join predio p0
+        on p0.id_proceso = s.id_catastro
+       and p0.rol = p.rol
+  left join contribucion c0
+        on c0.id_proceso = s.id_catastro
+       and c0.rol = p.rol
+  join comuna cmn
+        on cmn.cod_comuna = c.cod_comuna
+  join direccion_regional dr
+        on dr.cod_direccion_regional = cmn.cod_direccion_regional
+ where s.id = 331
+ group by dr.nombre_direccion_regional
+ order by 1;
+ 
+use avaluo20;
+select * from proceso;
+
+select rol,
+       cuota1_concepto
+  from contribucion
+ where id_proceso in (331, 332, 333, 334)
+   and rol = '011010002200016';
+   
+select r.nombre_direccion_regional direccion_regional,
+       c.nombre_comuna comuna
+  from comuna c
+  join direccion_regional r
+        on r.cod_direccion_regional = c.cod_direccion_regional
+ order by 1, 2
+  into outfile 'export/comunas.csv' 
+fields terminated by ',' 
+ lines terminated by '\n';
+
+select distinct
+       p.id_proceso,
+       p.eac_base
+  from proceso s
+  join eac e
+        on e.eac = s.eac
+  join predio p
+        on p.id_proceso = s.id
+  join eac e0
+        on e0.eac = p.eac_base
+  left join cambio_moneda c
+        on c.moneda1 = e0.moneda
+       and c.moneda2 = e.moneda
+ where s.id between 331 and 334
+ order by 1, 2;
