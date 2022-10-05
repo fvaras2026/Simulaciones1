@@ -43,7 +43,7 @@ select inf.situacion,
        s.cuota_base_minima,
        coalesce(cam.factor_actualizacion, 1) as factor_actualizacion,
 
-       c0.cuota2 cuota_anterior,
+       c0.cuota_sin_benef_alza_gradual cuota_sin_alza_gradual_anterior,
        c1.cuota_comparacion,
        c1.cuota_base,
        c1.cuota_sin_benef_alza_gradual,
@@ -55,7 +55,7 @@ select inf.situacion,
        c1.cuota1,
        c1.cuota2
 
-  from qa.v_ultima_simulacion s
+  from avaluo20.v_ultima_simulacion s
   join avaluo20.eac
         on eac.eac = s.eac
   join avaluo20.contribucion c1
@@ -174,7 +174,7 @@ select '' as situacion,
        
        c1.cuota1 - c0.cuota1 dif_cuota1
 
-  from qa.v_ultima_simulacion s
+  from avaluo20.v_ultima_simulacion s
   join avaluo20.eac
         on eac.eac = s.eac
   join avaluo20.contribucion c0 
@@ -239,7 +239,7 @@ create view v_distrib_cuota1 as
 select r.desde,
        r.hasta,
        count(*) 
-  from qa.v_ultima_simulacion s
+  from avaluo20.v_ultima_simulacion s
   join avaluo20.contribucion c0 
         on c0.id_proceso = s.id_catastro
   join avaluo20.contribucion c1

@@ -126,7 +126,11 @@ fields terminated by ','
 
 select distinct
        p.id_proceso,
-       p.eac_base
+       p.eac_base,
+       e0.moneda,
+       e.eac,
+       e.moneda,
+       c.factor_actualizacion
   from proceso s
   join eac e
         on e.eac = s.eac
@@ -139,3 +143,51 @@ select distinct
        and c.moneda2 = e.moneda
  where s.id between 331 and 334
  order by 1, 2;
+ 
+select distinct id_proceso, factor_avaluo_global
+  from predio
+ where id_proceso between 331 and 334
+ order by 1, 2;
+ 
+select * from eac_base
+ where eac = '15';
+ 
+select * from cambio_moneda;
+
+use avaluo20;
+select * from proceso;
+
+-- 44.166
+select count(*) 
+  from predio p 
+  join contribucion c0 
+        on c0.id_proceso = 316 
+       and c0.rol = p.rol 
+       and c0.cuota_sin_benef_alza_gradual = 0
+  join predio p0
+        on p0.id_proceso = c0.id_proceso
+       and p0.rol = p.rol
+       and p0.avaluo_total - p0.avaluo_exento > 0
+ where p.id_proceso = 332;
+ 
+-- 84.473
+select count(*) 
+  from predio p 
+  join contribucion c0 
+        on c0.id_proceso = 316 
+       and c0.rol = p.rol 
+       and c0.cuota_sobretasa_ext > 0 
+ where p.id_proceso = 332;
+ 
+update contribucion c0
+  join predio p
+        on p.id_proceso = 332
+       and p.rol = c0.rol
+  join predio p0
+        on p0.id_proceso = c0.id_proceso
+       and p0.rol = c0.rol
+       and p0.avaluo_total - p0.avaluo_exento > 0
+   set c0.cuota_sin_benef_alza_gradual = (p0.avaluo_total - p0.avaluo_exento) * 1.042
+ where c0.id_proceso = 316
+   and c0.cuota_sin_benef_alza_gradual = 0;
+

@@ -81,7 +81,7 @@ begin
            coalesce(cam.factor_actualizacion, 1) * round(coalesce(cab.factor_actualizacion, 1) * p.avaluo_exento_anterior),
            coalesce(cam.factor_actualizacion, 1) * p.avaluo_total,
            coalesce(cam.factor_actualizacion, 1) * p.avaluo_exento,
-           coalesce(cam.factor_actualizacion, 1) * coalesce(c.cuota2, 0), -- confirmar si corresponde ademas factor cab.factor
+           coalesce(cam.factor_actualizacion, 1) * coalesce(c.cuota_sin_benef_alza_gradual, 0), -- confirmar si corresponde ademas factor cab.factor
            /*
            coalesce(cam.factor_actualizacion, 1) * p.cuota_comparacion,
            coalesce(cam.factor_actualizacion, 1) * p.cuota_base,
