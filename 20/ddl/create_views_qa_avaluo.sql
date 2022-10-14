@@ -41,7 +41,7 @@ select coalesce(d.situacion, 'ok') as nombre,
        p.factor_avaluo_global,
        p.avaluo_partes,
        p.avaluo_bienes_comunes,
-       pc.avaluo_total avaluo_catastro,
+       -- pc.avaluo_total avaluo_catastro,
        p.avaluo_total avaluo_simulacion
   from qa.v_ultima_simulacion s
   join avaluo20.predio p

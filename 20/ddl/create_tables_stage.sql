@@ -357,3 +357,14 @@ create table stg_sobretasa
 (
     rol varchar(15) not null
 );
+
+create table stg_predio_eac
+(
+    comuna varchar(5) not null,
+    manzana varchar(5) not null,
+    predio varchar(5) not null,
+    rol varchar(15) as (concat(comuna, manzana, predio)),
+    eac varchar(2) not null
+);
+
+alter table stg_predio_eac add unique index idx_stgpreeac(rol);

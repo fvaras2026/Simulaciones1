@@ -377,6 +377,8 @@ create table predio
     cod_comuna varchar(5) not null,  -- comuna actual
     manzana varchar(5) not null,     -- manzana actual
     num_predio varchar(5) not null,  -- predio actual
+    num_lineas_terreno int,
+    num_lineas_construccion int,
     rol_actual varchar(15) as (concat(cod_comuna, manzana, num_predio)),
     rol_padre varchar(15),
     direccion varchar(100),
@@ -437,6 +439,13 @@ create table predio
     factor_altura decimal(5,2),
     cod_excepcion varchar(5),
     factor_excepcion decimal(4,2),
+    factor_frente_fondo decimal(5,2),
+    factor_superficie decimal(5,2),
+    factor_comuna_ah decimal(5,2),
+    factor_guia_terreno decimal(5,2),
+    factor_corrector_terreno decimal(5,2),
+    valor_unitario_terreno decimal(10,0),
+    
 
     -- datos bien comun
     rol_bc varchar(15),

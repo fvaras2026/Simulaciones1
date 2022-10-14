@@ -63,18 +63,47 @@ begin
     update predio p
       left join (
            select lt.rol,
+                  count(*) cnt,
                   max(lt.factor_altura) factor_altura,
                   max(lt.cod_excepcion) cod_excepcion,
-                  max(lt.factor_excepcion) factor_excepcion
+                  max(lt.factor_excepcion) factor_excepcion,
+                  max(lt.factor_frente_fondo) factor_frente_fondo,
+                  max(lt.factor_superficie) factor_superficie,
+                  max(lt.factor_comuna_ah) factor_comuna_ah,
+                  max(lt.factor_guia_terreno) factor_guia_terreno,
+                  max(lt.factor_corrector_terreno) factor_corrector_terreno,
+                  max(lt.valor_unitario) valor_unitario_terreno
              from linea lt
             where lt.id_proceso = p_id_proceso
               and lt.cod_comuna = p_cod_comuna
               and lt.tipo_terreno = 1
             group by lt.rol) t
             on t.rol = p.rol  
-       set p.factor_altura = t.factor_altura,
+       set p.num_lineas_terreno = t.cnt,
+           p.factor_altura = t.factor_altura,
            p.cod_excepcion = t.cod_excepcion,
-           p.factor_excepcion = t.factor_excepcion
+           p.factor_excepcion = t.factor_excepcion,
+           p.factor_frente_fondo = t.factor_frente_fondo,
+           p.factor_superficie = t.factor_superficie,
+           p.factor_comuna_ah = t.factor_comuna_ah,
+           p.factor_guia_terreno = t.factor_guia_terreno,
+           p.factor_corrector_terreno = t.factor_corrector_terreno,
+           p.valor_unitario_terreno = t.valor_unitario_terreno
+     where p.id_proceso = p_id_proceso
+       and p.cod_comuna = p_cod_comuna;
+
+    -- registra numero de lineas de construccion
+    update predio p
+      left join (
+           select lc.rol,
+                  count(*) cnt
+             from linea lc
+            where lc.id_proceso = p_id_proceso
+              and lc.cod_comuna = p_cod_comuna
+              and lc.tipo_construccion = 1
+            group by lc.rol) c
+            on c.rol = p.rol  
+       set p.num_lineas_terreno = c.cnt
      where p.id_proceso = p_id_proceso
        and p.cod_comuna = p_cod_comuna;
 
