@@ -64,14 +64,14 @@ begin
       left join (
            select lt.rol,
                   count(*) cnt,
-                  max(lt.factor_altura) factor_altura,
+                  max(lt.factor_altura_calc) factor_altura,
                   max(lt.cod_excepcion) cod_excepcion,
-                  max(lt.factor_excepcion) factor_excepcion,
-                  max(lt.factor_frente_fondo) factor_frente_fondo,
-                  max(lt.factor_superficie) factor_superficie,
-                  max(lt.factor_comuna_ah) factor_comuna_ah,
-                  max(lt.factor_guia_terreno) factor_guia_terreno,
-                  max(lt.factor_corrector_terreno) factor_corrector_terreno,
+                  max(coalesce(lt.factor_excepcion_ext, lt.factor_excepcion_catastro_rev)) factor_excepcion,
+                  max(lt.factor_frente_fondo_calc) factor_frente_fondo,
+                  max(lt.factor_superficie_calc) factor_superficie,
+                  max(lt.factor_comuna_ah_calc) factor_comuna_ah,
+                  max(lt.factor_guia_terreno_calc) factor_guia_terreno,
+                  max(lt.factor_corrector_terreno_calc) factor_corrector_terreno,
                   max(lt.valor_unitario) valor_unitario_terreno
              from linea lt
             where lt.id_proceso = p_id_proceso
@@ -103,7 +103,7 @@ begin
               and lc.tipo_construccion = 1
             group by lc.rol) c
             on c.rol = p.rol  
-       set p.num_lineas_terreno = c.cnt
+       set p.num_lineas_construccion = c.cnt
      where p.id_proceso = p_id_proceso
        and p.cod_comuna = p_cod_comuna;
 

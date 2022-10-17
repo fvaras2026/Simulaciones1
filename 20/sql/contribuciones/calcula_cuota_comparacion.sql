@@ -77,8 +77,8 @@ begin
       left join cambio_moneda cam -- cambio moneda desde eac destino a moneda actual
             on cam.moneda1 = eac.moneda
            and cam.moneda2 = s.moneda
-       set avaluo_total_anterior_ajustado = p.avaluo_total_anterior 
-                                          * coalesce(cab.factor_actualizacion, 1)
+       set avaluo_total_anterior_ajustado = round(p.avaluo_total_anterior 
+                                                  * coalesce(cab.factor_actualizacion, 1))
                                           * coalesce(cam.factor_actualizacion, 1),
            avaluo_exento_anterior_ajustado = 
                -- la multiplicacion por factor actualizacion puede factorizarse,
@@ -91,17 +91,17 @@ begin
                          --             TODO: revisar esto en proximo reavaluo habitacional,
                          --                   al parecer la documentacion indica estas diferencias!
                          -- then p.avaluo_exento_anterior_calc * s.ipc_desde_creacion
-                         then p.avaluo_exento_anterior_calc
-                                          * coalesce(cab.factor_actualizacion, 1)
-                                          * coalesce(cam.factor_actualizacion, 1)
+                         then round(p.avaluo_exento_anterior_calc
+                                    * coalesce(cab.factor_actualizacion, 1))
+                              * coalesce(cam.factor_actualizacion, 1)
                     when coalesce(s.calcula_avaluo_exento_habitacional, 0) = 1
                           and p.tipo_avaluo_exento_anterior = 'HBTCN' 
-                         then p.avaluo_total_anterior
-                                          * coalesce(cab.factor_actualizacion, 1)
-                                          * coalesce(cam.factor_actualizacion, 1)
-                    else p.avaluo_exento_anterior_calc
-                                          * coalesce(cab.factor_actualizacion, 1)
-                                          * coalesce(cam.factor_actualizacion, 1)
+                         then round(p.avaluo_total_anterior
+                                    * coalesce(cab.factor_actualizacion, 1))
+                              * coalesce(cam.factor_actualizacion, 1)
+                    else round(p.avaluo_exento_anterior_calc
+                               * coalesce(cab.factor_actualizacion, 1))
+                         * coalesce(cam.factor_actualizacion, 1)
                end
      where p.id_proceso = p_id_proceso
        and p.cod_comuna = p_cod_comuna

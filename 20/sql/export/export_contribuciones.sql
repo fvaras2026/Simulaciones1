@@ -151,12 +151,12 @@ select sav.id as id_simulacion_avaluo,
         on dr.cod_direccion_regional = cmn.cod_direccion_regional
   left join avaluo20.destino des 
         on des.cod_destino = prc.cod_destino
-  left join eac eab
+  left join avaluo20.eac eab
         on eab.eac = pre.eac_base
-  left join cambio_moneda cab -- cambio moneda desde eac vigente a eac destino
+  left join avaluo20.cambio_moneda cab -- cambio moneda desde eac vigente a eac destino
         on cab.moneda1 = eab.moneda
        and cab.moneda2 = eac.moneda
-  left join cambio_moneda cam -- cambio moneda desde eac destino a moneda actual
+  left join avaluo20.cambio_moneda cam -- cambio moneda desde eac destino a moneda actual
         on cam.moneda1 = eac.moneda
        and cam.moneda2 = sco.moneda
 
@@ -252,12 +252,12 @@ select sav.id as id_simulacion_avaluo,
         on dr.cod_direccion_regional = cmn.cod_direccion_regional
   left join avaluo20.destino des 
         on des.cod_destino = pre.cod_destino
-  left join eac eab
+  left join avaluo20.eac eab
         on eab.eac = pre.eac_base
-  left join cambio_moneda cab -- cambio moneda desde eac vigente a eac destino
+  left join avaluo20.cambio_moneda cab -- cambio moneda desde eac vigente a eac destino
         on cab.moneda1 = eab.moneda
        and cab.moneda2 = eac.moneda
-  left join cambio_moneda cam -- cambio moneda desde eac destino a moneda actual
+  left join avaluo20.cambio_moneda cam -- cambio moneda desde eac destino a moneda actual
         on cam.moneda1 = eac.moneda
        and cam.moneda2 = sco.moneda
 
