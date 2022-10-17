@@ -110,16 +110,19 @@ select pro.id,
        coalesce(pre.tipo_abandono, ''),
        coalesce(pre.fin_periodo, ''),
        coalesce(prc.cod_ah, ''),
-       coalesce(prc.factor_altura, ''),
-       coalesce(prc.cod_excepcion, ''),
-       coalesce(concat(prc.cod_excepcion, ' - ', coalesce(cex.descripcion, ' ')), '') as excepcion,
-       coalesce(prc.factor_excepcion, ''),
+       
+       -- factores se toman de pre (y no de prc), para evitar los null
+       -- (la informacion solo es usada en filtros, asi que no hay problema)
+       coalesce(pre.factor_altura, ''),
+       coalesce(pre.cod_excepcion, ''),
+       coalesce(concat(pre.cod_excepcion, ' - ', coalesce(cex.descripcion, ' ')), '') as excepcion,
+       coalesce(pre.factor_excepcion, ''),
+       coalesce(pre.factor_frente_fondo, ''),
+       coalesce(pre.factor_superficie, ''),
+       coalesce(pre.factor_comuna_ah, ''),
+       coalesce(pre.factor_guia_terreno, ''),
+       coalesce(pre.factor_corrector_terreno, ''),
 
-       coalesce(prc.factor_frente_fondo, ''),
-       coalesce(prc.factor_superficie, ''),
-       coalesce(prc.factor_comuna_ah, ''),
-       coalesce(prc.factor_guia_terreno, ''),
-       coalesce(prc.factor_corrector_terreno, ''),
        coalesce(prc.valor_unitario_terreno, ''),
 
        coalesce(prc.manzana, ''),
@@ -197,8 +200,12 @@ select pro.id,
         on dre.cod_direccion_regional = cmn.cod_direccion_regional
   left join avaluo20.destino dep
         on dep.cod_destino = prc.cod_destino
+  
+  -- join con pre.cod_excepcion, para evitar los null de prc.cod_excepcio
+  -- (la informacion solo es usada en filtros, asi que no hay problema)
   left join avaluo20.caso_excepcional cex 
-        on cex.cod_excepcion = prc.cod_excepcion
+        on cex.cod_excepcion = pre.cod_excepcion
+  
   left join avaluo20.contribucion cnt
         on cnt.id_proceso = pro.id 
        and cnt.rol = prc.rol 

@@ -64,14 +64,14 @@ begin
       left join (
            select lt.rol,
                   count(*) cnt,
-                  max(lt.factor_altura_calc) factor_altura,
+                  max(coalesce(lt.factor_altura_ext, lt.factor_altura_calc)) factor_altura,
                   max(lt.cod_excepcion) cod_excepcion,
                   max(coalesce(lt.factor_excepcion_ext, lt.factor_excepcion_catastro_rev)) factor_excepcion,
-                  max(lt.factor_frente_fondo_calc) factor_frente_fondo,
-                  max(lt.factor_superficie_calc) factor_superficie,
-                  max(lt.factor_comuna_ah_calc) factor_comuna_ah,
-                  max(lt.factor_guia_terreno_calc) factor_guia_terreno,
-                  max(lt.factor_corrector_terreno_calc) factor_corrector_terreno,
+                  max(coalesce(lt.factor_frente_fondo_ext, lt.factor_frente_fondo_calc)) factor_frente_fondo,
+                  max(coalesce(lt.factor_superficie_ext, lt.factor_superficie_calc)) factor_superficie,
+                  max(coalesce(lt.factor_comuna_ah_ext, lt.factor_comuna_ah_calc)) factor_comuna_ah,
+                  max(coalesce(lt.factor_guia_terreno_ext, lt.factor_guia_terreno_calc)) factor_guia_terreno,
+                  max(coalesce(lt.factor_corrector_terreno_ext, lt.factor_corrector_terreno_calc)) factor_corrector_terreno,
                   max(lt.valor_unitario) valor_unitario_terreno
              from linea lt
             where lt.id_proceso = p_id_proceso
