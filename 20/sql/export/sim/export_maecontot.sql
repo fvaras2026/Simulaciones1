@@ -36,11 +36,11 @@ select 'comuna_actual',
        'es_sne',
        'afecto_coef_comercial',
        'es_dfl2',
-       'vigencia_futura',
+       'vigencia_futura', -- ?
        'area_homogenea',
        'tiene_bien_comun',
        'es_padre',
-       'tipo_carta',
+       'tipo_carta', -- ?
        'eac_origen',
        'area_homogenea_origen',
        'contribucion_con_bam',
@@ -98,7 +98,7 @@ select pre.cod_comuna,
        case when pre.es_sne = 1 then 'S' else 'N' end,
        case when min(lcc.num_linea) is null then 'N' else 'S' end,
        case when e1.cod_exencion is null and e2.cod_exencion is null then 'N' else 'S' end,
-       ' ',
+       case when pre.ano_vigencia_desde >= eac.ano then 'S' else 'N' end,
        pre.cod_ah,
        case when pre.tiene_bien_comun = 1 then 'S' else 'N' end,
        case when pre.tipo = 'RP' then 'S' else 'N' end,
@@ -124,7 +124,7 @@ select pre.cod_comuna,
         on eac.eac = sav.eac
   join avaluo20.predio pre
         on pre.id_proceso = sav.id
-       and pre.ano_vigencia_desde < eac.ano
+       -- and pre.ano_vigencia_desde < eac.ano
   join avaluo20.predio prc -- predio anterior (catastro)
         on prc.id_proceso = sco.id_catastro
        and prc.rol = pre.rol
