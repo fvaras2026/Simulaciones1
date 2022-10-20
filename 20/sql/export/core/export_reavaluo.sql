@@ -1,0 +1,31 @@
+select concat(
+           pre.rol,
+           rpad(substr(prc.direccion, 1, 60), 60, ' '),
+           coalesce(pre.cod_destino, ' '),
+           coalesce(pre.cod_ubicacion, ' '),
+           lpad(cast(pre.avaluo_total as char), 15, '0'),
+           lpad(cast(pre.avaluo_exento as char), 15, '0'),
+           lpad(cast(cnt.cuota1 as char), 15, '0'),
+           lpad(cast(cnt.cuota_sin_benef_alza_gradual as char), 15, '0'),
+           cnt.cuota1_concepto
+       ) data
+  from avaluo20.v_ultima_simulacion sco
+  join avaluo20.proceso sav -- proceso avaluo
+        on sav.id = coalesce(sco.id_proceso_avaluo, sco.id)
+  join avaluo20.eac 
+        on eac.eac = sav.eac
+  join avaluo20.predio pre
+        on pre.id_proceso = sav.id
+       -- and pre.ano_vigencia_desde < eac.ano
+  join avaluo20.predio prc -- predio anterior (catastro)
+        on prc.id_proceso = sco.id_catastro
+       and prc.rol = pre.rol
+  join avaluo20.contribucion cnt -- contribuciones simulacion
+        on cnt.id_proceso = sco.id
+       and cnt.rol = pre.rol
+
+ -- where sco.id = 334
+
+  into outfile 'export/reavaluo.txt' 
+fields terminated by ';' 
+ lines terminated by '\n';
