@@ -118,3 +118,16 @@ alter table predio add
     avaluo_total_anterior_ajustado decimal(20,0);
 alter table predio add
     avaluo_exento_anterior_ajustado decimal(20,0);
+
+-- 20/10/2022:
+alter table predio drop column tipo_avaluo_exento;
+alter table predio add
+    tipo_avaluo_exento varchar(5) as (
+        case when coalesce(avaluo_exento_calc, 0) = 0 then ''
+             when avaluo_exento_calc = avaluo_exento_comuna then 'CMUNA'
+             when avaluo_exento_calc = avaluo_exento_factor and factor_exencion = factor_exencion1 then 'FCTR1'
+             when avaluo_exento_calc = avaluo_exento_factor and factor_exencion = factor_exencion2 then 'FCTR2'
+             when avaluo_exento_calc = avaluo_exento_habitacional then 'HBTCN'
+             when avaluo_exento_calc = avaluo_exento_partes then 'PARTE'
+             when avaluo_exento_calc = avaluo_exento_total then 'TOTAL'
+             else 'OTRO' end);

@@ -484,8 +484,8 @@ create table predio
         case when coalesce(avaluo_exento_anterior_calc, 0) = 0 then ''
              when avaluo_exento_anterior_calc = avaluo_exento_comuna_anterior then 'CMUNA'
              when avaluo_exento_anterior_calc = avaluo_exento_factor_anterior then 'FCTOR'
-             when avaluo_exento_anterior_calc = avaluo_exento_partes_anterior then 'PARTE'
              when avaluo_exento_anterior_calc = avaluo_exento_habita_anterior then 'HBTCN'
+             when avaluo_exento_anterior_calc = avaluo_exento_partes_anterior then 'PARTE'
              else 'OTRO' end),
     avaluo_exento_anterior_ajustado decimal(20,0),
 
@@ -529,9 +529,10 @@ create table predio
     tipo_avaluo_exento varchar(5) as (
         case when coalesce(avaluo_exento_calc, 0) = 0 then ''
              when avaluo_exento_calc = avaluo_exento_comuna then 'CMUNA'
-             when avaluo_exento_calc = avaluo_exento_factor then 'FCTOR'
-             when avaluo_exento_calc = avaluo_exento_partes then 'PARTE'
+             when avaluo_exento_calc = avaluo_exento_factor and factor_exencion = factor_exencion1 then 'FCTR1'
+             when avaluo_exento_calc = avaluo_exento_factor and factor_exencion = factor_exencion2 then 'FCTR2'
              when avaluo_exento_calc = avaluo_exento_habitacional then 'HBTCN'
+             when avaluo_exento_calc = avaluo_exento_partes then 'PARTE'
              when avaluo_exento_calc = avaluo_exento_total then 'TOTAL'
              else 'OTRO' end),
 
