@@ -1,71 +1,69 @@
-select 'comuna_actual',
-       'manzana_actual',
-       'predio_actual',
-       'pre_avl_total',
-       'pre_avl_exento',
-       'pre_avl_afecto',
-       'pre_avl_exento_ajustado',
-       'reav_avl_total',
-       'reav_avl_exento',
-       'reav_avl_afecto',
-       'pre_neta',
-       'pre_adicional',
-       'pre_sobretasa',
-       'pre_st_0275',
-       'cuota_comparacion',
-       'cuota_base',
-       'ind_cuota_base',
-       'pre_total_pago', -- cuota anterior, ajustada
-       'pre_concepto',
-       'reav1_neta',
-       'reav1_adicional',
-       'reav1_sobretasa',
-       'reav1_sin_alza_gradual',
-       'reav1_total',
-       'reav1_concepto',
-       'reav2_neta',
-       'reav2_adicional',
-       'reav2_sobretasa',
-       'reav2_sin_alza_gradual',
-       'reav2_total',
-       'reav2_concepto',
-       'destino',
+select 'comuna_cnp',
+       'manzana_cnp',
+       'predio_cnp',
+       'eac',
+       'cod_destino',
+       'inicio_vigencia',
+       'fin_vigencia',
        'ubicacion',
-       'ano_termino_exencion',
-       'simulacion',
-       'es_sne',
-       'afecto_coef_comercial',
-       'es_dfl2',
-       'vigencia_futura', -- ?
-       'area_homogenea',
+       'avaluo_total',
+       'avaluo_exento',
+       'tipo_exencion',
+       'avaluo_terreno',
+       'avaluo_construccion',
+       'exencion_1',
+       'exencion_2',
+       'fin_exencion_1',
+       'fin_exencion_2',
+       -- AQUI VAMOS!
+       
+       'grupo_comunal',       
+       'ind_otro', -- otro1, otro2, otro3, otro4, tamano 8, al parecer campos se separan con espacios
+       'es_bien_comun',
        'tiene_bien_comun',
        'es_padre',
-       'tipo_carta', -- ?
-       'eac_origen',
-       'area_homogenea_origen',
-       'contribucion_con_bam',
-       'cod_exencion1',
-       'fin_exencion1',
-       'cod_exencion2',
-       'fin_exencion2',
-       'rut_propietario',
-       'rut_propietario_dv',
-       'comuna_cnp',
-       'manzana_cnp',
-       'predio_cnp'
+       'eac_padre',
+       'rol_cnp_padre', -- separador ' ' entre componentes, un ' ' al final
+       'num_hijos',
+       'unidades_bien_comun_1',
+       'unidades_bien_comun_2',
+       'tipo_anulacion_sobretasa',
+       'avaluo_global',
+       'avaluo_global_anterior',
+       'area_homogenea',
+       'ind_abandono',
+       'periodo_inicio_sobretasa',
+       'periodo_fin_sobretasa',
+       'porcentaje_exencion_1',
+       'porcentaje_exencion_2',
+       'piso_maximo',
+       'marca_declaracion_municipal',
+       'superficie'
 
  union all
 
 select pre.cod_comuna_cnp,
        pre.manzana_cnp,
        pre.num_predio_cnp,
-       
-       -- AQUI VOY!
-       pre.eac_base,
+       lpad(pre.eac_base, 2, '0') eac,
        pre.cod_destino,
+       pre.ano_vigencia_desde * 10 + 1 vigencia_desde, -- TODO: revisar semestre!
+       pre.ano_vigencia_hasta * 10 + 1 vigencia_hasta,
+       pre.cod_ubicacion,
+       lpad(cast(pre.avaluo_total as char), 15, '0') avaluo_total,
+       lpad(cast(pre.avaluo_exento as char), 15, '0') avaluo_exento,
+       case tipo_avaluo_exento when ''      then 0
+                               when 'FCTR1' then 1
+                               when 'FCTR2' then 2
+                               else              3
+       end,
+       lpad(cast(coalesce(pre.avaluo_terreno_partes, pre.avaluo_terreno) as char), 15, '0') avaluo_terreno,
+       lpad(cast(coalesce(pre.avaluo_construccion_partes, pre.avaluo_construccion) as char), 15, '0') avaluo_construccion,
+       lpad(coalesce(pre.cod_exencion1, '0') 2, '0'),
+       lpad(coalesce(pre.cod_exencion2, '0') 2, '0'),
+       lpad(cast(coalesce(pre.ano_exencion1, 0) as char), 4, '0'),
+       lpad(cast(coalesce(pre.ano_exencion2, 0) as char), 4, '0'),
        /*
-       lpad(cast(pre.avaluo_total as char), 15, '0'),
-       lpad(cast(pre.avaluo_exento as char), 15, '0'),
        lpad(cast(pre.avaluo_total - pre.avaluo_exento as char), 15, '0'),
        lpad(cast(round(round(pre.avaluo_exento * coalesce(cab.factor_actualizacion, 1))
                        * coalesce(cam.factor_actualizacion, 1)) as char),
@@ -226,6 +224,6 @@ select pre.cod_comuna_cnp,
   -- into outfile 'export/brmaecontot_sim1_dep2023.csv' 
   -- into outfile 'export/brmaecontot_sim2_dep2023_sin_ff.csv'
   -- into outfile 'export/brmaecontot_sim3_dep2023_ajter_07.csv' 
-  into outfile 'export/brmaecontot.csv' 
+  into outfile 'export/brmaepreeac.csv' 
 fields terminated by '|' 
  lines terminated by '\n';
