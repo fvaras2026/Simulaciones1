@@ -36,11 +36,11 @@ select 'comuna_actual',
        'es_sne',
        'afecto_coef_comercial',
        'es_dfl2',
-       'vigencia_futura', -- ?
+       'vigencia_futura',
        'area_homogenea',
        'tiene_bien_comun',
        'es_padre',
-       'tipo_carta', -- ?
+       'tipo_carta',
        'eac_origen',
        'area_homogenea_origen',
        'contribucion_con_bam',
@@ -94,15 +94,15 @@ select pre.cod_comuna,
        coalesce(pre.cod_destino, ' '),
        coalesce(pre.cod_ubicacion, ' '),
        lpad(cast(coalesce(pre.ano_exencion, 0) as char), 4, '0'),
-       lpad(cast(sco.simulacion as char), 2, '0'),
+       lpad(cast(cast(sco.simulacion as unsigned) as char), 2, '0'),
        case when pre.es_sne = 1 then 'S' else 'N' end,
        case when min(lcc.num_linea) is null then 'N' else 'S' end,
        case when e1.cod_exencion is null and e2.cod_exencion is null then 'N' else 'S' end,
-       case when pre.ano_vigencia_desde >= eac.ano then 'S' else 'N' end,
+       case when pre.ano_vigencia_desde >= eac.ano then 'S' else 'N' end as vigencia_futura,
        pre.cod_ah,
        case when pre.tiene_bien_comun = 1 then 'S' else 'N' end,
        case when pre.tipo = 'RP' then 'S' else 'N' end,
-       ' ',
+       ' ' as tipo_carta,
        pre.eac_base,
        lpad(coalesce(prc.cod_ah, ''), 6, ' '),
        lpad(cast(coalesce(cnt.cuota1, 0) as char), 13, '0'),
@@ -116,8 +116,8 @@ select pre.cod_comuna,
        pre.manzana_cnp,
        pre.num_predio_cnp
        
-  -- from avaluo20.v_ultima_simulacion sco
-  from avaluo20.proceso sco
+  from avaluo20.v_ultima_simulacion sco
+  -- from avaluo20.proceso sco
   join avaluo20.proceso sav -- proceso avaluo
         on sav.id = coalesce(sco.id_proceso_avaluo, sco.id)
   join avaluo20.eac 
@@ -163,7 +163,7 @@ select pre.cod_comuna,
        and e2.exencion_dfl2 = 1
        and pre.ano_exencion2 >= eac.ano 
 
- where sco.id = 334
+ -- where sco.id = 334
 
  group by pre.cod_comuna,
        pre.manzana,
@@ -203,9 +203,10 @@ select pre.cod_comuna,
        coalesce(pre.cod_destino, ' '),
        coalesce(pre.cod_ubicacion, ' '),
        lpad(cast(coalesce(pre.ano_exencion, 0) as char), 4, '0'),
-       lpad(cast(sco.simulacion as char), 2, '0'),
+       lpad(cast(cast(sco.simulacion as unsigned) as char), 2, '0'),
        case when pre.es_sne = 1 then 'S' else 'N' end,
        case when e1.cod_exencion is null and e2.cod_exencion is null then 'N' else 'S' end,
+       case when pre.ano_vigencia_desde >= eac.ano then 'S' else 'N' end,
        pre.cod_ah,
        case when pre.tiene_bien_comun = 1 then 'S' else 'N' end,
        case when pre.tipo = 'RP' then 'S' else 'N' end,
@@ -222,11 +223,11 @@ select pre.cod_comuna,
        pre.manzana_cnp,
        pre.num_predio_cnp
 
-  -- into outfile 'export/brmaecontot.csv' 
+  into outfile 'export/brmaecontot.csv' 
 
   -- into outfile 'export/brmaecontot_sim0_dep2022.csv' 
   -- into outfile 'export/brmaecontot_sim1_dep2023.csv' 
   -- into outfile 'export/brmaecontot_sim2_dep2023_sin_ff.csv'
-  into outfile 'export/brmaecontot_sim3_dep2023_ajter_07.csv' 
+  -- into outfile 'export/brmaecontot_sim3_dep2023_ajter_07.csv' 
 fields terminated by '|' 
  lines terminated by '\n';
