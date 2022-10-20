@@ -444,6 +444,7 @@ create table predio
     factor_comuna_ah decimal(5,2),
     factor_guia_terreno decimal(5,2),
     factor_corrector_terreno decimal(5,2),
+    factor_terreno_utilizado varchar(3),
     valor_unitario_terreno decimal(10,0),
     
 

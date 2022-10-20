@@ -72,6 +72,7 @@ begin
                   max(coalesce(lt.factor_comuna_ah_ext, lt.factor_comuna_ah_calc)) factor_comuna_ah,
                   max(coalesce(lt.factor_guia_terreno_ext, lt.factor_guia_terreno_calc)) factor_guia_terreno,
                   max(coalesce(lt.factor_corrector_terreno_ext, lt.factor_corrector_terreno_calc)) factor_corrector_terreno,
+                  min(lt.factor_terreno_utilizado) factor_terreno_utilizado,
                   max(lt.valor_unitario) valor_unitario_terreno
              from linea lt
             where lt.id_proceso = p_id_proceso
@@ -88,6 +89,7 @@ begin
            p.factor_comuna_ah = t.factor_comuna_ah,
            p.factor_guia_terreno = t.factor_guia_terreno,
            p.factor_corrector_terreno = t.factor_corrector_terreno,
+           p.factor_terreno_utilizado = t.factor_terreno_utilizado,
            p.valor_unitario_terreno = t.valor_unitario_terreno
      where p.id_proceso = p_id_proceso
        and p.cod_comuna = p_cod_comuna;

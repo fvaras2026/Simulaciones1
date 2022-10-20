@@ -30,6 +30,7 @@ select 'id_proceso',
        'factor_comuna_ah',
        'factor_guia_terreno',
        'factor_corrector_terreno',
+       'factor_terreno_utilizado',
        'valor_unitario_terreno',
 
        'manzana',
@@ -122,6 +123,7 @@ select pro.id,
        coalesce(pre.factor_comuna_ah, ''),
        coalesce(pre.factor_guia_terreno, ''),
        coalesce(pre.factor_corrector_terreno, ''),
+       coalesce(pre.factor_terreno_utilizado, ''),
 
        coalesce(prc.valor_unitario_terreno, ''),
 
@@ -246,6 +248,7 @@ select pro.id,
        coalesce(pre.factor_comuna_ah, ''),
        coalesce(pre.factor_guia_terreno, ''),
        coalesce(pre.factor_corrector_terreno, ''),
+       coalesce(pre.factor_terreno_utilizado, ''),
        coalesce(pre.valor_unitario_terreno, ''),
 
        coalesce(pre.manzana, ''),
