@@ -395,6 +395,8 @@ create table predio
     cod_ubicacion varchar(5) check (cod_ubicacion is null or cod_ubicacion in ('E','R','U')) comment 'R (rural), U (urbana), E (extension urbana)',
     superficie decimal(10,0) not null,
     superficie_terreno decimal(10,0), -- suma de superficie de lineas de terreno, deberia coincidir con superficie
+    superficie_construccion decimal(10,0), -- suma de superficie de lineas de construccion
+    volumen_construccion decimal(10,0), -- suma de volumen de lineas de construccion
     superficie_partes decimal(11,2),
     superficie_agregada decimal(11,2) as (coalesce(superficie_partes, superficie_terreno, superficie)),
     ano_vigencia_desde decimal(4,0) /* not null */,
