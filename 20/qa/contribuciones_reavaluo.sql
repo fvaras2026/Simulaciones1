@@ -862,3 +862,82 @@ select concat(
   left join avaluo20.destino dst
         on dst.cod_destino = pre.cod_destino;
         
+select rol_predio,
+       count(*)
+  from bien_comun
+ where id_proceso = 355
+   and rol_predio in ('012010028300104', '012010028300105', '012110720000022')
+ group by rol_predio;
+
+select rol_predio,
+       count(*)
+  from bien_comun
+ where id_proceso = 355
+ group by rol_predio
+having count(*) > 1;
+
+select rol_predio,
+       case when rol_predio = anterior then 2 else 1 end as cnt
+  from (
+select rol_predio,
+       lag(rol_predio, 1, '_') over w as anterior
+       -- rol_bien_comun
+  from bien_comun
+ where id_proceso = 355
+   and rol_predio in ('012010028300104', '012010028300105', '012110720000022', '012110720000027')
+window w as (order by rol_predio)
+ order by 1, 2
+ ) t;
+ 
+select row_number() over w as rn,
+       lag(rol_padre, 1, '_') over w as rol_padre_anterior,
+       rol_padre,
+       rol
+  from predio p
+ where p.id_proceso = 355
+   and p.tipo = 'PA'
+   and rol_padre in ('023030352300002', '041010096600668', '053030201200001', '082010130000001')
+window w as (order by rol_padre)
+ order by 1, 2;
+
+select p.rol_padre,
+       p.rol,
+       count(p0.rol) + 1
+  from predio p
+  left join predio p0
+        on p0.id_proceso = p.id_proceso
+       and p0.tipo = 'PA'
+       and p0.rol_padre = p.rol_padre
+       and p0.rol < p.rol
+ where p.id_proceso = 355
+   and p.tipo = 'PA'
+   and p.rol_padre in ('023030352300002', '041010096600668', '053030201200001', '082010130000001')
+ group by p.rol_padre,
+       p.rol
+ order by 1, 2;
+ 
+select rol_padre,
+       count(*)
+  from predio p
+ where p.id_proceso = 355
+   and p.tipo = 'PA'
+ group by rol_padre
+-- having count(*) > 2
+;
+
+select concat(
+           lin.rol,
+           'T',
+           lin.num_linea,
+           lpad(coalesce(lin.cod_ah, ' '), 6, ' '),
+           lpad(cast(truncate(lin.frente * 100) as char), 4, '0')
+       ) data
+  from avaluo20.v_ultima_simulacion sco
+  join avaluo20.proceso sav -- proceso avaluo
+        on sav.id = coalesce(sco.id_proceso_avaluo, sco.id)
+  join avaluo20.linea lin
+        on lin.id_proceso = sav.id
+       and lin.tipo_terreno = 1
+ order by lin.rol,
+       lin.num_linea
+;
