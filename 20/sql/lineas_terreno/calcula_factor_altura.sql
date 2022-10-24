@@ -22,6 +22,8 @@ begin
     -- or (FACTOR_ALTURA.FACTOR > 1 and SIM_PREDIO.PISO_MAXIMO > SIMULACION.PISO_REF)
     --     SIM_LINEA.FACTOR_ALTURA = FACTOR_ALTURA.FACTOR
     
+    -- TODO: piso 0 -> sin ajuste (i.e. ajuste 1)
+
     if tarea_cerrada(p_id_proceso, p_cod_comuna, 'calcula_factor_altura') then
         leave proc_label;
     end if;

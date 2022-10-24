@@ -31,6 +31,7 @@ select 'id_proceso',
        'factor_frente_fondo_anterior',
        'factor_superficie_anterior',
        'cod_excepcion_anterior',
+       'excepcion_anterior',
        'factor_excepcion_anterior',
        'factor_altura_anterior',
        'factor_comuna_ah_anterior',
@@ -102,26 +103,28 @@ select pro.id,
        coalesce(lic.frente, ''),
        coalesce(lic.fondo, ''),
                
-       '' as 'factor_frente_fondo_anterior',
-       '' as 'factor_superficie_anterior',
-       '' as 'cod_excepcion_anterior',
-       '' as 'factor_excepcion_anterior',
-       '' as 'factor_altura_anterior',
-       '' as 'factor_comuna_ah_anterior',
-       '' as 'factor_guia_terreno_anterior',
-       '' as 'factor_corrector_terreno_anterior',
-       '' as 'factor_depreciacion_anterior',
-       '' as 'factor_guia_comercial_anterior',
-       '' as 'factor_corrector_comercial_anterior',
-       '' as 'factor_comunal_anterior',
-       '' as 'factor_otros_anterior',
-       '' as 'cod_condicion_anterior',
-       '' as 'factor_condicion_anterior',
-       '' as 'factor_terreno_utilizado',
+       -- los datos siguientes se usan en filtros, los datos estan replicados en simulado = {0,1}
 
-       -- los datos siguientes se usan en filtros,
-       -- se usan los datos simulados (no tiene sentido
-       -- usar los datos del catastro en los filtros)
+       -- factores lineas terreno anterior
+       coalesce(lic.factor_frente_fondo, ''),
+       coalesce(lic.factor_superficie, ''),
+       coalesce(lic.cod_excepcion, ''),
+       coalesce(concat(lic.cod_excepcion, ' - ', coalesce(cec.descripcion, ' ')), '') as excepcion_anterior,
+       coalesce(lic.factor_excepcion, ''),
+       coalesce(lic.factor_altura, ''),
+       coalesce(lic.factor_comuna_ah, ''),
+       coalesce(lic.factor_guia_terreno, ''),
+       coalesce(lic.factor_corrector_terreno, ''),
+
+       -- factores lineas construccion anterior
+       coalesce(lic.factor_depreciacion, ''),
+       coalesce(lic.factor_guia_comercial, ''),
+       coalesce(lic.factor_corrector_comercial, ''),
+       coalesce(lic.factor_comunal, ''),
+       coalesce(lic.factor_otros, ''),
+       coalesce(lic.cod_condicion, ''),
+       coalesce(lic.factor_condicion, ''),
+       coalesce(lic.factor_terreno_utilizado, ''),
 
        -- factores lineas terreno
        coalesce(lin.factor_frente_fondo, ''),
@@ -176,6 +179,8 @@ select pro.id,
   join avaluo20.direccion_regional dre
         on dre.cod_direccion_regional = cmn.cod_direccion_regional
 
+  left join avaluo20.caso_excepcional cec
+        on cec.cod_excepcion = lic.cod_excepcion  
   -- join con lin.cod_excepcion, para evitar los null de lic.cod_excepcion
   -- (la informacion solo es usada en filtros, asi que no hay problema)
   left join avaluo20.caso_excepcional cex 
@@ -235,6 +240,7 @@ select pro.id,
        coalesce(lic.factor_frente_fondo, ''),
        coalesce(lic.factor_superficie, ''),
        coalesce(lic.cod_excepcion, ''),
+       coalesce(concat(lic.cod_excepcion, ' - ', coalesce(cec.descripcion, ' ')), '') as excepcion_anterior,
        coalesce(lic.factor_excepcion, ''),
        coalesce(lic.factor_altura, ''),
        coalesce(lic.factor_comuna_ah, ''),
@@ -303,6 +309,8 @@ select pro.id,
         on cmn.cod_comuna = lin.cod_comuna
   left join avaluo20.direccion_regional dre
         on dre.cod_direccion_regional = cmn.cod_direccion_regional
+  left join avaluo20.caso_excepcional cec
+        on cec.cod_excepcion = lic.cod_excepcion  
   left join avaluo20.caso_excepcional cex 
         on cex.cod_excepcion = lin.cod_excepcion  
   left join avaluo20.area_homogenea aho -- deberia ser el area homogenea del catastro!

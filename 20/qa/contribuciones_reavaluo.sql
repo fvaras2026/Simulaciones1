@@ -157,37 +157,708 @@ select * from cambio_moneda;
 use avaluo20;
 select * from proceso;
 
--- 44.166
-select count(*) 
-  from predio p 
-  join contribucion c0 
-        on c0.id_proceso = 316 
-       and c0.rol = p.rol 
-       and c0.cuota_sin_benef_alza_gradual = 0
-  join predio p0
-        on p0.id_proceso = c0.id_proceso
-       and p0.rol = p.rol
-       and p0.avaluo_total - p0.avaluo_exento > 0
- where p.id_proceso = 332;
- 
--- 84.473
-select count(*) 
-  from predio p 
-  join contribucion c0 
-        on c0.id_proceso = 316 
-       and c0.rol = p.rol 
-       and c0.cuota_sobretasa_ext > 0 
- where p.id_proceso = 332;
- 
-update contribucion c0
-  join predio p
-        on p.id_proceso = 332
-       and p.rol = c0.rol
-  join predio p0
-        on p0.id_proceso = c0.id_proceso
-       and p0.rol = c0.rol
-       and p0.avaluo_total - p0.avaluo_exento > 0
-   set c0.cuota_sin_benef_alza_gradual = (p0.avaluo_total - p0.avaluo_exento) * 1.042
- where c0.id_proceso = 316
-   and c0.cuota_sin_benef_alza_gradual = 0;
+select * from qa.v_contrib;
 
+select * from comuna where nombre_comuna = 'ANTOFAGASTA';
+
+select *
+  from contribucion c
+ where c.id_proceso in (316, 333)
+   and c.cod_comuna = '02201'
+   and c.manzana = 819
+   and c.num_predio = 1
+ order by c.id_proceso;
+ 
+select p.eac_base,
+       p.rol,
+       p.cod_comuna,
+       c.nombre_comuna,
+       p.manzana,
+       p.num_predio
+  from predio p
+  join comuna c on c.cod_comuna = p.cod_comuna
+ where p.id_proceso = 316
+ order by 1, 2
+  into outfile 'export/predios_eac_14_15.csv' 
+fields terminated by ';' 
+ lines terminated by '\n';
+; 
+
+select c.id_proceso,
+       c.rol,
+       c0.cuota_sin_benef_alza_gradual sin_alza_gradual_0,
+       c.cuota_comparacion,
+       c.cuota_sin_benef_alza_gradual sin_alza_gradual_1,
+       c.cuota_base,
+       round(c.cuota_base * 1.25) cuota_base_act, 
+       c.cuota_neta1_calc,
+       c.cuota_neta1,
+       c.cuota_neta2_calc,
+       c.cuota_neta2,
+       c.cuota1
+  from contribucion c
+  join contribucion c0
+        on c0.id_proceso = 316
+       and c0.rol = c.rol
+       -- and c0.cuota_sin_benef_alza_gradual = 0
+       -- and c0.cuota2 = 0
+ where c.id_proceso = 333
+   and c.cuota_neta1 < c.cuota_sin_benef_alza_gradual - 100000
+   -- and c.cuota1 > 0
+   ;
+
+insert into qa.predio_informe(situacion, rol)
+select 'con alza gradual',
+       c.rol
+  from contribucion c
+  join contribucion c0
+        on c0.id_proceso = 316
+       and c0.rol = c.rol
+       -- and c0.cuota_sin_benef_alza_gradual = 0
+       -- and c0.cuota2 = 0
+ where c.id_proceso = 333
+   and c.cuota_neta1 < c.cuota_sin_benef_alza_gradual - 100000
+   -- and c.cuota1 > 0
+ limit 10;
+
+commit;
+
+select *
+  from qa.v_contrib;
+  
+select *
+  from comuna
+ where nombre_comuna = 'CONSTITUCION';
+ 
+select id_proceso,
+       rol,
+       cuota_neta1
+  from contribucion
+ where id_proceso in (316, 331)
+   and rol = '072080004100017';
+   
+use avaluo;
+
+select count(*)
+  from sim_predio sp
+          join simulacion s on s.id = sp.id_simulacion
+          join eac on eac.eac = s.eac
+          -- join predio_eac pe on pe.eac = s.eac and pe.rol = sp.rol 
+          -- join eac_base e on e.eac_base = pe.eac_base
+          -- left join exencion e2 on e2.cod_exencion = sp.cod_exencion2
+ where sp.id_simulacion = 101
+           and sp.ano_vigencia_desde < eac.ano
+           and sp.num_predio < '70000';
+ 
+ select count(*)
+          from sim_predio sp
+          join simulacion s on s.id = sp.id_simulacion
+          join eac on eac.eac = s.eac
+          join predio_eac pe on pe.eac = s.eac and pe.rol = sp.rol 
+          join eac_base e on e.eac_base = pe.eac_base
+          left join comuna c on c.cod_comuna = sp.cod_comuna_actual
+          left join direccion_regional dr on dr.cod_direccion_regional = c.cod_direccion_regional
+          left join destino d on d.cod_destino = sp.cod_destino
+          left join caso_excepcional ce on ce.cod_excepcion = sp.cod_excepcion
+          left join sim_contribuciones2 sc on sc.id_simulacion = sp.id_simulacion and sc.rol = sp.rol 
+         where sp.id_simulacion = 101
+           and sp.ano_vigencia_desde < eac.ano;
+ 
+ use avaluo;
+ 
+ select * from simulacion;
+ 
+select count(*) from sim_predio where id_simulacion = 101;
+
+select * from comuna where nombre_comuna = 'LA SERENA';
+
+select comuna, manzana, predio, eac from avaluo20_stage.stg_predio_eac where comuna = '04101'
+ order by 1, 2, 3
+  into outfile 'export/predios_serena.csv' 
+fields terminated by ',' 
+ lines terminated by '\n';
+
+select comuna, manzana, predio, eac from avaluo20_stage.stg_predio_eac 
+ order by 1, 2, 3
+  into outfile 'export/predios_nacional.csv' 
+fields terminated by ',' 
+ lines terminated by '\n';
+
+use avaluo20;
+select * from proceso;
+
+update proceso set simulacion = 4, descripcion = 'sin coeficiente frente fondo' where id = 355;
+
+update proceso set calcula_factor_frente_fondo = 0 where id = -1;
+
+commit;
+
+select * from eac_base where id_proceso = 355;
+
+select * from proceso_tasa where id_proceso = 355 and es_final = 1;
+
+select id_proceso, count(*) from predio where id_proceso in (333, 355) group by id_proceso order by 1;
+
+select id_proceso, sum(avaluo_total)
+  from predio
+ where id_proceso in (333, 355)
+ group by id_proceso
+ order by 1;
+ 
+-- predios: 130.401
+-- avaluo total: 128.176 iguales, 2.225 diferentes
+-- avaluo exento: 130.214 iguales, 187 diferentes
+select count(*) 
+  from predio p0 
+  join predio p1 on p1.id_proceso = 355 and p1.rol = p0.rol 
+ where p0.id_proceso = 333
+   and p1.avaluo_exento <> p0.avaluo_exento
+   ;
+
+-- diferencias avaluo total (2.225): 2.209 diferencias terreno, 
+--                                      16 diferencias terreno partes
+
+-- 2.214 lineas terreno con diferencia en avaluo
+-- 2.081 casos con diferencia en coef excepcion
+--    67 casos de diferencia en coef guia terreno
+--    66 casos de diferencia en AH, 64 de ellos con diferente valor
+--     2 casos con diferencia en coef superficie
+select c.nombre_comuna,
+       p0.cod_comuna,
+       p0.manzana,
+       p0.num_predio,
+       l0.num_linea,
+       -- l0.cod_excepcion,
+       -- l1.cod_excepcion,
+       -- l0.factor_excepcion,
+       -- l1.factor_excepcion
+       l0.cod_comuna,
+       l1.cod_comuna,
+       l0.cod_ah,
+       l1.cod_ah,
+       -- a0.valor_uf,
+       -- a1.valor_uf
+       l0.factor_superficie,
+       l1.factor_superficie
+  from predio p0 
+  join comuna c on c.cod_comuna = p0.cod_comuna
+  join predio p1 on p1.id_proceso = 355 and p1.rol = p0.rol 
+  join linea l0 on l0.id_proceso = p0.id_proceso and l0.rol = p0.rol and l0.tipo_terreno = 1
+  join area_homogenea a0 on a0.id_proceso = p0.id_proceso and a0.cod_comuna = l0.cod_comuna and a0.cod_ah = l0.cod_ah
+  join linea l1 on l1.id_proceso = p1.id_proceso and l1.rol = l0.rol and l1.tipo_terreno = 1 and l1.num_linea = l0.num_linea
+  join area_homogenea a1 on a1.id_proceso = p1.id_proceso and a1.cod_comuna = l1.cod_comuna and a1.cod_ah = l1.cod_ah
+ where p0.id_proceso = 333
+   -- and c.nombre_comuna >= 'VILLA ALEMANA'
+   and p1.avaluo_total <> p0.avaluo_total
+   and l1.avaluo <> l0.avaluo
+   -- and l1.factor_excepcion <> l0.factor_excepcion
+   -- and l1.factor_guia_terreno_ext <> l0.factor_guia_terreno_ext
+   -- and a1.valor_uf <> a0.valor_uf
+   and l1.factor_superficie <> l0.factor_superficie
+ order by 1, 2, 3, 4, 5;
+
+select c.nombre_comuna,
+       p0.cod_comuna,
+       p0.manzana,
+       p0.num_predio,
+       p0.avaluo_total,
+       p1.avaluo_total
+  from predio p0 
+  join comuna c on c.cod_comuna = p0.cod_comuna
+  join predio p1 on p1.id_proceso = 355 and p1.rol = p0.rol 
+ where p0.id_proceso = 333
+   and c.nombre_comuna >= 'VALPARAISO'
+   and p1.avaluo_total <> p0.avaluo_total
+ order by 1, 2, 3, 4;
+
+select count(*)
+  from predio p0 
+  join comuna c on c.cod_comuna = p0.cod_comuna
+  join predio p1 on p1.id_proceso = 355 and p1.rol = p0.rol 
+ where p0.id_proceso = 333
+   -- and c.nombre_comuna >= 'VILLA ALEMANA'
+   and p1.avaluo_total <> p0.avaluo_total;
+
+commit;
+
+-- todos: 130.401
+select count(*)
+  from predio p
+  join avaluo20.proceso s
+        on s.id = p.id_proceso
+  join avaluo20.eac 
+        on eac.eac = s.eac
+ where p.id_proceso = 333
+   and p.ano_vigencia_desde < eac.ano;
+
+select p.tipo, count(*)
+  from predio p
+ where p.id_proceso = 333
+   -- and p.num_predio < '70000'
+ group by p.tipo
+ order by 1;
+
+use avaluo20;
+
+select *
+  from qa.v_casos_contribuciones;
+  
+select count(*) from (select distinct rol from prueba) t;
+select count(*) from prueba;
+select * from prueba;
+
+insert into qa.predio_informe(situacion, rol)
+select prb.nombre,
+       prb.rol
+  from prueba prb
+  cross join v_ultima_simulacion s
+  join predio p
+        on p.id_proceso = s.id
+       and p.rol = prb.rol
+  left join qa.predio_informe inf
+        on inf.rol = p.rol
+ where inf.rol is null;
+
+select * from qa.predio_informe;
+select count(*) from qa.predio_informe;
+select count(*) from (select distinct rol from qa.predio_informe) t;
+
+use avaluo20;
+select * from prueba;
+select * from qa.predio_informe;
+select * from v_ultima_simulacion;
+
+select avaluo_no_agricola_exencion_total
+  from proceso
+ where id = 355;
+ 
+select rol,
+       tipo,
+       avaluo_total,
+       avaluo_exento
+  from predio
+ where id_proceso = 355
+   and avaluo_total > 0
+   and avaluo_total < 210127
+   -- and avaluo_exento < avaluo_total
+ order by avaluo_total desc;
+ 
+select *
+  from qa.v_casos_contribuciones;
+
+insert into qa.predio_informe(situacion, rol) values('avaluo bajo minimo', '031010100300030');
+insert into qa.predio_informe(situacion, rol) values('avaluo bajo minimo', '043040004700023');
+insert into qa.predio_informe(situacion, rol) values('avaluo bajo minimo', '114020061100008');
+insert into qa.predio_informe(situacion, rol) values('avaluo bajo minimo', '114010104400026');
+commit;
+
+select c.nombre_comuna
+  from proceso_tasa t
+  join comuna c on c.cod_comuna = t.cod_comuna
+ where t.id_proceso = -1;
+ 
+select rol,
+       cod_exencion1,
+       ano_exencion1,
+       factor_exencion1,
+       cod_exencion2,
+       ano_exencion2,
+       factor_exencion2
+  from predio
+ where id_proceso = 355
+   and ano_exencion1 > 2022
+   and ano_exencion2 > 2022
+ order by ano_exencion1;
+
+insert into qa.predio_informe(situacion, rol) values('2 exenciones', '123010032000002');
+insert into qa.predio_informe(situacion, rol) values('2 exenciones', '124010005400001');
+
+commit;
+
+select *
+  from proceso_export;
+
+select *
+  from qa.predio_informe
+ where rol in (
+'011010935000002',
+'011010935000003',
+'022010511000006',
+'103015510100153');
+
+select count(*)
+  from contribucion
+ where id_proceso = 355;
+ 
+use avaluo20;
+select *
+  from proceso;
+
+select id_proceso,
+       factor_frente_fondo,
+       count(*)
+  from predio
+ where id_proceso >= 331
+ group by id_proceso,
+       factor_frente_fondo
+ order by 1, 2;
+
+update predio
+   set factor_altura = null,
+       factor_excepcion = null,
+       factor_frente_fondo = null,
+       factor_superficie = null,
+       factor_comuna_ah = null,
+       factor_guia_terreno = null,
+       factor_corrector_terreno = null
+ where id_proceso >= 331;
+ 
+select id_proceso,
+       factor_frente_fondo_calc,
+       count(*)
+  from linea
+ where id_proceso >= 331
+   and tipo_terreno = 1
+ group by id_proceso,
+       factor_frente_fondo_calc
+ order by 1, 2;
+
+select *
+  from proceso
+ where id = 355;
+ 
+select *
+  from tarea;
+  
+select *
+  from comuna
+ where nombre_comuna = 'ANTOFAGASTA';
+
+select *
+  from direccion_regional;
+  
+select sum(round(p.avaluo_total * 1.071))
+  from predio p
+  join comuna c 
+        on c.cod_comuna = p.cod_comuna
+       and c.cod_direccion_regional = '02'
+ where p.id_proceso = 331
+   and p.num_predio < '70000'
+   ;
+
+select sum(round(l.avaluo * 1.071))
+  from linea l
+  join predio p
+        on p.id_proceso = l.id_proceso
+       and p.rol = l.rol 
+  join comuna c 
+        on c.cod_comuna = l.cod_comuna
+       and c.cod_direccion_regional = '02'
+ where l.id_proceso = 331
+   ;
+
+select p.rol,
+       p.tipo,
+       p.rol_padre,
+       padre.tipo tipo_padre
+  from predio p
+  join predio padre
+        on padre.id_proceso = p.id_proceso
+       and padre.rol = p.rol_padre
+  join comuna c 
+        on c.cod_comuna = p.cod_comuna
+       and c.cod_direccion_regional = '02'
+ where p.id_proceso = 331
+   and p.tipo = 'PA';
+   
+select pbc.rol rol_bc,
+       p.rol,
+       bc.factor_prorrateo,
+       round(pbc.avaluo_total * 1.071) avaluo_bc,
+       round(truncate(pbc.avaluo_total * bc.factor_prorrateo, 0) * 1.071) avaluo_asignado,
+       round(p.avaluo_bienes_comunes * 1.071) avaluo_bc_calc
+  from predio pbc
+  join comuna c 
+        on c.cod_comuna = pbc.cod_comuna
+       and c.cod_direccion_regional = '02'
+  join bien_comun bc
+        on bc.id_proceso = pbc.id_proceso
+       and bc.rol_bien_comun = pbc.rol 
+  join predio p
+        on p.id_proceso = pbc.id_proceso
+       and p.rol = bc.rol_predio
+ where pbc.id_proceso = 331
+   and pbc.tipo = 'BC'
+ order by 1, 2;
+
+select dr.nombre_direccion_regional direccion_regional,
+       c.nombre_comuna comuna,
+       pbc.rol rol_bc,
+       count(*) propiedades_asociadas,
+       sum(bc.factor_prorrateo) factor_prorrateo_total
+  from predio pbc
+  join comuna c 
+        on c.cod_comuna = pbc.cod_comuna
+  join direccion_regional dr
+        on dr.cod_direccion_regional = c.cod_direccion_regional
+  join bien_comun bc
+        on bc.id_proceso = pbc.id_proceso
+       and bc.rol_bien_comun = pbc.rol 
+ where pbc.id_proceso = 331
+   and pbc.tipo = 'BC'
+ group by dr.nombre_direccion_regional,
+       c.nombre_comuna,
+       pbc.rol
+ order by 1, 2, 3
+  into outfile 'export/bienes_comunes.csv' 
+fields terminated by ';' 
+ lines terminated by '\n';
+
+select pre.cod_comuna,
+       pre.manzana,
+       pre.num_predio,       
+       lpad(cast(prc.avaluo_total as char), 15, '0'),
+       lpad(cast(prc.avaluo_exento as char), 15, '0'),
+       lpad(cast(prc.avaluo_total - prc.avaluo_exento as char), 15, '0'),
+       lpad(cast(round(round(prc.avaluo_exento * coalesce(cab.factor_actualizacion, 1))
+                       * coalesce(cam.factor_actualizacion, 1)) as char),
+            15, '0'),
+       lpad(cast(pre.avaluo_total as char), 15, '0'),
+       lpad(cast(pre.avaluo_exento as char), 15, '0'),
+       lpad(cast(pre.avaluo_total - prc.avaluo_exento as char), 15, '0'),
+       lpad(cast(coalesce(cct.cuota_neta2, 0) as char), 13, '0'),
+       lpad(cast(coalesce(cct.cuota_adicional, 0) as char), 13, '0'),
+       lpad(cast(coalesce(cct.cuota_sobretasa, 0) as char), 13, '0'),
+       lpad(cast(coalesce(cct.cuota_sobretasa_0275, 0) as char), 13, '0'),
+       lpad(cast(cnt.cuota_comparacion as char), 13, '0'),
+       lpad(cast(cnt.cuota_base as char), 13, '0'),
+       case when cnt.bam_aplica = 1 then 3 else 1 end, -- falta caso 2 (ficticia)
+       lpad(cast(round(round(coalesce(cct.cuota2, 0) * coalesce(cab.factor_actualizacion, 1))
+                       * coalesce(cam.factor_actualizacion, 1)) as char),
+            13, '0'),
+       coalesce(cct.cuota2_concepto, ' '),
+       lpad(cast(coalesce(cnt.cuota_neta1, 0) as char), 13, '0'),
+       lpad(cast(coalesce(cnt.cuota_adicional, 0) as char), 13, '0'),
+       lpad(cast(coalesce(cnt.cuota_sobretasa, 0) as char), 13, '0'),
+       lpad(cast(coalesce(cnt.cuota_sin_benef_alza_gradual, 0) as char), 13, '0'),
+       lpad(cast(coalesce(cnt.cuota1, 0) as char), 13, '0'),
+       coalesce(cnt.cuota1_concepto, cnt.cuota1_concepto_calc),
+       lpad(cast(coalesce(cnt.cuota_neta2, 0) as char), 13, '0'),
+       lpad(cast(coalesce(cnt.cuota_adicional, 0) as char), 13, '0'),
+       lpad(cast(coalesce(cnt.cuota_sobretasa, 0) as char), 13, '0'),
+       lpad(cast(coalesce(cnt.cuota_sin_benef_alza_gradual, 0) as char), 13, '0'),
+       lpad(cast(coalesce(cnt.cuota2, 0) as char), 13, '0'),
+       coalesce(cnt.cuota2_concepto, cnt.cuota2_concepto_calc),
+       coalesce(pre.cod_destino, ' '),
+       coalesce(pre.cod_ubicacion, ' '),
+       lpad(cast(coalesce(pre.ano_exencion, 0) as char), 4, '0'),
+       lpad(cast(sco.simulacion as char), 2, '0'),
+       case when pre.es_sne = 1 then 'S' else 'N' end,
+       case when min(lcc.num_linea) is null then 'N' else 'S' end,
+       case when e1.cod_exencion is null and e2.cod_exencion is null then 'N' else 'S' end,
+       case when pre.ano_vigencia_desde >= eac.ano then 'S' else 'N' end,
+       pre.cod_ah,
+       case when pre.tiene_bien_comun = 1 then 'S' else 'N' end,
+       case when pre.tipo = 'RP' then 'S' else 'N' end,
+       ' ',
+       pre.eac_base,
+       lpad(coalesce(prc.cod_ah, ''), 6, ' '),
+       lpad(cast(coalesce(cnt.cuota1, 0) as char), 13, '0'),
+       lpad(coalesce(pre.cod_exencion1, ''), 3, '0'),
+       lpad(cast(coalesce(pre.ano_exencion1, 0) as char), 4, '0'),
+       lpad(coalesce(pre.cod_exencion2, ''), 3, '0'),
+       lpad(cast(coalesce(pre.ano_exencion2, 0) as char), 4, '0'),
+       lpad(coalesce(prc.rut_propietario_num, ''), 8, ' '),
+       lpad(coalesce(prc.rut_propietario_dv, ''), 1, ' '),
+       pre.cod_comuna_cnp,
+       pre.manzana_cnp,
+       pre.num_predio_cnp
+       
+  from avaluo20.v_ultima_simulacion sco
+  -- from avaluo20.proceso sco
+  join avaluo20.proceso sav -- proceso avaluo
+        on sav.id = coalesce(sco.id_proceso_avaluo, sco.id)
+  join avaluo20.eac 
+        on eac.eac = sav.eac
+  join avaluo20.predio pre
+        on pre.id_proceso = sav.id
+       -- and pre.ano_vigencia_desde < eac.ano
+  join avaluo20.predio prc -- predio anterior (catastro)
+        on prc.id_proceso = sco.id_catastro
+       and prc.rol = pre.rol
+  join avaluo20.contribucion cnt -- contribuciones simulacion
+        on cnt.id_proceso = sco.id
+       and cnt.rol = pre.rol
+  left join avaluo20.contribucion cct -- contribuciones catastro (vigente)
+        on cct.id_proceso = sco.id_catastro
+       and cct.rol = pre.rol
+  left join avaluo20.comuna cmn 
+        on cmn.cod_comuna = pre.cod_comuna
+  left join avaluo20.direccion_regional dr 
+        on dr.cod_direccion_regional = cmn.cod_direccion_regional
+  left join avaluo20.destino des 
+        on des.cod_destino = pre.cod_destino
+  left join avaluo20.eac eab
+        on eab.eac = pre.eac_base
+  left join avaluo20.cambio_moneda cab -- cambio moneda desde eac vigente a eac destino
+        on cab.moneda1 = eab.moneda
+       and cab.moneda2 = eac.moneda
+  left join avaluo20.cambio_moneda cam -- cambio moneda desde eac destino a moneda actual
+        on cam.moneda1 = eac.moneda
+       and cam.moneda2 = sco.moneda
+  left join avaluo20.linea lcc
+        on lcc.id_proceso = pre.id_proceso
+       and lcc.rol = pre.rol
+       and lcc.tipo_construccion = 1
+       and (coalesce(lcc.factor_guia_comercial, 1) <> 1 or coalesce(lcc.factor_corrector_comercial, 1) <> 1)
+
+  left join exencion e1
+        on e1.cod_exencion = pre.cod_exencion1
+       and e1.exencion_dfl2 = 1
+       and pre.ano_exencion1 >= eac.ano 
+  left join exencion e2
+        on e2.cod_exencion = pre.cod_exencion2
+       and e2.exencion_dfl2 = 1
+       and pre.ano_exencion2 >= eac.ano 
+
+ where sco.id = 3340
+
+ group by pre.cod_comuna,
+       pre.manzana,
+       pre.num_predio,       
+       lpad(cast(prc.avaluo_total as char), 15, '0'),
+       lpad(cast(prc.avaluo_exento as char), 15, '0'),
+       lpad(cast(prc.avaluo_total - prc.avaluo_exento as char), 15, '0'),
+       lpad(cast(round(round(prc.avaluo_exento * coalesce(cab.factor_actualizacion, 1))
+                       * coalesce(cam.factor_actualizacion, 1)) as char),
+            15, '0'),
+       lpad(cast(pre.avaluo_total as char), 15, '0'),
+       lpad(cast(pre.avaluo_exento as char), 15, '0'),
+       lpad(cast(pre.avaluo_total - prc.avaluo_exento as char), 15, '0'),
+       lpad(cast(coalesce(cct.cuota_neta2, 0) as char), 13, '0'),
+       lpad(cast(coalesce(cct.cuota_adicional, 0) as char), 13, '0'),
+       lpad(cast(coalesce(cct.cuota_sobretasa, 0) as char), 13, '0'),
+       lpad(cast(coalesce(cct.cuota_sobretasa_0275, 0) as char), 13, '0'),
+       lpad(cast(cnt.cuota_comparacion as char), 13, '0'),
+       lpad(cast(cnt.cuota_base as char), 13, '0'),
+       case when cnt.bam_aplica = 1 then 3 else 1 end, -- falta caso 2 (ficticia)
+       lpad(cast(round(round(coalesce(cct.cuota2, 0) * coalesce(cab.factor_actualizacion, 1))
+                       * coalesce(cam.factor_actualizacion, 1)) as char),
+            13, '0'),
+       coalesce(cct.cuota2_concepto, ' '),
+       lpad(cast(coalesce(cnt.cuota_neta1, 0) as char), 13, '0'),
+       lpad(cast(coalesce(cnt.cuota_adicional, 0) as char), 13, '0'),
+       lpad(cast(coalesce(cnt.cuota_sobretasa, 0) as char), 13, '0'),
+       lpad(cast(coalesce(cnt.cuota_sin_benef_alza_gradual, 0) as char), 13, '0'),
+       lpad(cast(coalesce(cnt.cuota1, 0) as char), 13, '0'),
+       coalesce(cnt.cuota1_concepto, cnt.cuota1_concepto_calc),
+       lpad(cast(coalesce(cnt.cuota_neta2, 0) as char), 13, '0'),
+       lpad(cast(coalesce(cnt.cuota_adicional, 0) as char), 13, '0'),
+       lpad(cast(coalesce(cnt.cuota_sobretasa, 0) as char), 13, '0'),
+       lpad(cast(coalesce(cnt.cuota_sin_benef_alza_gradual, 0) as char), 13, '0'),
+       lpad(cast(coalesce(cnt.cuota2, 0) as char), 13, '0'),
+       coalesce(cnt.cuota2_concepto, cnt.cuota2_concepto_calc),
+       coalesce(pre.cod_destino, ' '),
+       coalesce(pre.cod_ubicacion, ' '),
+       lpad(cast(coalesce(pre.ano_exencion, 0) as char), 4, '0'),
+       lpad(cast(sco.simulacion as char), 2, '0'),
+       case when pre.es_sne = 1 then 'S' else 'N' end,
+       case when e1.cod_exencion is null and e2.cod_exencion is null then 'N' else 'S' end,
+       case when pre.ano_vigencia_desde >= eac.ano then 'S' else 'N' end,
+       pre.cod_ah,
+       case when pre.tiene_bien_comun = 1 then 'S' else 'N' end,
+       case when pre.tipo = 'RP' then 'S' else 'N' end,
+       pre.eac_base,
+       lpad(coalesce(prc.cod_ah, ''), 6, ' '),
+       lpad(cast(coalesce(cnt.cuota1, 0) as char), 13, '0'),
+       lpad(coalesce(pre.cod_exencion1, ''), 3, '0'),
+       lpad(cast(coalesce(pre.ano_exencion1, 0) as char), 4, '0'),
+       lpad(coalesce(pre.cod_exencion2, ''), 3, '0'),
+       lpad(cast(coalesce(pre.ano_exencion2, 0) as char), 4, '0'),
+       lpad(coalesce(prc.rut_propietario_num, ''), 8, ' '),
+       lpad(coalesce(prc.rut_propietario_dv, ''), 1, ' '),
+       pre.cod_comuna_cnp,
+       pre.manzana_cnp,
+       pre.num_predio_cnp
+;
+
+select id, lpad(cast(cast(simulacion as unsigned) as char), 2, '0') simulacion from proceso;
+
+select rol, direccion 
+  from predio
+ where id_proceso = 316;
+ 
+select rol,
+       propietario,
+       rut_propietario
+  from predio
+ where id_proceso = 316;
+ 
+select concat(
+           pre.rol,
+           pre.cod_comuna,
+           pre.manzana,
+           pre.num_predio,
+           rpad(substr(cmn.nombre_comuna, 1, 40), 40, ' '),
+           rpad(substr(prc.propietario, 1, 40), 40, ' '),
+           rpad(coalesce(pre.cod_destino, ' '), 2, ' '),
+           rpad(substr(dst.descripcion, 1, 25), 25, ' ')
+       ) data
+  from avaluo20.v_ultima_simulacion sco
+  join avaluo20.proceso sav -- proceso avaluo
+        on sav.id = coalesce(sco.id_proceso_avaluo, sco.id)
+  join avaluo20.eac 
+        on eac.eac = sav.eac
+  join avaluo20.predio pre
+        on pre.id_proceso = sav.id
+       -- and pre.ano_vigencia_desde < eac.ano
+  join avaluo20.predio prc -- predio anterior (catastro)
+        on prc.id_proceso = sco.id_catastro
+       and prc.rol = pre.rol
+  join avaluo20.comuna cmn
+        on cmn.cod_comuna = pre.cod_comuna
+  join avaluo20.contribucion cnt -- contribuciones simulacion
+        on cnt.id_proceso = sco.id
+       and cnt.rol = pre.rol
+  left join avaluo20.destino dst
+        on dst.cod_destino = pre.cod_destino
+limit 10        
+;
+
+select concat(
+           pre.rol,
+           pre.cod_comuna,
+           pre.manzana,
+           pre.num_predio,
+           rpad(substr(cmn.nombre_comuna, 1, 40), 40, ' '),
+           rpad(substr(prc.propietario, 1, 40), 40, ' '),
+           rpad(coalesce(pre.cod_destino, ' '), 2, ' '),
+           rpad(substr(dst.descripcion, 1, 25), 25, ' '),
+           lpad(substr(prc.rut_propietario_num, 1, 9), 9, ' '),
+           prc.rut_propietario_dv,
+           lpad(cast(pre.avaluo_total as char), 15, '0'),
+           '01',                 -- num carta, TODO: ver esto con Tasaciones!!!
+           lpad(cast(cnt.cuota_sin_benef_alza_gradual as char), 13, '0'),
+           lpad(' ', 25, ' '),   -- tipo camino, TODO: generalizar! (por ahora, blanco para SNE)
+           '000',                -- distancia camino, TODO: generalizar! (por ahora, 0 para SNE)
+           '0100'                -- ajuste, TODO: ver contenido (que ajuste?) y formato
+       ) data
+  from avaluo20.v_ultima_simulacion sco
+  join avaluo20.proceso sav -- proceso avaluo
+        on sav.id = coalesce(sco.id_proceso_avaluo, sco.id)
+  join avaluo20.eac 
+        on eac.eac = sav.eac
+  join avaluo20.predio pre
+        on pre.id_proceso = sav.id
+       -- and pre.ano_vigencia_desde < eac.ano
+  join avaluo20.predio prc -- predio anterior (catastro)
+        on prc.id_proceso = sco.id_catastro
+       and prc.rol = pre.rol
+  join avaluo20.comuna cmn
+        on cmn.cod_comuna = pre.cod_comuna
+  join avaluo20.contribucion cnt -- contribuciones simulacion
+        on cnt.id_proceso = sco.id
+       and cnt.rol = pre.rol
+  left join avaluo20.destino dst
+        on dst.cod_destino = pre.cod_destino;
+        
