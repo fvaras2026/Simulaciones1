@@ -2,7 +2,8 @@ use avaluo20_stage;
 
 truncate table stg_contribucion;
 
-load data infile 'import/giro.csv' 
+-- load data infile 'import/giro.csv' 
+load data infile 'import/catastro/BBRR_PRENAC_RC.csv'
 into table stg_contribucion
 character set latin1
 fields terminated by '|' optionally enclosed by '"'
