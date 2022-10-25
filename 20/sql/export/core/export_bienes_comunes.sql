@@ -1,0 +1,35 @@
+select concat(
+           base.rol_predio,
+           substr(b1.rol_bien_comun, 6, 10),
+           lpad(cast(round(b1.factor_prorrateo * 1000000) as char), 7, '0'),
+           coalesce(substr(b2.rol_bien_comun, 6, 10), '          '),
+           lpad(cast(round(coalesce(b2.factor_prorrateo, 0) * 1000000) as char), 7, '0')
+       ) data
+  from (
+select bc.id_proceso,
+       bc.rol_predio,
+       min(bc.rol_bien_comun) bc1,
+       max(bc.rol_bien_comun) bc2
+  from avaluo20.v_ultima_simulacion sco
+  join avaluo20.proceso sav -- proceso avaluo
+        on sav.id = coalesce(sco.id_proceso_avaluo, sco.id)
+  join avaluo20.bien_comun bc
+        on bc.id_proceso = sav.id
+ group by bc.id_proceso,
+       bc.rol_predio) base
+  join avaluo20.bien_comun b1
+        on b1.id_proceso = base.id_proceso
+       and b1.rol_predio = base.rol_predio
+       and b1.rol_bien_comun = base.bc1
+  left join avaluo20.bien_comun b2
+        on b2.id_proceso = base.id_proceso
+       and b2.rol_predio = base.rol_predio
+       and b2.rol_bien_comun = base.bc2
+       and base.bc2 > base.bc1
+ order by 1
+
+ -- where sco.id = 334
+
+  into outfile 'export/bienes_comunes.txt' 
+fields terminated by ';' 
+ lines terminated by '\n';
