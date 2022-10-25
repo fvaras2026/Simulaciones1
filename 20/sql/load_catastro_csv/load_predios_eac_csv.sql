@@ -2,7 +2,8 @@ use avaluo20_stage;
 
 truncate table stg_predio;
 
-load data infile 'import/predios_eac.csv'
+-- load data infile 'import/predios_eac.csv'
+load data infile 'import/catastro/BBRR_PREDIO_EAC.csv'
 into table stg_predio
 character set latin1
 fields terminated by '|' optionally enclosed by '"'

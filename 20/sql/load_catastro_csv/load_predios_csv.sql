@@ -2,7 +2,10 @@ use avaluo20_stage;
 
 truncate table stg_predio_ext;
 
-load data infile 'import/predios.csv'
+-- Antes de cargar BBRR_PREDIO_NACIONAL.csv, reemplazar ‘\’ por ‘ ‘. En vi: :%s/\\/ /g
+
+-- load data infile 'import/predios.csv'
+load data infile 'import/catastro/BBRR_PREDIO_NACIONAL.csv'
 into table stg_predio_ext
 -- character set utf8
 character set latin1

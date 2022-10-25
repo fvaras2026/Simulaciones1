@@ -2,7 +2,8 @@ use avaluo20_stage;
 
 truncate table stg_bien_comun;
 
-load data infile 'import/bienes_comunes.csv'
+-- load data infile 'import/bienes_comunes.csv'
+load data infile 'import/catastro/BBRR_BIENES_COMUNES.csv'
 into table stg_bien_comun
 character set latin1
 fields terminated by '|' optionally enclosed by '"'

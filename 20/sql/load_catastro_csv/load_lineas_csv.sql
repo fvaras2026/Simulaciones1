@@ -2,7 +2,8 @@ use avaluo20_stage;
 
 truncate table stg_linea;
 
-load data infile 'import/lineas.csv'
+-- load data infile 'import/catastro/lineas.csv'
+load data infile 'import/catastro/BBRR_MAESTRO_LINEAS.csv'
 into table stg_linea
 character set latin1
 fields terminated by '|' optionally enclosed by '"'
