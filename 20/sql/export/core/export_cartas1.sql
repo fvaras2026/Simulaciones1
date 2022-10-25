@@ -14,7 +14,7 @@ select concat(
            lpad(cast(cnt.cuota_sin_benef_alza_gradual as char), 13, '0'),
            lpad(' ', 25, ' '),   -- tipo camino, TODO: generalizar! (por ahora, blanco para SNE)
            '000',                -- distancia camino, TODO: generalizar! (por ahora, 0 para SNE)
-           '0100'                -- ajuste, TODO: ver contenido (que ajuste?) y formato
+           '100'                 -- ajuste, TODO: ver contenido (que ajuste?) y formato
        ) data
   from avaluo20.v_ultima_simulacion sco
   join avaluo20.proceso sav -- proceso avaluo
