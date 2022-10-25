@@ -170,6 +170,9 @@ begin
            and pt.cod_comuna is null
            and pt.cod_destino is null
            and pt.tasa > 0
+      left join brtmpnosne sne
+            on sne.id_proceso = p_id_proceso
+           and sne.rol = p.rol_actual
 
       -- para cargar el avaluo exento anterior desde stg_contribucion,
       -- si es que existe (de lo contrario, hay que ver de donde leer el dato)
@@ -183,6 +186,10 @@ begin
            and cam.moneda2 = eac.moneda
 
      where r.id = p_id_proceso
+       
+       -- si el reavaluo es solo de SNE, solo copiamos predios
+       -- que se encuentren en brtmpnosne.txt
+       and (r.procesa_solo_sne = 0 or p.rol_actual = sne.rol)
      
      group by
            p.rol,

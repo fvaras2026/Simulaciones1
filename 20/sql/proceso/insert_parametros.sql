@@ -72,6 +72,18 @@ begin
     
     call cierra_tarea(p_id_proceso, '0', 'insert_parametros_1, insert eac_base');
     
+    call inicia_tarea(p_id_proceso, '0', 'insert_parametros_1, insert brtmpnosne');
+
+    insert into brtmpnosne(
+           id_proceso,
+           rol)
+    select p_id_proceso,
+           b.rol
+      from brtmpnosne b
+     where b.id_proceso = -1;
+
+    call cierra_tarea(p_id_proceso, '0', 'insert_parametros_1, insert brtmpnosne');
+
     call inicia_tarea(p_id_proceso, '0', 'insert_parametros_1, insert proceso_tasa');
 
     insert into proceso_tasa(
@@ -151,23 +163,6 @@ begin
 
     call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert brsimsobretasa');
     
-    commit;
-
-    call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2, insert brtmpnosne');
-
-    insert into brtmpnosne(
-           id_proceso,
-           rol)
-    select p_id_proceso,
-           b.rol
-      from brtmpnosne b
-      join predio p
-            on p.id_proceso = p_id_proceso
-           and p.rol_actual = b.rol 
-     where b.id_proceso = -1;
-
-    call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert brtmpnosne');
-
     commit;
 
     call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2, insert grupo_comunal');

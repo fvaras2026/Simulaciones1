@@ -40,6 +40,7 @@ source sql/predios/registra_ah_predios.sql;
 source sql/predios/registra_bien_comun_predios.sql;
 source sql/predios/registra_factor_exencion.sql;
 source sql/predios/registra_factores_predios.sql;
+source sql/predios/registra_superficie_construccion.sql;
 source sql/predios/registra_superficie_partes.sql;
 source sql/predios/registra_superficie_terreno.sql;
 source sql/proceso/delete_proceso.sql;

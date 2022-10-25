@@ -42,6 +42,7 @@ begin
            semestre_uf,
            moneda,
            avaluo_no_agricola_exencion_total,
+           procesa_solo_sne,
            calcula_factor_frente_fondo,
            calcula_avaluo_exento_habitacional,
            calcula_cuota_comparacion
@@ -67,6 +68,7 @@ begin
            semestre_uf,
            moneda,
            avaluo_no_agricola_exencion_total,
+           procesa_solo_sne,
            calcula_factor_frente_fondo,
            calcula_avaluo_exento_habitacional,
            calcula_cuota_comparacion

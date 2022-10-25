@@ -54,8 +54,6 @@ begin
                 concat('simulacion ', convert(p_simulacion, char)),
                 p_id_proceso);
         
-        -- update avaluo20.proceso set id_proceso_20 = p_id_proceso;
-        
         commit;
     end if;
     
