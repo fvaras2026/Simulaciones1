@@ -7,9 +7,10 @@ select concat(
            rpad(coalesce(lin.cod_condicion, ' '), 2, ' '),
            lpad(coalesce(lin.ano_construccion, '0'), 4, '0'),
            coalesce(lin.cod_destino, ' '),
-           -- TODO: determinar cuando se indica superficie, cuando volumen
-           lpad(cast(coalesce(cast(lin.superficie as unsigned), 0) as char), 7, '0'),
-           lpad(cast(coalesce(cast(lin.superficie as unsigned), 0) as char), 7, '0'),
+           -- superficie
+           lpad(cast(coalesce(cast(case when coalesce(cld.unidad, 'm2') = 'm2' then lin.superficie else 0 end as unsigned), 0) as char), 7, '0'),
+           -- volumen
+           lpad(cast(coalesce(cast(case when cld.unidad = 'm3' then lin.superficie else 0 end as unsigned), 0) as char), 7, '0'),
            lpad(cast(round(100 * coalesce(lin.factor_condicion, 1)) as char), 3, '0'),
            lpad(cast(round(1000 * coalesce(lin.factor_depreciacion, 1)) as char), 4, '0'),
            lpad(cast(coalesce(lin.avaluo, 0) as char), 9, '0'),
@@ -23,6 +24,8 @@ select concat(
         on sav.id = coalesce(sco.id_proceso_avaluo, sco.id)
   join avaluo20.linea lin
         on lin.id_proceso = sav.id
+  left join avaluo20.clase_definicion cld
+        on cld.cod_clase = lin.cod_clase
  order by lin.rol,
        lin.num_linea
 

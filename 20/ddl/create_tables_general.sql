@@ -21,6 +21,16 @@ create table caso_excepcional
     primary key (cod_excepcion)
 );
 
+create table clase_definicion
+(
+    cod_clase varchar(5) not null,
+    descripcion varchar(100) not null,
+    tipo varchar(4) not null check (tipo in ('GALP','OBCI','OBCO','COTR')) 
+         comment 'GALP (galpones), OBCI (obras civiles), OBCO (obras complementarias), COTR (construcciones tradicionales)',
+    unidad varchar(2) not null check (unidad in ('m2','m3')),
+    primary key (cod_clase)
+);
+
 create table comuna
 (
     cod_comuna varchar(5) not null,
