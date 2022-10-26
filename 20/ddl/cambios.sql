@@ -135,3 +135,7 @@ alter table predio add
 -- 25/10/2022:
 alter table proceso add
     procesa_solo_sne decimal(1,0) not null default 0;
+
+-- 26/10/2022:
+alter table predio
+    add num_partes int;

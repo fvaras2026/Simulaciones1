@@ -15,9 +15,7 @@ select 'comuna_cnp',
        'exencion_2',
        'fin_exencion_1',
        'fin_exencion_2',
-       -- AQUI VAMOS!
-       
-       'grupo_comunal',       
+       'grupo_comunal',
        'ind_otro', -- otro1, otro2, otro3, otro4, tamano 8, al parecer campos se separan con espacios
        'es_bien_comun',
        'tiene_bien_comun',
@@ -25,6 +23,7 @@ select 'comuna_cnp',
        'eac_padre',
        'rol_cnp_padre', -- separador ' ' entre componentes, un ' ' al final
        'num_hijos',
+       /*
        'unidades_bien_comun_1',
        'unidades_bien_comun_2',
        'tipo_anulacion_sobretasa',
@@ -37,8 +36,9 @@ select 'comuna_cnp',
        'porcentaje_exencion_1',
        'porcentaje_exencion_2',
        'piso_maximo',
-       'marca_declaracion_municipal',
-       'superficie'
+       */
+       'marca_declaracion_municipal'
+       -- 'superficie'
 
  union all
 
@@ -46,23 +46,31 @@ select pre.cod_comuna_cnp,
        pre.manzana_cnp,
        pre.num_predio_cnp,
        lpad(pre.eac_base, 2, '0') eac,
-       pre.cod_destino,
-       pre.ano_vigencia_desde * 10 + 1 vigencia_desde, -- TODO: revisar semestre!
-       pre.ano_vigencia_hasta * 10 + 1 vigencia_hasta,
-       pre.cod_ubicacion,
-       lpad(cast(pre.avaluo_total as char), 15, '0') avaluo_total,
-       lpad(cast(pre.avaluo_exento as char), 15, '0') avaluo_exento,
+       coalesce(pre.cod_destino, ' '),
+       coalesce(pre.ano_vigencia_desde * 10 + 1, 0) vigencia_desde, -- TODO: revisar semestre!
+       coalesce(pre.ano_vigencia_hasta * 10 + 1, 0) vigencia_hasta,
+       coalesce(pre.cod_ubicacion, ' '),
+       coalesce(pre.avaluo_total, 0) avaluo_total,
+       coalesce(pre.avaluo_exento, 0) avaluo_exento,
        case tipo_avaluo_exento when ''      then 0
                                when 'FCTR1' then 1
                                when 'FCTR2' then 2
                                else              3
        end,
-       lpad(cast(coalesce(pre.avaluo_terreno_partes, pre.avaluo_terreno) as char), 15, '0') avaluo_terreno,
-       lpad(cast(coalesce(pre.avaluo_construccion_partes, pre.avaluo_construccion) as char), 15, '0') avaluo_construccion,
-       lpad(coalesce(pre.cod_exencion1, '0') 2, '0'),
-       lpad(coalesce(pre.cod_exencion2, '0') 2, '0'),
-       lpad(cast(coalesce(pre.ano_exencion1, 0) as char), 4, '0'),
-       lpad(cast(coalesce(pre.ano_exencion2, 0) as char), 4, '0'),
+       coalesce(pre.avaluo_terreno_partes, pre.avaluo_terreno, 0) avaluo_terreno,
+       coalesce(pre.avaluo_construccion_partes, pre.avaluo_construccion, 0) avaluo_construccion,
+       coalesce(pre.cod_exencion1, '0'),
+       coalesce(pre.cod_exencion2, '0'),
+       coalesce(pre.ano_exencion1, 0),
+       coalesce(pre.ano_exencion2, 0),
+       coalesce(cgc.cod_grupo_comunal, '0'),
+       coalesce(pre.otro, ' '),
+       case when pre.tipo = 'BC' then 'S' else 'N' end,
+       case when pre.tiene_bien_comun = 1 then 'S' else 'N' end,
+       case when pre.tipo = 'RP' then 'S' else 'N' end,
+       coalesce(pre.eac_base, ' '),
+       coalesce(pre.rol_padre, '0'),
+       coalesce(pre.num_partes, 0),
        /*
        lpad(cast(pre.avaluo_total - pre.avaluo_exento as char), 15, '0'),
        lpad(cast(round(round(pre.avaluo_exento * coalesce(cab.factor_actualizacion, 1))
@@ -126,11 +134,14 @@ select pre.cod_comuna_cnp,
   join avaluo20.eac 
         on eac.eac = s.eac
   join avaluo20.predio pre -- predio anterior (catastro)
-        on prc.id_proceso = s.id_catastro
+        on pre.id_proceso = s.id_catastro
   left join avaluo20.comuna cmn 
         on cmn.cod_comuna = pre.cod_comuna
   left join avaluo20.direccion_regional dr 
         on dr.cod_direccion_regional = cmn.cod_direccion_regional
+  left join avaluo20.comuna_grupo_comunal cgc
+        on cgc.id_proceso = pre.id_proceso
+       and cgc.cod_comuna = pre.cod_comuna
   left join avaluo20.destino des 
         on des.cod_destino = pre.cod_destino
   left join avaluo20.eac eab
@@ -140,7 +151,7 @@ select pre.cod_comuna_cnp,
        and cab.moneda2 = eac.moneda
   left join avaluo20.cambio_moneda cam -- cambio moneda desde eac destino a moneda actual
         on cam.moneda1 = eac.moneda
-       and cam.moneda2 = sco.moneda
+       and cam.moneda2 = s.moneda
   /*
   left join avaluo20.linea lcc
         on lcc.id_proceso = pre.id_proceso
@@ -158,6 +169,7 @@ select pre.cod_comuna_cnp,
   */
 
  -- where sco.id = 334
+ limit 20
 
  /*
  group by pre.cod_comuna,

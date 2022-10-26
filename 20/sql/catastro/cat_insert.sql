@@ -108,7 +108,7 @@ begin
 
         call registra_superficie_terreno(p_id_proceso, l_cod_comuna);
         call registra_superficie_construccion(p_id_proceso, l_cod_comuna);
-        call registra_superficie_partes(p_id_proceso, l_cod_comuna);
+        call registra_partes(p_id_proceso, l_cod_comuna);
         call registra_factores_predios_comuna(p_id_proceso, l_cod_comuna);
         call registra_factor_exencion(p_id_proceso, l_cod_comuna);
         call registra_destino_predio_lineas_comuna(p_id_proceso, l_cod_comuna);

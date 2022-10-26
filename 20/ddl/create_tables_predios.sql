@@ -381,6 +381,7 @@ create table predio
     num_lineas_construccion int,
     rol_actual varchar(15) as (concat(cod_comuna, manzana, num_predio)),
     rol_padre varchar(15),
+    num_hijos int,
     direccion varchar(100),
     propietario varchar(100),
     rut_propietario varchar(20),
@@ -448,7 +449,6 @@ create table predio
     factor_corrector_terreno decimal(5,2),
     factor_terreno_utilizado varchar(3),
     valor_unitario_terreno decimal(10,0),
-    
 
     -- datos bien comun
     rol_bc varchar(15),
