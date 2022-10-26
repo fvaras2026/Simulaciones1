@@ -131,3 +131,7 @@ alter table predio add
              when avaluo_exento_calc = avaluo_exento_partes then 'PARTE'
              when avaluo_exento_calc = avaluo_exento_total then 'TOTAL'
              else 'OTRO' end);
+
+-- 25/10/2022:
+alter table proceso add
+    procesa_solo_sne decimal(1,0) not null default 0;

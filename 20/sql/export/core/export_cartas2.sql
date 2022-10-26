@@ -5,9 +5,9 @@ select concat(
            lpad(cast(pre.avaluo_bienes_comunes as char), 15, '0'),
            lpad(cast(pre.avaluo_exento as char), 15, '0'),
            lpad(cast((pre.avaluo_total - pre.avaluo_exento) as char), 15, '0'),
-           lpad(cast((100 * coalesce(prc.superficie_terreno, 0)) as char), 10, '0'),
-           lpad(cast((100 * coalesce(prc.superficie_construccion, 0)) as char), 10, '0'),
-           lpad(cast((100 * coalesce(prc.volumen_construccion, 0)) as char), 10, '0'),
+           lpad(cast((100 * coalesce(prc.superficie_terreno, 0)) as char), 12, '0'),
+           lpad(cast((100 * coalesce(prc.superficie_construccion, 0)) as char), 12, '0'),
+           lpad(cast((100 * coalesce(prc.volumen_construccion, 0)) as char), 12, '0'),
            rpad(substr(prc.direccion, 1, 40), 40, ' '),
            lpad(cast(prc.avaluo_total as char), 15, '0'),
            lpad(cast(coalesce(cnc.cuota2, 0) as char), 13, '0') -- TODO: confirmar y generalizar!
