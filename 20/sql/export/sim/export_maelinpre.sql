@@ -40,7 +40,7 @@ select 'comuna_cnp',
 select pre.cod_comuna_cnp,
        pre.manzana_cnp,
        pre.num_predio_cnp,
-       lpad(pre.eac_base, 2, '0') eac,
+       coalesce(pre.eac_base, ' ') eac,
        coalesce(pre.cod_destino, ' '),
        coalesce(pre.ano_vigencia_desde * 10 + 1, 0) vigencia_desde, -- TODO: revisar semestre!
        coalesce(pre.ano_vigencia_hasta * 10 + 1, 0) vigencia_hasta,
@@ -88,6 +88,9 @@ select pre.cod_comuna_cnp,
         on eac.eac = s.eac
   join avaluo20.predio pre -- predio anterior (catastro)
         on pre.id_proceso = s.id_catastro
+  join avaluo20.linea lin
+        on lin.id_proceso = pre.id_proceso
+       and lin.rol = pre.rol
   left join avaluo20.comuna cmn 
         on cmn.cod_comuna = pre.cod_comuna
   left join avaluo20.direccion_regional dr 

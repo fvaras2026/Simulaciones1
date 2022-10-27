@@ -47,7 +47,7 @@ select *
 select pre.cod_comuna_cnp,
        pre.manzana_cnp,
        pre.num_predio_cnp,
-       lpad(pre.eac_base, 2, '0') eac,
+       coalesce(pre.eac_base, ' ') eac,
        coalesce(pre.cod_destino, ' ') destino,
        coalesce(pre.ano_vigencia_desde * 10 + 1, 0) vigencia_desde, -- TODO: revisar semestre!
        coalesce(pre.ano_vigencia_hasta * 10 + 1, 0) vigencia_hasta,
@@ -92,30 +92,14 @@ select pre.cod_comuna_cnp,
   from avaluo20.v_ultima_simulacion sco
   join avaluo20.proceso s -- proceso avaluo
         on s.id = coalesce(sco.id_proceso_avaluo, sco.id)
-  join avaluo20.eac 
-        on eac.eac = s.eac
   join avaluo20.predio pre -- predio
         on pre.id_proceso = s.id
   join avaluo20.predio prc -- catastro
         on prc.id_proceso = s.id_catastro
        and prc.rol = pre.rol
-  left join avaluo20.comuna cmn 
-        on cmn.cod_comuna = pre.cod_comuna
-  left join avaluo20.direccion_regional dr 
-        on dr.cod_direccion_regional = cmn.cod_direccion_regional
   left join avaluo20.comuna_grupo_comunal cgc
         on cgc.id_proceso = pre.id_proceso
        and cgc.cod_comuna = pre.cod_comuna
-  left join avaluo20.destino des 
-        on des.cod_destino = pre.cod_destino
-  left join avaluo20.eac eab
-        on eab.eac = pre.eac_base
-  left join avaluo20.cambio_moneda cab -- cambio moneda desde eac vigente a eac destino
-        on cab.moneda1 = eab.moneda
-       and cab.moneda2 = eac.moneda
-  left join avaluo20.cambio_moneda cam -- cambio moneda desde eac destino a moneda actual
-        on cam.moneda1 = eac.moneda
-       and cam.moneda2 = s.moneda
  order by 1, 2, 3
        ) t
 
