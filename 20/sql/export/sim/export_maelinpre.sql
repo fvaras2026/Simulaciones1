@@ -52,7 +52,7 @@ select pre.cod_comuna_cnp,
        coalesce(lin.cod_clase, ' ') clase,
        coalesce(lin.calidad, 0) calidad,
        coalesce(lin.ano_construccion, 0) ano_construccion,
-       case when lin.tipo_construccion = 1 then coalesce(lin.superficie, 0) else 0 end superficie_construccion, -- TODO: revisar!
+       case when lin.tipo_construccion = 1 then coalesce(lin.superficie, 0.00) else 0.00 end superficie_construccion, -- TODO: revisar!
        coalesce(lin.numero_piso, 0) pisos,
        
        coalesce(lin.factor_guia_comercial, 1.00) coef_guia_comercial,
@@ -62,7 +62,7 @@ select pre.cod_comuna_cnp,
        coalesce(lin.cod_destino, ' ') destino,
        coalesce(lin.cod_condicion, ' ') condicion_especial,
        ' ' estado_conservacion, -- TODO: revisar!
-       case when lin.tipo_terreno = 1 then coalesce(lin.superficie, 0) else 0 end superficie_terreno, -- TODO: revisar!
+       case when lin.tipo_terreno = 1 then coalesce(lin.superficie, 0.00) else 0.00 end superficie_terreno, -- TODO: revisar!
        
        'S' tipo_linea_terreno, -- TODO: revisar!
        0 cod_sector_comunal, -- TODO: revisar!
