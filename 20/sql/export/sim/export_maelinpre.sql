@@ -82,15 +82,18 @@ select pre.cod_comuna_cnp,
        coalesce(lin.cod_excepcion, ' ') cod_excepcion
 
   from avaluo20.v_ultima_simulacion s
-  join avaluo20.eac 
-        on eac.eac = s.eac
   join avaluo20.predio pre -- predio anterior (catastro)
         on pre.id_proceso = s.id_catastro
   join avaluo20.linea lin
         on lin.id_proceso = pre.id_proceso
        and lin.rol = pre.rol
 
-order by 1, 2, 3, 5, 6
+ order by
+       pre.cod_comuna_cnp,
+       pre.manzana_cnp,
+       pre.num_predio_cnp,
+       lin.tipo,
+       lin.num_linea
        ) t
        
  -- where sco.id = 334

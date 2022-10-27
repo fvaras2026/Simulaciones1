@@ -56,6 +56,8 @@ select 'comuna_actual',
 
  union all
 
+select *
+  from (
 select pre.cod_comuna,
        pre.manzana,
        pre.num_predio,       
@@ -222,6 +224,12 @@ select pre.cod_comuna,
        pre.cod_comuna_cnp,
        pre.manzana_cnp,
        pre.num_predio_cnp
+
+ order by
+       pre.cod_comuna,
+       pre.manzana,
+       pre.num_predio
+       ) t
 
   into outfile 'export/brmaecontot.csv' 
 

@@ -84,8 +84,8 @@ select pre.cod_comuna_cnp,
        coalesce(pre.tipo_abandono, ' ') tipo_abandono,
        coalesce(pre.inicio_sobretasa, 0) inicio_sobretasa,
        coalesce(pre.fin_periodo, 0) fin_sobretasa,
-       coalesce(pre.factor_exencion1 * 100, 0) factor_exencion1,
-       coalesce(pre.factor_exencion2 * 100, 0) factor_exencion2,
+       round(coalesce(pre.factor_exencion1 * 100, 0), 2) factor_exencion1,
+       round(coalesce(pre.factor_exencion2 * 100, 0), 2) factor_exencion2,
        coalesce(pre.piso_maximo, 0) piso,
        '---' marca_municipal
 
@@ -100,7 +100,10 @@ select pre.cod_comuna_cnp,
   left join avaluo20.comuna_grupo_comunal cgc
         on cgc.id_proceso = pre.id_proceso
        and cgc.cod_comuna = pre.cod_comuna
- order by 1, 2, 3
+ order by
+       pre.cod_comuna_cnp,
+       pre.manzana_cnp,
+       pre.num_predio_cnp
        ) t
 
  -- where sco.id = 334
