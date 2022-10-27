@@ -21,7 +21,9 @@ select 'comuna_cnp',
        'tiene_bien_comun',
        'es_padre',
        'eac_padre',
-       'rol_cnp_padre', -- separador ' ' entre componentes, un ' ' al final
+       'comuna_cnp_padre',
+       'manzana_cnp_padre',
+       'predio_cnp_padre',
        'num_hijos',
        'unidades_bien_comun_1',
        'unidades_bien_comun_2',
@@ -67,7 +69,9 @@ select pre.cod_comuna_cnp,
        case when pre.tiene_bien_comun = 1 then 'S' else 'N' end,
        case when pre.tipo = 'RP' then 'S' else 'N' end,
        coalesce(pre.eac_base, ' '),
-       coalesce(pre.rol_padre, '0'),
+       coalesce(substr(pre.rol_padre, 1, 5), '0'),
+       coalesce(substr(pre.rol_padre, 6, 5), '0'),
+       coalesce(substr(pre.rol_padre, 11, 5), '0'),
        coalesce(pre.num_partes, 0),
        coalesce(pre.unidades_bc_1, 0),
        coalesce(pre.unidades_bc_2, 0),
@@ -110,6 +114,6 @@ select pre.cod_comuna_cnp,
  -- where sco.id = 334
  limit 20
 
-  into outfile 'export/brmaepreeac.csv' 
+  into outfile 'export/maepreeac.csv' 
 fields terminated by '|' 
  lines terminated by '\n';
