@@ -450,11 +450,19 @@ create table predio
     factor_terreno_utilizado varchar(3),
     valor_unitario_terreno decimal(10,0),
 
-    -- datos bien comun
-    rol_bc varchar(15),
-    factor_prorrateo_bc decimal(8,6),
-    avaluo_bc decimal(20,0),
-    avaluo_bc_prorrateado decimal(20,0),
+    -- datos bien comun 1
+    rol_bc_1 varchar(15),
+    factor_prorrateo_bc_1 decimal(8,6),
+    avaluo_bc_1 decimal(20,0),
+    avaluo_bc_prorrateado_1 decimal(20,0),
+    unidades_bc_1 int,
+
+    -- datos bien comun 2
+    rol_bc_2 varchar(15),
+    factor_prorrateo_bc_2 decimal(8,6),
+    avaluo_bc_2 decimal(20,0),
+    avaluo_bc_prorrateado_2 decimal(20,0),
+    unidades_bc_2 int,
     
     avaluo_terreno_anterior decimal(20,0),
     avaluo_construccion_anterior decimal(20,0),

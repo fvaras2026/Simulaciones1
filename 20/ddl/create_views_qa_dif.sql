@@ -103,10 +103,10 @@ select sc.id_proceso_10 sim10,
        sum(case when coalesce(p.factor_altura,                 -2) != coalesce(p20.factor_altura,                 -2) then 1 else 0 end) factor_altura,
        sum(case when coalesce(p.cod_excepcion,                 -2) != coalesce(p20.cod_excepcion,                 -2) then 1 else 0 end) cod_excepcion,
        sum(case when coalesce(p.factor_excepcion,              -2) != coalesce(p20.factor_excepcion,              -2) then 1 else 0 end) factor_excepcion,
-       sum(case when coalesce(p.rol_bc,                        -2) != coalesce(p20.rol_bc,                        -2) then 1 else 0 end) rol_bc,
-       sum(case when coalesce(p.factor_prorrateo_bc,           -2) != coalesce(p20.factor_prorrateo_bc,           -2) then 1 else 0 end) factor_prorrateo_bc,
-       sum(case when coalesce(p.avaluo_bc,                     -2) != coalesce(p20.avaluo_bc,                     -2) then 1 else 0 end) avaluo_bc,
-       sum(case when coalesce(p.avaluo_bc_prorrateado,         -2) != coalesce(p20.avaluo_bc_prorrateado,         -2) then 1 else 0 end) avaluo_bc_prorrateado
+       sum(case when coalesce(p.rol_bc_1,                      -2) != coalesce(p20.rol_bc_1,                      -2) then 1 else 0 end) rol_bc,
+       sum(case when coalesce(p.factor_prorrateo_bc_1,         -2) != coalesce(p20.factor_prorrateo_bc_1,         -2) then 1 else 0 end) factor_prorrateo_bc,
+       sum(case when coalesce(p.avaluo_bc_1,                   -2) != coalesce(p20.avaluo_bc_1,                   -2) then 1 else 0 end) avaluo_bc,
+       sum(case when coalesce(p.avaluo_bc_prorrateado_1,       -2) != coalesce(p20.avaluo_bc_prorrateado_1,       -2) then 1 else 0 end) avaluo_bc_prorrateado
   from avaluo20.simulacion_actual sc
   join avaluo20.predio p20
         on p20.id_proceso = sc.id_proceso_20

@@ -95,10 +95,10 @@ select p.cod_comuna_actual cod_comuna,
   join avaluo20.predio p20
         on p20.id_proceso = 8
        and p20.rol = p.rol 
-       and (coalesce(p20.rol_bc, '-') != coalesce(p.rol_bc, '-') or
-            coalesce(p20.factor_prorrateo_bc, -2) != coalesce(p.factor_prorrateo_bc, -2) or
-            coalesce(p20.avaluo_bc, -2) != coalesce(p.avaluo_bc, -2) or
-            coalesce(p20.avaluo_bc_prorrateado, -2) != coalesce(p.avaluo_bc_prorrateado, -2))
+       and (coalesce(p20.rol_bc_1, '-') != coalesce(p.rol_bc, '-') or
+            coalesce(p20.factor_prorrateo_bc_1, -2) != coalesce(p.factor_prorrateo_bc, -2) or
+            coalesce(p20.avaluo_bc_1, -2) != coalesce(p.avaluo_bc, -2) or
+            coalesce(p20.avaluo_bc_prorrateado_1, -2) != coalesce(p.avaluo_bc_prorrateado, -2))
  where p.id_proceso = 101
    and p.cod_comuna_actual in ('01201',   -- Iquique
                                '01211',   -- Alto Hospicio

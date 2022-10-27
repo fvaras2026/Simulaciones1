@@ -139,3 +139,19 @@ alter table proceso add
 -- 26/10/2022:
 alter table predio
     add num_partes int;
+
+-- 27/10/2022:
+
+alter table avaluo20.predio
+    change column rol_bc rol_bc_1 varchar(15) null default null,
+    change column factor_prorrateo_bc factor_prorrateo_bc_1 decimal(8,6) null default null,
+    change column avaluo_bc avaluo_bc_1 decimal(20,0) null default null,
+    change column avaluo_bc_prorrateado avaluo_bc_prorrateado_1 decimal(20,0) null default null;
+
+alter table avaluo20.predio
+    add rol_bc_2 varchar(15),
+    add factor_prorrateo_bc_2 decimal(8,6),
+    add avaluo_bc_2 decimal(20,0),
+    add avaluo_bc_prorrateado_2 decimal(20,0),
+    add unidades_bc_1 int,
+    add unidades_bc_2 int;

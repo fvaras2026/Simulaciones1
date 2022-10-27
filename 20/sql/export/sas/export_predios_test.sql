@@ -134,10 +134,10 @@ select s.id,
        sc.cuota_sin_benef_alza_gradual,
        sc.cuota1,
        sc.cuota2,
-       sp.rol_bc,
-       sp.factor_prorrateo_bc,
-       sp.avaluo_bc,
-       sp.avaluo_bc_prorrateado,
+       sp.rol_bc_1,
+       sp.factor_prorrateo_bc_1,
+       sp.avaluo_bc_1,
+       sp.avaluo_bc_prorrateado_1,
        sp.tiene_bien_comun
 
   from proceso_actual sac
