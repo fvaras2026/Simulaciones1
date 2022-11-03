@@ -1237,6 +1237,13 @@ select pre.cod_comuna_cnp,
        coalesce(pre.ano_exencion2, 0),
        coalesce(cgc.cod_grupo_comunal, '0'),
        coalesce(pre.otro, ' '),
+
+       case when pre.tipo = 'BC' then 'S' else 'N' end,
+       case when pre.tiene_bien_comun = 1 then 'S' else 'N' end,
+       case when pre.tipo = 'RP' then 'S' else 'N' end,
+       pre.eac_base,
+       pre.rol_padre,
+
        '---' marca_municipal
        
   from avaluo20.v_ultima_simulacion s
@@ -1263,3 +1270,704 @@ select pre.cod_comuna_cnp,
         on cam.moneda1 = eac.moneda
        and cam.moneda2 = s.moneda
  limit 20;
+
+use avaluo20;
+select *
+  from tarea
+ order by id desc;
+ 
+    update predio p
+      join (
+    select bc.rol_bien_comun,
+           count(*) cnt
+	  from bien_comun bc
+     where bc.id_proceso = 4000
+     group by bc.rol_bien_comun) b
+            on b.rol_bien_comun = p.rol_bc_1
+       set p.unidades_bc_1 = b.cnt
+     where p.id_proceso = 4000
+       and p.cod_comuna = '0'
+       and p.rol_bc_1 is not null;
+
+select pre.rol,
+       pre.tipo,
+       pre.tiene_bien_comun,
+       pre.rol_bc_1,
+       pre.rol_bc_2,
+       coalesce(pre.num_partes, 0) num_partes,
+       coalesce(pre.unidades_bc_1, 0) unidades_bc1,
+       coalesce(pre.unidades_bc_2, 0) unidades_bc2
+  from avaluo20.v_ultima_simulacion s
+  join avaluo20.predio pre -- predio anterior (catastro)
+        on pre.id_proceso = s.id_catastro
+ where pre.rol_bc_2 is not null
+ limit 100
+;
+
+select 'comuna_cnp',
+       'manzana_cnp',
+       'predio_cnp',
+       'eac',
+       'tipo_linea',
+       'num_linea',
+       'avaluo',
+       'clase_construccion',
+       'calidad_construccion',
+       'ano_construccion',
+       'superficie_volumen',
+       'piso',
+       'coef_guia_comercial',
+       'coef_corrector_comercial',
+       'coef_otro',
+       'coef_depreciacion',
+       'destino',
+       'condicion_especial',
+       'estado_conservacion',
+       'superficie_terreno',
+       'tipo_linea_terreno', -- S/T
+       'cod_sector_comunal',
+       'cod_exencion',
+       'cod_suelo_agricola',
+       'coef_guia',
+       'coef_corrector',
+       'frente',
+       'fondo',
+       'ind_geometria',
+       'coef_uso_exclusivo',
+       'area_homogenea',
+       'coef_superficie',
+       'coef_frente_fondo',
+       'coef_altura',
+       'coef_factor_excepcional',
+       'cod_factor_excepcional'
+
+ union all
+
+select *
+  from (
+select pre.cod_comuna_cnp,
+       pre.manzana_cnp,
+       pre.num_predio_cnp,
+       coalesce(pre.eac_base, ' ') eac,
+       case when lin.tipo_terreno = 1 then 'T'
+            when lin.tipo_construccion = 1 then 'C'
+            else ' '
+       end tipo_linea,
+       lin.num_linea,
+       coalesce(lin.avaluo, 0) avaluo,
+       coalesce(lin.cod_clase, ' ') clase,
+       coalesce(lin.calidad, 0) calidad,
+       coalesce(lin.ano_construccion, 0) ano_construccion,
+       case when lin.tipo_construccion = 1 then coalesce(lin.superficie, 0) else 0 end superficie_construccion, -- TODO: revisar!
+       coalesce(lin.numero_piso, 0) pisos,
+       
+       coalesce(lin.factor_guia_comercial, 1.00) coef_guia_comercial,
+       coalesce(lin.factor_corrector_comercial, 1.00) coef_corrector_comercial,
+       coalesce(lin.factor_otros, 1.00) coef_otros,
+       coalesce(lin.factor_depreciacion, 1.000) coef_depreciacion,
+       coalesce(lin.cod_destino, ' ') destino,
+       coalesce(lin.cod_condicion, ' ') condicion_especial,
+       ' ' estado_conservacion, -- TODO: revisar!
+       case when lin.tipo_terreno = 1 then coalesce(lin.superficie, 0) else 0 end superficie_terreno, -- TODO: revisar!
+       
+       'S' tipo_linea_terreno, -- TODO: revisar!
+       0 cod_sector_comunal, -- TODO: revisar!
+       0 cod_exencion, -- TODO: revisar!
+       ' ' cod_suelo_agricola, -- TODO: revisar!
+       coalesce(lin.factor_guia_terreno, 1.00) coef_guia_terreno,
+       coalesce(lin.factor_corrector_terreno, 1.00) coef_corrector_terreno,
+       coalesce(lin.frente, 0.00) frente,
+       coalesce(lin.fondo, 0) fondo,
+       ' ' ind_geometria, -- TODO: revisar!
+       0.00 coef_uso_exclusivo, -- TODO: revisar!
+       coalesce(lin.cod_ah, ' ') area_homogenea,
+       coalesce(lin.factor_superficie, 1.00) coef_superficie,
+       coalesce(lin.factor_frente_fondo, 1.00) coef_frente_fondo,
+       coalesce(lin.factor_altura, 1.00) coef_altura,
+       coalesce(lin.factor_excepcion, 1.00) coef_excepcion,
+       coalesce(lin.cod_excepcion, ' ') cod_excepcion
+
+order by 1, 2, 3, 5, 6
+       ) t;
+       
+select pre.cod_comuna_cnp,
+       pre.manzana_cnp,
+       pre.num_predio_cnp,
+       coalesce(pre.eac_base, ' ') eac,
+       coalesce(pre.cod_destino, ' ') destino,
+       coalesce(pre.ano_vigencia_desde * 10 + 1, 0) vigencia_desde, -- TODO: revisar semestre!
+       coalesce(pre.ano_vigencia_hasta * 10 + 1, 0) vigencia_hasta,
+       coalesce(pre.cod_ubicacion, ' ') ubicacion,
+       coalesce(pre.avaluo_total, 0) avaluo_total,
+       coalesce(pre.avaluo_exento, 0) avaluo_exento,
+       case pre.tipo_avaluo_exento when ''      then 0
+                               when 'FCTR1' then 1
+                               when 'FCTR2' then 2
+                               else              3
+       end tipo_exencion,
+       coalesce(pre.avaluo_terreno_partes, pre.avaluo_terreno, 0) avaluo_terreno,
+       coalesce(pre.avaluo_construccion_partes, pre.avaluo_construccion, 0) avaluo_construccion,
+       coalesce(pre.cod_exencion1, '0') cod_exencion1,
+       coalesce(pre.cod_exencion2, '0') cod_exencion2,
+       coalesce(pre.ano_exencion1, 0) ano_exencion1,
+       coalesce(pre.ano_exencion2, 0) ano_exencion2,
+       coalesce(cgc.cod_grupo_comunal, '0') grupo_comunal,
+       coalesce(pre.otro, ' ') otro,
+       case when pre.tipo = 'BC' then 'S' else 'N' end es_bien_comun,
+       case when pre.tiene_bien_comun = 1 then 'S' else 'N' end tiene_bien_comun,
+       case when pre.tipo = 'RP' then 'S' else 'N' end es_padre,
+       coalesce(pre.eac_base, ' ') eac_base,
+       coalesce(substr(pre.rol_padre, 1, 5), '0') comuna_padre,
+       coalesce(substr(pre.rol_padre, 6, 5), '0') manzana_padre,
+       coalesce(substr(pre.rol_padre, 11, 5), '0') predio_padre,
+       coalesce(pre.num_partes, 0) num_partes,
+       coalesce(pre.unidades_bc_1, 0) unidades_bc1,
+       coalesce(pre.unidades_bc_2, 0) unidades_bc2,
+       coalesce(pre.anulacion_sobretasa, ' ') anulacion_sobretasa,
+       coalesce(pre.avaluo_global, 0) avaluo_global,
+       coalesce(pre.avaluo_global, 0) avaluo_global_anterior,
+       coalesce(pre.cod_ah, ' ') ah,
+       coalesce(pre.tipo_abandono, ' ') tipo_abandono,
+       coalesce(pre.inicio_sobretasa, 0) inicio_sobretasa,
+       coalesce(pre.fin_periodo, 0) fin_sobretasa,
+       coalesce(pre.factor_exencion1 * 100, 0) factor_exencion1,
+       coalesce(pre.factor_exencion2 * 100, 0) factor_exencion2,
+       coalesce(pre.piso_maximo, 0) piso,
+       '---' marca_municipal
+       
+  from avaluo20.v_ultima_simulacion s
+  join avaluo20.predio pre -- predio anterior (catastro)
+        on pre.id_proceso = s.id_catastro
+  left join avaluo20.comuna_grupo_comunal cgc
+        on cgc.id_proceso = pre.id_proceso
+       and cgc.cod_comuna = pre.cod_comuna
+ order by 1, 2, 3
+
+ -- where sco.id = 334
+ limit 20
+;
+
+select pre.cod_comuna_cnp,
+       pre.manzana_cnp,
+       pre.num_predio_cnp,
+       coalesce(pre.eac_base, ' ') eac,
+       case when lin.tipo_terreno = 1 then 'T'
+            when lin.tipo_construccion = 1 then 'C'
+            else ' '
+       end tipo_linea,
+       lin.num_linea,
+       coalesce(lin.avaluo, 0) avaluo,
+       coalesce(lin.cod_clase, ' ') clase,
+       coalesce(lin.calidad, 0) calidad,
+       coalesce(lin.ano_construccion, 0) ano_construccion,
+       case when lin.tipo_construccion = 1 then coalesce(lin.superficie, 0.00) else 0.00 end superficie_construccion, -- TODO: revisar!
+       coalesce(lin.numero_piso, 0) pisos,
+       
+       coalesce(lin.factor_guia_comercial, 1.00) coef_guia_comercial,
+       coalesce(lin.factor_corrector_comercial, 1.00) coef_corrector_comercial,
+       coalesce(lin.factor_otros, 1.00) coef_otros,
+       coalesce(lin.factor_depreciacion, 1.000) coef_depreciacion,
+       coalesce(lin.cod_destino, ' ') destino,
+       coalesce(lin.cod_condicion, ' ') condicion_especial,
+       ' ' estado_conservacion, -- TODO: revisar!
+       case when lin.tipo_terreno = 1 then coalesce(lin.superficie, 0.00) else 0.00 end superficie_terreno, -- TODO: revisar!
+       
+       'S' tipo_linea_terreno, -- TODO: revisar!
+       0 cod_sector_comunal, -- TODO: revisar!
+       0 cod_exencion, -- TODO: revisar!
+       ' ' cod_suelo_agricola, -- TODO: revisar!
+       coalesce(lin.factor_guia_terreno, 1.00) coef_guia_terreno,
+       coalesce(lin.factor_corrector_terreno, 1.00) coef_corrector_terreno,
+       coalesce(lin.frente, 0.00) frente,
+       coalesce(lin.fondo, 0) fondo,
+       ' ' ind_geometria, -- TODO: revisar!
+       0.00 coef_uso_exclusivo, -- TODO: revisar!
+       coalesce(lin.cod_ah, ' ') area_homogenea,
+       coalesce(lin.factor_superficie, 1.00) coef_superficie,
+       coalesce(lin.factor_frente_fondo, 1.00) coef_frente_fondo,
+       coalesce(lin.factor_altura, 1.00) coef_altura,
+       coalesce(lin.factor_excepcion, 1.00) coef_excepcion,
+       coalesce(lin.cod_excepcion, ' ') cod_excepcion
+
+  from avaluo20.v_ultima_simulacion s
+  join avaluo20.eac 
+        on eac.eac = s.eac
+  join avaluo20.predio pre -- predio anterior (catastro)
+        on pre.id_proceso = s.id_catastro
+  join avaluo20.linea lin
+        on lin.id_proceso = pre.id_proceso
+       and lin.rol = pre.rol
+
+-- order by 1, 2, 3, 5, 6
+limit 20;
+
+select * from tarea order by id desc;
+
+rollback;
+
+    insert into predio(
+           id_proceso,
+           rol,
+           cod_comuna,
+           manzana,
+           num_predio,
+           rol_padre,
+           num_partes,
+           eac_base,
+           tipo,
+           tiene_bien_comun,
+           cod_ah_anterior,
+           cod_destino,
+           cod_ubicacion,
+           superficie,
+           superficie_terreno,
+           superficie_partes,
+
+           rol_bc_1,
+           factor_prorrateo_bc_1,
+           avaluo_bc_1,
+           avaluo_bc_prorrateado_1,
+           unidades_bc_1,
+           rol_bc_2,
+           factor_prorrateo_bc_2,
+           avaluo_bc_2,
+           avaluo_bc_prorrateado_2,
+           unidades_bc_2,
+
+           ano_vigencia_desde,
+           ano_vigencia_hasta,
+           piso_maximo,
+           cod_exencion1,
+           ano_exencion1,
+           factor_exencion1,
+           cod_exencion2,
+           ano_exencion2,
+           factor_exencion2,
+           otro,
+           tasa_menor_anterior,
+           tasa_mayor_anterior,
+           tasa_menor,
+           tasa_mayor,
+           avaluo_terreno_anterior,
+           avaluo_construccion_anterior,
+           avaluo_total_anterior_hist,
+           avaluo_exento_anterior_hist,
+           avaluo_exento_anterior_ext,
+           factor_actualizacion,
+           anulacion_sobretasa,
+           tipo_abandono,
+           inicio_sobretasa,
+           fin_periodo,
+           avaluo_global,
+           factor_avaluo_global,
+           cuota_comparacion,
+           cuota_base,
+           cuota_sin_benef_alza_gradual,
+
+           -- otros
+           hay_reavaluo,
+           hay_sobretasa
+           )
+    select -2,
+           p.rol,
+           p.cod_comuna,
+           p.manzana,
+           p.num_predio,
+           p.rol_padre,
+           p.num_partes,
+           p.eac_base,
+           p.tipo,
+           p.tiene_bien_comun,
+           p.cod_ah, -- cod_ah_anterior
+           p.cod_destino,
+           p.cod_ubicacion,
+           p.superficie,
+           p.superficie_terreno,
+           p.superficie_partes,
+
+           p.rol_bc_1,
+           p.factor_prorrateo_bc_1,
+           p.avaluo_bc_1,
+           p.avaluo_bc_prorrateado_1,
+           p.unidades_bc_1,
+           p.rol_bc_2,
+           p.factor_prorrateo_bc_2,
+           p.avaluo_bc_2,
+           p.avaluo_bc_prorrateado_2,
+           p.unidades_bc_2,
+
+           p.ano_vigencia_desde,
+           p.ano_vigencia_hasta,
+           p.piso_maximo,
+           p.cod_exencion1,
+           p.ano_exencion1,
+           p.factor_exencion1,
+           p.cod_exencion2,
+           p.ano_exencion2,
+           p.factor_exencion2,
+           p.otro,
+           
+           coalesce(t.tasa, min(etd.tasa), min(et.tasa)), -- tasa menor anterior
+           coalesce(t.tasa, max(etd.tasa), max(et.tasa)), -- tasa mayor anterior
+           coalesce(t.tasa, min(ptd.tasa), min(pt.tasa)), -- tasa menor simulacion
+           coalesce(t.tasa, max(ptd.tasa), max(pt.tasa)), -- tasa mayor simulacion
+
+           p.avaluo_terreno,         -- avaluo terreno anterior
+           p.avaluo_construccion,    -- avaluo construccion anterior
+           p.avaluo_total,           -- avaluo total anterior
+           p.avaluo_exento,          -- avaluo exento anterior
+           cnt.cnt_pre_avl_exe_ajus, -- avaluo exento anterior ajustado (por que? como generar este dato,
+                                     --                                  para no depender del proceso de informatica?)
+           coalesce(cam.factor_actualizacion, 1),
+           p.anulacion_sobretasa,
+           p.tipo_abandono,
+           p.inicio_sobretasa,
+           p.fin_periodo,
+           p.avaluo_global,
+           e.factor_avaluo_global,
+           0, -- cuota_comparacion
+           0, -- cuota_base
+           0, -- cuota_sin_benef_alza_gradual
+
+           -- otros
+           0, -- hay reavaluo
+           0  -- hay sobretasa
+      from proceso r -- simulacion reavaluo
+      join proceso c -- catastro
+            on c.id = r.id_catastro
+      join predio p
+            on p.id_proceso = c.id
+           and p.cod_comuna = ' '
+      join avaluo20.eac -- eac proceso
+            on eac.eac = r.eac
+      join avaluo20.eac eab -- eac base
+            on eab.eac = p.eac_base
+      join eac_base e 
+            on e.id_proceso = r.id
+           and e.eac_base = p.eac_base
+           and e.eac = r.eac
+           and e.procesar = 1
+      -- join factor_avaluo_global fag
+      --       on fag.id_proceso = p_id_proceso
+      --      and fag.eac_origen = p.eac_base
+      left join eac_tasa etd
+            on etd.eac = p.eac_base
+           and etd.cod_comuna is null
+           and etd.cod_destino = p.cod_destino
+           and etd.tasa > 0
+      left join eac_tasa et
+            on et.eac = p.eac_base
+           and et.cod_comuna is null
+           and et.cod_destino is null
+           and et.tasa > 0      
+      left join proceso_tasa t
+            on t.id_proceso = -2
+           and t.es_final = 1
+           and t.cod_comuna = p.cod_comuna
+           and t.cod_destino is null
+           and t.desde_avaluo = 0
+           and t.hasta_avaluo is null
+           and t.tasa = 0
+      left join proceso_tasa ptd
+            on ptd.id_proceso = -2
+           and ptd.es_final = 1
+           and ptd.cod_comuna is null
+           and ptd.cod_destino = p.cod_destino
+           and ptd.tasa > 0
+      left join proceso_tasa pt
+            on pt.id_proceso = -2
+           and pt.es_final = 1
+           and pt.cod_comuna is null
+           and pt.cod_destino is null
+           and pt.tasa > 0
+      left join brtmpnosne sne
+            on sne.id_proceso = -2
+           and sne.rol = p.rol_actual
+
+      -- para cargar el avaluo exento anterior desde stg_contribucion,
+      -- si es que existe (de lo contrario, hay que ver de donde leer el dato)
+      left join avaluo20_stage.stg_contribucion cnt
+            on cnt.rol = p.rol
+           -- por ahora omitimos el avaluo exento de stg_contribucion
+           and 1 = 2
+            
+      left join avaluo20.cambio_moneda cam -- cambio moneda desde eac base
+            on cam.moneda1 = eab.moneda
+           and cam.moneda2 = eac.moneda
+
+     where r.id = -2
+       
+       -- si el reavaluo es solo de SNE, solo copiamos predios
+       -- que se encuentren en brtmpnosne.txt
+       and (r.procesa_solo_sne = 0 or p.rol_actual = sne.rol)
+     
+     group by
+           p.rol,
+           p.cod_comuna,
+           p.manzana,
+           p.num_predio,
+           p.rol_padre,
+           p.eac_base,
+           p.tipo,
+           p.tiene_bien_comun,
+           p.cod_ah,
+           p.cod_destino,
+           p.cod_ubicacion,
+           p.superficie,
+           p.superficie_terreno,
+           p.superficie_partes,
+           p.rol_bc_1,
+           p.factor_prorrateo_bc_1,
+           p.avaluo_bc_1,
+           p.avaluo_bc_prorrateado_1,
+           p.unidades_bc_1,
+           p.rol_bc_2,
+           p.factor_prorrateo_bc_2,
+           p.avaluo_bc_2,
+           p.avaluo_bc_prorrateado_2,
+           p.unidades_bc_2,
+           p.ano_vigencia_desde,
+           p.ano_vigencia_hasta,
+           p.piso_maximo,
+           p.cod_exencion1,
+           p.ano_exencion1,
+           p.factor_exencion1,
+           p.cod_exencion2,
+           p.ano_exencion2,
+           p.factor_exencion2,
+           p.otro,
+           t.tasa,
+           p.avaluo_terreno,         -- avaluo terreno anterior
+           p.avaluo_construccion,    -- avaluo construccion anterior
+           p.avaluo_total,           -- avaluo total anterior
+           p.avaluo_exento,          -- avaluo exento anterior
+           cnt.cnt_pre_avl_exe_ajus, -- avaluo exento anterior ajustado (por que? como generar este dato,
+           coalesce(cam.factor_actualizacion, 1),
+           p.anulacion_sobretasa,
+           p.tipo_abandono,
+           p.inicio_sobretasa,
+           p.fin_periodo,
+           p.avaluo_global,
+           e.factor_avaluo_global
+     ;
+
+select tipo, count(*) from predio where id_proceso = 360 group by tipo order by 1;
+select count(*) from predio where id_proceso = 360 and num_predio < '70000';
+
+select rol, tipo from predio where tipo in ('BC', 'PA');
+
+-- 2.172.714
+select count(*)
+  from proceso r -- simulacion reavaluo
+  join proceso c -- catastro
+        on c.id = r.id_catastro
+  join predio p
+        on p.id_proceso = c.id
+      join avaluo20.eac -- eac proceso
+            on eac.eac = r.eac
+      join avaluo20.eac eab -- eac base
+            on eab.eac = p.eac_base
+      join eac_base e 
+            on e.id_proceso = r.id
+           and e.eac_base = p.eac_base
+           and e.eac = r.eac
+           -- and e.procesar = 1
+ where r.id = 360;
+
+select *
+  from eac_base;
+  
+update eac_base set procesar = 1 where id_proceso = -1 and eac_base = '14';
+
+commit;
+
+select *
+  from tarea
+ order by id desc;
+ 
+-- 126.487 en 332, 361
+-- 125.675 con mismo avaluo
+--     507 con menor avaluo
+--     305 con mayor avaluo
+select count(*)
+  from predio p1
+  join predio p0
+        on p0.id_proceso = 332
+       and p0.rol = p1.rol 
+ where p1.id_proceso = 361
+   and p1.avaluo_total = p0.avaluo_total;
+   
+-- 130.401
+select count(*)
+  from predio
+ where id_proceso = 331;
+
+select p0.rol,
+       p0.avaluo_total,
+       p1.avaluo_total,
+       p1.avaluo_total - p0.avaluo_total dif,
+       p0.avaluo_terreno,
+       p1.avaluo_terreno,
+       
+       p0.cod_exencion1,
+       p1.cod_exencion1,
+       p0.cod_exencion2,
+       p1.cod_exencion2,
+       p0.factor_exencion,
+       p1.factor_exencion
+  from predio p1
+  join predio p0
+        on p0.id_proceso = 332
+       and p0.rol = p1.rol 
+ where p1.id_proceso = 361
+   and p1.avaluo_total < p0.avaluo_total;
+   
+select id, cnt, av_total_vigente, av_total 
+  from qa.v_avaluo 
+ where id in (332, 361) 
+ order by 1;
+
+select id_proceso, count(*), sum(avaluo_total)
+  from avaluo20.predio p
+ where id_proceso in (332, 361) 
+   and tipo in ('RI', 'RP')
+ group by id_proceso
+ order by 1;
+
+select count(*), 
+       sum(p0.avaluo_total),
+       sum(p1.avaluo_total)
+  from avaluo20.predio p0
+  join avaluo20.predio p1
+        on p1.id_proceso = 361
+       and p1.rol = p0.rol 
+ where p0.id_proceso = 332
+   and p0.tipo in ('RI', 'RP')
+   and p0.avaluo_total > p1.avaluo_total
+ order by 1;
+
+select c.nombre_comuna,
+       p0.manzana,
+       p0.num_predio,
+       p0.avaluo_total,
+       p1.avaluo_total
+  from avaluo20.predio p0
+  join comuna c
+        on c.cod_comuna = p0.cod_comuna
+  join avaluo20.predio p1
+        on p1.id_proceso = 361
+       and p1.rol = p0.rol 
+ where p0.id_proceso = 332
+   and p0.tipo in ('RI', 'RP')
+   and p0.avaluo_total < p1.avaluo_total
+ order by p1.avaluo_total - p0.avaluo_total desc
+  into outfile 'export/avaluo_sube.csv' 
+fields terminated by ',' 
+lines terminated by '\n';
+ 
+select *
+  from tarea
+ order by id desc;
+ 
+select * from proceso_export;
+
+commit;
+
+insert into proceso_export(id_proceso) values(363);
+
+select id_proceso,
+       cod_comuna,
+       manzana,
+       cod_ah
+  from datos_linea_terreno;
+
+select l.rol, l.num_linea, count(*) from linea l 
+       join datos_linea_terreno d on d.id_proceso = 363 and d.cod_comuna = l.cod_comuna and d.manzana = l.manzana where l.id_proceso = 363 and l.tipo_terreno = 1 and l.cod_ah is null group by l.rol, l.num_linea having count(*) = 1;
+
+    update linea l
+      left join datos_linea_terreno dlt_lin -- configurado a nivel de predio
+            on dlt_lin.id_proceso = l.id_proceso
+           and dlt_lin.rol = l.rol_actual
+           and dlt_lin.num_linea = l.num_linea
+      left join datos_linea_terreno dlt_pre -- configurado a nivel de predio
+            on dlt_pre.id_proceso = l.id_proceso
+           and dlt_pre.rol = l.rol_actual
+           and dlt_pre.num_linea is null
+      left join datos_linea_terreno dlt_man -- configurado a nivel de manzana
+			on dlt_man.id_proceso = l.id_proceso
+		   and dlt_man._cod_comuna = l.cod_comuna -- se usa _cod_comuna, ..., para usar el indice de unique (id_proceso, _cod_comuna, etc.)
+		   and dlt_man._manzana = l.manzana
+		   and dlt_man._rol = '_' -- rol is null
+       set l.cod_ah                  = coalesce(dlt_lin.cod_ah,
+                                                dlt_pre.cod_ah,
+                                                dlt_man.cod_ah
+                                                ),
+           l.cod_excepcion_ext       = coalesce(dlt_lin.cod_excepcion,
+                                                dlt_pre.cod_excepcion,
+                                                dlt_man.cod_excepcion
+                                                ),
+           l.factor_excepcion_ext    = coalesce(dlt_lin.factor_excepcion, 
+                                                dlt_pre.factor_excepcion, 
+                                                dlt_man.factor_excepcion, 
+                                                1),
+           l.factor_guia_terreno_ext = coalesce(dlt_lin.factor_guia_terreno,
+                                                dlt_pre.factor_guia_terreno,
+                                                dlt_man.factor_guia_terreno, 
+                                                1)
+     where l.id_proceso = 363
+       and l.cod_comuna = '16303'
+       and l.manzana = '00110'
+       and l.tipo_terreno = 1
+       and (dlt_lin.id_proceso is not null or
+            dlt_pre.id_proceso is not null or
+            dlt_man.id_proceso is not null
+            );
+
+select l.rol, l.cod_ah, coalesce(dlt_lin.cod_ah, dlt_pre.cod_ah, dlt_man.cod_ah) ah2
+      from linea l
+      left join datos_linea_terreno dlt_lin -- configurado a nivel de predio
+            on dlt_lin.id_proceso = l.id_proceso
+           and dlt_lin.rol = l.rol_actual
+           and dlt_lin.num_linea = l.num_linea
+      left join datos_linea_terreno dlt_pre -- configurado a nivel de predio
+            on dlt_pre.id_proceso = l.id_proceso
+           and dlt_pre.rol = l.rol_actual
+           and dlt_pre.num_linea is null
+      left join (
+               select id_proceso,
+                      _manzana,
+                      min(cod_ah) cod_ah,
+                      min(cod_excepcion) cod_excepcion,
+                      min(factor_excepcion) factor_excepcion,
+                      min(factor_guia_terreno) factor_guia_terreno
+                 from datos_linea_terreno
+                where _rol = '_'
+                  and id_proceso = 363
+                  and _cod_comuna = '16301'
+				group by id_proceso, _manzana
+               having count(*) = 1) dlt_man -- configurado a nivel de manzana
+			on dlt_man._manzana = l.manzana
+     where l.id_proceso = 363
+       and l.cod_comuna = '16301' -- '15128'
+       and l.manzana = '02400' -- '00030'
+       and l.num_predio = '00065'
+       -- and l.cod_comuna = '16301'
+       -- and l.manzana = '03800'
+       -- and l.num_predio = '00202'
+       and l.tipo_terreno = 1
+       and (dlt_lin.id_proceso is not null or
+            dlt_pre.id_proceso is not null or
+            dlt_man.id_proceso is not null
+            );
+
+select rol, cod_comuna, manzana, num_linea, cod_ah, cod_excepcion_ext, factor_excepcion_ext, factor_guia_terreno_ext 
+  from linea 
+ where id_proceso = 363 and rol = '163030011000181' and tipo_terreno = 1;
+
+select cod_ah, cod_excepcion, factor_excepcion, factor_guia_terreno 
+  from datos_linea_terreno 
+ where id_proceso = 363 and cod_comuna = '16303' and manzana = '00110' and rol is null;
+
+select *
+  from tarea
+ order by id desc;

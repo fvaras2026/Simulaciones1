@@ -1,3 +1,9 @@
+use avaluo;
+
+select *
+  from simulacion
+ order by id desc;
+  
 -- query que genera filas 2 a 9
 select simulacion,
        tasa_mayor,

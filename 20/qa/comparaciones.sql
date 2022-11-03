@@ -84,5 +84,35 @@ select 305 p1,
        and l2.avaluo != l1.avaluo
  where l1.id_proceso = 305;
 
-select *
-  from avaluo20.factor_frente_fondo;
+select count(*)
+  from proceso s
+  join eac on eac.eac = s.eac
+  join predio sp 
+        on sp.id_proceso = s.id
+       and sp.ano_vigencia_desde < eac.ano
+  join eac_base e on e.id_proceso = s.id and e.eac_base = sp.eac_base
+  left join comuna c on c.cod_comuna = sp.cod_comuna
+  left join direccion_regional dr on dr.cod_direccion_regional = c.cod_direccion_regional
+  left join destino d on d.cod_destino = sp.cod_destino
+  left join caso_excepcional ce on ce.cod_excepcion = sp.cod_excepcion
+  left join contribucion sc on sc.id_proceso = s.id and sc.rol = sp.rol 
+ where s.id = 303;
+ 
+select count(*)
+  from proceso ss
+  join proceso s
+        on s.id = ss.id_catastro
+  join eac on eac.eac = s.eac
+  join predio ssp 
+        on ssp.id_proceso = ss.id
+       and ssp.ano_vigencia_desde < eac.ano
+  join predio sp 
+        on sp.id_proceso = s.id
+       and sp.rol = ssp.rol
+  left join eac_base e on e.id_proceso = ss.id and e.eac_base = sp.eac_base
+  left join comuna c on c.cod_comuna = sp.cod_comuna
+  left join direccion_regional dr on dr.cod_direccion_regional = c.cod_direccion_regional
+  left join destino d on d.cod_destino = sp.cod_destino
+  left join caso_excepcional ce on ce.cod_excepcion = sp.cod_excepcion
+  left join contribucion sc on sc.id_proceso = ss.id and sc.rol = sp.rol 
+  where ss.id = 303;
