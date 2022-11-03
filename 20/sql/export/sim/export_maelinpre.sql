@@ -97,7 +97,6 @@ select pre.cod_comuna_cnp,
        ) t
        
  -- where sco.id = 334
- limit 20
 
   into outfile 'export/maelinpre.csv' 
 fields terminated by '|' 
