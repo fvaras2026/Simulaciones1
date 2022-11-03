@@ -40,17 +40,30 @@ begin
             on dlt_pre.id_proceso = p_id_proceso
            and dlt_pre.rol = l.rol_actual
            and dlt_pre.num_linea is null
-      left join datos_linea_terreno dlt_man -- configurado a nivel de manzana
-            on dlt_man.id_proceso = p_id_proceso
-           and dlt_man._cod_comuna = l.cod_comuna -- se usa _cod_comuna, ..., para usar el indice de unique (id_proceso, _cod_comuna, etc.)
-           and dlt_man._manzana = l.manzana
-           and dlt_man._rol = '_' -- rol is null
+      left join (
+               select id_proceso,
+                      _manzana,
+                      min(cod_ah) cod_ah,
+                      min(cod_excepcion) cod_excepcion,
+                      min(factor_excepcion) factor_excepcion,
+                      min(factor_guia_terreno) factor_guia_terreno
+                 from datos_linea_terreno
+                where _rol = '_' -- rol is null
+                  and id_proceso = p_id_proceso
+                  and _cod_comuna = p_cod_comuna -- se usa _cod_comuna, ..., para usar el indice (id_proceso, _cod_comuna, etc.)
+				group by id_proceso, _manzana
+               having count(*) = 1) dlt_man -- configurado a nivel de manzana,
+                                            -- condicion de solo un default para la manzana
+			on dlt_man._manzana = l.manzana
+
        set l.cod_ah                  = coalesce(dlt_lin.cod_ah,
                                                 dlt_pre.cod_ah,
-                                                dlt_man.cod_ah),
+                                                dlt_man.cod_ah
+                                                ),
            l.cod_excepcion_ext       = coalesce(dlt_lin.cod_excepcion,
                                                 dlt_pre.cod_excepcion,
-                                                dlt_man.cod_excepcion),
+                                                dlt_man.cod_excepcion
+                                                ),
            l.factor_excepcion_ext    = coalesce(dlt_lin.factor_excepcion, 
                                                 dlt_pre.factor_excepcion, 
                                                 dlt_man.factor_excepcion, 
@@ -64,7 +77,8 @@ begin
        and l.tipo_terreno = 1
        and (dlt_lin.id_proceso is not null or
             dlt_pre.id_proceso is not null or
-            dlt_man.id_proceso is not null);
+            dlt_man.id_proceso is not null
+            );
 
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'registra_datos_linea_terreno');
 end;

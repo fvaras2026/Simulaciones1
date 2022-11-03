@@ -155,3 +155,12 @@ alter table avaluo20.predio
     add avaluo_bc_prorrateado_2 decimal(20,0),
     add unidades_bc_1 int,
     add unidades_bc_2 int;
+
+-- 02/11/2022:
+
+alter table avaluo20.ubicacion_ah change column cod_ubicacion cod_ubicacion varchar(5) null;
+
+alter table avaluo20.datos_linea_terreno drop index id_simulacion;
+
+alter table datos_linea_terreno add index idx_dalite_man(id_proceso, _cod_comuna, _manzana);
+
