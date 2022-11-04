@@ -9,11 +9,12 @@ delimiter //
 create 
 -- definer = jnavarro
 procedure insert_parametros(
-    p_id_proceso int
+    p_id_proceso int,
+    p_id_parametros int
 ) modifies sql data
 begin
-    call insert_parametros_1(p_id_proceso);
-    call insert_parametros_2(p_id_proceso);
+    call insert_parametros_1(p_id_proceso, p_id_parametros);
+    call insert_parametros_2(p_id_proceso, p_id_parametros);
     commit;
 end;
 //
@@ -21,7 +22,8 @@ end;
 create 
 -- definer = jnavarro
 procedure insert_parametros_1(
-    p_id_proceso int
+    p_id_proceso int,
+    p_id_parametros int
 ) modifies sql data
 proc_label:
 begin
@@ -44,7 +46,7 @@ begin
            eac_origen,
            factor
       from factor_avaluo_global
-     where id_proceso = -1;
+     where id_proceso = p_id_parametros;
     
     call cierra_tarea(p_id_proceso, '0', 'insert_parametros_1, insert factor_avaluo_global');
     call cierra_tarea(p_id_proceso, '0', 'insert_parametros_1');
@@ -68,7 +70,7 @@ begin
            factor_avaluo_global,
            procesar
       from eac_base
-     where id_proceso = -1;
+     where id_proceso = p_id_parametros;
     
     call cierra_tarea(p_id_proceso, '0', 'insert_parametros_1, insert eac_base');
     
@@ -80,7 +82,7 @@ begin
     select p_id_proceso,
            b.rol
       from brtmpnosne b
-     where b.id_proceso = -1;
+     where b.id_proceso = p_id_parametros;
 
     call cierra_tarea(p_id_proceso, '0', 'insert_parametros_1, insert brtmpnosne');
 
@@ -102,7 +104,7 @@ begin
            es_final,
            tasa
       from proceso_tasa
-     where id_proceso = -1;
+     where id_proceso = p_id_parametros;
 
     call cierra_tarea(p_id_proceso, '0', 'insert_parametros_1, insert proceso_tasa');
     call cierra_tarea(p_id_proceso, '0', 'insert_parametros_1');
@@ -113,7 +115,8 @@ end;
 create 
 -- definer = jnavarro
 procedure insert_parametros_2(
-    p_id_proceso int
+    p_id_proceso int,
+    p_id_parametros int
 ) modifies sql data
 proc_label:
 begin
@@ -142,7 +145,7 @@ begin
       join predio p
             on p.id_proceso = p_id_proceso
            and p.rol_actual = b.rol 
-     where b.id_proceso = -1;
+     where b.id_proceso = p_id_parametros;
 
     call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert beneficio_adulto_mayor');
 
@@ -159,7 +162,7 @@ begin
       join predio p
             on p.id_proceso = p_id_proceso
            and p.rol_actual = b.rol 
-     where b.id_proceso = -1;
+     where b.id_proceso = p_id_parametros;
 
     call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert brsimsobretasa');
     
@@ -175,7 +178,7 @@ begin
            cod_grupo_comunal,
            factor
       from grupo_comunal
-     where id_proceso = -1;
+     where id_proceso = p_id_parametros;
 
     call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert grupo_comunal');
 
@@ -191,7 +194,7 @@ begin
            cod_grupo_comunal,
            cod_comuna
       from comuna_grupo_comunal
-     where id_proceso = -1;
+     where id_proceso = p_id_parametros;
 
     call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert comuna_grupo_comunal');
 
@@ -213,7 +216,7 @@ begin
            max_depreciacion,
            descripcion
       from clase
-     where id_proceso = -1;
+     where id_proceso = p_id_parametros;
 
     call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert clase');
 
@@ -233,7 +236,7 @@ begin
            valor_uf,
            descripcion
       from calidad
-     where id_proceso = -1;
+     where id_proceso = p_id_parametros;
 
     call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert calidad');
 
@@ -255,7 +258,7 @@ begin
            cod_clase,
            calidad
       from mapeo_clase_calidad
-     where id_proceso = -1;
+     where id_proceso = p_id_parametros;
 
     call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert mapeo_clase_calidad');
 
@@ -280,7 +283,7 @@ begin
       join predio p
             on p.id_proceso = p_id_proceso
            and p.rol_actual = c.rol 
-     where c.id_proceso = -1;
+     where c.id_proceso = p_id_parametros;
 
     call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert calidad_linea');
 
@@ -312,7 +315,7 @@ begin
       join predio p
             on p.id_proceso = p_id_proceso
            and p.rol_actual = d.rol 
-     where d.id_proceso = -1;
+     where d.id_proceso = p_id_parametros;
     
     -- insert datos_linea_terreno a nivel de manzana
     insert into datos_linea_terreno(
@@ -335,7 +338,7 @@ begin
            d.factor_excepcion,
            d.factor_guia_terreno
       from datos_linea_terreno d
-     where d.id_proceso = -1
+     where d.id_proceso = p_id_parametros
        and d.rol is null
        and exists (select 1
                      from predio p
@@ -365,7 +368,7 @@ begin
            a.superficie_maxima,
            a.valor_uf
       from area_homogenea a
-     where a.id_proceso = -1
+     where a.id_proceso = p_id_parametros
        and exists (select 1
                      from datos_linea_terreno d
                     where d.id_proceso = p_id_proceso
@@ -389,7 +392,7 @@ begin
       join predio p
             on p.id_proceso = p_id_proceso
            and p.rol_actual = d.rol 
-     where d.id_proceso = -1;
+     where d.id_proceso = p_id_parametros;
 
     call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert dfl2');
 
@@ -410,7 +413,7 @@ begin
       join predio p
             on p.id_proceso = p_id_proceso
            and p.rol_actual = e.rol 
-     where e.id_proceso = -1;
+     where e.id_proceso = p_id_parametros;
 
     call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert exencion_predio');
 
@@ -434,7 +437,7 @@ begin
            f.piso_hasta,
            f.factor
       from factor_altura f
-     where f.id_proceso = -1
+     where f.id_proceso = p_id_parametros
        and exists (select 1
                      from datos_linea_terreno d
                     where d.id_proceso = p_id_proceso
@@ -466,7 +469,7 @@ begin
       join predio p
             on p.id_proceso = p_id_proceso
            and p.rol_actual = f.rol 
-     where f.id_proceso = -1;
+     where f.id_proceso = p_id_parametros;
     
     call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert factor_comercial');
 
@@ -484,7 +487,7 @@ begin
            fin_cuo,
            factor
       from factor_frente_fondo
-     where id_proceso = -1;
+     where id_proceso = p_id_parametros;
 
     call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert factor_frente_fondo');
 
@@ -506,7 +509,7 @@ begin
            f.superficie_hasta,
            f.factor
       from factor_superficie f
-     where f.id_proceso = -1
+     where f.id_proceso = p_id_parametros
        and exists (select 1
                      from datos_linea_terreno d
                     where d.id_proceso = p_id_proceso
@@ -527,7 +530,7 @@ begin
            p.cod_comuna,
            p.piso
       from piso_comuna p
-     where p.id_proceso = -1
+     where p.id_proceso = p_id_parametros
        and exists (select 1
                      from datos_linea_terreno d
                     where d.id_proceso = p_id_proceso

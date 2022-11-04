@@ -128,12 +128,12 @@ begin
            coalesce(t.tasa, min(ptd.tasa), min(pt.tasa)), -- tasa menor simulacion
            coalesce(t.tasa, max(ptd.tasa), max(pt.tasa)), -- tasa mayor simulacion
 
-           p.avaluo_terreno,         -- avaluo terreno anterior
-           p.avaluo_construccion,    -- avaluo construccion anterior
-           p.avaluo_total,           -- avaluo total anterior
-           p.avaluo_exento,          -- avaluo exento anterior
-           cnt.cnt_pre_avl_exe_ajus, -- avaluo exento anterior ajustado (por que? como generar este dato,
-                                     --                                  para no depender del proceso de informatica?)
+           case when p.ano_vigencia_desde < eac.ano then p.avaluo_terreno else 0 end,         -- avaluo terreno anterior
+           case when p.ano_vigencia_desde < eac.ano then p.avaluo_construccion else 0 end,    -- avaluo construccion anterior
+           case when p.ano_vigencia_desde < eac.ano then p.avaluo_total else 0 end,           -- avaluo total anterior
+           case when p.ano_vigencia_desde < eac.ano then p.avaluo_exento else 0 end,          -- avaluo exento anterior
+           case when p.ano_vigencia_desde < eac.ano then cnt.cnt_pre_avl_exe_ajus else 0 end, -- avaluo exento anterior ajustado (por que? como generar este dato,
+                                                                                   --                                  para no depender del proceso de informatica?)
            coalesce(cam.factor_actualizacion, 1),
            p.anulacion_sobretasa,
            p.tipo_abandono,
@@ -198,7 +198,7 @@ begin
            and pt.tasa > 0
       left join brtmpnosne sne
             on sne.id_proceso = p_id_proceso
-           and sne.rol = p.rol_actual
+           and sne.rol = p.rol
 
       -- para cargar el avaluo exento anterior desde stg_contribucion,
       -- si es que existe (de lo contrario, hay que ver de donde leer el dato)
@@ -215,7 +215,7 @@ begin
        
        -- si el reavaluo es solo de SNE, solo copiamos predios
        -- que se encuentren en brtmpnosne.txt
-       and (r.procesa_solo_sne = 0 or p.rol_actual = sne.rol)
+       and (r.procesa_solo_sne = 0 or p.rol = sne.rol)
      
      group by
            p.rol,
@@ -254,11 +254,11 @@ begin
            p.factor_exencion2,
            p.otro,
            t.tasa,
-           p.avaluo_terreno,         -- avaluo terreno anterior
-           p.avaluo_construccion,    -- avaluo construccion anterior
-           p.avaluo_total,           -- avaluo total anterior
-           p.avaluo_exento,          -- avaluo exento anterior
-           cnt.cnt_pre_avl_exe_ajus, -- avaluo exento anterior ajustado (por que? como generar este dato,
+           case when p.ano_vigencia_desde < eac.ano then p.avaluo_terreno else 0 end,         -- avaluo terreno anterior
+           case when p.ano_vigencia_desde < eac.ano then p.avaluo_construccion else 0 end,    -- avaluo construccion anterior
+           case when p.ano_vigencia_desde < eac.ano then p.avaluo_total else 0 end,           -- avaluo total anterior
+           case when p.ano_vigencia_desde < eac.ano then p.avaluo_exento else 0 end,          -- avaluo exento anterior
+           case when p.ano_vigencia_desde < eac.ano then cnt.cnt_pre_avl_exe_ajus else 0 end, -- avaluo exento anterior ajustado (por que? como generar este dato,
            coalesce(cam.factor_actualizacion, 1),
            p.anulacion_sobretasa,
            p.tipo_abandono,

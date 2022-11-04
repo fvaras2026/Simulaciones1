@@ -139,8 +139,7 @@ create table datos_linea_terreno
     -- unique (id_proceso, _cod_comuna, _manzana, _rol, _num_linea)
 );
 
--- deberia ser unica pero los datos de entrada a veces traen repeticiones
-alter table datos_linea_terreno add index idx_dalite_ak(id_proceso, _cod_comuna, _manzana, _rol, _num_linea);
+alter table datos_linea_terreno add index idx_dalite_man(id_proceso, _cod_comuna, _manzana);
 
 alter table datos_linea_terreno add index idx_dalite_rol(id_proceso, rol);
 alter table datos_linea_terreno add index idx_dalite_sim(id_proceso);

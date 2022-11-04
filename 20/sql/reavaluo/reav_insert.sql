@@ -8,6 +8,7 @@ create
 -- definer = jnavarro
 procedure reav_insert(
           p_id_catastro int,
+          p_id_parametros int,
           p_test int,
     inout p_simulacion int,
     inout p_id_proceso int
@@ -60,7 +61,7 @@ begin
     call inicia_reinicia_tarea(p_id_proceso, '0', 'reav_insert');
     
     -- insert parametros (global)
-    call insert_parametros_1(p_id_proceso);
+    call insert_parametros_1(p_id_proceso, p_id_parametros);
     commit;
 
     if p_test = 1 then
@@ -94,7 +95,7 @@ begin
     end if;
 
     -- insert parametros (global)
-    call insert_parametros_2(p_id_proceso);
+    call insert_parametros_2(p_id_proceso, p_id_parametros);
     commit;
 
     -- ciclo por comuna

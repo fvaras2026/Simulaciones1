@@ -13,6 +13,8 @@ select 'id_simulacion',
 
  union all
 
+select *
+  from (
 select v.id as id_simulacion,
        v.eac,
        v.nombre as simulacion,
@@ -27,6 +29,7 @@ select v.id as id_simulacion,
   from avaluo20.proceso_export exp
   join avaluo20.v_param_reav_nohab v
         on v.id = exp.id_proceso
+ order by v.nombre) t
 
   into outfile 'export/simulaciones.csv' 
 fields optionally enclosed by '"' 

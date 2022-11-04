@@ -16,6 +16,7 @@ begin
     declare l_calcula_factor_frente_fondo int;
     declare l_calcula_avaluo_exento_habitacional int;
     declare l_calcula_cuota_comparacion int;
+    declare l_id_catastro int;
     declare l_cod_comuna varchar(5);
     declare l_done int default false;
     declare l_cur_comuna cursor for
@@ -26,6 +27,11 @@ begin
 
     set autocommit = 0;
     
+    select id_catastro
+      into l_id_catastro
+      from proceso
+     where id = p_id_proceso;
+
     start transaction;
     
     -- por ahora, para poder invocar reav_procesa
@@ -72,8 +78,8 @@ begin
         -- registra datos terreno: cod_ah, cod_excepcion_ext, factor_excepcion_ext, factor_guia_terreno_ext
         call registra_datos_linea_terreno(     p_id_proceso, l_cod_comuna);
 
-        -- registra ah predios (desde linea terreno, parte, o bien comun)
-        call registra_ah_predios_comuna(       p_id_proceso, l_cod_comuna);
+        -- registra ah predios (desde linea terreno, parte, o bien comun) (se lleva a ciclo 2, mas abajo)
+        -- call registra_ah_predios_comuna(       p_id_proceso, l_cod_comuna);
 
         -- calcula factores de terreno
         call calcula_factor_altura(            p_id_proceso, l_cod_comuna);
@@ -140,7 +146,7 @@ begin
         call calcula_cuota_adicional(            p_id_proceso, l_cod_comuna);
 
         -- completa informacion de predios para reportes SAS
-        call registra_ah_predios_comuna(         p_id_proceso, l_cod_comuna);
+        call registra_ah_predios_comuna(         p_id_proceso, l_id_catastro, l_cod_comuna);
         call registra_factores_predios_comuna(   p_id_proceso, l_cod_comuna);
         call registra_bien_comun_predios_comuna( p_id_proceso, l_cod_comuna);
 

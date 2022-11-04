@@ -122,7 +122,7 @@ create table proceso
     calcula_factor_frente_fondo decimal(1,0) not null default 1,
     calcula_cuota_comparacion decimal(1,0) not null default 1,
 
-    nombre varchar(110) as (concat(cast(cast(s.simulacion as decimal) as char(10)), ' - ', descripcion)),
+    nombre varchar(110) as (concat(lpad(cast(cast(simulacion as decimal) as char(10)), 2, '0'), ' - ', descripcion)),
 
     primary key (id),
     unique (eac, origen, simulacion)

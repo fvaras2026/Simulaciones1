@@ -16,6 +16,7 @@ procedure registra_ah_predios(
     p_id_proceso int
 ) modifies sql data
 begin
+    declare l_id_catastro int;    
     declare l_cod_comuna varchar(5);
     declare l_done int default false;
     declare l_cur_comuna cursor for
@@ -23,7 +24,12 @@ begin
        from comuna
       order by cod_comuna;
     declare continue handler for not found set l_done = true;
-    
+
+    select id_catastro
+      into l_id_catastro
+      from proceso
+     where id = p_id_proceso;
+  
     open l_cur_comuna;
     read_loop: 
     loop
@@ -36,7 +42,7 @@ begin
             iterate read_loop;
         end if;
 
-        call registra_ah_predios_comuna(p_id_proceso, l_cod_comuna);
+        call registra_ah_predios_comuna(p_id_proceso, l_id_catastro, l_cod_comuna);
         commit;
     end loop;
     
@@ -48,6 +54,7 @@ create
 -- definer = jnavarro 
 procedure registra_ah_predios_comuna(
     p_id_proceso int,
+    p_id_catastro int,
     p_cod_comuna_actual varchar(5)
 ) modifies sql data
 proc_label:
@@ -57,6 +64,31 @@ begin
     end if;
 
     call inicia_tarea(p_id_proceso, p_cod_comuna_actual, 'registra_ah_predios_comuna');
+
+    -- asocia a predio cod_ah_anterior
+
+    call inicia_tarea(p_id_proceso, p_cod_comuna_actual, 'registra_ah_predios_comuna, update predio.cod_ah_anterior');
+
+    update predio p
+      join proceso s 
+            on s.id = p.id_proceso
+      join (
+    select lc.id_proceso,
+           lc.rol,
+           min(lc.cod_ah) cod_ah
+      from linea lc
+     where lc.id_proceso = p_id_catastro
+       and lc.cod_comuna = p_cod_comuna_actual
+       and lc.tipo_terreno = 1
+       and lc.cod_ah is not null
+     group by lc.id_proceso,
+           lc.rol) l
+            on l.id_proceso = s.id_catastro
+           and l.rol = p.rol
+       set p.cod_ah_anterior = l.cod_ah
+     where p.id_proceso = p_id_proceso;
+
+    call cierra_tarea(p_id_proceso, p_cod_comuna_actual, 'registra_ah_predios_comuna, update predio.cod_ah_anterior');
 
     -- asocia a predio cod_ah de linea de terreno
 

@@ -162,5 +162,9 @@ alter table avaluo20.ubicacion_ah change column cod_ubicacion cod_ubicacion varc
 
 alter table avaluo20.datos_linea_terreno drop index id_simulacion;
 
-alter table datos_linea_terreno add index idx_dalite_man(id_proceso, _cod_comuna, _manzana);
+alter table avaluo20.datos_linea_terreno add index idx_dalite_man(id_proceso, _cod_comuna, _manzana);
 
+-- 03/11/2022:
+alter table avaluo20.proceso drop column nombre;
+alter table avaluo20.proceso
+    add nombre varchar(110) as (concat(lpad(cast(cast(simulacion as decimal) as char(10)), 2, '0'), ' - ', descripcion));
