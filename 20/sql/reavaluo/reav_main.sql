@@ -38,6 +38,7 @@ procedure reav_main_sim(
 proc_label:
 begin
     declare l_tiempo datetime(3);
+    declare l_procesa_solo_setup int;
 
     if tarea_cerrada(p_id_proceso, '0', 'reav_main_sim') then
         leave proc_label;
@@ -56,9 +57,16 @@ begin
     call inicia_reinicia_tarea_en_tiempo(p_id_proceso, '0', 'reav_main_sim', l_tiempo);
     commit;
     
-    start transaction;
-    call reav_procesa(p_id_proceso);
-    commit;
+    select procesa_solo_setup
+      into l_procesa_solo_setup
+      from proceso
+     where id = p_id_proceso;
+
+    if l_procesa_solo_setup = 0 then
+        start transaction;
+        call reav_procesa(p_id_proceso);
+        commit;
+    end if;
 
     start transaction;
     call cierra_tarea(p_id_proceso, '0', 'reav_main_sim');

@@ -70,7 +70,9 @@ begin
            factor_avaluo_global,
            procesar
       from eac_base
-     where id_proceso = p_id_parametros;
+     -- JCN, 04/11: por ahora cargamos eac_base desde nuevos parametros!
+     -- where id_proceso = p_id_parametros;
+     where id_proceso = -1;
     
     call cierra_tarea(p_id_proceso, '0', 'insert_parametros_1, insert eac_base');
     
@@ -82,7 +84,9 @@ begin
     select p_id_proceso,
            b.rol
       from brtmpnosne b
-     where b.id_proceso = p_id_parametros;
+     -- JCN, 04/11: por ahora cargamos brtmpnosne desde nuevos parametros!
+     -- where b.id_proceso = p_id_parametros;
+     where b.id_proceso = -1;
 
     call cierra_tarea(p_id_proceso, '0', 'insert_parametros_1, insert brtmpnosne');
 

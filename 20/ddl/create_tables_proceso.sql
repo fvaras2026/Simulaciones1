@@ -117,6 +117,7 @@ create table proceso
     semestre_uf mediumint not null,
     moneda mediumint not null,
     
+    procesa_solo_setup decimal(1,0) not null default 0,
     procesa_solo_sne decimal(1,0) not null default 0,
     calcula_avaluo_exento_habitacional decimal(1,0) not null default 1,
     calcula_factor_frente_fondo decimal(1,0) not null default 1,

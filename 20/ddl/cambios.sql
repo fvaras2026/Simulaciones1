@@ -168,3 +168,7 @@ alter table avaluo20.datos_linea_terreno add index idx_dalite_man(id_proceso, _c
 alter table avaluo20.proceso drop column nombre;
 alter table avaluo20.proceso
     add nombre varchar(110) as (concat(lpad(cast(cast(simulacion as decimal) as char(10)), 2, '0'), ' - ', descripcion));
+
+-- 04/11/2022:
+alter table proceso
+    add procesa decimal(1,0) not null default 1;

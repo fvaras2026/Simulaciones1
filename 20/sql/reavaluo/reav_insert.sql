@@ -16,6 +16,7 @@ procedure reav_insert(
 proc_label:
 begin
     declare l_id_catastro int;
+    declare l_procesa_solo_setup int;
     declare l_cod_comuna varchar(5);
     declare l_tipo varchar(20);
     declare l_done int default false;
@@ -49,6 +50,7 @@ begin
         call insert_proceso(
                 p_simulacion,
                 coalesce(p_id_catastro, l_id_catastro),
+                p_id_parametros,
                 'A', -- origen: Avaluaciones 
                 l_tipo,
                 'P', -- tipo simulacion: poblamiento
@@ -63,6 +65,15 @@ begin
     -- insert parametros (global)
     call insert_parametros_1(p_id_proceso, p_id_parametros);
     commit;
+
+    select procesa_solo_setup
+      into l_procesa_solo_setup
+      from proceso
+     where id = p_id_proceso;
+
+    if l_procesa_solo_setup = 1 then
+        leave proc_label;
+    end if;
 
     if p_test = 1 then
         call reav_ins_predios_test(p_id_proceso);
