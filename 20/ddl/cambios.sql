@@ -171,4 +171,4 @@ alter table avaluo20.proceso
 
 -- 04/11/2022:
 alter table proceso
-    add procesa decimal(1,0) not null default 1;
+    add procesa_solo_setup decimal(1,0) not null default 0;
