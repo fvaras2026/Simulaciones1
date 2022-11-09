@@ -123,6 +123,7 @@ create table proceso
     calcula_avaluo_exento_habitacional decimal(1,0) not null default 1,
     calcula_factor_frente_fondo decimal(1,0) not null default 1,
     calcula_cuota_comparacion decimal(1,0) not null default 1,
+    ano_depreciacion decimal(4,0),
 
     nombre varchar(110) as (concat(lpad(cast(cast(simulacion as decimal) as char(10)), 2, '0'), ' - ', descripcion)),
 

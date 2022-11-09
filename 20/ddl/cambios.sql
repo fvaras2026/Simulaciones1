@@ -240,3 +240,6 @@ alter table linea
                                                            * coalesce(factor_corrector_terreno, 1)
                                  end),
     add avaluo decimal(20,0) as (coalesce(avaluo_ext, avaluo_calc));
+
+-- 09/11/2022:
+alter table proceso add ano_depreciacion decimal(4,0);

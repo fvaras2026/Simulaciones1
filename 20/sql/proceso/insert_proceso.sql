@@ -48,7 +48,8 @@ begin
            usa_parametros_terreno,
            calcula_factor_frente_fondo,
            calcula_avaluo_exento_habitacional,
-           calcula_cuota_comparacion
+           calcula_cuota_comparacion,
+           ano_depreciacion
     )
     select 
            eac,
@@ -76,7 +77,8 @@ begin
            usa_parametros_terreno,
            calcula_factor_frente_fondo,
            calcula_avaluo_exento_habitacional,
-           calcula_cuota_comparacion
+           calcula_cuota_comparacion,
+           ano_depreciacion
       from proceso
      where id = case when p_tipo = 'test' then p_id_catastro else p_id_proceso_base end;
 

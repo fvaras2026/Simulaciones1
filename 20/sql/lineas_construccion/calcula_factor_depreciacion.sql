@@ -10,6 +10,8 @@ create procedure calcula_factor_depreciacion(
 ) modifies sql data
 proc_label:
 begin
+    declare l_ano_depreciacion int;
+    
     -- Realiza cambios de clase/calidad, desde EAC anterior (esto debe realizarse inicialmente, 
     -- es anterior al avaluo de lineas)
     --   se registra (SIM_LINEA.COD_CLASE_MAPEO, SIM_LINEA.CALIDAD_MAPEO) de acuerdo a tabla MAPEO_CLASE_CALIDAD
@@ -81,6 +83,11 @@ begin
 
     call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_factor_depreciacion, update linea.factor_depreciacion_calc');
 
+    select ano_depreciacion
+      into l_ano_depreciacion
+      from proceso
+     where id = p_id_proceso;
+
     update linea lin
       join proceso sim
             on sim.id = p_id_proceso
@@ -89,7 +96,7 @@ begin
       join clase cla
             on cla.id_proceso = p_id_proceso
            and cla.cod_clase = lin.cod_clase
-       set lin.factor_depreciacion_calc = 1 - least(cla.max_depreciacion / 100, (eac.ano - coalesce(lin.ano_construccion, 0)) * cla.depreciacion / 100)
+       set lin.factor_depreciacion_calc = 1 - least(cla.max_depreciacion / 100, (coalesce(l_ano_depreciacion, eac.ano) - coalesce(lin.ano_construccion, 0)) * cla.depreciacion / 100)
        -- JCN, 08/08: se considera año 2022 para coincidir con calculo simulacion 0:
        -- set lin.factor_depreciacion_calc = 1 - least(cla.max_depreciacion / 100, (2022 - coalesce(lin.ano_construccion, 0)) * cla.depreciacion / 100)
      where lin.id_proceso = p_id_proceso
