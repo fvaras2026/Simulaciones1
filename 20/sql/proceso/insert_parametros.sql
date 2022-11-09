@@ -108,7 +108,8 @@ begin
            es_final,
            tasa
       from proceso_tasa
-     where id_proceso = p_id_parametros;
+     -- where id_proceso = p_id_parametros;
+     where id_proceso = -1;
 
     call cierra_tarea(p_id_proceso, '0', 'insert_parametros_1, insert proceso_tasa');
     call cierra_tarea(p_id_proceso, '0', 'insert_parametros_1');
@@ -372,12 +373,7 @@ begin
            a.superficie_maxima,
            a.valor_uf
       from area_homogenea a
-     where a.id_proceso = p_id_parametros
-       and exists (select 1
-                     from datos_linea_terreno d
-                    where d.id_proceso = p_id_proceso
-                      and d.cod_comuna = a.cod_comuna
-                      and d.cod_ah = a.cod_ah);
+     where a.id_proceso = p_id_parametros;
 
     call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert area_homogenea');
 
@@ -441,13 +437,8 @@ begin
            f.piso_hasta,
            f.factor
       from factor_altura f
-     where f.id_proceso = p_id_parametros
-       and exists (select 1
-                     from datos_linea_terreno d
-                    where d.id_proceso = p_id_proceso
-                      and d.cod_comuna = f.cod_comuna
-                      and d.cod_ah = f.cod_ah);
-    
+     where f.id_proceso = p_id_parametros;
+
     call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert factor_altura');
 
     commit;
@@ -513,12 +504,7 @@ begin
            f.superficie_hasta,
            f.factor
       from factor_superficie f
-     where f.id_proceso = p_id_parametros
-       and exists (select 1
-                     from datos_linea_terreno d
-                    where d.id_proceso = p_id_proceso
-                      and d.cod_comuna = f.cod_comuna
-                      and d.cod_ah = f.cod_ah);
+     where f.id_proceso = p_id_parametros;
 
     call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert factor_superficie');
 
@@ -534,11 +520,7 @@ begin
            p.cod_comuna,
            p.piso
       from piso_comuna p
-     where p.id_proceso = p_id_parametros
-       and exists (select 1
-                     from datos_linea_terreno d
-                    where d.id_proceso = p_id_proceso
-                      and d.cod_comuna = p.cod_comuna);
+     where p.id_proceso = p_id_parametros;
 
     call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert piso_comuna');
     call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2');

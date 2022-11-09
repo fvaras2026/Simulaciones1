@@ -9,7 +9,7 @@ create
 procedure insert_proceso(
     p_simulacion int,
     p_id_catastro int,
-    p_id_parametros int,
+    p_id_proceso_base int,
     p_origen varchar(5),
     p_tipo varchar(20),
     p_tipo_simulacion varchar(5),
@@ -45,6 +45,7 @@ begin
            avaluo_no_agricola_exencion_total,
            procesa_solo_setup,
            procesa_solo_sne,
+           usa_parametros_terreno,
            calcula_factor_frente_fondo,
            calcula_avaluo_exento_habitacional,
            calcula_cuota_comparacion
@@ -72,11 +73,12 @@ begin
            avaluo_no_agricola_exencion_total,
            procesa_solo_setup,
            procesa_solo_sne,
+           usa_parametros_terreno,
            calcula_factor_frente_fondo,
            calcula_avaluo_exento_habitacional,
            calcula_cuota_comparacion
       from proceso
-     where id = case when p_tipo = 'test' then p_id_catastro else p_id_parametros end;
+     where id = case when p_tipo = 'test' then p_id_catastro else p_id_proceso_base end;
 
     set p_id_proceso = last_insert_id();
     

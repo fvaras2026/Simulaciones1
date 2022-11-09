@@ -13,6 +13,7 @@ procedure reav_procesa(
 ) modifies sql data
 proc_label:
 begin
+    declare l_usa_parametros_terreno int;
     declare l_calcula_factor_frente_fondo int;
     declare l_calcula_avaluo_exento_habitacional int;
     declare l_calcula_cuota_comparacion int;
@@ -44,10 +45,12 @@ begin
     call inicia_reinicia_tarea(p_id_proceso, '0', 'reav_procesa');
     commit;
     
-    select calcula_factor_frente_fondo,
+    select usa_parametros_terreno,
+           calcula_factor_frente_fondo,
            calcula_avaluo_exento_habitacional,
            calcula_cuota_comparacion
-      into l_calcula_factor_frente_fondo,
+      into l_usa_parametros_terreno,
+           l_calcula_factor_frente_fondo,
            l_calcula_avaluo_exento_habitacional,
            l_calcula_cuota_comparacion
       from proceso
@@ -76,7 +79,9 @@ begin
         call calcula_tipo_sne(                 p_id_proceso, l_cod_comuna);
 
         -- registra datos terreno: cod_ah, cod_excepcion_ext, factor_excepcion_ext, factor_guia_terreno_ext
-        call registra_datos_linea_terreno(     p_id_proceso, l_cod_comuna);
+        if l_usa_parametros_terreno = 1 then
+            call registra_datos_linea_terreno( p_id_proceso, l_cod_comuna);
+        end if;
 
         -- registra ah predios (desde linea terreno, parte, o bien comun) (se lleva a ciclo 2, mas abajo)
         -- call registra_ah_predios_comuna(       p_id_proceso, l_cod_comuna);

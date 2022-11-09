@@ -119,6 +119,7 @@ create table proceso
     
     procesa_solo_setup decimal(1,0) not null default 0,
     procesa_solo_sne decimal(1,0) not null default 0,
+    usa_parametros_terreno decimal(1,0) not null default 1,
     calcula_avaluo_exento_habitacional decimal(1,0) not null default 1,
     calcula_factor_frente_fondo decimal(1,0) not null default 1,
     calcula_cuota_comparacion decimal(1,0) not null default 1,

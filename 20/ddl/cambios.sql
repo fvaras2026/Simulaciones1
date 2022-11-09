@@ -172,3 +172,71 @@ alter table avaluo20.proceso
 -- 04/11/2022:
 alter table proceso
     add procesa_solo_setup decimal(1,0) not null default 0;
+
+-- 08/11/2022:
+alter table linea drop column cod_excepcion;
+alter table linea drop column avaluo;
+alter table linea drop column avaluo_calc;
+alter table linea drop column factor_corrector_terreno;
+alter table linea drop column factor_corrector_terreno_calc;
+alter table linea drop column factor_terreno_utilizado;
+alter table linea drop column usa_factor_superficie;
+alter table linea drop column usa_factor_frente_fondo;
+alter table linea drop column usa_factor_excepcion;
+alter table linea drop column factor_excepcion;
+alter table linea
+    add cod_excepcion varchar(5) as (coalesce(cod_excepcion_ext, cod_excepcion_catastro)),
+    add factor_excepcion decimal(4,2) as (coalesce(factor_excepcion_ext, factor_excepcion_catastro, 1)),
+    add usa_factor_excepcion decimal(1,0) as 
+        (case when tipo_terreno = 0 then 0
+              when factor_excepcion > 1 then 1
+              when factor_excepcion = 1 then 0
+              when factor_excepcion < factor_frente_fondo_sup then 1
+              else 0
+         end),
+    add usa_factor_frente_fondo decimal(1,0) as 
+        (case when tipo_terreno = 0 then 0
+              when factor_excepcion > 1 then 0
+              when factor_excepcion < factor_frente_fondo_sup then 0
+              when factor_frente_fondo = 1 then 0
+              else 1
+         end),
+    add usa_factor_superficie decimal(1,0) as 
+        (case when tipo_terreno = 0 then 0
+              when factor_excepcion > 1 then 0
+              when factor_excepcion < factor_frente_fondo_sup then 0
+              when factor_superficie = 1 then 0
+              else 1
+         end),
+    add factor_terreno_utilizado varchar(3) as
+        (case when tipo_terreno = 0 then null
+              when coalesce(factor_excepcion, 1) = 1 
+                   and coalesce(factor_frente_fondo, 1) = 1
+                   and coalesce(factor_superficie, 1) = 1
+                   then null
+              when factor_excepcion = factor_frente_fondo_sup then 'dos'
+              when factor_excepcion > 1 then 'exc'
+              when factor_excepcion = 1 then 'ffs'
+              when factor_excepcion < factor_frente_fondo_sup then 'exc'
+              else 'ffs'
+         end),
+    add factor_corrector_terreno_calc decimal(5,2) as (case when factor_excepcion > 1 
+                                                        then factor_excepcion * factor_altura 
+                                                        else least(factor_excepcion, factor_frente_fondo_sup) * factor_altura end),
+    add factor_corrector_terreno decimal(5,2) as (coalesce(factor_corrector_terreno_ext, factor_corrector_terreno_calc)),
+    add avaluo_calc decimal(20,0) as (case when tipo = 'CO' then truncate(
+                                                                 valor_unitario
+                                                               * superficie
+                                                               * coalesce(factor_depreciacion, 1)
+                                                               * coalesce(factor_guia_comercial, 1)
+                                                               * coalesce(factor_corrector_comercial, 1)
+                                                               * coalesce(factor_comunal, 1)
+                                                               * coalesce(factor_condicion, 1)
+                                                               * coalesce(factor_otros, 1),
+                                                             0)
+                                                        else valor_unitario 
+                                                           * superficie 
+                                                           * coalesce(factor_guia_terreno, 1)
+                                                           * coalesce(factor_corrector_terreno, 1)
+                                 end),
+    add avaluo decimal(20,0) as (coalesce(avaluo_ext, avaluo_calc));

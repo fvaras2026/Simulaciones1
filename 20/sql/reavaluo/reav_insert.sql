@@ -8,6 +8,7 @@ create
 -- definer = jnavarro
 procedure reav_insert(
           p_id_catastro int,
+          p_id_proceso_base int,
           p_id_parametros int,
           p_test int,
     inout p_simulacion int,
@@ -50,7 +51,7 @@ begin
         call insert_proceso(
                 p_simulacion,
                 coalesce(p_id_catastro, l_id_catastro),
-                p_id_parametros,
+                p_id_proceso_base,
                 'A', -- origen: Avaluaciones 
                 l_tipo,
                 'P', -- tipo simulacion: poblamiento
