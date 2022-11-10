@@ -11,7 +11,7 @@ create
 procedure reav_main(
 ) modifies sql data
 begin
-    call reav_main_param(-1);
+    call reav_main_param(-1, -1);
 end;
 //
 

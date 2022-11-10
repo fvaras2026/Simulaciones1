@@ -18,7 +18,7 @@ drop view if exists qa.v_dif_coef_superficie cascade;
 
 create view qa.v_avaluo_terreno_ok as
 select count(*)
-  from qa.v_ultima_simulacion s
+  from avaluo20.v_ultima_simulacion s
   join avaluo20.predio p
         on p.id_proceso = s.id
   join avaluo20.linea l
@@ -65,7 +65,7 @@ select coalesce(d.situacion, 'diferente') as nombre,
        l.valor_unitario,
        lc.avaluo avaluo_catastro,
        l.avaluo avaluo_simulacion
-  from qa.v_ultima_simulacion s
+  from avaluo20.v_ultima_simulacion s
   join avaluo20.predio p
         on p.id_proceso = s.id
   join avaluo20.linea l
@@ -91,7 +91,7 @@ select coalesce(d.situacion, 'diferente') as nombre,
  order by p.rol,
        l.num_linea;
 
-create view qa.v_dif_coef_altura as
+create view v_dif_coef_altura as
 select 'diferente' as nombre,
        c.nombre_comuna,
        p.manzana,
@@ -113,7 +113,7 @@ select 'diferente' as nombre,
        f.factor,
        lc.factor_altura factor_altura_catastro,
        l.factor_altura factor_altura_simulacion
-  from qa.v_ultima_simulacion s
+  from avaluo20.v_ultima_simulacion s
   join avaluo20.predio p
         on p.id_proceso = s.id
   join avaluo20.linea l
@@ -137,7 +137,7 @@ select 'diferente' as nombre,
  order by p.rol,
        l.num_linea;
 
-create view qa.v_dif_coef_corrector_terreno as
+create view v_dif_coef_corrector_terreno as
 select coalesce(d.situacion, 'diferente') as nombre,
        c.nombre_comuna,
        p.manzana,
@@ -152,17 +152,17 @@ select coalesce(d.situacion, 'diferente') as nombre,
            else p.tipo
        end tipo,
        l.num_linea,
-       lc.factor_altura factor_altura_catastro,
+       -- lc.factor_altura factor_altura_catastro,
        l.factor_altura factor_altura_simulacion,
-       lc.factor_excepcion factor_excepcion_catastro,
+       -- lc.factor_excepcion factor_excepcion_catastro,
        l.factor_excepcion factor_excepcion_simulacion,
-       lc.factor_frente_fondo factor_frente_fondo_catastro,
+       -- lc.factor_frente_fondo factor_frente_fondo_catastro,
        l.factor_frente_fondo factor_frente_fondo_simulacion,
-       lc.factor_superficie factor_superficie_catastro,
+       -- lc.factor_superficie factor_superficie_catastro,
        l.factor_superficie factor_superficie_simulacion,
        lc.factor_corrector_terreno factor_corrector_terreno_catastro,
        l.factor_corrector_terreno factor_corrector_terreno_simulacion
-  from qa.v_ultima_simulacion s
+  from avaluo20.v_ultima_simulacion s
   join avaluo20.predio p
         on p.id_proceso = s.id
   join avaluo20.linea l
@@ -175,6 +175,10 @@ select coalesce(d.situacion, 'diferente') as nombre,
        and lc.tipo_terreno = 1
        and lc.num_linea = l.num_linea
        and coalesce(lc.factor_corrector_terreno, -1) != coalesce(l.factor_corrector_terreno, -1)
+       and coalesce(lc.factor_altura, -1) = coalesce(l.factor_altura, -1)
+       and coalesce(lc.factor_excepcion, -1) = coalesce(l.factor_excepcion, -1)
+       and coalesce(lc.factor_frente_fondo, -1) = coalesce(l.factor_frente_fondo, -1)
+       and coalesce(lc.factor_superficie, -1) = coalesce(l.factor_superficie, -1)
   join avaluo20.comuna c
         on c.cod_comuna = l.cod_comuna
   left join (select rol, max(situacion) situacion 
@@ -182,7 +186,7 @@ select coalesce(d.situacion, 'diferente') as nombre,
               group by rol) d
         on d.rol = p.rol;
 
-create view qa.v_dif_coef_excepcion as
+create view v_dif_coef_excepcion as
 select 'diferente' as nombre,
        c.nombre_comuna,
        p.manzana,
@@ -201,7 +205,7 @@ select 'diferente' as nombre,
        lc.factor_excepcion factor_excepcion_catastro,
        l.cod_excepcion excepcion_simulacion,
        l.factor_excepcion factor_excepcion_simulacion
-  from qa.v_ultima_simulacion s
+  from avaluo20.v_ultima_simulacion s
   join avaluo20.predio p
         on p.id_proceso = s.id
   join avaluo20.linea l
@@ -217,7 +221,7 @@ select 'diferente' as nombre,
   join avaluo20.comuna c
         on c.cod_comuna = l.cod_comuna;
 
-create view qa.v_dif_coef_frente_fondo as
+create view v_dif_coef_frente_fondo as
 select 'diferente' as nombre,
        c.nombre_comuna,
        p.manzana,
@@ -244,7 +248,7 @@ select 'diferente' as nombre,
        f.factor,
        lc.factor_frente_fondo factor_ff_catastro,
        l.factor_frente_fondo factor_ff_simulacion
-  from qa.v_ultima_simulacion s
+  from avaluo20.v_ultima_simulacion s
   join avaluo20.predio p
         on p.id_proceso = s.id
   join avaluo20.linea l
@@ -271,7 +275,7 @@ select 'diferente' as nombre,
        l.num_linea,
        f.inicio_cuo;
 
-create view qa.v_dif_coef_guia_terreno as
+create view v_dif_coef_guia_terreno as
 select 'diferente' as nombre,
        c.nombre_comuna,
        p.manzana,
@@ -288,7 +292,7 @@ select 'diferente' as nombre,
        l.num_linea,
        lc.factor_guia_terreno factor_guia_t_catastro,
        l.factor_guia_terreno factor_guia_t_simulacion
-  from qa.v_ultima_simulacion s
+  from avaluo20.v_ultima_simulacion s
   join avaluo20.predio p
         on p.id_proceso = s.id
   join avaluo20.linea l
@@ -306,7 +310,7 @@ select 'diferente' as nombre,
  order by p.rol,
        l.num_linea;
 
-create view qa.v_dif_coef_superficie as
+create view v_dif_coef_superficie as
 select 'diferente' as nombre,
        c.nombre_comuna,
        p.manzana,
@@ -332,7 +336,7 @@ select 'diferente' as nombre,
        f.factor,
        lc.factor_superficie factor_superficie_catastro,
        l.factor_superficie factor_superficie_simulacion
-  from qa.v_ultima_simulacion s
+  from avaluo20.v_ultima_simulacion s
   join avaluo20.predio p
         on p.id_proceso = s.id
   join avaluo20.linea l
