@@ -1,21 +1,14 @@
 use avaluo20;
 
-# lineas por tipo
-select *
-  from v_ultima_simulacion;
-
-# lineas por tipo
-select l.tipo,
-       count(*)
-  from v_ultima_simulacion s
-  join linea l
-        on l.id_proceso = s.id
- group by l.tipo
- order by 1;
-
-# diferencias de avaluo por tipo
-select l.tipo,
-       count(*)
+# lineas con diferencia en avaluo
+create table qa.dif_lineas_avaluo as
+select l0.id_proceso id_proceso_0,
+       l.id_proceso id_proceso_1,
+       l.rol,
+       l.tipo,
+       l.num_linea,
+       l0.avaluo avaluo_0,
+       l.avaluo avaluo_1
   from v_ultima_simulacion s
   join linea l
         on l.id_proceso = s.id
@@ -24,7 +17,60 @@ select l.tipo,
        and l0.rol = l.rol
        and l0.tipo = l.tipo
        and l0.num_linea = l.num_linea
-       and l0.avaluo <> l.avaluo
+       and l0.avaluo <> l.avaluo;
+
+# predios con diferencia en avaluo
+create table qa.dif_predios_avaluo as
+select distinct p.rol, p.tipo
+  from v_ultima_simulacion s
+  join predio p
+        on p.id_proceso = s.id
+  join qa.dif_lineas_avaluo d
+        on d.rol = p.rol;
+
+-- agregamos padres con diferencias en hijos
+insert into qa.dif_predios_avaluo(rol, tipo)
+select distinct padre.rol, padre.tipo
+  from v_ultima_simulacion s
+  join predio p
+        on p.id_proceso = s.id
+       and p.tipo = 'PA'
+  join predio padre
+        on padre.id_proceso = s.id
+       and padre.tipo = 'RP'
+       and padre.rol = p.rol_padre
+  join qa.dif_predios_avaluo d
+        on d.rol = p.rol;
+
+-- agregamos propiedades con diferencias en bienes comunes
+insert into qa.dif_predios_avaluo(rol, tipo)
+select distinct padre.rol, padre.tipo
+  from v_ultima_simulacion s
+  join predio p
+        on p.id_proceso = s.id
+       and p.tipo = 'BC'
+  join bien_comun bc
+        on bc.id_proceso = s.id
+       and bc.rol_bien_comun = p.rol
+  join predio padre
+        on padre.id_proceso = s.id
+       and padre.tiene_bien_comun = 1
+       and padre.rol = bc.rol_predio
+  join qa.dif_predios_avaluo d
+        on d.rol = p.rol;
+
+# lineas por tipo: total y diferencias en avaluo
+select l.tipo,
+       count(*) total,
+       sum(case when l0.avaluo <> l.avaluo then 1 else 0 end) diferencias
+  from v_ultima_simulacion s
+  join linea l
+        on l.id_proceso = s.id
+  join linea l0
+        on l0.id_proceso = s.id_catastro
+       and l0.rol = l.rol
+       and l0.tipo = l.tipo
+       and l0.num_linea = l.num_linea
  group by l.tipo
  order by 1;
 
@@ -73,3 +119,35 @@ update linea
  where id_proceso = 356
    and cod_excepcion_catastro = '00' 
    and factor_excepcion_catastro = 0;
+
+# predios: total y diferencias en avaluo
+select count(*) total,
+       sum(case when p.avaluo_terreno <> p.avaluo_terreno_anterior then 1 else 0 end) dif_avaluo_terreno,
+       sum(case when p.avaluo_construccion <> p.avaluo_construccion_anterior then 1 else 0 end) dif_avaluo_construccion,
+       sum(case when p.avaluo_total <> p.avaluo_total_anterior then 1 else 0 end) dif_avaluo,
+       sum(case when p.avaluo_exento <> p.avaluo_exento_anterior then 1 else 0 end) dif_avaluo_exento
+  from v_ultima_simulacion s
+  join predio p
+        on p.id_proceso = s.id
+ order by 1;
+
+# predios: total y diferencias en avaluo (yendo al catastro)
+select count(*) total,
+       sum(case when d.rol is null then 1 else 0 end) total_ok,
+       sum(case when coalesce(p.avaluo_terreno_partes, p.avaluo_terreno) <> p0.avaluo_terreno then 1 else 0 end) dif_avaluo_terreno,
+       sum(case when coalesce(p.avaluo_terreno_partes, p.avaluo_terreno) <> p0.avaluo_terreno and d.rol is null then 1 else 0 end) dif_avaluo_terreno_ok,
+       sum(case when coalesce(p.avaluo_construccion_partes, p.avaluo_construccion) <> p0.avaluo_construccion then 1 else 0 end) dif_avaluo_construccion,
+       sum(case when coalesce(p.avaluo_construccion_partes, p.avaluo_construccion) <> p0.avaluo_construccion and d.rol is null then 1 else 0 end) dif_avaluo_construccion_ok,
+       sum(case when p.avaluo_total <> p0.avaluo_total then 1 else 0 end) dif_avaluo,
+       sum(case when p.avaluo_total <> p0.avaluo_total and d.rol is null then 1 else 0 end) dif_avaluo_ok,
+       sum(case when p.avaluo_exento <> p0.avaluo_exento then 1 else 0 end) dif_avaluo_exento,
+       sum(case when p.avaluo_exento <> p0.avaluo_exento and d.rol is null then 1 else 0 end) dif_avaluo_exento_ok
+  from v_ultima_simulacion s
+  join predio p
+        on p.id_proceso = s.id
+  join predio p0
+        on p0.id_proceso = s.id_catastro
+       and p0.rol = p.rol
+  left join (select distinct rol from qa.dif_predios_avaluo) d
+        on d.rol = p.rol
+ order by 1;

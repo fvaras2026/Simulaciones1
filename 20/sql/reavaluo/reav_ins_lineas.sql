@@ -31,7 +31,7 @@ begin
            tipo,
            num_linea,
            ano_construccion,
-           cod_ah,                  -- se calcula en calcula_ah_y_factores_predio
+           -- cod_ah,               -- TODO: agregar, en funcion de parametro hereda_datos_catastro
            -- superficie_maxima_ah, -- TODO: al parecer se calcula, si es asi eliminar de aca
            cod_destino,
            cod_destino_predio,           
@@ -43,8 +43,8 @@ begin
            cod_excepcion_catastro,
            factor_excepcion_catastro,
            cod_condicion,
-           factor_otros_calc,
-           factor_guia_terreno_calc
+           factor_otros_calc
+           -- factor_guia_terreno_calc -- TODO: agregar, en funcion de parametro hereda_datos_catastro
            )
     select p_id_proceso,
            l.eac_base,
@@ -55,7 +55,7 @@ begin
            l.tipo,
            l.num_linea,
            l.ano_construccion,
-           l.cod_ah,
+           -- l.cod_ah,             -- TODO: agregar, en funcion de parametro hereda_datos_catastro
            l.cod_destino,
            l.cod_destino_predio,
            l.cod_clase,
@@ -71,10 +71,9 @@ begin
                 else l.factor_excepcion_catastro 
            end,
            l.cod_condicion,
-           l.factor_otros,
+           l.factor_otros
            
-           -- TODO: revisar si es correcto tomar estos datos del catastro
-           l.factor_guia_terreno
+           -- l.factor_guia_terreno -- TODO: agregar, en funcion de parametro hereda_datos_catastro
       from proceso r -- simulacion reavaluo
       join proceso c -- catastro
             on c.id = r.id_catastro

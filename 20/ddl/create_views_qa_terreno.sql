@@ -10,7 +10,8 @@ drop view if exists qa.v_dif_coef_excepcion cascade;
 drop view if exists qa.v_dif_coef_frente_fondo cascade;
 drop view if exists qa.v_dif_coef_guia_terreno cascade;
 drop view if exists qa.v_dif_coef_superficie cascade;
-
+drop view if exists qa.v_dif_predios_av_total cascade;
+drop view if exists qa.v_dif_predios_terreno cascade;
 
 /* create views */
 
@@ -155,6 +156,7 @@ select coalesce(d.situacion, 'diferente') as nombre,
        -- lc.factor_altura factor_altura_catastro,
        l.factor_altura factor_altura_simulacion,
        -- lc.factor_excepcion factor_excepcion_catastro,
+       l.cod_excepcion,
        l.factor_excepcion factor_excepcion_simulacion,
        -- lc.factor_frente_fondo factor_frente_fondo_catastro,
        l.factor_frente_fondo factor_frente_fondo_simulacion,
@@ -363,3 +365,75 @@ select 'diferente' as nombre,
  order by p.rol,
        l.num_linea,
        f.superficie_desde;
+       
+create view qa.v_dif_predios_terreno as
+select c.nombre_comuna,
+       p.manzana,
+       p.num_predio,
+       p.rol,
+       case 
+           when p.tipo = 'BC' then 'bien comun' 
+           when p.tiene_bien_comun = 1 then 'copropiedad' 
+           when p.tipo = 'PA' then 'hijo' 
+           when p.tipo = 'RI' then 'individual' 
+           when p.tipo = 'RP' then 'padre' 
+           else p.tipo
+       end tipo,
+       p.rol_padre,
+       p0.avaluo_terreno avaluo_terreno_cat,
+       coalesce(p.avaluo_terreno_partes, p.avaluo_terreno) avaluo_terreno,
+       (select count(*) from avaluo20.linea l0 where l0.id_proceso = p0.id_proceso and l0.rol = p0.rol and l0.tipo_terreno = 1) num_lineas_cat,
+       (select count(*) from avaluo20.linea l where l.id_proceso = p.id_proceso and l.rol = p.rol and l.tipo_terreno = 1) num_lineas
+  from avaluo20.v_ultima_simulacion s
+  join avaluo20.predio p
+        on p.id_proceso = s.id
+  join avaluo20.comuna c
+        on c.cod_comuna = p.cod_comuna
+  join avaluo20.predio p0
+        on p0.id_proceso = s.id_catastro
+       and p0.rol = p.rol
+       and p0.avaluo_terreno <> coalesce(p.avaluo_terreno_partes, p.avaluo_terreno)
+  left join qa.dif_predios_avaluo d
+        on d.rol = p.rol
+ where d.rol is null
+ order by p.rol;
+
+create view qa.v_dif_predios_av_total as
+select c.nombre_comuna,
+       p.manzana,
+       p.num_predio,
+       p.rol,
+       case 
+           when p.tipo = 'BC' then 'bien comun' 
+           when p.tiene_bien_comun = 1 then 'copropiedad' 
+           when p.tipo = 'PA' then 'hijo' 
+           when p.tipo = 'RI' then 'individual' 
+           when p.tipo = 'RP' then 'padre' 
+           else p.tipo
+       end tipo,
+       p.rol_padre,
+       p0.avaluo_terreno avaluo_terreno_cat,
+       coalesce(p.avaluo_terreno_partes, p.avaluo_terreno) avaluo_terreno,
+       p0.avaluo_construccion avaluo_construccion_cat,
+       coalesce(p.avaluo_construccion_partes, p.avaluo_construccion) avaluo_construccion,
+       p0.avaluo_bienes_comunes avaluo_bienes_comunes_cat,
+       p.avaluo_bienes_comunes,
+       p0.avaluo_global avaluo_global_cat,
+       p.avaluo_global,
+       p0.avaluo_total avaluo_total_cat,
+       p.avaluo_total
+  from avaluo20.v_ultima_simulacion s
+  join avaluo20.predio p
+        on p.id_proceso = s.id
+  join avaluo20.comuna c
+        on c.cod_comuna = p.cod_comuna
+  join avaluo20.predio p0
+        on p0.id_proceso = s.id_catastro
+       and p0.rol = p.rol
+       and p0.avaluo_terreno = coalesce(p.avaluo_terreno_partes, p.avaluo_terreno)
+       and p0.avaluo_construccion = coalesce(p.avaluo_construccion_partes, p.avaluo_construccion)
+       and p0.avaluo_total <> p.avaluo_total
+  left join qa.dif_predios_avaluo d
+        on d.rol = p.rol
+ where d.rol is null
+ order by p.rol;
