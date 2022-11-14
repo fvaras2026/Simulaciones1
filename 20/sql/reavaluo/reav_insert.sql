@@ -18,6 +18,7 @@ proc_label:
 begin
     declare l_id_catastro int;
     declare l_procesa_solo_setup int;
+    declare l_usa_datos_catastro int;
     declare l_cod_comuna varchar(5);
     declare l_tipo varchar(20);
     declare l_done int default false;
@@ -67,8 +68,10 @@ begin
     call insert_parametros_1(p_id_proceso, p_id_parametros);
     commit;
 
-    select procesa_solo_setup
-      into l_procesa_solo_setup
+    select procesa_solo_setup,
+           usa_datos_catastro
+      into l_procesa_solo_setup,
+           l_usa_datos_catastro
       from proceso
      where id = p_id_proceso;
 
@@ -131,7 +134,7 @@ begin
 
         -- insert datos desde catastro
         call reav_ins_bienes_comunes(p_id_proceso, l_cod_comuna);
-        call reav_ins_lineas(        p_id_proceso, l_cod_comuna);
+        call reav_ins_lineas(        p_id_proceso, l_cod_comuna, l_usa_datos_catastro);
 
         call cierra_tarea(p_id_proceso, l_cod_comuna, 'reav_insert, insert bienes y lineas comuna');
         commit;

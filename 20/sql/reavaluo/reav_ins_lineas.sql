@@ -10,7 +10,8 @@ create
 -- definer = jnavarro 
 procedure reav_ins_lineas(
     p_id_proceso int,
-    p_cod_comuna varchar(5)
+    p_cod_comuna varchar(5),
+    p_usa_datos_catastro int
 )
 modifies sql data
 proc_label:
@@ -31,7 +32,7 @@ begin
            tipo,
            num_linea,
            ano_construccion,
-           -- cod_ah,               -- TODO: agregar, en funcion de parametro hereda_datos_catastro
+           cod_ah,
            cod_destino,
            cod_destino_predio,           
            cod_clase_catastro,
@@ -42,8 +43,8 @@ begin
            cod_excepcion_catastro,
            factor_excepcion_catastro,
            cod_condicion,
-           factor_otros_calc
-           -- factor_guia_terreno_calc -- TODO: agregar, en funcion de parametro hereda_datos_catastro
+           factor_otros_calc,
+           factor_guia_terreno_calc
            )
     select p_id_proceso,
            l.eac_base,
@@ -54,7 +55,7 @@ begin
            l.tipo,
            l.num_linea,
            l.ano_construccion,
-           -- l.cod_ah,             -- TODO: agregar, en funcion de parametro hereda_datos_catastro
+           case when p_usa_datos_catastro = 1 then l.cod_ah else null end,
            l.cod_destino,
            l.cod_destino_predio,
            l.cod_clase,
@@ -62,17 +63,19 @@ begin
            l.superficie,
            l.numero_piso,
            l.frente,
-           
-           -- TODO: revisar si es correcto tomar estos datos del catastro
-           l.cod_excepcion_catastro,
-           case when l.cod_excepcion_catastro = '00' and l.factor_excepcion_catastro = 0 
-                then 1 
-                else l.factor_excepcion_catastro 
+           case when p_usa_datos_catastro = 1 then l.cod_excepcion_catastro else null end,
+           case when p_usa_datos_catastro = 1
+                 and l.cod_excepcion_catastro = '00'
+                 and l.factor_excepcion_catastro = 0
+                then 1
+                when p_usa_datos_catastro = 1
+                then l.factor_excepcion_catastro 
+                else null
            end,
            l.cod_condicion,
-           l.factor_otros
-           
-           -- l.factor_guia_terreno -- TODO: agregar, en funcion de parametro hereda_datos_catastro
+           l.factor_otros,
+           case when p_usa_datos_catastro = 1 then l.factor_guia_terreno else null end
+
       from proceso r -- simulacion reavaluo
       join proceso c -- catastro
             on c.id = r.id_catastro

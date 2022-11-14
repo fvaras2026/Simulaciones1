@@ -243,3 +243,7 @@ alter table linea
 
 -- 09/11/2022:
 alter table proceso add ano_depreciacion decimal(4,0);
+
+-- 14/11/2022:
+alter table proceso add usa_datos_catastro decimal(1,0) not null default 0;
+
