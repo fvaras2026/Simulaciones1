@@ -10,7 +10,13 @@ select concat(
            lpad(substr(prc.rut_propietario_num, 1, 9), 9, ' '),
            prc.rut_propietario_dv,
            lpad(cast(pre.avaluo_total as char), 15, '0'),
-           '01',                 -- num carta, TODO: ver esto con Tasaciones!!!
+           case when cnt.es_afecto = 0 and eac.ano <= pre.ano_vigencia_desde then '03' -- exento, recien incluido
+                when cnt.es_afecto = 0 and 0 < cnt.cuota_anterior            then '02' -- exento, anteriormente afecto
+                when cnt.es_afecto = 0                                       then '01' -- exento, anteriormente exento
+                when cnt.es_afecto = 1 and eac.ano <= pre.ano_vigencia_desde then '06' -- afecto, recien incluido
+                when cnt.es_afecto = 1 and cnt.alza_gradual1_aplica = 1      then '05' -- afecto, con alza gradual
+                else                                                              '04' -- afecto, sin alza gradual
+           end,                  -- num carta
            lpad(cast(cnt.cuota_sin_benef_alza_gradual as char), 13, '0'),
            lpad(' ', 25, ' '),   -- tipo camino, TODO: generalizar! (por ahora, blanco para SNE)
            '000',                -- distancia camino, TODO: generalizar! (por ahora, 0 para SNE)
