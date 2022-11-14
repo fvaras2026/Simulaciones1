@@ -1,3 +1,4 @@
+/*
 select concat(
            pre.rol,
            rpad(substr(prc.direccion, 1, 60), 60, ' '),
@@ -9,6 +10,16 @@ select concat(
            lpad(cast(cnt.cuota_sin_benef_alza_gradual as char), 15, '0'),
            cnt.cuota1_concepto
        ) data
+*/
+select pre.rol,
+       rpad(substr(prc.direccion, 1, 60), 60, ' ') direccion,
+       coalesce(pre.cod_destino, ' ') destino,
+       coalesce(pre.cod_ubicacion, ' ') ubicacion,
+       lpad(cast(pre.avaluo_total as char), 15, '0') avaluo,
+       lpad(cast(pre.avaluo_exento as char), 15, '0') avaluo_exento,
+       lpad(cast(cnt.cuota1 as char), 15, '0') cuota1,
+       lpad(cast(cnt.cuota_sin_benef_alza_gradual as char), 15, '0') sin_alza_gradual,
+       cnt.cuota1_concepto
   from avaluo20.v_ultima_simulacion sco
   join avaluo20.proceso sav -- proceso avaluo
         on sav.id = coalesce(sco.id_proceso_avaluo, sco.id)
@@ -27,5 +38,5 @@ select concat(
  -- where sco.id = 334
 
   into outfile 'export/reavaluo.txt' 
-fields terminated by ';' 
+fields terminated by '|' 
  lines terminated by '\n';

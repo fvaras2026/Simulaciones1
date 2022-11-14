@@ -4,6 +4,7 @@ select 'id_proceso',
        'rol',
        'rol_cnp',
        'tipo_predio',
+       'vigencia_futura',
        'tiene_bien_comun',
        'tipo',
        'num_linea',
@@ -12,6 +13,7 @@ select 'id_proceso',
        'comuna',
        'cod_direccion_regional',
        'direccion_regional',
+       'cod_ah_anterior',
        'cod_ah',
        'superficie_maxima_ah',
        'manzana',
@@ -78,6 +80,7 @@ select pro.id,
        pre.rol_actual as rol,
        pre.rol as rol_cnp,
        pre.tipo,
+       case when pre.ano_vigencia_desde < eac.ano then 0 else 1 end vigencia_futura,
        coalesce(pre.tiene_bien_comun, ''),
 
        lic.tipo,
@@ -87,7 +90,8 @@ select pro.id,
        cmn.nombre_comuna as comuna,
        dre.cod_direccion_regional,
        dre.nombre_direccion_regional as direccion_regional,
-       coalesce(lic.cod_ah, ''),
+       coalesce(lic.cod_ah, '') cod_ah_anterior,
+       coalesce(lic.cod_ah, '') cod_ah,
        coalesce(aho.superficie_maxima, ''),
        lic.manzana,
        lic.num_predio,
@@ -160,7 +164,7 @@ select pro.id,
         on eac.eac = pro.eac
   join avaluo20.predio pre
         on pre.id_proceso = pro.id
-       and pre.ano_vigencia_desde < eac.ano
+       -- and pre.ano_vigencia_desde < eac.ano
   join avaluo20.linea lin 
         on lin.id_proceso = pro.id
        and lin.rol = pre.rol
@@ -211,6 +215,7 @@ select pro.id,
        pre.rol_actual as rol,
        pre.rol as rol_cnp,
        pre.tipo,
+       case when pre.ano_vigencia_desde < eac.ano then 0 else 1 end vigencia_futura,
        coalesce(pre.tiene_bien_comun, ''),
 
        lin.tipo,
@@ -220,7 +225,8 @@ select pro.id,
        cmn.nombre_comuna as comuna,
        dre.cod_direccion_regional,
        dre.nombre_direccion_regional as direccion_regional,
-       coalesce(lin.cod_ah, ''),
+       coalesce(lic.cod_ah, '') cod_ah_anterior,
+       coalesce(lin.cod_ah, '') cod_ah,
        coalesce(aho.superficie_maxima, ''),
        lin.manzana,
        lin.num_predio,
@@ -291,7 +297,7 @@ select pro.id,
         on eac.eac = pro.eac
   join avaluo20.predio pre
         on pre.id_proceso = pro.id
-       and pre.ano_vigencia_desde < eac.ano
+       -- and pre.ano_vigencia_desde < eac.ano
   join avaluo20.linea lin 
         on lin.id_proceso = pro.id
        and lin.rol = pre.rol

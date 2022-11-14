@@ -32,7 +32,6 @@ begin
            num_linea,
            ano_construccion,
            -- cod_ah,               -- TODO: agregar, en funcion de parametro hereda_datos_catastro
-           -- superficie_maxima_ah, -- TODO: al parecer se calcula, si es asi eliminar de aca
            cod_destino,
            cod_destino_predio,           
            cod_clase_catastro,

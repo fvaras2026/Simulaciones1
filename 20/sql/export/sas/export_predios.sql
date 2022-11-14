@@ -19,6 +19,7 @@ select 'id_proceso',
        'anulacion_sobretasa',
        'tipo_abandono',
        'fin_periodo',
+       'cod_ah_anterior',
        'cod_ah',
        'factor_altura',
        'cod_excepcion',
@@ -41,6 +42,7 @@ select 'id_proceso',
        'superficie',
        'ano_vigencia_desde',
        'ano_vigencia_hasta',
+       'vigencia_futura',
        'piso_maximo',
        'factor_exencion',
        'cod_exencion',
@@ -110,7 +112,8 @@ select pro.id,
        coalesce(pre.anulacion_sobretasa, ''),
        coalesce(pre.tipo_abandono, ''),
        coalesce(pre.fin_periodo, ''),
-       coalesce(prc.cod_ah, ''),
+       coalesce(prc.cod_ah, '') cod_ah_anterior,
+       coalesce(prc.cod_ah, '') cod_ah,
        
        -- factores se toman de pre (y no de prc), para evitar los null
        -- (la informacion solo es usada en filtros, asi que no hay problema)
@@ -135,6 +138,7 @@ select pro.id,
        coalesce(prc.superficie, ''),
        coalesce(prc.ano_vigencia_desde, ''),
        coalesce(prc.ano_vigencia_hasta, ''),
+       case when pre.ano_vigencia_desde < eac.ano then 0 else 1 end vigencia_futura,
        coalesce(prc.piso_maximo, ''),
        coalesce(prc.factor_exencion, ''),
        coalesce(prc.cod_exencion, ''),
@@ -151,18 +155,20 @@ select pro.id,
        0 as avaluo_exento_partes_anterior,
        0 as avaluo_exento_habita_anterior,
        0.000000 as factor_actualizacion_anterior,
-       coalesce(prc.avaluo_terreno, ''),
-       coalesce(prc.avaluo_construccion, ''),
-       coalesce(prc.avaluo_global, ''),
-       coalesce(prc.factor_avaluo_global, ''),
-       coalesce(prc.avaluo_partes, ''),
-       coalesce(prc.avaluo_bienes_comunes, ''),
-       coalesce(prc.avaluo_total, ''),
-       coalesce(prc.avaluo_exento_comuna, ''),
-       coalesce(prc.avaluo_exento_factor, ''),
-       coalesce(prc.avaluo_exento_partes, ''),
-       coalesce(prc.avaluo_exento_habitacional, ''),
-       coalesce(prc.avaluo_exento, ''),
+
+       case when pre.ano_vigencia_desde < eac.ano then coalesce(prc.avaluo_terreno, 0) else 0 end,
+       case when pre.ano_vigencia_desde < eac.ano then coalesce(prc.avaluo_construccion, 0) else 0 end,
+       case when pre.ano_vigencia_desde < eac.ano then coalesce(prc.avaluo_global, 0) else 0 end,
+       case when pre.ano_vigencia_desde < eac.ano then coalesce(prc.factor_avaluo_global, 0) else 0 end,
+       case when pre.ano_vigencia_desde < eac.ano then coalesce(prc.avaluo_partes, 0) else 0 end,
+       case when pre.ano_vigencia_desde < eac.ano then coalesce(prc.avaluo_bienes_comunes, 0) else 0 end,
+       case when pre.ano_vigencia_desde < eac.ano then coalesce(prc.avaluo_total, 0) else 0 end,
+       case when pre.ano_vigencia_desde < eac.ano then coalesce(prc.avaluo_exento_comuna, 0) else 0 end,
+       case when pre.ano_vigencia_desde < eac.ano then coalesce(prc.avaluo_exento_factor, 0) else 0 end,
+       case when pre.ano_vigencia_desde < eac.ano then coalesce(prc.avaluo_exento_partes, 0) else 0 end,
+       case when pre.ano_vigencia_desde < eac.ano then coalesce(prc.avaluo_exento_habitacional, 0) else 0 end,
+       case when pre.ano_vigencia_desde < eac.ano then coalesce(prc.avaluo_exento, 0) else 0 end,
+       
        0 as hay_reavaluo,
        0 as hay_sobretasa,
        0 as cuota_comparacion,
@@ -190,7 +196,7 @@ select pro.id,
         on eac.eac = pro.eac
   join avaluo20.predio pre
         on pre.id_proceso = pro.id
-       and pre.ano_vigencia_desde < eac.ano
+       -- and pre.ano_vigencia_desde < eac.ano
   join avaluo20.predio prc -- predio catastro
         on prc.id_proceso = pro.id_catastro
        and prc.rol = pre.rol
@@ -214,7 +220,6 @@ select pro.id,
   left join avaluo20.cambio_moneda cam -- cambio moneda desde eac base
         on cam.moneda1 = eab.moneda
        and cam.moneda2 = pro.moneda
- where prc.ano_vigencia_desde < eac.ano
 
  union all
 
@@ -237,7 +242,8 @@ select pro.id,
        coalesce(pre.anulacion_sobretasa, ''),
        coalesce(pre.tipo_abandono, ''),
        coalesce(pre.fin_periodo, ''),
-       coalesce(pre.cod_ah, ''),
+       coalesce(pre.cod_ah_anterior, '') cod_ah_anterior,
+       coalesce(pre.cod_ah, '') cod_ah,
        coalesce(pre.factor_altura, ''),
        coalesce(pre.cod_excepcion, ''),
        coalesce(concat(pre.cod_excepcion, ' - ', coalesce(cex.descripcion, ' ')), '') as excepcion,
@@ -259,6 +265,7 @@ select pro.id,
        coalesce(pre.superficie, ''),
        coalesce(pre.ano_vigencia_desde, ''),
        coalesce(pre.ano_vigencia_hasta, ''),
+       case when pre.ano_vigencia_desde < eac.ano then 0 else 1 end vigencia_futura,
        coalesce(pre.piso_maximo, ''),
        coalesce(pre.factor_exencion, ''),
        coalesce(pre.cod_exencion, ''),
@@ -266,15 +273,18 @@ select pro.id,
        coalesce(pre.tasa_mayor_anterior, ''),
        coalesce(pre.tasa_menor, ''),
        coalesce(pre.tasa_mayor, ''),
-       coalesce(pre.avaluo_terreno_anterior, ''),
-       coalesce(pre.avaluo_construccion_anterior, ''),
-       coalesce(pre.avaluo_total_anterior, ''),
-       coalesce(pre.avaluo_exento_anterior, ''),
-       0 as avaluo_exento_comuna_anterior,
-       0 as avaluo_exento_factor_anterior,
-       0 as avaluo_exento_partes_anterior,
-       0 as avaluo_exento_habita_anterior,
+
+       case when pre.ano_vigencia_desde < eac.ano then coalesce(prc.avaluo_terreno, 0) else 0 end,
+       case when pre.ano_vigencia_desde < eac.ano then coalesce(prc.avaluo_construccion, 0) else 0 end,
+       case when pre.ano_vigencia_desde < eac.ano then coalesce(prc.avaluo_total, 0) else 0 end,
+       case when pre.ano_vigencia_desde < eac.ano then coalesce(prc.avaluo_exento, 0) else 0 end,
+       case when pre.ano_vigencia_desde < eac.ano then coalesce(prc.avaluo_exento_comuna, 0) else 0 end,
+       case when pre.ano_vigencia_desde < eac.ano then coalesce(prc.avaluo_exento_factor, 0) else 0 end,
+       case when pre.ano_vigencia_desde < eac.ano then coalesce(prc.avaluo_exento_partes, 0) else 0 end,
+       case when pre.ano_vigencia_desde < eac.ano then coalesce(prc.avaluo_exento_habitacional, 0) else 0 end,
+
        coalesce(cma.factor_actualizacion, '') as factor_actualizacion_anterior,
+
        coalesce(pre.avaluo_terreno_partes, pre.avaluo_terreno, ''),
        coalesce(pre.avaluo_construccion_partes, pre.avaluo_construccion, ''),
        coalesce(pre.avaluo_global, ''),
@@ -287,6 +297,7 @@ select pro.id,
        coalesce(pre.avaluo_exento_partes, ''),
        coalesce(pre.avaluo_exento_habitacional, ''),
        coalesce(pre.avaluo_exento, ''),
+
        coalesce(pre.hay_reavaluo, ''),
        coalesce(pre.hay_sobretasa, ''),
        coalesce(cnt.cuota_comparacion, ''),
@@ -314,7 +325,7 @@ select pro.id,
         on eac.eac = pro.eac
   join avaluo20.predio pre
         on pre.id_proceso = pro.id
-       and pre.ano_vigencia_desde < eac.ano
+       -- and pre.ano_vigencia_desde < eac.ano
   join avaluo20.predio prc -- predio catastro
         on prc.id_proceso = pro.id_catastro
        and prc.rol = pre.rol
@@ -364,8 +375,7 @@ select pro.id,
        and bc2p.rol_bien_comun <> bc1.rol_bien_comun
        and bc2p.rol_bien_comun < bc2.rol_bien_comun
 
- where pre.ano_vigencia_desde < eac.ano
-   and bc1p.rol_bien_comun is null
+ where bc1p.rol_bien_comun is null
    and bc2p.rol_bien_comun is null
 
  -- order by 3, 5
