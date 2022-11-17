@@ -8,6 +8,8 @@ create
 -- definer = jnavarro 
 procedure cat_insert(
     p_simulacion int,      -- id catastro simulacion informatica
+    p_id_proceso_base int, -- id proceso base
+    p_id_parametros int,   -- id parametros proceso
     inout p_id_proceso int -- id simulacion catastro (interno)
 )
 modifies sql data
@@ -39,20 +41,27 @@ begin
         call insert_proceso(
                 p_simulacion,
                 null,       -- id_catastro asociado (null, el nuevo registro es el catastro)
+                p_id_proceso_base,
                 'C',        -- origen: catastro
                 'catastro', -- tipo
                 'P',        -- tipo simulacion: poblamiento
                 concat('catastro simulacion ', convert(p_simulacion, char)),
                 p_id_proceso);
     end if;
-        
+
     call inicia_reinicia_tarea_en_tiempo(p_id_proceso, '0', 'cat_insert', l_tiempo);
     
-    call insert_parametros(p_id_proceso);
+    -- call insert_parametros(p_id_proceso);
+    start transaction;
+    call insert_parametros_1(p_id_proceso, p_id_parametros);
     commit;
 
     start transaction;
     call cat_ins_predios(p_id_proceso);
+    commit;
+
+    start transaction;
+    call insert_parametros_2(p_id_proceso, p_id_parametros);
     commit;
 
     open l_cur_comuna;
