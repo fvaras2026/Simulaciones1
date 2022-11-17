@@ -3,6 +3,7 @@ use qa;
 /* drop views */
 
 drop view if exists qa.v_avaluo_terreno_ok cascade;
+drop view if exists qa.v_ah_indefinido cascade;
 drop view if exists qa.v_dif_avaluo_terreno cascade;
 drop view if exists qa.v_dif_coef_altura cascade;
 drop view if exists qa.v_dif_coef_corrector_terreno cascade;
@@ -91,6 +92,45 @@ select coalesce(d.situacion, 'diferente') as nombre,
         on d.rol = p.rol
  order by p.rol,
        l.num_linea;
+
+create view qa.v_ah_indefinido as
+select c.nombre_comuna,
+       c.cod_comuna,
+       p.manzana,
+       p.num_predio,
+       p.rol,
+       case 
+           when p.tipo = 'BC' then 'bien comun' 
+           when p.tiene_bien_comun = 1 then 'copropiedad' 
+           when p.tipo = 'PA' then 'hijo' 
+           when p.tipo = 'RI' then 'individual' 
+           when p.tipo = 'RP' then 'padre' 
+           else p.tipo
+       end tipo,
+       l.num_linea,
+       l.cod_ah
+  from avaluo20.v_ultima_simulacion s
+  join avaluo20.linea l
+        on l.id_proceso = s.id
+       and l.tipo_terreno = 1
+  join avaluo20.predio p
+        on p.id_proceso = s.id
+       and p.rol = l.rol
+  join avaluo20.comuna c
+        on c.cod_comuna = l.cod_comuna
+  join avaluo20.linea l0
+        on l0.id_proceso = s.id_catastro
+       and l0.rol = l.rol
+       and l0.tipo = l.tipo
+       and l0.num_linea = l.num_linea
+  left join avaluo20.area_homogenea ah
+        on ah.id_proceso = l.id_proceso
+       and ah.cod_comuna = l.cod_comuna
+       and ah.cod_ah = l.cod_ah
+ where coalesce(l0.cod_ah, '-') = coalesce(l.cod_ah, '-') 
+   and ah.cod_ah is null
+ order by c.nombre_comuna,
+       p.rol;
 
 create view v_dif_coef_altura as
 select 'diferente' as nombre,
@@ -181,6 +221,7 @@ select coalesce(d.situacion, 'diferente') as nombre,
        and coalesce(lc.factor_excepcion, -1) = coalesce(l.factor_excepcion, -1)
        and coalesce(lc.factor_frente_fondo, -1) = coalesce(l.factor_frente_fondo, -1)
        and coalesce(lc.factor_superficie, -1) = coalesce(l.factor_superficie, -1)
+       and not (l.cod_excepcion = '00' and l.factor_excepcion < 1)
   join avaluo20.comuna c
         on c.cod_comuna = l.cod_comuna
   left join (select rol, max(situacion) situacion 
@@ -248,6 +289,7 @@ select 'diferente' as nombre,
        f.inicio_cuo,
        f.fin_cuo,
        f.factor,
+       case when max(lt.num_linea) is null then 0 else 1 end otras_lineas_terreno,
        lc.factor_frente_fondo factor_ff_catastro,
        l.factor_frente_fondo factor_ff_simulacion
   from avaluo20.v_ultima_simulacion s
@@ -273,6 +315,37 @@ select 'diferente' as nombre,
         on f.id_proceso = s.id
        and f.inicio_cuo <= l.cuoc_frente_fondo
        and (l.cuoc_frente_fondo < f.fin_cuo or f.fin_cuo is null) 
+  left join avaluo20.linea lt
+        on lt.id_proceso = s.id
+       and lt.rol = p.rol 
+       and lt.tipo_terreno = 1
+       and lt.num_linea != l.num_linea
+ group by
+       c.nombre_comuna,
+       p.manzana,
+       p.num_predio,
+       p.rol,
+       case 
+           when p.tipo = 'BC' then 'bien comun' 
+           when p.tiene_bien_comun = 1 then 'copropiedad' 
+           when p.tipo = 'PA' then 'hijo' 
+           when p.tipo = 'RI' then 'individual' 
+           when p.tipo = 'RP' then 'padre' 
+           else p.tipo
+       end,
+       p.superficie,
+       l.num_linea,
+       l.superficie,
+       l.frente,
+       l.fondo,
+       l.cuoc_frente_fondo,
+       ah.cod_ah,
+       ah.superficie_maxima,
+       f.inicio_cuo,
+       f.fin_cuo,
+       f.factor,
+       lc.factor_frente_fondo,
+       l.factor_frente_fondo
  order by p.rol,
        l.num_linea,
        f.inicio_cuo;

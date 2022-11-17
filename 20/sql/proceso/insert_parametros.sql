@@ -111,6 +111,26 @@ begin
      -- where id_proceso = p_id_parametros;
      where id_proceso = -1;
 
+    insert into proceso_tasa_2(
+           id_proceso,
+           cod_comuna,
+           cod_destino,
+           avaluo1,
+           tasa1,
+           avaluo2,
+           tasa2,
+           es_final)
+    select p_id_proceso,
+           cod_comuna,
+           cod_destino,
+           avaluo1,
+           tasa1,
+           avaluo2,
+           tasa2,
+           es_final
+      from proceso_tasa_2
+     where id_proceso = -1;
+
     call cierra_tarea(p_id_proceso, '0', 'insert_parametros_1, insert proceso_tasa');
     call cierra_tarea(p_id_proceso, '0', 'insert_parametros_1');
     commit;
@@ -320,7 +340,8 @@ begin
       join predio p
             on p.id_proceso = p_id_proceso
            and p.rol_actual = d.rol 
-     where d.id_proceso = p_id_parametros;
+     -- where d.id_proceso = p_id_parametros;
+     where d.id_proceso = -1;
     
     -- insert datos_linea_terreno a nivel de manzana
     insert into datos_linea_terreno(
@@ -343,7 +364,8 @@ begin
            d.factor_excepcion,
            d.factor_guia_terreno
       from datos_linea_terreno d
-     where d.id_proceso = p_id_parametros
+     -- where d.id_proceso = p_id_parametros
+     where d.id_proceso = -1
        and d.rol is null
        and exists (select 1
                      from predio p

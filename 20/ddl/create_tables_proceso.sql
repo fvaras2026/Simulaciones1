@@ -49,6 +49,22 @@ create table eac_tasa
     unique (eac, cod_comuna, cod_destino, desde_avaluo)
 );
 
+-- tabla desnormalizada, asume 3 rangos (y 2 tasas, min y max):
+--   0       <= avaluo < avaluo1: tasa = 0
+--   avaluo1 <= avaluo < avaluo2: tasa = tasa1 (min)
+--   avaluo2 <= avaluo:           tasa = tasa2 (max)
+create table eac_tasa_2
+(
+    eac varchar(10) not null,
+    cod_comuna varchar(5),
+    cod_destino varchar(5),
+    avaluo1 decimal(20,0) not null,
+    tasa1 decimal(5,3) not null,
+    avaluo2 decimal(20,0),
+    tasa2 decimal(5,3),
+    unique (eac, cod_comuna, cod_destino)
+);
+
 create table eac_base
 (
     id_proceso mediumint not null,
@@ -143,6 +159,24 @@ create table proceso_tasa
     tasa decimal(5,3) not null,
     descripcion varchar(100),
     unique (id_proceso, cod_comuna, cod_destino, desde_avaluo)
+);
+
+-- tabla desnormalizada, asume 3 rangos (y 2 tasas, min y max):
+--   0       <= avaluo < avaluo1: tasa = 0
+--   avaluo1 <= avaluo < avaluo2: tasa = tasa1 (min)
+--   avaluo2 <= avaluo:           tasa = tasa2 (max)
+create table proceso_tasa_2
+(
+    id_proceso mediumint not null,
+    cod_comuna varchar(5),
+    cod_destino varchar(5),
+    es_final mediumint not null default 0,
+    avaluo1 decimal(20,0) not null,
+    tasa1 decimal(5,3) not null,
+    avaluo2 decimal(20,0),
+    tasa2 decimal(5,3),
+    descripcion varchar(100),
+    unique (id_proceso, cod_comuna, cod_destino, es_final)
 );
 
 create table proceso_export

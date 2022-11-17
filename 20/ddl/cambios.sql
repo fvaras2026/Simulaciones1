@@ -247,3 +247,84 @@ alter table proceso add ano_depreciacion decimal(4,0);
 -- 14/11/2022:
 alter table proceso add usa_datos_catastro decimal(1,0) not null default 0;
 
+-- 15/11/2022:
+create table avaluo20.proceso_tasa_2
+(
+    id_proceso mediumint not null,
+    cod_comuna varchar(5),
+    cod_destino varchar(5),
+    es_final mediumint not null default 0,
+    avaluo1 decimal(20,0) not null,
+    tasa1 decimal(5,3) not null,
+    avaluo2 decimal(20,0),
+    tasa2 decimal(5,3),
+    descripcion varchar(100),
+    unique (id_proceso, cod_comuna, cod_destino, es_final)
+);
+
+insert into avaluo20.proceso_tasa_2(
+       id_proceso,
+       cod_comuna,
+       cod_destino,
+       es_final,
+       avaluo1,
+       tasa1,
+       avaluo2,
+       tasa2,
+       descripcion)
+select p1.id_proceso,
+       p1.cod_comuna,
+       p1.cod_destino,
+       p1.es_final,
+       p1.desde_avaluo avaluo1,
+       p1.tasa tasa1,
+       p1.hasta_avaluo avaluo2,
+       p2.tasa tasa2,
+       p1.descripcion
+  from avaluo20.proceso_tasa p1
+  left join avaluo20.proceso_tasa p2
+        on p2.id_proceso = p1.id_proceso
+       and p2.es_final = 1
+       and coalesce(p2.cod_comuna, '_') = coalesce(p1.cod_comuna, '_')
+       and coalesce(p2.cod_destino, '_') = coalesce(p1.cod_destino, '_')
+       and p2.desde_avaluo = p1.hasta_avaluo
+ where p1.es_final = 1 
+   and (p1.hasta_avaluo is null or p1.tasa > 0)                 -- descarta tramo habitacional con tasa 0
+   and (p1.cod_destino is null or p1.hasta_avaluo is not null); -- descarta tramo habitacional max
+
+-- 16/11/2022:
+create table eac_tasa_2
+(
+    eac varchar(10) not null,
+    cod_comuna varchar(5),
+    cod_destino varchar(5),
+    avaluo1 decimal(20,0) not null,
+    tasa1 decimal(5,3) not null,
+    avaluo2 decimal(20,0),
+    tasa2 decimal(5,3),
+    unique (eac, cod_comuna, cod_destino)
+);
+
+insert into avaluo20.eac_tasa_2(
+       eac,
+       cod_comuna,
+       cod_destino,
+       avaluo1,
+       tasa1,
+       avaluo2,
+       tasa2)
+select p1.eac,
+       p1.cod_comuna,
+       p1.cod_destino,
+       p1.desde_avaluo avaluo1,
+       p1.tasa tasa1,
+       p1.hasta_avaluo avaluo2,
+       p2.tasa tasa2
+  from avaluo20.eac_tasa p1
+  left join avaluo20.eac_tasa p2
+        on p2.eac = p1.eac
+       and coalesce(p2.cod_comuna, '_') = coalesce(p1.cod_comuna, '_')
+       and coalesce(p2.cod_destino, '_') = coalesce(p1.cod_destino, '_')
+       and p2.desde_avaluo = p1.hasta_avaluo
+ where (p1.hasta_avaluo is null or p1.tasa > 0)                 -- descarta tramo habitacional con tasa 0
+   and (p1.cod_destino is null or p1.hasta_avaluo is not null); -- descarta tramo habitacional max

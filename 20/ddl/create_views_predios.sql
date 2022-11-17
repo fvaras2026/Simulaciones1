@@ -33,7 +33,7 @@ select s.id id_proceso,
        round(coalesce(cam.factor_actualizacion, 1) * coalesce(p.avaluo_terreno_partes, p.avaluo_terreno)) av_terreno_ajust, -- reavaluo terreno ajustado
        round(coalesce(cam.factor_actualizacion, 1) * p.avaluo_construccion_anterior) av_construccion_vigente_ajust, -- avaluo construccion vigente ajustado
        round(coalesce(cam.factor_actualizacion, 1) * coalesce(p.avaluo_construccion_partes, p.avaluo_construccion)) av_construccion_ajust -- reavaluo construccion ajustado
-  from proceso s
+  from v_ultima_simulacion s
   join eac
         on eac.eac = s.eac
   join predio p
@@ -123,9 +123,9 @@ select p.id_proceso,
        p.avaluo_exento,
        coalesce(cab.factor_actualizacion, 1) as f_vig_rea,
        coalesce(cam.factor_actualizacion, 1) as f_rea_con
-  from predio p
-  join proceso s
-        on s.id = p.id_proceso
+  from v_ultima_simulacion s
+  join predio p
+        on p.id_proceso = s.id
   join eac
         on eac.eac = s.eac
   join comuna c

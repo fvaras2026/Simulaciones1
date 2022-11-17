@@ -5,7 +5,7 @@ drop view if exists v_param_reav_nohab_act cascade;
 drop view if exists v_ultima_simulacion cascade;
 
 create view v_ultima_simulacion as
-select * 
+select s.* 
   from avaluo20.proceso s 
   join (select max(id_proceso) id_proceso from ultima_simulacion) u
         on (u.id_proceso is null or s.id <= u.id_proceso)

@@ -1,6 +1,7 @@
 use avaluo20;
 
 # lineas con diferencia en avaluo
+-- drop table qa.dif_lineas_avaluo;
 create table qa.dif_lineas_avaluo as
 select l0.id_proceso id_proceso_0,
        l.id_proceso id_proceso_1,
@@ -20,6 +21,7 @@ select l0.id_proceso id_proceso_0,
        and l0.avaluo <> l.avaluo;
 
 # predios con diferencia en avaluo
+-- drop table qa.dif_predios_avaluo;
 create table qa.dif_predios_avaluo as
 select distinct p.rol, p.tipo
   from v_ultima_simulacion s
@@ -62,10 +64,11 @@ select distinct padre.rol, padre.tipo
 # lineas por tipo: total y diferencias en avaluo
 select l.tipo,
        count(*) total,
-       sum(case when l0.avaluo <> l.avaluo then 1 else 0 end) diferencias
+       sum(case when coalesce(l0.avaluo, 0) <> coalesce(l.avaluo, 0) then 1 else 0 end) diferencias
   from v_ultima_simulacion s
   join linea l
         on l.id_proceso = s.id
+       and not (l.tipo_terreno = 1 and l.cod_excepcion = '00' and l.factor_excepcion < 1)
   join linea l0
         on l0.id_proceso = s.id_catastro
        and l0.rol = l.rol
@@ -75,12 +78,14 @@ select l.tipo,
  order by 1;
 
 # diferencias de avaluo en lineas de terreno
-select count(*) diferencias,
-       sum(case when l0.factor_altura <> l.factor_altura then 1 else 0 end) dif_altura,
-       sum(case when l0.factor_excepcion <> l.factor_excepcion then 1 else 0 end) dif_excepcion,
-       sum(case when l0.factor_frente_fondo <> l.factor_frente_fondo then 1 else 0 end) dif_frente_fondo,
-       sum(case when l0.factor_superficie <> l.factor_superficie then 1 else 0 end) dif_superficie,
-       sum(case when l0.factor_corrector_terreno <> l.factor_corrector_terreno 
+select sum(case when coalesce(l0.avaluo, 0) <> coalesce(l.avaluo, 0) then 1 else 0 end) diferencias,
+       sum(case when coalesce(l0.cod_ah, '-') <> coalesce(l.cod_ah, '-') then 1 else 0 end) dif_ah,
+       sum(case when coalesce(l0.cod_ah, '-') = coalesce(l.cod_ah, '-') and ah.cod_ah is null then 1 else 0 end) ah_ausente,
+       sum(case when coalesce(l0.cod_ah, '-') = coalesce(l.cod_ah, '-') and ah.cod_ah is not null and l0.factor_altura <> l.factor_altura then 1 else 0 end) dif_altura,
+       sum(case when coalesce(l0.cod_ah, '-') = coalesce(l.cod_ah, '-') and ah.cod_ah is not null and l0.factor_excepcion <> l.factor_excepcion then 1 else 0 end) dif_excepcion,
+       sum(case when coalesce(l0.cod_ah, '-') = coalesce(l.cod_ah, '-') and ah.cod_ah is not null and l0.factor_frente_fondo <> l.factor_frente_fondo then 1 else 0 end) dif_frente_fondo,
+       sum(case when coalesce(l0.cod_ah, '-') = coalesce(l.cod_ah, '-') and ah.cod_ah is not null and l0.factor_superficie <> l.factor_superficie then 1 else 0 end) dif_superficie,
+       sum(case when coalesce(l0.cod_ah, '-') = coalesce(l.cod_ah, '-') and ah.cod_ah is not null and l0.factor_corrector_terreno <> l.factor_corrector_terreno 
                  and l0.factor_altura = l.factor_altura
                  and l0.factor_excepcion = l.factor_excepcion
                  and l0.factor_frente_fondo = l.factor_frente_fondo
@@ -89,13 +94,16 @@ select count(*) diferencias,
   from v_ultima_simulacion s
   join linea l
         on l.id_proceso = s.id
+       and l.tipo_terreno = 1
   join linea l0
         on l0.id_proceso = s.id_catastro
        and l0.rol = l.rol
        and l0.tipo = l.tipo
        and l0.num_linea = l.num_linea
-       and l0.avaluo <> l.avaluo
- where l.tipo_terreno = 1
+  left join area_homogenea ah
+        on ah.id_proceso = l.id_proceso
+       and ah.cod_comuna = l.cod_comuna
+       and ah.cod_ah = l.cod_ah
  order by 1;
 
 # diferencias de avaluo en lineas de construccion
@@ -132,16 +140,17 @@ select count(*) total,
  order by 1;
 
 # predios: total y diferencias en avaluo (yendo al catastro)
-select count(*) total,
-       sum(case when d.rol is null then 1 else 0 end) total_ok,
+select s.id,
+       count(*) total,
+       -- sum(case when d.rol is null then 1 else 0 end) total_ok,
        sum(case when coalesce(p.avaluo_terreno_partes, p.avaluo_terreno) <> p0.avaluo_terreno then 1 else 0 end) dif_avaluo_terreno,
-       sum(case when coalesce(p.avaluo_terreno_partes, p.avaluo_terreno) <> p0.avaluo_terreno and d.rol is null then 1 else 0 end) dif_avaluo_terreno_ok,
+       -- sum(case when coalesce(p.avaluo_terreno_partes, p.avaluo_terreno) <> p0.avaluo_terreno and d.rol is null then 1 else 0 end) dif_avaluo_terreno_ok,
        sum(case when coalesce(p.avaluo_construccion_partes, p.avaluo_construccion) <> p0.avaluo_construccion then 1 else 0 end) dif_avaluo_construccion,
-       sum(case when coalesce(p.avaluo_construccion_partes, p.avaluo_construccion) <> p0.avaluo_construccion and d.rol is null then 1 else 0 end) dif_avaluo_construccion_ok,
+       -- sum(case when coalesce(p.avaluo_construccion_partes, p.avaluo_construccion) <> p0.avaluo_construccion and d.rol is null then 1 else 0 end) dif_avaluo_construccion_ok,
        sum(case when p.avaluo_total <> p0.avaluo_total then 1 else 0 end) dif_avaluo,
-       sum(case when p.avaluo_total <> p0.avaluo_total and d.rol is null then 1 else 0 end) dif_avaluo_ok,
-       sum(case when p.avaluo_exento <> p0.avaluo_exento then 1 else 0 end) dif_avaluo_exento,
-       sum(case when p.avaluo_exento <> p0.avaluo_exento and d.rol is null then 1 else 0 end) dif_avaluo_exento_ok
+       -- sum(case when p.avaluo_total <> p0.avaluo_total and d.rol is null then 1 else 0 end) dif_avaluo_ok,
+       sum(case when p.avaluo_exento <> p0.avaluo_exento then 1 else 0 end) dif_avaluo_exento
+       -- sum(case when p.avaluo_exento <> p0.avaluo_exento and d.rol is null then 1 else 0 end) dif_avaluo_exento_ok
   from v_ultima_simulacion s
   join predio p
         on p.id_proceso = s.id
@@ -150,4 +159,5 @@ select count(*) total,
        and p0.rol = p.rol
   left join (select distinct rol from qa.dif_predios_avaluo) d
         on d.rol = p.rol
+ group by s.id 
  order by 1;
