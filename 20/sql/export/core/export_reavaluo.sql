@@ -11,7 +11,9 @@ select concat(
            cnt.cuota1_concepto
        ) data
 */
-select pre.rol,
+select pre.cod_comuna_cnp,
+       pre.manzana_cnp,
+       pre.num_predio_cnp,
        rpad(substr(prc.direccion, 1, 60), 60, ' ') direccion,
        coalesce(pre.cod_destino, ' ') destino,
        coalesce(pre.cod_ubicacion, ' ') ubicacion,

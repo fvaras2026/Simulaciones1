@@ -25,6 +25,9 @@ select concat(
        and prc.rol = pre.rol
   join avaluo20.comuna cmn
         on cmn.cod_comuna = pre.cod_comuna
+  join avaluo20.contribucion cnt -- contribucion
+        on cnt.id_proceso = pre.id_proceso
+       and cnt.rol = pre.rol
   join avaluo20.contribucion cnc -- contribucion anterior (catastro)
         on cnc.id_proceso = sco.id_catastro
        and cnc.rol = pre.rol
@@ -32,6 +35,10 @@ select concat(
         on dst.cod_destino = pre.cod_destino
 
  -- where sco.id = 334
+
+ where pre.ano_vigencia_desde < eac.ano -- no futuro
+    or cnt.es_afecto = 0                -- exento
+    or cnt.hay_sobretasa                -- con sobretasa
 
   into outfile 'export/cartas2.txt' 
 fields terminated by ';' 

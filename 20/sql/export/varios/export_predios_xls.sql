@@ -116,13 +116,11 @@ select cod_comuna,
        coalesce(f_rea_con, 1)
 
   from v_detalle_predios
- -- where id_proceso in (select id from v_ultima_simulacion)
- where id_proceso = 334
 
   -- into outfile 'export/predios_detalle_sim0_dep2022.csv' 
   -- into outfile 'export/predios_detalle_sim1_dep2023.csv' 
   -- into outfile 'export/predios_detalle_sim2_dep2023_sin_ff.csv'
-  into outfile 'export/predios_detalle_sim3_dep2023_ajter_07.csv' 
+  into outfile 'export/predios_detalle.csv' 
 fields optionally enclosed by '"' 
        terminated by ';' 
  lines terminated by '\n';
