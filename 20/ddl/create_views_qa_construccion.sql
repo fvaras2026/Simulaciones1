@@ -11,7 +11,7 @@ drop view if exists qa.v_dif_coef_depreciacion cascade;
 
 create view qa.v_avaluo_construccion_ok as
 select count(*)
-  from qa.v_ultima_simulacion s
+  from avaluo20.v_ultima_simulacion s
   join avaluo20.predio p
         on p.id_proceso = s.id
   join avaluo20.linea l
@@ -26,8 +26,7 @@ select count(*)
        and coalesce(lc.avaluo, 0) = coalesce(l.avaluo, 0);
 
 create view qa.v_dif_avaluo_construccion as
-select coalesce(d.situacion, 'diferente') as nombre,
-       c.nombre_comuna,
+select c.nombre_comuna,
        p.manzana,
        p.num_predio,
        p.rol,
@@ -42,23 +41,32 @@ select coalesce(d.situacion, 'diferente') as nombre,
        p.cod_destino,
        l.num_linea,
        l.superficie,
+       lc.factor_depreciacion factor_depreciacion_0,
        l.factor_depreciacion,
+       lc.factor_guia_comercial factor_guia_comercial_0,
        l.factor_guia_comercial,
+       lc.factor_corrector_comercial factor_corrector_comercial_0,
        l.factor_corrector_comercial,
+       lc.factor_comunal factor_comunal_0,
        l.factor_comunal,
+       lc.factor_otros factor_otros_0,
        l.factor_otros,
-       l.cod_condicion,
+       coalesce(lc.cod_condicion, '') cod_condicion_0,
+       coalesce(l.cod_condicion, '') cod_condicion,
+       lc.factor_condicion factor_condicion_0,
        l.factor_condicion,
        l.cod_clase,
        l.calidad,
        cal.valor_uf,
        s.factor_linea_construccion,
        s.uf,
-       s.ipc_desde_creacion,
-       l.valor_unitario,
-       lc.avaluo avaluo_catastro,
-       l.avaluo avaluo_simulacion
-  from qa.v_ultima_simulacion s
+       coalesce(cam.factor_actualizacion, 1) factor_actualizacion,
+       coalesce(l.valor_unitario, '') valor_unitario,
+       coalesce(lc.avaluo, '') avaluo_catastro,
+       coalesce(l.avaluo, '') avaluo_simulacion
+  from avaluo20.v_ultima_simulacion s
+  join avaluo20.eac
+        on eac.eac = s.eac
   join avaluo20.predio p
         on p.id_proceso = s.id
   join avaluo20.linea l
@@ -77,16 +85,18 @@ select coalesce(d.situacion, 'diferente') as nombre,
         on cal.id_proceso = s.id
        and cal.cod_clase = l.cod_clase
        and cal.calidad = l.calidad
-  left join (select rol, max(situacion) situacion 
-               from qa.diferencia 
-              group by rol) d
-        on d.rol = p.rol
+  left join avaluo20.cambio_moneda cam
+        on cam.moneda1 = s.semestre_uf
+       and cam.moneda2 = eac.moneda
+  -- left join (select rol, max(situacion) situacion 
+  --              from qa.diferencia 
+  --             group by rol) d
+  --       on d.rol = p.rol
  order by p.rol,
        l.num_linea;
 
 create view qa.v_dif_coef_depreciacion as
-select 'diferente' as nombre,
-       c.nombre_comuna,
+select c.nombre_comuna,
        p.manzana,
        p.num_predio,
        p.rol,
@@ -103,11 +113,11 @@ select 'diferente' as nombre,
        l.cod_clase,
        cl.descripcion,
        ca.calidad,
-       cl.depreciacion,
-       cl.max_depreciacion,
+       cl.depreciacion / 100,
+       cl.max_depreciacion / 100,
        lc.factor_depreciacion depreciacion_catastro,
        l.factor_depreciacion depreciacion_simulacion
-  from qa.v_ultima_simulacion s
+  from avaluo20.v_ultima_simulacion s
   join avaluo20.predio p
         on p.id_proceso = s.id
   join avaluo20.linea l

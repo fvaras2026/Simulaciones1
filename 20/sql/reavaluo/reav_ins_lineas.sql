@@ -44,7 +44,9 @@ begin
            factor_excepcion_catastro,
            cod_condicion,
            factor_otros_calc,
-           factor_guia_terreno_calc
+           factor_guia_terreno_calc,
+           factor_guia_comercial_calc,
+           factor_corrector_comercial_calc
            )
     select p_id_proceso,
            l.eac_base,
@@ -74,7 +76,9 @@ begin
            end,
            l.cod_condicion,
            l.factor_otros,
-           case when p_usa_datos_catastro = 1 then l.factor_guia_terreno else null end
+           case when p_usa_datos_catastro = 1 then l.factor_guia_terreno else null end,
+           case when p_usa_datos_catastro = 1 then l.factor_guia_comercial else null end,
+           case when p_usa_datos_catastro = 1 then l.factor_corrector_comercial else null end
 
       from proceso r -- simulacion reavaluo
       join proceso c -- catastro

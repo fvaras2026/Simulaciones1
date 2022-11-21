@@ -83,9 +83,8 @@ begin
            and (fal_aho.piso_hasta is null or coalesce(pre.piso_maximo, 0) <= fal_aho.piso_hasta)
      where lin.id_proceso = p_id_proceso
        and lin.rol = p_rol
-       and lin.tipo_terreno = 1
-       ;
-    
+       and lin.tipo_terreno = 1;
+
     return l_factor;
 end;
 //

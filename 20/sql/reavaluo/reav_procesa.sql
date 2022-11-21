@@ -13,6 +13,7 @@ procedure reav_procesa(
 ) modifies sql data
 proc_label:
 begin
+    declare l_usa_datos_catastro int;
     declare l_usa_parametros_terreno int;
     declare l_calcula_factor_frente_fondo int;
     declare l_calcula_avaluo_exento_habitacional int;
@@ -45,11 +46,13 @@ begin
     call inicia_reinicia_tarea(p_id_proceso, '0', 'reav_procesa');
     commit;
     
-    select usa_parametros_terreno,
+    select usa_datos_catastro,
+           usa_parametros_terreno,
            calcula_factor_frente_fondo,
            calcula_avaluo_exento_habitacional,
            calcula_cuota_comparacion
-      into l_usa_parametros_terreno,
+      into l_usa_datos_catastro,
+           l_usa_parametros_terreno,
            l_calcula_factor_frente_fondo,
            l_calcula_avaluo_exento_habitacional,
            l_calcula_cuota_comparacion
@@ -95,7 +98,9 @@ begin
         call calcula_valor_terreno(            p_id_proceso, l_cod_comuna);
 
         -- calcula factores de construccion
-        call calcula_factor_comercial(         p_id_proceso, l_cod_comuna);
+        if l_usa_datos_catastro = 0 then
+            call calcula_factor_comercial(     p_id_proceso, l_cod_comuna);
+        end if;
         call calcula_factor_comunal(           p_id_proceso, l_cod_comuna);
         call calcula_factor_condicion_especial(p_id_proceso, l_cod_comuna);
         call calcula_factor_depreciacion(      p_id_proceso, l_cod_comuna);

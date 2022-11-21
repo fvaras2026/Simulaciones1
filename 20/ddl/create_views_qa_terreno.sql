@@ -133,8 +133,7 @@ select c.nombre_comuna,
        p.rol;
 
 create view v_dif_coef_altura as
-select 'diferente' as nombre,
-       c.nombre_comuna,
+select c.nombre_comuna,
        p.manzana,
        p.num_predio,
        p.rol,
@@ -179,8 +178,7 @@ select 'diferente' as nombre,
        l.num_linea;
 
 create view v_dif_coef_corrector_terreno as
-select coalesce(d.situacion, 'diferente') as nombre,
-       c.nombre_comuna,
+select c.nombre_comuna,
        p.manzana,
        p.num_predio,
        p.rol,
@@ -221,17 +219,20 @@ select coalesce(d.situacion, 'diferente') as nombre,
        and coalesce(lc.factor_excepcion, -1) = coalesce(l.factor_excepcion, -1)
        and coalesce(lc.factor_frente_fondo, -1) = coalesce(l.factor_frente_fondo, -1)
        and coalesce(lc.factor_superficie, -1) = coalesce(l.factor_superficie, -1)
+       
+       -- omitimos casos en que factor excepcion < 1 con cod_excepcion = 0,
+       -- en catastro se considera factor excepcion = 1
        and not (l.cod_excepcion = '00' and l.factor_excepcion < 1)
   join avaluo20.comuna c
         on c.cod_comuna = l.cod_comuna
-  left join (select rol, max(situacion) situacion 
+  /* left join (select rol, max(situacion) situacion 
                from qa.diferencia 
               group by rol) d
-        on d.rol = p.rol;
+        on d.rol = p.rol */
+        ;
 
 create view v_dif_coef_excepcion as
-select 'diferente' as nombre,
-       c.nombre_comuna,
+select c.nombre_comuna,
        p.manzana,
        p.num_predio,
        p.rol,
@@ -265,8 +266,7 @@ select 'diferente' as nombre,
         on c.cod_comuna = l.cod_comuna;
 
 create view v_dif_coef_frente_fondo as
-select 'diferente' as nombre,
-       c.nombre_comuna,
+select c.nombre_comuna,
        p.manzana,
        p.num_predio,
        p.rol,
@@ -386,8 +386,7 @@ select 'diferente' as nombre,
        l.num_linea;
 
 create view v_dif_coef_superficie as
-select 'diferente' as nombre,
-       c.nombre_comuna,
+select c.nombre_comuna,
        p.manzana,
        p.num_predio,
        p.rol,
