@@ -437,6 +437,8 @@ create table predio
         end),
     otro varchar(4),
     
+    exencion_habitacional decimal(20,0),
+
     tasa_menor_anterior decimal(5,3),
     tasa_mayor_anterior decimal(5,3),
     tasa_menor decimal(5,3) not null,
@@ -486,7 +488,11 @@ create table predio
              else 0
         end),
     avaluo_exento_partes_anterior decimal(20,0) not null default 0,
-    avaluo_exento_habita_anterior decimal(20,0) not null default 0,
+    avaluo_exento_habita_anterior decimal(20,0) as (
+        case when tipo not in ('BC', 'PA') and cod_destino = 'H'
+            then coalesce(least(exencion_habitacional, avaluo_total_anterior), 0)
+            else 0
+        end),
     avaluo_exento_anterior_calc decimal(20,0) as (
         greatest(avaluo_exento_comuna_anterior,
                  avaluo_exento_factor_anterior,
@@ -531,7 +537,13 @@ create table predio
              else 0
         end),
     avaluo_exento_partes decimal(20,0) not null default 0,
-    avaluo_exento_habitacional decimal(20,0) not null default 0,
+    avaluo_exento_habitacional decimal(20,0) as (
+        case when tipo not in ('BC', 'PA')
+              and (cod_destino = 'H' or
+                   (otro like '%H%' and avaluo_total <= exencion_habitacional))
+            then coalesce(least(exencion_habitacional, avaluo_total), 0)
+            else 0
+        end),
     avaluo_exento_total decimal(20,0) not null default 0,
     avaluo_exento_calc decimal(20,0) as (
         greatest(avaluo_exento_comuna,

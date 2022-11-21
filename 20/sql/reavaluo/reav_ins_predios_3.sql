@@ -37,12 +37,8 @@
            p.factor_exencion2,
            p.otro,
            
-           -- coalesce(t.tasa, min(etd.tasa), min(et.tasa)), -- tasa menor anterior
-           -- coalesce(t.tasa, max(etd.tasa), max(et.tasa)), -- tasa mayor anterior
            coalesce(etc.tasa1, eth.tasa1, et.tasa1),
            coalesce(etc.tasa2, etc.tasa1, eth.tasa2, eth.tasa1, et.tasa2, et.tasa1),
-           -- coalesce(t.tasa, min(ptd.tasa), min(pt.tasa)), -- tasa menor simulacion
-           -- coalesce(t.tasa, max(ptd.tasa), max(pt.tasa)), -- tasa mayor simulacion
            coalesce(tc.tasa1, th.tasa1, t.tasa1),
            coalesce(tc.tasa2, tc.tasa1, th.tasa2, th.tasa1, t.tasa2, t.tasa1),
            case when p.ano_vigencia_desde < eac.ano then p.avaluo_terreno else 0 end,         -- avaluo terreno anterior
@@ -80,23 +76,6 @@
            and e.eac_base = p.eac_base
            and e.eac = r.eac
            and e.procesar = 1
-      -- join factor_avaluo_global fag
-      --       on fag.id_proceso = p_id_proceso
-      --      and fag.eac_origen = p.eac_base
-
-      /*
-      left join eac_tasa etd
-            on etd.eac = p.eac_base
-           and etd.cod_comuna is null
-           and etd.cod_destino = p.cod_destino
-           and etd.tasa > 0
-      left join eac_tasa et
-            on et.eac = p.eac_base
-           and et.cod_comuna is null
-           and et.cod_destino is null
-           and et.tasa > 0
-      */
- 
        left join avaluo20.eac_tasa_2 etc
             on etc.eac = p.eac_base
            and etc.cod_comuna = p.cod_comuna
@@ -104,34 +83,12 @@
             on eth.eac = p.eac_base
            and eth.cod_destino = 'H'
            and eth.cod_destino = p.cod_destino
+
       left join avaluo20.eac_tasa_2 et
             on et.eac = p.eac_base
            and et.cod_comuna is null
            and et.cod_destino is null
            and p.cod_destino != 'H'
-
-      /*
-      left join proceso_tasa t
-            on t.id_proceso = p_id_proceso
-           and t.es_final = 1
-           and t.cod_comuna = p.cod_comuna
-           and t.cod_destino is null
-           and t.desde_avaluo = 0
-           and t.hasta_avaluo is null
-           and t.tasa = 0
-      left join proceso_tasa ptd
-            on ptd.id_proceso = p_id_proceso
-           and ptd.es_final = 1
-           and ptd.cod_comuna is null
-           and ptd.cod_destino = p.cod_destino
-           and ptd.tasa > 0
-      left join proceso_tasa pt
-            on pt.id_proceso = p_id_proceso
-           and pt.es_final = 1
-           and pt.cod_comuna is null
-           and pt.cod_destino is null
-           and pt.tasa > 0
-      */
 
       left join avaluo20.proceso_tasa_2 tc
             on tc.id_proceso = r.id

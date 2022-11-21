@@ -119,7 +119,8 @@ select p.id_proceso,
        p.avaluo_bienes_comunes,
        p.avaluo_total_anterior,
        p.avaluo_total,
-       p.avaluo_exento_anterior,
+       -- p.avaluo_exento_anterior, -- eliminamos por ahora...
+       0 as avaluo_exento_anterior,
        p.avaluo_exento,
        coalesce(cab.factor_actualizacion, 1) as f_vig_rea,
        coalesce(cam.factor_actualizacion, 1) as f_rea_con
@@ -251,7 +252,7 @@ group by p.id_proceso,
        p.avaluo_bienes_comunes,
        p.avaluo_total_anterior,
        p.avaluo_total,
-       p.avaluo_exento_anterior,
+       -- p.avaluo_exento_anterior,
        p.avaluo_exento,
        coalesce(cab.factor_actualizacion, 1),
        coalesce(cam.factor_actualizacion, 1)

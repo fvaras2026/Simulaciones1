@@ -82,6 +82,8 @@ begin
 
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_avaluo_exento_anterior, update predio.avaluo_exento_partes_anterior');
 
+    /*
+    -- 21/11/2022: avaluo_exento_habita_anterior pasa a ser una columna calculada
     call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_avaluo_exento_anterior, update predio.avaluo_exento_habita_anterior');
 
     -- para predios habitacionales (omitiendo bienes comunes y partes), 
@@ -100,6 +102,8 @@ begin
        and p.cod_destino = 'H';
     
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_avaluo_exento_anterior, update predio.avaluo_exento_habita_anterior');
+    */
+
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_avaluo_exento_anterior');
 end;
 //

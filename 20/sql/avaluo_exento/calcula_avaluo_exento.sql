@@ -8,7 +8,7 @@ create
 -- definer = jnavarro 
 procedure calcula_avaluo_exento(
     p_id_proceso int,
-    p_calcula_avaluo_exento_habitacional int,
+    -- p_calcula_avaluo_exento_habitacional int,
     p_cod_comuna varchar(5)
 ) modifies sql data
 proc_label:
@@ -79,9 +79,10 @@ begin
 
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_avaluo_exento, update predio.avaluo_exento_partes');
 
+    /*
+    -- lo que sigue se realiza ahora automaticamente, la columna avaluo_exento_habitacional es calculada
     -- para predios habitacionales (omitiendo bienes comunes y partes), 
     -- se asigna avaluo exento habitacional
-
     if p_calcula_avaluo_exento_habitacional = 1 then
         call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_avaluo_exento, update predio.avaluo_exento_habitacional');
     
@@ -125,8 +126,8 @@ begin
 
         call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_avaluo_exento, update predio.avaluo_exento_habitacional (predios que fueron habitacionales)');
     end if;
-    
     call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_avaluo_exento, update predio.avaluo_exento_total');
+    */
     
     update predio p
       join proceso s

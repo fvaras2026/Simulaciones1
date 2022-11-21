@@ -328,3 +328,76 @@ select p1.eac,
        and p2.desde_avaluo = p1.hasta_avaluo
  where (p1.hasta_avaluo is null or p1.tasa > 0)                 -- descarta tramo habitacional con tasa 0
    and (p1.cod_destino is null or p1.hasta_avaluo is not null); -- descarta tramo habitacional max
+
+-- 21/11/2022:
+
+alter table predio add exencion_habitacional decimal(20,0);
+
+alter table predio drop column tipo_avaluo_exento_anterior;
+alter table predio drop column avaluo_exento_anterior;
+alter table predio drop column avaluo_exento_anterior_calc;
+alter table predio drop column avaluo_exento_habita_anterior;
+
+alter table predio add 
+    avaluo_exento_habita_anterior decimal(20,0) as (
+        case when tipo not in ('BC', 'PA') and cod_destino = 'H'
+            then coalesce(least(exencion_habitacional, avaluo_total_anterior), 0)
+            else 0
+        end);
+alter table predio add 
+    avaluo_exento_anterior_calc decimal(20,0) as (
+        greatest(avaluo_exento_comuna_anterior,
+                 avaluo_exento_factor_anterior,
+                 avaluo_exento_partes_anterior,
+                 avaluo_exento_habita_anterior));
+alter table predio add 
+    avaluo_exento_anterior decimal(20,0) as (coalesce(avaluo_exento_anterior_ext, 
+                                                      avaluo_exento_anterior_calc,
+                                                      avaluo_exento_anterior_hist));
+alter table predio add
+    tipo_avaluo_exento_anterior varchar(5) as (
+        case when coalesce(avaluo_exento_anterior_calc, 0) = 0 then ''
+             when avaluo_exento_anterior_calc = avaluo_exento_comuna_anterior then 'CMUNA'
+             when avaluo_exento_anterior_calc = avaluo_exento_factor_anterior then 'FCTOR'
+             when avaluo_exento_anterior_calc = avaluo_exento_habita_anterior then 'HBTCN'
+             when avaluo_exento_anterior_calc = avaluo_exento_partes_anterior then 'PARTE'
+             else 'OTRO' end);
+
+alter table predio drop column afecto;
+alter table predio drop column avaluo_afecto;
+alter table predio drop column tipo_avaluo_exento;
+alter table predio drop column avaluo_exento;
+alter table predio drop column avaluo_exento_calc;
+alter table predio drop column avaluo_exento_habitacional;
+
+alter table predio add
+    avaluo_exento_habitacional decimal(20,0) as (
+        case when tipo not in ('BC', 'PA')
+              and (cod_destino = 'H' or
+                   (otro like '%H%' and avaluo_total <= exencion_habitacional))
+            then coalesce(least(exencion_habitacional, avaluo_total), 0)
+            else 0
+        end);
+alter table predio add
+    avaluo_exento_calc decimal(20,0) as (
+        greatest(avaluo_exento_comuna,
+                 avaluo_exento_factor,
+                 avaluo_exento_partes,
+                 avaluo_exento_habitacional,
+                 avaluo_exento_total));
+alter table predio add
+    avaluo_exento decimal(20,0) as (coalesce(avaluo_exento_ext, avaluo_exento_calc));
+alter table predio add
+    tipo_avaluo_exento varchar(5) as (
+        case when coalesce(avaluo_exento_calc, 0) = 0 then ''
+             when avaluo_exento_calc = avaluo_exento_comuna then 'CMUNA'
+             when avaluo_exento_calc = avaluo_exento_factor and factor_exencion = factor_exencion1 then 'FCTR1'
+             when avaluo_exento_calc = avaluo_exento_factor and factor_exencion = factor_exencion2 then 'FCTR2'
+             when avaluo_exento_calc = avaluo_exento_habitacional then 'HBTCN'
+             when avaluo_exento_calc = avaluo_exento_partes then 'PARTE'
+             when avaluo_exento_calc = avaluo_exento_total then 'TOTAL'
+             else 'OTRO' end);
+alter table predio add
+    avaluo_afecto decimal(20,0) as (avaluo_total - avaluo_exento);
+alter table predio add
+    afecto decimal(1,0) as (case when avaluo_afecto > 0 then 1 else 0 end);
