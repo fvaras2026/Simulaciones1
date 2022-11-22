@@ -1,7 +1,7 @@
 select concat(
            lin.rol,
            'T',
-           lin.num_linea,
+           lpad(cast(lin.num_linea as char), 4, '0'),
            lpad(coalesce(lin.cod_ah, ' '), 6, ' '),
            lpad(cast(round(coalesce(lin.frente, 0) * 100) as char), 6, '0'),
            lpad(cast(round(coalesce(lin.factor_guia_terreno, 1) * 100) as char), 4, '0'),

@@ -14,14 +14,14 @@ select concat(
 select pre.cod_comuna_cnp,
        pre.manzana_cnp,
        pre.num_predio_cnp,
-       rpad(substr(prc.direccion, 1, 60), 60, ' ') direccion,
+       rpad(substr(coalesce(prc.direccion, ' '), 1, 60), 60, ' ') direccion,
        coalesce(pre.cod_destino, ' ') destino,
        coalesce(pre.cod_ubicacion, ' ') ubicacion,
-       lpad(cast(pre.avaluo_total as char), 15, '0') avaluo,
-       lpad(cast(pre.avaluo_exento as char), 15, '0') avaluo_exento,
-       lpad(cast(cnt.cuota1 as char), 15, '0') cuota1,
-       lpad(cast(cnt.cuota_sin_benef_alza_gradual as char), 15, '0') sin_alza_gradual,
-       cnt.cuota1_concepto
+       lpad(cast(coalesce(pre.avaluo_total, 0) as char), 15, '0') avaluo,
+       lpad(cast(coalesce(pre.avaluo_exento, 0) as char), 15, '0') avaluo_exento,
+       lpad(cast(coalesce(cnt.cuota1, 0) as char), 15, '0') cuota1,
+       lpad(cast(coalesce(cnt.cuota_sin_benef_alza_gradual, 0) as char), 15, '0') sin_alza_gradual,
+       coalesce(cnt.cuota1_concepto, ' ')
   from avaluo20.v_ultima_simulacion sco
   join avaluo20.proceso sav -- proceso avaluo
         on sav.id = coalesce(sco.id_proceso_avaluo, sco.id)

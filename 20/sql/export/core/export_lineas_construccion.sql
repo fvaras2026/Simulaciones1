@@ -1,7 +1,7 @@
 select concat(
            lin.rol,
            'C',
-           lin.num_linea,
+           lpad(cast(lin.num_linea as char), 4, '0'),
            rpad(coalesce(lin.cod_clase, ' '), 2, ' '),
            cast(coalesce(lin.calidad, 0) as char),
            rpad(coalesce(lin.cod_condicion, ' '), 2, ' '),
