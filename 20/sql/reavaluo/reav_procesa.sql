@@ -19,6 +19,7 @@ begin
     -- declare l_calcula_avaluo_exento_habitacional int;
     declare l_calcula_cuota_comparacion int;
     declare l_id_catastro int;
+    declare l_ano_depreciacion int;
     declare l_cod_comuna varchar(5);
     declare l_done int default false;
     declare l_cur_comuna cursor for
@@ -50,12 +51,14 @@ begin
            usa_parametros_terreno,
            calcula_factor_frente_fondo,
            -- calcula_avaluo_exento_habitacional,
-           calcula_cuota_comparacion
+           calcula_cuota_comparacion,
+           ano_depreciacion
       into l_usa_datos_catastro,
            l_usa_parametros_terreno,
            l_calcula_factor_frente_fondo,
            -- l_calcula_avaluo_exento_habitacional,
-           l_calcula_cuota_comparacion
+           l_calcula_cuota_comparacion,
+           l_ano_depreciacion
       from proceso
      where id = p_id_proceso;
 
@@ -103,7 +106,7 @@ begin
         end if;
         call calcula_factor_comunal(           p_id_proceso, l_cod_comuna);
         call calcula_factor_condicion_especial(p_id_proceso, l_cod_comuna);
-        call calcula_factor_depreciacion(      p_id_proceso, l_cod_comuna);
+        call calcula_factor_depreciacion(      p_id_proceso, l_ano_depreciacion, l_cod_comuna);
         call calcula_valor_construccion(       p_id_proceso, l_cod_comuna);
 
         -- calcula avaluo predios

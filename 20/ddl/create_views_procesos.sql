@@ -22,7 +22,7 @@ select s.id,
        s.factor_linea_construccion ajuste_construccion,
        coalesce(c.moneda1_nombre, nombre_moneda(e.moneda)) moneda_eac,
        coalesce(c.moneda2_nombre, nombre_moneda(s.moneda)) moneda_contribuciones,
-       coalesce(c.factor_actualizacion, 1.000000)
+       coalesce(c.factor_actualizacion, 1.000000) factor_actualizacion
   from proceso s
   join eac e
         on e.eac = s.eac
@@ -46,7 +46,7 @@ select distinct
        e.eac,
        eb.factor_avaluo_global,
        coalesce(c.moneda2_nombre, nombre_moneda(e.moneda)) moneda,
-       coalesce(c.factor_actualizacion, 1.000000)
+       coalesce(c.factor_actualizacion, 1.000000) factor_actualizacion
   from proceso s
   join eac e
         on e.eac = s.eac
