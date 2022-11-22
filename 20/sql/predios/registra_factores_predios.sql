@@ -59,8 +59,10 @@ begin
 
     call inicia_tarea(p_id_proceso, p_cod_comuna, 'registra_factores_predios_comuna');
 
-    -- asocia a predio valores de linea de terreno: cod_ah, factor_altura, cod_excepcion, factor_excepcion
+    -- asocia a predio valores de linea de construccion y terreno: cod_ah, factor_altura, cod_excepcion, 
+    -- factor_excepcion, ...
     update predio p
+
       left join (
            select lt.rol,
                   count(*) cnt,
@@ -80,7 +82,19 @@ begin
               and lt.tipo_terreno = 1
             group by lt.rol) t
             on t.rol = p.rol  
+
+      left join (
+           select lc.rol,
+                  count(*) cnt
+             from linea lc
+            where lc.id_proceso = p_id_proceso
+              and lc.cod_comuna = p_cod_comuna
+              and lc.tipo_construccion = 1
+            group by lc.rol) c
+            on c.rol = p.rol 
+
        set p.num_lineas_terreno = t.cnt,
+           p.num_lineas_construccion = c.cnt,
            p.factor_altura = t.factor_altura,
            p.cod_excepcion = t.cod_excepcion,
            p.factor_excepcion = t.factor_excepcion,
@@ -91,21 +105,6 @@ begin
            p.factor_corrector_terreno = t.factor_corrector_terreno,
            p.factor_terreno_utilizado = t.factor_terreno_utilizado,
            p.valor_unitario_terreno = t.valor_unitario_terreno
-     where p.id_proceso = p_id_proceso
-       and p.cod_comuna = p_cod_comuna;
-
-    -- registra numero de lineas de construccion
-    update predio p
-      left join (
-           select lc.rol,
-                  count(*) cnt
-             from linea lc
-            where lc.id_proceso = p_id_proceso
-              and lc.cod_comuna = p_cod_comuna
-              and lc.tipo_construccion = 1
-            group by lc.rol) c
-            on c.rol = p.rol  
-       set p.num_lineas_construccion = c.cnt
      where p.id_proceso = p_id_proceso
        and p.cod_comuna = p_cod_comuna;
 
