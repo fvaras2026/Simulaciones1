@@ -154,7 +154,7 @@ begin
             on c.id = r.id_catastro
       join predio p
             on p.id_proceso = c.id
-           and p.cod_comuna = '16401'
+           and p.cod_comuna = p_cod_comuna
       join eac -- eac proceso
             on eac.eac = r.eac
       join avaluo20.eac eab -- eac base
