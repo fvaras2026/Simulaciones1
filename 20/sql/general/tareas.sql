@@ -16,7 +16,7 @@ create
 procedure inicia_tarea(
     p_id_proceso int,
     p_cod_comuna varchar(5),
-    p_tarea varchar(100)
+    p_tarea varchar(500)
 )
 modifies sql data
 begin
@@ -29,7 +29,7 @@ create
 procedure inicia_tarea_en_tiempo(
     p_id_proceso int,
     p_cod_comuna varchar(5),
-    p_tarea varchar(100),
+    p_tarea varchar(500),
     p_tiempo datetime(3)
 )
 modifies sql data
@@ -56,7 +56,7 @@ create
 procedure inicia_reinicia_tarea_en_tiempo(
     p_id_proceso int,
     p_cod_comuna varchar(5),
-    p_tarea varchar(100),
+    p_tarea varchar(500),
     p_tiempo datetime(3)
 )
 modifies sql data
@@ -82,7 +82,7 @@ create
 procedure inicia_reinicia_tarea(
     p_id_proceso int,
     p_cod_comuna varchar(5),
-    p_tarea varchar(100)
+    p_tarea varchar(500)
 )
 modifies sql data
 begin
@@ -95,7 +95,7 @@ create
 procedure cierra_tarea(
     p_id_proceso int,
     p_cod_comuna varchar(5),
-    p_tarea varchar(100)
+    p_tarea varchar(500)
 )
 modifies sql data
 begin
@@ -112,7 +112,7 @@ create
 function tarea_abierta(
     p_id_proceso int,
     p_cod_comuna varchar(5),
-    p_tarea varchar(100)
+    p_tarea varchar(500)
 ) returns boolean
 reads sql data
 begin
@@ -135,7 +135,7 @@ create
 function tarea_cerrada(
     p_id_proceso int,
     p_cod_comuna varchar(5),
-    p_tarea varchar(100)
+    p_tarea varchar(500)
 ) returns boolean
 reads sql data
 begin
