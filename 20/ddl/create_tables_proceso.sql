@@ -139,6 +139,7 @@ create table proceso
     usa_parametros_terreno decimal(1,0) not null default 1,
     calcula_avaluo_exento_habitacional decimal(1,0) not null default 1,
     calcula_factor_frente_fondo decimal(1,0) not null default 1,
+    calcula_contribuciones decimal(1,0) not null default 1,
     calcula_cuota_comparacion decimal(1,0) not null default 1,
     ano_depreciacion decimal(4,0),
 

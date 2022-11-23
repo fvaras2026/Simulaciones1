@@ -401,3 +401,8 @@ alter table predio add
     avaluo_afecto decimal(20,0) as (avaluo_total - avaluo_exento);
 alter table predio add
     afecto decimal(1,0) as (case when avaluo_afecto > 0 then 1 else 0 end);
+
+-- 23/11/2022:
+alter table proceso
+    add calcula_contribuciones decimal(1,0) not null default 1;
+
