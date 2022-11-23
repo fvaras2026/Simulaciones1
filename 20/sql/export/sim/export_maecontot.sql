@@ -64,8 +64,8 @@ select pre.cod_comuna,
        coalesce(prc.avaluo_total, 0) av_total_ant,
        coalesce(prc.avaluo_exento, 0) av_exento_ant,
        coalesce(prc.avaluo_total, 0) - coalesce(prc.avaluo_exento, 0) av_afecto_ant,
-       round(round(prc.avaluo_exento * coalesce(cab.factor_actualizacion, 1))
-           * coalesce(cam.factor_actualizacion, 1)) av_afecto_ant_ajust,
+       round(round(coalesce(prc.avaluo_exento, 0) * coalesce(cab.factor_actualizacion, 1))
+           * coalesce(cam.factor_actualizacion, 1)) av_exento_ant_ajust,
        coalesce(pre.avaluo_total, 0) av_total,
        coalesce(pre.avaluo_exento, 0) av_exento,
        coalesce(pre.avaluo_total, 0) - coalesce(pre.avaluo_exento, 0) av_afecto,
