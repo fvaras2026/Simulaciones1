@@ -208,11 +208,35 @@ select s.id,
  group by s.id 
  order by 1;
 
+select p.rol,
+       p.avaluo_total,
+       p0.avaluo_exento,
+       p.avaluo_exento
+  from v_ultima_simulacion s
+  join predio p
+        on p.id_proceso = s.id
+  join predio p0
+        on p0.id_proceso = s.id_catastro
+       and p0.rol = p.rol
+  left join (select distinct rol from qa.dif_predios_avaluo) d
+        on d.rol = p.rol
+ where p.avaluo_total = p0.avaluo_total
+   and p.avaluo_exento <> p0.avaluo_exento
+   and d.rol is null
+ order by 1;
+
 select c.nombre_comuna,
        p.manzana,
        p.num_predio,
        p.rol,
-       p.tipo,
+       case 
+           when p.tipo = 'BC' then 'bien comun' 
+           when p.tiene_bien_comun = 1 then 'copropiedad' 
+           when p.tipo = 'PA' then 'hijo' 
+           when p.tipo = 'RI' then 'individual' 
+           when p.tipo = 'RP' then 'padre' 
+           else p.tipo
+       end tipo,       
        p0.avaluo_terreno,
        p.avaluo_terreno,
        p.avaluo_terreno_partes,
@@ -228,6 +252,8 @@ select c.nombre_comuna,
   from avaluo20.v_ultima_simulacion s
   join avaluo20.predio p
         on p.id_proceso = s.id
+       -- and p.tiene_bien_comun = 1
+       and coalesce(p.tiene_bien_comun, 0) = 0
   join avaluo20.comuna c
         on c.cod_comuna = p.cod_comuna
   join avaluo20.predio p0
@@ -238,24 +264,13 @@ select c.nombre_comuna,
  where d.rol is null
    and coalesce(p.avaluo_terreno_partes, p.avaluo_terreno) = p0.avaluo_terreno
    and coalesce(p.avaluo_construccion_partes, p.avaluo_construccion) = p0.avaluo_construccion
-   and coalesce(p.avaluo_bienes_comunes, 0) <> coalesce(p0.avaluo_bienes_comunes, 0)
+   -- and coalesce(p.avaluo_bienes_comunes, 0) <> coalesce(p0.avaluo_bienes_comunes, 0)
+   and coalesce(p.avaluo_bienes_comunes, 0) = coalesce(p0.avaluo_bienes_comunes, 0)
    and coalesce(p.avaluo_total, 0) <> coalesce(p0.avaluo_total, 0)
 
-  into outfile 'export/dif_avaluo_bbcc.csv' 
+  -- into outfile 'export/dif_avaluo_bbcc.csv' 
+  -- into outfile 'export/dif_avaluo_coprop.csv' 
+  into outfile 'export/dif_avaluo_otros.csv' 
 fields optionally enclosed by '"' 
        terminated by ';' 
  lines terminated by '\n';
- 
-use avaluo20;
-select num_predio_cnp,
-       id_proceso,
-       avaluo_terreno,
-       avaluo_construccion,
-       avaluo_total
-  from predio
- where id_proceso in (406, 408)
-   and rol_padre = '082101900200004'
- order by 1, 2;
-   
-select id, id_catastro
-  from v_ultima_simulacion;

@@ -65,26 +65,22 @@ begin
 
     call inicia_tarea(p_id_proceso, p_cod_comuna_actual, 'registra_ah_predios_comuna');
 
+    /*
     -- asocia a predio cod_ah_anterior
 
     call inicia_tarea(p_id_proceso, p_cod_comuna_actual, 'registra_ah_predios_comuna, update predio.cod_ah_anterior');
 
     update predio p
-      join proceso s 
-            on s.id = p.id_proceso
       join (
-    select lc.id_proceso,
-           lc.rol,
+    select lc.rol,
            min(lc.cod_ah) cod_ah
       from linea lc
      where lc.id_proceso = p_id_catastro
        and lc.cod_comuna = p_cod_comuna_actual
        and lc.tipo_terreno = 1
        and lc.cod_ah is not null
-     group by lc.id_proceso,
-           lc.rol) l
-            on l.id_proceso = s.id_catastro
-           and l.rol = p.rol
+     group by lc.rol) l
+            on l.rol = p.rol
        set p.cod_ah_anterior = l.cod_ah
      where p.id_proceso = p_id_proceso;
 
@@ -110,6 +106,43 @@ begin
        and p.cod_ah is null;
 
     call cierra_tarea(p_id_proceso, p_cod_comuna_actual, 'registra_ah_predios_comuna, update predio.cod_ah desde linea terreno');
+    */
+
+    call inicia_tarea(p_id_proceso, p_cod_comuna_actual, 'registra_ah_predios_comuna, update predio.cod_ah_anterior desde catastro, predio.cod_ah desde linea terreno');
+
+    update predio p
+      left join (
+           select pc.rol,
+                  min(lc.cod_ah) cod_ah
+             from predio pc -- 
+             join linea lc
+                   on lc.id_proceso = pc.id_proceso
+                  and lc.rol = pc.rol
+                  and lc.tipo_terreno = 1
+                  and lc.cod_ah is not null
+            where pc.id_proceso = p_id_catastro
+              and pc.cod_comuna = p_cod_comuna_actual
+            group by pc.rol) la
+            on la.rol = p.rol
+      left join (
+           select pt.rol,
+                  min(lt.cod_ah) cod_ah
+             from predio pt
+             join linea lt
+                   on lt.id_proceso = pt.id_proceso
+                  and lt.rol = pt.rol
+                  and lt.tipo_terreno = 1
+                  and lt.cod_ah is not null
+            where pt.id_proceso = p_id_proceso
+              and pt.cod_comuna = p_cod_comuna_actual
+            group by pt.rol) t
+            on t.rol = p.rol  
+       set p.cod_ah_anterior = la.cod_ah,
+           p.cod_ah = t.cod_ah
+     where p.id_proceso = p_id_proceso
+       and p.cod_comuna = p_cod_comuna_actual;
+
+    call cierra_tarea(p_id_proceso, p_cod_comuna_actual, 'registra_ah_predios_comuna, update predio.cod_ah_anterior desde catastro, predio.cod_ah desde linea terreno');
 
     -- asocia a predio padre cod_ah de parte (hijo)
 
