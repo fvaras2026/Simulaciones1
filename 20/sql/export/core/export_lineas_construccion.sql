@@ -24,6 +24,7 @@ select concat(
         on sav.id = coalesce(sco.id_proceso_avaluo, sco.id)
   join avaluo20.linea lin
         on lin.id_proceso = sav.id
+       and lin.tipo_construccion = 1
   left join avaluo20.clase_definicion cld
         on cld.cod_clase = lin.cod_clase
  order by lin.rol,

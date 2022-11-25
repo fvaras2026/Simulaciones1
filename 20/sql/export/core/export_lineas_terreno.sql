@@ -19,6 +19,7 @@ select concat(
         on sav.id = coalesce(sco.id_proceso_avaluo, sco.id)
   join avaluo20.linea lin
         on lin.id_proceso = sav.id
+       and lin.tipo_terreno = 1
  order by lin.rol,
        lin.num_linea
 

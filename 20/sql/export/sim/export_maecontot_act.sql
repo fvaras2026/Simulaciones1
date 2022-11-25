@@ -136,7 +136,8 @@ select pre.cod_comuna,
   join avaluo20.predio prc -- predio anterior (catastro)
         on prc.id_proceso = sco.id_catastro
        and prc.rol = pre.rol
-  join avaluo20.contribucion cnt -- contribuciones simulacion
+  -- join avaluo20.contribucion cnt -- contribuciones simulacion
+  left join avaluo20.contribucion cnt -- contribuciones simulacion
         on cnt.id_proceso = sco.id
        and cnt.rol = pre.rol
   left join avaluo20.contribucion cct -- contribuciones catastro (vigente)

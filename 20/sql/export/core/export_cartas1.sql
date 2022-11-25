@@ -7,10 +7,10 @@ select concat(
            rpad(substr(coalesce(prc.propietario, ' '), 1, 40), 40, ' '),
            rpad(coalesce(pre.cod_destino, ' '), 2, ' '),
            rpad(substr(coalesce(dst.descripcion, ' '), 1, 25), 25, ' '),
-           lpad(substr(coalesce(prc.rut_propietario_num, ' '), 1, 9), 9, ' '),
+           lpad(substr(coalesce(prc.rut_propietario_num, '0'), 1, 9), 9, '0'),
            coalesce(prc.rut_propietario_dv, ' '),
            lpad(cast(coalesce(pre.avaluo_total, 0) as char), 15, '0'),
-           case when cnt.es_afecto is null or eac.ano is null or pre.ano_vigencia_desde then '  '
+           case when cnt.es_afecto is null or eac.ano is null or pre.ano_vigencia_desde is null then '  '
                 when cnt.es_afecto = 0 and eac.ano <= pre.ano_vigencia_desde then '03' -- exento, recien incluido
                 when cnt.es_afecto = 0 and 0 < cnt.cuota_anterior            then '02' -- exento, anteriormente afecto
                 when cnt.es_afecto = 0                                       then '01' -- exento, anteriormente exento

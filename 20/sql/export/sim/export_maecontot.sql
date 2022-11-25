@@ -128,7 +128,8 @@ select pre.cod_comuna,
   join avaluo20.predio prc -- predio anterior (catastro)
         on prc.id_proceso = sco.id_catastro
        and prc.rol = pre.rol
-  join avaluo20.contribucion cnt -- contribuciones simulacion
+  -- join avaluo20.contribucion cnt -- contribuciones simulacion
+  left join avaluo20.contribucion cnt -- contribuciones simulacion
         on cnt.id_proceso = sco.id
        and cnt.rol = pre.rol
   left join avaluo20.contribucion cct -- contribuciones catastro (vigente)
@@ -172,7 +173,7 @@ select pre.cod_comuna,
        coalesce(prc.avaluo_total, 0),
        coalesce(prc.avaluo_exento, 0),
        coalesce(prc.avaluo_total, 0) - coalesce(prc.avaluo_exento, 0),
-       round(round(prc.avaluo_exento * coalesce(cab.factor_actualizacion, 1))
+       round(round(coalesce(prc.avaluo_exento, 0) * coalesce(cab.factor_actualizacion, 1))
            * coalesce(cam.factor_actualizacion, 1)),
        coalesce(pre.avaluo_total, 0),
        coalesce(pre.avaluo_exento, 0),
