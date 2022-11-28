@@ -3,6 +3,8 @@ use avaluo20;
 /* drop tables */
 
 drop table if exists caso_excepcional cascade;
+drop table if exists rol_proceso cascade;
+drop table if exists comuna_proceso cascade;
 drop table if exists comuna cascade;
 drop table if exists condicion_linea_construccion cascade;
 drop table if exists destino cascade;
@@ -44,6 +46,13 @@ create table comuna_proceso
     cod_comuna varchar(5) not null,
     procesar int,
     primary key (cod_comuna)
+);
+
+create table rol_proceso
+(
+    rol varchar(15) not null,
+    procesar int,
+    primary key (rol)
 );
 
 create table condicion_linea_construccion

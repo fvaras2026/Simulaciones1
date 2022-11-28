@@ -18,7 +18,6 @@ begin
     declare l_calcula_factor_frente_fondo int;
     declare l_calcula_contribuciones int;
     declare l_calcula_cuota_comparacion int;
-    declare l_id_catastro int;
     declare l_ano_depreciacion int;
     declare l_cod_comuna varchar(5);
     declare l_done int default false;
@@ -30,11 +29,6 @@ begin
 
     set autocommit = 0;
     
-    select id_catastro
-      into l_id_catastro
-      from proceso
-     where id = p_id_proceso;
-
     start transaction;
     
     -- por ahora, para poder invocar reav_procesa
@@ -161,7 +155,7 @@ begin
         end if;
 
         -- completa informacion de predios para reportes SAS
-        call registra_ah_predios_comuna(         p_id_proceso, l_id_catastro, l_cod_comuna);
+        call registra_ah_predios_comuna(         p_id_proceso, l_cod_comuna);
         call registra_factores_predios_comuna(   p_id_proceso, l_cod_comuna);
         call registra_bien_comun_predios_comuna( p_id_proceso, l_cod_comuna);
 

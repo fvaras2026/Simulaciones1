@@ -17,6 +17,7 @@ procedure reav_insert(
 proc_label:
 begin
     declare l_id_catastro int;
+    declare l_procesa_roles_particulares int;
     declare l_procesa_solo_setup int;
     declare l_usa_datos_catastro int;
     declare l_cod_comuna varchar(5);
@@ -79,8 +80,15 @@ begin
         leave proc_label;
     end if;
 
+    select count(*)
+      into l_procesa_roles_particulares
+      from rol_proceso
+     where procesar = 1;
+
     if p_test = 1 then
         call reav_ins_predios_test(p_id_proceso);
+    elseif l_procesa_roles_particulares > 0 then
+        call reav_ins_predios_particulares(p_id_proceso);
     else
         open l_cur_comuna;
         predios_loop: loop

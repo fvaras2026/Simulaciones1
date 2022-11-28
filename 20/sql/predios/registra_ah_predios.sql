@@ -16,7 +16,6 @@ procedure registra_ah_predios(
     p_id_proceso int
 ) modifies sql data
 begin
-    declare l_id_catastro int;    
     declare l_cod_comuna varchar(5);
     declare l_done int default false;
     declare l_cur_comuna cursor for
@@ -25,11 +24,6 @@ begin
       order by cod_comuna;
     declare continue handler for not found set l_done = true;
 
-    select id_catastro
-      into l_id_catastro
-      from proceso
-     where id = p_id_proceso;
-  
     open l_cur_comuna;
     read_loop: 
     loop
@@ -42,7 +36,7 @@ begin
             iterate read_loop;
         end if;
 
-        call registra_ah_predios_comuna(p_id_proceso, l_id_catastro, l_cod_comuna);
+        call registra_ah_predios_comuna(p_id_proceso, l_cod_comuna);
         commit;
     end loop;
     
@@ -54,7 +48,6 @@ create
 -- definer = jnavarro 
 procedure registra_ah_predios_comuna(
     p_id_proceso int,
-    p_id_catastro int,
     p_cod_comuna_actual varchar(5)
 ) modifies sql data
 proc_label:
@@ -114,14 +107,16 @@ begin
       left join (
            select pc.rol,
                   min(lc.cod_ah) cod_ah
-             from predio pc -- 
+             from proceso s
+             join predio pc
+                   on pc.id_proceso = s.id_catastro
+                  and pc.cod_comuna = p_cod_comuna_actual                   
              join linea lc
                    on lc.id_proceso = pc.id_proceso
                   and lc.rol = pc.rol
                   and lc.tipo_terreno = 1
                   and lc.cod_ah is not null
-            where pc.id_proceso = p_id_catastro
-              and pc.cod_comuna = p_cod_comuna_actual
+            where s.id = p_id_proceso
             group by pc.rol) la
             on la.rol = p.rol
       left join (

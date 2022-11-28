@@ -52,6 +52,7 @@ source sql/proceso/select_proceso.sql;
 source sql/reavaluo/reav_ins_bienes_comunes.sql;
 source sql/reavaluo/reav_ins_lineas.sql;
 source sql/reavaluo/reav_ins_predios.sql;
+source sql/reavaluo/reav_ins_predios_particulares.sql;
 source sql/reavaluo/reav_insert.sql;
 source sql/reavaluo/reav_main.sql;
 source sql/reavaluo/reav_procesa.sql;

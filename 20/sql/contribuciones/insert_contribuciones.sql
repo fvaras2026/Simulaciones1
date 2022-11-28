@@ -105,8 +105,8 @@ begin
                 else                                t.tasa2
            end,
 
-           cab.factor_actualizacion, -- actualizacion_anterior_destino
-           cam.factor_actualizacion, -- actualizacion_destino_contrib
+           coalesce(cab.factor_actualizacion, 1), -- actualizacion_anterior_destino
+           coalesce(cam.factor_actualizacion, 1), -- actualizacion_destino_contrib
 
            p.avaluo_total_anterior,
            p.avaluo_exento_anterior,
