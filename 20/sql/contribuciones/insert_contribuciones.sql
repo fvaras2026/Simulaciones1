@@ -56,17 +56,27 @@ begin
            manzana,
            num_predio,
            cod_destino,
+
+           piso_avaluo_tasa1,
+           tasa1,
+           piso_avaluo_tasa2,
+           tasa2,
+
+           actualizacion_anterior_destino,
+           actualizacion_destino_contrib,
+
            avaluo_total_anterior,
            avaluo_exento_anterior,
+           cuota_sin_alza_gradual_anterior,
+           cuota_base_minima,
            avaluo_total,
            avaluo_exento,
-           cuota_comparacion,
            /*
            cuota_base,
            cuota_sin_benef_alza_gradual,
            cuota_adicional_calc,
            */
-           hay_sobretasa,
+           tiene_sobretasa,
            cuota_neta_bam,
            cuota_adicional_bam,
            cuota_sobretasa_bam
@@ -77,11 +87,33 @@ begin
            p.manzana,
            p.num_predio,
            p.cod_destino,
-           coalesce(cam.factor_actualizacion, 1) * round(coalesce(cab.factor_actualizacion, 1) * p.avaluo_total_anterior),
-           coalesce(cam.factor_actualizacion, 1) * round(coalesce(cab.factor_actualizacion, 1) * p.avaluo_exento_anterior),
-           coalesce(cam.factor_actualizacion, 1) * p.avaluo_total,
-           coalesce(cam.factor_actualizacion, 1) * p.avaluo_exento,
-           coalesce(cam.factor_actualizacion, 1) * coalesce(c.cuota_sin_benef_alza_gradual, 0), -- confirmar si corresponde ademas factor cab.factor
+
+           case when tc.id_proceso is not null then tc.avaluo1
+                when td.id_proceso is not null then td.avaluo1
+                else                                t.avaluo1
+           end,
+           case when tc.id_proceso is not null then tc.tasa1
+                when td.id_proceso is not null then td.tasa1
+                else                                t.tasa1
+           end,
+           case when tc.id_proceso is not null then tc.avaluo2
+                when td.id_proceso is not null then td.avaluo2
+                else                                t.avaluo2
+           end,
+           case when tc.id_proceso is not null then tc.tasa2
+                when td.id_proceso is not null then td.tasa2
+                else                                t.tasa2
+           end,
+
+           cab.factor_actualizacion, -- actualizacion_anterior_destino
+           cam.factor_actualizacion, -- actualizacion_destino_contrib
+
+           p.avaluo_total_anterior,
+           p.avaluo_exento_anterior,
+           c.cuota_sin_alza_gradual,
+           s.cuota_base_minima,
+           p.avaluo_total,
+           p.avaluo_exento,
            /*
            coalesce(cam.factor_actualizacion, 1) * p.cuota_comparacion,
            coalesce(cam.factor_actualizacion, 1) * p.cuota_base,
@@ -113,9 +145,9 @@ begin
                then 1 
                else 0
            end,
-           coalesce(cam.factor_actualizacion, 1) * bam.contribucion_neta,
-           coalesce(cam.factor_actualizacion, 1) * bam.contribucion_adicional,
-           coalesce(cam.factor_actualizacion, 1) * bam.contribucion_sobretasa
+           bam.contribucion_neta,
+           bam.contribucion_adicional,
+           bam.contribucion_sobretasa
       from predio p
       join proceso s
             on s.id = p.id_proceso
@@ -132,14 +164,23 @@ begin
       left join cambio_moneda cam -- cambio moneda desde eac destino a moneda actual
             on cam.moneda1 = e.moneda
            and cam.moneda2 = s.moneda
-      /*
-      left join proceso_tasa pt
-            on pt.id_proceso = p.id_proceso
-           and pt.es_final = 1 
-           and pt.cod_comuna is null
-           and pt.cod_destino = 'H'
-           and pt.hasta_avaluo is null
-      */
+
+      left join proceso_tasa_2 tc
+            on tc.id_proceso = p.id_proceso
+           and tc.es_final = 1
+           and tc.cod_comuna = p.cod_comuna
+           and tc.cod_destino is null
+      left join proceso_tasa_2 td
+            on td.id_proceso = p.id_proceso
+           and td.es_final = 1
+           and td.cod_comuna is null
+           and td.cod_destino = p.cod_destino
+      left join proceso_tasa_2 t
+            on t.id_proceso = p.id_proceso
+           and t.es_final = 1
+           and t.cod_comuna is null
+           and t.cod_destino is null
+
       left join beneficio_adulto_mayor bam
             on bam.id_proceso = p.id_proceso
            and bam.rol = p.rol_actual

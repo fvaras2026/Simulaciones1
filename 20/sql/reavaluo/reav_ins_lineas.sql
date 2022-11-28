@@ -68,7 +68,6 @@ begin
            case when p_usa_datos_catastro = 1 then l.cod_excepcion_catastro else null end,
            case when p_usa_datos_catastro = 1
                  and l.cod_excepcion_catastro = '00'
-                 and l.factor_excepcion_catastro = 0
                 then 1
                 when p_usa_datos_catastro = 1
                 then l.factor_excepcion_catastro 

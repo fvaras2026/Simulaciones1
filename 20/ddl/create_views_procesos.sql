@@ -13,6 +13,28 @@ select s.*
  order by s.id desc 
  limit 1;
 
+create view v_proceso_param as
+select id,
+       tipo,
+       simulacion,
+       cuota_base_minima,
+       factor_linea_terreno,
+       factor_linea_construccion,
+       avaluo_no_agricola_exencion_total decimal(20,0), -- monto para exencion total, ley 17.235
+       uf,
+       semestre_uf,
+       moneda,
+       procesa_solo_setup,
+       procesa_solo_sne,
+       usa_datos_catastro,
+       usa_parametros_terreno,
+       calcula_avaluo_exento_habitacional,
+       calcula_factor_frente_fondo,
+       calcula_contribuciones,
+       calcula_cuota_comparacion,
+       ano_depreciacion
+  from proceso;
+
 create view v_param_reav_nohab as
 select s.id,
        s.eac,

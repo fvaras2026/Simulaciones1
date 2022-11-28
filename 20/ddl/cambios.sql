@@ -406,3 +406,25 @@ alter table predio add
 alter table proceso
     add calcula_contribuciones decimal(1,0) not null default 1;
 
+-- 25/11/2022:
+create view v_proceso_param as
+select id,
+       tipo,
+       simulacion,
+       cuota_base_minima,
+       factor_linea_terreno,
+       factor_linea_construccion,
+       avaluo_no_agricola_exencion_total,
+       uf,
+       semestre_uf,
+       moneda,
+       procesa_solo_setup,
+       procesa_solo_sne,
+       usa_datos_catastro,
+       usa_parametros_terreno,
+       calcula_avaluo_exento_habitacional,
+       calcula_factor_frente_fondo,
+       calcula_contribuciones,
+       calcula_cuota_comparacion,
+       ano_depreciacion
+  from proceso;

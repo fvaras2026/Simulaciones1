@@ -75,6 +75,11 @@ begin
            cod_comuna,
            manzana,
            num_predio,
+           cod_destino,
+           piso_avaluo_tasa1,
+           tasa1,
+           piso_avaluo_tasa2,
+           tasa2,
            avaluo_total_anterior,
            avaluo_exento_anterior,
            avaluo_afecto_anterior,
@@ -91,8 +96,8 @@ begin
            cuota_base_anterior_ind,
            cuota_anterior,
            concepto_giro_anterior,
-           cuota_sin_benef_alza_gradual,
-           cuota_adicional_calc,
+           -- cuota_sin_alza_gradual_ext, -- por ahora no se esta cargando en stage
+           cuota_adicional_ext,
            cuota_sobretasa_ext,
            cuota_sobretasa_0275,
            cuota_neta_bam,
@@ -110,6 +115,23 @@ begin
            c.comuna_actual,
            c.manzana_actual,
            c.predio_actual,
+           p.cod_destino,
+           case when tc.eac is not null then tc.avaluo1
+                when td.eac is not null then td.avaluo1
+                else                         t.avaluo1
+           end,
+           case when tc.eac is not null then tc.tasa1
+                when td.eac is not null then td.tasa1
+                else                         t.tasa1
+           end,
+           case when tc.eac is not null then tc.avaluo2
+                when td.eac is not null then td.avaluo2
+                else                         t.avaluo2
+           end,
+           case when tc.eac is not null then tc.tasa2
+                when td.eac is not null then td.tasa2
+                else                         t.tasa2
+           end,
            c.cnt_pre_avl_total,
            c.cnt_pre_avl_exento,
            c.cnt_pre_avl_afecto,
@@ -126,7 +148,7 @@ begin
            c.cnt_ind_cbase,
            c.cnt_pre_tot_pago,
            c.cnt_pre_concepto,
-           coalesce(c.cnt_reav1_tot_sinb, 0),
+           -- c.cnt_reav1_tot_sinb,
            c.cnt_reav1_adic,
            c.cnt_reav1_sobretasa,
            c.cnt_reav1_st_0275,
@@ -140,11 +162,26 @@ begin
            c.afecto,
            c.exento
       from avaluo20_stage.stg_contribucion c
+      join avaluo20.predio p
+            on p.id_proceso = p_id_proceso
+           and p.rol_actual = c.rol_actual
       left join avaluo20_stage.stg_contribucion c0
             on c0.rol_actual = c.rol_actual
            and c0.cnt_eac_origen > c.cnt_eac_origen
       left join avaluo20.rol_cambio_comuna rcc
             on rcc.rol_actual = c.rol_actual
+      left join avaluo20.eac_tasa_2 tc
+            on tc.eac = c.cnt_eac_origen
+           and tc.cod_comuna = c.comuna_actual
+           and tc.cod_destino is null
+      left join avaluo20.eac_tasa_2 td
+            on td.eac = c.cnt_eac_origen
+           and td.cod_comuna is null
+           and td.cod_destino = p.cod_destino
+      left join avaluo20.eac_tasa_2 t
+            on t.eac = c.cnt_eac_origen
+           and t.cod_comuna is null
+           and t.cod_destino is null
      where c.comuna_actual = p_cod_comuna
        and c0.rol is null;
 

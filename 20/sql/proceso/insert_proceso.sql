@@ -49,6 +49,7 @@ begin
            usa_parametros_terreno,
            calcula_factor_frente_fondo,
            calcula_avaluo_exento_habitacional,
+           calcula_contribuciones,
            calcula_cuota_comparacion,
            ano_depreciacion
     )
@@ -79,6 +80,7 @@ begin
            usa_parametros_terreno,
            calcula_factor_frente_fondo,
            calcula_avaluo_exento_habitacional,
+           calcula_contribuciones,
            calcula_cuota_comparacion,
            ano_depreciacion
       from proceso

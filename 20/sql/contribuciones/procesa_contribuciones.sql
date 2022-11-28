@@ -13,7 +13,7 @@ procedure procesa_contribuciones(
 ) modifies sql data
 proc_label:
 begin
-    declare l_calcula_cuota_comparacion int;
+    -- declare l_calcula_cuota_comparacion int;
     declare l_cod_comuna varchar(5);
     declare l_done int default false;
     declare l_cur_comuna cursor for
@@ -46,12 +46,12 @@ begin
 
         -- calcula contribuciones
         call insert_contribuciones(              p_id_proceso, l_cod_comuna);
-        if l_calcula_cuota_comparacion = 1 then
-            call calcula_cuota_comparacion(      p_id_proceso, l_cod_comuna);
-        end if;
-        call calcula_cuota_base(                 p_id_proceso, l_cod_comuna);
-        call calcula_cuota_sin_alza_gradual(     p_id_proceso, l_cod_comuna);
-        call calcula_cuota_adicional(            p_id_proceso, l_cod_comuna);
+        -- if l_calcula_cuota_comparacion = 1 then
+        --     call calcula_cuota_comparacion(      p_id_proceso, l_cod_comuna);
+        -- end if;
+        -- call calcula_cuota_base(                 p_id_proceso, l_cod_comuna);
+        -- call calcula_cuota_sin_alza_gradual(     p_id_proceso, l_cod_comuna);
+        -- call calcula_cuota_adicional(            p_id_proceso, l_cod_comuna);
 
         -- completa informacion de predios para reportes SAS
         call registra_ah_predios_comuna(         p_id_proceso, l_cod_comuna);

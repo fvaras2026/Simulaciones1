@@ -152,12 +152,12 @@ begin
         -- calcula contribuciones
         if l_calcula_contribuciones = 1 then
             call insert_contribuciones(          p_id_proceso, l_cod_comuna);
-            if l_calcula_cuota_comparacion = 1 then
-                call calcula_cuota_comparacion(  p_id_proceso, l_cod_comuna);
-            end if;
-            call calcula_cuota_base(             p_id_proceso, l_cod_comuna);
-            call calcula_cuota_sin_alza_gradual( p_id_proceso, l_cod_comuna);
-            call calcula_cuota_adicional(        p_id_proceso, l_cod_comuna);
+            -- if l_calcula_cuota_comparacion = 1 then
+            --     call calcula_cuota_comparacion(  p_id_proceso, l_cod_comuna);
+            -- end if;
+            -- call calcula_cuota_base(             p_id_proceso, l_cod_comuna);
+            -- call calcula_cuota_sin_alza_gradual( p_id_proceso, l_cod_comuna);
+            -- call calcula_cuota_adicional(        p_id_proceso, l_cod_comuna);
         end if;
 
         -- completa informacion de predios para reportes SAS
