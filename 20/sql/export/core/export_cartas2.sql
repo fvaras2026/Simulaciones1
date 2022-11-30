@@ -38,7 +38,7 @@ select concat(
 
  where pre.ano_vigencia_desde < eac.ano -- no futuro
     or cnt.es_afecto = 0                -- exento
-    or cnt.hay_sobretasa                -- con sobretasa
+    or cnt.tiene_sobretasa              -- con sobretasa
 
   into outfile 'export/cartas2.txt' 
 fields terminated by ';' 

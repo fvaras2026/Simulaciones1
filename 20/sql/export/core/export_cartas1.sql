@@ -18,7 +18,7 @@ select concat(
                 when cnt.es_afecto = 1 and cnt.alza_gradual1_aplica = 1      then '05' -- afecto, con alza gradual
                 else                                                              '04' -- afecto, sin alza gradual
            end,                  -- num carta
-           lpad(cast(coalesce(cnt.cuota_sin_benef_alza_gradual, 0) as char), 13, '0'),
+           lpad(cast(coalesce(cnt.cuota_sin_alza_gradual, 0) as char), 13, '0'),
            lpad(' ', 25, ' '),   -- tipo camino, TODO: generalizar! (por ahora, blanco para SNE)
            '000',                -- distancia camino, TODO: generalizar! (por ahora, 0 para SNE)
            '0100'                -- ajuste, TODO: obtener ajuste de distancia
@@ -46,7 +46,7 @@ select concat(
  
  where pre.ano_vigencia_desde < eac.ano -- no futuro
     or cnt.es_afecto = 0                -- exento
-    or cnt.hay_sobretasa                -- con sobretasa
+    or cnt.tiene_sobretasa              -- con sobretasa
 
   into outfile 'export/cartas1.txt' 
 fields terminated by ';' 

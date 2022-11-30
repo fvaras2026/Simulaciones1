@@ -133,8 +133,9 @@ begin
            case when p.ano_vigencia_desde < eac.ano then p.avaluo_construccion else 0 end,    -- avaluo construccion anterior
            case when p.ano_vigencia_desde < eac.ano then p.avaluo_total else 0 end,           -- avaluo total anterior
            case when p.ano_vigencia_desde < eac.ano then p.avaluo_exento else 0 end,          -- avaluo exento anterior
-           case when p.ano_vigencia_desde < eac.ano then cnt.cnt_pre_avl_exe_ajus else 0 end, -- avaluo exento anterior ajustado (por que? como generar este dato,
+           -- case when p.ano_vigencia_desde < eac.ano then cnt.cnt_pre_avl_exe_ajus else 0 end, -- avaluo exento anterior ajustado (por que? como generar este dato,
                                                                                    --                                  para no depender del proceso de informatica?)
+           case when p.ano_vigencia_desde < eac.ano then p.avaluo_exento else 0 end,          -- avaluo exento anterior
            coalesce(cam.factor_actualizacion, 1),
            p.anulacion_sobretasa,
            p.tipo_abandono,
@@ -165,6 +166,11 @@ begin
            and e.eac = r.eac
            and e.procesar = 1
       
+      -- left join brtmpnosne sne
+      join brtmpnosne sne
+            on sne.id_proceso = r.id
+           and sne.rol = p.rol
+
       left join eac_tasa_2 etc
             on etc.eac = p.eac_base
            and etc.cod_comuna = p.cod_comuna
@@ -194,17 +200,14 @@ begin
            and t.cod_destino is null
            and p.cod_destino != 'H'
 
-      left join brtmpnosne sne
-            on sne.id_proceso = r.id
-           and sne.rol = p.rol
-
+/*
       -- para cargar el avaluo exento anterior desde stg_contribucion,
       -- si es que existe (de lo contrario, hay que ver de donde leer el dato)
       left join avaluo20_stage.stg_contribucion cnt
             on cnt.rol = p.rol
            -- por ahora omitimos el avaluo exento de stg_contribucion
            and 1 = 2
-            
+*/
       left join avaluo20.cambio_moneda cam -- cambio moneda desde eac base
             on cam.moneda1 = eab.moneda
            and cam.moneda2 = eac.moneda
@@ -212,7 +215,9 @@ begin
      where r.id = p_id_proceso
        -- si el reavaluo es solo de SNE, solo copiamos predios
        -- que se encuentren en brtmpnosne.txt
-       and (r.procesa_solo_sne = 0 or p.rol = sne.rol);
+  
+       -- and (r.procesa_solo_sne = 0 or p.rol = sne.rol)
+       ;
 
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'reav_ins_predios');
 end;

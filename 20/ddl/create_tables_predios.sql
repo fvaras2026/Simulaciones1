@@ -21,251 +21,140 @@ create table bien_comun
 
 alter table bien_comun add index idx_biencm_predio(id_proceso, rol_predio);
 
-/*
 create table contribucion
 (
     id_proceso mediumint not null default -1,
     eac_base varchar(10),
     rol varchar(15) not null,        -- rol cnp
-    cod_comuna_cnp varchar(5) as (substr(rol, 1, 5)),
-    manzana_cnp varchar(5) as (substr(rol, 6, 5)),
-    num_predio_cnp varchar(5) as (substr(rol, 11, 5)),
     cod_comuna varchar(5) not null,  -- comuna actual
     manzana varchar(5) not null,     -- manzana actual
     num_predio varchar(5) not null,  -- predio actual
-    rol_actual varchar(15) as (concat(cod_comuna, manzana, num_predio)),
     ano_vigencia_desde decimal(4,0),
     cod_destino varchar(5),
 
-    avaluo_total_anterior decimal(20,0),
-    avaluo_exento_anterior decimal(20,0),
-    avaluo_exento_anterior_ajustado decimal(20,0),
-    avaluo_afecto_anterior decimal(20,0),
-
-    avaluo_total decimal(20,0),
-    avaluo_exento decimal(20,0),
-    avaluo_afecto decimal(20,0),
-
-    cuota_neta_anterior decimal(20,0),
-    cuota_adicional_anterior decimal(20,0),
-    cuota_sobretasa_anterior decimal(20,0),
-    cuota_sobretasa_0275_anterior decimal(20,0),
-    cuota_comparacion_anterior decimal(20,0),
-    cuota_base_anterior decimal(20,0),
-    cuota_base_anterior_ind decimal(20,0), -- indicador cuota base (1=normal, 2=ficticio, 3=BAM)
-    cuota_anterior decimal(20,0),          -- total a pagar
-    concepto_giro_anterior varchar(1),     -- concepto giro (1=sin beneficio, 2=alza gradual, 3=BAM)
-
-    hay_sobretasa decimal(1,0),
-
-    cuota_comparacion decimal(20,0),
-    cuota_base decimal(20,0),
-    cuota_sin_benef_alza_gradual decimal(20,0) not null,
-    cuota_adicional_calc decimal(20,0) not null,
-
-    cuota_sobretasa_calc decimal(20,0) as (
-        case when hay_sobretasa = 1 then cuota_sin_benef_alza_gradual else 0 end),
-
-    cuota_neta_bam decimal(20,0),
-    cuota_adicional_bam decimal(20,0),
-    cuota_sobretasa_bam decimal(20,0),
-
-    alza_gradual1_aplica decimal(1,0) as (
-        case
-            when coalesce(cuota_sin_benef_alza_gradual, 0) <= coalesce(cuota_base, 0) * 1.25 then 0 else 1
-        end),
+    avaluo_total_anterior_mbase decimal(20,0),
+    avaluo_exento_anterior_mbase decimal(20,0),
+    avaluo_afecto_anterior_mbase decimal(20,0),
     
-    cuota_neta1_calc decimal(20,0) as (    
-        least(coalesce(cuota_sin_benef_alza_gradual, 0), coalesce(cuota_base, 0) * 1.25)),
-
-    bam_aplica decimal(1,0) as (
-        case 
-            when cuota_neta_bam is null and cuota_adicional_bam is null and cuota_sobretasa_bam is null then
-                 0
-            when cuota_neta1_calc + cuota_adicional_calc + cuota_sobretasa_calc <=
-                 coalesce(cuota_neta_bam, 0) + coalesce(cuota_adicional_bam, 0) + coalesce(cuota_sobretasa_bam, 0) then
-                 0
-            else 1 
-        end),
-
-    cuota_neta1_ext decimal(20,0),
-    cuota_neta1 decimal(20,0) as (
-        coalesce(cuota_neta1_ext, 
-                 case when bam_aplica = 1 then cuota_neta_bam else cuota_neta1_calc end)),
-
-    cuota_adicional decimal(20,0) as (
-                 case when bam_aplica = 1 then cuota_adicional_bam else cuota_adicional_calc end),
-
-    cuota_sobretasa_ext decimal(20,0),
-    cuota_sobretasa decimal(20,0) as (
-        coalesce(cuota_sobretasa_ext, 
-                 case when bam_aplica = 1 then cuota_sobretasa_bam else cuota_sobretasa_calc end)),
-    
-    cuota_sobretasa_0275 decimal(20,0),
-
-    cuota1_concepto_calc varchar(1) as (
-        case when bam_aplica = 1 then '3'
-             when alza_gradual1_aplica = 1 then '2'
-             else '1'
-        end),
-    cuota1_concepto_ext varchar(1), -- concepto giro (1=sin beneficio, 2=alza gradual, 3=BAM)
-    cuota1_concepto varchar(1) as (coalesce(cuota1_concepto_ext, cuota1_concepto_calc)),
-        
-    cuota1_calc decimal(20,0) as (coalesce(cuota_neta1, 0) + coalesce(cuota_adicional, 0) + coalesce(cuota_sobretasa, 0)),
-    cuota1_ext decimal(20,0),
-    cuota1 decimal(20,0) as (coalesce(cuota1_ext, cuota1_calc)),
-
-    alza_gradual2_aplica decimal(1,0) as (
-        case
-            when coalesce(cuota_sin_benef_alza_gradual, 0) <= coalesce(cuota_neta1_ext, cuota_neta1_calc) * 1.1 then 0 else 1
-        end),
-    
-    cuota_neta2_calc decimal(20,0) as (
-           least(cuota_sin_benef_alza_gradual, coalesce(cuota_neta1_ext, cuota_neta1_calc) * 1.1)), 
-
-    cuota_neta2_ext decimal(20,0),
-    cuota_neta2 decimal(20,0) as (coalesce(cuota_neta2_ext, cuota_neta2_calc)),
-
-    cuota2_concepto_calc varchar(1) as (
-        case when bam_aplica = 1 then '3'
-             when alza_gradual2_aplica = 1 then '2'
-             else '1'
-        end),
-    cuota2_concepto_ext varchar(1), -- concepto giro (1=sin beneficio, 2=alza gradual, 3=BAM)
-    cuota2_concepto varchar(1) as (coalesce(cuota2_concepto_ext, cuota2_concepto_calc)),
-    
-    cuota2_calc decimal(20,0) as (cuota_neta2 + coalesce(cuota_sobretasa_ext, cuota_sobretasa_calc)),
-    cuota2_ext decimal(20,0),
-    cuota2 decimal(20,0) as (coalesce(cuota2_ext, cuota2_calc)),
-
-    / *
-    cuota_neta8_calc decimal(20,0) as (
-           least(cuota_sin_benef_alza_gradual, coalesce(cuota_neta1_ext, cuota_neta1_calc) * power(1.1, 7))), 
-    cuota_neta8_ext decimal(20,0),
-    cuota_neta8 decimal(20,0) as (coalesce(cuota_neta8_ext, cuota_neta8_calc)),
-    
-    cuota8_calc decimal(20,0) as (cuota_neta8 + cuota_sobretasa),
-    cuota8_ext decimal(20,0),
-    cuota8 decimal(20,0) as (coalesce(cuota8_ext, cuota8_calc)),
-    * /
-    
-    es_afecto decimal(1,0) as (case when cuota1 > 0 then 1 else 0 end),
-    
-    afecto int,
-    exento int,
-    
-    primary key (id_proceso, rol)
-);
-*/
-
-create table contribucion
-(
-    id_proceso mediumint not null default -1,
-    eac_base varchar(10),
-    rol varchar(15) not null,        -- rol cnp
-    cod_comuna_cnp varchar(5) as (substr(rol, 1, 5)),
-    manzana_cnp varchar(5) as (substr(rol, 6, 5)),
-    num_predio_cnp varchar(5) as (substr(rol, 11, 5)),
-    cod_comuna varchar(5) not null,  -- comuna actual
-    manzana varchar(5) not null,     -- manzana actual
-    num_predio varchar(5) not null,  -- predio actual
-    rol_actual varchar(15) as (concat(cod_comuna, manzana, num_predio)),
-    ano_vigencia_desde decimal(4,0),
-    cod_destino varchar(5),
-
-    avaluo_total_anterior decimal(20,0),
-    avaluo_exento_anterior decimal(20,0),
-    avaluo_afecto_anterior decimal(20,0),
     avaluo_exento_anterior_ajustado decimal(20,0), -- no se que sentido tiene, pero mantenemos dato de proceso antiguo
 
-    cuota_sin_alza_gradual_anterior decimal(20,0),
-    cuota_neta_anterior decimal(20,0),
-    cuota_adicional_anterior decimal(20,0),
-    cuota_sobretasa_anterior decimal(20,0),
-    cuota_sobretasa_0275_anterior decimal(20,0),
-    cuota_comparacion_anterior decimal(20,0),
-    cuota_base_anterior decimal(20,0),
-    cuota_base_anterior_ind decimal(20,0), -- indicador cuota base (1=normal, 2=ficticio, 3=BAM)
-    cuota_anterior decimal(20,0),          -- total a pagar
-    concepto_giro_anterior varchar(1),     -- concepto giro (1=sin beneficio, 2=alza gradual, 3=BAM)
+    cuota_sin_alza_gradual_anterior_mbase decimal(20,0),
+    cuota_neta_anterior_mbase decimal(20,0),
+    cuota_sobretasa_anterior_mbase decimal(20,0),
+    cuota_adicional_anterior_mbase decimal(20,0),
+    cuota_comparacion_anterior_mbase decimal(20,0),
+    cuota_base_anterior_mbase decimal(20,0),
+    cuota_base_anterior_ind varchar(1),  -- indicador cuota base (1=normal, 2=ficticio, 3=BAM)
+    cuota_anterior_mbase decimal(20,0),  -- total a pagar
+    concepto_giro_anterior varchar(1),   -- concepto giro (1=sin beneficio, 2=alza gradual, 3=BAM)
 
     actualizacion_anterior_destino decimal(7,6) not null default 1,
     actualizacion_destino_contrib decimal(7,6) not null default 1,
 
-    avaluo_total_anterior_ajust decimal(20,0) as (
-        actualizacion_destino_contrib * round(actualizacion_anterior_destino * avaluo_total_anterior)),
-    avaluo_exento_anterior_ajust decimal(20,0) as (
-        actualizacion_destino_contrib * round(actualizacion_anterior_destino * avaluo_exento_anterior)),
+    avaluo_total_mbase decimal(20,0),
+    avaluo_exento_mbase decimal(20,0),
+    avaluo_afecto_mbase decimal(20,0),
 
-    avaluo_total decimal(20,0),
-    avaluo_exento decimal(20,0),
-    avaluo_afecto decimal(20,0),
-
-    avaluo_total_ajust decimal(20,0) as (
-        actualizacion_destino_contrib * avaluo_total),
-
-    avaluo_exento_ajust decimal(20,0) as (
-        actualizacion_destino_contrib * avaluo_exento),
-
-    piso_avaluo_tasa1 decimal(20,0),
+    piso_avaluo_tasa1_mbase decimal(20,0),
     tasa1 decimal(5,3),
-    piso_avaluo_tasa2 decimal(20,0),
+    piso_avaluo_tasa2_mbase decimal(20,0),
     tasa2 decimal(5,3),
+    cuota_base_minima_mbase decimal(20,0),
 
     tiene_sobretasa decimal(1,0),
 
-    cuota_comparacion_calc decimal(20,0) as (
-        actualizacion_destino_contrib * round(actualizacion_anterior_destino * cuota_sin_alza_gradual_anterior)),
     cuota_comparacion_ext decimal(20,0),
-    cuota_comparacion decimal(20,0) as (coalesce(cuota_comparacion_ext, cuota_comparacion_calc)),
+    cuota_sin_alza_gradual_ext decimal(20,0),
+    cuota_sobretasa_ext decimal(20,0),
+    cuota_adicional_ext decimal(20,0), -- sobretasa adicional, 0.025%
+    cuota_neta1_ext decimal(20,0),
+    cuota_neta2_ext decimal(20,0),
+    cuota1_concepto_ext varchar(1), -- concepto giro (1=sin beneficio, 2=alza gradual, 3=BAM)
+    cuota2_concepto_ext varchar(1), -- concepto giro (1=sin beneficio, 2=alza gradual, 3=BAM)
+    cuota1_ext decimal(20,0),
+    cuota2_ext decimal(20,0),
+
+    cuota_neta_bam_mbase decimal(20,0),
+    cuota_adicional_bam_mbase decimal(20,0),
+    cuota_sobretasa_bam_mbase decimal(20,0),
+
+    afecto int,
+    exento int,
+
     
-    cuota_base_minima decimal(20,0),
-    cuota_base decimal(20,0) as (greatest(cuota_comparacion, cuota_base_minima * actualizacion_destino_contrib)),
+    -- columnas calculadas
+         
+    cod_comuna_cnp varchar(5) as (substr(rol, 1, 5)),
+    manzana_cnp varchar(5) as (substr(rol, 6, 5)),
+    num_predio_cnp varchar(5) as (substr(rol, 11, 5)),
+    rol_actual varchar(15) as (concat(cod_comuna, manzana, num_predio)),
+
+    -- columnas calculadas: montos actualizados
+
+    piso_avaluo_tasa1 decimal(20,0) as (
+        actualizacion_destino_contrib * piso_avaluo_tasa1_mbase),
+    piso_avaluo_tasa2 decimal(20,0) as (
+        actualizacion_destino_contrib * piso_avaluo_tasa2_mbase),
+    cuota_base_minima decimal(20,0) as (
+        actualizacion_destino_contrib * cuota_base_minima_mbase),
+
+    avaluo_total_anterior decimal(20,0) as (
+        actualizacion_destino_contrib * round(actualizacion_anterior_destino * avaluo_total_anterior_mbase)),
+    avaluo_exento_anterior decimal(20,0) as (
+        actualizacion_destino_contrib * round(actualizacion_anterior_destino * avaluo_exento_anterior_mbase)),
+    cuota_sin_alza_gradual_anterior decimal(20,0) as (
+        actualizacion_destino_contrib * round(actualizacion_anterior_destino * cuota_sin_alza_gradual_anterior_mbase)),
+    avaluo_total decimal(20,0) as (
+        actualizacion_destino_contrib * avaluo_total_mbase),
+    avaluo_exento decimal(20,0) as (
+        actualizacion_destino_contrib * avaluo_exento_mbase),
+
+    cuota_neta_bam decimal(20,0) as (
+        actualizacion_destino_contrib * cuota_neta_bam_mbase),
+    cuota_sobretasa_bam decimal(20,0) as (
+        actualizacion_destino_contrib * cuota_sobretasa_bam_mbase),
+    cuota_adicional_bam decimal(20,0) as (
+        actualizacion_destino_contrib * cuota_adicional_bam_mbase),
+
+    -- columnas calculadas: proceso
+
+    cuota_comparacion_calc decimal(20,0) as (
+        cuota_sin_alza_gradual_anterior),
+
+    cuota_comparacion decimal(20,0) as (
+        coalesce(cuota_comparacion_ext, cuota_comparacion_calc)),
+    
+    cuota_base decimal(20,0) as (
+        greatest(cuota_comparacion, cuota_base_minima)),
 
     cuota_sin_alza_gradual_parte1 decimal(20,0) as (
         -- si piso_avaluo_tasa2 is null -> parte1 = max(0, avaluo_total - max(avaluo_exento, piso_avaluo_tasa1))
         greatest(0,
                  least(avaluo_total, coalesce(piso_avaluo_tasa2, avaluo_total))
                  - greatest(avaluo_exento, coalesce(piso_avaluo_tasa1, 0)))),
+
     cuota_sin_alza_gradual_parte2 decimal(20,0) as (
         -- si piso_avaluo_tasa2 is null -> parte2 = max(0, avaluo_total - avaluo_total) = 0
         greatest(0,
                  avaluo_total
                  - greatest(avaluo_exento, coalesce(piso_avaluo_tasa2, avaluo_total)))),
+
     cuota_sin_alza_gradual_calc decimal(20,0) as (
         0.005 -- 0.5 para llevar el dato a semestre
               -- 0.01 porque las tasas son porcentuales
         * (coalesce(tasa1 * cuota_sin_alza_gradual_parte1, 0) + 
            coalesce(tasa2 * cuota_sin_alza_gradual_parte2, 0))),
 
-    -- contribucion se calcula actualizado al semestre en curso
-    cuota_sin_alza_gradual_calc_ajust decimal(20,0) as (
-        actualizacion_destino_contrib * cuota_sin_alza_gradual_calc),
-
-    cuota_sin_alza_gradual_ext decimal(20,0),
     cuota_sin_alza_gradual decimal(20,0) as (
-        coalesce(cuota_sin_alza_gradual_ext, cuota_sin_alza_gradual_calc_ajust)),
+        coalesce(cuota_sin_alza_gradual_ext, cuota_sin_alza_gradual_calc)),
 
     cuota_adicional_calc decimal(20,0) as (
           0.00025            -- factor contribucion adicional
         * 0.5                -- cuota semestral
         * greatest(0, avaluo_total - greatest(avaluo_exento, coalesce(piso_avaluo_tasa2, 0)))),
-    cuota_adicional_calc_ajust decimal(20,0) as (
-        actualizacion_destino_contrib * cuota_adicional_calc),
 
     cuota_sobretasa_calc decimal(20,0) as (
         case when tiene_sobretasa = 1 then cuota_sin_alza_gradual else 0 end),
-
-    cuota_neta_bam decimal(20,0),
-    cuota_adicional_bam decimal(20,0),
-    cuota_sobretasa_bam decimal(20,0),
-
-    cuota_neta_bam_ajust decimal(20,0) as (
-        actualizacion_destino_contrib * cuota_neta_bam),
-    cuota_adicional_bam_ajust decimal(20,0) as (
-        actualizacion_destino_contrib * cuota_adicional_bam),
-    cuota_sobretasa_bam_ajust decimal(20,0) as (
-        actualizacion_destino_contrib * cuota_sobretasa_bam),
 
     alza_gradual1_aplica decimal(1,0) as (
         case
@@ -279,69 +168,70 @@ create table contribucion
         case 
             when cuota_neta_bam is null and cuota_adicional_bam is null and cuota_sobretasa_bam is null 
                 then 0
-            when cuota_neta1_calc + cuota_adicional_calc_ajust + cuota_sobretasa_calc <=
-                 coalesce(cuota_neta_bam_ajust, 0) + coalesce(cuota_adicional_bam_ajust, 0) + coalesce(cuota_sobretasa_bam_ajust, 0) 
+            when cuota_neta1_calc + cuota_adicional_calc + cuota_sobretasa_calc <=
+                 coalesce(cuota_neta_bam, 0) + coalesce(cuota_adicional_bam, 0) + coalesce(cuota_sobretasa_bam, 0) 
                 then 0
                 else 1 
         end),
 
-    cuota_neta1_ext decimal(20,0),
     cuota_neta1 decimal(20,0) as (
         coalesce(cuota_neta1_ext, 
-                 case when bam_aplica = 1 then cuota_neta_bam_ajust else cuota_neta1_calc end)),
+                 case when bam_aplica = 1 then cuota_neta_bam else cuota_neta1_calc end)),
 
-    cuota_adicional_ext decimal(20,0),
     cuota_adicional decimal(20,0) as (
         coalesce(cuota_adicional_ext, 
-                 case when bam_aplica = 1 then cuota_adicional_bam_ajust else cuota_adicional_calc_ajust end)),
+                 case when bam_aplica = 1 then cuota_adicional_bam else cuota_adicional_calc end)),
 
-    cuota_sobretasa_ext decimal(20,0),
     cuota_sobretasa decimal(20,0) as (
         coalesce(cuota_sobretasa_ext, 
-                 case when bam_aplica = 1 then cuota_sobretasa_bam_ajust else cuota_sobretasa_calc end)),
+                 case when bam_aplica = 1 then cuota_sobretasa_bam else cuota_sobretasa_calc end)),
     
-    cuota_sobretasa_0275 decimal(20,0),
-
     cuota1_concepto_calc varchar(1) as (
         case when bam_aplica = 1 then '3'
              when alza_gradual1_aplica = 1 then '2'
              else '1'
         end),
-    cuota1_concepto_ext varchar(1), -- concepto giro (1=sin beneficio, 2=alza gradual, 3=BAM)
-    cuota1_concepto varchar(1) as (coalesce(cuota1_concepto_ext, cuota1_concepto_calc)),
+
+    cuota1_concepto varchar(1) as (
+        coalesce(cuota1_concepto_ext, cuota1_concepto_calc)),
         
-    cuota1_calc decimal(20,0) as (coalesce(cuota_neta1, 0) + coalesce(cuota_adicional, 0) + coalesce(cuota_sobretasa, 0)),
-    cuota1_ext decimal(20,0),
-    cuota1 decimal(20,0) as (coalesce(cuota1_ext, cuota1_calc)),
+    cuota1_calc decimal(20,0) as (
+        coalesce(cuota_neta1, 0) + coalesce(cuota_adicional, 0) + coalesce(cuota_sobretasa, 0)),
+
+    cuota1 decimal(20,0) as (
+        coalesce(cuota1_ext, cuota1_calc)),
 
     alza_gradual2_aplica decimal(1,0) as (
         case
-            when coalesce(cuota_sin_alza_gradual, 0) <= coalesce(cuota_neta1_ext, cuota_neta1_calc) * 1.1 then 0 else 1
+            when coalesce(cuota_sin_alza_gradual, 0) <= coalesce(cuota_neta1_ext, cuota_neta1_calc) * 1.1 
+                then 0 
+                else 1
         end),
     
     cuota_neta2_calc decimal(20,0) as (
            least(cuota_sin_alza_gradual, coalesce(cuota_neta1_ext, cuota_neta1_calc) * 1.1)), 
 
-    cuota_neta2_ext decimal(20,0),
-    cuota_neta2 decimal(20,0) as (coalesce(cuota_neta2_ext, cuota_neta2_calc)),
+    cuota_neta2 decimal(20,0) as (
+        coalesce(cuota_neta2_ext, cuota_neta2_calc)),
 
     cuota2_concepto_calc varchar(1) as (
         case when bam_aplica = 1 then '3'
              when alza_gradual2_aplica = 1 then '2'
              else '1'
         end),
-    cuota2_concepto_ext varchar(1), -- concepto giro (1=sin beneficio, 2=alza gradual, 3=BAM)
-    cuota2_concepto varchar(1) as (coalesce(cuota2_concepto_ext, cuota2_concepto_calc)),
-    
-    cuota2_calc decimal(20,0) as (cuota_neta2 + coalesce(cuota_sobretasa_ext, cuota_sobretasa_calc)),
-    cuota2_ext decimal(20,0),
-    cuota2 decimal(20,0) as (coalesce(cuota2_ext, cuota2_calc)),
 
-    es_afecto decimal(1,0) as (case when cuota1 > 0 then 1 else 0 end),
-    
-    afecto int,
-    exento int,
-    
+    cuota2_concepto varchar(1) as (
+        coalesce(cuota2_concepto_ext, cuota2_concepto_calc)),
+
+    cuota2_calc decimal(20,0) as (
+        cuota_neta2 + coalesce(cuota_sobretasa_ext, cuota_sobretasa_calc)),
+
+    cuota2 decimal(20,0) as (
+        coalesce(cuota2_ext, cuota2_calc)),
+
+    es_afecto decimal(1,0) as (
+        case when cuota1 > 0 then 1 else 0 end),
+
     primary key (id_proceso, rol)
 );
 

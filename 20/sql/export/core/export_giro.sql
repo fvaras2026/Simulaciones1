@@ -15,10 +15,11 @@ select cnt.rol,
        ' ' as orden_rol,
        'cta 1' as glosa,
        eac.ano,
-       cnt.cuota_neta1 neta,
-       cnt.cuota_sobretasa_0275 sobretasa_0275,
-       cnt.cuota_sobretasa sobretasa,
-       cnt.cuota1 cuota
+       cnt.cuota_neta1 as neta,
+       -- cnt.cuota_sobretasa_0275 sobretasa_0275,
+       cnt.cuota_adicional as sobretasa_0275,
+       cnt.cuota_sobretasa as sobretasa,
+       cnt.cuota1 as cuota
   from avaluo20.v_ultima_simulacion sco
   join avaluo20.proceso sav -- proceso avaluo
         on sav.id = coalesce(sco.id_proceso_avaluo, sco.id)
@@ -34,7 +35,8 @@ select cnt.rol,
        'cta 2' as glosa,
        eac.ano as ano,
        cnt.cuota_neta2 as neta,
-       cnt.cuota_sobretasa_0275 as sobretasa_0275,
+       -- cnt.cuota_sobretasa_0275 as sobretasa_0275,
+       cnt.cuota_adicional as sobretasa_0275,
        cnt.cuota_sobretasa as sobretasa,
        cnt.cuota2 as cuota
   from avaluo20.v_ultima_simulacion sco
