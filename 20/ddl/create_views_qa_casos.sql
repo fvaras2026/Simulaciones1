@@ -137,25 +137,35 @@ select inf.situacion,
        p.fin_periodo,
        p.anulacion_sobretasa,
        p.tipo_abandono,
+
+       p.avaluo_total_anterior,
+       round(p.avaluo_total_anterior * coalesce(cam.factor_actualizacion, 1)) as avaluo_total_anterior_ajustado, -- revisar!
+       p.avaluo_exento_anterior,
+       round(p.avaluo_exento_anterior * coalesce(cam.factor_actualizacion, 1)) as avaluo_exento_anterior_ajustado, -- revisar!
+       c0.tasa1 as tasa_anterior, -- por ahora, tasa 1 (no hay habitacional!)
+       c0.cuota_sin_alza_gradual as cuota_sin_alza_gradual_anterior, -- revisar!
+       round(c0.cuota_sin_alza_gradual * coalesce(cam.factor_actualizacion, 1)) as cuota_sin_alza_gradual_anterior_ajustado, -- revisar!
+       
        p.avaluo_total,
-       round(p.avaluo_total 
-           * coalesce(cam.factor_actualizacion, 1))
-	     as avaluo_total_ajustado,
+       -- round(p.avaluo_total 
+       --     * coalesce(cam.factor_actualizacion, 1))
+	   --  as avaluo_total_ajustado,
+	   c1.avaluo_total as avaluo_total_ajustado,
        p.avaluo_exento,
-       round(p.avaluo_exento 
-           * coalesce(cam.factor_actualizacion, 1))
-	     as avaluo_exento_ajustado,
+       -- round(p.avaluo_exento 
+       --     * coalesce(cam.factor_actualizacion, 1))
+	   --   as avaluo_exento_ajustado,
+	   c1.avaluo_exento as avaluo_exento_ajustado,
 	   p.tipo_avaluo_exento,
-       t.tasa,
+       c1.tasa1 as tasa, -- por ahora, tasa 1 (no hay habitacional!)
        s.cuota_base_minima,
        coalesce(cam.factor_actualizacion, 1) as factor_actualizacion,
 
-       c0.cuota_sin_benef_alza_gradual cuota_sin_alza_gradual_anterior,
        c1.cuota_comparacion,
        c1.cuota_base,
-       c1.cuota_sin_benef_alza_gradual,
+       c1.cuota_sin_alza_gradual,
        c1.cuota_adicional,
-       c1.hay_sobretasa,
+       c1.tiene_sobretasa,
        c1.cuota_sobretasa,
        c1.cuota_neta1 neta1,
        c1.cuota_neta2 neta2,
@@ -173,16 +183,19 @@ select inf.situacion,
   join qa.predio_informe inf
         on inf.rol = p.rol
 
+  /*
   -- ojo, falta incluir tasa 0 para comunas excluidas,
   -- no basta con un or sobre t.cod_comuna, 
   -- porque recuperaria 2 filas...
   -- ademas, esto esta en duro en el query que destino = null,
   -- esto es diferente para reavaluos habitacionales
-  join avaluo20.proceso_tasa t
+  join avaluo20.proceso_tasa_2 t
         on t.id_proceso = s.id
        and t.es_final = 1
        and t.cod_comuna is null
        and t.cod_destino is null
+  */
+  
   join avaluo20.comuna c
         on c.cod_comuna = p.cod_comuna
   left join avaluo20.brtmpnosne inc

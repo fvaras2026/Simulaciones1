@@ -57,29 +57,29 @@ begin
            num_predio,
            cod_destino,
 
-           piso_avaluo_tasa1,
+           piso_avaluo_tasa1_mbase,
            tasa1,
-           piso_avaluo_tasa2,
+           piso_avaluo_tasa2_mbase,
            tasa2,
 
            actualizacion_anterior_destino,
            actualizacion_destino_contrib,
 
-           avaluo_total_anterior,
-           avaluo_exento_anterior,
-           cuota_sin_alza_gradual_anterior,
-           cuota_base_minima,
-           avaluo_total,
-           avaluo_exento,
+           avaluo_total_anterior_mbase,
+           avaluo_exento_anterior_mbase,
+           cuota_sin_alza_gradual_anterior_mbase,
+           cuota_base_minima_mbase,
+           avaluo_total_mbase,
+           avaluo_exento_mbase,
            /*
            cuota_base,
            cuota_sin_benef_alza_gradual,
            cuota_adicional_calc,
            */
            tiene_sobretasa,
-           cuota_neta_bam,
-           cuota_adicional_bam,
-           cuota_sobretasa_bam
+           cuota_neta_bam_mbase,
+           cuota_adicional_bam_mbase,
+           cuota_sobretasa_bam_mbase
            )
     select p.id_proceso,
            p.rol,
@@ -189,7 +189,7 @@ begin
            and sne.rol = p.rol 
       left join brsimsobretasa n
             on n.id_proceso = p.id_proceso
-           and n.rol = p.rol 
+           and n.rol = p.rol_actual
      where p.id_proceso = p_id_proceso
        and p.cod_comuna = p_cod_comuna
        and p.tipo not in ('BC', 'PA');

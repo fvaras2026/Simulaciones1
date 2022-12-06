@@ -1,5 +1,237 @@
 use avaluo20;
 
+-- count y avaluo linea por tipo, penultima simulacion
+select l.id_proceso,
+       l.tipo,
+       count(*) cnt,
+       sum(l.avaluo) avaluo
+  from v_ultima_simulacion s2
+  join proceso s1
+        on s1.simulacion = s2.simulacion - 1
+  join linea l
+        on l.id_proceso = s1.id
+ group by l.id_proceso,
+       l.tipo
+ order by 1, 2;
+
+-- count y avaluo linea por tipo, ultima simulacion
+select l.id_proceso,
+       l.tipo,
+       count(*) cnt,
+       sum(l.avaluo) avaluo
+  from v_ultima_simulacion s2
+  join linea l
+        on l.id_proceso = s2.id
+ group by l.id_proceso,
+       l.tipo
+ order by 1, 2;
+
+-- cambios en area homogenea
+select count(*)
+  from v_ultima_simulacion s2
+  join proceso s1
+        on s1.simulacion = s2.simulacion - 2
+  join linea l2
+        on l2.id_proceso = s2.id
+       and l2.tipo_terreno = 1
+  join linea l1
+        on l1.id_proceso = s1.id
+       and l1.rol = l2.rol
+       and l1.tipo = l2.tipo
+       and l1.num_linea = l2.num_linea
+       and l1.cod_ah <> l2.cod_ah;
+
+-- se asigna area homogenea (no tenian)
+select count(*)
+  from v_ultima_simulacion s2
+  join proceso s1
+        on s1.simulacion = s2.simulacion - 2
+  join linea l2
+        on l2.id_proceso = s2.id
+       and l2.tipo_terreno = 1
+       and l2.cod_ah is not null
+  join linea l1
+        on l1.id_proceso = s1.id
+       and l1.rol = l2.rol
+       and l1.tipo = l2.tipo
+       and l1.num_linea = l2.num_linea
+       and l1.cod_ah is null;
+
+-- se desasigna area homogenea (tenian)
+select count(*)
+  from v_ultima_simulacion s2
+  join proceso s1
+        on s1.simulacion = s2.simulacion - 2
+  join linea l2
+        on l2.id_proceso = s2.id
+       and l2.tipo_terreno = 1
+       and l2.cod_ah is null
+  join linea l1
+        on l1.id_proceso = s1.id
+       and l1.rol = l2.rol
+       and l1.tipo = l2.tipo
+       and l1.num_linea = l2.num_linea
+       and l1.cod_ah is not null;
+
+-- diferencias en coef excepcional
+select count(*)
+  from v_ultima_simulacion s2
+  join proceso s1
+        on s1.simulacion = s2.simulacion - 2
+  join linea l2
+        on l2.id_proceso = s2.id
+       and l2.tipo_terreno = 1
+  join linea l1
+        on l1.id_proceso = s1.id
+       and l1.rol = l2.rol
+       and l1.tipo = l2.tipo
+       and l1.num_linea = l2.num_linea
+       and coalesce(l1.factor_excepcion, 1) <> coalesce(l2.factor_excepcion, 1);
+
+-- diferencias en coef altura
+select count(*)
+  from v_ultima_simulacion s2
+  join proceso s1
+        on s1.simulacion = s2.simulacion - 2
+  join linea l2
+        on l2.id_proceso = s2.id
+       and l2.tipo_terreno = 1
+  join linea l1
+        on l1.id_proceso = s1.id
+       and l1.rol = l2.rol
+       and l1.tipo = l2.tipo
+       and l1.num_linea = l2.num_linea
+       and coalesce(l1.factor_altura, 1) <> coalesce(l2.factor_altura, 1);
+
+-- diferencias en coef superficie (manteniendo AH)
+select count(*)
+  from v_ultima_simulacion s2
+  join proceso s1
+        on s1.simulacion = s2.simulacion - 2
+  join linea l2
+        on l2.id_proceso = s2.id
+       and l2.tipo_terreno = 1
+  join linea l1
+        on l1.id_proceso = s1.id
+       and l1.rol = l2.rol
+       and l1.tipo = l2.tipo
+       and l1.num_linea = l2.num_linea
+       and l1.cod_ah = l2.cod_ah
+       and coalesce(l1.factor_superficie, 1) <> coalesce(l2.factor_superficie, 1);
+
+-- diferencias en avaluo (manteniendo AH y factor excepcion)
+select count(*)
+  from v_ultima_simulacion s2
+  join proceso s1
+        on s1.simulacion = s2.simulacion - 2
+  join linea l2
+        on l2.id_proceso = s2.id
+       and l2.tipo_terreno = 1
+  join linea l1
+        on l1.id_proceso = s1.id
+       and l1.rol = l2.rol
+       and l1.tipo = l2.tipo
+       and l1.num_linea = l2.num_linea
+       and l1.cod_ah = l2.cod_ah
+       and coalesce(l1.factor_excepcion, 1) = coalesce(l2.factor_excepcion)
+       and coalesce(l1.avaluo, 1) <> coalesce(l2.avaluo, 1);
+
+-- count, avaluo y avaluo exento predio por tipo, penultima simulacion
+select p.id_proceso,
+       p.tipo,
+       count(*) cnt,
+       sum(p.avaluo_total) avaluo,
+       sum(p.avaluo_exento) avaluo_exento
+  from v_ultima_simulacion s2
+  join proceso s1
+        on s1.simulacion = s2.simulacion - 2
+  join predio p
+        on p.id_proceso = s1.id
+ group by p.id_proceso,
+       p.tipo
+ order by 1, 2;
+
+-- count, avaluo y avaluo exento predio por tipo, ultima simulacion
+select p.id_proceso,
+       p.tipo,
+       count(*) cnt,
+       sum(p.avaluo_total) avaluo,
+       sum(p.avaluo_exento) avaluo_exento
+  from v_ultima_simulacion s2
+  join predio p
+        on p.id_proceso = s2.id
+ group by p.id_proceso,
+       p.tipo
+ order by 1, 2;
+
+-- diferencias en avaluo total, descartando predios con diferencias en lineas
+select p2.tipo, count(*)
+  from v_ultima_simulacion s2
+  join proceso s1
+        on s1.simulacion = s2.simulacion - 2
+  join predio p2
+        on p2.id_proceso = s2.id
+  join predio p1
+        on p1.id_proceso = s1.id
+       and p1.rol = p2.rol
+       -- and coalesce(p1.avaluo_total, 0) <> coalesce(p2.avaluo_total, 0)
+       and coalesce(p1.avaluo_exento, 0) <> coalesce(p2.avaluo_exento, 0)
+  left join (select p2.rol
+               from v_ultima_simulacion s2
+               join proceso s1
+                     on s1.simulacion = s2.simulacion - 2
+               join linea l2
+                     on l2.id_proceso = s2.id
+                    and l2.tipo_terreno = 1
+               join predio p2
+                     on p2.id_proceso = l2.id_proceso
+                    and p2.rol = l2.rol
+               join linea l1
+                     on l1.id_proceso = s1.id
+                    and l1.rol = l2.rol
+                    and l1.tipo = l2.tipo
+                    and l1.num_linea = l2.num_linea
+                    and coalesce(l1.avaluo, 1) <> coalesce(l2.avaluo, 1)
+              union
+             select bc.rol_predio 
+               from v_ultima_simulacion s2
+               join proceso s1
+                     on s1.simulacion = s2.simulacion - 2
+               join linea l2
+                     on l2.id_proceso = s2.id
+                    and l2.tipo_terreno = 1
+               join linea l1
+                     on l1.id_proceso = s1.id
+                    and l1.rol = l2.rol
+                    and l1.tipo = l2.tipo
+                    and l1.num_linea = l2.num_linea
+                    and coalesce(l1.avaluo, 1) <> coalesce(l2.avaluo, 1)
+			   join bien_comun bc
+                     on bc.id_proceso = l2.id_proceso
+                    and bc.rol_bien_comun = l2.rol
+              union
+             select p.rol_padre
+               from v_ultima_simulacion s2
+               join proceso s1
+                     on s1.simulacion = s2.simulacion - 2
+               join linea l2
+                     on l2.id_proceso = s2.id
+                    and l2.tipo_terreno = 1
+               join linea l1
+                     on l1.id_proceso = s1.id
+                    and l1.rol = l2.rol
+                    and l1.tipo = l2.tipo
+                    and l1.num_linea = l2.num_linea
+                    and coalesce(l1.avaluo, 1) <> coalesce(l2.avaluo, 1)
+			   join predio p
+                     on p.id_proceso = l2.id_proceso
+                    and p.rol = l2.rol
+                    and p.tipo = 'PA'
+				) dif
+        on dif.rol = p2.rol
+ where dif.rol is null
+ group by p2.tipo;
+          
 -- correccion de linea (factor_excepcion 0 -> 1)
 update linea
    set factor_excepcion_ext = 1
