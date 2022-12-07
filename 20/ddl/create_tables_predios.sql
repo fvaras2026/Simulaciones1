@@ -466,7 +466,7 @@ create table predio
     num_lineas_construccion int,
     rol_actual varchar(15) as (concat(cod_comuna, manzana, num_predio)),
     rol_padre varchar(15),
-    num_hijos int,
+    -- num_hijos int,
     direccion varchar(100),
     propietario varchar(100),
     rut_propietario varchar(20),

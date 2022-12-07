@@ -30,7 +30,7 @@ select l.id_proceso,
 select count(*)
   from v_ultima_simulacion s2
   join proceso s1
-        on s1.simulacion = s2.simulacion - 2
+        on s1.simulacion = s2.simulacion - 1
   join linea l2
         on l2.id_proceso = s2.id
        and l2.tipo_terreno = 1
@@ -41,11 +41,39 @@ select count(*)
        and l1.num_linea = l2.num_linea
        and l1.cod_ah <> l2.cod_ah;
 
+-- detalle cambios en area homogenea
+select c.nombre_comuna,
+       l1.manzana,
+       l1.num_predio,
+       l1.rol,
+       p.tipo,
+       l1.num_linea,
+       l1.cod_ah,
+       l2.cod_ah
+  from v_ultima_simulacion s2
+  join proceso s1
+        on s1.simulacion = s2.simulacion - 1
+  join linea l2
+        on l2.id_proceso = s2.id
+       and l2.tipo_terreno = 1
+  join comuna c
+        on c.cod_comuna = l2.cod_comuna
+  join linea l1
+        on l1.id_proceso = s1.id
+       and l1.rol = l2.rol
+       and l1.tipo = l2.tipo
+       and l1.num_linea = l2.num_linea
+       and l1.cod_ah <> l2.cod_ah
+  join predio p
+        on p.id_proceso = l2.id_proceso
+       and p.rol = l2.rol
+ order by 1, 2, 3;
+
 -- se asigna area homogenea (no tenian)
 select count(*)
   from v_ultima_simulacion s2
   join proceso s1
-        on s1.simulacion = s2.simulacion - 2
+        on s1.simulacion = s2.simulacion - 1
   join linea l2
         on l2.id_proceso = s2.id
        and l2.tipo_terreno = 1
@@ -61,7 +89,7 @@ select count(*)
 select count(*)
   from v_ultima_simulacion s2
   join proceso s1
-        on s1.simulacion = s2.simulacion - 2
+        on s1.simulacion = s2.simulacion - 1
   join linea l2
         on l2.id_proceso = s2.id
        and l2.tipo_terreno = 1
@@ -77,7 +105,7 @@ select count(*)
 select count(*)
   from v_ultima_simulacion s2
   join proceso s1
-        on s1.simulacion = s2.simulacion - 2
+        on s1.simulacion = s2.simulacion - 1
   join linea l2
         on l2.id_proceso = s2.id
        and l2.tipo_terreno = 1
@@ -88,11 +116,43 @@ select count(*)
        and l1.num_linea = l2.num_linea
        and coalesce(l1.factor_excepcion, 1) <> coalesce(l2.factor_excepcion, 1);
 
+-- detalle diferencias en coef excepcional
+select c.nombre_comuna,
+       l2.manzana,
+       l2.num_predio,
+       l2.rol,
+       case 
+           when p.tipo = 'BC' then 'bien comun' 
+           when p.tiene_bien_comun = 1 then 'copropiedad' 
+           when p.tipo = 'PA' then 'hijo' 
+           when p.tipo = 'RI' then 'individual' 
+           when p.tipo = 'RP' then 'padre' 
+           else p.tipo
+       end tipo
+  from v_ultima_simulacion s2
+  join proceso s1
+        on s1.simulacion = s2.simulacion - 1
+  join linea l2
+        on l2.id_proceso = s2.id
+       and l2.tipo_terreno = 1
+  join comuna c
+        on c.cod_comuna = l2.cod_comuna
+  join linea l1
+        on l1.id_proceso = s1.id
+       and l1.rol = l2.rol
+       and l1.tipo = l2.tipo
+       and l1.num_linea = l2.num_linea
+       and coalesce(l1.factor_excepcion, 1) <> coalesce(l2.factor_excepcion, 1)
+  join predio p
+        on p.id_proceso = l2.id_proceso
+       and p.rol = l2.rol
+ order by 1, 2, 3;
+
 -- diferencias en coef altura
 select count(*)
   from v_ultima_simulacion s2
   join proceso s1
-        on s1.simulacion = s2.simulacion - 2
+        on s1.simulacion = s2.simulacion - 1
   join linea l2
         on l2.id_proceso = s2.id
        and l2.tipo_terreno = 1
@@ -107,7 +167,7 @@ select count(*)
 select count(*)
   from v_ultima_simulacion s2
   join proceso s1
-        on s1.simulacion = s2.simulacion - 2
+        on s1.simulacion = s2.simulacion - 1
   join linea l2
         on l2.id_proceso = s2.id
        and l2.tipo_terreno = 1
@@ -120,10 +180,10 @@ select count(*)
        and coalesce(l1.factor_superficie, 1) <> coalesce(l2.factor_superficie, 1);
 
 -- diferencias en avaluo (manteniendo AH y factor excepcion)
-select count(*)
+select l1.tipo, count(*)
   from v_ultima_simulacion s2
   join proceso s1
-        on s1.simulacion = s2.simulacion - 2
+        on s1.simulacion = s2.simulacion - 1
   join linea l2
         on l2.id_proceso = s2.id
        and l2.tipo_terreno = 1
@@ -134,7 +194,48 @@ select count(*)
        and l1.num_linea = l2.num_linea
        and l1.cod_ah = l2.cod_ah
        and coalesce(l1.factor_excepcion, 1) = coalesce(l2.factor_excepcion)
-       and coalesce(l1.avaluo, 1) <> coalesce(l2.avaluo, 1);
+       and coalesce(l1.avaluo, 1) <> coalesce(l2.avaluo, 1)
+ group by l1.tipo
+ order by 1;
+
+-- detalle diferencias en avaluo (manteniendo AH y factor excepcion)
+select c.nombre_comuna,
+       l1.manzana,
+       l1.num_predio,
+       l1.rol,
+       l1.tipo,
+       l1.num_linea,
+       l1.cod_ah,
+       ah1.valor_uf,
+       l1.avaluo,
+       l2.cod_ah,
+       ah2.valor_uf,
+       l2.avaluo
+  from v_ultima_simulacion s2
+  join proceso s1
+        on s1.simulacion = s2.simulacion - 1
+  join linea l2
+        on l2.id_proceso = s2.id
+       and l2.tipo_terreno = 1
+  join comuna c
+        on c.cod_comuna = l2.cod_comuna
+  join linea l1
+        on l1.id_proceso = s1.id
+       and l1.rol = l2.rol
+       and l1.tipo = l2.tipo
+       and l1.num_linea = l2.num_linea
+       and l1.cod_ah = l2.cod_ah
+       and coalesce(l1.factor_excepcion, 1) = coalesce(l2.factor_excepcion)
+       and coalesce(l1.avaluo, 1) <> coalesce(l2.avaluo, 1)
+  left join area_homogenea ah1
+        on ah1.id_proceso = l1.id_proceso
+       and ah1.cod_comuna = l1.cod_comuna
+       and ah1.cod_ah = l1.cod_ah
+  left join area_homogenea ah2
+        on ah2.id_proceso = l2.id_proceso
+       and ah2.cod_comuna = l2.cod_comuna
+       and ah2.cod_ah = l2.cod_ah
+ order by 1, 2, 3;
 
 -- count, avaluo y avaluo exento predio por tipo, penultima simulacion
 select p.id_proceso,
@@ -144,7 +245,7 @@ select p.id_proceso,
        sum(p.avaluo_exento) avaluo_exento
   from v_ultima_simulacion s2
   join proceso s1
-        on s1.simulacion = s2.simulacion - 2
+        on s1.simulacion = s2.simulacion - 1
   join predio p
         on p.id_proceso = s1.id
  group by p.id_proceso,
@@ -168,18 +269,18 @@ select p.id_proceso,
 select p2.tipo, count(*)
   from v_ultima_simulacion s2
   join proceso s1
-        on s1.simulacion = s2.simulacion - 2
+        on s1.simulacion = s2.simulacion - 1
   join predio p2
         on p2.id_proceso = s2.id
   join predio p1
         on p1.id_proceso = s1.id
        and p1.rol = p2.rol
-       -- and coalesce(p1.avaluo_total, 0) <> coalesce(p2.avaluo_total, 0)
-       and coalesce(p1.avaluo_exento, 0) <> coalesce(p2.avaluo_exento, 0)
+       and coalesce(p1.avaluo_total, 0) <> coalesce(p2.avaluo_total, 0)
+       -- and coalesce(p1.avaluo_exento, 0) <> coalesce(p2.avaluo_exento, 0)
   left join (select p2.rol
                from v_ultima_simulacion s2
                join proceso s1
-                     on s1.simulacion = s2.simulacion - 2
+                     on s1.simulacion = s2.simulacion - 1
                join linea l2
                      on l2.id_proceso = s2.id
                     and l2.tipo_terreno = 1
@@ -196,7 +297,7 @@ select p2.tipo, count(*)
              select bc.rol_predio 
                from v_ultima_simulacion s2
                join proceso s1
-                     on s1.simulacion = s2.simulacion - 2
+                     on s1.simulacion = s2.simulacion - 1
                join linea l2
                      on l2.id_proceso = s2.id
                     and l2.tipo_terreno = 1
@@ -213,7 +314,7 @@ select p2.tipo, count(*)
              select p.rol_padre
                from v_ultima_simulacion s2
                join proceso s1
-                     on s1.simulacion = s2.simulacion - 2
+                     on s1.simulacion = s2.simulacion - 1
                join linea l2
                      on l2.id_proceso = s2.id
                     and l2.tipo_terreno = 1

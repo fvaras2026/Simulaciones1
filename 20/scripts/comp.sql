@@ -7,6 +7,7 @@ source sql/avaluo/calcula_avaluo_total.sql;
 source sql/avaluo_exento/calcula_avaluo_exento.sql;
 source sql/avaluo_exento/calcula_avaluo_exento_anterior.sql;
 source sql/avaluo_exento/calcula_factor_exencion.sql;
+source sql/catastro/cat_copia_sne.sql;
 source sql/catastro/cat_corrige_superficie_lineas.sql;
 source sql/catastro/cat_ins_bienes_comunes.sql;
 source sql/catastro/cat_ins_contribuciones.sql;
