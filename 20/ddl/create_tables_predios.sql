@@ -108,6 +108,8 @@ create table contribucion
         actualizacion_destino_contrib * avaluo_total_mbase),
     avaluo_exento decimal(20,0) as (
         actualizacion_destino_contrib * avaluo_exento_mbase),
+    cuota_anterior decimal(20,0) as (
+        actualizacion_destino_contrib * round(actualizacion_anterior_destino * cuota_anterior_mbase)),
 
     cuota_neta_bam decimal(20,0) as (
         actualizacion_destino_contrib * cuota_neta_bam_mbase),
