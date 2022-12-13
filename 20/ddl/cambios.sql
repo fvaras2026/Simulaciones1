@@ -428,3 +428,8 @@ select id,
        calcula_cuota_comparacion,
        ano_depreciacion
   from proceso;
+
+-- 12/12/2022:
+alter table contribucion add
+    cuota_anterior decimal(20,0) as (
+        actualizacion_destino_contrib * round(actualizacion_anterior_destino * cuota_anterior_mbase));
