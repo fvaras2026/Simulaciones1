@@ -433,3 +433,11 @@ select id,
 alter table contribucion add
     cuota_anterior decimal(20,0) as (
         actualizacion_destino_contrib * round(actualizacion_anterior_destino * cuota_anterior_mbase));
+
+-- 13/12/2022:
+alter table proceso
+drop column _avaluo_cambio_tasa_ext,
+drop column _avaluo_exento_hab_ext,
+drop column _avaluo_cambio_tasa_anterior,
+drop column _avaluo_exento_hab_anterior,
+change column factor_r _factor_r decimal(3,1) null;

@@ -124,7 +124,6 @@ create table proceso
     -- ipc_desde_creacion decimal(10,6) not null,
     factor_linea_terreno decimal(5,2) not null,
     factor_linea_construccion decimal(5,2) not null,
-    factor_r decimal(3,1) not null default 1,
     piso_ref decimal(3,0) not null,
     avaluo_total_anterior decimal(20,0),
     avaluo_total decimal(20,0),

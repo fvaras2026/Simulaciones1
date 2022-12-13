@@ -43,8 +43,19 @@ begin
       left join cambio_moneda cam
             on cam.moneda1 = sim.semestre_uf
            and cam.moneda2 = eac.moneda
-       set lin.valor_unitario = round(round(cal.valor_uf * sim.factor_linea_construccion * sim.uf) 
-                                      * coalesce(cam.factor_actualizacion, 1))
+      left join cambio_moneda camd -- ajuste hacia atras
+            on camd.moneda1 = eac.moneda
+           and camd.moneda2 = sim.semestre_uf
+       set lin.valor_unitario = 
+           case when camd.factor_actualizacion is not null then
+               -- ajuste hacia atras
+               round(round(cal.valor_uf * sim.factor_linea_construccion * sim.uf) 
+                     / camd.factor_actualizacion)
+           else 
+               -- ajuste hacia adelante
+               round(round(cal.valor_uf * sim.factor_linea_construccion * sim.uf) 
+                     * coalesce(cam.factor_actualizacion, 1)) 
+           end
      where lin.id_proceso = p_id_proceso
        and lin.cod_comuna = p_cod_comuna
        and lin.tipo_construccion = 1;
