@@ -63,7 +63,7 @@ select coalesce(d.situacion, 'diferente') as nombre,
        aho.factor,
        s.factor_linea_terreno,
        s.uf,
-       s.ipc_desde_creacion,
+       -- s.ipc_desde_creacion,
        l.valor_unitario,
        lc.avaluo avaluo_catastro,
        l.avaluo avaluo_simulacion
@@ -346,7 +346,8 @@ select c.nombre_comuna,
        f.factor,
        lc.factor_frente_fondo,
        l.factor_frente_fondo
- order by p.rol,
+ order by c.nombre_comuna,
+       p.rol,
        l.num_linea,
        f.inicio_cuo;
 
@@ -382,7 +383,8 @@ select 'diferente' as nombre,
        and coalesce(lc.factor_guia_terreno, 1) != coalesce(l.factor_guia_terreno, 1)
   join avaluo20.comuna c
         on c.cod_comuna = l.cod_comuna
- order by p.rol,
+ order by c.nombre_comuna,
+       p.rol,
        l.num_linea;
 
 create view v_dif_coef_superficie as
@@ -434,7 +436,8 @@ select c.nombre_comuna,
        and f.cod_comuna = l.cod_comuna
        and f.cod_ah = l.cod_ah
        and f.superficie_desde <= p.superficie_agregada
- order by p.rol,
+ order by c.nombre_comuna,
+       p.rol,
        l.num_linea,
        f.superficie_desde;
        

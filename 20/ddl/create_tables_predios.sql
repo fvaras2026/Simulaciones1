@@ -141,19 +141,29 @@ create table contribucion
                  avaluo_total
                  - greatest(avaluo_exento, coalesce(piso_avaluo_tasa2, avaluo_total)))),
 
-    cuota_sin_alza_gradual_calc decimal(20,0) as (
-        0.005 -- 0.5 para llevar el dato a semestre
-              -- 0.01 porque las tasas son porcentuales
+    cuota_sin_alza_gradual_anual_base decimal(20,0) as (
+        0.01 -- 0.01 porque las tasas son porcentuales
         * (coalesce(tasa1 * cuota_sin_alza_gradual_parte1, 0) + 
            coalesce(tasa2 * cuota_sin_alza_gradual_parte2, 0))),
+
+    cuota_sin_alza_gradual_anual decimal(20,0) as (
+        cuota_sin_alza_gradual_anual_base + mod(cuota_sin_alza_gradual_anual_base, 2)),
+
+    cuota_sin_alza_gradual_calc decimal(20,0) as (
+        0.5 * cuota_sin_alza_gradual_anual), -- 0.5 para llevar el dato a semestre
 
     cuota_sin_alza_gradual decimal(20,0) as (
         coalesce(cuota_sin_alza_gradual_ext, cuota_sin_alza_gradual_calc)),
 
-    cuota_adicional_calc decimal(20,0) as (
+    cuota_adicional_anual_base decimal(20,0) as (
           0.00025            -- factor contribucion adicional
-        * 0.5                -- cuota semestral
         * greatest(0, avaluo_total - greatest(avaluo_exento, coalesce(piso_avaluo_tasa2, 0)))),
+
+    cuota_adicional_anual decimal(20,0) as (
+        cuota_adicional_anual_base + mod(cuota_adicional_anual_base, 2)),
+
+    cuota_adicional_calc decimal(20,0) as (
+        0.5 * cuota_adicional_anual), -- 0.5 para llevar el dato a semestre
 
     cuota_sobretasa_calc decimal(20,0) as (
         case when tiene_sobretasa = 1 then cuota_sin_alza_gradual else 0 end),

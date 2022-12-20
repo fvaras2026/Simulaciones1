@@ -2,6 +2,7 @@ use avaluo20;
 
 drop view if exists v_param_reav_nohab cascade;
 drop view if exists v_param_reav_nohab_act cascade;
+drop view if exists v_proceso_param cascade;
 drop view if exists v_ultima_simulacion cascade;
 
 create view v_ultima_simulacion as
@@ -15,12 +16,15 @@ select s.*
 
 create view v_proceso_param as
 select id,
+       id_catastro,
+       id_proceso_avaluo,
        tipo,
        simulacion,
+       descripcion,
        cuota_base_minima,
        factor_linea_terreno,
        factor_linea_construccion,
-       avaluo_no_agricola_exencion_total decimal(20,0), -- monto para exencion total, ley 17.235
+       avaluo_no_agricola_exencion_total, -- monto para exencion total, ley 17.235
        uf,
        semestre_uf,
        moneda,

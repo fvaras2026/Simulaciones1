@@ -2,7 +2,11 @@ use avaluo20_stage;
 
 truncate table stg_predio_ext;
 
--- Antes de cargar BBRR_PREDIO_NACIONAL.csv, reemplazar ‘\’ por ‘ ‘. En vi: :%s/\\/ /g
+-- Antes de cargar BBRR_PREDIO_NACIONAL.csv:
+--   reemplazar ‘\’ por ‘ ‘. En vi: :%s/\\/ /g
+--   eliminar acentos en letras acentuadas (mayusculas)
+--   reemplazar eñes por enes
+--   reemplazar acentos solos por comillas simples
 
 -- load data infile 'import/predios.csv'
 load data infile 'import/catastro/BBRR_PREDIO_NACIONAL.csv'

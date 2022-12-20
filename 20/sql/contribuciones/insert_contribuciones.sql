@@ -2,8 +2,56 @@ use avaluo20;
 
 delimiter ;
 drop procedure if exists insert_contribuciones;
+drop procedure if exists insert_contribuciones_pais;
 
 delimiter //
+create 
+-- definer = jnavarro 
+procedure insert_contribuciones_pais(
+    p_id_proceso int
+)
+modifies sql data
+proc_label:
+begin
+    declare l_cod_comuna varchar(5);
+    declare l_done int default false;
+    declare l_cur_comuna cursor for
+     select cod_comuna
+       from comuna
+      order by cod_comuna;
+    declare continue handler for not found set l_done = true;
+
+    if tarea_cerrada(p_id_proceso, '0', 'insert_contribuciones_pais') then
+        leave proc_label;
+    end if;
+
+    call inicia_reinicia_tarea(p_id_proceso, '0', 'insert_contribuciones_pais');
+
+    -- TODO: averiguar si hay datos en stg_predio_csv,
+    --       si fuese asi, invocar a cat_ins_predios_comuna_csv
+    
+    open l_cur_comuna;
+    read_loop: loop
+        fetch l_cur_comuna into l_cod_comuna;
+        if l_done then
+            leave read_loop;
+        end if;
+
+        if not comuna_por_procesar(l_cod_comuna) then
+            iterate read_loop;
+        end if;
+
+        call insert_contribuciones(p_id_proceso, l_cod_comuna);
+        commit;
+    end loop;
+    
+    close l_cur_comuna;
+
+    call cierra_tarea(p_id_proceso, '0', 'insert_contribuciones_pais');
+    commit;
+end;
+//
+
 create 
 -- definer = jnavarro 
 procedure insert_contribuciones(

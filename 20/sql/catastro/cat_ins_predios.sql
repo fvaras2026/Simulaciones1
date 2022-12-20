@@ -163,6 +163,10 @@ begin
             on e.id_proceso = p_id_proceso
            and e.eac_base = p.de_cod_eac
            and e.eac = pr.eac 
+      -- left join brtmpnosne sne
+      join avaluo20.brtmpnosne sne
+            on sne.id_proceso = pr.id
+           and sne.rol = p.rol
       left join avaluo20.proceso_tasa_2 tc
             on tc.id_proceso = p_id_proceso
            and tc.es_final = 1
@@ -187,6 +191,7 @@ begin
            and rcc.manzana_cnp = p.manzana
            and rcc.num_predio_cnp = p.predio
      where p.comuna = p_cod_comuna_cnp
+       -- and (pr.procesa_solo_sne = 0 or p.rol = sne.rol)
        and p0.rol is null;
 
     call cierra_tarea(p_id_proceso, p_cod_comuna_cnp, 'cat_ins_predios_comuna');

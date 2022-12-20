@@ -2,11 +2,28 @@ use avaluo20;
 
 delimiter ;
 drop procedure if exists cat_insert;
+drop procedure if exists cat_insert_param;
 
 delimiter //
 create 
 -- definer = jnavarro 
 procedure cat_insert(
+) modifies sql data
+begin
+    declare l_simulacion int;
+    declare l_id_proceso int;
+
+    select coalesce(max(simulacion), 0) + 1
+      into l_simulacion
+      from proceso;
+
+    call cat_insert_param(l_simulacion, -1, -1, l_id_proceso);
+end;
+//
+
+create 
+-- definer = jnavarro 
+procedure cat_insert_param(
     p_simulacion int,      -- id catastro simulacion informatica
     p_id_proceso_base int, -- id proceso base
     p_id_parametros int,   -- id parametros proceso

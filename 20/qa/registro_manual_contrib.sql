@@ -156,3 +156,126 @@ select p.rol,
      where c0.rol is null;
 
 -- insert contribuciones simulacion
+    insert into contribucion(
+           id_proceso,
+           rol,
+           cod_comuna,
+           manzana,
+           num_predio,
+           cod_destino,
+
+           piso_avaluo_tasa1_mbase,
+           tasa1,
+           piso_avaluo_tasa2_mbase,
+           tasa2,
+
+           actualizacion_anterior_destino,
+           actualizacion_destino_contrib,
+
+           avaluo_total_anterior_mbase,
+           avaluo_exento_anterior_mbase,
+           cuota_sin_alza_gradual_anterior_mbase,
+           cuota_base_minima_mbase,
+           avaluo_total_mbase,
+           avaluo_exento_mbase,
+           tiene_sobretasa,
+           cuota_neta_bam_mbase,
+           cuota_adicional_bam_mbase,
+           cuota_sobretasa_bam_mbase
+           )
+    select p.id_proceso,
+           p.rol,
+           p.cod_comuna,
+           p.manzana,
+           p.num_predio,
+           p.cod_destino,
+
+           case when tc.id_proceso is not null then tc.avaluo1
+                when td.id_proceso is not null then td.avaluo1
+                else                                t.avaluo1
+           end,
+           case when tc.id_proceso is not null then tc.tasa1
+                when td.id_proceso is not null then td.tasa1
+                else                                t.tasa1
+           end,
+           case when tc.id_proceso is not null then tc.avaluo2
+                when td.id_proceso is not null then td.avaluo2
+                else                                t.avaluo2
+           end,
+           case when tc.id_proceso is not null then tc.tasa2
+                when td.id_proceso is not null then td.tasa2
+                else                                t.tasa2
+           end,
+
+           coalesce(cab.factor_actualizacion, 1), -- actualizacion_anterior_destino
+           coalesce(cam.factor_actualizacion, 1), -- actualizacion_destino_contrib
+
+           p.avaluo_total_anterior,
+           p.avaluo_exento_anterior,
+           c.cuota_sin_alza_gradual,
+           s.cuota_base_minima,
+           p.avaluo_total,
+           p.avaluo_exento,
+           case when sne.id_proceso is not null
+                 and n.id_proceso is null
+                 and p.cod_ubicacion = 'U'
+                 and not ((coalesce(p.anulacion_sobretasa, '_') like '%T%' or
+                           coalesce(p.anulacion_sobretasa, '_') like '%U%'
+                          ) 
+                          and (p.tipo = 'BC' or coalesce(p.tiene_bien_comun, 0) = 1)
+                         ) 
+                 and not ((coalesce(p.tipo_abandono, '_') like '%F%' or
+                           coalesce(p.tipo_abandono, '_') like '%S%'
+                          ) 
+                          and (coalesce(p.fin_periodo, 0) = 0 or p.fin_periodo >= e.ano * 10 + 1) -- TODO: confirmar, flexibilizar el semestre!!
+                         )
+               then 1 
+               else 0
+           end,
+           bam.contribucion_neta,
+           bam.contribucion_adicional,
+           bam.contribucion_sobretasa
+      from predio p
+      join proceso s
+            on s.id = p.id_proceso
+      join eac e
+            on e.eac = s.eac
+      join eac eb
+            on eb.eac = p.eac_base
+      left join contribucion c
+            on c.id_proceso = s.id_catastro
+           and c.rol = p.rol      
+      left join cambio_moneda cab -- cambio moneda desde eac vigente a eac destino
+            on cab.moneda1 = eb.moneda
+           and cab.moneda2 = e.moneda
+      left join cambio_moneda cam -- cambio moneda desde eac destino a moneda actual
+            on cam.moneda1 = e.moneda
+           and cam.moneda2 = s.moneda
+
+      left join proceso_tasa_2 tc
+            on tc.id_proceso = p.id_proceso
+           and tc.es_final = 1
+           and tc.cod_comuna = p.cod_comuna
+           and tc.cod_destino is null
+      left join proceso_tasa_2 td
+            on td.id_proceso = p.id_proceso
+           and td.es_final = 1
+           and td.cod_comuna is null
+           and td.cod_destino = p.cod_destino
+      left join proceso_tasa_2 t
+            on t.id_proceso = p.id_proceso
+           and t.es_final = 1
+           and t.cod_comuna is null
+           and t.cod_destino is null
+
+      left join beneficio_adulto_mayor bam
+            on bam.id_proceso = p.id_proceso
+           and bam.rol = p.rol_actual
+      left join brtmpnosne sne
+            on sne.id_proceso = p.id_proceso
+           and sne.rol = p.rol 
+      left join brsimsobretasa n
+            on n.id_proceso = p.id_proceso
+           and n.rol = p.rol 
+     where p.id_proceso = 425
+       and p.tipo not in ('BC', 'PA');

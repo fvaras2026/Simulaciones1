@@ -7,18 +7,25 @@ update linea
    and cod_excepcion_catastro = '00' 
    and factor_excepcion_catastro = 0;
 
-select l.id_proceso, l.tipo, count(*)
+select l.id_proceso, l.tipo, count(*), sum(l.avaluo)
   from linea l
- where l.id_proceso in (399, 424)
+ where l.id_proceso in (399, 425)
  group by l.id_proceso, l.tipo
  order by 1, 2;
 -- CO:   1.302
 -- TN: 148.369
 
+select l.id_proceso, l.tipo, count(*), sum(avaluo_total), sum(avaluo_exento)
+  from predio l
+ -- where l.id_proceso in (399, 416)
+ where l.id_proceso in (399, 425)
+ group by l.id_proceso, l.tipo
+ order by 1, 2;
+
 select l1.id_proceso, l1.tipo, count(*)
   from linea l1
   join linea l2
-        on l2.id_proceso = 424
+        on l2.id_proceso = 416
        and l2.rol = l1.rol
        and l2.tipo = l1.tipo
        and l2.num_linea = l1.num_linea
@@ -28,17 +35,101 @@ select l1.id_proceso, l1.tipo, count(*)
 -- CO:   1.302
 -- TN: 148.369
 
-select l1.id_proceso, l1.tipo, count(*), sum(l1.avaluo), sum(l2.avaluo)
+select l1.id_proceso, l1.tipo, count(*)
+  from predio l1
+  join predio l2
+        -- on l2.id_proceso = 416
+        on l2.id_proceso = 425
+       and l2.rol = l1.rol
+       and l2.avaluo_total <> l1.avaluo_total
+ where l1.id_proceso = 399 
+ group by l1.id_proceso, l1.tipo
+ order by 1, 2;
+
+select l1.id_proceso, l1.tipo, count(*)
   from linea l1
   join linea l2
+        -- on l2.id_proceso = 416
+        on l2.id_proceso = 425
+       and l2.rol = l1.rol
+       and l2.tipo = l1.tipo
+       and l2.num_linea = l1.num_linea
+       -- and l2.cod_ah <> l1.cod_ah
+       -- and l1.cod_ah is not null
+       -- and l2.cod_ah is null
+       and l2.cod_ah = l1.cod_ah
+       and l2.factor_excepcion = l1.factor_excepcion
+       and coalesce(l2.avaluo, 1) <> coalesce(l1.avaluo, 1)
+ where l1.id_proceso = 399 
+ group by l1.id_proceso, l1.tipo
+ order by 1, 2;
+
+select p1.tipo, count(*)
+  from predio p1
+  join predio p2
+        on p2.id_proceso = 425
+       and p2.rol = p1.rol
+       and coalesce(p2.avaluo_total, 0) <> coalesce(p1.avaluo_total, 0)
+ where p1.id_proceso = 399
+   and p1.rol not in (
+select l1.rol
+  from linea l1
+  join linea l2
+        on l2.id_proceso = 425
+       and l2.rol = l1.rol
+       and l2.tipo = l1.tipo
+       and l2.num_linea = l1.num_linea
+       and coalesce(l2.avaluo, 1) <> coalesce(l1.avaluo, 1)
+ where l1.id_proceso = 399)
+ group by p1.tipo
+ order by 1;
+
+select l1.rol, l1.tipo, l1.avaluo, l2.avaluo
+  from linea l1
+  join linea l2
+        -- on l2.id_proceso = 416
+        on l2.id_proceso = 425
+       and l2.rol = l1.rol
+       and l2.tipo = l1.tipo
+       and l2.num_linea = l1.num_linea
+       and coalesce(l2.avaluo, 0) <> coalesce(l1.avaluo, 0)
+ where l1.id_proceso = 399;
+
+select c.nombre_comuna,
+       p.manzana,
+       p.num_predio,
+       p.rol,
+       case 
+           when p.tipo = 'BC' then 'bien comun' 
+           when p.tiene_bien_comun = 1 then 'copropiedad' 
+           when p.tipo = 'PA' then 'hijo' 
+           when p.tipo = 'RI' then 'individual' 
+           when p.tipo = 'RP' then 'padre' 
+           else p.tipo
+       end tipo,
+       l1.num_linea,
+       l1.cod_ah,
+       l2.cod_ah,
+       l1.factor_superficie,
+       l2.factor_superficie
+  from predio p
+  join linea l1
+        on l1.id_proceso = p.id_proceso
+       and l1.rol = p.rol
+       and l1.tipo_terreno = 1
+  join avaluo20.comuna c
+        on c.cod_comuna = l1.cod_comuna
+  join linea l2
+        -- on l2.id_proceso = 416
         on l2.id_proceso = 424
        and l2.rol = l1.rol
        and l2.tipo = l1.tipo
        and l2.num_linea = l1.num_linea
+       -- and l2.cod_ah = l1.cod_ah
+       and l2.factor_superficie <> l1.factor_superficie
        -- and coalesce(l2.avaluo, 0) <> coalesce(l1.avaluo, 0)
- where l1.id_proceso = 399 
- group by l1.id_proceso, l1.tipo
- order by 1, 2;
+ where p.id_proceso = 399 
+ order by p.rol, l1.num_linea;
 
 -- lineas con diferencia en avaluo
 -- drop table qa.dif_lineas_avaluo;
@@ -56,7 +147,7 @@ select l0.id_proceso id_proceso_0,
        and l0.rol = l.rol
        and l0.tipo = l.tipo
        and l0.num_linea = l.num_linea
-       and coalesce(l0.avaluo, 0) <> coalesce(l.avaluo, 0);
+       and coalesce(l0.avaluo, 0) <> coalesce(l.avaluo, 0)
  where l.id_proceso = 424;
 
 alter table qa.dif_lineas_avaluo add index idx_dlin(rol, tipo, num_linea);
@@ -306,3 +397,41 @@ select c.nombre_comuna,
 fields optionally enclosed by '"' 
        terminated by ';' 
  lines terminated by '\n';
+
+select *
+  from qa.v_param;
+  
+select id_proceso, tipo, sum(avaluo_total)
+  from predio
+ where id_proceso in (399, 425)
+ group by id_proceso, tipo
+ order by 1, 2;
+
+select *
+  from prueba pr
+  join predio p
+        on p.id_proceso = 425
+       and p.rol = pr.rol;
+
+select *
+  from qa.predio_informe i
+  join avaluo20.predio p
+        on p.id_proceso = 425
+       and p.rol = i.rol;
+  
+-- 18:27:13	select *   from qa.v_casos_contribuciones LIMIT 0, 1000	Error Code: 1356. View 'qa.v_casos_contribuciones' references invalid table(s) or column(s) or function(s) or definer/invoker of view lack rights to use them	0.0022 sec
+select id from v_ultima_simulacion;
+select *
+  from qa.v_casos_contribuciones;
+
+select id_proceso,
+       rol,
+       avaluo_total,
+       avaluo_exento,
+       tasa1,
+       cuota_sin_alza_gradual
+  from contribucion
+ where id_proceso in (415, 425)
+   and rol = '032010002300092'
+ order by 1, 2;
+select * from contribucion where id_proceso = 415;

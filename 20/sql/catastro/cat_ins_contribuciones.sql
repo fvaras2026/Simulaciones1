@@ -107,11 +107,11 @@ begin
            afecto,
            exento)
     select p.id_proceso,
-           c.cnt_eac_origen,
-           coalesce(rcc.rol_cnp, c.rol_actual),
-           c.comuna_actual,
-           c.manzana_actual,
-           c.predio_actual,
+           p.eac_base,
+           p.rol,
+           p.cod_comuna,
+           p.manzana,
+           p.num_predio,
            p.cod_destino,
            case when tc.eac is not null then tc.avaluo1
                 when td.eac is not null then td.avaluo1
@@ -155,28 +155,26 @@ begin
            c.cnt_reav2_tot_pago,
            c.afecto,
            c.exento
-      from avaluo20_stage.stg_contribucion c
-      join avaluo20.predio p
-            on p.id_proceso = p_id_proceso
-           and p.rol_actual = c.rol_actual
+      from avaluo20.predio p
+      left join avaluo20_stage.stg_contribucion c
+            on c.rol_actual = p.rol_actual
       left join avaluo20_stage.stg_contribucion c0
-            on c0.rol_actual = c.rol_actual
+            on c0.rol_actual = p.rol_actual
            and c0.cnt_eac_origen > c.cnt_eac_origen
-      left join avaluo20.rol_cambio_comuna rcc
-            on rcc.rol_actual = c.rol_actual
       left join avaluo20.eac_tasa_2 tc
-            on tc.eac = c.cnt_eac_origen
-           and tc.cod_comuna = c.comuna_actual
+            on tc.eac = p.eac_base
+           and tc.cod_comuna = p.cod_comuna
            and tc.cod_destino is null
       left join avaluo20.eac_tasa_2 td
-            on td.eac = c.cnt_eac_origen
+            on td.eac = p.eac_base
            and td.cod_comuna is null
            and td.cod_destino = p.cod_destino
       left join avaluo20.eac_tasa_2 t
-            on t.eac = c.cnt_eac_origen
+            on t.eac = p.eac_base
            and t.cod_comuna is null
            and t.cod_destino is null
-     where c.comuna_actual = p_cod_comuna
+     where p.id_proceso = p_id_proceso
+       and p.cod_comuna = p_cod_comuna
        and c0.rol is null;
 
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'cat_ins_contribuciones');

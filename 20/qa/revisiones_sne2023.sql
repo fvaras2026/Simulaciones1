@@ -7,7 +7,7 @@ select l.id_proceso,
        sum(l.avaluo) avaluo
   from v_ultima_simulacion s2
   join proceso s1
-        on s1.simulacion = s2.simulacion - 1
+        on s1.simulacion = 5 -- s2.simulacion - 1
   join linea l
         on l.id_proceso = s1.id
  group by l.id_proceso,
@@ -30,7 +30,7 @@ select l.id_proceso,
 select count(*)
   from v_ultima_simulacion s2
   join proceso s1
-        on s1.simulacion = s2.simulacion - 1
+        on s1.simulacion = 5 -- s2.simulacion - 1
   join linea l2
         on l2.id_proceso = s2.id
        and l2.tipo_terreno = 1
@@ -46,13 +46,20 @@ select c.nombre_comuna,
        l1.manzana,
        l1.num_predio,
        l1.rol,
-       p.tipo,
+       case 
+           when p.tipo = 'BC' then 'bien comun' 
+           when p.tiene_bien_comun = 1 then 'copropiedad' 
+           when p.tipo = 'PA' then 'hijo' 
+           when p.tipo = 'RI' then 'individual' 
+           when p.tipo = 'RP' then 'padre' 
+           else p.tipo
+       end tipo,
        l1.num_linea,
        l1.cod_ah,
        l2.cod_ah
   from v_ultima_simulacion s2
   join proceso s1
-        on s1.simulacion = s2.simulacion - 1
+        on s1.simulacion = 5 -- s2.simulacion - 1
   join linea l2
         on l2.id_proceso = s2.id
        and l2.tipo_terreno = 1
@@ -73,7 +80,7 @@ select c.nombre_comuna,
 select count(*)
   from v_ultima_simulacion s2
   join proceso s1
-        on s1.simulacion = s2.simulacion - 1
+        on s1.simulacion = 5 -- s2.simulacion - 1
   join linea l2
         on l2.id_proceso = s2.id
        and l2.tipo_terreno = 1
@@ -85,11 +92,49 @@ select count(*)
        and l1.num_linea = l2.num_linea
        and l1.cod_ah is null;
 
+-- detalle se asigna area homogenea
+select c.nombre_comuna,
+       l1.manzana,
+       l1.num_predio,
+       l1.rol,
+       case 
+           when p.tipo = 'BC' then 'bien comun' 
+           when p.tiene_bien_comun = 1 then 'copropiedad' 
+           when p.tipo = 'PA' then 'hijo' 
+           when p.tipo = 'RI' then 'individual' 
+           when p.tipo = 'RP' then 'padre' 
+           else p.tipo
+       end tipo,
+       l1.num_linea,
+       l1.cod_ah,
+       l2.cod_ah
+  from v_ultima_simulacion s2
+  join proceso s1
+        on s1.simulacion = s2.simulacion - 1
+  join linea l2
+        on l2.id_proceso = s2.id
+       and l2.tipo_terreno = 1
+       -- and l2.cod_ah is not null
+       and l2.cod_ah is null
+  join comuna c
+        on c.cod_comuna = l2.cod_comuna
+  join linea l1
+        on l1.id_proceso = s1.id
+       and l1.rol = l2.rol
+       and l1.tipo = l2.tipo
+       and l1.num_linea = l2.num_linea
+       -- and l1.cod_ah is null
+       and l1.cod_ah is not null
+  join predio p
+        on p.id_proceso = l2.id_proceso
+       and p.rol = l2.rol
+ order by 1, 2, 3;
+
 -- se desasigna area homogenea (tenian)
 select count(*)
   from v_ultima_simulacion s2
   join proceso s1
-        on s1.simulacion = s2.simulacion - 1
+        on s1.simulacion = 5 -- s2.simulacion - 1
   join linea l2
         on l2.id_proceso = s2.id
        and l2.tipo_terreno = 1
@@ -105,7 +150,7 @@ select count(*)
 select count(*)
   from v_ultima_simulacion s2
   join proceso s1
-        on s1.simulacion = s2.simulacion - 1
+        on s1.simulacion = 5 -- s2.simulacion - 1
   join linea l2
         on l2.id_proceso = s2.id
        and l2.tipo_terreno = 1
@@ -128,7 +173,12 @@ select c.nombre_comuna,
            when p.tipo = 'RI' then 'individual' 
            when p.tipo = 'RP' then 'padre' 
            else p.tipo
-       end tipo
+       end tipo,
+       l2.num_linea,
+       l1.cod_excepcion,
+       l1.factor_excepcion,
+       l2.cod_excepcion,
+       l2.factor_excepcion
   from v_ultima_simulacion s2
   join proceso s1
         on s1.simulacion = s2.simulacion - 1
@@ -152,7 +202,7 @@ select c.nombre_comuna,
 select count(*)
   from v_ultima_simulacion s2
   join proceso s1
-        on s1.simulacion = s2.simulacion - 1
+        on s1.simulacion = 5 -- s2.simulacion - 1
   join linea l2
         on l2.id_proceso = s2.id
        and l2.tipo_terreno = 1
@@ -163,7 +213,150 @@ select count(*)
        and l1.num_linea = l2.num_linea
        and coalesce(l1.factor_altura, 1) <> coalesce(l2.factor_altura, 1);
 
+-- detalle
+select c.nombre_comuna,
+       l2.manzana,
+       l2.num_predio,
+       l2.rol,
+       case 
+           when p.tipo = 'BC' then 'bien comun' 
+           when p.tiene_bien_comun = 1 then 'copropiedad' 
+           when p.tipo = 'PA' then 'hijo' 
+           when p.tipo = 'RI' then 'individual' 
+           when p.tipo = 'RP' then 'padre' 
+           else p.tipo
+       end tipo,
+       l2.num_linea,
+       l2.cod_ah,
+       l1.factor_altura,
+       l2.factor_altura
+  from v_ultima_simulacion s2
+  join proceso s1
+        on s1.simulacion = s2.simulacion - 1
+  join linea l2
+        on l2.id_proceso = s2.id
+       and l2.tipo_terreno = 1
+  join linea l1
+        on l1.id_proceso = s1.id
+       and l1.rol = l2.rol
+       and l1.tipo = l2.tipo
+       and l1.num_linea = l2.num_linea
+       and coalesce(l1.factor_altura, 1) <> coalesce(l2.factor_altura, 1)
+  join predio p
+        on p.id_proceso = l2.id_proceso
+       and p.rol = l2.rol
+  join comuna c
+        on c.cod_comuna = l2.cod_comuna;
+
 -- diferencias en coef superficie (manteniendo AH)
+select count(*)
+  from v_ultima_simulacion s2
+  join proceso s1
+        on s1.simulacion = 5 -- s2.simulacion - 1
+  join linea l2
+        on l2.id_proceso = s2.id
+       and l2.tipo_terreno = 1
+  join linea l1
+        on l1.id_proceso = s1.id
+       and l1.rol = l2.rol
+       and l1.tipo = l2.tipo
+       and l1.num_linea = l2.num_linea
+       and l1.cod_ah = l2.cod_ah
+       and coalesce(l1.factor_superficie, 1) <> coalesce(l2.factor_superficie, 1);
+
+-- detalle
+select c.nombre_comuna,
+       l2.manzana,
+       l2.num_predio,
+       l2.rol,
+       case 
+           when p.tipo = 'BC' then 'bien comun' 
+           when p.tiene_bien_comun = 1 then 'copropiedad' 
+           when p.tipo = 'PA' then 'hijo' 
+           when p.tipo = 'RI' then 'individual' 
+           when p.tipo = 'RP' then 'padre' 
+           else p.tipo
+       end tipo,
+       l2.num_linea,
+       l2.cod_ah,
+       l1.factor_superficie,
+       l2.factor_superficie
+  from v_ultima_simulacion s2
+  join proceso s1
+        on s1.simulacion = s2.simulacion - 1
+  join linea l2
+        on l2.id_proceso = s2.id
+       and l2.tipo_terreno = 1
+  join linea l1
+        on l1.id_proceso = s1.id
+       and l1.rol = l2.rol
+       and l1.tipo = l2.tipo
+       and l1.num_linea = l2.num_linea
+       and l1.cod_ah = l2.cod_ah
+       and coalesce(l1.factor_superficie, 1) <> coalesce(l2.factor_superficie, 1)
+  join predio p
+        on p.id_proceso = l2.id_proceso
+       and p.rol = l2.rol
+  join comuna c
+        on c.cod_comuna = l2.cod_comuna
+ order by c.nombre_comuna,
+       p.rol;
+
+-- diferencias en coef frente fondo
+select count(*)
+  from v_ultima_simulacion s2
+  join proceso s1
+        on s1.simulacion = 5 -- s2.simulacion - 1
+  join linea l2
+        on l2.id_proceso = s2.id
+       and l2.tipo_terreno = 1
+  join linea l1
+        on l1.id_proceso = s1.id
+       and l1.rol = l2.rol
+       and l1.tipo = l2.tipo
+       and l1.num_linea = l2.num_linea
+       and l1.cod_ah = l2.cod_ah
+       and coalesce(l1.factor_frente_fondo, 1) <> coalesce(l2.factor_frente_fondo, 1);
+
+-- detalle
+select c.nombre_comuna,
+       l2.manzana,
+       l2.num_predio,
+       l2.rol,
+       case 
+           when p.tipo = 'BC' then 'bien comun' 
+           when p.tiene_bien_comun = 1 then 'copropiedad' 
+           when p.tipo = 'PA' then 'hijo' 
+           when p.tipo = 'RI' then 'individual' 
+           when p.tipo = 'RP' then 'padre' 
+           else p.tipo
+       end tipo,
+       l2.num_linea,
+       l2.cod_ah,
+       l1.factor_guia_terreno,
+       l2.factor_guia_terreno
+  from v_ultima_simulacion s2
+  join proceso s1
+        on s1.simulacion = 5 -- s2.simulacion - 1
+  join linea l2
+        on l2.id_proceso = s2.id
+       and l2.tipo_terreno = 1
+  join linea l1
+        on l1.id_proceso = s1.id
+       and l1.rol = l2.rol
+       and l1.tipo = l2.tipo
+       and l1.num_linea = l2.num_linea
+       and l1.cod_ah = l2.cod_ah
+       and coalesce(l1.factor_guia_terreno, 1) <> coalesce(l2.factor_guia_terreno, 1)
+  join predio p
+        on p.id_proceso = l2.id_proceso
+       and p.rol = l2.rol
+  join comuna c
+        on c.cod_comuna = l2.cod_comuna
+ order by c.nombre_comuna,
+       p.rol;
+
+-- diferencias en coef guia terreno
 select count(*)
   from v_ultima_simulacion s2
   join proceso s1
@@ -176,11 +369,26 @@ select count(*)
        and l1.rol = l2.rol
        and l1.tipo = l2.tipo
        and l1.num_linea = l2.num_linea
-       and l1.cod_ah = l2.cod_ah
-       and coalesce(l1.factor_superficie, 1) <> coalesce(l2.factor_superficie, 1);
+       -- and l1.cod_ah = l2.cod_ah
+       and coalesce(l1.factor_guia_terreno, 1) <> coalesce(l2.factor_guia_terreno, 1);
 
--- diferencias en avaluo (manteniendo AH y factor excepcion)
-select l1.tipo, count(*)
+-- detalle
+select c.nombre_comuna,
+       l2.manzana,
+       l2.num_predio,
+       l2.rol,
+       case 
+           when p.tipo = 'BC' then 'bien comun' 
+           when p.tiene_bien_comun = 1 then 'copropiedad' 
+           when p.tipo = 'PA' then 'hijo' 
+           when p.tipo = 'RI' then 'individual' 
+           when p.tipo = 'RP' then 'padre' 
+           else p.tipo
+       end tipo,
+       l2.num_linea,
+       l2.cod_ah,
+       l1.factor_guia_terreno,
+       l2.factor_guia_terreno
   from v_ultima_simulacion s2
   join proceso s1
         on s1.simulacion = s2.simulacion - 1
@@ -193,9 +401,88 @@ select l1.tipo, count(*)
        and l1.tipo = l2.tipo
        and l1.num_linea = l2.num_linea
        and l1.cod_ah = l2.cod_ah
-       and coalesce(l1.factor_excepcion, 1) = coalesce(l2.factor_excepcion)
-       and coalesce(l1.avaluo, 1) <> coalesce(l2.avaluo, 1)
+       and coalesce(l1.factor_guia_terreno, 1) <> coalesce(l2.factor_guia_terreno, 1)
+  join predio p
+        on p.id_proceso = l2.id_proceso
+       and p.rol = l2.rol
+  join comuna c
+        on c.cod_comuna = l2.cod_comuna
+ order by c.nombre_comuna,
+       p.rol;
+
+-- diferencias en avaluo (manteniendo AH y factor excepcion)
+select l1.tipo, count(*)
+  from v_ultima_simulacion s2
+  join proceso s1
+        on s1.simulacion = 5 -- s2.simulacion - 1
+  join linea l2
+        on l2.id_proceso = s2.id
+       and l2.tipo_terreno = 1
+  join linea l1
+        on l1.id_proceso = s1.id
+       and l1.rol = l2.rol
+       and l1.tipo = l2.tipo
+       and l1.num_linea = l2.num_linea
+       and l1.cod_ah = l2.cod_ah
+       and l1.superficie = l2.superficie
+       and coalesce(l1.factor_altura, 1) = coalesce(l2.factor_altura, 1)
+       and coalesce(l1.factor_excepcion, 1) = coalesce(l2.factor_excepcion, 1)
+       and coalesce(l1.factor_frente_fondo, 1) = coalesce(l2.factor_frente_fondo, 1)
+       and coalesce(l1.factor_guia_terreno, 1) = coalesce(l2.factor_guia_terreno, 1)
+       and coalesce(l1.factor_superficie, 1) = coalesce(l2.factor_superficie, 1)
+       and coalesce(l1.avaluo, 0) <> coalesce(l2.avaluo, 0)
+       -- and l1.valor_unitario = l2.valor_unitario
+       -- and abs(l2.avaluo - l1.avaluo) / l1.avaluo > 0.001
+  join area_homogenea ah1
+        on ah1.id_proceso = l1.id_proceso
+       and ah1.cod_comuna = l1.cod_comuna
+       and ah1.cod_ah = l1.cod_ah
+  join area_homogenea ah2
+        on ah2.id_proceso = l2.id_proceso
+       and ah2.cod_comuna = l2.cod_comuna
+       and ah2.cod_ah = l2.cod_ah
+       and ah2.valor_uf = ah1.valor_uf
  group by l1.tipo
+ order by 1;
+
+-- diferencias en avaluo
+select l1.rol,
+       l1.num_linea,
+       l1.valor_unitario,
+       l2.valor_unitario,
+       l1.avaluo,
+       l2.avaluo,
+       (l2.avaluo - l1.avaluo) / l1.avaluo variacion
+  from v_ultima_simulacion s2
+  join proceso s1
+        on s1.simulacion = s2.simulacion - 1
+  join linea l2
+        on l2.id_proceso = s2.id
+       and l2.tipo_terreno = 1
+  join linea l1
+        on l1.id_proceso = s1.id
+       and l1.rol = l2.rol
+       and l1.tipo = l2.tipo
+       and l1.num_linea = l2.num_linea
+       and l1.cod_ah = l2.cod_ah
+       and l1.superficie = l2.superficie
+       and coalesce(l1.factor_altura, 1) = coalesce(l2.factor_altura, 1)
+       and coalesce(l1.factor_excepcion, 1) = coalesce(l2.factor_excepcion, 1)
+       and coalesce(l1.factor_frente_fondo, 1) = coalesce(l2.factor_frente_fondo, 1)
+       and coalesce(l1.factor_guia_terreno, 1) = coalesce(l2.factor_guia_terreno, 1)
+       and coalesce(l1.factor_superficie, 1) = coalesce(l2.factor_superficie, 1)
+       and coalesce(l1.avaluo, 0) <> coalesce(l2.avaluo, 0)
+       -- and abs(l2.valor_unitario - l2.valor_unitario) > 1
+       -- and abs(l2.avaluo - l1.avaluo) / l1.avaluo > 0.001
+  join area_homogenea ah1
+        on ah1.id_proceso = l1.id_proceso
+       and ah1.cod_comuna = l1.cod_comuna
+       and ah1.cod_ah = l1.cod_ah
+  join area_homogenea ah2
+        on ah2.id_proceso = l2.id_proceso
+       and ah2.cod_comuna = l2.cod_comuna
+       and ah2.cod_ah = l2.cod_ah
+       and ah2.valor_uf = ah1.valor_uf
  order by 1;
 
 -- detalle diferencias en avaluo (manteniendo AH y factor excepcion)
@@ -245,7 +532,7 @@ select p.id_proceso,
        sum(p.avaluo_exento) avaluo_exento
   from v_ultima_simulacion s2
   join proceso s1
-        on s1.simulacion = s2.simulacion - 1
+        on s1.simulacion = 5 -- s2.simulacion - 1
   join predio p
         on p.id_proceso = s1.id
  group by p.id_proceso,
@@ -607,3 +894,164 @@ select c.nombre_comuna,
 fields optionally enclosed by '"' 
        terminated by ';' 
  lines terminated by '\n';
+
+select max(id) from proceso;
+
+select pre.cod_comuna,
+       pre.manzana,
+       pre.num_predio,
+       coalesce(cct.cuota2_concepto, ' ') concepto_ant,
+       coalesce(cnt.cuota1_concepto, cnt.cuota1_concepto_calc, ' ') concepto1,
+       coalesce(cnt.cuota2_concepto, cnt.cuota2_concepto_calc, ' ') concepto2       
+  from proceso s
+  join predio pre
+        on pre.id_proceso = s.id
+  join avaluo20.contribucion cnt -- contribuciones simulacion
+        on cnt.id_proceso = s.id
+       and cnt.rol = pre.rol
+  left join avaluo20.contribucion cct -- contribuciones catastro (vigente)
+        on cct.id_proceso = s.id_catastro
+       and cct.rol = pre.rol
+ where s.id = 437
+   and cct.cuota2_concepto is null;
+
+select *
+  from qa.v_param;
+  
+select prc.id_proceso,
+       pre.id_proceso,
+       prc.rol,
+       prc.cod_ah,
+       pre.cod_ah
+  from avaluo20.proceso_export exp
+  join avaluo20.proceso sco -- proceso contribuciones
+        on sco.id = exp.id_proceso
+  join avaluo20.proceso sav -- proceso avaluo
+        on sav.id = coalesce(sco.id_proceso_avaluo, sco.id)
+  join avaluo20.eac 
+        on eac.eac = sav.eac
+  join avaluo20.predio pre
+        on pre.id_proceso = sav.id
+       and pre.ano_vigencia_desde < eac.ano
+       and pre.cod_comuna = '05406'
+       and pre.manzana = '00005'
+       and pre.num_predio = '00015'
+  join avaluo20.predio prc -- predio anterior (catastro)
+        on prc.id_proceso = sco.id_catastro
+       and prc.rol = pre.rol
+ where sco.id = 437
+   -- and prc.cod_ah is not null
+   ;
+   
+select prc.id_proceso,
+       pre.id_proceso,
+       prc.rol,
+       prc.cod_ah,
+       pre.cod_ah
+  from avaluo20.proceso_export exp
+  join avaluo20.proceso pro
+        on pro.id = exp.id_proceso
+  join avaluo20.predio pre
+        on pre.id_proceso = pro.id
+       -- and pre.ano_vigencia_desde < eac.ano
+  join avaluo20.predio prc -- predio catastro
+        on prc.id_proceso = pro.id_catastro
+       and prc.rol = pre.rol
+  join avaluo20.eac eaa -- eac anterior
+        on eaa.eac = prc.eac_base
+  left join avaluo20.comuna cmn
+        on cmn.cod_comuna = pre.cod_comuna
+  left join avaluo20.direccion_regional dre
+        on dre.cod_direccion_regional = cmn.cod_direccion_regional
+  left join avaluo20.destino dep 
+        on dep.cod_destino = pre.cod_destino
+  left join avaluo20.caso_excepcional cex
+        on cex.cod_excepcion = pre.cod_excepcion
+  left join avaluo20.contribucion cnt
+        on cnt.id_proceso = pro.id 
+       and cnt.rol = pre.rol 
+  left join avaluo20.cambio_moneda cma -- cambio moneda anterior
+        on cma.moneda1 = eaa.moneda
+       and cma.moneda2 = pro.moneda
+  left join avaluo20.cambio_moneda cms -- cambio moneda simulado
+        on cms.moneda1 = eac.moneda
+       and cms.moneda2 = pro.moneda
+
+  left join avaluo20.bien_comun bc1
+        on bc1.id_proceso = pro.id
+       and bc1.rol_predio = pre.rol
+  left join avaluo20.predio b1
+        on b1.id_proceso = pro.id
+       and b1.rol = bc1.rol_bien_comun
+       and b1.tipo = 'BC'
+  left join avaluo20.bien_comun bc1p
+        on bc1p.id_proceso = pro.id
+       and bc1p.rol_predio = pre.rol
+       and bc1p.rol_bien_comun < bc1.rol_bien_comun
+
+  left join avaluo20.bien_comun bc2
+        on bc2.id_proceso = pro.id
+       and bc2.rol_predio = pre.rol
+       and bc2.rol_bien_comun > bc1.rol_bien_comun
+  left join avaluo20.predio b2
+        on b2.id_proceso = pro.id
+       and b2.rol = bc2.rol_bien_comun
+       and b2.tipo = 'BC'
+  left join avaluo20.bien_comun bc2p
+        on bc2p.id_proceso = pro.id
+       and bc2p.rol_predio = pre.rol
+       and bc2p.rol_bien_comun <> bc1.rol_bien_comun
+       and bc2p.rol_bien_comun < bc2.rol_bien_comun
+
+ where bc1p.rol_bien_comun is null
+   and bc2p.rol_bien_comun is null
+;
+   
+select * from comuna where nombre_comuna = 'ZAPALLAR';
+
+select id_proceso,
+       rol,
+       tipo,
+       tiene_bien_comun,
+       cod_ah_anterior,
+       cod_ah,
+       round(avaluo_terreno_anterior * 1.071) av_terreno_anterior,
+       avaluo_terreno,
+       avaluo_bienes_comunes,
+       avaluo_total_anterior,
+       avaluo_total
+  from predio
+ where id_proceso in (437)
+   and cod_comuna = '05204'
+   and manzana = '00328'
+   and num_predio = '00031' -- in ('00021', '00031', '00044', '00047')
+ order by 1;
+
+select *
+  from bien_comun
+ where id_proceso = 437
+   and rol_predio in ('052040032800021', '052040032800031', '052040032800044', '052040032800047');
+ 
+select /* id_proceso,
+       rol,
+       tipo,
+       num_linea,
+       -- avaluo_anterior,
+       avaluo */
+       *
+  from linea
+ where id_proceso in (436, 437)
+   and cod_comuna = '05204'
+   and manzana = '00328'
+   and num_predio = '00031'
+ order by 1;
+
+select id_proceso,
+       rol,
+       avaluo
+  from linea
+ where id_proceso in (437)
+   and cod_comuna = '05204'
+   and manzana = '00328'
+   and num_predio = '00021'
+ order by 1;

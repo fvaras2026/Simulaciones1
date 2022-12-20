@@ -17,6 +17,7 @@ select p.id,
        p.uf,
        p.semestre_uf,
        p.moneda,
+       t.tasa1,
     
        p.procesa_solo_setup,
        p.procesa_solo_sne,
@@ -59,6 +60,11 @@ select p.id,
   from proceso p
   join eac
         on eac.eac = p.eac
+  left join proceso_tasa_2 t
+        on t.id_proceso = p.id
+       and t.cod_destino is null
+       and t.cod_comuna is null
+       and t.es_final = 1
   left join (select id_proceso, count(*) cnt from area_homogenea group by id_proceso) ah 
         on ah.id_proceso = p.id
   /*
