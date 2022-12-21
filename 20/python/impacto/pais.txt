@@ -34,83 +34,83 @@
 034|Predios con alza gradual 2023-2                   |{b}|{impacto.cnt_con_alza_gradual_2}|{b3}|
 035|Contribucion neta con alza gradual 2023-2         |{impacto.contrib_neta_vigente_con_ag2}|{impacto.contrib_neta_con_ag2}|{b3}|
 036|Predios con alza gradual al 2026-2                |{b}|{b}|{b3}|
-037|Perdida por alza gradual 2023-1                   |{b}|0|{b3}|
-038|Perdida por alza gradual 2023-2                   |{b}|0|{b3}|
-039|Monto perdida por alza gradual 2023 (39)          |{b}|0|{b3}|
+037|Perdida por alza gradual 2023-1                   |{b}|                    0|{b3}|
+038|Perdida por alza gradual 2023-2                   |{b}|                    0|{b3}|
+039|Monto perdida por alza gradual 2023 (39)          |{b}|                    0|{b3}|
 040|Monto perdida total por alza gradual (2023-2026)  |{b}|{b}|{b3}|
-041|Predios que mantienen contribucion neta           |{b}|0|{b3}|
-042|Contrib. neta sin alza gradual                    |{b}|0|{b3}|
-043|Predios sube contribucion neta                    |{b}|0|{b3}|
-044|Predios sube contribucion neta sin alza gradual   |{b}|0|{b3}|
-045|Predios no contemplan alza gradual                |{b}|0|{b3}|
-046|Monto sube contribucion neta                      |{b}|0|{b3}|
-047|Monto sube contribucion neta sin alza gradual     |{b}|0|{b3}|
-048|Predios bajan contribucion neta                   |{b}|0|{b3}|
-049|Monto bajan contribucion neta                     |{b}|0|{b3}|
-050|Monto bajan contribucion neta sin AG              |{b}|0|{b3}|
-051|Promedio contribucion mts2 ($/m2)                 |0|0|{b3}|
-052|Avaluo total (52)                                 |0|0|{b3}|
-053|Cantidad de predios                               |0|0|{b3}|
-054|Avaluo Total                                      |0|0|{b3}|
-055|Avaluo Terreno                                    |0|0|{b3}|
+041|Predios que mantienen contribucion neta           |{b}|                    0|{b3}|
+042|Contrib. neta sin alza gradual                    |{b}|                    0|{b3}|
+043|Predios sube contribucion neta                    |{b}|                    0|{b3}|
+044|Predios sube contribucion neta sin alza gradual   |{b}|                    0|{b3}|
+045|Predios no contemplan alza gradual                |{b}|                    0|{b3}|
+046|Monto sube contribucion neta                      |{b}|                    0|{b3}|
+047|Monto sube contribucion neta sin alza gradual     |{b}|                    0|{b3}|
+048|Predios bajan contribucion neta                   |{b}|                    0|{b3}|
+049|Monto bajan contribucion neta                     |{b}|                    0|{b3}|
+050|Monto bajan contribucion neta sin AG              |{b}|                    0|{b3}|
+051|Promedio contribucion mts2 ($/m2)                 |                    0|                    0|{b3}|
+052|Avaluo total (52)                                 |                    0|                    0|{b3}|
+053|Cantidad de predios                               |                    0|                    0|{b3}|
+054|Avaluo Total                                      |                    0|                    0|{b3}|
+055|Avaluo Terreno                                    |                    0|                    0|{b3}|
 056|Avaluo construccion                               |{b}|{b}|{b3}|
 057|Predios sin variacion de avaluo                   |{b}|{b}|{b3}|
-058|Contribucion neta                                 |{b}|0|{b3}|
-059|Contribucion neta comparacion                     |0|0|{b3}|
-060|Recargo 0025%                                     |{b}|0|{b3}|
-061|Sobretasa SNE                                     |{b}|0|{b3}|
-062|Contribucion Total                                |{b}|0|{b3}|
-063|Total de predios  (63)                            |0|0|{b3}|
-064|Predios por perdida de exencion pleno derecho     |{b}|0|{b3}|
-065|Predios por perdida de otras exenciones           |{b}|0|{b3}|
-066|Predios afectos                                   |{b}|0|{b3}|
-067|Predios exentos                                   |0|{b}|{b3}|
-068|Predios con sobretasa SNE                         |{b}|0|{b3}|
-069|Contrib. neta promedio                            |{b}|0|{b3}|
-070|Contrib. total promedio                           |{b}|0|{b3}|
-071|Cantidad predios con alza gradual 2022-1          |{b}|0|{b3}|
-072|Contrib. con alza gradual 2022-1                  |{b}|0|{b3}|
-073|Predios con alza gradual 2022-2                   |{b}|0|{b3}|
-074|Contribucion neta con alza gradual 2022-2         |{b}|0|{b3}|
-075|Predios con alza gradual al 2025-2                |{b}|0|{b3}|
-076|Perdida por alza gradual al 2022-1                |{b}|0|{b3}|
-077|Perdida por alza gradual al 2022-2                |{b}|0|{b3}|
-078|Perdida total agno 2022                           |{b}|0|{b3}|
-079|Perdida total por AG 2022-1 al 2025-2             |{b}|0|{b3}|
-080|Contrib. neta sin alza gradual                    |{b}|0|{b3}|
-081|Avaluo Total                                      |0|0|{b3}|
-082|Cantidad de predios                               |0|0|{b3}|
+058|Contribucion neta                                 |{b}|                    0|{b3}|
+059|Contribucion neta comparacion                     |                    0|                    0|{b3}|
+060|Recargo 0025%                                     |{b}|                    0|{b3}|
+061|Sobretasa SNE                                     |{b}|                    0|{b3}|
+062|Contribucion Total                                |{b}|                    0|{b3}|
+063|Total de predios  (63)                            |                    0|                    0|{b3}|
+064|Predios por perdida de exencion pleno derecho     |{b}|                    0|{b3}|
+065|Predios por perdida de otras exenciones           |{b}|                    0|{b3}|
+066|Predios afectos                                   |{b}|                    0|{b3}|
+067|Predios exentos                                   |                    0|{b}|{b3}|
+068|Predios con sobretasa SNE                         |{b}|                    0|{b3}|
+069|Contrib. neta promedio                            |{b}|                    0|{b3}|
+070|Contrib. total promedio                           |{b}|                    0|{b3}|
+071|Cantidad predios con alza gradual 2022-1          |{b}|                    0|{b3}|
+072|Contrib. con alza gradual 2022-1                  |{b}|                    0|{b3}|
+073|Predios con alza gradual 2022-2                   |{b}|                    0|{b3}|
+074|Contribucion neta con alza gradual 2022-2         |{b}|                    0|{b3}|
+075|Predios con alza gradual al 2025-2                |{b}|                    0|{b3}|
+076|Perdida por alza gradual al 2022-1                |{b}|                    0|{b3}|
+077|Perdida por alza gradual al 2022-2                |{b}|                    0|{b3}|
+078|Perdida total agno 2022                           |{b}|                    0|{b3}|
+079|Perdida total por AG 2022-1 al 2025-2             |{b}|                    0|{b3}|
+080|Contrib. neta sin alza gradual                    |{b}|                    0|{b3}|
+081|Avaluo Total                                      |                    0|                    0|{b3}|
+082|Cantidad de predios                               |                    0|                    0|{b3}|
 083|Predios con asignaciones de exenciones            |{b}|{b}|{b3}|
-084|Contribucion total                                |0|{b}|{b3}|
-085|Avaluo total                                      |0|0|{b3}|
-086|Avaluo terreno                                    |0|0|{b3}|
-087|Avaluo construccion                               |0|0|{b3}|
+084|Contribucion total                                |                    0|{b}|{b3}|
+085|Avaluo total                                      |                    0|                    0|{b3}|
+086|Avaluo terreno                                    |                    0|                    0|{b3}|
+087|Avaluo construccion                               |                    0|                    0|{b3}|
 088|Predios sin variacion de avaluo                   |{b}|{b}|{b3}|
-089|Contribucion neta                                 |0|0|{b3}|
-090|Contribucion neta comparacion (90)                |0|0|{b3}|
-091|Recargo 0025%                                     |0|0|{b3}|
-092|Sobretasa SNE                                     |0|0|{b3}|
-093|Contribucion Total                                |0|0|{b3}|
-094|Total de predios                                  |0|0|{b3}|
-095|Predios con sobretasa SNE                         |0|0|{b3}|
-096|Contrib. neta promedio                            |0|0|{b3}|
-097|Contrib. total promedio (97)                      |0|0|{b3}|
-098|perdida por AG 2022-1                             |{b}|0|{b3}|
-099|perdida por AG 2022-2 (99)                        |{b}|0|{b3}|
-100|perdida por AG agno 2022                          |{b}|0|{b3}|
+089|Contribucion neta                                 |                    0|                    0|{b3}|
+090|Contribucion neta comparacion (90)                |                    0|                    0|{b3}|
+091|Recargo 0025%                                     |                    0|                    0|{b3}|
+092|Sobretasa SNE                                     |                    0|                    0|{b3}|
+093|Contribucion Total                                |                    0|                    0|{b3}|
+094|Total de predios                                  |                    0|                    0|{b3}|
+095|Predios con sobretasa SNE                         |                    0|                    0|{b3}|
+096|Contrib. neta promedio                            |                    0|                    0|{b3}|
+097|Contrib. total promedio (97)                      |                    0|                    0|{b3}|
+098|perdida por AG 2022-1                             |{b}|                    0|{b3}|
+099|perdida por AG 2022-2 (99)                        |{b}|                    0|{b3}|
+100|perdida por AG agno 2022                          |{b}|                    0|{b3}|
 101|predios mantienen contrib. neta                   |{b}|{b}|{b3}|
-102|predios suben neta                                |{b}|0|{b3}|
-103|predios suben neta sin AG                         |{b}|0|{b3}|
-104|Monto suben neta                                  |{b}|0|{b3}|
-105|Monto suben neta sin AG                           |{b}|0|{b3}|
-106| Predios bajan Contrib neta                       |{b}|0|{b3}|
-107| Contribucion  bajan neta (107)                   |{b}|0|{b3}|
+102|predios suben neta                                |{b}|                    0|{b3}|
+103|predios suben neta sin AG                         |{b}|                    0|{b3}|
+104|Monto suben neta                                  |{b}|                    0|{b3}|
+105|Monto suben neta sin AG                           |{b}|                    0|{b3}|
+106| Predios bajan Contrib neta                       |{b}|                    0|{b3}|
+107| Contribucion  bajan neta (107)                   |{b}|                    0|{b3}|
 108|Contrib. mantienen neta                           |{b}|{b}|{b3}|
-109|Cantidad Predios con AG 2022-1                    |{b}|0|{b3}|
-110|Contribucion con AG 2022-1                        |{b}|0|{b3}|
-111|Cantidad Predios con AG 2022-2                    |{b}|0|{b3}|
-112|Contribucion con AG 2022-2                        |{b}|0|{b3}|
-113|Perdida total por AG (2022-1 2025-2)              |{b}|0|{b3}|
+109|Cantidad Predios con AG 2022-1                    |{b}|                    0|{b3}|
+110|Contribucion con AG 2022-1                        |{b}|                    0|{b3}|
+111|Cantidad Predios con AG 2022-2                    |{b}|                    0|{b3}|
+112|Contribucion con AG 2022-2                        |{b}|                    0|{b3}|
+113|Perdida total por AG (2022-1 2025-2)              |{b}|                    0|{b3}|
 114|Predios con BAM                                   |{b}|{b}|{b3}|
 115|Contrib. neta BAM                                 |{b}|{b}|{b3}|
 116|Nro Predio con contrib menor a BAM (116)          |{b}|{b}|{b3}|

@@ -45,15 +45,15 @@ select s.id,
        sum(p.avaluo_total_anterior) av_total_vigente,               -- fila 12, vigente
        sum(p.avaluo_total) av_total,                                -- fila 12, reavaluo, con error 0.00000015% en prueba
        sum(p.avaluo_terreno_anterior) av_terreno_vigente,           -- fila 13, vigente
-       sum(p.avaluo_terreno) av_terreno,                            -- fila 13, reavaluo
+       sum(coalesce(p.avaluo_terreno_partes, p.avaluo_terreno)) av_terreno,                            -- fila 13, reavaluo
        sum(p.avaluo_construccion_anterior) av_construccion_vigente, -- fila 14, vigente
-       sum(p.avaluo_construccion) av_construccion,                  -- fila 14, reavaluo
+       sum(coalesce(p.avaluo_construccion_partes, p.avaluo_construccion)) av_construccion,                  -- fila 14, reavaluo
        sum(round(coalesce(cam.factor_actualizacion, 1) * p.avaluo_total_anterior)) av_total_vigente_ajust,               -- avaluo vigente ajustado
        sum(round(coalesce(cam.factor_actualizacion, 1) * p.avaluo_total)) av_total_ajust,                                -- reavaluo ajustado
        sum(round(coalesce(cam.factor_actualizacion, 1) * p.avaluo_terreno_anterior)) av_terreno_vigente_ajust,           -- avaluo terreno vigente ajustado
-       sum(round(coalesce(cam.factor_actualizacion, 1) * p.avaluo_terreno)) av_terreno_ajust,                            -- reavaluo terreno ajustado
+       sum(round(coalesce(cam.factor_actualizacion, 1) * coalesce(p.avaluo_terreno_partes, p.avaluo_terreno))) av_terreno_ajust,                            -- reavaluo terreno ajustado
        sum(round(coalesce(cam.factor_actualizacion, 1) * p.avaluo_construccion_anterior)) av_construccion_vigente_ajust, -- avaluo construccion vigente ajustado
-       sum(round(coalesce(cam.factor_actualizacion, 1) * p.avaluo_construccion)) av_construccion_ajust,                  -- reavaluo construccion ajustado
+       sum(round(coalesce(cam.factor_actualizacion, 1) * coalesce(p.avaluo_construccion_partes, p.avaluo_construccion))) av_construccion_ajust,                  -- reavaluo construccion ajustado
        sum(c0.cuota_neta1) contrib_neta_vigente,
        avg(c0.cuota_neta1) contrib_neta_avg_vigente,
        sum(c0.cuota_adicional) cuota_adicional_vigente,
@@ -77,7 +77,7 @@ select s.id,
   join avaluo20.eac
         on eac.eac = s.eac
   join avaluo20.predio p
-        on p.id_proceso = s.id
+        on p.id_proceso = coalesce(s.id_proceso_avaluo, s.id)
        and p.ano_vigencia_desde < eac.ano
        and p.tipo not in ('PA', 'BC') 
        -- and p.num_predio < '70000' -- esto hace Informatica, en lugar de lo anterior

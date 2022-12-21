@@ -129,7 +129,7 @@ begin
            cuota_adicional_bam_mbase,
            cuota_sobretasa_bam_mbase
            )
-    select p.id_proceso,
+    select p_id_proceso,
            p.rol,
            p.cod_comuna,
            p.manzana,
@@ -196,16 +196,18 @@ begin
            bam.contribucion_neta,
            bam.contribucion_adicional,
            bam.contribucion_sobretasa
-      from predio p
-      join proceso s
-            on s.id = p.id_proceso
+      from proceso s
+      join predio p
+            on p.id_proceso = coalesce(s.id_proceso_avaluo, s.id)
+           and p.cod_comuna = p_cod_comuna
+           and p.tipo not in ('BC', 'PA')
       join eac e
             on e.eac = s.eac
       join eac eb
             on eb.eac = p.eac_base
       left join contribucion c
             on c.id_proceso = s.id_catastro
-           and c.rol = p.rol      
+           and c.rol = p.rol
       left join cambio_moneda cab -- cambio moneda desde eac vigente a eac destino
             on cab.moneda1 = eb.moneda
            and cab.moneda2 = e.moneda
@@ -214,17 +216,17 @@ begin
            and cam.moneda2 = s.moneda
 
       left join proceso_tasa_2 tc
-            on tc.id_proceso = p.id_proceso
+            on tc.id_proceso = s.id
            and tc.es_final = 1
            and tc.cod_comuna = p.cod_comuna
            and tc.cod_destino is null
       left join proceso_tasa_2 td
-            on td.id_proceso = p.id_proceso
+            on td.id_proceso = s.id
            and td.es_final = 1
            and td.cod_comuna is null
            and td.cod_destino = p.cod_destino
       left join proceso_tasa_2 t
-            on t.id_proceso = p.id_proceso
+            on t.id_proceso = s.id
            and t.es_final = 1
            and t.cod_comuna is null
            and t.cod_destino is null
@@ -238,9 +240,7 @@ begin
       left join brsimsobretasa n
             on n.id_proceso = p.id_proceso
            and n.rol = p.rol_actual
-     where p.id_proceso = p_id_proceso
-       and p.cod_comuna = p_cod_comuna
-       and p.tipo not in ('BC', 'PA');
+     where s.id = p_id_proceso;
     
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'insert_contribuciones');
 end;
