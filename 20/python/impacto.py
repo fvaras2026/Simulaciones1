@@ -28,30 +28,27 @@ def procesa(plantilla):
     procesa_tablas()
 
     with open(plantilla, encoding="utf-8") as f:
-        lines = f.readlines()
-        lines = [l.strip() for l in lines]
-        for l in lines:
-            if l[0] != '#':
-                exp = re.findall(r'\{[a-z,0-9,_,\.]*\}', l)
-                i0 = i1 = 0
-                p = ''
-                for e in exp:
-                    i1 = l.find(e, i0)
-                    p += l[i0:i1]
-                    if e == '{b}':
-                        p += 21 * ' '
-                    elif e == '{b3}':
-                        p += 11 * ' '
-                    else:
-                        partes = e[1:-1].split('.')
-                        if len(partes) == 2:
-                            tabla = partes[0]
-                            columna = partes[1]
-                            r = result[tabla][0][columna]
-                            p += str(r).replace('.', ',').rjust(21, ' ')
-                    i0 = i1 + len(e)
-                p += l[i0:]
-                print(p)
+        content = f.read()
+        exp = re.findall(r'\{[a-z,0-9,_,\.]*\}', content)
+        i0 = i1 = 0
+        p = ''
+        for e in exp:
+            i1 = content.find(e, i0)
+            p += content[i0:i1]
+            if e == '{b}':
+                p += 21 * ' '
+            elif e == '{b3}':
+                p += 11 * ' '
+            else:
+                partes = e[1:-1].split('.')
+                if len(partes) == 2:
+                    tabla = partes[0]
+                    columna = partes[1]
+                    r = result[tabla][0][columna]
+                    p += str(r).replace('.', ',').rjust(21, ' ')
+            i0 = i1 + len(e)
+        p += content[i0:]
+        print(p)
 
 if __name__ == '__main__':
     # plantilla = sys.argv[1]

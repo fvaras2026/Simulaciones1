@@ -7,6 +7,8 @@ select p.id,
        p.tipo,
        p.simulacion,
        p.descripcion,
+       p.id_catastro,
+       p.id_proceso_avaluo,
 
        p.eac,
        eac.ano,
@@ -66,7 +68,7 @@ select p.id,
        and t.cod_comuna is null
        and t.es_final = 1
   left join (select id_proceso, count(*) cnt from area_homogenea group by id_proceso) ah 
-        on ah.id_proceso = p.id
+        on ah.id_proceso = coalesce(p.id_proceso_avaluo, p.id)
   /*
   left join (select id_proceso, count(*) cnt from beneficio_adulto_mayor group by id_proceso) bam
         on bam.id_proceso = p.id
@@ -74,15 +76,15 @@ select p.id,
         on st.id_proceso = p.id
   */
   left join (select id_proceso, count(*) cnt from brtmpnosne group by id_proceso) sne
-        on sne.id_proceso = p.id
+        on sne.id_proceso = coalesce(p.id_proceso_avaluo, p.id)
   left join (select id_proceso, count(*) cnt from calidad group by id_proceso) cal
-        on cal.id_proceso = p.id
+        on cal.id_proceso = coalesce(p.id_proceso_avaluo, p.id)
   left join (select id_proceso, count(*) cnt from calidad_linea group by id_proceso) calin
-        on calin.id_proceso = p.id
+        on calin.id_proceso = coalesce(p.id_proceso_avaluo, p.id)
   left join (select id_proceso, count(*) cnt from clase group by id_proceso) cla
-        on cla.id_proceso = p.id
+        on cla.id_proceso = coalesce(p.id_proceso_avaluo, p.id)
   left join (select id_proceso, count(*) cnt from comuna_grupo_comunal group by id_proceso) cgc
-        on cgc.id_proceso = p.id
+        on cgc.id_proceso = coalesce(p.id_proceso_avaluo, p.id)
   /*
   left join (select id_proceso, count(*) cnt from datos_linea_terreno where manzana is null and rol is null group by id_proceso) dt_cmn
         on dt_cmn.id_proceso = p.id
@@ -94,30 +96,30 @@ select p.id,
         on dt_lin.id_proceso = p.id
   */
   left join (select id_proceso, count(*) cnt from eac_base group by id_proceso) eb
-        on eb.id_proceso = p.id
+        on eb.id_proceso = coalesce(p.id_proceso_avaluo, p.id)
   left join (select id_proceso, count(*) cnt from factor_ah group by id_proceso) fah
-        on fah.id_proceso = p.id
+        on fah.id_proceso = coalesce(p.id_proceso_avaluo, p.id)
   left join (select id_proceso, count(*) cnt from factor_altura group by id_proceso) fal
-        on fal.id_proceso = p.id
+        on fal.id_proceso = coalesce(p.id_proceso_avaluo, p.id)
   left join (select id_proceso, count(*) cnt from factor_avaluo_global group by id_proceso) fag
-        on fag.id_proceso = p.id
+        on fag.id_proceso = coalesce(p.id_proceso_avaluo, p.id)
   left join (select id_proceso, count(*) cnt from factor_comercial group by id_proceso) fcm
-        on fcm.id_proceso = p.id
+        on fcm.id_proceso = coalesce(p.id_proceso_avaluo, p.id)
   left join (select id_proceso, count(*) cnt from factor_frente_fondo group by id_proceso) fff
-        on fff.id_proceso = p.id
+        on fff.id_proceso = coalesce(p.id_proceso_avaluo, p.id)
   left join (select id_proceso, count(*) cnt from factor_predio_ah group by id_proceso) fpah
-        on fpah.id_proceso = p.id
+        on fpah.id_proceso = coalesce(p.id_proceso_avaluo, p.id)
   left join (select id_proceso, count(*) cnt from factor_superficie group by id_proceso) fsup
-        on fsup.id_proceso = p.id
+        on fsup.id_proceso = coalesce(p.id_proceso_avaluo, p.id)
   left join (select id_proceso, count(*) cnt from grupo_comunal group by id_proceso) gc
-        on gc.id_proceso = p.id
+        on gc.id_proceso = coalesce(p.id_proceso_avaluo, p.id)
   left join (select id_proceso, count(*) cnt from mapeo_clase_calidad group by id_proceso) mcc
-        on mcc.id_proceso = p.id
+        on mcc.id_proceso = coalesce(p.id_proceso_avaluo, p.id)
   left join (select id_proceso, count(*) cnt from piso_comuna group by id_proceso) pc
-        on pc.id_proceso = p.id
+        on pc.id_proceso = coalesce(p.id_proceso_avaluo, p.id)
   left join (select id_proceso, count(*) cnt from proceso_tasa group by id_proceso) pt
-        on pt.id_proceso = p.id
+        on pt.id_proceso = coalesce(p.id_proceso_avaluo, p.id)
   left join (select id_proceso, count(*) cnt from ubicacion_ah group by id_proceso) uah
-        on uah.id_proceso = p.id
+        on uah.id_proceso = coalesce(p.id_proceso_avaluo, p.id)
  where p.simulacion >= -1
  order by p.id;  
