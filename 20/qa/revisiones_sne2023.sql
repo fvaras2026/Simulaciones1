@@ -332,9 +332,8 @@ select c.nombre_comuna,
            else p.tipo
        end tipo,
        l2.num_linea,
-       l2.cod_ah,
-       l1.factor_guia_terreno,
-       l2.factor_guia_terreno
+       l1.factor_frente_fondo,
+       l2.factor_frente_fondo
   from v_ultima_simulacion s2
   join proceso s1
         on s1.simulacion = 5 -- s2.simulacion - 1
@@ -347,14 +346,15 @@ select c.nombre_comuna,
        and l1.tipo = l2.tipo
        and l1.num_linea = l2.num_linea
        and l1.cod_ah = l2.cod_ah
-       and coalesce(l1.factor_guia_terreno, 1) <> coalesce(l2.factor_guia_terreno, 1)
+       and coalesce(l1.factor_frente_fondo, 1) <> coalesce(l2.factor_frente_fondo, 1)
   join predio p
         on p.id_proceso = l2.id_proceso
        and p.rol = l2.rol
   join comuna c
         on c.cod_comuna = l2.cod_comuna
  order by c.nombre_comuna,
-       p.rol;
+       p.rol
+ limit 200;
 
 -- diferencias en coef guia terreno
 select count(*)
@@ -417,7 +417,7 @@ select l1.tipo, count(*)
         on s1.simulacion = 5 -- s2.simulacion - 1
   join linea l2
         on l2.id_proceso = s2.id
-       and l2.tipo_terreno = 1
+       -- and l2.tipo_terreno = 1
   join linea l1
         on l1.id_proceso = s1.id
        and l1.rol = l2.rol
@@ -427,7 +427,7 @@ select l1.tipo, count(*)
        and l1.superficie = l2.superficie
        and coalesce(l1.factor_altura, 1) = coalesce(l2.factor_altura, 1)
        and coalesce(l1.factor_excepcion, 1) = coalesce(l2.factor_excepcion, 1)
-       and coalesce(l1.factor_frente_fondo, 1) = coalesce(l2.factor_frente_fondo, 1)
+       -- and coalesce(l1.factor_frente_fondo, 1) = coalesce(l2.factor_frente_fondo, 1)
        and coalesce(l1.factor_guia_terreno, 1) = coalesce(l2.factor_guia_terreno, 1)
        and coalesce(l1.factor_superficie, 1) = coalesce(l2.factor_superficie, 1)
        and coalesce(l1.avaluo, 0) <> coalesce(l2.avaluo, 0)
@@ -556,7 +556,22 @@ select p.id_proceso,
 select p2.tipo, count(*)
   from v_ultima_simulacion s2
   join proceso s1
-        on s1.simulacion = s2.simulacion - 1
+        on s1.simulacion = 5 -- s2.simulacion - 1
+  join predio p2
+        on p2.id_proceso = s2.id
+  join predio p1
+        on p1.id_proceso = s1.id
+       and p1.rol = p2.rol
+       and coalesce(p1.avaluo_total, 0) <> coalesce(p2.avaluo_total, 0)
+       -- and coalesce(p1.avaluo_exento, 0) <> coalesce(p2.avaluo_exento, 0)
+ group by p2.tipo
+;
+
+-- diferencias en avaluo total, descartando predios con diferencias en lineas
+select p2.tipo, count(*)
+  from v_ultima_simulacion s2
+  join proceso s1
+        on s1.simulacion = 5 -- s2.simulacion - 1
   join predio p2
         on p2.id_proceso = s2.id
   join predio p1
@@ -567,7 +582,7 @@ select p2.tipo, count(*)
   left join (select p2.rol
                from v_ultima_simulacion s2
                join proceso s1
-                     on s1.simulacion = s2.simulacion - 1
+                     on s1.simulacion = 5 -- s2.simulacion - 1
                join linea l2
                      on l2.id_proceso = s2.id
                     and l2.tipo_terreno = 1
@@ -584,7 +599,7 @@ select p2.tipo, count(*)
              select bc.rol_predio 
                from v_ultima_simulacion s2
                join proceso s1
-                     on s1.simulacion = s2.simulacion - 1
+                     on s1.simulacion = 5 -- s2.simulacion - 1
                join linea l2
                      on l2.id_proceso = s2.id
                     and l2.tipo_terreno = 1
@@ -601,7 +616,7 @@ select p2.tipo, count(*)
              select p.rol_padre
                from v_ultima_simulacion s2
                join proceso s1
-                     on s1.simulacion = s2.simulacion - 1
+                     on s1.simulacion = 5 -- s2.simulacion - 1
                join linea l2
                      on l2.id_proceso = s2.id
                     and l2.tipo_terreno = 1
@@ -1004,54 +1019,32 @@ select prc.id_proceso,
        and bc2p.rol_bien_comun < bc2.rol_bien_comun
 
  where bc1p.rol_bien_comun is null
-   and bc2p.rol_bien_comun is null
-;
-   
-select * from comuna where nombre_comuna = 'ZAPALLAR';
+   and bc2p.rol_bien_comun is null;
 
-select id_proceso,
-       rol,
-       tipo,
-       tiene_bien_comun,
-       cod_ah_anterior,
-       cod_ah,
-       round(avaluo_terreno_anterior * 1.071) av_terreno_anterior,
-       avaluo_terreno,
-       avaluo_bienes_comunes,
-       avaluo_total_anterior,
-       avaluo_total
-  from predio
- where id_proceso in (437)
-   and cod_comuna = '05204'
-   and manzana = '00328'
-   and num_predio = '00031' -- in ('00021', '00031', '00044', '00047')
- order by 1;
+-- variacion contribucion neta
+select s.id,
+       s.simulacion,
+       t.tasa1,
+       count(*),
+       sum(c.cuota_comparacion),
+       sum(c.cuota_neta1),
+       sum(c.cuota_neta1) / sum(c.cuota_comparacion) - 1 as variacion
+  from proceso s
+  join avaluo20.eac
+        on eac.eac = s.eac
+  left join proceso_tasa_2 t
+        on t.id_proceso = s.id
+       and t.cod_destino is null
+       and t.cod_comuna is null
+       and t.es_final = 1
+  join contribucion c
+        on c.id_proceso = s.id
+  join avaluo20.predio p
+        on p.id_proceso = coalesce(s.id_proceso_avaluo, s.id)
+       and p.rol = c.rol
+       and p.ano_vigencia_desde < eac.ano
+ where s.id in (445, 447, 448)
+ group by s.id,
+       s.simulacion,
+       t.tasa1;
 
-select *
-  from bien_comun
- where id_proceso = 437
-   and rol_predio in ('052040032800021', '052040032800031', '052040032800044', '052040032800047');
- 
-select /* id_proceso,
-       rol,
-       tipo,
-       num_linea,
-       -- avaluo_anterior,
-       avaluo */
-       *
-  from linea
- where id_proceso in (436, 437)
-   and cod_comuna = '05204'
-   and manzana = '00328'
-   and num_predio = '00031'
- order by 1;
-
-select id_proceso,
-       rol,
-       avaluo
-  from linea
- where id_proceso in (437)
-   and cod_comuna = '05204'
-   and manzana = '00328'
-   and num_predio = '00021'
- order by 1;

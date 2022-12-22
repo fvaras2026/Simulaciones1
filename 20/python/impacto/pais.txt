@@ -13,12 +13,12 @@
 013|Avaluo terreno                                    |{impacto.av_terreno_vigente_ajust}|{impacto.av_terreno_ajust}|{b3}|
 014|Avaluo construccion                               |{impacto.av_construccion_vigente_ajust}|{impacto.av_construccion_ajust}|{b3}|
 015|Predios sin variacion de avaluo                   |{b}|{b}|{b3}|
-016|Contribucion neta                                 |{impacto.contrib_neta2_vigente}|{impacto.contrib_neta_1}|{b3}|
+016|Contribucion neta                                 |{impacto.contrib_neta2_vigente_ajust}|{impacto.contrib_neta_1}|{b3}|
 017|Contribucion neta Comparacion                     |{impacto.cuota_comparacion}|{impacto.contrib_neta_1}|{b3}|
 018|Contribucion neta US$                             |{b}|{b}|{b3}|
-019|Recargo 0.025%                                    |{impacto.cuota_adicional_vigente}|{impacto.cuota_adicional}|{b3}|
-020|Sobretasa SNE                                     |{impacto.cuota_sobretasa_vigente}|{impacto.cuota_sobretasa}|{b3}|
-021|Contribucion Total (16+19+20)                     |{impacto.cuota2_vigente}|{impacto.cuota_1}|{b3}|
+019|Recargo 0.025%                                    |{impacto.cuota_adicional_vigente_ajust}|{impacto.cuota_adicional}|{b3}|
+020|Sobretasa SNE                                     |{impacto.cuota_sobretasa_vigente_ajust}|{impacto.cuota_sobretasa}|{b3}|
+021|Contribucion Total (16+19+20)                     |{impacto.cuota2_vigente_ajust}|{impacto.cuota_1}|{b3}|
 022|Total de predios                                  |{impacto.cnt}|{impacto.cnt}|{b3}|
 023|Predios afectos                                   |{impacto.cnt_afectos_vigente}|{impacto.cnt_afectos}|{b3}|
 024|% Afectos                                         |{impacto.prc_afectos_vigente}|{impacto.prc_afectos}|{b3}|
