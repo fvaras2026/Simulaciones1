@@ -268,3 +268,23 @@ select c.nombre_comuna,
         on d.rol = p2.rol
  where d.rol is null
  order by 1, 2;
+
+select *
+  from calidad
+ where id_proceso = 445
+   and cod_clase = 'P';
+   
+select cod_clase,
+       count(*)
+  from linea
+ where id_proceso = 445
+   and tipo_construccion = 1
+   and calidad = 0
+ group by cod_clase
+ order by 1;
+
+select * 
+  from linea
+ where id_proceso = 445
+   and tipo_construccion = 1
+   and calidad is null;

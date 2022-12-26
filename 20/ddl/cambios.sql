@@ -744,3 +744,17 @@ update contribucion
    set avaluo_total_mbase = avaluo_total_mbase * 1.071,
        avaluo_exento_mbase = avaluo_exento_mbase * 1.071
  where id_proceso = 438;
+
+-- 26/12/2022: 
+create table calidad_pesos
+(
+    id_proceso mediumint not null default -1,
+    eac varchar(5),
+    semestre decimal(5,0), -- ano-semestre
+    cod_clase varchar(5) not null,
+    calidad decimal(2,0) not null,
+    valor_pesos decimal(20,0) not null,
+    descripcion varchar(100) not null,
+    primary key (id_proceso, eac, semestre, cod_clase, calidad)
+);
+ 

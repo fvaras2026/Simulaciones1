@@ -267,6 +267,30 @@ begin
 
     commit;
 
+    call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2, insert calidad_pesos');
+
+    insert into calidad_pesos(
+           id_proceso,
+           eac,
+           semestre,
+           cod_clase,
+           calidad,
+           valor_pesos,
+           descripcion)
+    select p_id_proceso,
+           eac,
+           semestre,
+           cod_clase,
+           calidad,
+           valor_pesos,
+           descripcion
+      from calidad_pesos
+     where id_proceso = p_id_parametros;
+
+    call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert calidad_pesos');
+
+    commit;
+
     call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2, insert mapeo_clase_calidad');
 
     insert into mapeo_clase_calidad(

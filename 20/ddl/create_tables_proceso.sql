@@ -129,6 +129,7 @@ create table proceso
     avaluo_total decimal(20,0),
     variacion_avaluo decimal(5,3) as (case when avaluo_total_anterior = 0 then 0 else avaluo_total / avaluo_total_anterior end),
     avaluo_no_agricola_exencion_total decimal(20,0), -- monto para exencion total, ley 17.235
+    moneda_construccion varchar(2) not null, -- '$', 'UF'
     uf decimal(8,2) not null,
     semestre_uf mediumint not null,
     moneda mediumint not null,

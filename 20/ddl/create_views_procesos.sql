@@ -25,6 +25,7 @@ select id,
        factor_linea_terreno,
        factor_linea_construccion,
        avaluo_no_agricola_exencion_total, -- monto para exencion total, ley 17.235
+       moneda_construccion,
        uf,
        semestre_uf,
        moneda,

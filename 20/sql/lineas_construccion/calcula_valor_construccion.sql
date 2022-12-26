@@ -35,10 +35,16 @@ begin
             on sim.id = p_id_proceso
       join eac
             on eac.eac = sim.eac        
-      join calidad cal
+      left join calidad cal
             on cal.id_proceso = p_id_proceso
            and cal.cod_clase = lin.cod_clase
            and cal.calidad = lin.calidad
+      left join calidad_pesos calp
+            on calp.id_proceso = p_id_proceso
+           and calp.eac = sim.eac 
+           and calp.semestre = eac.moneda
+           and calp.cod_clase = lin.cod_clase
+           and calp.calidad = lin.calidad
       -- actualizacion valor UF a moneda EAC
       left join cambio_moneda cam
             on cam.moneda1 = sim.semestre_uf
@@ -47,14 +53,16 @@ begin
             on camd.moneda1 = eac.moneda
            and camd.moneda2 = sim.semestre_uf
        set lin.valor_unitario = 
-           case when camd.factor_actualizacion is not null then
-               -- ajuste hacia atras
-               round(round(cal.valor_uf * sim.factor_linea_construccion * sim.uf) 
-                     / camd.factor_actualizacion)
-           else 
-               -- ajuste hacia adelante
-               round(round(cal.valor_uf * sim.factor_linea_construccion * sim.uf) 
-                     * coalesce(cam.factor_actualizacion, 1)) 
+           case when sim.moneda_construccion = '$' then
+                    round(calp.valor_pesos * sim.factor_linea_construccion)
+                when camd.factor_actualizacion is not null then
+                    -- ajuste hacia atras
+                    round(round(cal.valor_uf * sim.factor_linea_construccion * sim.uf) 
+                          / camd.factor_actualizacion)
+                else 
+                    -- ajuste hacia adelante
+                    round(round(cal.valor_uf * sim.factor_linea_construccion * sim.uf) 
+                          * coalesce(cam.factor_actualizacion, 1)) 
            end
      where lin.id_proceso = p_id_proceso
        and lin.cod_comuna = p_cod_comuna
