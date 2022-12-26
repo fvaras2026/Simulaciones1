@@ -84,7 +84,7 @@ select pre.cod_comuna,
        -- round(coalesce(pre.avaluo_total, 0) * coalesce(cam.factor_actualizacion, 1)) 
        -- - round(coalesce(pre.avaluo_exento, 0) * coalesce(cam.factor_actualizacion, 1)) av_afecto,
        coalesce(cnt.avaluo_total, 0) - coalesce(cnt.avaluo_exento, 0) as avaluo_afecto,
-       round(coalesce(cct.cuota_neta2, 0) * coalesce(cam.factor_actualizacion, 1)) as cuota_neta_ant, -- revisar!
+       coalesce(cct.cuota_neta2, 0) as cuota_neta_ant,
 
        -- 19/12/2022: se elimina factor de actualizacion a requerimiento de Gabriel,
        --             revisar para entender
@@ -101,7 +101,7 @@ select pre.cod_comuna,
        case when cnt.bam_aplica = 1 then 3 else 1 end ind_cuota_base, -- falta caso 2 (ficticia)
        -- round(round(coalesce(cct.cuota2, 0) * coalesce(cab.factor_actualizacion, 1))
        --     * coalesce(cam.factor_actualizacion, 1)) cuota_ant,
-       round(coalesce(cct.cuota2, 0) * coalesce(cam.factor_actualizacion, 1)) cuota_anterior,
+       coalesce(cct.cuota2, 0) cuota_anterior,
        coalesce(cct.cuota2_concepto, '0') concepto_ant,
        -- round(coalesce(cnt.cuota_neta1, 0) * coalesce(cam.factor_actualizacion, 1)) cuota_neta1,
        coalesce(cnt.cuota_neta1, 0) as cuota_neta1,
@@ -177,12 +177,14 @@ select pre.cod_comuna,
         on des.cod_destino = pre.cod_destino
   left join avaluo20.eac eab
         on eab.eac = pre.eac_base
+  /*
   left join avaluo20.cambio_moneda cab -- cambio moneda desde eac vigente a eac destino
         on cab.moneda1 = eab.moneda
        and cab.moneda2 = eac.moneda
   left join avaluo20.cambio_moneda cam -- cambio moneda desde eac destino a moneda actual
         on cam.moneda1 = eac.moneda
        and cam.moneda2 = sco.moneda
+  */
   left join avaluo20.linea lcc
         on lcc.id_proceso = pre.id_proceso
        and lcc.rol = pre.rol
@@ -211,13 +213,13 @@ select pre.cod_comuna,
        coalesce(cnt.avaluo_total, 0),
        coalesce(cnt.avaluo_exento, 0),
        coalesce(cnt.avaluo_total, 0) - coalesce(cnt.avaluo_exento, 0),
-       round(coalesce(cct.cuota_neta2, 0) * coalesce(cam.factor_actualizacion, 1)),
+       coalesce(cct.cuota_neta2, 0),
        coalesce(cct.cuota_adicional, 0),
        coalesce(cct.cuota_sobretasa, 0),
        coalesce(cnt.cuota_comparacion, 0),
        coalesce(cnt.cuota_base, 0),
        case when cnt.bam_aplica = 1 then 3 else 1 end,
-       round(coalesce(cct.cuota2, 0) * coalesce(cam.factor_actualizacion, 1)),
+       coalesce(cct.cuota2, 0),
        coalesce(cct.cuota2_concepto, '0'),
        coalesce(cnt.cuota_neta1, 0),
        coalesce(cnt.cuota_adicional, 0),

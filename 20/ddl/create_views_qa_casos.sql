@@ -144,7 +144,8 @@ select inf.situacion,
        round(p.avaluo_exento_anterior * coalesce(cam.factor_actualizacion, 1)) as avaluo_exento_anterior_ajustado, -- revisar!
        c0.tasa1 as tasa_anterior, -- por ahora, tasa 1 (no hay habitacional!)
        c0.cuota_sin_alza_gradual as cuota_sin_alza_gradual_anterior, -- revisar!
-       round(c0.cuota_sin_alza_gradual * coalesce(cam.factor_actualizacion, 1)) as cuota_sin_alza_gradual_anterior_ajustado, -- revisar!
+       -- pierde sentido al tener las contribuciones en modela actual
+       -- round(c0.cuota_sin_alza_gradual * coalesce(cam.factor_actualizacion, 1)) as cuota_sin_alza_gradual_anterior_ajustado, -- revisar!
        
        p.avaluo_total,
        -- round(p.avaluo_total 
@@ -178,7 +179,7 @@ select inf.situacion,
   join avaluo20.contribucion c1
         on c1.id_proceso = s.id         
   join avaluo20.predio p
-        on p.id_proceso = s.id
+        on p.id_proceso = coalesce(s.id_proceso_avaluo, s.id)
        and p.rol = c1.rol
   join qa.predio_informe inf
         on inf.rol = p.rol
@@ -199,10 +200,10 @@ select inf.situacion,
   join avaluo20.comuna c
         on c.cod_comuna = p.cod_comuna
   left join avaluo20.brtmpnosne inc
-        on inc.id_proceso = s.id
+        on inc.id_proceso = p.id_proceso
        and inc.rol = p.rol_actual
   left join avaluo20.brsimsobretasa exc
-        on exc.id_proceso = s.id
+        on exc.id_proceso = p.id_proceso
        and exc.rol = p.rol 
   left join avaluo20.cambio_moneda cam
         on cam.moneda1 = eac.moneda

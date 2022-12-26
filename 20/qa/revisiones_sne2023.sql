@@ -1022,13 +1022,29 @@ select prc.id_proceso,
    and bc2p.rol_bien_comun is null;
 
 -- variacion contribucion neta
-select s.id,
-       s.simulacion,
-       t.tasa1,
-       count(*),
-       sum(c.cuota_comparacion),
-       sum(c.cuota_neta1),
-       sum(c.cuota_neta1) / sum(c.cuota_comparacion) - 1 as variacion
+select -- s.id,
+       round(s.simulacion) simulacion,
+       t.tasa1 tasa,
+       0.6 factor_ajuste_terreno,
+       count(*) num_predios,
+       sum(case when c0.cuota_sobretasa > 0 then 1 else 0 end) predios_sobretasa_vigente,
+       sum(case when c.cuota_sobretasa > 0 then 1 else 0 end) predios_sobretasa,
+       -- sum(round(p0.avaluo_total * 1.071)) avaluo_vigente_orig,
+       sum(c0.avaluo_total) avaluo_vigente,
+       -- sum(round(p.avaluo_total * 1.071)) avaluo_orig,
+       sum(c.avaluo_total) avaluo,
+       sum(c.cuota_comparacion) sum_cuota_comparacion,
+       sum(c.cuota_neta1) sum_cuota_neta,
+       -- round(100 * (sum(c.cuota_neta1) / sum(c.cuota_comparacion) - 1), 2) as porcentaje_variacion
+       0 as dif1,
+       0 as var1,
+       sum(c0.cuota_neta2) sum_cuota_neta_vigente,
+       sum(c0.cuota_adicional) sum_cuota_adicional_vigente,
+       sum(c.cuota_adicional) sum_cuota_adicional,
+       sum(c0.cuota_sobretasa) sum_cuota_sobretasa_vigente,
+       sum(c.cuota_sobretasa) sum_cuota_sobretasa,
+       sum(case when c0.cuota_neta2 < c0.cuota_sin_alza_gradual then 1 else 0 end) predios_con_ag_vigente,
+       sum(case when c.cuota_neta1 < c.cuota_sin_alza_gradual then 1 else 0 end) predios_con_ag
   from proceso s
   join avaluo20.eac
         on eac.eac = s.eac
@@ -1039,12 +1055,139 @@ select s.id,
        and t.es_final = 1
   join contribucion c
         on c.id_proceso = s.id
-  join avaluo20.predio p
+  join predio p
         on p.id_proceso = coalesce(s.id_proceso_avaluo, s.id)
        and p.rol = c.rol
        and p.ano_vigencia_desde < eac.ano
- where s.id in (445, 447, 448)
+  left join contribucion c0
+        on c0.id_proceso = s.id_catastro
+       and c0.rol = c.rol
+  -- left join predio p0
+  --       on p0.id_proceso = s.id_catastro
+  --      and p0.rol = p.rol
+ where s.id in (445, 447, 448, 449, 450, 451)
  group by s.id,
        s.simulacion,
-       t.tasa1;
+       t.tasa1
+ order by s.simulacion;
 
+select *
+  from brtmpnosne
+ where id_proceso in (-1, 415, 442)
+   and rol = '092010302100071';
+
+select id,
+       cnt,
+       contrib_neta2_vigente_ajust
+  from v_impacto_nac;
+  
+select count(*),
+       sum(c0.cuota_neta1),
+       sum(c0.cuota_neta2),
+       sum(round(c0.cuota_neta1 * 1.071)),
+       sum(round(c0.cuota_neta2 * 1.071))
+  from avaluo20.v_ultima_simulacion s
+  join avaluo20.eac
+        on eac.eac = s.eac
+  join avaluo20.predio p
+        on p.id_proceso = coalesce(s.id_proceso_avaluo, s.id)
+       and p.ano_vigencia_desde < eac.ano
+       and p.tipo not in ('PA', 'BC') 
+       -- and p.num_predio < '70000' -- esto hace Informatica, en lugar de lo anterior
+  join avaluo20.contribucion c
+        on c.id_proceso = s.id
+       and c.rol = p.rol
+  left join avaluo20.contribucion c0
+        on c0.id_proceso = s.id_catastro
+       and c0.rol = p.rol
+  left join avaluo20.cambio_moneda cam
+        on cam.moneda1 = eac.moneda
+       and cam.moneda2 = s.moneda;
+
+select id_proceso,
+       count(*),
+       sum(cuota_comparacion)
+  from contribucion
+ where id_proceso between 440 and 449
+ group by id_proceso;
+
+select id_proceso,
+       rol,
+       avaluo_total_anterior,
+       avaluo_total,
+       avaluo_exento_anterior,
+       avaluo_exento
+  from predio
+ where id_proceso in (438, 445, 448)
+   and rol = '011010005700039';
+ 
+select id_proceso,
+       rol,
+       avaluo_total_anterior,
+       avaluo_total,
+       avaluo_exento,
+       cuota_sin_alza_gradual_anterior_mbase,
+       cuota_sin_alza_gradual_anterior,
+       cuota_sin_alza_gradual,
+       cuota_neta1_calc,
+       cuota_neta1_ext,
+       cuota_neta2_ext,
+       cuota_neta1,
+       cuota_neta2,
+       cuota_comparacion
+  from contribucion
+ where id_proceso in (438, 445, 448)
+   and rol = '011010005700039'
+   -- and rol = '011010002200028'
+   ;
+   
+select *
+  from qa.v_param;
+  
+select id_proceso,
+       rol,
+       avaluo_total,
+       avaluo_exento
+  from predio
+ where id_proceso = 438;
+
+select id_proceso,
+       rol,
+       avaluo_total,
+       avaluo_exento,
+       cuota_sin_alza_gradual_anual,
+       cuota_sin_alza_gradual
+  from contribucion
+ where id_proceso = 438
+   and avaluo_exento > 0
+   and avaluo_total > avaluo_exento;
+ 
+select piso_avaluo_tasa1_mbase,
+       piso_avaluo_tasa1,
+	   piso_avaluo_tasa2_mbase,
+	   piso_avaluo_tasa2,
+       cuota_base_minima_mbase,
+       cuota_base_minima
+  from contribucion
+ where id_proceso = 450;
+
+select *
+  from qa.v_casos_contribuciones;
+  
+select id_proceso,
+       rol,
+       avaluo_total_anterior,
+       avaluo_exento_anterior,
+       avaluo_total,
+       avaluo_exento,
+       cuota_neta1,
+       cuota_neta2,
+       cuota_sobretasa,
+       cuota_sin_alza_gradual,
+       cuota_comparacion
+  from contribucion
+ where id_proceso in (438, 448)
+   and rol = '011010005700039'
+ order by id_proceso;
+
+select * from qa.v_param;

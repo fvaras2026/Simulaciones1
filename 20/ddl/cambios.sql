@@ -562,3 +562,185 @@ alter table contribucion
         coalesce(cuota2_ext, cuota2_calc)),
     add es_afecto decimal(1,0) as (
         case when cuota1 > 0 then 1 else 0 end);
+
+-- 22/12:
+-- 16/12/2022:
+
+alter table contribucion drop column es_afecto;
+alter table contribucion drop column cuota2;
+alter table contribucion drop column cuota2_calc;
+alter table contribucion drop column cuota2_concepto;
+alter table contribucion drop column cuota2_concepto_calc;
+alter table contribucion drop column cuota_neta2;
+alter table contribucion drop column cuota_neta2_calc;
+alter table contribucion drop column alza_gradual2_aplica;
+alter table contribucion drop column cuota1;
+alter table contribucion drop column cuota1_calc;
+alter table contribucion drop column cuota1_concepto;
+alter table contribucion drop column cuota1_concepto_calc;
+alter table contribucion drop column cuota_sobretasa;
+alter table contribucion drop column cuota_adicional;
+alter table contribucion drop column cuota_neta1;
+alter table contribucion drop column bam_aplica;
+alter table contribucion drop column cuota_neta1_calc;
+alter table contribucion drop column alza_gradual1_aplica;
+alter table contribucion drop column cuota_sobretasa_calc;
+alter table contribucion drop column cuota_adicional_calc;
+alter table contribucion drop column cuota_adicional_anual;
+alter table contribucion drop column cuota_sin_alza_gradual;
+alter table contribucion drop column cuota_sin_alza_gradual_calc;
+alter table contribucion drop column cuota_sin_alza_gradual_anual;
+
+alter table contribucion drop column cuota_anterior;
+alter table contribucion drop column cuota_adicional_anual_base;
+alter table contribucion drop column cuota_sin_alza_gradual_anual_base;
+alter table contribucion drop column cuota_sin_alza_gradual_parte2;
+alter table contribucion drop column cuota_sin_alza_gradual_parte1;
+alter table contribucion drop column cuota_base;
+alter table contribucion drop column cuota_comparacion;
+alter table contribucion drop column cuota_comparacion_calc;
+alter table contribucion drop column cuota_sin_alza_gradual_anterior;
+alter table contribucion drop column avaluo_total;
+alter table contribucion drop column avaluo_exento;
+alter table contribucion drop column avaluo_total_anterior;
+alter table contribucion drop column avaluo_exento_anterior;
+
+alter table contribucion
+    add avaluo_total_anterior decimal(20,0) as (avaluo_total_anterior_mbase),
+    add avaluo_exento_anterior decimal(20,0) as (avaluo_exento_anterior_mbase),
+    add avaluo_total decimal(20,0) as (avaluo_total_mbase),
+    add avaluo_exento decimal(20,0) as (avaluo_exento_mbase),
+
+    add cuota_anterior decimal(20,0) as (cuota_anterior_mbase),
+
+    add cuota_sin_alza_gradual_anterior decimal(20,0) as (cuota_sin_alza_gradual_anterior_mbase),
+    
+    add cuota_comparacion_calc decimal(20,0) as (
+        cuota_sin_alza_gradual_anterior),
+
+    add cuota_comparacion decimal(20,0) as (
+        coalesce(cuota_comparacion_ext, cuota_comparacion_calc)),
+    
+    add cuota_base decimal(20,0) as (
+        greatest(cuota_comparacion, cuota_base_minima)),
+
+    add cuota_sin_alza_gradual_parte1 decimal(20,0) as (
+        -- si piso_avaluo_tasa2 is null -> parte1 = max(0, avaluo_total - max(avaluo_exento, piso_avaluo_tasa1))
+        greatest(0,
+                 least(avaluo_total, coalesce(piso_avaluo_tasa2, avaluo_total))
+                 - greatest(avaluo_exento, coalesce(piso_avaluo_tasa1, 0)))),
+
+    add cuota_sin_alza_gradual_parte2 decimal(20,0) as (
+        -- si piso_avaluo_tasa2 is null -> parte2 = max(0, avaluo_total - avaluo_total) = 0
+        greatest(0,
+                 avaluo_total
+                 - greatest(avaluo_exento, coalesce(piso_avaluo_tasa2, avaluo_total)))),
+
+    add cuota_sin_alza_gradual_anual_base decimal(20,0) as (
+        0.01 -- 0.01 porque las tasas son porcentuales
+        * (coalesce(tasa1 * cuota_sin_alza_gradual_parte1, 0) + 
+           coalesce(tasa2 * cuota_sin_alza_gradual_parte2, 0))),
+
+    add cuota_sin_alza_gradual_anual decimal(20,0) as (
+        cuota_sin_alza_gradual_anual_base + mod(cuota_sin_alza_gradual_anual_base, 2)),
+
+    add cuota_sin_alza_gradual_calc decimal(20,0) as (
+        0.5 * cuota_sin_alza_gradual_anual), -- 0.5 para llevar el dato a semestre
+
+    add cuota_sin_alza_gradual decimal(20,0) as (
+        coalesce(cuota_sin_alza_gradual_ext, cuota_sin_alza_gradual_calc)),
+
+    add cuota_adicional_anual_base decimal(20,0) as (
+          0.00025            -- factor contribucion adicional
+        * greatest(0, avaluo_total - greatest(avaluo_exento, coalesce(piso_avaluo_tasa2, 0)))),
+
+    add cuota_adicional_anual decimal(20,0) as (
+        cuota_adicional_anual_base + mod(cuota_adicional_anual_base, 2)),
+
+    add cuota_adicional_calc decimal(20,0) as (
+        0.5 * cuota_adicional_anual), -- 0.5 para llevar el dato a semestre
+
+    add cuota_sobretasa_calc decimal(20,0) as (
+        case when tiene_sobretasa = 1 then cuota_sin_alza_gradual else 0 end),
+
+    add alza_gradual1_aplica decimal(1,0) as (
+        case
+            when coalesce(cuota_sin_alza_gradual, 0) <= coalesce(cuota_base, 0) * 1.25 then 0 else 1
+        end),
+    
+    add cuota_neta1_calc decimal(20,0) as (    
+        least(coalesce(cuota_sin_alza_gradual, 0), coalesce(cuota_base, 0) * 1.25)),
+
+    add bam_aplica decimal(1,0) as (
+        case 
+            when cuota_neta_bam is null and cuota_adicional_bam is null and cuota_sobretasa_bam is null 
+                then 0
+            when cuota_neta1_calc + cuota_adicional_calc + cuota_sobretasa_calc <=
+                 coalesce(cuota_neta_bam, 0) + coalesce(cuota_adicional_bam, 0) + coalesce(cuota_sobretasa_bam, 0) 
+                then 0
+                else 1 
+        end),
+
+    add cuota_neta1 decimal(20,0) as (
+        coalesce(cuota_neta1_ext, 
+                 case when bam_aplica = 1 then cuota_neta_bam else cuota_neta1_calc end)),
+
+    add cuota_adicional decimal(20,0) as (
+        coalesce(cuota_adicional_ext, 
+                 case when bam_aplica = 1 then cuota_adicional_bam else cuota_adicional_calc end)),
+
+    add cuota_sobretasa decimal(20,0) as (
+        coalesce(cuota_sobretasa_ext, 
+                 case when bam_aplica = 1 then cuota_sobretasa_bam else cuota_sobretasa_calc end)),
+    
+    add cuota1_concepto_calc varchar(1) as (
+        case when bam_aplica = 1 then '3'
+             when alza_gradual1_aplica = 1 then '2'
+             else '1'
+        end),
+
+    add cuota1_concepto varchar(1) as (
+        coalesce(cuota1_concepto_ext, cuota1_concepto_calc)),
+        
+    add cuota1_calc decimal(20,0) as (
+        coalesce(cuota_neta1, 0) + coalesce(cuota_adicional, 0) + coalesce(cuota_sobretasa, 0)),
+
+    add cuota1 decimal(20,0) as (
+        coalesce(cuota1_ext, cuota1_calc)),
+
+    add alza_gradual2_aplica decimal(1,0) as (
+        case
+            when coalesce(cuota_sin_alza_gradual, 0) <= coalesce(cuota_neta1_ext, cuota_neta1_calc) * 1.1 
+                then 0 
+                else 1
+        end),
+    
+    add cuota_neta2_calc decimal(20,0) as (
+           least(cuota_sin_alza_gradual, coalesce(cuota_neta1_ext, cuota_neta1_calc) * 1.1)), 
+
+    add cuota_neta2 decimal(20,0) as (
+        coalesce(cuota_neta2_ext, cuota_neta2_calc)),
+
+    add cuota2_concepto_calc varchar(1) as (
+        case when bam_aplica = 1 then '3'
+             when alza_gradual2_aplica = 1 then '2'
+             else '1'
+        end),
+
+    add cuota2_concepto varchar(1) as (
+        coalesce(cuota2_concepto_ext, cuota2_concepto_calc)),
+
+    add cuota2_calc decimal(20,0) as (
+        cuota_neta2 + coalesce(cuota_sobretasa_ext, cuota_sobretasa_calc)),
+
+    add cuota2 decimal(20,0) as (
+        coalesce(cuota2_ext, cuota2_calc)),
+
+    add es_afecto decimal(1,0) as (
+        case when cuota1 > 0 then 1 else 0 end);
+
+-- actualizacion avaluo, avaluo_exento en contribucion (catastro)
+update contribucion
+   set avaluo_total_mbase = avaluo_total_mbase * 1.071,
+       avaluo_exento_mbase = avaluo_exento_mbase * 1.071
+ where id_proceso = 438;

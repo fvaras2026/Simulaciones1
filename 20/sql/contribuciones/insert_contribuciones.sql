@@ -156,12 +156,18 @@ begin
            coalesce(cab.factor_actualizacion, 1), -- actualizacion_anterior_destino
            coalesce(cam.factor_actualizacion, 1), -- actualizacion_destino_contrib
 
-           p.avaluo_total_anterior,
-           p.avaluo_exento_anterior,
+           -- p.avaluo_total_anterior,
+           -- p.avaluo_exento_anterior,
+           -- esto por ahora, dado que estamos dejando las contribuciones en moneda actual
+           p.avaluo_total_anterior  * coalesce(cam.factor_actualizacion, 1),
+           p.avaluo_exento_anterior * coalesce(cam.factor_actualizacion, 1),
            c.cuota_sin_alza_gradual,
            s.cuota_base_minima,
-           p.avaluo_total,
-           p.avaluo_exento,
+           -- p.avaluo_total,
+           -- p.avaluo_exento,
+           -- esto por ahora, dado que estamos dejando las contribuciones en moneda actual
+           p.avaluo_total  * coalesce(cam.factor_actualizacion, 1),
+           p.avaluo_exento * coalesce(cam.factor_actualizacion, 1),
            /*
            coalesce(cam.factor_actualizacion, 1) * p.cuota_comparacion,
            coalesce(cam.factor_actualizacion, 1) * p.cuota_base,

@@ -132,6 +132,8 @@ begin
            c.cnt_pre_avl_total,
            c.cnt_pre_avl_exento,
            c.cnt_pre_avl_afecto,
+           -- TODO: llevar a moneda actual, al parecer esta en moneda EAC!
+           -- lo logico seria que quedara en moneda EAC, pero por ahora estamos asumiendo moneda actual...
            p.avaluo_total_ext,   -- c.cnt_pre_avl_total esta en moneda actual!
            p.avaluo_exento_ext,  -- c.cnt_pre_avl_exento esta en moneda actual!
            c.cnt_reav_avl_afecto,

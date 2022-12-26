@@ -3,6 +3,7 @@ use avaluo20;
 drop view if exists v_impacto_param cascade;
 drop view if exists v_impacto_base_nac cascade;
 drop view if exists v_impacto_nac cascade;
+drop view if exists v_impacto_base_cmn cascade;
 
 create view v_impacto_param as
 select s.id,
@@ -81,9 +82,11 @@ select s.id,
        avg(c.cuota_neta1) contrib_neta_1_avg,
        sum(case when c.cuota1_concepto = 2 then c0.cuota_neta1 else 0 end) contrib_neta_vigente_con_ag1,
        sum(case when c.cuota1_concepto = 2 then c.cuota_neta1 else 0 end) contrib_neta_con_ag1,
+       sum(case when c.cuota1_concepto = 2 then c.cuota_sin_alza_gradual - c.cuota_neta1 else 0 end) perdida_por_ag1,
        sum(c.cuota_neta2) contrib_neta_2,
        sum(case when c.cuota2_concepto = 2 then c0.cuota_neta2 else 0 end) contrib_neta_vigente_con_ag2,
        sum(case when c.cuota2_concepto = 2 then c.cuota_neta2 else 0 end) contrib_neta_con_ag2,
+       sum(case when c.cuota2_concepto = 2 then c.cuota_sin_alza_gradual - c.cuota_neta2 else 0 end) perdida_por_ag2,
        sum(c.cuota_adicional) cuota_adicional,
        sum(c.cuota_sobretasa) cuota_sobretasa,
        sum(c.cuota1) cuota_1,
@@ -168,15 +171,126 @@ select id,
        round(contrib_neta_1_avg) as contrib_neta_1_avg,
        contrib_neta_vigente_con_ag1,
        contrib_neta_con_ag1,
+       perdida_por_ag1,
        contrib_neta_2,
        contrib_neta_vigente_con_ag2,
        contrib_neta_con_ag2,
+       perdida_por_ag2,
+       perdida_por_ag1 + perdida_por_ag2 as perdida_por_ag,
        cuota_adicional,
        cuota_sobretasa,
        cuota_1,
        round(cuota_1_avg) as cuota_1_avg,
        cuota_2
   from avaluo20.v_impacto_base_nac;
+
+create view v_impacto_base_cmn as
+select s.id,
+       cast(s.simulacion as decimal(20,0)) simulacion,
+       s.origen,
+       eac.eac,
+       cmn.cod_direccion_regional,
+       p.cod_comuna,
+       cmn.nombre_comuna,
+       count(*) cnt,
+       sum(p.avaluo_total_anterior) av_total_vigente,               -- fila 12, vigente
+       sum(p.avaluo_total) av_total,                                -- fila 12, reavaluo, con error 0.00000015% en prueba
+       sum(p.avaluo_terreno_anterior) av_terreno_vigente,           -- fila 13, vigente
+       sum(coalesce(p.avaluo_terreno_partes, p.avaluo_terreno)) av_terreno,                            -- fila 13, reavaluo
+       sum(p.avaluo_construccion_anterior) av_construccion_vigente, -- fila 14, vigente
+       sum(coalesce(p.avaluo_construccion_partes, p.avaluo_construccion)) av_construccion,                  -- fila 14, reavaluo
+       sum(round(coalesce(cam.factor_actualizacion, 1) * p.avaluo_total_anterior)) av_total_vigente_ajust,               -- avaluo vigente ajustado
+       sum(round(coalesce(cam.factor_actualizacion, 1) * p.avaluo_total)) av_total_ajust,                                -- reavaluo ajustado
+       sum(round(coalesce(cam.factor_actualizacion, 1) * p.avaluo_terreno_anterior)) av_terreno_vigente_ajust,           -- avaluo terreno vigente ajustado
+       sum(round(coalesce(cam.factor_actualizacion, 1) * coalesce(p.avaluo_terreno_partes, p.avaluo_terreno))) av_terreno_ajust,                            -- reavaluo terreno ajustado
+       sum(round(coalesce(cam.factor_actualizacion, 1) * p.avaluo_construccion_anterior)) av_construccion_vigente_ajust, -- avaluo construccion vigente ajustado
+       sum(round(coalesce(cam.factor_actualizacion, 1) * coalesce(p.avaluo_construccion_partes, p.avaluo_construccion))) av_construccion_ajust,                  -- reavaluo construccion ajustado
+       /*
+       -- al parecer cuota_anterior no esta cargado...
+       sum(case when c.cuota_anterior > 0 then 1 else 0 end) cnt_afectos_vigente,
+       sum(case when c.cuota1 > 0 then 1 else 0 end) cnt_afectos,
+       sum(case when c.cuota_anterior = 0 then 1 else 0 end) cnt_exentos_vigente,
+       sum(case when c.cuota1 = 0 then 1 else 0 end) cnt_exentos,
+       sum(case when c0.cuota_sobretasa > 0 then 1 else 0 end) cnt_con_sobretasa_vigente,
+       sum(case when c.cuota_sobretasa > 0 then 1 else 0 end) cnt_con_sobretasa,
+       sum(case when c.cuota1_concepto = 2 then 1 else 0 end) cnt_con_alza_gradual_1,
+       sum(case when c.cuota2_concepto = 2 then 1 else 0 end) cnt_con_alza_gradual_2,
+       sum(p.avaluo_total_anterior) av_total_vigente,               -- fila 12, vigente
+       sum(p.avaluo_total) av_total,                                -- fila 12, reavaluo, con error 0.00000015% en prueba
+       sum(p.avaluo_terreno_anterior) av_terreno_vigente,           -- fila 13, vigente
+       sum(coalesce(p.avaluo_terreno_partes, p.avaluo_terreno)) av_terreno,                            -- fila 13, reavaluo
+       sum(p.avaluo_construccion_anterior) av_construccion_vigente, -- fila 14, vigente
+       sum(coalesce(p.avaluo_construccion_partes, p.avaluo_construccion)) av_construccion,                  -- fila 14, reavaluo
+       sum(round(coalesce(cam.factor_actualizacion, 1) * p.avaluo_total_anterior)) av_total_vigente_ajust,               -- avaluo vigente ajustado
+       sum(round(coalesce(cam.factor_actualizacion, 1) * p.avaluo_total)) av_total_ajust,                                -- reavaluo ajustado
+       sum(round(coalesce(cam.factor_actualizacion, 1) * p.avaluo_terreno_anterior)) av_terreno_vigente_ajust,           -- avaluo terreno vigente ajustado
+       sum(round(coalesce(cam.factor_actualizacion, 1) * coalesce(p.avaluo_terreno_partes, p.avaluo_terreno))) av_terreno_ajust,                            -- reavaluo terreno ajustado
+       sum(round(coalesce(cam.factor_actualizacion, 1) * p.avaluo_construccion_anterior)) av_construccion_vigente_ajust, -- avaluo construccion vigente ajustado
+       sum(round(coalesce(cam.factor_actualizacion, 1) * coalesce(p.avaluo_construccion_partes, p.avaluo_construccion))) av_construccion_ajust,                  -- reavaluo construccion ajustado
+       sum(c0.cuota_neta1) contrib_neta1_vigente,
+       avg(c0.cuota_neta1) contrib_neta1_avg_vigente,
+       sum(c0.cuota_neta1) contrib_neta2_vigente,
+       avg(c0.cuota_neta1) contrib_neta2_avg_vigente,
+       sum(c0.cuota_adicional) cuota_adicional_vigente,
+       sum(c0.cuota_sobretasa) cuota_sobretasa_vigente,
+       sum(c0.cuota1) cuota1_vigente,
+       avg(c0.cuota1) cuota1_avg_vigente,
+       sum(c0.cuota2) cuota2_vigente,
+       avg(c0.cuota2) cuota2_avg_vigente,
+
+       sum(round(coalesce(cam.factor_actualizacion, 1) * c0.cuota_neta1)) contrib_neta1_vigente_ajust,
+       avg(round(coalesce(cam.factor_actualizacion, 1) * c0.cuota_neta1)) contrib_neta1_avg_vigente_ajust,
+       sum(round(coalesce(cam.factor_actualizacion, 1) * c0.cuota_neta2)) contrib_neta2_vigente_ajust,
+       avg(round(coalesce(cam.factor_actualizacion, 1) * c0.cuota_neta2)) contrib_neta2_avg_vigente_ajust,
+       sum(round(coalesce(cam.factor_actualizacion, 1) * c0.cuota_adicional)) cuota_adicional_vigente_ajust,
+       sum(round(coalesce(cam.factor_actualizacion, 1) * c0.cuota_sobretasa)) cuota_sobretasa_vigente_ajust,
+       sum(round(coalesce(cam.factor_actualizacion, 1) * c0.cuota1)) cuota1_vigente_ajust,
+       avg(round(coalesce(cam.factor_actualizacion, 1) * c0.cuota1)) cuota1_avg_vigente_ajust,
+       sum(round(coalesce(cam.factor_actualizacion, 1) * c0.cuota2)) cuota2_vigente_ajust,
+       avg(round(coalesce(cam.factor_actualizacion, 1) * c0.cuota2)) cuota2_avg_vigente_ajust,
+
+       sum(c.cuota_comparacion) cuota_comparacion,
+       sum(c.cuota_neta1) contrib_neta_1,
+       avg(c.cuota_neta1) contrib_neta_1_avg,
+       sum(case when c.cuota1_concepto = 2 then c0.cuota_neta1 else 0 end) contrib_neta_vigente_con_ag1,
+       sum(case when c.cuota1_concepto = 2 then c.cuota_neta1 else 0 end) contrib_neta_con_ag1,
+       sum(case when c.cuota1_concepto = 2 then c.cuota_sin_alza_gradual - c.cuota_neta1 else 0 end) perdida_por_ag1,
+       sum(c.cuota_neta2) contrib_neta_2,
+       sum(case when c.cuota2_concepto = 2 then c0.cuota_neta2 else 0 end) contrib_neta_vigente_con_ag2,
+       sum(case when c.cuota2_concepto = 2 then c.cuota_neta2 else 0 end) contrib_neta_con_ag2,
+       sum(case when c.cuota2_concepto = 2 then c.cuota_sin_alza_gradual - c.cuota_neta2 else 0 end) perdida_por_ag2,
+       sum(c.cuota_adicional) cuota_adicional,
+       sum(c.cuota_sobretasa) cuota_sobretasa,
+       sum(c.cuota1) cuota_1,
+       avg(c.cuota1) cuota_1_avg,
+       sum(c.cuota2) cuota_2
+       */
+  from avaluo20.v_ultima_simulacion s
+  join avaluo20.eac
+        on eac.eac = s.eac
+  join avaluo20.predio p
+        on p.id_proceso = coalesce(s.id_proceso_avaluo, s.id)
+       and p.ano_vigencia_desde < eac.ano
+       and p.tipo not in ('PA', 'BC') 
+       -- and p.num_predio < '70000' -- esto hace Informatica, en lugar de lo anterior
+  join avaluo20.contribucion c
+        on c.id_proceso = s.id
+       and c.rol = p.rol
+  join avaluo20.comuna cmn
+        on cmn.cod_comuna = p.cod_comuna
+  -- join avaluo20.direccion_regional dre
+  --       on dre.cod_direccion_regional = cmn.cod_direccion_regional
+  left join avaluo20.contribucion c0
+        on c0.id_proceso = s.id_catastro
+       and c0.rol = p.rol
+  left join avaluo20.cambio_moneda cam
+        on cam.moneda1 = eac.moneda
+       and cam.moneda2 = s.moneda
+ group by s.id,
+       s.simulacion,
+       s.origen,
+       eac.eac;
+
 
 /*
 -- query que genera filas 2 a 9

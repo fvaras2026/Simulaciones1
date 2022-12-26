@@ -98,18 +98,24 @@ create table contribucion
     cuota_base_minima decimal(20,0) as (
         actualizacion_destino_contrib * cuota_base_minima_mbase),
 
-    avaluo_total_anterior decimal(20,0) as (
-        actualizacion_destino_contrib * round(actualizacion_anterior_destino * avaluo_total_anterior_mbase)),
-    avaluo_exento_anterior decimal(20,0) as (
-        actualizacion_destino_contrib * round(actualizacion_anterior_destino * avaluo_exento_anterior_mbase)),
-    cuota_sin_alza_gradual_anterior decimal(20,0) as (
-        actualizacion_destino_contrib * round(actualizacion_anterior_destino * cuota_sin_alza_gradual_anterior_mbase)),
-    avaluo_total decimal(20,0) as (
-        actualizacion_destino_contrib * avaluo_total_mbase),
-    avaluo_exento decimal(20,0) as (
-        actualizacion_destino_contrib * avaluo_exento_mbase),
-    cuota_anterior decimal(20,0) as (
-        actualizacion_destino_contrib * round(actualizacion_anterior_destino * cuota_anterior_mbase)),
+    -- avaluo_total_anterior decimal(20,0) as (
+    --     actualizacion_destino_contrib * round(actualizacion_anterior_destino * avaluo_total_anterior_mbase)),
+    avaluo_total_anterior decimal(20,0) as (avaluo_total_anterior_mbase),
+    -- avaluo_exento_anterior decimal(20,0) as (
+    --     actualizacion_destino_contrib * round(actualizacion_anterior_destino * avaluo_exento_anterior_mbase)),
+    avaluo_exento_anterior decimal(20,0) as (avaluo_exento_anterior_mbase),
+    -- cuota_sin_alza_gradual_anterior decimal(20,0) as (
+    --     actualizacion_destino_contrib * round(actualizacion_anterior_destino * cuota_sin_alza_gradual_anterior_mbase)),
+    cuota_sin_alza_gradual_anterior decimal(20,0) as (cuota_sin_alza_gradual_anterior_mbase),
+    -- avaluo_total decimal(20,0) as (
+    --     actualizacion_destino_contrib * avaluo_total_mbase),
+    avaluo_total decimal(20,0) as (avaluo_total_mbase),
+    -- avaluo_exento decimal(20,0) as (
+    --     actualizacion_destino_contrib * avaluo_exento_mbase),
+    avaluo_exento decimal(20,0) as (avaluo_exento_mbase),
+    -- cuota_anterior decimal(20,0) as (
+    --     actualizacion_destino_contrib * round(actualizacion_anterior_destino * cuota_anterior_mbase)),
+    cuota_anterior decimal(20,0) as (cuota_anterior_mbase),
 
     cuota_neta_bam decimal(20,0) as (
         actualizacion_destino_contrib * cuota_neta_bam_mbase),
