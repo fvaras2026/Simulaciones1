@@ -34,12 +34,12 @@
 034|Predios con alza gradual 2023-2                   |{b}|{impacto.cnt_con_alza_gradual_2}|{b3}|
 035|Contribucion neta con alza gradual 2023-2         |{impacto.contrib_neta_vigente_con_ag2}|{impacto.contrib_neta_con_ag2}|{b3}|
 036|Predios con alza gradual al 2026-2                |{b}|{b}|{b3}|
-037|Perdida por alza gradual 2023-1                   |{b}|                    0|{b3}|
-038|Perdida por alza gradual 2023-2                   |{b}|                    0|{b3}|
-039|Monto perdida por alza gradual 2023 (39)          |{b}|                    0|{b3}|
-040|Monto perdida total por alza gradual (2023-2026)  |{b}|{b}|{b3}|
+037|Perdida por alza gradual 2023-1                   |{b}|{impacto.perdida_por_ag1}|{b3}|
+038|Perdida por alza gradual 2023-2                   |{b}|{impacto.perdida_por_ag2}|{b3}|
+039|Monto perdida por alza gradual 2023 (39)          |{b}|{impacto.perdida_por_ag}|{b3}|
+040|Monto perdida total por alza gradual (2023-2026)  |{b}|{impacto.perdida_por_ag}|{b3}|
 041|Predios que mantienen contribucion neta           |{b}|                    0|{b3}|
-042|Contrib. neta sin alza gradual                    |{b}|                    0|{b3}|
+042|Contribucion neta sin alza gradual                |{b}|                    0|{b3}|
 043|Predios sube contribucion neta                    |{b}|                    0|{b3}|
 044|Predios sube contribucion neta sin alza gradual   |{b}|                    0|{b3}|
 045|Predios no contemplan alza gradual                |{b}|                    0|{b3}|
