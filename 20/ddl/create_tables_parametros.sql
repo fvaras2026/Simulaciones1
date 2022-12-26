@@ -76,6 +76,18 @@ create table calidad
     primary key (id_proceso, cod_clase, calidad)
 );
 
+create table calidad_pesos
+(
+    id_proceso mediumint not null default -1,
+    eac varchar(5),
+    semestre decimal(5,0), -- ano-semestre
+    cod_clase varchar(5) not null,
+    calidad decimal(2,0) not null,
+    valor_pesos decimal(20,0) not null,
+    descripcion varchar(100) not null,
+    primary key (id_proceso, eac, semestre, cod_clase, calidad)
+);
+
 create table calidad_linea
 (
     id_proceso mediumint not null default -1,
