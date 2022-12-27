@@ -38,7 +38,8 @@ begin
           into p_simulacion
           from proceso s
           join eac_operacion e
-                on e.eac = s.eac;
+                on e.eac = s.eac
+         where s.simulacion < 98;	-- TODO: parametrizar el 98!!!
     end if;
 
     if p_id_proceso is null then

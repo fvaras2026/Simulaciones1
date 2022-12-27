@@ -757,4 +757,31 @@ create table calidad_pesos
     descripcion varchar(100) not null,
     primary key (id_proceso, eac, semestre, cod_clase, calidad)
 );
- 
+
+alter table proceso add moneda_construccion varchar(2);
+
+update proceso set moneda_construccion = 'UF';
+
+alter table proceso change column moneda_construccion moneda_construccion varchar(2) not null;
+
+-- simulacion 0:
+update proceso
+   set moneda_construccion = '$',
+       uf = 29766.28,
+       semestre_uf = 20212,
+       usa_datos_catastro = 1, 
+       usa_parametros_terreno = 0,
+       calcula_factor_frente_fondo = 1,
+       ano_depreciacion = 2022
+ where id = -1;
+
+-- simulacion en curso
+update proceso
+   set moneda_construccion = '$',
+       uf = 33504.3,
+       semestre_uf = 20222,
+       usa_datos_catastro = 0, 
+       usa_parametros_terreno = 1,
+       calcula_factor_frente_fondo = 0,
+       ano_depreciacion = null
+ where id = -1;
