@@ -743,7 +743,7 @@ alter table contribucion
 update contribucion
    set avaluo_total_mbase = avaluo_total_mbase * 1.071,
        avaluo_exento_mbase = avaluo_exento_mbase * 1.071
- where id_proceso = 438;
+ where id_proceso = 459;
 
 -- 26/12/2022: 
 create table calidad_pesos
@@ -785,3 +785,211 @@ update proceso
        calcula_factor_frente_fondo = 0,
        ano_depreciacion = null
  where id = -1;
+
+-- 29/12/2022:
+alter table contribucion
+    add ano_vigencia_hasta decimal(4,0),
+    add ano_eac decimal(4,0);
+
+-- correccion a mano de catastros
+
+update predio
+   set avaluo_total_ext = 0,
+       avaluo_exento_ext = 0
+ where id_proceso in (438, 459)
+   and ano_vigencia_desde >= 2023;
+
+update contribucion 
+   set ano_eac = 2023 
+ where id_proceso in (438, 459);
+
+update contribucion c
+  join predio p
+        on p.id_proceso = c.id_proceso
+       and p.rol = c.rol
+       and p.ano_vigencia_desde is not null
+   set c.ano_vigencia_desde = p.ano_vigencia_desde
+ where c.id_proceso = 438; 
+
+update contribucion c
+  join predio p
+        on p.id_proceso = c.id_proceso
+       and p.rol = c.rol
+       and p.ano_vigencia_desde is not null
+   set c.ano_vigencia_desde = p.ano_vigencia_desde
+ where c.id_proceso = 459; 
+
+update contribucion
+   set avaluo_total_mbase = 0,
+       avaluo_exento_mbase = 0,
+       avaluo_afecto_mbase = 0
+ where id_proceso in (438, 459)
+   and ano_vigencia_desde >= 2023;
+
+update contribucion
+   set cuota1_concepto_ext = null,
+       cuota2_concepto_ext = null
+ where id_proceso in (438, 459)
+   and es_futuro = 1;
+
+-- 03/01/2023:
+
+-- recalculo contribuciones con exencion vencida
+update contribucion
+   set avaluo_exento_mbase = 0
+ where id_proceso = 459
+   and rol in ('056010031600015', '082061306100100');
+
+delete from contribucion
+ where id_proceso = 462
+   and rol in ('056010031600015', '082061306100100');
+
+    insert into contribucion(
+           id_proceso,
+           rol,
+           cod_comuna,
+           manzana,
+           num_predio,
+           ano_vigencia_desde,
+           ano_vigencia_hasta,
+           ano_eac,
+           cod_destino,
+           piso_avaluo_tasa1_mbase,
+           tasa1,
+           piso_avaluo_tasa2_mbase,
+           tasa2,
+           actualizacion_anterior_destino,
+           actualizacion_destino_contrib,
+           avaluo_total_anterior_mbase,
+           avaluo_exento_anterior_mbase,
+           cuota_sin_alza_gradual_anterior_mbase,
+           cuota_base_minima_mbase,
+           avaluo_total_mbase,
+           avaluo_exento_mbase,
+           tiene_sobretasa,
+           cuota_neta_bam_mbase,
+           cuota_adicional_bam_mbase,
+           cuota_sobretasa_bam_mbase
+           )
+    select s.id,
+           p.rol,
+           p.cod_comuna,
+           p.manzana,
+           p.num_predio,
+           p.ano_vigencia_desde,
+           p.ano_vigencia_hasta,
+           e.ano,
+           p.cod_destino,
+           case when tc.id_proceso is not null then tc.avaluo1
+                when td.id_proceso is not null then td.avaluo1
+                else                                t.avaluo1
+           end,
+           case when tc.id_proceso is not null then tc.tasa1
+                when td.id_proceso is not null then td.tasa1
+                else                                t.tasa1
+           end,
+           case when tc.id_proceso is not null then tc.avaluo2
+                when td.id_proceso is not null then td.avaluo2
+                else                                t.avaluo2
+           end,
+           case when tc.id_proceso is not null then tc.tasa2
+                when td.id_proceso is not null then td.tasa2
+                else                                t.tasa2
+           end,
+           coalesce(cab.factor_actualizacion, 1), -- actualizacion_anterior_destino
+           coalesce(cam.factor_actualizacion, 1), -- actualizacion_destino_contrib
+           p.avaluo_total_anterior  * coalesce(cam.factor_actualizacion, 1),
+           p.avaluo_exento_anterior * coalesce(cam.factor_actualizacion, 1),
+           c.cuota_sin_alza_gradual,
+           s.cuota_base_minima,
+           p.avaluo_total  * coalesce(cam.factor_actualizacion, 1),
+           p.avaluo_exento * coalesce(cam.factor_actualizacion, 1),
+           case when sne.id_proceso is not null
+                 and n.id_proceso is null
+                 and p.cod_ubicacion = 'U'
+                 and not ((coalesce(p.anulacion_sobretasa, '_') like '%T%' or
+                           coalesce(p.anulacion_sobretasa, '_') like '%U%'
+                          ) 
+                          and (p.tipo = 'BC' or coalesce(p.tiene_bien_comun, 0) = 1)
+                         ) 
+                 and not ((coalesce(p.tipo_abandono, '_') like '%F%' or
+                           coalesce(p.tipo_abandono, '_') like '%S%'
+                          ) 
+                          and (coalesce(p.fin_periodo, 0) = 0 or p.fin_periodo >= e.ano * 10 + 1) -- TODO: confirmar, flexibilizar el semestre!!
+                         )
+               then 1 
+               else 0
+           end,
+           bam.contribucion_neta,
+           bam.contribucion_adicional,
+           bam.contribucion_sobretasa
+      from proceso s
+      join predio p
+            on p.id_proceso = coalesce(s.id_proceso_avaluo, s.id)
+           and p.rol in ('056010031600015', '082061306100100')
+           and p.tipo not in ('BC', 'PA')
+      join eac e
+            on e.eac = s.eac
+      join eac eb
+            on eb.eac = p.eac_base
+      left join contribucion c
+            on c.id_proceso = s.id_catastro
+           and c.rol = p.rol
+      left join cambio_moneda cab -- cambio moneda desde eac vigente a eac destino
+            on cab.moneda1 = eb.moneda
+           and cab.moneda2 = e.moneda
+      left join cambio_moneda cam -- cambio moneda desde eac destino a moneda actual
+            on cam.moneda1 = e.moneda
+           and cam.moneda2 = s.moneda
+      left join proceso_tasa_2 tc
+            on tc.id_proceso = s.id
+           and tc.es_final = 1
+           and tc.cod_comuna = p.cod_comuna
+           and tc.cod_destino is null
+      left join proceso_tasa_2 td
+            on td.id_proceso = s.id
+           and td.es_final = 1
+           and td.cod_comuna is null
+           and td.cod_destino = p.cod_destino
+      left join proceso_tasa_2 t
+            on t.id_proceso = s.id
+           and t.es_final = 1
+           and t.cod_comuna is null
+           and t.cod_destino is null
+      left join beneficio_adulto_mayor bam
+            on bam.id_proceso = p.id_proceso
+           and bam.rol = p.rol_actual
+      left join brtmpnosne sne
+            on sne.id_proceso = p.id_proceso
+           and sne.rol = p.rol 
+      left join brsimsobretasa n
+            on n.id_proceso = p.id_proceso
+           and n.rol = p.rol_actual
+     where s.id = 462;
+
+-- resultados
+select p.rol,
+       p.cod_exencion1,
+       p.ano_exencion1,
+       c0.avaluo_total,
+       c0.avaluo_exento,
+       c0.cuota_sin_alza_gradual,
+       c.cuota_comparacion,
+       c.cuota_base,
+       c.cuota_sin_alza_gradual,
+       c.cuota_neta1,
+       c.cuota1_concepto
+  from proceso s
+  join predio p0
+        on p0.id_proceso = s.id_catastro
+  join predio p
+        on p.id_proceso = coalesce(s.id_proceso_avaluo, s.id)
+       and p.rol = p0.rol
+  join contribucion c0
+        on c0.id_proceso = p0.id_proceso
+       and c0.rol = p0.rol
+  join contribucion c
+        on c.id_proceso = s.id
+       and c.rol = p.rol
+ where s.id = 462
+   and (p.ano_exencion1 in (2022, 2023) or p.ano_exencion2 in (2022, 2023));

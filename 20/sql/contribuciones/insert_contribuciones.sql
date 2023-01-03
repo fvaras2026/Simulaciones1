@@ -103,6 +103,9 @@ begin
            cod_comuna,
            manzana,
            num_predio,
+           ano_vigencia_desde,
+           ano_vigencia_hasta,
+           ano_eac,
            cod_destino,
 
            piso_avaluo_tasa1_mbase,
@@ -134,6 +137,9 @@ begin
            p.cod_comuna,
            p.manzana,
            p.num_predio,
+           p.ano_vigencia_desde,
+           p.ano_vigencia_hasta,
+           e.ano,
            p.cod_destino,
 
            case when tc.id_proceso is not null then tc.avaluo1

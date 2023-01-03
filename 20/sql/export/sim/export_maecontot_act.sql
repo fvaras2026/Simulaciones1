@@ -98,7 +98,7 @@ select pre.cod_comuna,
        coalesce(cnt.cuota_comparacion, 0) as cuota_comparacion,
        -- round(coalesce(cnt.cuota_base, 0) * coalesce(cam.factor_actualizacion, 1)) cuota_base,
        coalesce(cnt.cuota_base, 0) as cuota_base,
-       case when cnt.bam_aplica = 1 then 3 else 1 end ind_cuota_base, -- falta caso 2 (ficticia)
+       case when cnt.bam_aplica = 1 then 4 else 1 end ind_cuota_base, -- falta caso 2 (ficticia)
        -- round(round(coalesce(cct.cuota2, 0) * coalesce(cab.factor_actualizacion, 1))
        --     * coalesce(cam.factor_actualizacion, 1)) cuota_ant,
        coalesce(cct.cuota2, 0) cuota_anterior,
@@ -218,7 +218,7 @@ select pre.cod_comuna,
        coalesce(cct.cuota_sobretasa, 0),
        coalesce(cnt.cuota_comparacion, 0),
        coalesce(cnt.cuota_base, 0),
-       case when cnt.bam_aplica = 1 then 3 else 1 end,
+       case when cnt.bam_aplica = 1 then 4 else 1 end,
        coalesce(cct.cuota2, 0),
        coalesce(cct.cuota2_concepto, '0'),
        coalesce(cnt.cuota_neta1, 0),
