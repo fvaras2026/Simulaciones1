@@ -741,6 +741,10 @@ create table predio
     cuota_comparacion decimal(20,0),
     cuota_base decimal(20,0),
     cuota_sin_benef_alza_gradual decimal(20,0),
+
+    avaluo_total_bak decimal(20,0),
+    avaluo_exento_bak decimal(20,0),
+
     primary key (id_proceso, rol)
 );
 

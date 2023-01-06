@@ -993,3 +993,276 @@ select p.rol,
        and c.rol = p.rol
  where s.id = 462
    and (p.ano_exencion1 in (2022, 2023) or p.ano_exencion2 in (2022, 2023));
+
+-- correccion contribuciones catastro (con ultimos datos)
+-- 133.738 predios
+--   1.161 con dif en contribucion neta
+update avaluo20.contribucion c0
+  join avaluo20_stage.stg_contribucion cs
+        on cs.rol_actual = c0.rol_actual
+       and coalesce(cs.cnt_reav1_neta, 0) <> coalesce(c0.cuota_neta1_ext, 0)
+   set c0.cuota_neta1_ext = cs.cnt_reav1_neta,
+       c0.cuota_neta2_ext = cs.cnt_reav1_neta
+ where c0.id_proceso = 459;
+
+update avaluo20.contribucion c0
+  join avaluo20_stage.stg_contribucion cs
+        on cs.rol_actual = c0.rol_actual
+       and coalesce(cs.cnt_reav1_neta, 0) <> coalesce(c0.cuota_neta1_ext, 0)
+   set c0.cuota_neta1_ext = cs.cnt_reav1_neta,
+       c0.cuota_neta2_ext = cs.cnt_reav1_neta
+ where c0.id_proceso = 459;
+
+-- revision
+select count(*) -- c0.cuota_neta1_ext, cs.cnt_reav1_neta
+  from avaluo20.contribucion c0
+  join avaluo20_stage.stg_contribucion cs
+        on cs.rol_actual = c0.rol_actual
+       and coalesce(cs.cnt_reav1_neta, 0) <> coalesce(c0.cuota_neta1_ext, 0)
+ where c0.id_proceso = 459;
+ 
+select p.tipo, count(*)
+  from avaluo20.contribucion c
+  join avaluo20.predio p
+        on p.id_proceso = c.id_proceso
+       and p.rol = c.rol
+ where c.id_proceso = 459
+   and c.avaluo_total > c.avaluo_exento
+   and c.cuota_neta1 = 0
+   and c.cuota_neta2 = 0
+ group by p.tipo;
+
+-- 04/01/2023:
+
+update predio
+   set avaluo_total_ext = 0,
+       avaluo_exento_ext = 0
+ where id_proceso = 470
+   and ano_vigencia_desde >= 2023;
+
+select count(*) from predio where id_proceso = 470 and ano_vigencia_desde >= 2023 and avaluo_total > 0;
+
+update contribucion 
+   set ano_eac = 2023 
+ where id_proceso = 470
+   and ano_eac is null;
+
+select ano_eac, count(*) from contribucion where id_proceso = 470 group by ano_eac;
+
+update contribucion c
+  join predio p
+        on p.id_proceso = c.id_proceso
+       and p.rol = c.rol
+       and p.ano_vigencia_desde is not null
+   set c.ano_vigencia_desde = p.ano_vigencia_desde
+ where c.id_proceso = 470
+   and c.ano_vigencia_desde is null; 
+
+select ano_vigencia_desde, count(*) from contribucion where id_proceso = 470 group by ano_vigencia_desde;
+
+update contribucion
+   set avaluo_total_mbase = 0,
+       avaluo_exento_mbase = 0,
+       avaluo_afecto_mbase = 0
+ where id_proceso = 470
+   and ano_vigencia_desde >= 2023;
+
+select count(*)
+  from contribucion
+ where id_proceso = 470
+   and ano_vigencia_desde >= 2023
+   and avaluo_total_mbase > 0;
+  
+update contribucion
+   set cuota1_concepto_ext = null,
+       cuota2_concepto_ext = null
+ where id_proceso = 470
+   and es_futuro = 1;
+
+select cuota1_concepto_ext,
+       cuota2_concepto_ext,
+       count(*)
+  from contribucion
+ where id_proceso = 470
+   and es_futuro = 1
+ group by cuota1_concepto_ext,
+       cuota2_concepto_ext
+ order by 1, 2;
+
+-- actualizacion avaluo, avaluo_exento en contribucion (catastro)
+update contribucion
+   set avaluo_total_mbase = avaluo_total_mbase * 1.071,
+       avaluo_exento_mbase = avaluo_exento_mbase * 1.071
+ where id_proceso = 470;
+
+select p.rol,
+       p.avaluo_total,
+       c.avaluo_total,
+       c.avaluo_total / p.avaluo_total variacion1,
+       p.avaluo_exento,
+       c.avaluo_exento,
+       c.avaluo_exento / p.avaluo_exento variacion2
+  from predio p
+  join contribucion c
+        on c.id_proceso = p.id_proceso
+       and c.rol = p.rol
+ where p.id_proceso = 470; 
+
+-- recalculo contribuciones con exencion vencida
+update contribucion c
+  join predio p
+        on p.id_proceso = c.id_proceso
+       and p.rol = c.rol 
+       and p.ano_exencion1 <= 2022
+       and coalesce(p.ano_exencion2, 0) <= 2022
+   set c.avaluo_exento_mbase = 0
+ where c.id_proceso = 470
+   and c.avaluo_exento > 0;
+
+select count(*)
+  from contribucion c
+  join predio p
+        on p.id_proceso = c.id_proceso
+       and p.rol = c.rol 
+       and p.ano_exencion1 <= 2022
+       and coalesce(p.ano_exencion2, 0) <= 2022
+ where c.id_proceso = 470
+   and c.avaluo_exento > 0;
+
+update proceso_tasa
+   set tasa = 1.088
+ where id_proceso = -1
+   and tasa = 1.042;
+
+update proceso_tasa_2
+   set tasa1 = 1.088
+ where id_proceso = -1
+   and tasa1 = 1.042;
+
+update proceso_tasa_2
+   set tasa2 = 1.088
+ where id_proceso = -1
+   and tasa2 = 1.042;
+
+/*
+update proceso_tasa
+   set tasa = 1.042
+ where id_proceso = -1
+   and tasa = 1.088;
+
+update proceso_tasa_2
+   set tasa1 = 1.042
+ where id_proceso = -1
+   and tasa1 = 1.088;
+
+update proceso_tasa_2
+   set tasa2 = 1.042
+ where id_proceso = -1
+   and tasa2 = 1.088;
+*/
+
+-- 06/01/2023:
+
+-- correcciones en catastro:
+
+alter table predio
+    add avaluo_terreno_bak decimal(20,0),
+    add avaluo_construccion_bak decimal(20,0),
+    add avaluo_total_bak decimal(20,0),
+    add avaluo_exento_bak decimal(20,0);
+
+-- revision de datos
+select p.rol,
+       p.tipo,
+       p.avaluo_terreno,
+       p.avaluo_terreno_bak,
+       p.avaluo_construccion,
+       p.avaluo_construccion_bak,
+       p.avaluo_total_ext,
+       p.avaluo_total_bak,
+       p.avaluo_exento_ext,
+       p.avaluo_exento_bak,
+       count(*) num_hijos,
+       sum(h.avaluo_terreno) av_terreno,
+       sum(h.avaluo_construccion) av_construccion,
+       sum(h.avaluo_total) av_total,
+       sum(h.avaluo_exento) av_exento
+  from predio p
+  join predio h
+        on h.id_proceso = p.id_proceso
+       and h.rol_padre = p.rol 
+ where p.id_proceso = 470
+   and p.rol in ('131010044200034',
+                 '082101900200004',
+                 '082101900300001',
+                 '084011153500047',
+                 '141140011000329',
+                 '142030006600841',
+                 '151610353800015')
+ group by p.rol,
+       p.tipo,
+       p.avaluo_terreno,
+       p.avaluo_construccion,
+       p.avaluo_total_ext,
+       p.avaluo_exento_ext
+ order by 1;
+
+-- respaldo
+update predio p
+   set p.avaluo_terreno_bak = p.avaluo_terreno,
+       p.avaluo_construccion_bak = p.avaluo_construccion,
+       p.avaluo_total_bak = p.avaluo_total_ext,
+       p.avaluo_exento_bak = p.avaluo_exento_ext
+ where p.id_proceso = 470
+   and p.rol in ('131010044200034',
+                 '082101900200004',
+                 '082101900300001',
+                 '084011153500047',
+                 '141140011000329',
+                 '142030006600841',
+                 '151610353800015');
+ 
+-- se eliminan predios hijos que no corresponden (0 -> O)
+update predio
+   set rol_padre = '131O10044200034'
+ where id_proceso = 470
+   and rol_padre = '131010044200034'
+   and rol not in ('131010044270003', '131010044270004');
+
+-- se corrigen predios padres
+update predio p
+  join (
+select h.rol_padre rol,
+       sum(h.avaluo_terreno) av_terreno,
+       sum(h.avaluo_construccion) av_construccion,
+       sum(h.avaluo_total) av_total,
+       sum(h.avaluo_exento) av_exento
+  from predio h
+ where h.id_proceso = 470
+   and h.rol_padre in ('131010044200034',
+                       '082101900200004',
+                       '082101900300001',
+                       '084011153500047',
+                       '141140011000329',
+                       '142030006600841',
+                       '151610353800015')
+ group by h.rol_padre) h
+        on h.rol = p.rol
+   set p.avaluo_terreno = h.av_terreno,
+       p.avaluo_construccion = h.av_construccion,
+       p.avaluo_total_ext = h.av_total,
+       p.avaluo_exento_ext = h.av_exento
+ where p.id_proceso = 470
+   and p.rol in (      '131010044200034',
+                       '082101900200004',
+                       '082101900300001',
+                       '084011153500047',
+                       '141140011000329',
+                       '142030006600841',
+                       '151610353800015');
+
+-- se modifica factor avaluo global
+update eac_base
+   set factor_avaluo_global = 1.12
+ where id_proceso = -1
+   and eac = '15';

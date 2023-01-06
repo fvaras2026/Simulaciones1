@@ -1,5 +1,5 @@
 001|EAC Origen / Todos los EAC                        |                   15|                     |           |
-002|Nro. simulacion                                   |                     |                   13|           |
+002|Nro. simulacion                                   |                     |                   22|           |
 003|Tasa Mayor                                        |                     |                1,042|           |
 004|Tasa Menor                                        |                     |                1,042|           |
 005|Factor ajuste avaluo de terreno                   |                     |                 0,60|           |
@@ -9,35 +9,35 @@
 009|Monto cambio de tasa                              |                     |                     |           |
 010|Valor UF                                          |             33504,30|             33504,30|           |
 011|Valor Dolar                                       |                     |                     |           |
-012|Avaluo total                                      |       18320579508213|       18574234596708|           |
-013|Avaluo terreno                                    |       18137264177136|       18390706217671|           |
-014|Avaluo construccion                               |          41208931152|          41057709088|           |
+012|Avaluo total                                      |       18086762654588|       18336945920069|           |
+013|Avaluo terreno                                    |       17918222395183|       18216679753923|           |
+014|Avaluo construccion                               |          28761843481|          28723077989|           |
 015|Predios sin variacion de avaluo                   |                     |                     |           |
-016|Contribucion neta                                 |          58890599844|          66518758782|           |
-017|Contribucion neta Comparacion                     |          66018653449|          66518758782|           |
+016|Contribucion neta                                 |          61288560700|          65116311747|           |
+017|Contribucion neta Comparacion                     |          64734160954|          65116311747|           |
 018|Contribucion neta US$                             |                     |                     |           |
-019|Recargo 0.025%                                    |           1693548581|           1606129366|           |
-020|Sobretasa SNE                                     |          49245372711|          53007581248|           |
-021|Contribucion Total (16+19+20)                     |         108135971915|         121132469396|           |
-022|Total de predios                                  |               129831|               129831|           |
-023|Predios afectos                                   |                    0|               107818|           |
-024|% Afectos                                         |                 0,00|                83,04|           |
-025|Predios Exentos                                   |                    0|                22013|           |
-026|% Exentos                                         |                 0,00|                16,96|           |
-027|Predios con sobretasa SNE                         |                80583|                87133|           |
+019|Recargo 0.025%                                    |           1672999045|           1577025199|           |
+020|Sobretasa SNE                                     |          48873925884|          52000455943|           |
+021|Contribucion Total (16+19+20)                     |         110162486088|         118693792889|           |
+022|Total de predios                                  |               129099|               129099|           |
+023|Predios afectos                                   |                    0|               107179|           |
+024|% Afectos                                         |                 0,00|                83,02|           |
+025|Predios Exentos                                   |                    0|                21920|           |
+026|% Exentos                                         |                 0,00|                16,98|           |
+027|Predios con sobretasa SNE                         |                80193|                86637|           |
 028|Predios Omitidos                                  |                     |                     |           |
 029|Predios AH SSS999 y ZZZSBC                        |                     |                     |           |
-030|Contribucion neta promedio (16/22)                |               438380|               512349|           |
-031|Contribucion total promedio (21/22)               |               777682|               933001|           |
-032|Predios con alza gradual 2023-1                   |                     |                 2171|           |
-033|Contribucion neta con alza gradual 2023-1         |            766743632|           1230678691|           |
-034|Predios con alza gradual 2023-2                   |                     |                  295|           |
-035|Contribucion neta con alza gradual 2023-2         |            226561993|            387177161|           |
+030|Contribucion neta promedio (16/22)                |               434764|               504391|           |
+031|Contribucion total promedio (21/22)               |               796749|               919401|           |
+032|Predios con alza gradual 2023-1                   |                     |                 2172|           |
+033|Contribucion neta con alza gradual 2023-1         |            983104454|           1473510613|           |
+034|Predios con alza gradual 2023-2                   |                     |                  397|           |
+035|Contribucion neta con alza gradual 2023-2         |            417788203|            645356984|           |
 036|Predios con alza gradual al 2026-2                |                     |                     |           |
-037|Perdida por alza gradual 2023-1                   |                     |            423617487|           |
-038|Perdida por alza gradual 2023-2                   |                     |            361307216|           |
-039|Monto perdida por alza gradual 2023 (39)          |                     |            784924703|           |
-040|Monto perdida total por alza gradual (2023-2026)  |                     |            784924703|           |
+037|Perdida por alza gradual 2023-1                   |                     |            613013109|           |
+038|Perdida por alza gradual 2023-2                   |                     |            528386628|           |
+039|Monto perdida por alza gradual 2023 (39)          |                     |           1141399737|           |
+040|Monto perdida total por alza gradual (2023-2026)  |                     |           1141399737|           |
 041|Predios que mantienen contribucion neta           |                     |                    0|           |
 042|Contribucion neta sin alza gradual                |                     |                    0|           |
 043|Predios sube contribucion neta                    |                     |                    0|           |
