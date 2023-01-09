@@ -1240,6 +1240,7 @@ select h.rol_padre rol,
   from predio h
  where h.id_proceso = 470
    and h.rol_padre in ('131010044200034',
+                       '041010266400005',
                        '082101900200004',
                        '082101900300001',
                        '084011153500047',
@@ -1254,6 +1255,7 @@ select h.rol_padre rol,
        p.avaluo_exento_ext = h.av_exento
  where p.id_proceso = 470
    and p.rol in (      '131010044200034',
+                       '041010266400005',
                        '082101900200004',
                        '082101900300001',
                        '084011153500047',
@@ -1261,8 +1263,167 @@ select h.rol_padre rol,
                        '142030006600841',
                        '151610353800015');
 
+select p.rol,
+       p.avaluo_terreno,
+       p.avaluo_construccion,
+       p.avaluo_total,
+       p.avaluo_exento
+  from predio p
+ where p.id_proceso = 470
+   and p.rol in (      '131010044200034',
+                       '041010266400005',
+                       '082101900200004',
+                       '082101900300001',
+                       '084011153500047',
+                       '141140011000329',
+                       '142030006600841',
+                       '151610353800015')
+ order by p.rol;
+
 -- se modifica factor avaluo global
 update eac_base
    set factor_avaluo_global = 1.12
  where id_proceso = -1
    and eac = '15';
+
+-- 09/01/2013:
+
+-- factor frente fondo
+
+create table linea_err_frente_fondo as
+select l.id_proceso,
+       l.rol,
+       l.tipo,
+       l.num_linea,
+       l.factor_frente_fondo,
+       l.factor_corrector_terreno,
+       l.avaluo
+  from linea l
+  join linea l0
+        on l0.id_proceso = l.id_proceso
+       and l0.rol = l.rol
+       and l0.tipo_terreno = 1
+       and l0.num_linea <> l.num_linea
+ where l.id_proceso = 470
+   and l.tipo_terreno = 1
+   and l.factor_frente_fondo < 1;
+
+create table predio_err_frente_fondo as
+select distinct 
+       l.id_proceso, 
+       p.rol,
+       p.tipo,
+       p.avaluo_terreno,
+       p.avaluo_construccion,
+       p.avaluo_total,
+       p.avaluo_exento
+  from linea_recalcular l
+  join predio p
+        on p.id_proceso = l.id_proceso
+       and p.rol = l.rol;
+
+select l.rol,
+       l.tipo,
+       l.num_linea,
+       -- l.factor_frente_fondo,
+       -- l1.factor_frente_fondo,
+       l.factor_corrector_terreno_calc fct_calc,
+       l.factor_corrector_terreno_ext fct_ext,
+       l1.factor_corrector_terreno fct_esp,
+       -- l.valor_unitario,
+       -- l1.valor_unitario,
+       l.avaluo_calc,
+       l.avaluo,
+       l1.avaluo_calc
+  from linea l
+  join predio_recalcular p
+        on p.id_proceso = l.id_proceso
+       and p.rol = l.rol
+  join linea l1
+        on l1.id_proceso = 472
+       and l1.rol = l.rol
+       and l1.tipo = l.tipo
+       and l1.num_linea = l.num_linea
+ where l.id_proceso = 470;
+
+update linea l0
+  join predio_recalcular p
+        on p.id_proceso = l0.id_proceso
+       and p.rol = l0.rol
+  join linea l1
+        on l1.id_proceso = 472
+       and l1.rol = l0.rol
+       and l1.tipo = l0.tipo
+       and l1.num_linea = l0.num_linea
+   set l0.factor_comuna_ah_calc = l1.factor_comuna_ah_calc,
+       l0.valor_unitario = l1.valor_unitario,
+       l0.factor_frente_fondo_ext = l1.factor_frente_fondo,
+       l0.factor_corrector_terreno_ext = l1.factor_corrector_terreno
+ where l0.id_proceso = 470;
+
+update linea l0
+  join predio_recalcular p
+        on p.id_proceso = l0.id_proceso
+       and p.rol = l0.rol
+  join linea l1
+        on l1.id_proceso = 472
+       and l1.rol = l0.rol
+       and l1.tipo = l0.tipo
+       and l1.num_linea = l0.num_linea
+   set l0.avaluo_ext = null
+ where l0.id_proceso = 470
+   and l0.avaluo <> l1.avaluo
+   and l0.avaluo_calc = l1.avaluo;
+
+select p0.rol,
+       p0.tipo, 
+       p0.avaluo_terreno,
+       p1.avaluo_terreno,
+       -- p0.avaluo_construccion,
+       -- p1.avaluo_construccion,
+       p0.avaluo_total_calc,
+       p0.avaluo_total,
+       p1.avaluo_total,
+       p0.avaluo_exento,
+       p1.avaluo_exento
+  from predio p0
+  join predio_recalcular r
+        on r.id_proceso = p0.id_proceso
+       and r.rol = p0.rol
+  join predio p1
+        on p1.id_proceso = 472
+       and p1.rol = p0.rol
+ where p0.id_proceso = 470;
+
+update predio p0
+  join predio_recalcular r
+        on r.id_proceso = p0.id_proceso
+       and r.rol = p0.rol
+  join (
+select l.rol,
+       sum(l.avaluo) avaluo
+  from linea l
+  join predio_recalcular r
+        on r.id_proceso = l.id_proceso
+       and r.rol = l.rol
+ where l.id_proceso = 470
+   and l.tipo_terreno = 1
+ group by l.rol, l.tipo
+  ) t on t.rol = p0.rol
+   set p0.avaluo_terreno = t.avaluo
+ where p0.id_proceso = 470;
+
+update predio p0
+  join predio_recalcular r
+        on r.id_proceso = p0.id_proceso
+       and r.rol = p0.rol
+   set p0.avaluo_total_ext = null,
+       p0.avaluo_exento_ext = case when p0.avaluo_exento > 0 and p0.avaluo_exento = p0.avaluo_total then p0.avaluo_total_calc else 0 end
+ where p0.id_proceso = 470;
+ 
+update predio
+   set avaluo_exento_ext = avaluo_total
+ where id_proceso = 470
+   and rol = '101010008100036'
+   and avaluo_total = avaluo_exento + 1;
+
