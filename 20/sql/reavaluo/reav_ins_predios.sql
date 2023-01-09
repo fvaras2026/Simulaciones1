@@ -15,6 +15,8 @@ procedure reav_ins_predios(
 modifies sql data
 proc_label:
 begin
+    declare l_exencion_habitacional decimal(20,0);
+
     if tarea_cerrada(p_id_proceso, p_cod_comuna, 'reav_ins_predios') then
         leave proc_label;
     end if;
@@ -24,6 +26,13 @@ begin
     -- insert predios omitiendo hijos (que se procesan en insert siguiente)
     
     call inicia_tarea(p_id_proceso, p_cod_comuna, 'reav_ins_predios, insert 1');
+
+    select avaluo1
+      into l_exencion_habitacional
+      from proceso_tasa_2 th
+     where th.id_proceso = p_id_proceso
+       and th.es_final = 1
+       and th.cod_destino = 'H';
 
     insert into predio(
            id_proceso,
@@ -128,7 +137,7 @@ begin
            p.factor_exencion2,
            p.otro,
            
-           th.avaluo1,
+           l_exencion_habitacional,
            coalesce(etc.tasa1, eth.tasa1, et.tasa1),
            coalesce(etc.tasa2, etc.tasa1, eth.tasa2, eth.tasa1, et.tasa2, et.tasa1),
            coalesce(tc.tasa1, th.tasa1, t.tasa1),
@@ -333,7 +342,7 @@ begin
            p.factor_exencion2,
            p.otro,
            
-           th.avaluo1,
+           l_exencion_habitacional,
            coalesce(etc.tasa1, eth.tasa1, et.tasa1),
            coalesce(etc.tasa2, etc.tasa1, eth.tasa2, eth.tasa1, et.tasa2, et.tasa1),
            coalesce(tc.tasa1, th.tasa1, t.tasa1),
