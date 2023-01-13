@@ -7,7 +7,7 @@ select l.id_proceso,
        sum(l.avaluo) avaluo
   from v_ultima_simulacion s2
   join proceso s1
-        on s1.simulacion = s2.simulacion - 2
+        on s1.simulacion = s2.simulacion - 1
   join linea l
         on l.id_proceso = s1.id
  group by l.id_proceso,
@@ -30,7 +30,7 @@ select l.id_proceso,
 select count(*)
   from v_ultima_simulacion s2
   join proceso s1
-        on s1.simulacion = s2.simulacion - 2
+        on s1.simulacion = s2.simulacion - 1
   join linea l2
         on l2.id_proceso = s2.id
        and l2.tipo_terreno = 1
@@ -59,7 +59,7 @@ select c.nombre_comuna,
        l2.cod_ah
   from v_ultima_simulacion s2
   join proceso s1
-        on s1.simulacion = s2.simulacion - 2
+        on s1.simulacion = s2.simulacion - 1
   join linea l2
         on l2.id_proceso = s2.id
        and l2.tipo_terreno = 1
@@ -80,7 +80,7 @@ select c.nombre_comuna,
 select count(*)
   from v_ultima_simulacion s2
   join proceso s1
-        on s1.simulacion = s2.simulacion - 2
+        on s1.simulacion = s2.simulacion - 1
   join linea l2
         on l2.id_proceso = s2.id
        and l2.tipo_terreno = 1
@@ -134,7 +134,7 @@ select c.nombre_comuna,
 select count(*)
   from v_ultima_simulacion s2
   join proceso s1
-        on s1.simulacion = s2.simulacion - 2
+        on s1.simulacion = s2.simulacion - 1
   join linea l2
         on l2.id_proceso = s2.id
        and l2.tipo_terreno = 1
@@ -150,7 +150,7 @@ select count(*)
 select count(*)
   from v_ultima_simulacion s2
   join proceso s1
-        on s1.simulacion = s2.simulacion - 2
+        on s1.simulacion = s2.simulacion - 1
   join linea l2
         on l2.id_proceso = s2.id
        and l2.tipo_terreno = 1
@@ -181,7 +181,7 @@ select c.nombre_comuna,
        l2.factor_excepcion
   from v_ultima_simulacion s2
   join proceso s1
-        on s1.simulacion = s2.simulacion - 2
+        on s1.simulacion = s2.simulacion - 1
   join linea l2
         on l2.id_proceso = s2.id
        and l2.tipo_terreno = 1
@@ -202,7 +202,7 @@ select c.nombre_comuna,
 select count(*)
   from v_ultima_simulacion s2
   join proceso s1
-        on s1.simulacion = s2.simulacion - 2
+        on s1.simulacion = s2.simulacion - 1
   join linea l2
         on l2.id_proceso = s2.id
        and l2.tipo_terreno = 1
@@ -252,7 +252,7 @@ select c.nombre_comuna,
 select count(*)
   from v_ultima_simulacion s2
   join proceso s1
-        on s1.simulacion = s2.simulacion - 2
+        on s1.simulacion = s2.simulacion - 1
   join linea l2
         on l2.id_proceso = s2.id
        and l2.tipo_terreno = 1
@@ -365,7 +365,7 @@ select c.nombre_comuna,
 select count(*)
   from v_ultima_simulacion s2
   join proceso s1
-        on s1.simulacion = s2.simulacion - 2
+        on s1.simulacion = s2.simulacion - 1
   join linea l2
         on l2.id_proceso = s2.id
        and l2.tipo_terreno = 1
@@ -419,7 +419,7 @@ select c.nombre_comuna,
 select l1.tipo, count(*)
   from v_ultima_simulacion s2
   join proceso s1
-        on s1.simulacion = s2.simulacion - 2
+        on s1.simulacion = s2.simulacion - 1
   join linea l2
         on l2.id_proceso = s2.id
        -- and l2.tipo_terreno = 1
@@ -529,13 +529,13 @@ select c.nombre_comuna,
        and ah2.cod_ah = l2.cod_ah
  order by 1, 2, 3;
 
--- count, avaluo y avaluo exento predio por tipo, penultima simulacion
+-- count, avaluo y avaluo exento predio
 select p.id_proceso,
        count(*) cnt,
        sum(p.avaluo_total) avaluo
   from v_ultima_simulacion s2
   join proceso s1
-        on s1.simulacion in (s2.simulacion - 2, s2.simulacion)
+        on s1.simulacion in (s2.simulacion - 1, s2.simulacion)
   join contribucion p
         on p.id_proceso = s1.id
        and p.es_futuro = 0 
@@ -1208,7 +1208,8 @@ select id_proceso,
    and rol = '011010005700039'
  order by id_proceso;
 
-select simulacion,
+select id_proceso,
+       simulacion,
        cuota_comparacion,
        cuota_sin_alza_gradual,
        100 * (cuota_sin_alza_gradual / cuota_comparacion - 1) variacion
@@ -1221,7 +1222,41 @@ select c.id_proceso,
   from contribucion c
   join proceso s
         on s.id = c.id_proceso
- where c.id_proceso in (468, 469)
+ where c.id_proceso in (468, 469, 471, 473, 474, 475, 477, 478, 479)
    and c.es_futuro = 0
  group by c.id_proceso) t
  order by 1;
+ 
+select rol,
+       id_proceso,
+       avaluo_total,
+       avaluo_exento
+  from predio
+ where id_proceso in (473, 476)
+ order by 1, 2;
+
+select p1.rol,
+       p1.avaluo_total,
+       p2.avaluo_total,
+       p1.avaluo_exento,
+       p2.avaluo_exento
+  from predio p1
+  join predio p2
+        on p2.id_proceso = 477
+       and p2.rol = p1.rol 
+ where p1.id_proceso = 473
+   and p1.avaluo_total <> p2.avaluo_total
+ order by 1, 2;
+
+ select p1.rol,
+       p1.avaluo_total,
+       p2.avaluo_total,
+       p1.avaluo_exento,
+       p2.avaluo_exento
+  from contribucion p1
+  join contribucion p2
+        on p2.id_proceso = 477
+       and p2.rol = p1.rol 
+ where p1.id_proceso = 474
+   and p1.cuota_neta1 <> p2.cuota_neta1
+ order by 1, 2;

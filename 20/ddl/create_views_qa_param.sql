@@ -12,14 +12,17 @@ select p.id,
 
        p.eac,
        eac.ano,
+       eac.moneda moneda_eac,
        p.cuota_base_minima,
        p.factor_linea_terreno,
        p.factor_linea_construccion,
+       ebase.factor_avaluo_global,
        p.calcula_avaluo_exento_habitacional exencion_total,
        p.moneda_construccion,
        p.uf,
        p.semestre_uf,
-       p.moneda,
+       p.moneda moneda_operacion,
+       coalesce(cm.factor_actualizacion, 1) factor_actualizacion,
        t.tasa1,
     
        p.procesa_solo_setup,
@@ -50,7 +53,7 @@ select p.id,
        */
        fah.cnt f_ah,
        fal.cnt f_altura,
-       fag.cnt f_avaluo_global,
+       -- fag.cnt f_avaluo_global,
        fcm.cnt f_comercial,
        fff.cnt f_frente_fondo,
        fpah.cnt f_predio_ah,
@@ -63,11 +66,18 @@ select p.id,
   from proceso p
   join eac
         on eac.eac = p.eac
+  left join cambio_moneda cm
+        on cm.moneda1 = eac.moneda
+       and cm.moneda2 = p.moneda
   left join proceso_tasa_2 t
         on t.id_proceso = p.id
        and t.cod_destino is null
        and t.cod_comuna is null
        and t.es_final = 1
+  left join eac_base ebase
+        on ebase.id_proceso = p.id
+       and ebase.eac_base = p.eac
+       and ebase.eac = p.eac 
   left join (select id_proceso, count(*) cnt from area_homogenea group by id_proceso) ah 
         on ah.id_proceso = coalesce(p.id_proceso_avaluo, p.id)
   /*
@@ -102,8 +112,8 @@ select p.id,
         on fah.id_proceso = coalesce(p.id_proceso_avaluo, p.id)
   left join (select id_proceso, count(*) cnt from factor_altura group by id_proceso) fal
         on fal.id_proceso = coalesce(p.id_proceso_avaluo, p.id)
-  left join (select id_proceso, count(*) cnt from factor_avaluo_global group by id_proceso) fag
-        on fag.id_proceso = coalesce(p.id_proceso_avaluo, p.id)
+  -- left join (select id_proceso, count(*) cnt from factor_avaluo_global group by id_proceso) fag
+  --       on fag.id_proceso = coalesce(p.id_proceso_avaluo, p.id)
   left join (select id_proceso, count(*) cnt from factor_comercial group by id_proceso) fcm
         on fcm.id_proceso = coalesce(p.id_proceso_avaluo, p.id)
   left join (select id_proceso, count(*) cnt from factor_frente_fondo group by id_proceso) fff

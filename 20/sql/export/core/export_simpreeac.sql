@@ -2,7 +2,7 @@ select concat(
            pre.rol,
            '15',
            -- TODO: registrar año fin vigencia
-           '2022', -- lpad(cast(coalesce(pre.ano_vigencia_hasta, 0) as char), 4, '0'),
+           '2023', -- lpad(cast(coalesce(pre.ano_vigencia_hasta, 0) as char), 4, '0'),
            -- TODO: registrar semestre fin vigencia
            '1',
            lpad(coalesce(pre.avaluo_total, 0), 15, 0),
@@ -17,7 +17,8 @@ select concat(
            lpad(cast(coalesce(pre.avaluo_construccion_partes, pre.avaluo_construccion, 0) as char), 15, '0'),
            -- TODO: registrar periodo ultimo calculo avaluo exento
            '20231',
-           lpad(cast(coalesce(pre.avaluo_global, 0) as char), 15, '0')
+           lpad(cast(coalesce(pre.avaluo_global, 0) as char), 15, '0'),
+           pre.cod_ubicacion
        )
   from avaluo20.v_ultima_simulacion sco
   join avaluo20.proceso s -- proceso avaluo

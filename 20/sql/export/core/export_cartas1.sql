@@ -9,7 +9,7 @@ select concat(
            rpad(substr(coalesce(dst.descripcion, ' '), 1, 25), 25, ' '),
            lpad(substr(coalesce(prc.rut_propietario_num, '0'), 1, 9), 9, '0'),
            coalesce(prc.rut_propietario_dv, '0'),
-           lpad(cast(coalesce(pre.avaluo_total, 0) as char), 15, '0'),
+           lpad(cast(round(coalesce(cam.factor_actualizacion, 1) * coalesce(pre.avaluo_total, 0)) as char), 15, '0'),
            case when cnt.es_afecto is null or eac.ano is null or pre.ano_vigencia_desde is null then '00'
                 when cnt.es_afecto = 0 and eac.ano <= pre.ano_vigencia_desde then '03' -- exento, recien incluido
                 when cnt.es_afecto = 0 and 0 < cnt.cuota_anterior            then '02' -- exento, anteriormente afecto
@@ -31,6 +31,10 @@ select concat(
   join avaluo20.predio pre
         on pre.id_proceso = sav.id
        -- and pre.ano_vigencia_desde < eac.ano
+
+       -- para filtrar por comuna
+       -- and pre.cod_comuna = '01101'
+
   join avaluo20.predio prc -- predio anterior (catastro)
         on prc.id_proceso = sco.id_catastro
        and prc.rol = pre.rol
@@ -42,12 +46,16 @@ select concat(
   left join avaluo20.destino dst
         on dst.cod_destino = pre.cod_destino
 
+  left join cambio_moneda cam -- cambio moneda desde eac destino a moneda actual
+        on cam.moneda1 = eac.moneda
+       and cam.moneda2 = sav.moneda
+
  -- where sco.id = 334
  
  where pre.ano_vigencia_desde < eac.ano -- no futuro
     or cnt.es_afecto = 0                -- exento
     or cnt.tiene_sobretasa              -- con sobretasa
 
-  into outfile 'export/cartas1.txt' 
+  into outfile 'export/BRTMPCARE1.txt' 
 fields terminated by ';' 
  lines terminated by '\n';

@@ -1427,3 +1427,66 @@ update predio
    and rol = '101010008100036'
    and avaluo_total = avaluo_exento + 1;
 
+-- 11/01/2023:
+
+update proceso
+   set moneda = 20231
+ where id = -1;
+
+insert into cambio_moneda(moneda1, moneda2, factor_actualizacion)
+values(20221, 20231, 1.127763);
+
+update contribucion c
+  join predio p
+        on p.id_proceso = c.id_proceso
+       and p.rol = c.rol
+   set c.avaluo_total_mbase = p.avaluo_total * 1.127763,
+       c.avaluo_exento_mbase = p.avaluo_exento * 1.127763
+ where c.id_proceso = 482;
+
+update contribucion
+   set avaluo_afecto_mbase  = 1.053 * avaluo_afecto_mbase,
+       cuota_sobretasa_ext  = 1.053 * cuota_sobretasa_ext,
+       cuota_adicional_ext  = 1.053 * cuota_adicional_ext,
+       cuota_neta_bam_mbase = 1.053 * cuota_neta_bam_mbase,
+       cuota_neta1_ext      = 1.053 * cuota_neta1_ext,
+       cuota_neta2_ext      = 1.053 * cuota_neta2_ext,
+       cuota1_ext           = 1.053 * cuota1_ext,
+       cuota2_ext           = 1.053 * cuota2_ext
+ where id_proceso = 482;
+ 
+-- 12/01/2023:
+
+-- correccion a mano de catastro:
+
+-- revision de diferencias
+select count(*),
+       sum(case when abs(round(c1.avaluo_total * 1.053) - c2.avaluo_total) < 2 then 0 else 1 end) dif_avaluo,
+       sum(case when abs(round(c1.avaluo_exento * 1.053) - c2.avaluo_exento) < 2 then 0 else 1 end) dif_avaluo_exento
+  from contribucion c1
+  join contribucion c2
+        on c2.id_proceso = 482
+       and c2.rol = c1.rol
+ where c1.id_proceso = 470;
+
+-- correccion futuros
+update predio
+   set avaluo_total_ext = 0,
+       avaluo_exento_ext = 0
+ where id_proceso = 482
+   and ano_vigencia_desde >= 2023
+   and (avaluo_total_ext > 0 or avaluo_exento_ext > 0);
+
+-- correccion futuros
+update contribucion
+   set avaluo_total_mbase = 0,
+       avaluo_exento_mbase = 0
+ where id_proceso = 482
+   and ano_vigencia_desde >= 2023
+   and (avaluo_total_mbase > 0 or avaluo_exento_mbase > 0);
+
+-- recalculo contribuciones con exencion vencida
+update contribucion
+   set avaluo_exento_mbase = 0
+ where id_proceso = 482
+   and rol in ('056010031600015', '082061306100100');

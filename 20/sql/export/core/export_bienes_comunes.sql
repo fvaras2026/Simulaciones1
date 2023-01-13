@@ -15,6 +15,14 @@ select bc.id_proceso,
         on sav.id = coalesce(sco.id_proceso_avaluo, sco.id)
   join avaluo20.bien_comun bc
         on bc.id_proceso = sav.id
+
+  -- para filtrar por comuna
+  -- join avaluo20.predio p
+  --       on p.id_proceso = bc.id_proceso
+  --      and p.rol = bc.rol_predio 
+  --      and p.tiene_bien_comun = 1
+  --      and p.cod_comuna = '01101'
+
  group by bc.id_proceso,
        bc.rol_predio) base
   join avaluo20.bien_comun b1
@@ -26,10 +34,11 @@ select bc.id_proceso,
        and b2.rol_predio = base.rol_predio
        and b2.rol_bien_comun = base.bc2
        and base.bc2 > base.bc1
- order by 1
 
  -- where sco.id = 334
 
-  into outfile 'export/bienes_comunes.txt' 
+ order by 1
+
+  into outfile 'export/BRTMPCARBC.txt' 
 fields terminated by ';' 
  lines terminated by '\n';

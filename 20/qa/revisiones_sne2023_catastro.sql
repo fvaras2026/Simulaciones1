@@ -2,6 +2,7 @@ use avaluo20;
 
 select l0.id_proceso id_catastro,
        l.id_proceso id_simulacion,
+       l.tipo,
        count(*),
        sum(case when l.avaluo = l0.avaluo then 1 else 0 end) mismo_avaluo,
        sum(case when l.avaluo = l0.avaluo then 0 else 1 end) dif_avaluo
@@ -14,7 +15,88 @@ select l0.id_proceso id_catastro,
        and l0.tipo = l.tipo
        and l0.num_linea = l.num_linea
  group by l0.id_proceso,
-       l.id_proceso;
+       l.id_proceso,
+       l.tipo
+ order by 1, 2, 3;
+
+select l.rol
+  from v_ultima_simulacion s
+  join linea l
+        on l.id_proceso = s.id
+  join linea l0
+        on l0.id_proceso = s.id_catastro
+       and l0.rol = l.rol
+       and l0.tipo = l.tipo
+       and l0.num_linea = l.num_linea
+ where coalesce(l0.avaluo, 0) <> coalesce(l.avaluo, 0);
+
+select *
+  from v_ultima_simulacion s;
+
+-- 5.387 con diferente avaluo!
+--    95 con diferente avaluo comparando con avaluo_total_calc en catastro (!?)
+--    20 con diferente avaluo terreno
+select c.nombre_comuna,
+       p.manzana,
+       p.num_predio,
+       p.rol,
+       case 
+           when p.tipo = 'BC' then 'bien comun' 
+           when p.tiene_bien_comun = 1 then 'copropiedad' 
+           when p.tipo = 'PA' then 'hijo' 
+           when p.tipo = 'RI' then 'individual' 
+           when p.tipo = 'RP' then 'padre' 
+           else p.tipo
+       end tipo,
+       -- p0.avaluo_terreno,
+       -- coalesce(p.avaluo_terreno_partes, p.avaluo_terreno) av_terreno
+       -- p0.avaluo_construccion,
+       -- coalesce(p.avaluo_construccion_partes, p.avaluo_construccion) av_construccion,
+       -- p0.avaluo_global,
+       -- p.avaluo_global,
+       -- p0.avaluo_bienes_comunes,
+       p.avaluo_bienes_comunes,
+       p0.avaluo_total,
+       p0.avaluo_total_calc,
+       p.avaluo_total
+       -- p0.avaluo_exento,
+       -- p.avaluo_exento 
+       -- count(*)
+  from v_ultima_simulacion s
+  join predio p
+        on p.id_proceso = s.id
+  join comuna c
+        on c.cod_comuna = p.cod_comuna
+  join predio p0
+        on p0.id_proceso = s.id_catastro
+       and p0.rol = p.rol
+  left join (
+select l.rol
+  from v_ultima_simulacion s
+  join linea l
+        on l.id_proceso = s.id
+  join linea l0
+        on l0.id_proceso = s.id_catastro
+       and l0.rol = l.rol
+       and l0.tipo = l.tipo
+       and l0.num_linea = l.num_linea
+ where coalesce(l0.avaluo, 0) <> coalesce(l.avaluo, 0)) t
+        on t.rol = p.rol
+ where t.rol is null
+   and coalesce(p0.avaluo_total, 0) <> coalesce(p.avaluo_total, 0)
+   and coalesce(p0.avaluo_total_calc, 0) <> coalesce(p.avaluo_total, 0)
+   and coalesce(p0.avaluo_terreno, 0) = coalesce(p.avaluo_terreno_partes, p.avaluo_terreno, 0)
+   and coalesce(p0.avaluo_construccion, 0) = coalesce(p.avaluo_construccion_partes, p.avaluo_construccion, 0)
+   and coalesce(p0.avaluo_global, 0) = coalesce(p.avaluo_global, 0)
+   -- and coalesce(p0.avaluo_bienes_comunes, 0) = coalesce(p.avaluo_bienes_comunes, 0)
+   -- and coalesce(p0.avaluo_exento, 0) <> coalesce(p.avaluo_exento, 0)
+   
+   and p.rol not in ('131010044200034') -- se eliminaron 2 hijos
+   
+   -- and p.otro = 'H' -- para exenciones
+
+ order by 1, 2
+ ;
 
 select *
   from qa.v_dif_coef_superficie;

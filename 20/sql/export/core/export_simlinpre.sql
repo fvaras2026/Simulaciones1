@@ -1,6 +1,6 @@
 select concat(
            pre.rol,
-           coalesce(pre.eac_base, ' '),
+           coalesce(pre.eac_base, '  '),
            case when lin.tipo_terreno = 1 then 'T'
                 when lin.tipo_construccion = 1 then 'C'
                 else ' '
@@ -39,6 +39,10 @@ select concat(
            case when lin.tipo_terreno = 1 
                then lpad(coalesce(lin.cod_excepcion, '0'), 2, '0')
                else '00'
+           end,
+           case when lin.tipo_terreno = 1 
+               then lpad(cast(round(coalesce(lin.frente, 1) * 100) as char), 4, '0')
+               else '0000'
            end
        ) 
   from avaluo20.v_ultima_simulacion sco

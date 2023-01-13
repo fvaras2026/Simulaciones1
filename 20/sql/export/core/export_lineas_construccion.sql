@@ -13,7 +13,7 @@ select concat(
            lpad(cast(coalesce(cast(case when cld.unidad = 'm3' then lin.superficie else 0 end as unsigned), 0) as char), 7, '0'),
            lpad(cast(round(100 * coalesce(lin.factor_condicion, 1)) as char), 5, '0'),
            lpad(cast(round(1000 * coalesce(lin.factor_depreciacion, 1)) as char), 6, '0'),
-           lpad(cast(coalesce(lin.avaluo, 0) as char), 9, '0'),
+           lpad(cast(round(coalesce(cam.factor_actualizacion, 1) * coalesce(lin.avaluo, 0)) as char), 9, '0'),
            lpad(cast(coalesce(lin.numero_piso, 0) as char), 3, '0'),
            lpad(cast(round(100 * coalesce(lin.factor_otros, 1)) as char), 4, '0'),
            lpad(cast(round(100 * coalesce(lin.factor_guia_comercial, 1)) as char), 4, '0'),
@@ -22,16 +22,25 @@ select concat(
   from avaluo20.v_ultima_simulacion sco
   join avaluo20.proceso sav -- proceso avaluo
         on sav.id = coalesce(sco.id_proceso_avaluo, sco.id)
+  join avaluo20.eac 
+        on eac.eac = sav.eac
   join avaluo20.linea lin
         on lin.id_proceso = sav.id
        and lin.tipo_construccion = 1
+
+       -- para filtrar por comuna
+       -- and lin.cod_comuna = '01101'
+
   left join avaluo20.clase_definicion cld
         on cld.cod_clase = lin.cod_clase
+  left join cambio_moneda cam -- cambio moneda desde eac destino a moneda actual
+        on cam.moneda1 = eac.moneda
+       and cam.moneda2 = sav.moneda
  order by lin.rol,
        lin.num_linea
 
  -- where sco.id = 334
 
-  into outfile 'export/lineas_construccion.txt' 
+  into outfile 'export/BRTMPCARLC.txt' 
 fields terminated by ';' 
  lines terminated by '\n';
