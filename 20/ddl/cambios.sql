@@ -1490,3 +1490,49 @@ update contribucion
    set avaluo_exento_mbase = 0
  where id_proceso = 482
    and rol in ('056010031600015', '082061306100100');
+
+-- 16/01/2023:
+
+-- correccion avaluo exento para exenciones vencidas:
+update proceso s
+  join predio p
+        on p.id_proceso = s.id
+       and length(p.tipo_avaluo_exento) = 0
+       and p.avaluo_exento > 0
+       and ((p.cod_exencion1 is not null and p.ano_exencion1 <= 2022) or
+            (p.cod_exencion2 is not null and p.ano_exencion2 <= 2022)
+           )
+  left join proceso_tasa_2 t
+        on t.id_proceso = coalesce(s.id_catastro, s.id)
+       and t.cod_comuna = p.cod_comuna
+       and coalesce(t.tasa1, 0) = 0
+       and coalesce(t.tasa2, 0) = 0
+   set p.avaluo_exento_ext = 0       
+ where s.id = 482
+   and t.id_proceso is null;
+
+-- revision
+select p.rol,
+       p.tipo,
+       p.avaluo_total,
+       p.avaluo_exento,
+       p.cod_exencion1,
+       p.ano_exencion1,
+       p.cod_exencion2,
+       p.ano_exencion2,
+       p.tipo_avaluo_exento
+  from proceso s
+  join predio p
+        on p.id_proceso = s.id
+       and length(p.tipo_avaluo_exento) = 0
+       and p.avaluo_exento > 0
+       and ((p.cod_exencion1 is not null and p.ano_exencion1 <= 2022) or
+            (p.cod_exencion2 is not null and p.ano_exencion2 <= 2022)
+           )
+  left join proceso_tasa_2 t
+        on t.id_proceso = coalesce(s.id_catastro, s.id)
+       and t.cod_comuna = p.cod_comuna
+       and coalesce(t.tasa1, 0) = 0
+       and coalesce(t.tasa2, 0) = 0
+ where s.id = 482
+   and t.id_proceso is null;
