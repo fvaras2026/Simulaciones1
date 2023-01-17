@@ -304,10 +304,19 @@ create table tasa_contribucion
     unique key (id_proceso, cod_comuna, cod_destino, hasta_avaluo)
 );
 
+create table frente
+(
+    id_proceso mediumint not null default -1,
+    rol varchar(15) not null,
+    num_linea decimal(4,0) not null,
+    frente decimal(8,2) not null,
+    primary key (id_proceso, rol)
+);
+
 create table ubicacion
 (
     id_proceso mediumint not null default -1,
-    rol varchar(15),
+    rol varchar(15) not null,
     cod_ubicacion varchar(5) not null,
     primary key (id_proceso, rol)
 );

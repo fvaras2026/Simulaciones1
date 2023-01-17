@@ -228,7 +228,7 @@ begin
 
       left join ubicacion u
             on u.id_proceso = r.id
-           and u.rol = p.rol
+           and u.rol = p.rol_actual
             
      where r.id = p_id_proceso
        -- si el reavaluo es solo de SNE, solo copiamos predios

@@ -133,6 +133,22 @@ begin
 
     call cierra_tarea(p_id_proceso, '0', 'insert_parametros_1, insert proceso_tasa');
 
+    call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2, insert frente');
+
+    insert into frente(
+           id_proceso,
+           rol,
+           num_linea,
+           frente)
+    select p_id_proceso,
+           p.rol,
+           p.num_linea,
+           p.frente
+      from frente p
+     where p.id_proceso = p_id_parametros;
+
+    call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert frente');
+
     call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2, insert ubicacion');
 
     insert into ubicacion(

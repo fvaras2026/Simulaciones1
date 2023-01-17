@@ -64,7 +64,7 @@ begin
            l.calidad,
            l.superficie,
            l.numero_piso,
-           l.frente,
+           coalesce(f.frente, l.frente),
            case when p_usa_datos_catastro = 1 then l.cod_excepcion_catastro else null end,
            case when p_usa_datos_catastro = 1
                  and l.cod_excepcion_catastro = '00'
@@ -88,6 +88,11 @@ begin
       join linea l
             on l.id_proceso = c.id
            and l.rol = p.rol
+      left join frente f
+            on f.id_proceso = r.id
+           and f.rol = p.rol_actual
+           and l.tipo_terreno = 1
+           and f.num_linea = l.num_linea
      where r.id = p_id_proceso;
 
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'reav_ins_lineas');
