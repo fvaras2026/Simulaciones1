@@ -1,5 +1,24 @@
 use avaluo20;
 
+-- revision de consistencia catastros diferentes semestres
+select *
+  from contribucion c1
+ where c1.id_proceso in (470, 482)
+ order by c1.rol,
+       c1.id_proceso;
+
+select c1.rol,
+       c1.avaluo_total,
+       c2.avaluo_total,
+       c1.avaluo_exento,
+  from contribucion c1
+  join contribucion c2
+        on c2.id_proceso = 482
+       and c2.rol = c1.rol
+ where c1.id_proceso = 470
+ order by c1.rol,
+       c1.id_proceso;
+
 -- revision
 select c.nombre_comuna,
        c1.rol,
@@ -16,7 +35,7 @@ select c.nombre_comuna,
   join predio p1
         on p1.id_proceso = c1.id_proceso
        and p1.rol = c1.rol
-       -- and p1.tipo <> 'RI'
+       and p1.tipo = 'RI'
        -- and p.avaluo_terreno <> p.avaluo_total
   /* join predio h1
         on h1.id_proceso = c1.id_proceso
@@ -213,3 +232,27 @@ select d.nombre_comuna,
        round(c2.avaluo_exento / 1.127763)
  order by 1, 2;
  
+select d.nombre_comuna,
+       p.rol,
+       h.rol,
+       h.avaluo_total,
+       h.cod_exencion1,
+       h.ano_exencion1,
+       h.avaluo_exento
+  from (select distinct nombre_comuna, rol, tipo from _diferencias) d
+  join contribucion c1
+        on c1.id_proceso = 470
+       and c1.rol = d.rol
+  join contribucion c2
+        on c2.id_proceso = 482
+       and c2.rol = d.rol
+  join predio p
+        on p.id_proceso = c1.id_proceso
+       and p.rol = d.rol
+  join predio h
+        on h.id_proceso = c1.id_proceso
+       and h.rol_padre = d.rol
+       and h.tipo = 'PA'
+ where d.tipo = 'RP'
+ order by 1, 2, 3;
+

@@ -110,7 +110,7 @@ begin
            p.tiene_bien_comun,
            p.cod_ah, -- cod_ah_anterior
            p.cod_destino,
-           p.cod_ubicacion,
+           coalesce(u.cod_ubicacion, p.cod_ubicacion),
            p.superficie,
            p.superficie_terreno,
            p.superficie_partes,
@@ -226,6 +226,10 @@ begin
             on cam.moneda1 = eab.moneda
            and cam.moneda2 = eac.moneda
 
+      left join ubicacion u
+            on u.id_proceso = r.id
+           and u.rol = p.rol
+            
      where r.id = p_id_proceso
        -- si el reavaluo es solo de SNE, solo copiamos predios
        -- que se encuentren en brtmpnosne.txt

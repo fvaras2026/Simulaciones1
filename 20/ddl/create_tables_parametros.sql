@@ -304,6 +304,14 @@ create table tasa_contribucion
     unique key (id_proceso, cod_comuna, cod_destino, hasta_avaluo)
 );
 
+create table ubicacion
+(
+    id_proceso mediumint not null default -1,
+    rol varchar(15),
+    cod_ubicacion varchar(5) not null,
+    primary key (id_proceso, rol)
+);
+
 -- TODO: simplificar: cod_ubicacion debe estar en area_homogenea,
 --       y esta tabla debe tener prefijo stg_
 create table ubicacion_ah

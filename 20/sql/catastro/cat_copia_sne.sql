@@ -261,6 +261,21 @@ begin
             on sne.id_proceso = p_id_parametros
            and sne.rol = p.rol
      where p.id_proceso = p_id_catastro_base;
+
+    insert into bien_comun(
+           id_proceso,
+           rol_predio,
+           rol_bien_comun,
+           factor_prorrateo)
+    select p_id_proceso,
+           b.rol_predio,
+           b.rol_bien_comun,
+           b.factor_prorrateo
+      from bien_comun b
+      join brtmpnosne sne
+            on sne.id_proceso = p_id_parametros
+           and sne.rol = b.rol_predio
+     where b.id_proceso = p_id_catastro_base;
 end;
 //
 

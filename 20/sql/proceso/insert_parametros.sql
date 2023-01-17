@@ -132,6 +132,21 @@ begin
      where id_proceso = -1;
 
     call cierra_tarea(p_id_proceso, '0', 'insert_parametros_1, insert proceso_tasa');
+
+    call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2, insert ubicacion');
+
+    insert into ubicacion(
+           id_proceso,
+           rol,
+           cod_ubicacion)
+    select p_id_proceso,
+           p.rol,
+           p.cod_ubicacion
+      from ubicacion p
+     where p.id_proceso = p_id_parametros;
+
+    call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert ubicacion');
+
     call cierra_tarea(p_id_proceso, '0', 'insert_parametros_1');
     commit;
 end;
@@ -569,6 +584,7 @@ begin
      where p.id_proceso = p_id_parametros;
 
     call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert piso_comuna');
+
     call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2');
     commit;
 end;

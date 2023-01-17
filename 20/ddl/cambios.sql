@@ -1493,6 +1493,14 @@ update contribucion
 
 -- 16/01/2023:
 
+create table ubicacion
+(
+    id_proceso mediumint not null default -1,
+    rol varchar(15),
+    cod_ubicacion varchar(5) not null,
+    primary key (id_proceso, rol)
+);
+
 -- correccion avaluo exento para exenciones vencidas:
 update proceso s
   join predio p
@@ -1536,3 +1544,28 @@ select p.rol,
        and coalesce(t.tasa2, 0) = 0
  where s.id = 482
    and t.id_proceso is null;
+
+-- 17/01/2023:
+
+-- actualizacion avaluo, avaluo_exento en contribucion (catastro)
+update contribucion
+   set avaluo_total_mbase  = avaluo_total_mbase  / 1.053,
+       avaluo_exento_mbase = avaluo_exento_mbase / 1.053,
+       avaluo_afecto_mbase = (avaluo_total_mbase - avaluo_exento_mbase) / 1.053
+ where id_proceso = 489;
+ 
+    insert into bien_comun(
+           id_proceso,
+           rol_predio,
+           rol_bien_comun,
+           factor_prorrateo)
+    select 489,
+           b.rol_predio,
+           b.rol_bien_comun,
+           b.factor_prorrateo
+      from bien_comun b
+      join brtmpnosne sne
+            on sne.id_proceso = -1
+           and sne.rol = b.rol_predio
+     where b.id_proceso = 482;
+ 
