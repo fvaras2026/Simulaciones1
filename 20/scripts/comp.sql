@@ -46,6 +46,7 @@ source sql/proceso/insert_parametros.sql;
 source sql/proceso/insert_proceso.sql;
 source sql/proceso/restore_parametros.sql;
 source sql/proceso/select_proceso.sql;
+source sql/proceso/simulacion.sql;
 source sql/reavaluo/reav_ins_bienes_comunes.sql;
 source sql/reavaluo/reav_ins_lineas.sql;
 source sql/reavaluo/reav_ins_predios.sql;
