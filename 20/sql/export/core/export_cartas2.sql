@@ -1,9 +1,9 @@
 select concat(
            pre.rol,
-           lpad(cast(round(coalesce(cam.factor_actualizacion, 1) * pre.avaluo_terreno) as char), 15, '0'),
-           lpad(cast(round(coalesce(cam.factor_actualizacion, 1) * pre.avaluo_construccion) as char), 15, '0'),
-           lpad(cast(round(coalesce(cam.factor_actualizacion, 1) * pre.avaluo_exento) as char), 15, '0'),
-           lpad(cast(round(coalesce(cam.factor_actualizacion, 1) * (pre.avaluo_total - pre.avaluo_exento)) as char), 15, '0'),
+           lpad(cast(round(coalesce(cam.factor_actualizacion, 1) * coalesce(pre.avaluo_terreno_partes, pre.avaluo_terreno, 0)) as char), 15, '0'),
+           lpad(cast(round(coalesce(cam.factor_actualizacion, 1) * coalesce(pre.avaluo_construccion_partes, pre.avaluo_construccion, 0)) as char), 15, '0'),
+           lpad(cast(round(coalesce(cam.factor_actualizacion, 1) * coalesce(pre.avaluo_exento, 0)) as char), 15, '0'),
+           lpad(cast(round(coalesce(cam.factor_actualizacion, 1) * (coalesce(pre.avaluo_total, 0) - coalesce(pre.avaluo_exento, 0))) as char), 15, '0'),
            lpad(cast((100 * coalesce(prc.superficie_terreno, 0)) as char), 12, '0'),
            lpad(cast((100 * coalesce(prc.superficie_construccion, 0)) as char), 12, '0'),
            lpad(cast((100 * coalesce(prc.volumen_construccion, 0)) as char), 12, '0'),
