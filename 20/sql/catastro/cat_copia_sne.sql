@@ -6,6 +6,19 @@ drop procedure if exists cat_copia_sne_contribuciones;
 drop procedure if exists cat_copia_sne_lineas;
 drop procedure if exists cat_copia_sne_predios;
 
+-- TODO: agregar parametro moneda operacion, para datos contribuciones,
+--       y multiplicar por factor que corresponda:
+--           avaluo_total_mbase
+--           avaluo_exento_mbase
+--           avaluo_afecto_mbase = (avaluo_total_mbase - avaluo_exento_mbase) * factor
+--           cuota_sobretasa_ext
+--           cuota_adicional_ext
+--           cuota_neta_bam_mbase
+--           cuota_neta1_ext
+--           cuota_neta2_ext
+--           cuota1_ext
+--           cuota2_ext
+
 delimiter //
 create 
 -- definer = jnavarro 

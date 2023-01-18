@@ -234,8 +234,14 @@ alter table contribucion
     add cuota_adicional_calc decimal(20,0) as (
         0.5 * cuota_adicional_anual), -- 0.5 para llevar el dato a semestre
 
+    add cuota_adicional_calc_par decimal(20,0) as (    
+        cuota_adicional_calc + mod(cuota_adicional_calc, 2)),
+
     add cuota_sobretasa_calc decimal(20,0) as (
         case when tiene_sobretasa = 1 then cuota_sin_alza_gradual else 0 end),
+
+    add cuota_sobretasa_calc_par decimal(20,0) as (    
+        cuota_sobretasa_calc + mod(cuota_sobretasa_calc, 2)),
 
     add alza_gradual1_aplica decimal(1,0) as (
         case
@@ -247,11 +253,14 @@ alter table contribucion
     add cuota_neta1_calc decimal(20,0) as (    
         least(coalesce(cuota_sin_alza_gradual, 0), coalesce(cuota_base, 0) * 1.25)),
 
+    add cuota_neta1_calc_par decimal(20,0) as (    
+        cuota_neta1_calc + mod(cuota_neta1_calc, 2)),
+
     add bam_aplica decimal(1,0) as (
         case 
             when cuota_neta_bam is null and cuota_adicional_bam is null and cuota_sobretasa_bam is null 
                 then 0
-            when cuota_neta1_calc + cuota_adicional_calc + cuota_sobretasa_calc <=
+            when cuota_neta1_calc_par + cuota_adicional_calc_par + cuota_sobretasa_calc_par <=
                  coalesce(cuota_neta_bam, 0) + coalesce(cuota_adicional_bam, 0) + coalesce(cuota_sobretasa_bam, 0) 
                 then 0
                 else 1 
@@ -259,15 +268,15 @@ alter table contribucion
 
     add cuota_neta1 decimal(20,0) as (
         coalesce(cuota_neta1_ext, 
-                 case when bam_aplica = 1 then cuota_neta_bam else cuota_neta1_calc end)),
+                 case when bam_aplica = 1 then cuota_neta_bam else cuota_neta1_calc_par end)),
 
     add cuota_adicional decimal(20,0) as (
         coalesce(cuota_adicional_ext, 
-                 case when bam_aplica = 1 then cuota_adicional_bam else cuota_adicional_calc end)),
+                 case when bam_aplica = 1 then cuota_adicional_bam else cuota_adicional_calc_par end)),
 
     add cuota_sobretasa decimal(20,0) as (
         coalesce(cuota_sobretasa_ext, 
-                 case when bam_aplica = 1 then cuota_sobretasa_bam else cuota_sobretasa_calc end)),
+                 case when bam_aplica = 1 then cuota_sobretasa_bam else cuota_sobretasa_calc_par end)),
     
     add cuota1_calc decimal(20,0) as (
         coalesce(cuota_neta1, 0) + coalesce(cuota_adicional, 0) + coalesce(cuota_sobretasa, 0)),
@@ -292,18 +301,18 @@ alter table contribucion
     add alza_gradual2_aplica decimal(1,0) as (
         case
             when es_futuro = 1 then 0
-            when coalesce(cuota_sin_alza_gradual, 0) <= coalesce(cuota_neta1_ext, cuota_neta1_calc) * 1.1 then 0 
+            when coalesce(cuota_sin_alza_gradual, 0) <= coalesce(cuota_neta1_ext, cuota_neta1_calc_par) * 1.1 then 0 
             else 1
         end),
     
     add cuota_neta2_calc decimal(20,0) as (
-           least(cuota_sin_alza_gradual, coalesce(cuota_neta1_ext, cuota_neta1_calc) * 1.1)), 
+           least(cuota_sin_alza_gradual, coalesce(cuota_neta1_ext, cuota_neta1_calc_par) * 1.1)), 
 
     add cuota_neta2 decimal(20,0) as (
         coalesce(cuota_neta2_ext, cuota_neta2_calc)),
 
     add cuota2_calc decimal(20,0) as (
-        cuota_neta2 + coalesce(cuota_sobretasa_ext, cuota_sobretasa_calc)),
+        cuota_neta2 + coalesce(cuota_sobretasa_ext, cuota_sobretasa_calc_par)),
 
     add cuota2 decimal(20,0) as (
         coalesce(cuota2_ext, cuota2_calc)),

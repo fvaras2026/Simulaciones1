@@ -1554,6 +1554,16 @@ update contribucion
        avaluo_afecto_mbase = (avaluo_total_mbase - avaluo_exento_mbase) / 1.053
  where id_proceso = 489;
  
+update contribucion
+   set cuota_sobretasa_ext  = cuota_sobretasa_ext / 1.053,
+       cuota_adicional_ext  = cuota_adicional_ext / 1.053,
+       cuota_neta_bam_mbase = cuota_neta_bam_mbase / 1.053,
+       cuota_neta1_ext      = cuota_neta1_ext / 1.053,
+       cuota_neta2_ext      = cuota_neta2_ext / 1.053,
+       cuota1_ext           = cuota1_ext / 1.053,
+       cuota2_ext           = cuota2_ext / 1.053
+ where id_proceso = 489;
+
     insert into bien_comun(
            id_proceso,
            rol_predio,
@@ -1569,3 +1579,47 @@ update contribucion
            and sne.rol = b.rol_predio
      where b.id_proceso = 482;
  
+-- 18/01/2023:
+
+-- correccion de contribuciones en catastro:
+
+update contribucion c1
+  join predio p
+        on p.id_proceso = c1.id_proceso
+       and p.rol = c1.rol
+  join avaluo20_stage.stg_contribucion c0
+        on c0.rol_actual = p.rol_actual
+   set c1.cuota_neta1_ext = round(1.053 * c0.cnt_reav1_neta) -- 157
+ where c1.id_proceso = 495
+   and c1.cuota_neta1 <> round(1.053 * c0.cnt_reav1_neta);
+
+update contribucion c1
+  join predio p
+        on p.id_proceso = c1.id_proceso
+       and p.rol = c1.rol
+  join avaluo20_stage.stg_contribucion c0
+        on c0.rol_actual = p.rol_actual
+   set c1.cuota_neta2_ext = round(1.053 * c0.cnt_reav2_neta) -- 0
+ where c1.id_proceso = 495
+   and c1.cuota_neta2 <> round(1.053 * c0.cnt_reav2_neta);
+
+update contribucion c1
+  join predio p
+        on p.id_proceso = c1.id_proceso
+       and p.rol = c1.rol
+  join avaluo20_stage.stg_contribucion c0
+        on c0.rol_actual = p.rol_actual
+   set c1.cuota_adicional_ext = round(1.053 * c0.cnt_reav1_adic) -- 172
+ where c1.id_proceso = 495
+   and c1.cuota_adicional <> round(1.053 * c0.cnt_reav1_adic);
+
+update contribucion c1
+  join predio p
+        on p.id_proceso = c1.id_proceso
+       and p.rol = c1.rol
+  join avaluo20_stage.stg_contribucion c0
+        on c0.rol_actual = p.rol_actual
+   set c1.cuota_sobretasa_ext = round(1.053 * c0.cnt_reav1_sobretasa) -- 130
+ where c1.id_proceso = 495
+   and c1.cuota_sobretasa <> round(1.053 * c0.cnt_reav1_sobretasa);
+
