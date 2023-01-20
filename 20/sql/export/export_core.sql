@@ -8,3 +8,5 @@ source sql/export/core/export_lineas_construccion.sql;
 source sql/export/core/export_lineas_terreno.sql;
 source sql/export/core/export_padres_hijos.sql;
 source sql/export/core/export_reavaluo.sql;
+source sql/export/core/export_simlinpre.sql;
+source sql/export/core/export_simpreeac.sql;

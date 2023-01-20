@@ -550,7 +550,7 @@ select p.id_proceso,
        sum(p.avaluo_exento) avaluo_exento
   from v_ultima_simulacion s2
   join proceso s1
-        on s1.simulacion = s2.simulacion - 2
+        on s1.simulacion = s2.simulacion - 1
   join predio p
         on p.id_proceso = s1.id
  group by p.id_proceso,
@@ -1222,11 +1222,11 @@ select c.id_proceso,
   from contribucion c
   join proceso s
         on s.id = c.id_proceso
- where c.id_proceso in (468, 469, 471, 473, 474, 475, 477, 478, 479)
+ where c.id_proceso in (468, 469, 471, 473, 474, 475, 477, 478, 479, 484, 487, 494, 496, 497)
    and c.es_futuro = 0
  group by c.id_proceso) t
  order by 1;
- 
+
 select rol,
        id_proceso,
        avaluo_total,

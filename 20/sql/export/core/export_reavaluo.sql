@@ -21,7 +21,8 @@ select pre.cod_comuna,
        lpad(cast(round(coalesce(cam.factor_actualizacion, 1) * coalesce(pre.avaluo_exento, 0)) as char), 15, '0') avaluo_exento,
        lpad(cast(coalesce(cnt.cuota1, 0) as char), 15, '0') cuota1,
        lpad(cast(coalesce(cnt.cuota_sin_alza_gradual, 0) as char), 15, '0') sin_alza_gradual,
-       case when cnt.cuota1_concepto = '2' then '1' else '0' end as alza_gradual
+       case when cnt.cuota1_concepto = '2' then '1' else '0' end as alza_gradual,
+       '' as dummy -- para agregar un pipe al final
   from avaluo20.v_ultima_simulacion sco
   join avaluo20.proceso sav -- proceso avaluo
         on sav.id = coalesce(sco.id_proceso_avaluo, sco.id)
@@ -47,6 +48,8 @@ select pre.cod_comuna,
 
  -- where sco.id = 334
 
-  into outfile 'export/reavaluo.txt' 
+ order by 1, 2, 3
+
+  into outfile 'export/REA_ROLCOBRO.txt' 
 fields terminated by '|' 
  lines terminated by '\n';

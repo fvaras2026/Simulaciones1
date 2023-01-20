@@ -1623,3 +1623,22 @@ update contribucion c1
  where c1.id_proceso = 495
    and c1.cuota_sobretasa <> round(1.053 * c0.cnt_reav1_sobretasa);
 
+-- 19/01/2023:
+
+update predio
+   set propietario = 'RINCON ORDONEZ YOHANNA ALEXANDRA'
+ where id_proceso = 495
+   and rol = '032010003600038'
+   and propietario like 'RINCON ORDO% YOHANNA ALEXANDRA';
+   
+update predio
+   set propietario = 'EMP DE SERV SANIT DEL BIO BIO - FISCO'
+ where id_proceso = 495
+   and rol = '082100000100001'
+   and propietario like 'EMP DE SERV SANIT DEL BIO BIO%FISCO';
+
+update predio
+   set propietario = 'DELYCATA SPA'
+ where id_proceso = 495
+   and rol = '092050007500017'
+   and propietario like 'DELYCAT% SPA';   
