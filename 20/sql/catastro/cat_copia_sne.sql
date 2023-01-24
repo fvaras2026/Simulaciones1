@@ -481,6 +481,7 @@ begin
            cuota_sobretasa_bam_mbase,
            afecto,
            exento)
+
     select p_id_proceso,
            c.eac_base,
            c.rol,
@@ -504,9 +505,9 @@ begin
            c.concepto_giro_anterior,
            c.actualizacion_anterior_destino,
            c.actualizacion_destino_contrib,
-           c.avaluo_total_mbase,
-           c.avaluo_exento_mbase,
-           c.avaluo_afecto_mbase,
+           coalesce(cm.factor_actualizacion, 1) * c.avaluo_total_mbase,
+           coalesce(cm.factor_actualizacion, 1) * c.avaluo_exento_mbase,
+           coalesce(cm.factor_actualizacion, 1) * (c.avaluo_total_mbase - c.avaluo_exento_mbase),
            c.piso_avaluo_tasa1_mbase,
            c.tasa1,
            c.piso_avaluo_tasa2_mbase,
@@ -515,24 +516,39 @@ begin
            c.tiene_sobretasa,
            c.cuota_comparacion_ext,
            c.cuota_sin_alza_gradual_ext,
-           c.cuota_sobretasa_ext,
-           c.cuota_adicional_ext,
-           c.cuota_neta1_ext,
-           c.cuota_neta2_ext,
+           coalesce(cm.factor_actualizacion, 1) * c.cuota_sobretasa_ext,
+           coalesce(cm.factor_actualizacion, 1) * c.cuota_adicional_ext,
+           coalesce(cm.factor_actualizacion, 1) * c.cuota_neta1_ext,
+           coalesce(cm.factor_actualizacion, 1) * c.cuota_neta2_ext,
            c.cuota1_concepto_ext,
            c.cuota2_concepto_ext,
-           c.cuota1_ext,
-           c.cuota2_ext,
-           c.cuota_neta_bam_mbase,
-           c.cuota_adicional_bam_mbase,
-           c.cuota_sobretasa_bam_mbase,
+           coalesce(cm.factor_actualizacion, 1) * c.cuota1_ext,
+           coalesce(cm.factor_actualizacion, 1) * c.cuota2_ext,
+           coalesce(cm.factor_actualizacion, 1) * c.cuota_neta_bam_mbase,
+           coalesce(cm.factor_actualizacion, 1) * c.cuota_adicional_bam_mbase,
+           coalesce(cm.factor_actualizacion, 1) * c.cuota_sobretasa_bam_mbase,
            c.afecto,
            c.exento
+/*
       from predio p
       join contribucion c
             on c.id_proceso = p_id_catastro_base
            and c.rol = p.rol
      where p.id_proceso = p_id_proceso;
+*/
+      from proceso s
+      join proceso b
+            on b.id = p_id_catastro_base
+      join predio p
+            on p.id_proceso = s.id
+      join contribucion c
+            on c.id_proceso = b.id
+           and c.rol = p.rol
+      left join cambio_moneda cm
+            on cm.moneda1 = b.moneda
+           and cm.moneda2 = s.moneda
+
+     where s.id = p_id_proceso;
 end;
 //
 

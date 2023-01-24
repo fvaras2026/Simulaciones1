@@ -41,8 +41,8 @@ select concat(
                else '00'
            end,
            case when lin.tipo_terreno = 1 
-               then lpad(cast(round(coalesce(lin.frente, 1) * 100) as char), 4, '0')
-               else '0000'
+               then lpad(cast(round(coalesce(lin.frente, 0) * 100) as char), 6, '0')
+               else '000000'
            end
        ) 
   from avaluo20.v_ultima_simulacion sco

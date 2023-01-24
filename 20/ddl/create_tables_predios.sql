@@ -121,9 +121,12 @@ alter table contribucion
     drop column cuota_adicional_anual_base,
     drop column cuota_adicional_anual,
     drop column cuota_adicional_calc,
+    drop column cuota_adicional_calc_par,
     drop column cuota_sobretasa_calc,
+    drop column cuota_sobretasa_calc_par,
     drop column alza_gradual1_aplica,
     drop column cuota_neta1_calc,
+    drop column cuota_neta1_calc_par,
     drop column bam_aplica,
     drop column cuota_neta1,
     drop column cuota_adicional,
@@ -135,6 +138,7 @@ alter table contribucion
     drop column es_afecto,
     drop column alza_gradual2_aplica,
     drop column cuota_neta2_calc,
+    drop column cuota_neta2_calc_par,
     drop column cuota_neta2,
     drop column cuota2_calc,
     drop column cuota2,
@@ -196,7 +200,8 @@ alter table contribucion
         coalesce(cuota_comparacion_ext, cuota_comparacion_calc)),
     
     add cuota_base decimal(20,0) as (
-        case when es_futuro = 0 then greatest(cuota_comparacion, cuota_base_minima) else 0 end),
+        -- case when es_futuro = 0 then greatest(cuota_comparacion, cuota_base_minima) else 0 end),
+        greatest(cuota_comparacion, cuota_base_minima)),
 
     add cuota_sin_alza_gradual_parte1 decimal(20,0) as (
         -- si piso_avaluo_tasa2 is null -> parte1 = max(0, avaluo_total - max(avaluo_exento, piso_avaluo_tasa1))
@@ -308,8 +313,11 @@ alter table contribucion
     add cuota_neta2_calc decimal(20,0) as (
            least(cuota_sin_alza_gradual, coalesce(cuota_neta1_ext, cuota_neta1_calc_par) * 1.1)), 
 
+    add cuota_neta2_calc_par decimal(20,0) as (    
+        cuota_neta2_calc + mod(cuota_neta2_calc, 2)),
+
     add cuota_neta2 decimal(20,0) as (
-        coalesce(cuota_neta2_ext, cuota_neta2_calc)),
+        coalesce(cuota_neta2_ext, cuota_neta2_calc_par)),
 
     add cuota2_calc decimal(20,0) as (
         cuota_neta2 + coalesce(cuota_sobretasa_ext, cuota_sobretasa_calc_par)),
@@ -560,6 +568,9 @@ create table predio
     -- num_hijos int,
     direccion varchar(100),
     propietario varchar(100),
+    direccion_postal varchar(100),
+    cod_comuna_postal varchar(5),
+    cod_postal varchar(5),
     rut_propietario varchar(20),
     rut_propietario_num varchar(20) as (left(rut_propietario, length(rut_propietario) - 2)),
     rut_propietario_dv varchar(1) as (case when trim(rut_propietario) = '-' then ' ' else right(rut_propietario, 1) end),

@@ -36,7 +36,7 @@ create table area_homogenea
     nombre_ah varchar(100) not null,
     factor decimal(8,2) not null,
     superficie_maxima decimal(12,2) not null,
-    valor_uf decimal(10,4) not null,
+    valor_uf decimal(15,4) not null,
     primary key (id_proceso, cod_comuna, cod_ah)
 );
 

@@ -216,6 +216,8 @@ begin
            direccion,
            propietario,
            rut_propietario,
+           direccion_postal,
+           cod_comuna_postal,
            tiene_bien_comun,
            cod_ah,
            cod_destino,
@@ -257,6 +259,8 @@ begin
            pe.direccion,
            pe.nombre_propietario,
            concat(pe.rut_propietario, '-', pe.dv_propietario),
+           pe.direccion_postal,
+           pe.cod_comuna_postal,
            case when p.de_ind_tiene_bcm = 'S' then 1 
                 else null 
            end,

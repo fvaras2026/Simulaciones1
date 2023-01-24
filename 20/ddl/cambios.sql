@@ -1641,4 +1641,34 @@ update predio
    set propietario = 'DELYCATA SPA'
  where id_proceso = 495
    and rol = '092050007500017'
-   and propietario like 'DELYCAT% SPA';   
+   and propietario like 'DELYCAT% SPA';
+
+-- 23/01/2023:
+
+alter table avaluo20.area_homogenea
+change column valor_uf valor_uf decimal(15,4) not null;
+
+-- moneda AH $ 2022/1:
+update proceso
+   set uf = 1,
+       semestre_uf = 0,
+       factor_linea_terreno = 1
+ where id = -1;
+
+-- 24/01/2023:
+alter table avaluo20_stage.stg_predio_ext
+    add direccion_postal varchar(100),
+    add cod_comuna_postal varchar(5),
+    add cod_postal varchar(5);
+alter table avaluo20.predio
+    add direccion_postal varchar(100),
+    add cod_comuna_postal varchar(5),
+    add cod_postal varchar(5);
+
+update predio p
+  join avaluo20_stage.stg_predio_ext pe
+        on pe.rol = p.rol
+       and (pe.direccion_postal is not null or pe.cod_comuna_postal is not null)
+   set p.direccion_postal = pe.direccion_postal,
+       p.cod_comuna_postal = lpad(coalesce(pe.cod_comuna_postal, '0'), 5, '0')
+ where p.id_proceso = 500;

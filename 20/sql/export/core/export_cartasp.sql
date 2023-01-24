@@ -7,12 +7,18 @@ select concat(
                 when cnt.es_afecto = 1 and eac.ano <= pre.ano_vigencia_desde then '06' -- afecto, recien incluido
                 when cnt.es_afecto = 1 and cnt.alza_gradual1_aplica = 1      then '05' -- afecto, con alza gradual
                 else                                                              '04' -- afecto, sin alza gradual
-           end,                  -- num carta
+           end, -- num carta
            rpad(substr(coalesce(prc.propietario, ' '), 1, 40), 40, ' '),
+           
+           rpad(substr(coalesce(prc.direccion_postal, ' '), 1, 50), 50, ' '), -- direccion postal
+           rpad(substr(coalesce(cmp.nombre_comuna, ' '), 1, 25), 25, ' '),
+           pre.rol_actual,
+           coalesce(prc.cod_comuna_postal, '00000'),
            rpad(substr(coalesce(prc.direccion, ' '), 1, 40), 40, ' '), -- TODO: falta concatenar poblacion!
            pre.rol_actual,
            rpad(substr(cmn.nombre_comuna, 1, 25), 25, ' '),
            rpad(substr(coalesce(dst.descripcion, ' '), 1, 32), 32, ' '),
+           
            lpad(cast(round(coalesce(cam.factor_actualizacion, 1) * coalesce(pre.avaluo_terreno_partes, pre.avaluo_terreno)) as char), 15, '0'),
            lpad(cast(round(coalesce(cam.factor_actualizacion, 1) * coalesce(pre.avaluo_construccion_partes, pre.avaluo_construccion)) as char), 15, '0'),
            lpad(cast(round(coalesce(cam.factor_actualizacion, 1) * coalesce(pre.avaluo_bienes_comunes, 0)) as char), 15, '0'),
@@ -20,7 +26,6 @@ select concat(
            lpad(cast(round(coalesce(cam.factor_actualizacion, 1) * coalesce(pre.avaluo_exento, 0)) as char), 15, '0'),
            lpad(cast(round(coalesce(cam.factor_actualizacion, 1) * (coalesce(pre.avaluo_total, 0) - coalesce(pre.avaluo_exento, 0))) as char), 15, '0'),
            lpad(cast(coalesce(cnt.cuota_sin_alza_gradual, 0) as char), 12, '0'),
-           lpad(cast(cnt.cuota_sin_alza_gradual as char), 12, '0'), 
            lpad(cast(cnt.cuota_sin_alza_gradual + cuota_sobretasa + cuota_adicional as char), 12, '0'), 
 
            -- periodo 1
@@ -96,18 +101,21 @@ select concat(
   join avaluo20.contribucion cnt -- contribuciones simulacion
         on cnt.id_proceso = sco.id
        and cnt.rol = pre.rol
+
+  left join avaluo20.comuna cmp
+        on cmp.cod_comuna = prc.cod_comuna_postal
   left join avaluo20.destino dst
         on dst.cod_destino = pre.cod_destino
-
   left join cambio_moneda cam -- cambio moneda desde eac destino a moneda actual
         on cam.moneda1 = eac.moneda
        and cam.moneda2 = sav.moneda
 
  -- where sco.id = 334
  
- where pre.ano_vigencia_desde < eac.ano -- no futuro
-    or cnt.es_afecto = 0                -- exento
-    or cnt.tiene_sobretasa              -- con sobretasa
+ -- where pre.ano_vigencia_desde < eac.ano -- no futuro
+ --    or cnt.es_afecto = 0                -- exento
+ --    or cnt.tiene_sobretasa              -- con sobretasa
+ 
  order by pre.rol_actual
 
   into outfile 'export/cartas_print.txt' 

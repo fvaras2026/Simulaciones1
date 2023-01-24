@@ -21,13 +21,7 @@ select concat(
            lpad(cast(coalesce(cnt.cuota_sin_alza_gradual, 0) as char), 13, '0'),
            lpad(' ', 25, ' '),   -- tipo camino, TODO: generalizar! (por ahora, blanco para SNE)
            '000',                -- distancia camino, TODO: generalizar! (por ahora, 0 para SNE)
-           '0100',               -- ajuste, TODO: obtener ajuste de distancia
-           
-           -- columna a chequear con Francisca
-           case when pre.tipo_sne = 'PA' then '2' -- propiedad abandonada
-                when pre.tipo_sne = 'PL' then '3' -- pozo lastrero
-                else                          '1' -- SNE
-           end 
+           '0100'                -- ajuste, TODO: obtener ajuste de distancia
        ) data
   from avaluo20.v_ultima_simulacion sco
   join avaluo20.proceso sav -- proceso avaluo
@@ -58,9 +52,9 @@ select concat(
 
  -- where sco.id = 334
  
- where pre.ano_vigencia_desde < eac.ano -- no futuro
-    or cnt.es_afecto = 0                -- exento
-    or cnt.tiene_sobretasa              -- con sobretasa
+ -- where pre.ano_vigencia_desde < eac.ano -- no futuro
+ --    or cnt.es_afecto = 0                -- exento
+ --    or cnt.tiene_sobretasa              -- con sobretasa
 
   into outfile 'export/BRTMPCARE1.txt' 
 fields terminated by ';' 
