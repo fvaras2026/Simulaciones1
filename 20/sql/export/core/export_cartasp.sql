@@ -10,8 +10,8 @@ select concat(
            end, -- num carta
            rpad(substr(coalesce(prc.propietario, ' '), 1, 40), 40, ' '),
            
-           rpad(substr(coalesce(prc.direccion_postal, ' '), 1, 50), 50, ' '), -- direccion postal
-           rpad(substr(coalesce(cmp.nombre_comuna, ' '), 1, 25), 25, ' '),
+           rpad(substr(coalesce(prc.direccion_postal, prc.direccion, ' '), 1, 50), 50, ' '), -- direccion postal
+           rpad(substr(coalesce(cmp.nombre_comuna, cmn.nombre_comuna, ' '), 1, 25), 25, ' '),
            pre.rol_actual,
            coalesce(prc.cod_comuna_postal, '00000'),
            rpad(substr(coalesce(prc.direccion, ' '), 1, 40), 40, ' '), -- TODO: falta concatenar poblacion!
@@ -35,10 +35,25 @@ select concat(
            lpad(cast(round(cnt.cuota1 / 2) as char), 12, '0'), 
            
            -- periodo 2
-           lpad(cast(round(cnt.cuota_neta2 / 2) as char), 12, '0'), 
+           case when cnt.es_afecto = 1 
+                 and pre.ano_vigencia_desde <  eac.ano
+                 and cnt.alza_gradual1_aplica = 1
+                then lpad(cast(round(cnt.cuota_neta2 / 2) as char), 12, '0')
+                else lpad('0', 12, '0')
+           end, 
            lpad('0', 12, '0'), 
-           lpad(cast(round(cnt.cuota_sobretasa / 2) as char), 12, '0'), 
-           lpad(cast(round(cnt.cuota2 / 2) as char), 12, '0'), 
+           case when cnt.es_afecto = 1 
+                 and pre.ano_vigencia_desde <  eac.ano
+                 and cnt.alza_gradual1_aplica = 1
+                then lpad(cast(round(cnt.cuota_sobretasa / 2) as char), 12, '0')
+                else lpad('0', 12, '0')
+           end, 
+           case when cnt.es_afecto = 1 
+                 and pre.ano_vigencia_desde <  eac.ano
+                 and cnt.alza_gradual1_aplica = 1
+                then lpad(cast(round(cnt.cuota2 / 2) as char), 12, '0')
+                else lpad('0', 12, '0')
+           end, 
            
            -- periodo 3
            lpad('0', 12, '0'), 

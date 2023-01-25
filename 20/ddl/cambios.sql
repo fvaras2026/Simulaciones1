@@ -1698,6 +1698,16 @@ update predio
    and rol = '053030096500128'
    and direccion like 'EQUIP%LOS MAITENES 2097';
 
+update predio
+   set direccion_postal = 'ANDORRA, PTA. PACIFIC3453 D53, BL3'
+ where id_proceso = 500
+   and rol = '011010810000006';
+
+update predio
+   set direccion_postal = 'BADEN POWER 3897 P/ANCHA, VALLE/V'
+ where id_proceso = 500
+   and rol = '053010216500031';
+
 create table roles_eliminar as
 select h.rol
   from predio h

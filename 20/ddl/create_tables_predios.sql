@@ -320,7 +320,9 @@ alter table contribucion
         coalesce(cuota_neta2_ext, cuota_neta2_calc_par)),
 
     add cuota2_calc decimal(20,0) as (
-        cuota_neta2 + coalesce(cuota_sobretasa_ext, cuota_sobretasa_calc_par)),
+        coalesce(cuota_neta2, 0) 
+        + coalesce(cuota_adicional_ext, cuota_adicional_calc_par, 0) 
+        + coalesce(cuota_sobretasa_ext, cuota_sobretasa_calc_par, 0)),
 
     add cuota2 decimal(20,0) as (
         coalesce(cuota2_ext, cuota2_calc)),
