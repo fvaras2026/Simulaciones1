@@ -55,9 +55,10 @@ begin
                 p_simulacion,
                 coalesce(p_id_catastro, l_id_catastro),
                 p_id_proceso_base,
-                'A', -- origen: Avaluaciones 
+                'A',  -- origen: Avaluaciones 
                 l_tipo,
-                'P', -- tipo simulacion: poblamiento
+                'P',  -- tipo simulacion: poblamiento
+                null, -- moneda
                 concat('simulacion ', convert(p_simulacion, char)),
                 p_id_proceso);
         

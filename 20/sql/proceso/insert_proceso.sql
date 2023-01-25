@@ -13,6 +13,7 @@ procedure insert_proceso(
     p_origen varchar(5),
     p_tipo varchar(20),
     p_tipo_simulacion varchar(5),
+    p_moneda mediumint,
     p_descripcion varchar(100),
     out p_id_proceso int
 )
@@ -70,7 +71,7 @@ begin
            moneda_construccion,
            uf,
            semestre_uf,
-           moneda,
+           coalesce(p_moneda, moneda),
            avaluo_no_agricola_exencion_total,
            procesa_solo_setup,
            procesa_solo_sne,

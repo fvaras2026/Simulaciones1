@@ -62,6 +62,7 @@ begin
                 'C',        -- origen: catastro
                 'catastro', -- tipo
                 'P',        -- tipo simulacion: poblamiento
+                null,       -- moneda
                 concat('catastro simulacion ', convert(p_simulacion, char)),
                 p_id_proceso);
     end if;

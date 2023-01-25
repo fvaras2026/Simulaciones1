@@ -1672,3 +1672,68 @@ update predio p
    set p.direccion_postal = pe.direccion_postal,
        p.cod_comuna_postal = lpad(coalesce(pe.cod_comuna_postal, '0'), 5, '0')
  where p.id_proceso = 500;
+
+-- 25/01/2023:
+
+update predio
+   set direccion = 'EQUIPAMIENTO, PJE 6 1217'
+ where id_proceso = 500
+   and rol = '053030033300036'
+   and direccion like 'EQUIPAMIENTO%PJE 6 1217';
+
+update predio
+   set direccion = 'AV CUARTA 462, LT 6'
+ where id_proceso = 500
+   and rol = '053030029900029';
+
+update predio
+   set direccion = 'PARCELA 4 L 2 AL 4, L 7 Y L 9 AL 25'
+ where id_proceso = 495
+   and rol = '082070350000004'
+   and direccion like 'PARCELA 4 L 2 AL 4%L 7 Y L 9 AL 25';
+
+update predio
+   set direccion = 'EQUIP, LOS MAITENES 2097'
+ where id_proceso = 500
+   and rol = '053030096500128'
+   and direccion like 'EQUIP%LOS MAITENES 2097';
+
+create table roles_eliminar as
+select h.rol
+  from predio h
+  left join predio p
+        on p.id_proceso = h.id_proceso
+       and p.rol = h.rol_padre
+       and p.tipo = 'RP'
+ where h.id_proceso = 500
+   and h.tipo = 'PA'
+   and p.rol is null;
+
+delete
+  from predio
+ where id_proceso in (500, 501)
+   and tipo = 'PA'
+   and rol in (select rol from roles_eliminar);
+
+update contribucion c
+  join predio p
+        on p.id_proceso = c.id_proceso
+       and p.rol = c.rol
+   set c.avaluo_total_mbase = p.avaluo_total * 1.127763,
+       c.avaluo_exento_mbase = p.avaluo_exento * 1.127763,
+       c.avaluo_afecto_mbase = (p.avaluo_total - p.avaluo_exento) * 1.127763
+ where c.id_proceso = 500;
+
+update contribucion
+   set cuota_sobretasa_ext  = 1.053 * cuota_sobretasa_ext,
+       cuota_adicional_ext  = 1.053 * cuota_adicional_ext,
+       cuota_neta_bam_mbase = 1.053 * cuota_neta_bam_mbase,
+       cuota_neta1_ext      = 1.053 * cuota_neta1_ext,
+       cuota_neta2_ext      = 1.053 * cuota_neta2_ext,
+       cuota1_ext           = 1.053 * cuota1_ext,
+       cuota2_ext           = 1.053 * cuota2_ext
+ where id_proceso = 500;
+
+update contribucion
+   set avaluo_afecto_mbase = avaluo_total_mbase - coalesce(avaluo_exento_mbase, 0)
+ where id_proceso = 500;

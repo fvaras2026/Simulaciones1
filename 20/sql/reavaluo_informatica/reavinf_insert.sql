@@ -31,9 +31,10 @@ begin
         call insert_proceso(
                 p_simulacion, -- proceso.simulacion
                 get_id_catastro_simulacion(p_simulacion),
-                'I', -- origen: informatica
+                'I',  -- origen: informatica
                 'simulacion',
-                'P', -- tipo_simulacion: poblamiento
+                'P',  -- tipo_simulacion: poblamiento
+                null, -- moneda
                 concat('simulacion informatica ', convert(p_simulacion, char)),
                 p_id_proceso);
         commit;

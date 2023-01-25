@@ -25,6 +25,7 @@ create
 procedure cat_copia_sne(
     p_id_catastro_base int, -- id proceso base
     p_id_parametros int,    -- id parametros proceso
+    p_moneda mediumint,    
     inout p_id_proceso int  -- id catastro generado
 )
 modifies sql data
@@ -45,6 +46,7 @@ begin
             'C',        -- origen: catastro
             'catastro', -- tipo
             'P',        -- tipo simulacion: poblamiento
+            p_moneda,
             concat('catastro SNE simulacion ', convert(l_simulacion, char)),
             p_id_proceso);
     commit;
