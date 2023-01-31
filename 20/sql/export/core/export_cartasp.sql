@@ -24,7 +24,9 @@ select concat(
            lpad(cast(round(coalesce(cam.factor_actualizacion, 1) * coalesce(pre.avaluo_bienes_comunes, 0)) as char), 15, '0'),
            lpad(cast(round(coalesce(cam.factor_actualizacion, 1) * coalesce(pre.avaluo_total, 0)) as char), 15, '0'),
            lpad(cast(round(coalesce(cam.factor_actualizacion, 1) * coalesce(pre.avaluo_exento, 0)) as char), 15, '0'),
-           lpad(cast(round(coalesce(cam.factor_actualizacion, 1) * (coalesce(pre.avaluo_total, 0) - coalesce(pre.avaluo_exento, 0))) as char), 15, '0'),
+           lpad(cast(round(coalesce(cam.factor_actualizacion, 1) * coalesce(pre.avaluo_total, 0)) - 
+                     round(coalesce(cam.factor_actualizacion, 1) * coalesce(pre.avaluo_exento, 0)) 
+                as char), 15, '0'),
            lpad(cast(coalesce(cnt.cuota_sin_alza_gradual, 0) as char), 12, '0'),
            lpad(cast(cnt.cuota_sin_alza_gradual + cuota_sobretasa + cuota_adicional as char), 12, '0'), 
 
@@ -36,20 +38,25 @@ select concat(
            
            -- periodo 2
            case when cnt.es_afecto = 1 
-                 and pre.ano_vigencia_desde <  eac.ano
+                 and pre.ano_vigencia_desde < eac.ano
                  and cnt.alza_gradual1_aplica = 1
                 then lpad(cast(round(cnt.cuota_neta2 / 2) as char), 12, '0')
                 else lpad('0', 12, '0')
            end, 
-           lpad('0', 12, '0'), 
            case when cnt.es_afecto = 1 
-                 and pre.ano_vigencia_desde <  eac.ano
+                 and pre.ano_vigencia_desde < eac.ano
+                 and cnt.alza_gradual1_aplica = 1
+                then lpad(cast(round(cnt.cuota_adicional / 2) as char), 12, '0')
+                else lpad('0', 12, '0')
+           end, 
+           case when cnt.es_afecto = 1 
+                 and pre.ano_vigencia_desde < eac.ano
                  and cnt.alza_gradual1_aplica = 1
                 then lpad(cast(round(cnt.cuota_sobretasa / 2) as char), 12, '0')
                 else lpad('0', 12, '0')
            end, 
            case when cnt.es_afecto = 1 
-                 and pre.ano_vigencia_desde <  eac.ano
+                 and pre.ano_vigencia_desde < eac.ano
                  and cnt.alza_gradual1_aplica = 1
                 then lpad(cast(round(cnt.cuota2 / 2) as char), 12, '0')
                 else lpad('0', 12, '0')

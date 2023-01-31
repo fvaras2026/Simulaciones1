@@ -1161,6 +1161,21 @@ update proceso_tasa_2
    and tasa2 = 1.088;
 */
 
+update proceso_tasa
+   set tasa = 1.142
+ where id_proceso = -1
+   and tasa = 1.042;
+
+update proceso_tasa_2
+   set tasa1 = 1.142
+ where id_proceso = -1
+   and tasa1 = 1.042;
+
+update proceso_tasa_2
+   set tasa2 = 1.142
+ where id_proceso = -1
+   and tasa2 = 1.042;
+
 -- 06/01/2023:
 
 -- correcciones en catastro:
@@ -1688,7 +1703,7 @@ update predio
 
 update predio
    set direccion = 'PARCELA 4 L 2 AL 4, L 7 Y L 9 AL 25'
- where id_proceso = 495
+ where id_proceso = 500
    and rol = '082070350000004'
    and direccion like 'PARCELA 4 L 2 AL 4%L 7 Y L 9 AL 25';
 
@@ -1707,6 +1722,15 @@ update predio
    set direccion_postal = 'BADEN POWER 3897 P/ANCHA, VALLE/V'
  where id_proceso = 500
    and rol = '053010216500031';
+
+update predio
+   set direccion = 'VISTA HERMOSA 2007 MZB ST 20 EL ESTUCHE'
+ where id_proceso = 500
+   and rol = '053060030000032'
+   and direccion like 'VISTA HERMOSA 2007 MZB ST 20 EL ESTUCH%';
+
+
+
 
 create table roles_eliminar as
 select h.rol
@@ -1747,3 +1771,83 @@ update contribucion
 update contribucion
    set avaluo_afecto_mbase = avaluo_total_mbase - coalesce(avaluo_exento_mbase, 0)
  where id_proceso = 500;
+
+-- 26/01/2023:
+
+alter table avaluo20.eac_base
+change column factor_avaluo_global factor_avaluo_global decimal(9,6) not null;
+
+alter table avaluo20.predio
+change column factor_avaluo_global _factor_avaluo_global decimal(5,2) not null default '0.00';
+
+alter table avaluo20.predio
+add factor_avaluo_global decimal(9,6) not null default 1;
+
+update predio
+   set factor_avaluo_global = 1.12
+ where id_proceso between 473 and 507
+   and factor_avaluo_global = 1
+   and avaluo_global > 0;
+
+-- 30/01/2023:
+
+update predio p
+  join (
+select h.rol_padre rol,
+       sum(h.avaluo_terreno) av_terreno,
+       sum(h.avaluo_construccion) av_construccion,
+       sum(h.avaluo_total) av_total,
+       sum(h.avaluo_exento) av_exento
+  from predio h
+ where h.id_proceso = 500
+   and h.rol_padre = '041010266400005'
+ group by h.rol_padre) h
+        on h.rol = p.rol
+   set p.avaluo_terreno = h.av_terreno,
+       p.avaluo_construccion = h.av_construccion,
+       p.avaluo_total_ext = h.av_total,
+       p.avaluo_exento_ext = h.av_exento
+ where p.id_proceso = 500
+   and p.rol = '041010266400005';
+
+select p.rol,
+       p.avaluo_terreno,
+       p.avaluo_construccion,
+       p.avaluo_total,
+       p.avaluo_exento
+  from predio p
+ where p.id_proceso = 500
+   and p.rol ='041010266400005'
+ order by p.rol;
+ 
+select h.rol,
+       h.avaluo_terreno,
+       h.avaluo_construccion,
+       h.avaluo_total,
+       h.avaluo_exento
+  from predio h
+ where h.id_proceso = 500
+   and h.rol_padre = '041010266400005'
+
+update contribucion c
+  join predio p
+        on p.id_proceso = c.id_proceso
+       and p.rol = c.rol
+   set c.avaluo_total_mbase = p.avaluo_total * 1.127763,
+       c.avaluo_exento_mbase = p.avaluo_exento * 1.127763
+ where c.id_proceso = 500
+   and c.rol = '041010266400005';
+
+select c.rol,
+       c.avaluo_total_mbase,
+       p.avaluo_total,
+       c.avaluo_total_mbase / p.avaluo_total d1,
+       c.avaluo_exento_mbase,
+       p.avaluo_exento,
+       c.avaluo_exento_mbase / p.avaluo_exento d2
+  from contribucion c
+  join predio p
+        on p.id_proceso = c.id_proceso
+       and p.rol = c.rol
+ where c.id_proceso = 500
+   and c.rol = '041010266400005';

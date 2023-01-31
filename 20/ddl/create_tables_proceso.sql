@@ -70,9 +70,7 @@ create table eac_base
     id_proceso mediumint not null,
     eac varchar(10) not null,
     eac_base varchar(10) not null,
-    -- ipc decimal(8,2) not null,
-    -- factor_actualizacion decimal(7,6) not null,
-    factor_avaluo_global decimal(5,2) not null,
+    factor_avaluo_global decimal(9,6) not null,
     procesar int not null default 1,
     primary key (id_proceso, eac, eac_base)
 );

@@ -14,7 +14,7 @@ select concat(
 select pre.cod_comuna,
        pre.manzana,
        pre.num_predio,
-       rpad(substr(coalesce(prc.direccion, ' '), 1, 60), 60, ' ') direccion,
+       rpad(substr(coalesce(trim(prc.direccion), ' '), 1, 60), 60, ' ') direccion,
        coalesce(pre.cod_destino, ' ') destino,
        coalesce(pre.cod_ubicacion, ' ') ubicacion,
        lpad(cast(round(coalesce(cam.factor_actualizacion, 1) * coalesce(pre.avaluo_total, 0)) as char), 15, '0') avaluo,

@@ -254,8 +254,13 @@ alter table contribucion
             when coalesce(cuota_sin_alza_gradual, 0) <= coalesce(cuota_base, 0) * 1.25 then 0 
             else 1
         end),
+
+    add cuota_neta1_calc decimal(20,0) as (
+        case when alza_gradual1_aplica = 1 then coalesce(cuota_base, 0) * 1.25
+             else coalesce(cuota_sin_alza_gradual, 0)
+        end),
     
-    add cuota_neta1_calc decimal(20,0) as (    
+    add cuota_neta1_calc_bak decimal(20,0) as (
         least(coalesce(cuota_sin_alza_gradual, 0), coalesce(cuota_base, 0) * 1.25)),
 
     add cuota_neta1_calc_par decimal(20,0) as (    
@@ -311,6 +316,11 @@ alter table contribucion
         end),
     
     add cuota_neta2_calc decimal(20,0) as (
+        case when alza_gradual2_aplica = 1 then coalesce(cuota_neta1_ext, cuota_neta1_calc_par) * 1.1
+             else coalesce(cuota_sin_alza_gradual, 0)
+        end),
+
+    add cuota_neta2_calc_bak decimal(20,0) as (
            least(cuota_sin_alza_gradual, coalesce(cuota_neta1_ext, cuota_neta1_calc_par) * 1.1)), 
 
     add cuota_neta2_calc_par decimal(20,0) as (    
@@ -557,15 +567,11 @@ create table predio
 (
     id_proceso mediumint not null default -1,
     rol varchar(15) not null,        -- rol cnp
-    cod_comuna_cnp varchar(5) as (substr(rol, 1, 5)),
-    manzana_cnp varchar(5) as (substr(rol, 6, 5)),
-    num_predio_cnp varchar(5) as (substr(rol, 11, 5)),
     cod_comuna varchar(5) not null,  -- comuna actual
     manzana varchar(5) not null,     -- manzana actual
     num_predio varchar(5) not null,  -- predio actual
     num_lineas_terreno int,
     num_lineas_construccion int,
-    rol_actual varchar(15) as (concat(cod_comuna, manzana, num_predio)),
     rol_padre varchar(15),
     -- num_hijos int,
     direccion varchar(100),
@@ -574,8 +580,6 @@ create table predio
     cod_comuna_postal varchar(5),
     cod_postal varchar(5),
     rut_propietario varchar(20),
-    rut_propietario_num varchar(20) as (left(rut_propietario, length(rut_propietario) - 2)),
-    rut_propietario_dv varchar(1) as (case when trim(rut_propietario) = '-' then ' ' else right(rut_propietario, 1) end),
     tipo_camino varchar(25),
     distancia_camino mediumint,
     eac_base varchar(10),
@@ -588,7 +592,6 @@ create table predio
     superficie_construccion decimal(10,0), -- suma de superficie de lineas de construccion
     volumen_construccion decimal(10,0), -- suma de volumen de lineas de construccion
     superficie_partes decimal(11,2),
-    superficie_agregada decimal(11,2) as (coalesce(superficie_partes, superficie_terreno, superficie)),
     ano_vigencia_desde decimal(4,0) /* not null */,
     ano_vigencia_hasta decimal(4,0),
     piso_maximo decimal(3,0) not null,
@@ -600,24 +603,6 @@ create table predio
     factor_exencion2 decimal(10,6) not null default 0,
     cod_exencion_ext varchar(5), -- se obtiene de exencion_predio
     factor_exencion_ext decimal(10,6), -- se obtiene de exencion_predio
-    factor_exencion decimal(10,6) as (
-        greatest(factor_exencion1, factor_exencion2, coalesce(factor_exencion_ext, 0))),
-    cod_exencion varchar(5) as (
-        case factor_exencion
-             when 0 then null
-             when factor_exencion1 then cod_exencion1
-             when factor_exencion2 then cod_exencion2
-             when factor_exencion_ext then cod_exencion_ext
-             else null
-        end),
-    ano_exencion decimal(4,0) as (
-        case factor_exencion
-             when 0 then null
-             when factor_exencion1 then ano_exencion1
-             when factor_exencion2 then ano_exencion2
-             when factor_exencion_ext then null
-             else null
-        end),
     otro varchar(4),
     
     exencion_habitacional decimal(20,0),
@@ -660,38 +645,12 @@ create table predio
 
     avaluo_total_anterior_hist decimal(20,0),
     avaluo_total_anterior_ext decimal(20,0),
-    avaluo_total_anterior decimal(20,0) as (coalesce(avaluo_total_anterior_ext, 
-                                                     avaluo_total_anterior_hist)),
     avaluo_total_anterior_ajustado decimal(20,0),
 
     avaluo_exento_anterior_hist decimal(20,0),
     avaluo_exento_comuna_anterior decimal(20,0) not null default 0,
-    avaluo_exento_factor_anterior decimal(20,0) as (
-        case when tipo != 'BC' then coalesce(factor_exencion * avaluo_total_anterior, 0)
-             else 0
-        end),
     avaluo_exento_partes_anterior decimal(20,0) not null default 0,
-    avaluo_exento_habita_anterior decimal(20,0) as (
-        case when tipo not in ('BC', 'PA') and cod_destino = 'H'
-            then coalesce(least(exencion_habitacional, avaluo_total_anterior), 0)
-            else 0
-        end),
-    avaluo_exento_anterior_calc decimal(20,0) as (
-        greatest(avaluo_exento_comuna_anterior,
-                 avaluo_exento_factor_anterior,
-                 avaluo_exento_partes_anterior,
-                 avaluo_exento_habita_anterior)),
     avaluo_exento_anterior_ext decimal(20,0),
-    avaluo_exento_anterior decimal(20,0) as (coalesce(avaluo_exento_anterior_ext, 
-                                                      avaluo_exento_anterior_calc,
-                                                      avaluo_exento_anterior_hist)),
-    tipo_avaluo_exento_anterior varchar(5) as (
-        case when coalesce(avaluo_exento_anterior_calc, 0) = 0 then ''
-             when avaluo_exento_anterior_calc = avaluo_exento_comuna_anterior then 'CMUNA'
-             when avaluo_exento_anterior_calc = avaluo_exento_factor_anterior then 'FCTOR'
-             when avaluo_exento_anterior_calc = avaluo_exento_habita_anterior then 'HBTCN'
-             when avaluo_exento_anterior_calc = avaluo_exento_partes_anterior then 'PARTE'
-             else 'OTRO' end),
     avaluo_exento_anterior_ajustado decimal(20,0),
 
     -- factor de actualizacion para ajustar valores anteriores 
@@ -702,58 +661,17 @@ create table predio
     avaluo_construccion decimal(20,0) not null default 0,
     avaluo_construccion_partes decimal(20,0),
     avaluo_global decimal(20,0) not null default 0,
-    factor_avaluo_global decimal(5,2) not null default 1,
+    factor_avaluo_global decimal(9,6) not null default 1,
     avaluo_partes decimal(20,0) not null default 0,
     avaluo_bienes_comunes decimal(20,0) not null default 0,
-    avaluo_total_calc decimal(20,0) as (
-          avaluo_terreno 
-        + avaluo_construccion
-        + avaluo_global * factor_avaluo_global
-        + avaluo_partes
-        + avaluo_bienes_comunes),
     avaluo_total_ext decimal(20,0),
-    avaluo_total decimal(20,0) as (coalesce(avaluo_total_ext, avaluo_total_calc)),
-    
     avaluo_exento_comuna decimal(20,0) not null default 0,
-    avaluo_exento_factor decimal(20,0) as (
-        case when tipo != 'BC' then coalesce(factor_exencion * avaluo_total, 0)
-             else 0
-        end),
     avaluo_exento_partes decimal(20,0) not null default 0,
-    avaluo_exento_habitacional decimal(20,0) as (
-        case when tipo not in ('BC', 'PA')
-              and (cod_destino = 'H' or
-                   (otro like '%H%' and avaluo_total <= exencion_habitacional))
-            then coalesce(least(exencion_habitacional, avaluo_total), 0)
-            else 0
-        end),
     avaluo_exento_total decimal(20,0) not null default 0,
-    avaluo_exento_calc decimal(20,0) as (
-        greatest(avaluo_exento_comuna,
-                 avaluo_exento_factor,
-                 avaluo_exento_partes,
-                 avaluo_exento_habitacional,
-                 avaluo_exento_total)),
     avaluo_exento_ext decimal(20,0),
-    avaluo_exento decimal(20,0) as (coalesce(avaluo_exento_ext, avaluo_exento_calc)),
-
-    tipo_avaluo_exento varchar(5) as (
-        case when coalesce(avaluo_exento_calc, 0) = 0 then ''
-             when avaluo_exento_calc = avaluo_exento_comuna then 'CMUNA'
-             when avaluo_exento_calc = avaluo_exento_factor and factor_exencion = factor_exencion1 then 'FCTR1'
-             when avaluo_exento_calc = avaluo_exento_factor and factor_exencion = factor_exencion2 then 'FCTR2'
-             when avaluo_exento_calc = avaluo_exento_habitacional then 'HBTCN'
-             when avaluo_exento_calc = avaluo_exento_partes then 'PARTE'
-             when avaluo_exento_calc = avaluo_exento_total then 'TOTAL'
-             else 'OTRO' end),
-
-    avaluo_afecto decimal(20,0) as (avaluo_total - avaluo_exento),
-    afecto decimal(1,0) as (case when avaluo_afecto > 0 then 1 else 0 end),
 
     tipo_sne varchar(5),
     
-    es_sne decimal(1,0) as (case when tipo_sne in ('PA', 'PL', 'SNE') then 1 else 0 end),
-
     hay_reavaluo decimal(1,0),
     anulacion_sobretasa varchar(5),
     tipo_abandono varchar(5),
@@ -769,6 +687,127 @@ create table predio
 
     primary key (id_proceso, rol)
 );
+
+alter table predio
+    drop column cod_comuna_cnp,
+    drop column manzana_cnp,
+    drop column num_predio_cnp,
+    drop column rol_actual,
+    drop column rut_propietario_num,
+    drop column rut_propietario_dv,
+    drop column superficie_agregada,
+    drop column factor_exencion,
+    drop column cod_exencion,
+    drop column ano_exencion,
+    drop column avaluo_total_anterior,
+    drop column avaluo_exento_factor_anterior,
+    drop column avaluo_exento_habita_anterior,
+    drop column avaluo_exento_anterior_calc,
+    drop column avaluo_exento_anterior,
+    drop column tipo_avaluo_exento_anterior,
+    drop column avaluo_total_calc,
+    drop column avaluo_total,
+    drop column avaluo_exento_factor,
+    drop column avaluo_exento_habitacional,
+    drop column avaluo_exento_calc,
+    drop column avaluo_exento,
+    drop column tipo_avaluo_exento,
+    drop column avaluo_afecto,
+    drop column afecto,
+    drop column es_sne
+;
+
+alter table predio
+    add cod_comuna_cnp varchar(5) as (substr(rol, 1, 5)),
+    add manzana_cnp varchar(5) as (substr(rol, 6, 5)),
+    add num_predio_cnp varchar(5) as (substr(rol, 11, 5)),
+    add rol_actual varchar(15) as (concat(cod_comuna, manzana, num_predio)),
+    add rut_propietario_num varchar(20) as (left(rut_propietario, length(rut_propietario) - 2)),
+    add rut_propietario_dv varchar(1) as (case when trim(rut_propietario) = '-' then ' ' else right(rut_propietario, 1) end),
+    add superficie_agregada decimal(11,2) as (coalesce(superficie_partes, superficie_terreno, superficie)),
+    add factor_exencion decimal(10,6) as (
+        greatest(factor_exencion1, factor_exencion2, coalesce(factor_exencion_ext, 0))),
+    add cod_exencion varchar(5) as (
+        case factor_exencion
+             when 0 then null
+             when factor_exencion1 then cod_exencion1
+             when factor_exencion2 then cod_exencion2
+             when factor_exencion_ext then cod_exencion_ext
+             else null
+        end),
+    add ano_exencion decimal(4,0) as (
+        case factor_exencion
+             when 0 then null
+             when factor_exencion1 then ano_exencion1
+             when factor_exencion2 then ano_exencion2
+             when factor_exencion_ext then null
+             else null
+        end),
+    add avaluo_total_anterior decimal(20,0) as (coalesce(avaluo_total_anterior_ext, 
+                                                     avaluo_total_anterior_hist)),
+    add avaluo_exento_factor_anterior decimal(20,0) as (
+        case when tipo != 'BC' then coalesce(factor_exencion * avaluo_total_anterior, 0)
+             else 0
+        end),
+    add avaluo_exento_habita_anterior decimal(20,0) as (
+        case when tipo not in ('BC', 'PA') and cod_destino = 'H'
+            then coalesce(least(exencion_habitacional, avaluo_total_anterior), 0)
+            else 0
+        end),
+    add avaluo_exento_anterior_calc decimal(20,0) as (
+        greatest(avaluo_exento_comuna_anterior,
+                 avaluo_exento_factor_anterior,
+                 avaluo_exento_partes_anterior,
+                 avaluo_exento_habita_anterior)),
+    add avaluo_exento_anterior decimal(20,0) as (coalesce(avaluo_exento_anterior_ext, 
+                                                      avaluo_exento_anterior_calc,
+                                                      avaluo_exento_anterior_hist)),
+    add tipo_avaluo_exento_anterior varchar(5) as (
+        case when coalesce(avaluo_exento_anterior_calc, 0) = 0 then ''
+             when avaluo_exento_anterior_calc = avaluo_exento_comuna_anterior then 'CMUNA'
+             when avaluo_exento_anterior_calc = avaluo_exento_factor_anterior then 'FCTOR'
+             when avaluo_exento_anterior_calc = avaluo_exento_habita_anterior then 'HBTCN'
+             when avaluo_exento_anterior_calc = avaluo_exento_partes_anterior then 'PARTE'
+             else 'OTRO' end),
+    add avaluo_total_calc decimal(20,0) as (
+          avaluo_terreno 
+        + avaluo_construccion
+        + avaluo_global * factor_avaluo_global
+        + avaluo_partes
+        + avaluo_bienes_comunes),
+    add avaluo_total decimal(20,0) as (coalesce(avaluo_total_ext, avaluo_total_calc)),
+    add avaluo_exento_factor decimal(20,0) as (
+        case when tipo != 'BC' then coalesce(factor_exencion * avaluo_total, 0)
+             else 0
+        end),
+    add avaluo_exento_habitacional decimal(20,0) as (
+        case when tipo not in ('BC', 'PA')
+              and (cod_destino = 'H' or
+                   (otro like '%H%' and avaluo_total <= exencion_habitacional))
+            then coalesce(least(exencion_habitacional, avaluo_total), 0)
+            else 0
+        end),
+    add avaluo_exento_calc decimal(20,0) as (
+        greatest(avaluo_exento_comuna,
+                 avaluo_exento_factor,
+                 avaluo_exento_partes,
+                 avaluo_exento_habitacional,
+                 avaluo_exento_total)),
+    add avaluo_exento decimal(20,0) as (coalesce(avaluo_exento_ext, avaluo_exento_calc)),
+    add tipo_avaluo_exento varchar(5) as (
+        case when coalesce(avaluo_exento_calc, 0) = 0 then ''
+             when avaluo_exento_calc = avaluo_exento_comuna then 'CMUNA'
+             when avaluo_exento_calc = avaluo_exento_factor and factor_exencion = factor_exencion1 then 'FCTR1'
+             when avaluo_exento_calc = avaluo_exento_factor and factor_exencion = factor_exencion2 then 'FCTR2'
+             when avaluo_exento_calc = avaluo_exento_habitacional then 'HBTCN'
+             when avaluo_exento_calc = avaluo_exento_partes then 'PARTE'
+             when avaluo_exento_calc = avaluo_exento_total then 'TOTAL'
+             else 'OTRO' end),
+
+    add avaluo_afecto decimal(20,0) as (avaluo_total - avaluo_exento),
+    add afecto decimal(1,0) as (case when avaluo_afecto > 0 then 1 else 0 end),
+    add es_sne decimal(1,0) as (case when tipo_sne in ('PA', 'PL', 'SNE') then 1 else 0 end)
+;
 
 alter table predio add index idx_predio_cmn(id_proceso, cod_comuna);
 alter table predio add index idx_predio_mnz(id_proceso, cod_comuna, manzana);

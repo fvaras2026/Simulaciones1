@@ -14,6 +14,41 @@ select s.*
  order by s.id desc 
  limit 1;
 
+create view v_variacion as
+select id id_proceso,
+       simulacion,
+       avaluo_vigente,
+       avaluo_simulado,
+       100 * (avaluo_simulado / avaluo_vigente - 1) var_avaluo,
+       cuota_comparacion,
+       cuota_sin_alza_gradual,
+       100 * (cuota_sin_alza_gradual / cuota_comparacion - 1) var_ag,
+       cuota_neta,
+       100 * (cuota_neta / cuota_comparacion - 1) var_neta
+  from (
+select s.id,
+       round(s.simulacion) simulacion,
+       sum(round(coalesce(cam.factor_actualizacion, 1) * p.avaluo_total_anterior)) avaluo_vigente,
+       sum(round(coalesce(cam.factor_actualizacion, 1) * p.avaluo_total)) avaluo_simulado,
+       sum(c.cuota_comparacion) cuota_comparacion,
+       sum(c.cuota_sin_alza_gradual) cuota_sin_alza_gradual,
+       sum(c.cuota_neta1) cuota_neta,
+       count(*) cnt
+  from v_ultima_simulacion s
+  join avaluo20.eac
+        on eac.eac = s.eac
+  join contribucion c
+        on c.id_proceso = s.id
+       and c.es_futuro = 0
+  join predio p
+        on p.id_proceso = coalesce(s.id_proceso_avaluo, s.id)
+       and p.rol = c.rol
+  left join avaluo20.cambio_moneda cam
+        on cam.moneda1 = eac.moneda
+       and cam.moneda2 = s.moneda
+ group by s.id) t
+ order by 1;
+
 create view v_proceso_param as
 select id,
        id_catastro,
