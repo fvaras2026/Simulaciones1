@@ -1851,3 +1851,123 @@ select c.rol,
        and p.rol = c.rol
  where c.id_proceso = 500
    and c.rol = '041010266400005';
+
+-- 31/01/2023:
+
+-- set AH UF
+update proceso set uf = 29766.28, semestre_uf = 20212, factor_linea_terreno = 0.6 where id = -1;
+
+-- reset
+update proceso set uf = 1, semestre_uf = 0, factor_linea_terreno = 1 where id = -1;
+
+-- revision
+select id, uf, semestre_uf, factor_linea_terreno from proceso where id = -1;
+
+delete from area_homogenea where id_proceso = -1;
+insert into area_homogenea(
+       id_proceso,
+       cod_comuna,
+       cod_ah,
+       nombre_ah,
+       factor,
+       superficie_maxima,
+       valor_uf)
+select -1,
+       cod_comuna,
+       cod_ah,
+       nombre_ah,
+       factor,
+       superficie_maxima,
+       valor_uf
+  from area_homogenea
+ where id_proceso in (select max(id) from proceso where uf > 1 and id_proceso_avaluo is null);
+
+-- reset
+insert into area_homogenea(
+       id_proceso,
+       cod_comuna,
+       cod_ah,
+       nombre_ah,
+       factor,
+       superficie_maxima,
+       valor_uf)
+select -1,
+       cod_comuna,
+       cod_ah,
+       nombre_ah,
+       factor,
+       superficie_maxima,
+       valor_uf
+  from area_homogenea
+ where id_proceso in (select max(id) from proceso where uf = 1 and id_proceso_avaluo is null);
+
+-- revision
+select *
+  from area_homogenea
+ where id_proceso in (-1, 497, 523)
+   and cod_comuna = '10101'
+   and cod_ah in ('CAA460', 'CMB004', 'EBB024')
+ order by cod_comuna, cod_ah, id_proceso;
+
+-- tasas:
+update proceso_tasa
+   set tasa = 1.137
+ where id_proceso = -1
+   and tasa = 1.042;
+
+update proceso_tasa_2
+   set tasa1 = 1.137
+ where id_proceso = -1
+   and tasa1 = 1.042;
+
+update proceso_tasa_2
+   set tasa2 = 1.137
+ where id_proceso = -1
+   and tasa2 = 1.042;
+
+-- 01/02/2023:
+
+-- correcciones en catastro:
+update predio
+   set avaluo_exento_ext = 0
+ where id_proceso = 500
+   and rol in ('056010031600015', '082061306100100');
+
+update contribucion
+   set avaluo_exento_mbase = 0,
+       avaluo_afecto_mbase = avaluo_total_mbase
+ where id_proceso = 500
+   and rol in ('056010031600015', '082061306100100');
+
+-- revision
+select rol,
+       id_proceso,
+       avaluo_total,
+       avaluo_exento
+  from predio
+ where id_proceso in (500, 530)
+   and rol in ('056010031600015', '082061306100100')
+ order by 1;
+
+insert into beneficio_adulto_mayor(
+       id_proceso,
+       rol,
+       contribucion_neta,
+       contribucion_adicional,
+       contribucion_sobretasa
+       )
+values(-1, '082101050000002', 0, 0, 0);
+
+insert into beneficio_adulto_mayor(
+       id_proceso,
+       rol,
+       contribucion_neta,
+       contribucion_adicional,
+       contribucion_sobretasa
+       )
+values(-1, '092160020700064', 0, 0, 0);
+
+update eac_base
+   set factor_avaluo_global = 1
+ where id_proceso = -1
+   and eac = '15';
