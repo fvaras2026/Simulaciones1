@@ -195,7 +195,7 @@ select pro.id,
   join avaluo20.eac 
         on eac.eac = pro.eac
   join avaluo20.predio pre
-        on pre.id_proceso = pro.id
+        on pre.id_proceso = coalesce(pro.id_proceso_avaluo, pro.id)
        -- and pre.ano_vigencia_desde < eac.ano
   join avaluo20.predio prc -- predio catastro
         on prc.id_proceso = pro.id_catastro
@@ -324,7 +324,7 @@ select pro.id,
   join avaluo20.eac 
         on eac.eac = pro.eac
   join avaluo20.predio pre
-        on pre.id_proceso = pro.id
+        on pre.id_proceso = coalesce(pro.id_proceso_avaluo, pro.id)
        -- and pre.ano_vigencia_desde < eac.ano
   join avaluo20.predio prc -- predio catastro
         on prc.id_proceso = pro.id_catastro
