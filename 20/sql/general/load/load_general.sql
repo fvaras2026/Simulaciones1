@@ -1,7 +1,7 @@
 use avaluo20_stage;
 
-source sql/load_general/load_casos_excepcionales.sql;
-source sql/load_general/load_rol_cnp.sql;
+source sql/general/load/load_casos_excepcionales.sql;
+source sql/general/load/load_rol_cnp.sql;
 
 -- pendiente carga de (por ahora realice una copia desde version original):
 --   direccion_regional
@@ -10,5 +10,5 @@ source sql/load_general/load_rol_cnp.sql;
 --   destino
 --   exencion
 
-insert into avaluo20.log(texto) values('load_general.sql: load realizado');
+insert into avaluo20.log(texto) values('general/load.sql: load realizado');
 commit;
