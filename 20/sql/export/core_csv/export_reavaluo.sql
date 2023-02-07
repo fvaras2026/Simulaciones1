@@ -23,7 +23,7 @@ select pre.cod_comuna,
        lpad(cast(round(coalesce(cam.factor_actualizacion, 1) * coalesce(pre.avaluo_total, 0)) as char), 15, '0') avaluo,
        lpad(cast(round(coalesce(cam.factor_actualizacion, 1) * coalesce(pre.avaluo_exento, 0)) as char), 15, '0') avaluo_exento,
        lpad(cast(coalesce(cnt.cuota1, 0) as char), 15, '0') cuota1,
-       lpad(cast(coalesce(cnt.cuota_sin_alza_gradual, 0) as char), 15, '0') sin_alza_gradual,
+       lpad(cast(coalesce(cnt.cuota1_sin_alza_gradual, 0) as char), 15, '0') sin_alza_gradual,
        case when cnt.cuota1_concepto = '2' then '1' else '0' end as alza_gradual
   from avaluo20.v_ultima_simulacion sco
   join avaluo20.proceso sav -- proceso avaluo
