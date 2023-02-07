@@ -28,12 +28,12 @@ select concat(
                      round(coalesce(cam.factor_actualizacion, 1) * coalesce(pre.avaluo_exento, 0)) 
                 as char), 15, '0'),
            lpad(cast(coalesce(cnt.cuota_sin_alza_gradual, 0) as char), 12, '0'),
-           lpad(cast(cnt.cuota_sin_alza_gradual + cuota_sobretasa + cuota_adicional as char), 12, '0'), 
+           lpad(cast(cnt.cuota_sin_alza_gradual + cnt.cuota_sobretasa1 + cnt.cuota_adicional1 as char), 12, '0'), 
 
            -- periodo 1
            lpad(cast(round(cnt.cuota_neta1 / 2) as char), 12, '0'), 
-           lpad(cast(round(cnt.cuota_adicional / 2) as char), 12, '0'), 
-           lpad(cast(round(cnt.cuota_sobretasa / 2) as char), 12, '0'), 
+           lpad(cast(round(cnt.cuota_adicional1 / 2) as char), 12, '0'), 
+           lpad(cast(round(cnt.cuota_sobretasa1 / 2) as char), 12, '0'), 
            lpad(cast(round(cnt.cuota1 / 2) as char), 12, '0'), 
            
            -- periodo 2
@@ -46,13 +46,13 @@ select concat(
            case when cnt.es_afecto = 1 
                  and pre.ano_vigencia_desde < eac.ano
                  and cnt.alza_gradual1_aplica = 1
-                then lpad(cast(round(cnt.cuota_adicional / 2) as char), 12, '0')
+                then lpad(cast(round(cnt.cuota_adicional2 / 2) as char), 12, '0')
                 else lpad('0', 12, '0')
            end, 
            case when cnt.es_afecto = 1 
                  and pre.ano_vigencia_desde < eac.ano
                  and cnt.alza_gradual1_aplica = 1
-                then lpad(cast(round(cnt.cuota_sobretasa / 2) as char), 12, '0')
+                then lpad(cast(round(cnt.cuota_sobretasa2 / 2) as char), 12, '0')
                 else lpad('0', 12, '0')
            end, 
            case when cnt.es_afecto = 1 
