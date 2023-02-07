@@ -129,17 +129,19 @@ alter table contribucion
     drop column cuota_neta1_calc_par,
     drop column bam_aplica,
     drop column cuota_neta1,
-    drop column cuota_adicional,
-    drop column cuota_sobretasa,
-    drop column cuota1_concepto_calc,
-    drop column cuota1_concepto,
+    drop column cuota_adicional1,
+    drop column cuota_sobretasa1,
     drop column cuota1_calc,
     drop column cuota1,
     drop column es_afecto,
+    drop column cuota1_concepto_calc,
+    drop column cuota1_concepto,
     drop column alza_gradual2_aplica,
     drop column cuota_neta2_calc,
     drop column cuota_neta2_calc_par,
     drop column cuota_neta2,
+    drop column cuota_adicional2,
+    drop column cuota_sobretasa2,
     drop column cuota2_calc,
     drop column cuota2,
     drop column cuota2_concepto_calc,
@@ -275,18 +277,21 @@ alter table contribucion
 
     add cuota_neta1 decimal(20,0) as (
         coalesce(cuota_neta1_ext, 
-                 case when bam_aplica = 1 then cuota_neta_bam else cuota_neta1_calc_par end)),
+                 case when bam_aplica = 1 then cuota_neta_bam else cuota_neta1_calc_par end,
+                 0)),
 
-    add cuota_adicional decimal(20,0) as (
+    add cuota_adicional1 decimal(20,0) as (
         coalesce(cuota_adicional_ext, 
-                 case when bam_aplica = 1 then cuota_adicional_bam else cuota_adicional_calc_par end)),
+                 case when bam_aplica = 1 then cuota_adicional_bam else cuota_adicional_calc_par end,
+                 0)),
 
-    add cuota_sobretasa decimal(20,0) as (
+    add cuota_sobretasa1 decimal(20,0) as (
         coalesce(cuota_sobretasa_ext, 
-                 case when bam_aplica = 1 then cuota_sobretasa_bam else cuota_sobretasa_calc_par end)),
+                 case when bam_aplica = 1 then cuota_sobretasa_bam else cuota_sobretasa_calc_par end,
+                 0)),
 
     add cuota1_calc decimal(20,0) as (
-        coalesce(cuota_neta1, 0) + coalesce(cuota_adicional, 0) + coalesce(cuota_sobretasa, 0)),
+        cuota_neta1 + cuota_adicional1 + cuota_sobretasa1),
 
     add cuota1 decimal(20,0) as (
         coalesce(cuota1_ext, cuota1_calc)),
