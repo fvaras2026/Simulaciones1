@@ -133,6 +133,7 @@ alter table contribucion
     drop column cuota_sobretasa1,
     drop column cuota1_calc,
     drop column cuota1,
+    drop column cuota1_sin_alza_gradual,
     drop column es_afecto,
     drop column cuota1_concepto_calc,
     drop column cuota1_concepto,
@@ -144,6 +145,7 @@ alter table contribucion
     drop column cuota_sobretasa2,
     drop column cuota2_calc,
     drop column cuota2,
+    drop column cuota2_sin_alza_gradual,
     drop column cuota2_concepto_calc,
     drop column cuota2_concepto;
 
@@ -296,6 +298,9 @@ alter table contribucion
     add cuota1 decimal(20,0) as (
         coalesce(cuota1_ext, cuota1_calc)),
 
+    add cuota1_sin_alza_gradual decimal(20,0) as (
+        cuota_sin_alza_gradual + cuota_adicional1 + cuota_sobretasa1),
+
     add es_afecto decimal(1,0) as (
         case when cuota1 > 0 then 1 else 0 end),
 
@@ -339,6 +344,9 @@ alter table contribucion
 
     add cuota2 decimal(20,0) as (
         coalesce(cuota2_ext, cuota2_calc)),
+
+    add cuota2_sin_alza_gradual decimal(20,0) as (
+        cuota_sin_alza_gradual + cuota_adicional2 + cuota_sobretasa2),
 
     add cuota2_concepto_calc varchar(1) as (
         case when cuota2 = 0 then '0'
