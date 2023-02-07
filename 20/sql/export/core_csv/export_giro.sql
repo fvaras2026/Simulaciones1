@@ -34,8 +34,8 @@ select cnt.cod_comuna_cnp,
        '1 Y 2' as glosa,
        eac.ano,
        cnt.cuota_neta1 as neta,
-       cnt.cuota_adicional as sobretasa_bfiscal,
-       cnt.cuota_sobretasa as sobretasa,
+       cnt.cuota_adicional1 as sobretasa_bfiscal,
+       cnt.cuota_sobretasa1 as sobretasa,
        cnt.cuota1 as cuota
   from avaluo20.v_ultima_simulacion sco
   join avaluo20.proceso sav -- proceso avaluo
@@ -58,8 +58,8 @@ select cnt.cod_comuna_cnp,
        '3 Y 4' as glosa,
        eac.ano as ano,
        cnt.cuota_neta2 as neta,
-       cnt.cuota_adicional as sobretasa_bfiscal,
-       cnt.cuota_sobretasa as sobretasa,
+       cnt.cuota_adicional2 as sobretasa_bfiscal,
+       cnt.cuota_sobretasa2 as sobretasa,
        cnt.cuota2 as cuota
   from avaluo20.v_ultima_simulacion sco
   join avaluo20.proceso sav -- proceso avaluo
