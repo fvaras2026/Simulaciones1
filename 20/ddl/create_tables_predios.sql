@@ -260,9 +260,6 @@ alter table contribucion
              else coalesce(cuota_sin_alza_gradual, 0)
         end),
     
-    add cuota_neta1_calc_bak decimal(20,0) as (
-        least(coalesce(cuota_sin_alza_gradual, 0), coalesce(cuota_base, 0) * 1.25)),
-
     add cuota_neta1_calc_par decimal(20,0) as (    
         cuota_neta1_calc + mod(cuota_neta1_calc, 2)),
 
@@ -287,7 +284,7 @@ alter table contribucion
     add cuota_sobretasa decimal(20,0) as (
         coalesce(cuota_sobretasa_ext, 
                  case when bam_aplica = 1 then cuota_sobretasa_bam else cuota_sobretasa_calc_par end)),
-    
+
     add cuota1_calc decimal(20,0) as (
         coalesce(cuota_neta1, 0) + coalesce(cuota_adicional, 0) + coalesce(cuota_sobretasa, 0)),
 
@@ -320,19 +317,20 @@ alter table contribucion
              else coalesce(cuota_sin_alza_gradual, 0)
         end),
 
-    add cuota_neta2_calc_bak decimal(20,0) as (
-           least(cuota_sin_alza_gradual, coalesce(cuota_neta1_ext, cuota_neta1_calc_par) * 1.1)), 
-
     add cuota_neta2_calc_par decimal(20,0) as (    
         cuota_neta2_calc + mod(cuota_neta2_calc, 2)),
 
     add cuota_neta2 decimal(20,0) as (
-        coalesce(cuota_neta2_ext, cuota_neta2_calc_par)),
+        coalesce(cuota_neta2_ext, cuota_neta2_calc_par, 0)),
+
+    add cuota_adicional2 decimal(20,0) as (
+        coalesce(cuota_adicional_ext, cuota_adicional_calc_par, 0)),
+
+    add cuota_sobretasa2 decimal(20,0) as (
+        coalesce(cuota_sobretasa_ext, cuota_sobretasa_calc_par, 0)),
 
     add cuota2_calc decimal(20,0) as (
-        coalesce(cuota_neta2, 0) 
-        + coalesce(cuota_adicional_ext, cuota_adicional_calc_par, 0) 
-        + coalesce(cuota_sobretasa_ext, cuota_sobretasa_calc_par, 0)),
+        cuota_neta2 + cuota_adicional2 + cuota_sobretasa2),
 
     add cuota2 decimal(20,0) as (
         coalesce(cuota2_ext, cuota2_calc)),
@@ -681,9 +679,6 @@ create table predio
     cuota_comparacion decimal(20,0),
     cuota_base decimal(20,0),
     cuota_sin_benef_alza_gradual decimal(20,0),
-
-    avaluo_total_bak decimal(20,0),
-    avaluo_exento_bak decimal(20,0),
 
     primary key (id_proceso, rol)
 );
