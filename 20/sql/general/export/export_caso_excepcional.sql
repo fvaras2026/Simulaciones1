@@ -7,7 +7,7 @@ union all
 select * 
   from (
 select cod_excepcion, 
-       descripcion,
+       coalesce(descripcion, ''),
        factor
   from avaluo20.caso_excepcional
  order by cod_excepcion) t

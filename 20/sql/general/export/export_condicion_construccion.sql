@@ -7,7 +7,7 @@ union all
 select * 
   from (
 select cod_condicion, 
-       descripcion,
+       coalesce(descripcion, ''),
        factor
   from avaluo20.condicion_linea_construccion
  order by cod_condicion) t

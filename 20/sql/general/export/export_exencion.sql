@@ -8,7 +8,7 @@ union all
 select * 
   from (
 select cod_exencion,
-       descripcion,
+       coalesce(descripcion, ''),
        factor,
        exencion_dfl2
   from avaluo20.exencion

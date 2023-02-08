@@ -8,7 +8,7 @@ union all
 select * 
   from (
 select cod_clase, 
-       descripcion,
+       coalesce(descripcion, ''),
        tipo,
        unidad
   from avaluo20.clase_definicion

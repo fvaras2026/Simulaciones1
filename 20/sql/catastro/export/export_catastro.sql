@@ -1,7 +1,4 @@
-use avaluo20;
-
--- carga tablas de parametros
-
+-- export catastro
 source sql/catastro/export/export_bien_comun.sql;
 source sql/catastro/export/export_contribucion.sql;
 source sql/catastro/export/export_linea.sql;

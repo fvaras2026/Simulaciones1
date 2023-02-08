@@ -11,7 +11,7 @@ select *
 select eac, 
        serie,
        ano,
-       descripcion,
+       coalesce(descripcion, ''),
        coalesce(moneda, '')
   from avaluo20.eac
  order by eac) t

@@ -1,7 +1,4 @@
-use avaluo20;
-
--- carga tablas de parametros
-
+-- export tablas de parametros
 source sql/parametros/export/export_ah.sql;                    -- -> area_homogenea
 source sql/parametros/export/export_bam.sql;                   -- -> bam
 source sql/parametros/export/export_brsimsobretasa.sql;        -- -> brsimsobretasa: sobretasa

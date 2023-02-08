@@ -1,7 +1,4 @@
-use avaluo20;
-
--- carga tablas de parametros
-
+-- export tablas generales
 source sql/general/export/export_cambio_moneda.sql;
 source sql/general/export/export_caso_excepcional.sql;
 source sql/general/export/export_clase_definicion.sql;
