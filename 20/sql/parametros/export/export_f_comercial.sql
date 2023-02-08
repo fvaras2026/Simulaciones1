@@ -9,12 +9,12 @@ union all
 
 select * 
   from (
-select cod_comuna,
-       manzana,
-       rol,
-       num_linea,
-       factor_guia,
-       factor_corrector
+select coalesce(cod_comuna, ''),
+       coalesce(manzana, ''),
+       coalesce(rol, ''),
+       coalesce(num_linea, ''),
+       coalesce(factor_guia, ''),
+       coalesce(factor_corrector, '')
   from avaluo20.factor_comercial
  where id_proceso = -1
  order by cod_comuna,

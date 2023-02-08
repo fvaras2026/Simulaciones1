@@ -11,7 +11,7 @@ select *
 select cod_comuna,
        cod_ah,
        piso_desde,
-       piso_hasta,
+       coalesce(piso_hasta, ''),
        factor
   from avaluo20.factor_altura
  where id_proceso = -1

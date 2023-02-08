@@ -13,7 +13,6 @@ drop table if exists factor_ah cascade;
 drop table if exists factor_altura cascade;
 drop table if exists factor_comercial cascade;
 drop table if exists factor_frente_fondo cascade;
-drop table if exists factor_predio_ah cascade;
 drop table if exists factor_superficie cascade;
 drop table if exists grupo_comunal cascade;
 drop table if exists mapeo_clase_calidad cascade;
@@ -22,7 +21,6 @@ drop table if exists calidad cascade;
 drop table if exists clase cascade;
 drop table if exists piso_comuna cascade;
 drop table if exists tasa_comuna cascade;
-drop table if exists tasa_contribucion cascade;
 drop table if exists ubicacion_ah cascade;
 drop table if exists area_homogenea cascade;
 
@@ -162,7 +160,7 @@ create table dfl2
 (
     id_proceso mediumint not null default -1,
     rol varchar(15),
-    fraccion_dfl2 decimal(5,4),
+    fraccion_dfl2 decimal(5,4), -- TODO: revisar, tal vez deberia ser not null
     primary key (id_proceso, rol)
 );
 
@@ -225,26 +223,6 @@ create table factor_frente_fondo
     primary key (id_proceso, inicio_cuo)
 );
 
-create table factor_predio_ah
-(
-    id_proceso mediumint not null default -1,
-    cod_comuna varchar(5),
-    cod_ah varchar(6),
-    manzana varchar(5),
-    rol varchar(15),
-    cod_excepcion varchar(5),
-    factor_excepcion decimal(4,2),
-    factor_guia_terreno decimal(4,2),
-
-    -- columnas virtuales para definicion de indice unico
-    _cod_comuna varchar(5) as (coalesce(cod_comuna, '_')),
-    _cod_ah varchar(6) as (coalesce(cod_ah, '_')),
-    _manzana varchar(5) as (coalesce(manzana, '_')),
-    _rol varchar(15) as (coalesce(rol, '_')),
-    
-    unique (id_proceso, _cod_comuna, _cod_ah, _manzana, _rol)
-);
-
 create table factor_superficie
 (
     id_proceso mediumint not null default -1,
@@ -291,17 +269,6 @@ create table tasa_comuna
     cod_comuna varchar(5) not null,
     tasa decimal(5,3) not null,
     primary key (id_proceso, cod_comuna)
-);
-
-create table tasa_contribucion
-(
-    id_proceso mediumint not null default -1,
-    cod_comuna varchar(5),
-    cod_destino varchar(5),
-    desde_avaluo decimal(20,0),
-    hasta_avaluo decimal(20,0),
-    tasa decimal(5,3) not null,
-    unique key (id_proceso, cod_comuna, cod_destino, hasta_avaluo)
 );
 
 create table frente
@@ -438,24 +405,6 @@ alter table factor_comercial
 
 alter table factor_frente_fondo 
  add constraint fk_fffsim
-    foreign key (id_proceso) 
-    references proceso (id) 
-    on delete cascade on update no action;
-
-alter table factor_predio_ah 
- add constraint fk_fpaaho
-    foreign key (id_proceso, cod_comuna, cod_ah) 
-    references area_homogenea (id_proceso, cod_comuna, cod_ah) 
-    on delete cascade on update no action;
-
-alter table factor_predio_ah 
- add constraint fk_fpacmn
-    foreign key (cod_comuna) 
-    references comuna (cod_comuna) 
-    on delete cascade on update no action;
-
-alter table factor_predio_ah 
- add constraint fk_fpasim
     foreign key (id_proceso) 
     references proceso (id) 
     on delete cascade on update no action;

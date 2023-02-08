@@ -17,5 +17,5 @@ select cod_clase,
        calidad) t
 
   into outfile 'export/param/calidad.csv' 
-fields terminated by ';'
+fields terminated by ';' optionally enclosed by '"'
  lines terminated by '\n';

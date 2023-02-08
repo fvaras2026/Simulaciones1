@@ -7,8 +7,7 @@ select *
 select rol
   from avaluo20.brsimsobretasa
  where id_proceso = -1
- order by rol
-) t
+ order by rol) t
 
   into outfile 'export/param/brsimsobretasa.csv' 
 fields terminated by ';'

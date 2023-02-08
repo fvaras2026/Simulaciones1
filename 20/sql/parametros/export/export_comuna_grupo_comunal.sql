@@ -5,8 +5,8 @@ union all
 
 select * 
   from (
-select coalesce(cod_comuna, ''),
-       coalesce(cod_grupo_comunal, '')
+select cod_comuna,
+       cod_grupo_comunal
   from avaluo20.comuna_grupo_comunal
  where id_proceso = -1
  order by cod_comuna,
