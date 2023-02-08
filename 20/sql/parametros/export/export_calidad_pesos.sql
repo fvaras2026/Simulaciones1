@@ -9,11 +9,11 @@ union all
 
 select * 
   from (
-select eac,
-       semestre,
+select coalesce(eac, ''),
+       coalesce(semestre, ''),
        cod_clase,
        calidad,
-       coalesce(valor_pesos, ''),
+       valor_pesos,
        coalesce(descripcion, '')
   from avaluo20.calidad_pesos
  where id_proceso = -1
