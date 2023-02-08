@@ -3,7 +3,6 @@ use avaluo20;
 -- ddl estructura
 source ddl/drop_foreign_keys.sql;
 source ddl/create_tables_general.sql;
-source ddl/create_tables_simulacion.sql;
 source ddl/create_tables_parametros.sql;
 source ddl/create_tables_predios.sql;
 source ddl/create_tables_stage.sql;

@@ -146,7 +146,7 @@ create table datos_linea_terreno
     _rol varchar(15) as (coalesce(rol, '_')),
     _num_linea decimal(4,0) as (coalesce(num_linea, -1)),
     
-    -- unique (id_proceso, _cod_comuna, _manzana, _rol, _num_linea)
+    unique (id_proceso, _cod_comuna, _manzana, _rol, _num_linea)
 );
 
 alter table datos_linea_terreno add index idx_dalite_man(id_proceso, _cod_comuna, _manzana);
