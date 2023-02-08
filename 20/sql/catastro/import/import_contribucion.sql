@@ -53,7 +53,7 @@ ignore 1 rows
     @cuota_adicional_bam_mbase,
     @cuota_sobretasa_bam_mbase,
     @afecto,
-    @exento, '')
+    @exento
 ) set eac_base = nullif(trim(@eac_base), ''),
       ano_vigencia_desde = nullif(trim(@ano_vigencia_desde), ''),
       ano_vigencia_hasta = nullif(trim(@ano_vigencia_hasta), ''),
