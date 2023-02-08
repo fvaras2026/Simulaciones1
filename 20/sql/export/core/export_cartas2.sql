@@ -2,8 +2,6 @@ select concat(
            pre.rol,
            lpad(cast(round(coalesce(cam.factor_actualizacion, 1) * coalesce(pre.avaluo_terreno_partes, pre.avaluo_terreno, 0)) as char), 15, '0'),
            lpad(cast(round(coalesce(cam.factor_actualizacion, 1) * coalesce(pre.avaluo_construccion_partes, pre.avaluo_construccion, 0)) as char), 15, '0'),
-           -- lpad(cast(round(coalesce(cam.factor_actualizacion, 1) * coalesce(pre.avaluo_bc_prorrateado_1, 0)) as char), 15, '0'),
-           -- lpad(cast(round(coalesce(cam.factor_actualizacion, 1) * coalesce(pre.avaluo_bc_prorrateado_2, 0)) as char), 15, '0'),
            lpad(cast(round(coalesce(cam.factor_actualizacion, 1) * coalesce(pre.avaluo_bienes_comunes, 0)) as char), 15, '0'),
            lpad(cast(round(coalesce(cam.factor_actualizacion, 1) * coalesce(pre.avaluo_exento, 0)) as char), 15, '0'),
            lpad(cast(round(coalesce(cam.factor_actualizacion, 1) * (coalesce(pre.avaluo_total, 0) - coalesce(pre.avaluo_exento, 0))) as char), 15, '0'),
@@ -11,8 +9,8 @@ select concat(
            lpad(cast((100 * coalesce(prc.superficie_construccion, 0)) as char), 12, '0'),
            lpad(cast((100 * coalesce(prc.volumen_construccion, 0)) as char), 12, '0'),
            rpad(substr(prc.direccion, 1, 40), 40, ' '),
-           -- ojo, falta el factor del avaluo vigente!
-           lpad(cast(round(coalesce(cam.factor_actualizacion, 1) * prc.avaluo_total) as char), 15, '0'),
+           lpad(cast(round(coalesce(cam.factor_actualizacion, 1) *
+                           case when cnt.es_futuro = 1 then 0 else prc.avaluo_total end) as char), 15, '0'),
            lpad(cast(coalesce(cnc.cuota2, 0) as char), 13, '0'), -- TODO: confirmar y generalizar!
            case when pre.tipo_sne = 'PA' then '2' -- propiedad abandonada
                 when pre.tipo_sne = 'PL' then '3' -- pozo lastrero
