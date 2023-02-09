@@ -1,3 +1,7 @@
+select id
+  into @id
+  from v_ultima_simulacion;
+
 load data infile 'import/catastro/linea.csv'
 into table avaluo20.linea
 character set utf8
@@ -5,7 +9,7 @@ fields terminated by ';'
 lines terminated by '\n'
 ignore 1 rows
 (
-    id_proceso, 
+    @id_proceso, 
     eac_base, 
     rol, 
     cod_comuna, 
@@ -56,7 +60,8 @@ ignore 1 rows
     @factor_condicion_ext,
     @valor_unitario,
     @avaluo_ext
-) set ano_construccion = nullif(trim(@ano_construccion), ''),
+) set id_proceso = nullif(trim(@id), ''),
+      ano_construccion = nullif(trim(@ano_construccion), ''),
       cod_ah = nullif(trim(@cod_ah), ''),
       cod_destino_predio = nullif(trim(@cod_destino_predio), ''),
       cod_destino = nullif(trim(@cod_destino), ''),

@@ -1,3 +1,7 @@
+select id
+  into @id
+  from v_ultima_simulacion;
+
 load data infile 'import/catastro/contribucion.csv'
 into table avaluo20.contribucion
 character set utf8
@@ -5,7 +9,7 @@ fields terminated by ';'
 lines terminated by '\n'
 ignore 1 rows
 (
-    id_proceso, 
+    @id_proceso, 
     @eac_base,
     rol, 
     cod_comuna, 
@@ -54,7 +58,8 @@ ignore 1 rows
     @cuota_sobretasa_bam_mbase,
     @afecto,
     @exento
-) set eac_base = nullif(trim(@eac_base), ''),
+) set id_proceso = nullif(trim(@id), ''),
+      eac_base = nullif(trim(@eac_base), ''),
       ano_vigencia_desde = nullif(trim(@ano_vigencia_desde), ''),
       ano_vigencia_hasta = nullif(trim(@ano_vigencia_hasta), ''),
       ano_eac = nullif(trim(@ano_eac), ''),

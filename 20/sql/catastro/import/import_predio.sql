@@ -1,3 +1,7 @@
+select id
+  into @id
+  from v_ultima_simulacion;
+
 load data infile 'import/catastro/predio.csv'
 into table avaluo20.predio
 character set utf8
@@ -5,7 +9,7 @@ fields terminated by ';' optionally enclosed by '"'
 lines terminated by '\n'
 ignore 1 rows
 (
-    id_proceso,
+    @id_proceso,
     rol,
     cod_comuna, 
     manzana, 
@@ -98,7 +102,8 @@ ignore 1 rows
     @tipo_abandono,
     @inicio_sobretasa,
     @fin_periodo
-) set num_lineas_terreno = nullif(trim(@num_lineas_terreno), ''),
+) set id_proceso = nullif(trim(@id), ''),
+      num_lineas_terreno = nullif(trim(@num_lineas_terreno), ''),
       num_lineas_construccion = nullif(trim(@num_lineas_construccion), ''),
       rol_padre = nullif(trim(@rol_padre), ''),
       direccion = nullif(trim(@direccion), ''),
