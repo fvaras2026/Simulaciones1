@@ -295,7 +295,7 @@ create table ubicacion_ah
     id_proceso mediumint not null default -1,
     cod_comuna varchar(5) not null,
     cod_ah varchar(6) not null,
-    cod_ubicacion varchar(5) not null,
+    cod_ubicacion varchar(5),
     primary key (id_proceso, cod_comuna, cod_ah)
 );
 

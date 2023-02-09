@@ -105,7 +105,7 @@ select c.id_proceso,
   join avaluo20.contribucion c on c.id_proceso = s.id_catastro
  order by c.rol) t
 
-  into outfile 'export/catastro/contribuciones.csv' 
+  into outfile 'export/catastro/contribucion.csv' 
 fields terminated by ';'
  lines terminated by '\n';
  

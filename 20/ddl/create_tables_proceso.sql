@@ -67,7 +67,7 @@ create table eac_tasa_2
 
 create table eac_base
 (
-    id_proceso mediumint not null,
+    id_proceso mediumint not null default -1,
     eac varchar(10) not null,
     eac_base varchar(10) not null,
     factor_avaluo_global decimal(9,6) not null,
@@ -150,7 +150,7 @@ create table proceso
 
 create table proceso_tasa
 (
-    id_proceso mediumint not null,
+    id_proceso mediumint not null default -1,
     cod_comuna varchar(5),
     cod_destino varchar(5),
     desde_avaluo decimal(20,0) not null,
@@ -167,7 +167,7 @@ create table proceso_tasa
 --   avaluo2 <= avaluo:           tasa = tasa2 (max)
 create table proceso_tasa_2
 (
-    id_proceso mediumint not null,
+    id_proceso mediumint not null default -1,
     cod_comuna varchar(5),
     cod_destino varchar(5),
     es_final mediumint not null default 0,

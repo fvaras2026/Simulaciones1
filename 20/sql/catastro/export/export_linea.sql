@@ -111,7 +111,7 @@ select l.id_proceso,
        l.tipo,
        l.num_linea) t
 
-  into outfile 'export/catastro/lineas.csv' 
+  into outfile 'export/catastro/linea.csv' 
 fields terminated by ';'
  lines terminated by '\n';
  

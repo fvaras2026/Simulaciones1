@@ -16,7 +16,7 @@ select b.id_proceso,
  order by b.rol_predio,
        b.rol_bien_comun) t
 
-  into outfile 'export/catastro/bienes_comunes.csv' 
+  into outfile 'export/catastro/bien_comun.csv' 
 fields terminated by ';'
  lines terminated by '\n';
  

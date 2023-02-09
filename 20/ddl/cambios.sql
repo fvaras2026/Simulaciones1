@@ -1971,3 +1971,8 @@ update eac_base
    set factor_avaluo_global = 1
  where id_proceso = -1
    and eac = '15';
+
+-- 09/02/2023:
+
+alter table predio add num_partes int;
+

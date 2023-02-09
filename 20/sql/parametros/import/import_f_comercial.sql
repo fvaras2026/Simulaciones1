@@ -11,7 +11,7 @@ ignore 1 rows
 (
     @cod_comuna,
     @manzana,
-    @rol
+    @rol,
     @num_linea,
     @factor_guia,
     @factor_corrector

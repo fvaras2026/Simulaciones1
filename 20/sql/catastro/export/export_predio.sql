@@ -2,10 +2,11 @@ select 'id_proceso',
        'rol',
        'cod_comuna',
        'manzana',
-       'num_predio', 
+       'num_predio',
        'num_lineas_terreno', 
        'num_lineas_construccion', 
-       'rol_padre', 
+       'rol_padre',
+       'num_partes',
        'direccion', 
        'propietario', 
        'direccion_postal', 
@@ -104,6 +105,7 @@ select p.id_proceso,
        coalesce(p.num_lineas_terreno, 0),
        coalesce(p.num_lineas_construccion, 0),
        coalesce(p.rol_padre, ''),
+       coalesce(p.num_partes, ''),
        coalesce(p.direccion, ''),
        coalesce(p.propietario, ''),
        coalesce(p.direccion_postal, ''), 
@@ -193,7 +195,7 @@ select p.id_proceso,
   join avaluo20.predio p on p.id_proceso = s.id_catastro
  order by p.rol) t
 
-  into outfile 'export/catastro/predios.csv' 
+  into outfile 'export/catastro/predio.csv' 
 fields terminated by ';' optionally enclosed by '"'
  lines terminated by '\n';
  

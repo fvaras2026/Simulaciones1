@@ -5,6 +5,7 @@ fields terminated by ';' optionally enclosed by '"'
 lines terminated by '\n'
 ignore 1 rows
 (
+       @id,
        simulacion, 
        eac, 
        origen, 

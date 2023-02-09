@@ -584,7 +584,7 @@ create table predio
     num_lineas_terreno int,
     num_lineas_construccion int,
     rol_padre varchar(15),
-    -- num_hijos int,
+    num_partes int,
     direccion varchar(100),
     propietario varchar(100),
     direccion_postal varchar(100),
@@ -605,7 +605,7 @@ create table predio
     superficie_partes decimal(11,2),
     ano_vigencia_desde decimal(4,0) /* not null */,
     ano_vigencia_hasta decimal(4,0),
-    piso_maximo decimal(3,0) not null,
+    piso_maximo decimal(3,0),
     cod_exencion1 varchar(5),
     ano_exencion1 decimal(4,0),
     factor_exencion1 decimal(10,6) not null default 0,
@@ -863,11 +863,13 @@ alter table linea
     references destino (cod_destino) 
     on delete no action on update no action;
 
+/*
 alter table linea 
  add constraint fk_linpre
     foreign key (id_proceso, rol) 
     references predio (id_proceso, rol) 
     on delete cascade on update no action;
+*/
 
 alter table predio 
  add constraint fk_precmn
