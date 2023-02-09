@@ -1,6 +1,6 @@
 truncate table avaluo20.rol_cambio_comuna;
 
-load data infile 'import/general/roles_cambio_comuna.csv'
+load data infile 'import/general/rol_cambio_comuna.csv'
 into table avaluo20.rol_cambio_comuna
 character set utf8
 fields terminated by ';'

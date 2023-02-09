@@ -34,7 +34,7 @@ create table eac
     serie varchar(1) not null check (serie in ('A','N')) comment 'A (agricola), N (no agricola)',
     ano decimal(4,0) not null,
     descripcion varchar(100),
-    moneda mediumint not null,
+    moneda mediumint /* not null */,
     primary key (eac)
 );
 
