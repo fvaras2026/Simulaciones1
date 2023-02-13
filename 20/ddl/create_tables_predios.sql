@@ -446,13 +446,14 @@ create table linea
     cod_excepcion varchar(5) as (coalesce(cod_excepcion_ext, cod_excepcion_catastro)),
 
     factor_excepcion_catastro decimal(4,2),
-    /*
+    
+    -- TODO: eliminar esta columna (ojo que hay un uso)
     factor_excepcion_catastro_rev decimal(4,2) as (
         case when cod_excepcion_catastro in ('19','20','25','26','27','28','29','30','31','32','33','34','35','36','37','38',
                                              '55','56','57','58','59','60','61','62','63','66','67','68','69','70','74',
                                              '81','82','83','84','91','92')
              then 1 else factor_excepcion_catastro end),
-    */
+
     factor_excepcion_ext decimal(4,2),
     -- factor_excepcion decimal(4,2) as (coalesce(factor_excepcion_ext, factor_excepcion_catastro_rev, 1)),
     factor_excepcion decimal(4,2) as (coalesce(factor_excepcion_ext, factor_excepcion_catastro, 1)),
