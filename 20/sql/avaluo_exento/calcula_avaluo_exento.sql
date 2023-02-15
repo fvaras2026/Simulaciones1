@@ -37,6 +37,8 @@ begin
 
     call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_avaluo_exento, update predio.avaluo_exento_comuna');
 
+    -- TODO: ver si esto puede generalizarse: avaluo_exento_comuna = avaluo_total * (100 - tasa) / 100
+    
     update predio p
       join proceso_tasa t
             on t.id_proceso = p.id_proceso
@@ -128,6 +130,14 @@ begin
     end if;
     call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_avaluo_exento, update predio.avaluo_exento_total');
     */
+    
+    -- TODO:
+    --    1. avaluo_no_agricola_exencion_total debe llevarse a tabla predio,
+    --       y de esa forma avaluo_exento_total puede pasar a ser calculado
+    --    2. si el proceso es agricola o no agricola (es decir, si un proceso no puede incluir a la vez
+    --       predios agricolas y no agricolas), entonces debe haber una columna en proceso que indique
+    --       si es agricola o no agricola, y la columna avaluo_no_agricola_exencion_total debe renombrarse a
+    --       avaluo_exencion_total, y sirve para procesos agricolas y no agricolas
     
     update predio p
       join proceso s
