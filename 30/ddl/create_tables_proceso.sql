@@ -1,0 +1,240 @@
+use avaluo30;
+
+-- drop tables
+
+drop table if exists proceso cascade;
+drop table if exists proceso_actual cascade;
+drop table if exists eac_operacion cascade;
+drop table if exists eac_base cascade;
+drop table if exists eac cascade;
+drop table if exists cambio_moneda cascade;
+
+-- create functions
+drop function if exists nombre_moneda;
+
+delimiter //
+
+create 
+-- definer = jnavarro 
+function nombre_moneda(
+    moneda int
+) returns varchar(6) deterministic
+begin
+    return concat(cast((moneda div 10) as char(4)), '/', cast((moneda mod 10) as char(1)));
+end;
+//
+
+delimiter ;
+
+-- create tables
+
+create table eac
+(
+    eac varchar(10) not null,
+    serie varchar(1) not null check (serie in ('A','N')) comment 'A (agricola), N (no agricola)',
+    ano decimal(4,0) not null,
+    descripcion varchar(100),
+    moneda mediumint /* not null */,  -- semestre moneda: 20231, ...
+    primary key (eac)
+);
+
+create table eac_tasa
+(
+    eac varchar(10) not null,
+    cod_comuna varchar(5),
+    cod_destino varchar(5),
+    desde_avaluo decimal(20,0) not null,
+    hasta_avaluo decimal(20,0),
+    tasa decimal(5,3) not null,
+    unique (eac, cod_comuna, cod_destino, desde_avaluo)
+);
+
+-- tabla desnormalizada, asume 3 rangos (y 2 tasas, min y max):
+--   0       <= avaluo < avaluo1: tasa = 0
+--   avaluo1 <= avaluo < avaluo2: tasa = tasa1 (min)
+--   avaluo2 <= avaluo:           tasa = tasa2 (max)
+create table eac_tasa_2
+(
+    eac varchar(10) not null,
+    cod_comuna varchar(5),
+    cod_destino varchar(5),
+    avaluo1 decimal(20,0) not null,
+    tasa1 decimal(5,3) not null,
+    avaluo2 decimal(20,0),
+    tasa2 decimal(5,3),
+    unique (eac, cod_comuna, cod_destino)
+);
+
+create table eac_base
+(
+    id_proceso mediumint not null default -1,
+    eac varchar(10) not null,
+    eac_base varchar(10) not null,
+    factor_avaluo_global decimal(9,6) not null,
+    procesar int not null default 1,
+    primary key (id_proceso, eac, eac_base)
+);
+
+create table eac_operacion
+(
+    eac varchar(10) not null,
+    primary key (eac)
+);
+
+create table cambio_moneda
+(
+    moneda1 mediumint not null,
+    moneda1_nombre varchar(6) as (concat(cast((moneda1 div 10) as char(4)), '/', cast((moneda1 mod 10) as char(1)))),
+    moneda2 mediumint not null,
+    moneda2_nombre varchar(6) as (concat(cast((moneda2 div 10) as char(4)), '/', cast((moneda2 mod 10) as char(1)))),
+    factor_actualizacion decimal(7,6) not null,
+    primary key (moneda1, moneda2)
+);
+
+create table proceso
+(
+    id mediumint not null auto_increment,
+
+    -- simulacion informatica, o identificador logico interno si es de avaluaciones
+    simulacion decimal(4,0) not null default -1,
+
+    -- id simulacion catastro asociado
+    id_catastro mediumint,
+
+    -- id simulacion avaluo, en caso que se trate de una simulacion de tasas de contribuciones
+    id_proceso_avaluo mediumint,
+
+    eac varchar(10) not null,
+    
+    origen varchar(5) not null default 'A', 
+        -- A: Avaluaciones
+        -- C: Catastro (no es simulacion, sino reavaluo anterior)
+        -- I: Informatica
+        -- T: cambio de Tasas
+
+    tipo varchar(20) not null,
+    tipo_simulacion varchar(5) not null check (tipo_simulacion in ('P','R','T')) comment 'P (con poblamiento), R (con refresco), T (solo modificacion de tasas)',
+    es_final decimal(1,0) not null,
+    descripcion varchar(100) not null,
+    fecha_creacion datetime not null,
+    fecha_proceso datetime not null,
+    cuota_base_minima decimal(8,2) not null,
+    factor_terreno decimal(5,2) not null,
+    factor_construccion decimal(5,2) not null,
+    piso_ref decimal(3,0) not null,
+    avaluo_total_anterior decimal(20,0),
+    avaluo_total decimal(20,0),
+    avaluo_exencion_total decimal(20,0), -- monto para exencion total (plenos derechos), ley 17.235
+    tipo_moneda_construccion varchar(2) not null, -- '$', 'UF'
+    tipo_moneda_terreno varchar(2) not null, -- '$', 'UF'
+    semestre_uf mediumint not null, -- semestre UF utilizada: el programa debe actualizar montos, si difiere de eac.moneda
+    monto_uf decimal(8,2) not null, 
+    moneda_proceso mediumint not null, -- semestre de la moneda a utilizar: 20231, ...
+    
+    procesa_solo_setup decimal(1,0) not null default 0,
+    procesa_solo_sne decimal(1,0) not null default 0,
+    usa_datos_catastro decimal(1,0) not null default 0,
+    usa_parametros_terreno decimal(1,0) not null default 1,
+    calcula_avaluo_exento_habitacional decimal(1,0) not null default 1,
+    calcula_factor_frente_fondo decimal(1,0) not null default 1,
+    calcula_contribuciones decimal(1,0) not null default 1,
+    calcula_cuota_comparacion decimal(1,0) not null default 1,
+    ano_depreciacion decimal(4,0),
+
+    -- columnas calculadas
+    nombre varchar(110) as (concat(lpad(cast(cast(simulacion as decimal) as char(10)), 2, '0'), ' - ', descripcion)),
+    variacion_avaluo decimal(5,3) as (case when avaluo_total_anterior = 0 then 0 else avaluo_total / avaluo_total_anterior end),
+
+    primary key (id),
+    unique (eac, origen, simulacion)
+);
+
+create table proceso_tasa
+(
+    id_proceso mediumint not null default -1,
+    cod_comuna varchar(5),
+    cod_destino varchar(5),
+    desde_avaluo decimal(20,0) not null,
+    hasta_avaluo decimal(20,0),
+    es_final mediumint not null default 0,
+    tasa decimal(5,3) not null,
+    descripcion varchar(100),
+    unique (id_proceso, cod_comuna, cod_destino, desde_avaluo)
+);
+
+-- tabla desnormalizada, asume 3 rangos (y 2 tasas, min y max):
+--   0       <= avaluo < avaluo1: tasa = 0
+--   avaluo1 <= avaluo < avaluo2: tasa = tasa1 (min)
+--   avaluo2 <= avaluo:           tasa = tasa2 (max)
+create table proceso_tasa_2
+(
+    id_proceso mediumint not null default -1,
+    cod_comuna varchar(5),
+    cod_destino varchar(5),
+    es_final mediumint not null default 0,
+    avaluo1 decimal(20,0) not null,
+    tasa1 decimal(5,3) not null,
+    avaluo2 decimal(20,0),
+    tasa2 decimal(5,3),
+    descripcion varchar(100),
+    unique (id_proceso, cod_comuna, cod_destino, es_final)
+);
+
+create table proceso_export
+(
+    id_proceso mediumint
+);
+
+create table tarea
+(
+    id int not null auto_increment,
+    id_proceso mediumint not null,
+    cod_comuna varchar(5) not null,
+    tarea varchar(500) not null,
+    inicio datetime(3) not null,
+    fin datetime(3),
+    duracion int as (round(timestampdiff(microsecond, inicio, fin) / 1000)),
+    primary key (id),
+    unique (id_proceso, cod_comuna, tarea)
+);
+
+create table ultima_simulacion(
+    id_proceso mediumint
+);
+
+
+alter table eac_base 
+ add constraint fk_ebaeac_prc
+    foreign key (id_proceso) 
+    references proceso (id) 
+    on delete no action on update no action;
+
+alter table eac_base 
+ add constraint fk_ebaeac_eac
+    foreign key (eac) 
+    references eac (eac) 
+    on delete no action on update no action;
+
+alter table eac_base 
+ add constraint fk_ebaeac_eacbase
+    foreign key (eac_base) 
+    references eac (eac) 
+    on delete no action on update no action;
+
+alter table eac_tasa
+ add constraint fk_etaeac
+    foreign key (eac) 
+    references eac (eac) 
+    on delete no action on update no action;
+
+alter table proceso 
+ add constraint fk_simeac
+    foreign key (eac)
+    references eac (eac) 
+    on delete cascade on update no action;
+
+alter table proceso_tasa
+ add constraint fk_ptapro
+    foreign key (id_proceso) 
+    references proceso (id) 
+    on delete no action on update no action;
