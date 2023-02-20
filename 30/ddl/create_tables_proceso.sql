@@ -5,7 +5,6 @@ use avaluo30;
 drop table if exists proceso cascade;
 drop table if exists proceso_actual cascade;
 drop table if exists eac_operacion cascade;
-drop table if exists eac_base cascade;
 drop table if exists eac cascade;
 drop table if exists cambio_moneda cascade;
 
@@ -65,30 +64,10 @@ create table eac_tasa_2
     unique (eac, cod_comuna, cod_destino)
 );
 
-create table eac_base
-(
-    id_proceso mediumint not null default -1,
-    eac varchar(10) not null,
-    eac_base varchar(10) not null,
-    factor_avaluo_global decimal(9,6) not null,
-    procesar int not null default 1,
-    primary key (id_proceso, eac, eac_base)
-);
-
 create table eac_operacion
 (
     eac varchar(10) not null,
     primary key (eac)
-);
-
-create table cambio_moneda
-(
-    moneda1 mediumint not null,
-    moneda1_nombre varchar(6) as (concat(cast((moneda1 div 10) as char(4)), '/', cast((moneda1 mod 10) as char(1)))),
-    moneda2 mediumint not null,
-    moneda2_nombre varchar(6) as (concat(cast((moneda2 div 10) as char(4)), '/', cast((moneda2 mod 10) as char(1)))),
-    factor_actualizacion decimal(7,6) not null,
-    primary key (moneda1, moneda2)
 );
 
 create table proceso
@@ -238,3 +217,51 @@ alter table proceso_tasa
     foreign key (id_proceso) 
     references proceso (id) 
     on delete no action on update no action;
+
+
+insert into avaluo30.proceso(
+    id,
+    simulacion,
+    eac,
+    tipo,
+    tipo_simulacion,
+    es_final,
+    descripcion,
+    fecha_creacion,
+    fecha_proceso,
+    cuota_base_minima,
+    factor_terreno,
+    factor_construccion,
+    piso_ref,
+    tipo_moneda_construccion,
+    tipo_moneda_terreno,
+    semestre_uf,
+    monto_uf,
+    moneda_proceso,
+    procesa_solo_sne,
+    calcula_avaluo_exento_habitacional,
+    calcula_factor_frente_fondo
+)
+values(
+    -1,        -- id
+    -1,        -- simulacion
+    '15',      -- eac
+    'default', -- tipo
+    'P',       -- tipo simulacion: poblamiento
+    0,         -- es final
+    'default', -- descripcion
+    now(),     -- fecha creacion
+    sysdate(), -- fecha proceso
+    15064,     -- cuota base minima
+    1,         -- factor terreno
+    1,         -- factor construccion
+    5,         -- piso ref
+    '$',       -- tipo moneda construccion
+    '$',       -- tipo moneda terreno
+    20212,     -- semestre UF
+    29766.28,  -- monto UF
+    20231,     -- moneda proceso
+    1,         -- procesa solo SNE
+    0,         -- calcula avaluo exento habitacional
+    0          -- calcula coef frente fondo
+    );
