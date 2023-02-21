@@ -17,8 +17,7 @@ drop table if exists rol_cambio_comuna cascade;
 
 /* create tables */
 
-create table cambio_moneda
-(
+create table cambio_moneda (
     moneda1 mediumint not null,
     moneda1_nombre varchar(6) as (concat(cast((moneda1 div 10) as char(4)), '/', cast((moneda1 mod 10) as char(1)))),
     moneda2 mediumint not null,
@@ -27,16 +26,14 @@ create table cambio_moneda
     primary key (moneda1, moneda2)
 );
 
-create table caso_excepcional
-(
+create table caso_excepcional (
     cod_excepcion varchar(5) not null,
     descripcion varchar(500) not null,
     factor decimal(4,2) not null,
     primary key (cod_excepcion)
 );
 
-create table clase_definicion
-(
+create table clase_definicion (
     cod_clase varchar(5) not null,
     descripcion varchar(100) not null,
     tipo varchar(4) not null check (tipo in ('GALP','OBCI','OBCO','COTR')) 
@@ -45,53 +42,46 @@ create table clase_definicion
     primary key (cod_clase)
 );
 
-create table comuna
-(
+create table comuna (
     cod_comuna varchar(5) not null,
     nombre_comuna varchar(100) not null,
     cod_direccion_regional varchar(5) not null,
     primary key (cod_comuna)
 );
 
-create table comuna_proceso
-(
+create table comuna_proceso (
     cod_comuna varchar(5) not null,
     procesar int,
     primary key (cod_comuna)
 );
 
-create table rol_proceso
-(
+create table rol_proceso (
     rol varchar(15) not null,
     procesar int,
     primary key (rol)
 );
 
-create table condicion_construccion
-(
+create table condicion_construccion (
     cod_condicion varchar(5) not null,
     descripcion varchar(50),
     factor decimal(4,2) not null,
     primary key (cod_condicion)
 );
 
-create table destino
-(
+create table destino (
     cod_destino varchar(5) not null,
     descripcion varchar(100) not null,
     primary key (cod_destino)
 );
 
-create table direccion_regional
-(
+create table direccion_regional (
     cod_direccion_regional varchar(5) not null,
     nombre_direccion_regional varchar(100) not null,
     orden decimal(2),
     primary key (cod_direccion_regional)
 );
 
-create table exencion
-(
+create table exencion (
     cod_exencion varchar(5) not null,
     descripcion varchar(50) null,
     factor decimal(4,2) not null,
@@ -99,8 +89,7 @@ create table exencion
     primary key (cod_exencion)
 );
 
-create table log
-(
+create table log (
     id mediumint not null auto_increment,
     id_proceso mediumint,
     fecha timestamp(6) not null default current_timestamp(6),
@@ -108,8 +97,7 @@ create table log
     primary key (id)
 );
 
-create table rol_cambio_comuna
-(
+create table rol_cambio_comuna (
     rol_cnp varchar(15) not null,
     cod_comuna_cnp varchar(5) not null,
     manzana_cnp varchar(5) not null,

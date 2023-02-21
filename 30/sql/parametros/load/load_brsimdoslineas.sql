@@ -1,7 +1,7 @@
 use avaluo30;
 
 delete 
-  from datos_linea_terreno
+  from avaluo30.datos_linea_terreno
  where id_proceso = -1
    and num_linea is not null;
 

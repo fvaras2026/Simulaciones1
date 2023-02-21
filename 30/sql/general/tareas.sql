@@ -1,0 +1,156 @@
+use avaluo30;
+
+delimiter ;
+drop procedure if exists avaluo30.cierra_tarea;
+drop procedure if exists avaluo30.inicia_tarea;
+drop procedure if exists avaluo30.inicia_tarea_en_tiempo;
+drop procedure if exists avaluo30.inicia_reinicia_tarea;
+drop procedure if exists avaluo30.inicia_reinicia_tarea_en_tiempo;
+drop function if exists avaluo30.tarea_abierta;
+drop function if exists avaluo30.tarea_cerrada;
+
+delimiter //
+
+create 
+-- definer = jnavarro 
+procedure inicia_tarea(
+    p_id_proceso int,
+    p_cod_comuna varchar(5),
+    p_tarea varchar(500)
+)
+modifies sql data
+begin
+    call inicia_tarea_en_tiempo(p_id_proceso, p_cod_comuna, p_tarea, current_time(3));
+end;
+//
+
+create 
+-- definer = jnavarro 
+procedure inicia_tarea_en_tiempo(
+    p_id_proceso int,
+    p_cod_comuna varchar(5),
+    p_tarea varchar(500),
+    p_tiempo datetime(3)
+)
+modifies sql data
+begin
+    declare l_count int;
+
+    select count(*) 
+      into l_count
+      from tarea 
+     where id_proceso = p_id_proceso
+       and cod_comuna = p_cod_comuna 
+       and tarea = p_tarea
+       and fin is null;
+
+    if l_count = 0 then
+        insert into tarea(id_proceso, cod_comuna, tarea, inicio) 
+        values(p_id_proceso, p_cod_comuna, p_tarea, p_tiempo);
+    end if;
+end;
+//
+
+create 
+-- definer = jnavarro 
+procedure inicia_reinicia_tarea_en_tiempo(
+    p_id_proceso int,
+    p_cod_comuna varchar(5),
+    p_tarea varchar(500),
+    p_tiempo datetime(3)
+)
+modifies sql data
+begin
+    declare l_count int;
+
+    select count(*) 
+      into l_count
+      from tarea 
+     where id_proceso = p_id_proceso
+       and cod_comuna = p_cod_comuna 
+       and tarea = p_tarea;
+
+    if l_count = 0 then
+        insert into tarea(id_proceso, cod_comuna, tarea, inicio) 
+        values(p_id_proceso, p_cod_comuna, p_tarea, p_tiempo);
+    end if;
+end;
+//
+
+create 
+-- definer = jnavarro 
+procedure inicia_reinicia_tarea(
+    p_id_proceso int,
+    p_cod_comuna varchar(5),
+    p_tarea varchar(500)
+)
+modifies sql data
+begin
+    call inicia_reinicia_tarea_en_tiempo(p_id_proceso, p_cod_comuna, p_tarea, current_time(3));
+end;
+//
+
+create 
+-- definer = jnavarro 
+procedure cierra_tarea(
+    p_id_proceso int,
+    p_cod_comuna varchar(5),
+    p_tarea varchar(500)
+)
+modifies sql data
+begin
+    update tarea
+       set fin = current_time(3)
+     where id_proceso = p_id_proceso
+       and cod_comuna = p_cod_comuna 
+       and tarea = p_tarea;
+end;
+//
+
+create 
+-- definer = jnavarro 
+function tarea_abierta(
+    p_id_proceso int,
+    p_cod_comuna varchar(5),
+    p_tarea varchar(500)
+) returns boolean
+reads sql data
+begin
+    declare l_count int;
+
+    select count(*) 
+      into l_count
+      from tarea 
+     where id_proceso = p_id_proceso
+       and cod_comuna = p_cod_comuna 
+       and tarea = p_tarea
+       and fin is null;
+
+    return l_count = 1;
+end;
+//
+
+create 
+-- definer = jnavarro 
+function tarea_cerrada(
+    p_id_proceso int,
+    p_cod_comuna varchar(5),
+    p_tarea varchar(500)
+) returns boolean
+reads sql data
+begin
+    declare l_count int;
+
+    select count(*) 
+      into l_count
+      from tarea 
+     where id_proceso = p_id_proceso
+       and cod_comuna = p_cod_comuna 
+       and tarea = p_tarea
+       and fin is not null;
+
+    return l_count = 1;
+end;
+//
+
+delimiter ;

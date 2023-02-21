@@ -2,34 +2,33 @@ use avaluo30;
 
 -- drop tables
 
-drop table if exists beneficio_adulto_mayor cascade;
-drop table if exists comuna_grupo_comunal cascade;
-drop table if exists con_sobretasa cascade;
-drop table if exists sin_sobretasa cascade;
-drop table if exists datos_linea_terreno cascade;
-drop table if exists dfl2 cascade;
-drop table if exists eac_base cascade;
-drop table if exists exencion_predio cascade;
-drop table if exists factor_ah cascade;
-drop table if exists factor_altura cascade;
-drop table if exists factor_comercial cascade;
-drop table if exists factor_frente_fondo cascade;
-drop table if exists factor_superficie cascade;
-drop table if exists grupo_comunal cascade;
-drop table if exists mapeo_clase_calidad cascade;
-drop table if exists calidad_linea cascade;
-drop table if exists calidad_pesos cascade;
-drop table if exists calidad_uf cascade;
-drop table if exists clase cascade;
-drop table if exists piso_comuna cascade;
-drop table if exists tasa_comuna cascade;
-drop table if exists ubicacion_ah cascade;
-drop table if exists area_homogenea cascade;
+drop table if exists avaluo30.beneficio_adulto_mayor cascade;
+drop table if exists avaluo30.comuna_grupo_comunal cascade;
+drop table if exists avaluo30.con_sobretasa cascade;
+drop table if exists avaluo30.sin_sobretasa cascade;
+drop table if exists avaluo30.datos_linea_terreno cascade;
+drop table if exists avaluo30.dfl2 cascade;
+drop table if exists avaluo30.eac_base cascade;
+drop table if exists avaluo30.exencion_predio cascade;
+drop table if exists avaluo30.factor_ah cascade;
+drop table if exists avaluo30.factor_altura cascade;
+drop table if exists avaluo30.factor_comercial cascade;
+drop table if exists avaluo30.factor_frente_fondo cascade;
+drop table if exists avaluo30.factor_superficie cascade;
+drop table if exists avaluo30.grupo_comunal cascade;
+drop table if exists avaluo30.mapeo_clase_calidad cascade;
+drop table if exists avaluo30.calidad_linea cascade;
+drop table if exists avaluo30.calidad_pesos cascade;
+drop table if exists avaluo30.calidad_uf cascade;
+drop table if exists avaluo30.clase cascade;
+drop table if exists avaluo30.piso_comuna cascade;
+drop table if exists avaluo30.tasa_comuna cascade;
+drop table if exists avaluo30.ubicacion_ah cascade;
+drop table if exists avaluo30.area_homogenea cascade;
 
 -- create tables
 
-create table area_homogenea
-(
+create table area_homogenea (
     id_proceso mediumint not null default -1,
     cod_comuna varchar(5) not null,
     cod_ah varchar(6) not null,
@@ -41,8 +40,7 @@ create table area_homogenea
     primary key (id_proceso, cod_comuna, cod_ah)
 );
 
-create table beneficio_adulto_mayor
-(
+create table beneficio_adulto_mayor (
     id_proceso mediumint not null default -1,
     rol varchar(15) not null,
     contribucion_neta decimal(20,0) not null,
@@ -51,8 +49,7 @@ create table beneficio_adulto_mayor
     primary key (id_proceso, rol)
 );
 
-create table calidad_pesos
-(
+create table calidad_pesos (
     id_proceso mediumint not null default -1,
     eac varchar(5),
     semestre decimal(5,0), -- ano-semestre
@@ -63,8 +60,7 @@ create table calidad_pesos
     primary key (id_proceso, eac, semestre, cod_clase, calidad)
 );
 
-create table calidad_uf
-(
+create table calidad_uf (
     id_proceso mediumint not null default -1,
     cod_clase varchar(5) not null,
     calidad decimal(2,0) not null,
@@ -73,8 +69,7 @@ create table calidad_uf
     primary key (id_proceso, cod_clase, calidad)
 );
 
-create table calidad_linea
-(
+create table calidad_linea (
     id_proceso mediumint not null default -1,
     cod_comuna varchar(5),
     manzana varchar(5),
@@ -93,8 +88,7 @@ create table calidad_linea
 
 alter table calidad_linea add index idx_callin_lin(id_proceso, rol, num_linea);
 
-create table clase
-(
+create table clase (
     id_proceso mediumint not null default -1,
     cod_clase varchar(5) not null,
     tipo varchar(1) not null check (tipo in ('C','S')) comment 'C (construccion), S (suelo)',
@@ -106,16 +100,14 @@ create table clase
 
 alter table clase add index idx_clase_sim(id_proceso);
 
-create table comuna_grupo_comunal
-(
+create table comuna_grupo_comunal (
     id_proceso mediumint not null default -1,
     cod_comuna varchar(5) not null,
     cod_grupo_comunal varchar(5) not null,
     primary key (id_proceso, cod_comuna, cod_grupo_comunal)
 );
 
-create table datos_linea_terreno
-(
+create table datos_linea_terreno (
     id_proceso mediumint not null default -1,
     cod_comuna varchar(5),
     manzana varchar(5),
@@ -131,9 +123,9 @@ create table datos_linea_terreno
     _cod_comuna varchar(5) as (coalesce(cod_comuna, '_')),
     _manzana varchar(5) as (coalesce(manzana, '_')),
     _rol varchar(15) as (coalesce(rol, '_')),
-    _num_linea decimal(4,0) as (coalesce(num_linea, -1))
+    _num_linea decimal(4,0) as (coalesce(num_linea, -1)),
     
-    -- unique (id_proceso, _cod_comuna, _manzana, _rol, _num_linea)
+    unique (id_proceso, _cod_comuna, _manzana, _rol, _num_linea)
 );
 
 alter table datos_linea_terreno add index idx_dalite_man(id_proceso, _cod_comuna, _manzana);
@@ -143,16 +135,14 @@ alter table datos_linea_terreno add index idx_dalite_sim(id_proceso);
 alter table datos_linea_terreno add index idx_dalite_aho(id_proceso, cod_comuna, cod_ah);
 
 -- se alimenta de archivo BRTMPREBDFL2
-create table dfl2
-(
+create table dfl2 (
     id_proceso mediumint not null default -1,
     rol varchar(15),
     fraccion_dfl2 decimal(5,4), -- TODO: revisar, tal vez deberia ser not null
     primary key (id_proceso, rol)
 );
 
-create table eac_base
-(
+create table eac_base (
     id_proceso mediumint not null default -1,
     eac_base varchar(10) not null,
     factor_avaluo_global decimal(9,6) not null,
@@ -160,8 +150,7 @@ create table eac_base
     primary key (id_proceso, eac_base)
 );
 
-create table exencion_predio
-(
+create table exencion_predio (
     id_proceso mediumint not null default -1,
     rol varchar(15) not null,
     cod_exencion varchar(5) not null,
@@ -170,16 +159,14 @@ create table exencion_predio
 );
 
 -- se alimenta de archivo BRSNECOEF
-create table factor_ah
-(
+create table factor_ah (
     id_proceso mediumint not null default -1,
     cod_ah varchar(6) not null,
     factor decimal(5,2) not null,
     primary key (id_proceso, cod_ah)
 );
 
-create table factor_altura
-(
+create table factor_altura (
     id_proceso mediumint not null default -1,
     cod_comuna varchar(5) not null,
     cod_ah varchar(6) not null,
@@ -189,8 +176,7 @@ create table factor_altura
     primary key (id_proceso, cod_comuna, cod_ah, piso_desde)
 );
 
-create table factor_comercial
-(
+create table factor_comercial (
     id_proceso mediumint not null default -1,
     cod_comuna varchar(5),
     manzana varchar(5),
@@ -210,8 +196,7 @@ create table factor_comercial
 
 alter table factor_comercial add index idx_fcomer_lin(id_proceso, rol, num_linea);
 
-create table factor_frente_fondo
-(
+create table factor_frente_fondo (
     id_proceso mediumint not null default -1,
     inicio_cuo decimal(8,3) not null,
     fin_cuo decimal(8,3),
@@ -219,8 +204,7 @@ create table factor_frente_fondo
     primary key (id_proceso, inicio_cuo)
 );
 
-create table factor_superficie
-(
+create table factor_superficie (
     id_proceso mediumint not null default -1,
     cod_comuna varchar(5) not null,
     cod_ah varchar(6) not null,
@@ -230,8 +214,7 @@ create table factor_superficie
     primary key (id_proceso, cod_comuna, cod_ah, superficie_desde)
 );
 
-create table frente
-(
+create table frente (
     id_proceso mediumint not null default -1,
     rol varchar(15) not null,
     num_linea decimal(4,0) not null,
@@ -239,16 +222,14 @@ create table frente
     primary key (id_proceso, rol)
 );
 
-create table grupo_comunal
-(
+create table grupo_comunal (
     id_proceso mediumint not null default -1,
     cod_grupo_comunal varchar(5) not null,
     factor decimal(5,2) not null,
     primary key (id_proceso, cod_grupo_comunal)
 );
 
-create table mapeo_clase_calidad
-(
+create table mapeo_clase_calidad (
     eac_origen varchar(10) not null,
     cod_clase_origen varchar(5) not null,
     calidad_origen decimal(2,0) not null,
@@ -260,8 +241,7 @@ create table mapeo_clase_calidad
 
 alter table mapeo_clase_calidad add index idx_mpclca_sim(id_proceso);
 
-create table piso_comuna
-(
+create table piso_comuna (
     id_proceso mediumint not null default -1,
     cod_comuna varchar(5) not null,
     piso decimal(3,0) not null,
@@ -269,31 +249,27 @@ create table piso_comuna
 );
 
 -- sitios no edificados
-create table sne
-(
+create table sne (
     id_proceso mediumint not null default -1,
     rol varchar(15) not null,
     primary key (id_proceso, rol)
 );
 
 -- predios exentos de sobretasa
-create table sin_sobretasa
-(
+create table sin_sobretasa (
     id_proceso mediumint not null default -1,
     rol varchar(15) not null,
     primary key (id_proceso, rol)
 );
 
-create table tasa_comuna
-(
+create table tasa_comuna (
     id_proceso mediumint not null default -1,
     cod_comuna varchar(5) not null,
     tasa decimal(5,3) not null,
     primary key (id_proceso, cod_comuna)
 );
 
-create table ubicacion
-(
+create table ubicacion (
     id_proceso mediumint not null default -1,
     rol varchar(15) not null,
     cod_ubicacion varchar(5) not null,
@@ -302,8 +278,7 @@ create table ubicacion
 
 -- TODO: simplificar: cod_ubicacion debe estar en area_homogenea,
 --       y esta tabla debe tener prefijo stg_
-create table ubicacion_ah
-(
+create table ubicacion_ah (
     id_proceso mediumint not null default -1,
     cod_comuna varchar(5) not null,
     cod_ah varchar(6) not null,

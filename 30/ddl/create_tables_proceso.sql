@@ -27,8 +27,7 @@ delimiter ;
 
 -- create tables
 
-create table eac
-(
+create table eac (
     eac varchar(10) not null,
     serie varchar(1) not null check (serie in ('A','N')) comment 'A (agricola), N (no agricola)',
     ano decimal(4,0) not null,
@@ -37,8 +36,7 @@ create table eac
     primary key (eac)
 );
 
-create table eac_tasa
-(
+create table eac_tasa (
     eac varchar(10) not null,
     cod_comuna varchar(5),
     cod_destino varchar(5),
@@ -52,8 +50,7 @@ create table eac_tasa
 --   0       <= avaluo < avaluo1: tasa = 0
 --   avaluo1 <= avaluo < avaluo2: tasa = tasa1 (min)
 --   avaluo2 <= avaluo:           tasa = tasa2 (max)
-create table eac_tasa_2
-(
+create table eac_tasa_2 (
     eac varchar(10) not null,
     cod_comuna varchar(5),
     cod_destino varchar(5),
@@ -64,14 +61,12 @@ create table eac_tasa_2
     unique (eac, cod_comuna, cod_destino)
 );
 
-create table eac_operacion
-(
+create table eac_operacion (
     eac varchar(10) not null,
     primary key (eac)
 );
 
-create table proceso
-(
+create table proceso (
     id mediumint not null auto_increment,
 
     -- simulacion informatica, o identificador logico interno si es de avaluaciones
@@ -128,8 +123,7 @@ create table proceso
     unique (eac, origen, simulacion)
 );
 
-create table proceso_tasa
-(
+create table proceso_tasa (
     id_proceso mediumint not null default -1,
     cod_comuna varchar(5),
     cod_destino varchar(5),
@@ -145,8 +139,7 @@ create table proceso_tasa
 --   0       <= avaluo < avaluo1: tasa = 0
 --   avaluo1 <= avaluo < avaluo2: tasa = tasa1 (min)
 --   avaluo2 <= avaluo:           tasa = tasa2 (max)
-create table proceso_tasa_2
-(
+create table proceso_tasa_2 (
     id_proceso mediumint not null default -1,
     cod_comuna varchar(5),
     cod_destino varchar(5),
@@ -159,13 +152,11 @@ create table proceso_tasa_2
     unique (id_proceso, cod_comuna, cod_destino, es_final)
 );
 
-create table proceso_export
-(
+create table proceso_export (
     id_proceso mediumint
 );
 
-create table tarea
-(
+create table tarea (
     id int not null auto_increment,
     id_proceso mediumint not null,
     cod_comuna varchar(5) not null,
