@@ -417,11 +417,27 @@ alter table linea
 alter table linea add index idx_linea_cmn(id_proceso, cod_comuna);
 alter table linea add index idx_linea_cmncnp(id_proceso, cod_comuna_cnp);
 
+create table linea_param (
+    id_proceso mediumint not null default -1,
+    rol varchar(15) not null,        -- rol cnp
+    tipo varchar(5) not null check (tipo in ('CO','TA','TN')) comment 'CO (construccion), TA (terreno agricola), TN (terreno no agricola)',
+    num_linea decimal(4,0) not null,
+    
+    -- se toma desde datos_linea_terreno (datos_linea_terreno.txt)
+    cod_ah varchar(6),
+    cod_excepcion varchar(5),
+    factor_excepcion decimal(4,2),
+    factor_guia_terreno decimal(5,2),
+    
+    -- se toma desde tabla frente (frente.csv)
+    frente decimal(8,2),
+
+    primary key (id_proceso, rol, tipo, num_linea)
+);
+
 -- factores lineas terreno:
 --    ALTRA(5,2): altura
 --    CORTE(5,2): corrector terreno
---    GUITE(5,2): guia terreno
---    EXCPC(4,2): excepcion
 --    FREFO(5,2): frente fondo
 --    SUPER(5,2): superficie
 
@@ -481,10 +497,7 @@ create table predio (
     cod_comuna varchar(5) not null,  -- comuna actual
     manzana varchar(5) not null,     -- manzana actual
     num_predio varchar(5) not null,  -- predio actual
-    num_lineas_terreno int,
-    num_lineas_construccion int,
     rol_padre varchar(15),
-    num_partes int,
     direccion varchar(100),
     propietario varchar(100),
     direccion_postal varchar(100),
@@ -503,7 +516,6 @@ create table predio (
     superficie_terreno decimal(10,0), -- suma de superficie de lineas de terreno, deberia coincidir con superficie
     superficie_construccion decimal(10,0), -- suma de superficie de lineas de construccion
     volumen_construccion decimal(10,0), -- suma de volumen de lineas de construccion
-    superficie_partes decimal(11,2),
     ano_vigencia_desde decimal(4,0),
     ano_vigencia_hasta decimal(4,0),
     piso_maximo decimal(3,0),
@@ -517,27 +529,6 @@ create table predio (
     factor_exencion_ext decimal(10,6), -- se obtiene de exencion_predio
     otro varchar(4),
     
-    exencion_habitacional decimal(20,0),
-
-    tasa_menor_anterior decimal(5,3),
-    tasa_mayor_anterior decimal(5,3),
-    tasa_menor decimal(5,3) not null,
-    tasa_mayor decimal(5,3) not null,
-    
-    avaluo_terreno_anterior decimal(20,0),
-    avaluo_construccion_anterior decimal(20,0),
-
-    avaluo_total_anterior_hist decimal(20,0),
-    avaluo_total_anterior_ext decimal(20,0),
-
-    avaluo_exento_anterior_hist decimal(20,0),
-    avaluo_exento_comuna_anterior decimal(20,0) not null default 0,
-    avaluo_exento_partes_anterior decimal(20,0) not null default 0,
-    avaluo_exento_anterior_ext decimal(20,0),
-
-    -- factor de actualizacion para ajustar valores anteriores 
-    factor_actualizacion decimal(7,6),
-
     primary key (id_proceso, rol)
 );
 
@@ -548,16 +539,9 @@ alter table predio
     drop column rol_actual,
     drop column rut_propietario_num,
     drop column rut_propietario_dv,
-    drop column superficie_agregada,
     drop column factor_exencion,
     drop column cod_exencion,
     drop column ano_exencion,
-    drop column avaluo_total_anterior,
-    drop column avaluo_exento_factor_anterior,
-    drop column avaluo_exento_habita_anterior,
-    drop column avaluo_exento_anterior_calc,
-    drop column avaluo_exento_anterior,
-    drop column tipo_avaluo_exento_anterior,
     drop column es_sne
 ;
 
@@ -568,7 +552,6 @@ alter table predio
     add rol_actual varchar(15) as (concat(cod_comuna, manzana, num_predio)),
     add rut_propietario_num varchar(20) as (left(rut_propietario, length(rut_propietario) - 2)),
     add rut_propietario_dv varchar(1) as (case when trim(rut_propietario) = '-' then ' ' else right(rut_propietario, 1) end),
-    add superficie_agregada decimal(11,2) as (coalesce(superficie_partes, superficie_terreno, superficie)),
     add factor_exencion decimal(10,6) as (
         greatest(factor_exencion1, factor_exencion2, coalesce(factor_exencion_ext, 0))),
     add cod_exencion varchar(5) as (
@@ -587,32 +570,6 @@ alter table predio
              when factor_exencion_ext then null
              else null
         end),
-    add avaluo_total_anterior decimal(20,0) as (coalesce(avaluo_total_anterior_ext, 
-                                                         avaluo_total_anterior_hist)),
-    add avaluo_exento_factor_anterior decimal(20,0) as (
-        case when tipo != 'BC' then coalesce(factor_exencion * avaluo_total_anterior, 0)
-             else 0
-        end),
-    add avaluo_exento_habita_anterior decimal(20,0) as (
-        case when tipo not in ('BC', 'PA') and cod_destino = 'H'
-            then coalesce(least(exencion_habitacional, avaluo_total_anterior), 0)
-            else 0
-        end),
-    add avaluo_exento_anterior_calc decimal(20,0) as (
-        greatest(avaluo_exento_comuna_anterior,
-                 avaluo_exento_factor_anterior,
-                 avaluo_exento_partes_anterior,
-                 avaluo_exento_habita_anterior)),
-    add avaluo_exento_anterior decimal(20,0) as (coalesce(avaluo_exento_anterior_ext, 
-                                                          avaluo_exento_anterior_calc,
-                                                          avaluo_exento_anterior_hist)),
-    add tipo_avaluo_exento_anterior varchar(5) as (
-        case when coalesce(avaluo_exento_anterior_calc, 0) = 0 then ''
-             when avaluo_exento_anterior_calc = avaluo_exento_comuna_anterior then 'CMUNA'
-             when avaluo_exento_anterior_calc = avaluo_exento_factor_anterior then 'FCTOR'
-             when avaluo_exento_anterior_calc = avaluo_exento_habita_anterior then 'HBTCN'
-             when avaluo_exento_anterior_calc = avaluo_exento_partes_anterior then 'PARTE'
-             else 'OTRO' end),
     add es_sne decimal(1,0) as (case when tipo_sne in ('PA', 'PL', 'SNE') then 1 else 0 end)
 ;
 
@@ -623,6 +580,13 @@ alter table predio add index idx_predio_rolact(id_proceso, rol_actual);
 alter table predio add index idx_predio_cmncnp(id_proceso, cod_comuna_cnp);
 alter table predio add index idx_predio_tipcmn(id_proceso, tipo, cod_comuna_cnp);
 -- tal vez se pueda eliminar idx_predio_cmncnp, no me queda claro que se este usando
+
+create table predio_param (
+    id_proceso mediumint not null default -1,
+    rol varchar(15) not null,        -- rol cnp
+    cod_ubicacion varchar(5) check (cod_ubicacion is null or cod_ubicacion in ('E','R','U')) comment 'R (rural), U (urbana), E (extension urbana)',
+    primary key (id_proceso, rol)
+);
 
 -- predios a considerar en la prueba
 create table prueba (
@@ -646,12 +610,6 @@ alter table linea
     foreign key (cod_destino_predio) 
     references destino (cod_destino) 
     on delete no action on update no action;
-
-alter table linea 
- add constraint fk_linpre
-    foreign key (id_proceso, rol) 
-    references predio (id_proceso, rol) 
-    on delete cascade on update no action;
 
 alter table predio 
  add constraint fk_precmn

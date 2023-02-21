@@ -75,19 +75,15 @@ begin
         start transaction;
         call inicia_tarea(p_id_proceso, l_cod_comuna, 'reav_procesa, calculo avaluo comuna');
 
+        -- TODO: incorporar determinacion de tipo SNE
+        --       (es parte de la simulacion y no de la carga de catastro, pq hace uso de la ubicacion,
+        --        que puede cambiar en una simulacion)
         -- determina tipo SNE
-        call calcula_tipo_sne(                 p_id_proceso, l_cod_comuna);
-
-        -- registra datos terreno: cod_ah, cod_excepcion_ext, factor_excepcion_ext, factor_guia_terreno_ext
-        if l_usa_parametros_terreno = 1 then
-            call registra_datos_linea_terreno( p_id_proceso, l_cod_comuna);
-        end if;
-
-        -- registra ah predios (desde linea terreno, parte, o bien comun) (se lleva a ciclo 2, mas abajo)
-        -- call registra_ah_predios_comuna(       p_id_proceso, l_cod_comuna);
+        -- call calcula_tipo_sne(p_id_proceso, l_cod_comuna);
 
         -- calcula factores de terreno
         call calcula_factor_altura(            p_id_proceso, l_cod_comuna);
+        /*
         if l_calcula_factor_frente_fondo = 1 then
             call calcula_factor_frente_fondo(  p_id_proceso, l_cod_comuna);
         end if;
@@ -107,12 +103,14 @@ begin
         call calcula_avaluo_total(             p_id_proceso, l_cod_comuna);
         call calcula_avaluo_bienes_comunes(    p_id_proceso, l_cod_comuna);
         call calcula_avaluo_partes(            p_id_proceso, l_cod_comuna);
+        */
 
         call cierra_tarea(p_id_proceso, l_cod_comuna, 'reav_procesa, calculo avaluo comuna');
         commit;
     end loop;
     close l_cur_comuna;
 
+    /*
     -- calcula montos proyectados
     start transaction;
     call calcula_avaluo_proyectado(p_id_proceso);
@@ -163,6 +161,7 @@ begin
         commit;
     end loop;
     close l_cur_comuna;
+    */
 
     start transaction;
     call cierra_tarea(p_id_proceso, '0', 'reav_procesa');

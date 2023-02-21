@@ -1,7 +1,7 @@
 use avaluo20;
 
 delimiter ;
-drop function if exists comuna_por_procesar;
+drop function if exists avaluo20.comuna_por_procesar;
 
 delimiter //
 

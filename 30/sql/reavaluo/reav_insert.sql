@@ -137,18 +137,17 @@ begin
             iterate comuna_loop;
         end if;
 
-        if tarea_cerrada(p_id_proceso, l_cod_comuna, 'reav_insert, insert bienes y lineas comuna') then
+        if tarea_cerrada(p_id_proceso, l_cod_comuna, 'reav_insert, insert lineas comuna') then
             iterate comuna_loop;
         end if;
 
         start transaction;
-        call inicia_tarea(p_id_proceso, l_cod_comuna, 'reav_insert, insert bienes y lineas comuna');
+        call inicia_tarea(p_id_proceso, l_cod_comuna, 'reav_insert, insert lineas comuna');
 
         -- insert datos desde catastro
-        call reav_ins_bienes_comunes(p_id_proceso, l_cod_comuna);
-        call reav_ins_lineas(        p_id_proceso, l_cod_comuna, l_usa_datos_catastro);
+        call reav_ins_lineas(p_id_proceso, l_cod_comuna, l_usa_datos_catastro);
 
-        call cierra_tarea(p_id_proceso, l_cod_comuna, 'reav_insert, insert bienes y lineas comuna');
+        call cierra_tarea(p_id_proceso, l_cod_comuna, 'reav_insert, insert lineas comuna');
         commit;
     end loop;
     close l_cur_comuna;
