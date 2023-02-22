@@ -106,12 +106,17 @@ begin
            and lin2.tipo_terreno = 1
            and lin2.num_linea != lin.num_linea
 
+      left join sne
+            on sne.id_proceso = s.id
+           and sne.rol = lin.rol
+
      where s.id = p_id_proceso
        -- se verifica que superficie del predio no sobrepase el doble 
        -- de la superficie maxima definida para el area homogenea
        and pre.superficie <= 2 * aho.superficie_maxima
        -- se verifica que predio tenga solo una linea de terreno
-       and lin2.id_proceso is null;
+       and lin2.id_proceso is null
+       and (s.procesa_solo_sne = 0 or sne.id_proceso is not null);
 
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_factor_frente_fondo');
 end;

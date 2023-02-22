@@ -88,7 +88,13 @@ begin
            and fal_aho.cod_ah = lin.cod_ah
            and fal_aho.piso_desde <= coalesce(pre.piso_maximo, 0) 
            and (fal_aho.piso_hasta is null or coalesce(pre.piso_maximo, 0) <= fal_aho.piso_hasta)
-     where s.id = p_id_proceso;
+
+      left join sne
+            on sne.id_proceso = s.id
+           and sne.rol = lin.rol
+
+     where s.id = p_id_proceso
+       and (s.procesa_solo_sne = 0 or sne.id_proceso is not null);
 
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_factor_altura');
 end;

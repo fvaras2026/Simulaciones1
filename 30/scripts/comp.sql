@@ -5,6 +5,7 @@ source sql/general/tareas.sql;
 source sql/lineas_terreno/calcula_factor_altura.sql;
 source sql/lineas_terreno/calcula_factor_frente_fondo.sql;
 source sql/lineas_terreno/calcula_factor_superficie.sql;
+source sql/lineas_terreno/calcula_valor_terreno.sql;
 source sql/predios/registra_partes.sql;
 source sql/proceso/delete_proceso.sql;
 source sql/proceso/insert_parametros.sql;

@@ -411,8 +411,7 @@ alter table linea
                                     end),
     add fondo decimal(9,0) as (coalesce(fondo_ext, fondo_calc)),
     add cuoc_frente_fondo decimal(8,3) as (case when tipo in ('TA', 'TN') and fondo > 0 then frente / fondo else 0 end),
-    add cod_excepcion varchar(5) as (coalesce(cod_excepcion_ext, cod_excepcion_catastro))
-    ;
+    add cod_excepcion varchar(5) as (coalesce(cod_excepcion_ext, cod_excepcion_catastro));
 
 alter table linea add index idx_linea_cmn(id_proceso, cod_comuna);
 alter table linea add index idx_linea_cmncnp(id_proceso, cod_comuna_cnp);
@@ -473,9 +472,11 @@ create table linea_avaluo (
     rol varchar(15) not null,
     tipo varchar(5) not null,
     num_linea decimal(4,0) not null,
-    
+    superficie decimal(11,2) not null,
+
     -- factores terreno
     factor_altura decimal(5,2),
+    factor_ah decimal(5,2),
     factor_corrector_terreno decimal(5,2),
     factor_excepcion decimal(4,2),
     factor_frente_fondo decimal(5,2),
@@ -483,7 +484,7 @@ create table linea_avaluo (
     factor_superficie decimal(5,2),
 
     -- factores construccion
-    factor_comunal decimal(5,2),
+    factor_comuna decimal(5,2),
     factor_condicion decimal(5,2),
     factor_corrector_comercial decimal(6,2),
     factor_depreciacion decimal(6,3),
@@ -491,10 +492,12 @@ create table linea_avaluo (
     factor_otros decimal(6,2),
 
     -- avaluo
-    valor_unitario decimal(10,0),    
-    avaluo_calc decimal(20,0),
+    valor_unitario decimal(10,0) not null,
+    avaluo_calc decimal(20,0) not null, -- valor_unitario * superficie * factores
+    factor_actualizacion decimal(7,6),
+    avaluo_ajustado decimal(20,0) as (round(avaluo_calc * coalesce(factor_actualizacion, 1))),
     avaluo_ext decimal(20,0),
-    avaluo decimal(20,0) as (coalesce(avaluo_ext, avaluo_calc)),
+    avaluo decimal(20,0) as (coalesce(avaluo_ext, avaluo_ajustado)),
     primary key (id_proceso, rol, tipo, num_linea)
 );
 
