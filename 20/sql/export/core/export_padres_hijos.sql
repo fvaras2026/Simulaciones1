@@ -10,7 +10,7 @@ select concat(
        ) data
   from (
 select pre.rol_padre,
-       lpad(cast((count(p0.rol) + 1) as char), 3, '0') correl,
+       lpad(cast((count(p0.rol) + 100) as char), 3, '0') correl,
        substr(pre.rol, 6, 5) manzana_hijo,
        substr(pre.rol, 11, 5) predio_hijo,
        round(coalesce(cam.factor_actualizacion, 1) * pre.avaluo_terreno)      avaluo_terreno,
