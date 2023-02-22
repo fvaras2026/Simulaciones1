@@ -83,11 +83,11 @@ begin
 
         -- calcula factores de terreno
         call calcula_factor_altura(            p_id_proceso, l_cod_comuna);
-        /*
         if l_calcula_factor_frente_fondo = 1 then
             call calcula_factor_frente_fondo(  p_id_proceso, l_cod_comuna);
         end if;
         call calcula_factor_superficie(        p_id_proceso, l_cod_comuna);
+        /*
         call calcula_valor_terreno(            p_id_proceso, l_cod_comuna);
 
         -- calcula factores de construccion

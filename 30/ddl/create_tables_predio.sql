@@ -435,6 +435,13 @@ create table linea_param (
     primary key (id_proceso, rol, tipo, num_linea)
 );
 
+alter table linea_param
+    add cod_comuna_cnp varchar(5) as (substr(rol, 1, 5)),
+    add manzana_cnp varchar(5) as (substr(rol, 6, 5)),
+    add num_predio_cnp varchar(5) as (substr(rol, 11, 5)),
+    add tipo_construccion decimal(1,0) as (case when tipo = 'CO' then 1 else 0 end), 
+    add tipo_terreno decimal(1,0) as (case when tipo in ('TA','TN') then 1 else 0 end);
+
 -- factores lineas terreno:
 --    ALTRA(5,2): altura
 --    CORTE(5,2): corrector terreno
@@ -498,6 +505,7 @@ create table predio (
     manzana varchar(5) not null,     -- manzana actual
     num_predio varchar(5) not null,  -- predio actual
     rol_padre varchar(15),
+    num_partes int,
     direccion varchar(100),
     propietario varchar(100),
     direccion_postal varchar(100),
@@ -515,6 +523,7 @@ create table predio (
     superficie decimal(10,0) not null,
     superficie_terreno decimal(10,0), -- suma de superficie de lineas de terreno, deberia coincidir con superficie
     superficie_construccion decimal(10,0), -- suma de superficie de lineas de construccion
+    superficie_partes decimal(10,0), -- suma de superficie de partes (en predios compuestos)
     volumen_construccion decimal(10,0), -- suma de volumen de lineas de construccion
     ano_vigencia_desde decimal(4,0),
     ano_vigencia_hasta decimal(4,0),
@@ -552,6 +561,7 @@ alter table predio
     add rol_actual varchar(15) as (concat(cod_comuna, manzana, num_predio)),
     add rut_propietario_num varchar(20) as (left(rut_propietario, length(rut_propietario) - 2)),
     add rut_propietario_dv varchar(1) as (case when trim(rut_propietario) = '-' then ' ' else right(rut_propietario, 1) end),
+    add superficie_agregada decimal(10,0) as (coalesce(superficie_partes, superficie_terreno, superficie)),
     add factor_exencion decimal(10,6) as (
         greatest(factor_exencion1, factor_exencion2, coalesce(factor_exencion_ext, 0))),
     add cod_exencion varchar(5) as (
