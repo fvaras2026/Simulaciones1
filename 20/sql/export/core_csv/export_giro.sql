@@ -70,10 +70,33 @@ select cnt.cod_comuna_cnp,
         on cnt.id_proceso = sav.id
        and cnt.cuota2 > 0
 
+  join avaluo20.predio pre
+        on pre.id_proceso = sav.id
+       and pre.rol = cnt.rol
+
        -- para filtrar por comuna
        -- and cnt.cod_comuna = '01101'
-       
- order by 1
+/*
+tipo carta:
+           case when cnt.es_afecto is null or eac.ano is null or pre.ano_vigencia_desde is null then '00'
+                when cnt.es_afecto = 0 and eac.ano <= pre.ano_vigencia_desde then '03' -- exento, recien incluido
+                when cnt.es_afecto = 0 and 0 < cnt.cuota_anterior            then '02' -- exento, anteriormente afecto
+                when cnt.es_afecto = 0                                       then '01' -- exento, anteriormente exento
+                when cnt.es_afecto = 1 and eac.ano <= pre.ano_vigencia_desde then '06' -- afecto, recien incluido
+                when cnt.es_afecto = 1 and cnt.alza_gradual1_aplica = 1      then '05' -- afecto, con alza gradual
+                else                                                              '04' -- afecto, sin alza gradual
+           end
+
+para tipos de carta 4 y 6, solo se despliega linea correspondiente a cuotas 1 y 2
+*/
+
+ where cnt.es_afecto is null 
+    or eac.ano is null 
+    or pre.ano_vigencia_desde is null
+    or cnt.es_afecto = 0                                                   -- cartas 1, 2 y 3
+    or (pre.ano_vigencia_desde < eac.ano and cnt.alza_gradual1_aplica = 1) -- carta 5
+
+ order by 1, 2, 3, 4
 
 ) t
 
