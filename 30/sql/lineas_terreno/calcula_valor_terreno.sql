@@ -112,8 +112,8 @@ begin
       from proceso s
       join eac
             on eac.eac = s.eac  
-      join linea lin
-            on lin.id_proceso = s.id_catastro
+      join linea_param lin
+            on lin.id_proceso = s.id
            and lin.tipo_terreno = 1
            and lin.cod_comuna = p_cod_comuna
       join area_homogenea aho
@@ -144,9 +144,9 @@ begin
             on s.tipo_moneda_terreno = 'UF' 
            and camd.moneda1 = eac.moneda
            and camd.moneda2 = s.semestre_uf
-      left join sne
-            on sne.id_proceso = s.id
-           and sne.rol = lin.rol
+      -- left join sne
+      --       on sne.id_proceso = s.id
+      --      and sne.rol = lin.rol
            
       /*
        set lin.factor_comuna_ah_calc = coalesce(aho.factor, 1),
@@ -169,7 +169,8 @@ begin
 	     */
 
      where s.id = p_id_proceso
-       and (s.procesa_solo_sne = 0 or sne.id_proceso is not null);
+       -- and (s.procesa_solo_sne = 0 or sne.id_proceso is not null)
+       ;
 
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_valor_terreno');
 end;

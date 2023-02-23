@@ -25,6 +25,7 @@ begin
     insert into linea_param(
            id_proceso,
            rol,
+           cod_comuna,
            tipo,
            num_linea,
            cod_ah,
@@ -35,6 +36,7 @@ begin
            )
     select r.id,
            l.rol,
+           l.cod_comuna,
            l.tipo,
            l.num_linea,
            coalesce(dlt_lin.cod_ah, dlt_pre.cod_ah),
@@ -43,15 +45,15 @@ begin
            coalesce(dlt_lin.factor_guia_terreno, dlt_pre.factor_guia_terreno),
            coalesce(f.frente, l.frente)
       from proceso r -- simulacion reavaluo
-      join predio p
-            on p.id_proceso = r.id_catastro
+      join predio_param p
+            on p.id_proceso = r.id
            and p.cod_comuna = p_cod_comuna
       join linea l
             on l.id_proceso = r.id_catastro
            and l.rol = p.rol
       left join frente f
             on f.id_proceso = r.id
-           and f.rol = p.rol_actual
+           and f.rol = l.rol_actual
            and l.tipo_terreno = 1
            and f.num_linea = l.num_linea
       left join datos_linea_terreno dlt_lin -- configurado a nivel de linea

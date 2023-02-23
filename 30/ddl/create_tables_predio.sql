@@ -419,6 +419,7 @@ alter table linea add index idx_linea_cmncnp(id_proceso, cod_comuna_cnp);
 create table linea_param (
     id_proceso mediumint not null default -1,
     rol varchar(15) not null,        -- rol cnp
+    cod_comuna varchar(5) not null,  -- comuna actual
     tipo varchar(5) not null check (tipo in ('CO','TA','TN')) comment 'CO (construccion), TA (terreno agricola), TN (terreno no agricola)',
     num_linea decimal(4,0) not null,
     
@@ -454,6 +455,8 @@ alter table linea_param
 --    DEPRE(6,3): depreciacion
 --    GUICM(6,2): guia comercial
 --    OTROS(6,2): otros
+
+alter table linea_param add index idx_lineap_cmn(id_proceso, cod_comuna);
 
 create table linea_factor (
     id_proceso mediumint not null,
@@ -597,9 +600,17 @@ alter table predio add index idx_predio_tipcmn(id_proceso, tipo, cod_comuna_cnp)
 create table predio_param (
     id_proceso mediumint not null default -1,
     rol varchar(15) not null,        -- rol cnp
+    cod_comuna varchar(5) not null,  -- comuna actual
     cod_ubicacion varchar(5) check (cod_ubicacion is null or cod_ubicacion in ('E','R','U')) comment 'R (rural), U (urbana), E (extension urbana)',
     primary key (id_proceso, rol)
 );
+
+alter table predio_param
+    add cod_comuna_cnp varchar(5) as (substr(rol, 1, 5)),
+    add manzana_cnp varchar(5) as (substr(rol, 6, 5)),
+    add num_predio_cnp varchar(5) as (substr(rol, 11, 5));
+
+alter table predio_param add index idx_prediop_cmn(id_proceso, cod_comuna);
 
 -- predios a considerar en la prueba
 create table prueba (
@@ -654,4 +665,5 @@ alter table predio
     references exencion (cod_exencion) 
     on delete no action on update no action;
 
--- TODO: agregar FKs hacia tabla proceso!
+-- TODO: agregar FKs hacia tabla proceso
+-- TODO: agregar FKs en predio_param, linea_param, etc.

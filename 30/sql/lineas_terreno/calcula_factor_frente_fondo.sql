@@ -77,22 +77,27 @@ begin
            'FREFO',
            round(fff.factor, 2)
       from proceso s
-      join linea lin
-            on lin.id_proceso = s.id_catastro
+      join linea_param lin
+            on lin.id_proceso = s.id
            and lin.cod_comuna = p_cod_comuna
            and lin.tipo_terreno = 1
            and lin.frente is not null
            -- and lin.frente > 0
+      join linea lic
+            on lic.id_proceso = s.id_catastro
+           and lic.rol = lin.rol
+           and lic.tipo = lin.tipo
+           and lic.num_linea = lin.num_linea
       join predio pre
-            on pre.id_proceso = lin.id_proceso
+            on pre.id_proceso = s.id_catastro
            and pre.rol = lin.rol
            and pre.tipo not in ('BC', 'PA', 'RP')
            and pre.tiene_bien_comun is null
 
       join factor_frente_fondo fff
             on fff.id_proceso = s.id
-           and fff.inicio_cuo <= lin.cuoc_frente_fondo
-           and (lin.cuoc_frente_fondo < fff.fin_cuo or fff.fin_cuo is null) 
+           and fff.inicio_cuo <= lic.cuoc_frente_fondo
+           and (lic.cuoc_frente_fondo < fff.fin_cuo or fff.fin_cuo is null) 
 
       join area_homogenea aho
             on aho.id_proceso = s.id
@@ -100,15 +105,15 @@ begin
            and aho.cod_ah = lin.cod_ah
 
       -- otras lineas de terreno, para verificar que no haya
-      left join linea lin2
-            on lin2.id_proceso = lin.id_proceso
+      left join linea_param lin2
+            on lin2.id_proceso = s.id
            and lin2.rol = lin.rol
            and lin2.tipo_terreno = 1
            and lin2.num_linea != lin.num_linea
 
-      left join sne
-            on sne.id_proceso = s.id
-           and sne.rol = lin.rol
+      -- left join sne
+      --       on sne.id_proceso = s.id
+      --      and sne.rol = lin.rol
 
      where s.id = p_id_proceso
        -- se verifica que superficie del predio no sobrepase el doble 
@@ -116,7 +121,8 @@ begin
        and pre.superficie <= 2 * aho.superficie_maxima
        -- se verifica que predio tenga solo una linea de terreno
        and lin2.id_proceso is null
-       and (s.procesa_solo_sne = 0 or sne.id_proceso is not null);
+       -- and (s.procesa_solo_sne = 0 or sne.id_proceso is not null)
+       ;
 
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_factor_frente_fondo');
 end;

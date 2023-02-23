@@ -28,10 +28,12 @@ begin
     insert into predio_param(
            id_proceso,
            rol,
+           cod_comuna,
            cod_ubicacion
            )
     select r.id,
            p.rol,
+           p.cod_comuna,
            coalesce(u.cod_ubicacion, p.cod_ubicacion)
       from proceso r -- simulacion reavaluo
       join predio p
@@ -57,22 +59,27 @@ begin
     
     call inicia_tarea(p_id_proceso, p_cod_comuna, 'reav_ins_predios, insert 2');
 
-    insert into predio(
+    insert into predio_param(
            id_proceso,
-           rol
+           rol,
+           cod_comuna,
+           cod_ubicacion
            )
     select r.id,
-           p.rol
+           p.rol,
+           p.cod_comuna,
+           coalesce(u.cod_ubicacion, p.cod_ubicacion)
       from proceso r -- simulacion reavaluo
-      join proceso c -- catastro
-            on c.id = r.id_catastro
       join predio p
-            on p.id_proceso = c.id
+            on p.id_proceso = r.id_catastro
            and p.cod_comuna = p_cod_comuna
            and p.tipo = 'PA'
       left join sne
             on sne.id_proceso = r.id
            and sne.rol = p.rol_padre
+      left join ubicacion u
+            on u.id_proceso = r.id
+           and u.rol = p.rol_actual
 /*
       -- para cargar el avaluo exento anterior desde stg_contribucion,
       -- si es que existe (de lo contrario, hay que ver de donde leer el dato)
@@ -84,7 +91,7 @@ begin
      where r.id = p_id_proceso
        -- si el reavaluo es solo de SNE, solo copiamos predios
        -- que se encuentren en brtmpnosne.txt  
-       and (r.procesa_solo_sne = 0 or p.rol = sne.rol)
+       and (r.procesa_solo_sne = 0 or p.rol_padre = sne.rol)
        ;
 
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'reav_ins_predios, insert 2');

@@ -75,12 +75,12 @@ begin
            'ALTRA',
            round(fal_aho.factor, 2)
       from proceso s
-      join linea lin
-            on lin.id_proceso = s.id_catastro
+      join linea_param lin
+            on lin.id_proceso = s.id
            and lin.cod_comuna = p_cod_comuna
            and lin.tipo_terreno = 1
       join predio pre
-            on pre.id_proceso = lin.id_proceso
+            on pre.id_proceso = s.id_catastro
            and pre.rol = lin.rol
       join factor_altura fal_aho -- factor de altura configurado a nivel de area homogenea
             on fal_aho.id_proceso = s.id
@@ -88,13 +88,7 @@ begin
            and fal_aho.cod_ah = lin.cod_ah
            and fal_aho.piso_desde <= coalesce(pre.piso_maximo, 0) 
            and (fal_aho.piso_hasta is null or coalesce(pre.piso_maximo, 0) <= fal_aho.piso_hasta)
-
-      left join sne
-            on sne.id_proceso = s.id
-           and sne.rol = lin.rol
-
-     where s.id = p_id_proceso
-       and (s.procesa_solo_sne = 0 or sne.id_proceso is not null);
+     where s.id = p_id_proceso;
 
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_factor_altura');
 end;
