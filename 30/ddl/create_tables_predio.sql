@@ -422,14 +422,18 @@ create table linea_param (
     tipo varchar(5) not null check (tipo in ('CO','TA','TN')) comment 'CO (construccion), TA (terreno agricola), TN (terreno no agricola)',
     num_linea decimal(4,0) not null,
     
-    -- se toma desde datos_linea_terreno (datos_linea_terreno.txt)
+    -- se toma desde tabla frente (frente.csv)
+    frente decimal(8,2),
+
+    -- se toma desde datos_linea_terreno (BRSIMDOSLINEAS.txt, BRSIMPLAPRED.txt)
     cod_ah varchar(6),
     cod_excepcion varchar(5),
     factor_excepcion decimal(4,2),
     factor_guia_terreno decimal(5,2),
-    
-    -- se toma desde tabla frente (frente.csv)
-    frente decimal(8,2),
+
+    -- se toma desde factor_comercial (BRSIMCFCCOM.txt)
+    factor_guia_comercial decimal(6,2),
+    factor_corrector_comercial decimal(6,2),
 
     primary key (id_proceso, rol, tipo, num_linea)
 );
