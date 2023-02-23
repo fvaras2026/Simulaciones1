@@ -10,7 +10,9 @@ select concat(
            end, -- num carta
            rpad(substr(coalesce(prc.propietario, ' '), 1, 40), 40, ' '),
            
-           rpad(substr(coalesce(prc.direccion_postal, prc.direccion, ' '), 1, 50), 50, ' '), -- direccion postal
+           rpad(substr(case when trim(coalesce(prc.direccion_postal, '')) = '' 
+                            then coalesce(prc.direccion, '') 
+                            else prc.direccion_postal end, 1, 50), 50, ' '),           -- direccion postal,
            rpad(substr(coalesce(cmp.nombre_comuna, cmn.nombre_comuna, ' '), 1, 25), 25, ' '),
            pre.rol_actual,
            coalesce(prc.cod_comuna_postal, '00000'),
