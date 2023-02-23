@@ -79,7 +79,6 @@ begin
       from proceso s
       join linea_param lin
             on lin.id_proceso = s.id
-           and lin.cod_comuna = p_cod_comuna
            and lin.tipo_terreno = 1
            and lin.frente is not null
            -- and lin.frente > 0
@@ -90,6 +89,7 @@ begin
            and lic.num_linea = lin.num_linea
       join predio pre
             on pre.id_proceso = s.id_catastro
+           and pre.cod_comuna = p_cod_comuna
            and pre.rol = lin.rol
            and pre.tipo not in ('BC', 'PA', 'RP')
            and pre.tiene_bien_comun is null

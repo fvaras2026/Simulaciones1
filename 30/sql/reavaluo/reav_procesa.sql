@@ -87,9 +87,9 @@ begin
             call calcula_factor_frente_fondo(  p_id_proceso, l_cod_comuna);
         end if;
         call calcula_factor_superficie(        p_id_proceso, l_cod_comuna);
-        /*
-        call calcula_valor_terreno(            p_id_proceso, l_cod_comuna);
+        call calcula_avaluo_terreno(           p_id_proceso, l_cod_comuna);
 
+        /*
         -- calcula factores de construccion
         if l_usa_datos_catastro = 0 then
             call calcula_factor_comercial(     p_id_proceso, l_cod_comuna);

@@ -77,14 +77,19 @@ begin
       from proceso s
       join linea_param lin
             on lin.id_proceso = s.id
-           and lin.cod_comuna = p_cod_comuna
            and lin.tipo_terreno = 1
+      join linea lic
+            on lic.id_proceso = s.id_catastro
+           and lic.rol = lin.rol
+           and lic.tipo = lin.tipo
+           and lic.num_linea = lin.num_linea
       join predio pre
             on pre.id_proceso = s.id_catastro
+           and pre.cod_comuna = p_cod_comuna 
            and pre.rol = lin.rol
       join factor_altura fal_aho -- factor de altura configurado a nivel de area homogenea
             on fal_aho.id_proceso = s.id
-           and fal_aho.cod_comuna = lin.cod_comuna
+           and fal_aho.cod_comuna = lic.cod_comuna
            and fal_aho.cod_ah = lin.cod_ah
            and fal_aho.piso_desde <= coalesce(pre.piso_maximo, 0) 
            and (fal_aho.piso_hasta is null or coalesce(pre.piso_maximo, 0) <= fal_aho.piso_hasta)

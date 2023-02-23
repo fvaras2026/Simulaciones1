@@ -25,7 +25,6 @@ begin
     insert into linea_param(
            id_proceso,
            rol,
-           cod_comuna,
            tipo,
            num_linea,
            cod_ah,
@@ -36,7 +35,6 @@ begin
            )
     select r.id,
            l.rol,
-           l.cod_comuna,
            l.tipo,
            l.num_linea,
            coalesce(dlt_lin.cod_ah, dlt_pre.cod_ah),

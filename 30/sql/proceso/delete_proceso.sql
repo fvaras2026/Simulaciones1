@@ -16,6 +16,15 @@ begin
     delete from bien_comun where id_proceso = p_id_proceso;
     commit;
     
+    delete from linea_avaluo where id_proceso = p_id_proceso;
+    commit;
+    
+    delete from linea_construccion where id_proceso = p_id_proceso;
+    commit;
+    
+    delete from linea_terreno where id_proceso = p_id_proceso;
+    commit;
+    
     delete from linea_factor where id_proceso = p_id_proceso;
     commit;
     

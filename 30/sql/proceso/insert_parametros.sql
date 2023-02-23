@@ -410,14 +410,16 @@ begin
            nombre_ah,
            factor,
            superficie_maxima,
-           valor_uf)
+           valor_uf,
+           valor_pesos)
     select p_id_proceso,
            a.cod_comuna,
            a.cod_ah,
            a.nombre_ah,
            a.factor,
            a.superficie_maxima,
-           a.valor_uf
+           a.valor_uf,
+           a.valor_pesos
       from area_homogenea a
      where a.id_proceso = p_id_parametros;
 

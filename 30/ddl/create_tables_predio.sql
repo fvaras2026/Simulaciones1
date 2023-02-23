@@ -419,7 +419,6 @@ alter table linea add index idx_linea_cmncnp(id_proceso, cod_comuna_cnp);
 create table linea_param (
     id_proceso mediumint not null default -1,
     rol varchar(15) not null,        -- rol cnp
-    cod_comuna varchar(5) not null,  -- comuna actual
     tipo varchar(5) not null check (tipo in ('CO','TA','TN')) comment 'CO (construccion), TA (terreno agricola), TN (terreno no agricola)',
     num_linea decimal(4,0) not null,
     
@@ -456,8 +455,6 @@ alter table linea_param
 --    GUICM(6,2): guia comercial
 --    OTROS(6,2): otros
 
-alter table linea_param add index idx_lineap_cmn(id_proceso, cod_comuna);
-
 create table linea_factor (
     id_proceso mediumint not null,
     rol varchar(15) not null,
@@ -470,12 +467,10 @@ create table linea_factor (
     primary key (id_proceso, rol, tipo, num_linea, cod_factor)
 );
 
-create table linea_avaluo (
+create table linea_terreno (
     id_proceso mediumint not null,
     rol varchar(15) not null,
-    tipo varchar(5) not null,
     num_linea decimal(4,0) not null,
-    superficie decimal(11,2) not null,
 
     -- factores terreno
     factor_altura decimal(5,2),
@@ -486,6 +481,16 @@ create table linea_avaluo (
     factor_guia_terreno decimal(5,2),
     factor_superficie decimal(5,2),
 
+    valor_unitario decimal(10,0) not null,
+
+    primary key (id_proceso, rol, num_linea)
+);
+
+create table linea_construccion (
+    id_proceso mediumint not null,
+    rol varchar(15) not null,
+    num_linea decimal(4,0) not null,
+
     -- factores construccion
     factor_comuna decimal(5,2),
     factor_condicion decimal(5,2),
@@ -493,6 +498,18 @@ create table linea_avaluo (
     factor_depreciacion decimal(6,3),
     factor_guia_comercial decimal(6,2),
     factor_otros decimal(6,2),
+
+    valor_unitario decimal(10,0) not null,
+
+    primary key (id_proceso, rol, num_linea)
+);
+
+create table linea_avaluo (
+    id_proceso mediumint not null,
+    rol varchar(15) not null,
+    tipo varchar(5) not null,
+    num_linea decimal(4,0) not null,
+    superficie decimal(11,2) not null,
 
     -- avaluo
     valor_unitario decimal(10,0) not null,
