@@ -82,24 +82,22 @@ begin
         -- call calcula_tipo_sne(p_id_proceso, l_cod_comuna);
 
         -- calcula factores de terreno
-        call calcula_factor_altura(            p_id_proceso, l_cod_comuna);
+        call calcula_factor_altura(          p_id_proceso, l_cod_comuna);
         if l_calcula_factor_frente_fondo = 1 then
-            call calcula_factor_frente_fondo(  p_id_proceso, l_cod_comuna);
+            call calcula_factor_frente_fondo(p_id_proceso, l_cod_comuna);
         end if;
-        call calcula_factor_superficie(        p_id_proceso, l_cod_comuna);
-        call calcula_avaluo_terreno(           p_id_proceso, l_cod_comuna);
+        call calcula_factor_superficie(      p_id_proceso, l_cod_comuna);
+        call calcula_avaluo_terreno(         p_id_proceso, l_cod_comuna);
 
         -- calcula factores de construccion
+        call calcula_factor_depreciacion(    p_id_proceso, l_ano_depreciacion, l_cod_comuna);
         /*
-        call calcula_factor_comunal(           p_id_proceso, l_cod_comuna);
-        call calcula_factor_condicion_especial(p_id_proceso, l_cod_comuna);
-        call calcula_factor_depreciacion(      p_id_proceso, l_ano_depreciacion, l_cod_comuna);
-        call calcula_valor_construccion(       p_id_proceso, l_cod_comuna);
+        call calcula_valor_construccion(     p_id_proceso, l_cod_comuna);
 
         -- calcula avaluo predios
-        call calcula_avaluo_total(             p_id_proceso, l_cod_comuna);
-        call calcula_avaluo_bienes_comunes(    p_id_proceso, l_cod_comuna);
-        call calcula_avaluo_partes(            p_id_proceso, l_cod_comuna);
+        call calcula_avaluo_total(           p_id_proceso, l_cod_comuna);
+        call calcula_avaluo_bienes_comunes(  p_id_proceso, l_cod_comuna);
+        call calcula_avaluo_partes(          p_id_proceso, l_cod_comuna);
         */
 
         call cierra_tarea(p_id_proceso, l_cod_comuna, 'reav_procesa, calculo avaluo comuna');
