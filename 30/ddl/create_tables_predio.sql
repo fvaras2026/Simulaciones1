@@ -434,6 +434,8 @@ create table linea_param (
     -- se toma desde factor_comercial (BRSIMCFCCOM.txt)
     factor_guia_comercial decimal(6,2),
     factor_corrector_comercial decimal(6,2),
+    factor_comunal decimal(5,2),
+    factor_condicion decimal(5,2),
 
     primary key (id_proceso, rol, tipo, num_linea)
 );

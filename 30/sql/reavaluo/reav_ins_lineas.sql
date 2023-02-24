@@ -37,7 +37,10 @@ begin
            
            -- factores construccion
            factor_guia_comercial,
-           factor_corrector_comercial)
+           factor_corrector_comercial,
+           factor_comunal,
+           factor_condicion)
+
     select s.id,
            l.rol,
            l.tipo,
@@ -48,7 +51,10 @@ begin
            coalesce(dlt_lin.factor_excepcion, dlt_pre.factor_excepcion),
            coalesce(dlt_lin.factor_guia_terreno, dlt_pre.factor_guia_terreno),
            coalesce(fco_lin.factor_guia, fco_pre.factor_guia, fco_man.factor_guia, fco_com.factor_guia),
-           coalesce(fco_lin.factor_corrector, fco_pre.factor_corrector, fco_man.factor_corrector, fco_com.factor_corrector)
+           coalesce(fco_lin.factor_corrector, fco_pre.factor_corrector, fco_man.factor_corrector, fco_com.factor_corrector),
+           gco.factor,
+           coc.factor
+
       from proceso s
       join predio_param p
             on p.id_proceso = s.id
@@ -98,6 +104,19 @@ begin
            and fco_com._manzana = '_' -- manzana is null
            and fco_com._rol = '_' -- rol is null
            and fco_com._num_linea = -1 -- num_linea is null
+
+      left join comuna_grupo_comunal cgc
+            on l.tipo_construccion = 1
+           and cgc.id_proceso = s.id
+           and cgc.cod_comuna = l.cod_comuna
+      left join grupo_comunal gco
+            on l.tipo_construccion = 1
+           and gco.id_proceso = s.id
+           and gco.cod_grupo_comunal = cgc.cod_grupo_comunal
+
+      left join condicion_construccion coc
+            on l.tipo_construccion = 1
+           and coc.cod_condicion = l.cod_condicion
 
      where s.id = p_id_proceso;
 
