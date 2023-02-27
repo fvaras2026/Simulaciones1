@@ -77,7 +77,7 @@ begin
            'FREFO',
            round(fff.factor, 2)
       from proceso s
-      join linea_param lin
+      join linea_proceso lin
             on lin.id_proceso = s.id
            and lin.tipo_terreno = 1
            and lin.frente is not null
@@ -105,7 +105,7 @@ begin
            and aho.cod_ah = lin.cod_ah
 
       -- otras lineas de terreno, para verificar que no haya
-      left join linea_param lin2
+      left join linea_proceso lin2
             on lin2.id_proceso = s.id
            and lin2.rol = lin.rol
            and lin2.tipo_terreno = 1

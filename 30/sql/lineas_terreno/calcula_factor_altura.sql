@@ -75,7 +75,7 @@ begin
            'ALTRA',
            round(fal_aho.factor, 2)
       from proceso s
-      join linea_param lin
+      join linea_proceso lin
             on lin.id_proceso = s.id
            and lin.tipo_terreno = 1
       join linea lic

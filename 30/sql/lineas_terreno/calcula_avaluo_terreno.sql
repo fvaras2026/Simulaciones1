@@ -93,7 +93,7 @@ begin
       from proceso s
       join eac
             on eac.eac = s.eac  
-      join linea_param lin
+      join linea_proceso lin
             on lin.id_proceso = s.id
            and lin.tipo_terreno = 1
       join linea lic
@@ -159,7 +159,7 @@ begin
       from proceso s
       join eac
             on eac.eac = s.eac  
-      join linea_param lin
+      join linea_proceso lin
             on lin.id_proceso = s.id
            and lin.tipo_terreno = 1
       join linea lic

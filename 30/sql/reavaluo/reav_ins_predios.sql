@@ -25,7 +25,7 @@ begin
     
     call inicia_tarea(p_id_proceso, p_cod_comuna, 'reav_ins_predios, insert 1');
 
-    insert into predio_param(
+    insert into predio_proceso(
            id_proceso,
            rol,
            cod_comuna,
@@ -59,7 +59,7 @@ begin
     
     call inicia_tarea(p_id_proceso, p_cod_comuna, 'reav_ins_predios, insert 2');
 
-    insert into predio_param(
+    insert into predio_proceso(
            id_proceso,
            rol,
            cod_comuna,

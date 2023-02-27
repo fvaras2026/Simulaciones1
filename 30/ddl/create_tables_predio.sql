@@ -417,7 +417,7 @@ alter table linea
 alter table linea add index idx_linea_cmn(id_proceso, cod_comuna);
 alter table linea add index idx_linea_cmncnp(id_proceso, cod_comuna_cnp);
 
-create table linea_param (
+create table linea_proceso (
     id_proceso mediumint not null default -1,
     rol varchar(15) not null,        -- rol cnp
     tipo varchar(5) not null check (tipo in ('CO','TA','TN')) comment 'CO (construccion), TA (terreno agricola), TN (terreno no agricola)',
@@ -443,7 +443,7 @@ create table linea_param (
     primary key (id_proceso, rol, tipo, num_linea)
 );
 
-alter table linea_param
+alter table linea_proceso
     add cod_comuna_cnp varchar(5) as (substr(rol, 1, 5)),
     add manzana_cnp varchar(5) as (substr(rol, 6, 5)),
     add num_predio_cnp varchar(5) as (substr(rol, 11, 5)),
@@ -630,7 +630,7 @@ alter table predio add index idx_predio_cmncnp(id_proceso, cod_comuna_cnp);
 alter table predio add index idx_predio_tipcmn(id_proceso, tipo, cod_comuna_cnp);
 -- tal vez se pueda eliminar idx_predio_cmncnp, no me queda claro que se este usando
 
-create table predio_param (
+create table predio_proceso (
     id_proceso mediumint not null default -1,
     rol varchar(15) not null,        -- rol cnp
     cod_comuna varchar(5) not null,  -- comuna actual
@@ -638,12 +638,12 @@ create table predio_param (
     primary key (id_proceso, rol)
 );
 
-alter table predio_param
+alter table predio_proceso
     add cod_comuna_cnp varchar(5) as (substr(rol, 1, 5)),
     add manzana_cnp varchar(5) as (substr(rol, 6, 5)),
     add num_predio_cnp varchar(5) as (substr(rol, 11, 5));
 
-alter table predio_param add index idx_prediop_cmn(id_proceso, cod_comuna);
+alter table predio_proceso add index idx_prediop_cmn(id_proceso, cod_comuna);
 
 -- predios a considerar en la prueba
 create table prueba (
@@ -699,4 +699,4 @@ alter table predio
     on delete no action on update no action;
 
 -- TODO: agregar FKs hacia tabla proceso
--- TODO: agregar FKs en predio_param, linea_param, etc.
+-- TODO: agregar FKs en predio_proceso, linea_proceso, etc.

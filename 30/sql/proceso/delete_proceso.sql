@@ -28,13 +28,13 @@ begin
     delete from linea_factor where id_proceso = p_id_proceso;
     commit;
     
-    delete from linea_param where id_proceso = p_id_proceso;
+    delete from linea_proceso where id_proceso = p_id_proceso;
     commit;
     
     delete from linea where id_proceso = p_id_proceso;
     commit;
     
-    delete from predio_param where id_proceso = p_id_proceso;
+    delete from predio_proceso where id_proceso = p_id_proceso;
     commit;
     
     delete from predio where id_proceso = p_id_proceso;

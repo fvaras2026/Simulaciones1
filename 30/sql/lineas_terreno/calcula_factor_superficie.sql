@@ -108,7 +108,7 @@ begin
            'SUPER',
            round(fsu.suma / pre.superficie_agregada, 2)
       from proceso s
-      join linea_param lin
+      join linea_proceso lin
             on lin.id_proceso = s.id
            and lin.tipo_terreno = 1
       join predio pre
@@ -121,7 +121,7 @@ begin
                    l.num_linea,
                    sum(f.factor * (least(coalesce(f.superficie_hasta, p.superficie_agregada), p.superficie_agregada) - f.superficie_desde + 1)) suma
               from proceso s
-              join linea_param l
+              join linea_proceso l
                     on l.id_proceso = s.id
                    and l.tipo_terreno = 1
               join predio p
