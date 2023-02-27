@@ -645,6 +645,35 @@ alter table predio_proceso
 
 alter table predio_proceso add index idx_prediop_cmn(id_proceso, cod_comuna);
 
+create table predio_avaluo_lineas (
+    id_proceso mediumint not null default -1,
+    rol varchar(15) not null,        -- rol cnp
+    tipo varchar(5) not null check (tipo in ('CO','TA','TN')) comment 'CO (construccion), TA (terreno agricola), TN (terreno no agricola)',
+    num_lineas mediumint not null,
+    avaluo decimal(20,0) not null,
+    primary key (id_proceso, rol, tipo)
+);
+
+alter table predio_avaluo_lineas
+    add tipo_construccion decimal(1,0) as (case when tipo = 'CO' then 1 else 0 end), 
+    add tipo_terreno decimal(1,0) as (case when tipo in ('TA','TN') then 1 else 0 end);
+
+create table predio_avaluo_bienes_comunes (
+    id_proceso mediumint not null default -1,
+    rol varchar(15) not null,        -- rol cnp
+    num_bienes_comunes mediumint not null,
+    avaluo decimal(20,0) not null,
+    primary key (id_proceso, rol)
+);
+
+create table predio_avaluo_partes (
+    id_proceso mediumint not null default -1,
+    rol varchar(15) not null,        -- rol cnp
+    num_partes mediumint not null,
+    avaluo decimal(20,0) not null,
+    primary key (id_proceso, rol)
+);
+
 -- predios a considerar en la prueba
 create table prueba (
     id_proceso mediumint not null,

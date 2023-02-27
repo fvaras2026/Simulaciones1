@@ -56,24 +56,24 @@ begin
       from proceso
      where id = p_id_proceso;
 
-    -- ciclo por comuna
+    -- calculo de avaluo lineas por comuna
     open l_cur_comuna;
-    comuna_loop: loop
+    avaluo_lineas_loop: loop
         fetch l_cur_comuna into l_cod_comuna;
         if l_done then
-            leave comuna_loop;
+            leave avaluo_lineas_loop;
         end if;
 
         if not comuna_por_procesar(l_cod_comuna) then
-            iterate comuna_loop;
+            iterate avaluo_lineas_loop;
         end if;
 
-        if tarea_cerrada(p_id_proceso, l_cod_comuna, 'reav_procesa, calculo avaluo comuna') then
-            iterate comuna_loop;
+        if tarea_cerrada(p_id_proceso, l_cod_comuna, 'reav_procesa, calculo avaluo lineas comuna') then
+            iterate avaluo_lineas_loop;
         end if;
 
         start transaction;
-        call inicia_tarea(p_id_proceso, l_cod_comuna, 'reav_procesa, calculo avaluo comuna');
+        call inicia_tarea(p_id_proceso, l_cod_comuna, 'reav_procesa, calculo avaluo lineas comuna');
 
         -- TODO: incorporar determinacion de tipo SNE
         --       (es parte de la simulacion y no de la carga de catastro, pq hace uso de la ubicacion,
@@ -93,14 +93,39 @@ begin
         call calcula_factor_depreciacion(    p_id_proceso, l_ano_depreciacion, l_cod_comuna);
         call calcula_avaluo_construccion(    p_id_proceso, l_cod_comuna);
         
-        /*
-        -- calcula avaluo predios
+        call cierra_tarea(p_id_proceso, l_cod_comuna, 'reav_procesa, calculo avaluo lineas comuna');
+        commit;
+    end loop;
+    close l_cur_comuna;
+
+    -- calculo de avaluo predios por comuna
+    set l_done := false;
+    open l_cur_comuna;
+    avaluo_predios_loop: loop
+        fetch l_cur_comuna into l_cod_comuna;
+        if l_done then
+            leave avaluo_predios_loop;
+        end if;
+
+        if not comuna_por_procesar(l_cod_comuna) then
+            iterate avaluo_predios_loop;
+        end if;
+
+        if tarea_cerrada(p_id_proceso, l_cod_comuna, 'reav_procesa, calculo avaluo predios comuna') then
+            iterate avaluo_predios_loop;
+        end if;
+
+        start transaction;
+        call inicia_tarea(p_id_proceso, l_cod_comuna, 'reav_procesa, calculo avaluo predios comuna');
+
         call calcula_avaluo_total(           p_id_proceso, l_cod_comuna);
+        /*
         call calcula_avaluo_bienes_comunes(  p_id_proceso, l_cod_comuna);
         call calcula_avaluo_partes(          p_id_proceso, l_cod_comuna);
+        call calcula_avaluo_predios(         p_id_proceso, l_cod_comuna);
         */
 
-        call cierra_tarea(p_id_proceso, l_cod_comuna, 'reav_procesa, calculo avaluo comuna');
+        call cierra_tarea(p_id_proceso, l_cod_comuna, 'reav_procesa, calculo avaluo predios comuna');
         commit;
     end loop;
     close l_cur_comuna;
@@ -114,18 +139,18 @@ begin
     -- ciclo por comuna
     set l_done := false;
     open l_cur_comuna;
-    comuna_loop_2: loop
+    comuna_loop_3: loop
         fetch l_cur_comuna into l_cod_comuna;
         if l_done then
-            leave comuna_loop_2;
+            leave comuna_loop_3;
         end if;
 
         if not comuna_por_procesar(l_cod_comuna) then
-            iterate comuna_loop_2;
+            iterate comuna_loop_3;
         end if;
 
         if tarea_cerrada(p_id_proceso, l_cod_comuna, 'reav_procesa, calculo contribuciones comuna') then
-            iterate comuna_loop_2;
+            iterate comuna_loop_3;
         end if;
 
         start transaction;
