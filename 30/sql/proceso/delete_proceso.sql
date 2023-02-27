@@ -71,10 +71,7 @@ begin
     delete from mapeo_clase_calidad where id_proceso = p_id_proceso;
     commit;
     
-    delete from calidad_pesos where id_proceso = p_id_proceso;
-    commit;
-    
-    delete from calidad_uf where id_proceso = p_id_proceso;
+    delete from calidad where id_proceso = p_id_proceso;
     commit;
     
     delete from clase where id_proceso = p_id_proceso;

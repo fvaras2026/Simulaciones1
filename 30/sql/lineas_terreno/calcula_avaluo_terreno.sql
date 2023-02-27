@@ -58,8 +58,8 @@ begin
            num_linea,
 
            -- factores terreno
-           factor_altura,
            factor_ah,
+           factor_altura,
            factor_corrector_terreno,
            factor_excepcion,
            factor_frente_fondo,
@@ -73,8 +73,8 @@ begin
            lin.rol,
            lin.num_linea,
 
+           aho.factor as factor_ah,
            fal.factor as factor_altura,
-           aho.factor,
            case when coalesce(lin.factor_excepcion, 1) > 1 
                 then coalesce(fal.factor, 1) * coalesce(lin.factor_excepcion, 1)
                 else coalesce(fal.factor, 1) * least(coalesce(lin.factor_excepcion, 1), 

@@ -2,6 +2,7 @@ use avaluo30;
 
 source sql/general/comuna_por_procesar.sql;
 source sql/general/tareas.sql;
+source sql/lineas_construccion/calcula_avaluo_construccion.sql;
 source sql/lineas_construccion/calcula_factor_depreciacion.sql;
 source sql/lineas_terreno/calcula_avaluo_terreno.sql;
 source sql/lineas_terreno/calcula_factor_altura.sql;

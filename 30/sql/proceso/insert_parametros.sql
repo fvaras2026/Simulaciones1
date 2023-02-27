@@ -240,47 +240,25 @@ begin
 
     commit;
 
-    call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2, insert calidad_uf');
+    call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2, insert calidad');
 
-    insert into calidad_uf(
+    insert into calidad(
            id_proceso,
            cod_clase,
            calidad,
            valor_uf,
+           valor_pesos,
            descripcion)
     select p_id_proceso,
            cod_clase,
            calidad,
            valor_uf,
-           descripcion
-      from calidad_uf
-     where id_proceso = p_id_parametros;
-
-    call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert calidad_uf');
-
-    commit;
-
-    call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2, insert calidad_pesos');
-
-    insert into calidad_pesos(
-           id_proceso,
-           eac,
-           semestre,
-           cod_clase,
-           calidad,
-           valor_pesos,
-           descripcion)
-    select p_id_proceso,
-           eac,
-           semestre,
-           cod_clase,
-           calidad,
            valor_pesos,
            descripcion
-      from calidad_pesos
+      from calidad
      where id_proceso = p_id_parametros;
 
-    call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert calidad_pesos');
+    call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert calidad');
 
     commit;
 

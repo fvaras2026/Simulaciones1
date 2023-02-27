@@ -1,0 +1,193 @@
+use avaluo30;
+
+delimiter ;
+drop procedure if exists avaluo30.calcula_avaluo_construccion;
+drop procedure if exists avaluo30.calcula_avaluo_construccion_pais;
+
+delimiter //
+create 
+-- definer = jnavarro 
+procedure calcula_avaluo_construccion_pais(
+    p_id_proceso int
+)
+modifies sql data
+proc_label:
+begin
+    declare l_cod_comuna varchar(5);
+    declare l_done int default false;
+    declare l_cur_comuna cursor for
+     select cod_comuna
+       from comuna
+      order by cod_comuna;
+    declare continue handler for not found set l_done = true;
+
+    open l_cur_comuna;
+    read_loop: loop
+        fetch l_cur_comuna into l_cod_comuna;
+        if l_done then
+            leave read_loop;
+        end if;
+
+        call calcula_avaluo_construccion(p_id_proceso, l_cod_comuna);
+        commit;
+    end loop;
+    
+    close l_cur_comuna;
+end;
+//
+
+create procedure calcula_avaluo_construccion(
+    p_id_proceso int,
+    p_cod_comuna varchar(5)
+) modifies sql data
+proc_label:
+begin
+    -- Calcula avaluo de linea (de construccion), SIM_LINEA.AVALUO
+    --   SIM_LINEA.VALOR_UNITARIO = CALIDAD.VALOR_UF 
+    --                            * SIMULACION.FACTOR_LINEA_CONSTRUCCION 
+    --                            * SIMULACION.UF
+    --   SIM_LINEA.AVALUO = SUPERFICIE 
+    --                    * VALOR_UNITARIO 
+    --                    * FACTOR_DEPRECIACION 
+    --                    * FACTOR_GUIA_COMERCIAL 
+    --                    * FACTOR_CORRECTOR_COMERCIAL 
+    --                    * FACTOR_COMUNAL 
+    --                    * FACTOR_CONDICION 
+    --                    * FACTOR_OTROS
+    --   SIM_LINEA.AVALUO es una columna calculada
+
+    if tarea_cerrada(p_id_proceso, p_cod_comuna, 'calcula_avaluo_construccion') then
+        leave proc_label;
+    end if;
+
+    call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_avaluo_construccion');
+
+    insert into linea_construccion(
+           id_proceso,
+           rol,
+           num_linea,
+
+           -- factores construccion
+           factor_comuna,
+           factor_condicion,
+           factor_corrector_comercial,
+           factor_depreciacion,
+           factor_guia_comercial,
+           factor_otros,
+
+           -- avaluo
+           valor_unitario)
+
+    select s.id,
+           lin.rol,
+           lin.num_linea,
+
+           lin.factor_comuna,
+           lin.factor_condicion,
+           lin.factor_corrector_comercial,
+           fde.factor as factor_depreciacion,
+           lin.factor_guia_comercial,
+           lic.factor_otros,
+
+           case when s.tipo_moneda_terreno = 'UF' then cal.valor_uf * s.monto_uf else cal.valor_pesos end
+               * coalesce(s.factor_construccion, 1)
+             as valor_unitario
+
+      from proceso s
+      join linea_param lin
+            on lin.id_proceso = s.id
+           and lin.tipo_construccion = 1
+      join linea lic
+            on lic.id_proceso = s.id_catastro
+           and lic.rol = lin.rol
+           and lic.tipo = lin.tipo
+           and lic.num_linea = lin.num_linea
+           and lic.cod_comuna = p_cod_comuna
+
+      join calidad cal
+            on cal.id_proceso = p_id_proceso
+           -- por ahora la calidad se toma desde catastro,
+           -- en adelante podria ser desde parametros (linea_param) 
+           and cal.cod_clase = lic.cod_clase
+           and cal.calidad = lic.calidad
+
+      left join linea_factor fde
+            on fde.id_proceso = s.id
+           and fde.rol = lin.rol
+           and fde.tipo = lin.tipo
+           and fde.num_linea = lin.num_linea
+           and fde.cod_factor = 'DEPRE'
+
+     where s.id = p_id_proceso;
+
+    insert into linea_avaluo(
+           id_proceso,
+           rol,
+           tipo,
+           num_linea,
+           superficie,
+
+           -- avaluo
+           valor_unitario,
+           avaluo_calc,
+           factor_actualizacion)
+
+    select s.id,
+           lin.rol,
+           lin.tipo,
+           lin.num_linea,
+           lic.superficie,
+
+           -- avaluo
+           lco.valor_unitario,
+           -- TODO: revisar truncate, no es consistente con avaluo terreno!
+           truncate(
+               lco.valor_unitario
+               * lic.superficie 
+               * coalesce(lco.factor_comuna, 1)
+               * coalesce(lco.factor_condicion, 1)
+               * coalesce(lco.factor_corrector_comercial, 1)
+               * coalesce(lco.factor_depreciacion, 1)
+               * coalesce(lco.factor_guia_comercial, 1)
+               * coalesce(lco.factor_otros, 1),
+               0) as avaluo_calc,
+
+           case when camd.factor_actualizacion is not null 
+                then 1 / camd.factor_actualizacion  -- ajuste hacia atras
+                else cam.factor_actualizacion       -- ajuste hacia adelante
+	       end as factor_actualizacion
+
+      from proceso s
+      join eac
+            on eac.eac = s.eac  
+      join linea_param lin
+            on lin.id_proceso = s.id
+           and lin.tipo_construccion = 1
+      join linea lic
+            on lic.id_proceso = s.id_catastro
+           and lic.rol = lin.rol
+           and lic.tipo = lin.tipo
+           and lic.num_linea = lin.num_linea
+           and lic.cod_comuna = p_cod_comuna
+      join linea_construccion lco
+            on lco.id_proceso = s.id
+           and lco.rol = lin.rol
+           and lco.num_linea = lin.num_linea
+
+            -- actualizacion valor UF a moneda EAC
+      left join cambio_moneda cam
+            on s.tipo_moneda_terreno = 'UF' 
+           and cam.moneda1 = s.semestre_uf
+           and cam.moneda2 = eac.moneda
+      left join cambio_moneda camd -- ajuste hacia atras
+            on s.tipo_moneda_terreno = 'UF' 
+           and camd.moneda1 = eac.moneda
+           and camd.moneda2 = s.semestre_uf
+           
+     where s.id = p_id_proceso;
+
+    call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_avaluo_construccion');
+end;
+//
+
+delimiter ;

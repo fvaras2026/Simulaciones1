@@ -392,6 +392,7 @@ create table linea (
     cod_excepcion_catastro varchar(5),
     cod_excepcion_ext varchar(5),
     cod_condicion varchar(5),
+    factor_otros decimal(6,2),
     
     primary key (id_proceso, rol, tipo, num_linea)
 );
@@ -434,7 +435,9 @@ create table linea_param (
     -- se toma desde factor_comercial (BRSIMCFCCOM.txt)
     factor_guia_comercial decimal(6,2),
     factor_corrector_comercial decimal(6,2),
-    factor_comunal decimal(5,2),
+    -- se toma desde comuna_grupo_comunal, grupo_comunal (...)
+    factor_comuna decimal(5,2),
+    -- se toma desde condicion_construccion (...)
     factor_condicion decimal(5,2),
 
     primary key (id_proceso, rol, tipo, num_linea)
@@ -526,6 +529,13 @@ create table linea_avaluo (
     avaluo decimal(20,0) as (coalesce(avaluo_ext, avaluo_ajustado)),
     primary key (id_proceso, rol, tipo, num_linea)
 );
+
+alter table linea_avaluo
+    add cod_comuna_cnp varchar(5) as (substr(rol, 1, 5)),
+    add manzana_cnp varchar(5) as (substr(rol, 6, 5)),
+    add num_predio_cnp varchar(5) as (substr(rol, 11, 5)),
+    add tipo_construccion decimal(1,0) as (case when tipo = 'CO' then 1 else 0 end), 
+    add tipo_terreno decimal(1,0) as (case when tipo in ('TA','TN') then 1 else 0 end);
 
 create table predio (
     id_proceso mediumint not null default -1,

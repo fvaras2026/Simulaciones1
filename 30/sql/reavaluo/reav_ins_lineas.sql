@@ -38,7 +38,7 @@ begin
            -- factores construccion
            factor_guia_comercial,
            factor_corrector_comercial,
-           factor_comunal,
+           factor_comuna,
            factor_condicion)
 
     select s.id,

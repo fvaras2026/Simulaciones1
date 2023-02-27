@@ -91,9 +91,9 @@ begin
 
         -- calcula factores de construccion
         call calcula_factor_depreciacion(    p_id_proceso, l_ano_depreciacion, l_cod_comuna);
+        call calcula_avaluo_construccion(    p_id_proceso, l_cod_comuna);
+        
         /*
-        call calcula_valor_construccion(     p_id_proceso, l_cod_comuna);
-
         -- calcula avaluo predios
         call calcula_avaluo_total(           p_id_proceso, l_cod_comuna);
         call calcula_avaluo_bienes_comunes(  p_id_proceso, l_cod_comuna);
