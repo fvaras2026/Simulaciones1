@@ -3,8 +3,6 @@ use avaluo30;
 delimiter ;
 drop procedure if exists avaluo30.calcula_avaluo_lineas;
 drop procedure if exists avaluo30.calcula_avaluo_lineas_pais;
-drop procedure if exists avaluo30.calcula_avaluo_total;
-drop procedure if exists avaluo30.calcula_avaluo_total_pais;
 
 delimiter //
 create 

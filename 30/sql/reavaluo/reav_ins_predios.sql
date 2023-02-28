@@ -96,11 +96,13 @@ begin
     insert into predio_proceso(
            id_proceso,
            rol,
+           tipo,
            cod_comuna,
            cod_ubicacion
            )
     select r.id,
            p.rol,
+           p.tipo,
            p.cod_comuna,
            coalesce(u.cod_ubicacion, p.cod_ubicacion)
       from proceso r -- simulacion reavaluo
