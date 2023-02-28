@@ -33,34 +33,34 @@ select concat(
            lpad(cast(cnt.cuota1_sin_alza_gradual as char), 12, '0'), 
 
            -- periodo 1
-           lpad(cast(round(cnt.cuota_neta1 / 2) as char), 12, '0'), 
-           lpad(cast(round(cnt.cuota_adicional1 / 2) as char), 12, '0'), 
-           lpad(cast(round(cnt.cuota_sobretasa1 / 2) as char), 12, '0'), 
-           lpad(cast(round(cnt.cuota1 / 2) as char), 12, '0'), 
+           lpad(cast(round(cnt.cuota_neta1 / 2.0) as char), 12, '0'), 
+           lpad(cast(round(cnt.cuota_adicional1 / 2.0) as char), 12, '0'), 
+           lpad(cast(round(cnt.cuota_sobretasa1 / 2.0) as char), 12, '0'), 
+           lpad(cast(round(cnt.cuota1 / 2.0) as char), 12, '0'), 
            
            -- periodo 2
            case when cnt.es_afecto = 1 
                  and pre.ano_vigencia_desde < eac.ano
                  and cnt.alza_gradual1_aplica = 1
-                then lpad(cast(round(cnt.cuota_neta2 / 2) as char), 12, '0')
+                then lpad(cast(round(cnt.cuota_neta2 / 2.0) as char), 12, '0')
                 else lpad('0', 12, '0')
            end, 
            case when cnt.es_afecto = 1 
                  and pre.ano_vigencia_desde < eac.ano
                  and cnt.alza_gradual1_aplica = 1
-                then lpad(cast(round(cnt.cuota_adicional2 / 2) as char), 12, '0')
+                then lpad(cast(round(cnt.cuota_adicional2 / 2.0) as char), 12, '0')
                 else lpad('0', 12, '0')
            end, 
            case when cnt.es_afecto = 1 
                  and pre.ano_vigencia_desde < eac.ano
                  and cnt.alza_gradual1_aplica = 1
-                then lpad(cast(round(cnt.cuota_sobretasa2 / 2) as char), 12, '0')
+                then lpad(cast(round(cnt.cuota_sobretasa2 / 2.0) as char), 12, '0')
                 else lpad('0', 12, '0')
            end, 
            case when cnt.es_afecto = 1 
                  and pre.ano_vigencia_desde < eac.ano
                  and cnt.alza_gradual1_aplica = 1
-                then lpad(cast(round(cnt.cuota2 / 2) as char), 12, '0')
+                then lpad(cast(round(cnt.cuota2 / 2.0) as char), 12, '0')
                 else lpad('0', 12, '0')
            end, 
            

@@ -35,7 +35,8 @@ select
            rpad(substr(prc.direccion, 1, 40), 40, ' '),
            -- ojo, falta el factor del avaluo vigente!
            lpad(cast(round(coalesce(cam.factor_actualizacion, 1) * prc.avaluo_total) as char), 15, '0'),
-           lpad(cast(coalesce(cnc.cuota2, 0) as char), 13, '0'), -- TODO: confirmar y generalizar!
+           -- lpad(cast(coalesce(cnc.cuota2, 0) as char), 13, '0'), -- TODO: confirmar y generalizar!
+           lpad(cast(coalesce(round(cnc.cuota2 / 2.0), 0) as char), 13, '0'), -- TODO: confirmar y generalizar!
            case when pre.tipo_sne = 'PA' then '2' -- propiedad abandonada
                 when pre.tipo_sne = 'PL' then '3' -- pozo lastrero
                 else                          '1' -- SNE
