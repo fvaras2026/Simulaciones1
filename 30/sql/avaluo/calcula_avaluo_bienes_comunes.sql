@@ -1,0 +1,113 @@
+use avaluo30;
+
+delimiter ;
+drop function  if exists avaluo30.avaluo_bienes_comunes;
+drop procedure if exists avaluo30.calcula_avaluo_bienes_comunes;
+drop procedure if exists avaluo30.calcula_avaluo_bienes_comunes_pais;
+
+delimiter //
+create 
+-- definer = jnavarro 
+procedure calcula_avaluo_bienes_comunes_pais(
+    p_id_proceso int
+)
+modifies sql data
+proc_label:
+begin
+    declare l_cod_comuna varchar(5);
+    declare l_done int default false;
+    declare l_cur_comuna cursor for
+     select cod_comuna
+       from comuna
+      order by cod_comuna;
+    declare continue handler for not found set l_done = true;
+
+    open l_cur_comuna;
+    read_loop: loop
+        fetch l_cur_comuna into l_cod_comuna;
+        if l_done then
+            leave read_loop;
+        end if;
+
+        call calcula_avaluo_bienes_comunes(p_id_proceso, l_cod_comuna);
+        commit;
+    end loop;
+    
+    close l_cur_comuna;
+end;
+//
+
+create 
+-- definer = jnavarro 
+procedure calcula_avaluo_bienes_comunes(
+    p_id_proceso int,
+    p_cod_comuna varchar(5)
+) modifies sql data
+proc_label:
+begin
+    if tarea_cerrada(p_id_proceso, p_cod_comuna, 'calcula_avaluo_bienes_comunes') then
+        leave proc_label;
+    end if;
+
+    call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_avaluo_bienes_comunes');
+
+    -- se calcula avaluo de bienes comunes
+    insert into predio_avaluo_bienes_comunes(
+           id_proceso,
+           rol,
+           num_bienes_comunes,
+           avaluo)
+    select s.id,
+           pp.rol,
+           count(distinct c.rol_bien_comun),
+           sum(truncate(coalesce(b.avaluo, 0) * c.factor_prorrateo, 0))
+      from proceso s
+      join predio pp
+            on pp.id_proceso = s.id_catastro
+           and pp.cod_comuna = p_cod_comuna
+           and pp.tiene_bien_comun = 1
+           and pp.tipo != 'BC' -- para evitar errores en catastro (un bien comun no tiene bienes comunes)
+      join bien_comun c
+            on c.id_proceso = s.id_catastro
+           and c.rol_predio = pp.rol 
+      join predio_avaluo_lineas b
+            on b.id_proceso = s.id
+           and b.rol = c.rol_bien_comun
+           and b.tipo = 'BC'
+     where s.id = p_id_proceso
+     group by s.id,
+           pp.rol;
+
+    call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_avaluo_bienes_comunes');
+end;
+//
+
+create 
+-- definer = jnavarro 
+function avaluo_bienes_comunes(
+    p_rol varchar(15),
+    p_id_proceso int
+) returns decimal(5,2) deterministic
+begin
+    declare l_avaluo decimal(20,0);
+
+    select sum(truncate(coalesce(b.avaluo_total, 0) * c.factor_prorrateo, 0))
+      into l_avaluo
+      from predio p
+      join bien_comun c
+            on c.id_proceso = p_id_proceso
+           and c.rol_predio = p_rol
+      join predio b
+            on b.id_proceso = p_id_proceso
+           and b.rol = c.rol_bien_comun
+           and b.tipo = 'BC'
+     where p.id_proceso = p_id_proceso
+       and p.rol = p_rol
+       and p.tiene_bien_comun = 1
+       and p.tipo != 'BC'; -- para evitar errores en catastro (un bien comun no tiene bienes comunes)
+
+    return l_avaluo;
+end;
+//
+
+delimiter ;
