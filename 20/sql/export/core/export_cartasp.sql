@@ -29,8 +29,8 @@ select concat(
            lpad(cast(round(coalesce(cam.factor_actualizacion, 1) * coalesce(pre.avaluo_total, 0)) - 
                      round(coalesce(cam.factor_actualizacion, 1) * coalesce(pre.avaluo_exento, 0)) 
                 as char), 15, '0'),
-           lpad(cast(coalesce(cnt.cuota_sin_alza_gradual, 0) as char), 12, '0'),
-           lpad(cast(cnt.cuota1_sin_alza_gradual as char), 12, '0'), 
+           lpad(cast(coalesce(round(cnt.cuota_sin_alza_gradual / 2.0), 0) as char), 12, '0'),
+           lpad(cast(round(cnt.cuota1_sin_alza_gradual / 2.0) as char), 12, '0'), 
 
            -- periodo 1
            lpad(cast(round(cnt.cuota_neta1 / 2.0) as char), 12, '0'), 
