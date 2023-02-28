@@ -1,0 +1,94 @@
+use avaluo30;
+
+delimiter ;
+drop procedure if exists avaluo30.calcula_avaluo_lineas;
+drop procedure if exists avaluo30.calcula_avaluo_lineas_pais;
+drop procedure if exists avaluo30.calcula_avaluo_total;
+drop procedure if exists avaluo30.calcula_avaluo_total_pais;
+
+delimiter //
+create 
+-- definer = jnavarro 
+procedure calcula_avaluo_lineas_pais(
+    p_id_proceso int
+)
+modifies sql data
+proc_label:
+begin
+    declare l_cod_comuna varchar(5);
+    declare l_done int default false;
+    declare l_cur_comuna cursor for
+     select cod_comuna
+       from comuna
+      order by cod_comuna;
+    declare continue handler for not found set l_done = true;
+
+    open l_cur_comuna;
+    read_loop: loop
+        fetch l_cur_comuna into l_cod_comuna;
+        if l_done then
+            leave read_loop;
+        end if;
+
+        call calcula_avaluo_lineas(p_id_proceso, l_cod_comuna);
+        commit;
+    end loop;
+    
+    close l_cur_comuna;
+end;
+//
+
+create 
+-- definer = jnavarro 
+procedure calcula_avaluo_lineas(
+    p_id_proceso int,
+    p_cod_comuna varchar(5)
+) modifies sql data
+proc_label:
+begin
+    -- Calcula avaluo predios, SIM_PREDIO.AVALUO_TOTAL (se calcula primero para bienes comunes y partes, luego el resto)
+    -- SIM_PREDIO.AVALUO_LINEAS_TERRENO = sum(SIM_LINEA.AVALUO), para lineas terreno
+    -- SIM_PREDIO.AVALUO_LINEAS_CONSTRUCCION = sum(SIM_LINEA.AVALUO), para líneas construcción
+    -- SIM_PREDIO.AVALUO_TOTAL = AVALUO_LINEAS_TERRENO 
+    --                         + AVALUO_LINEAS_CONSTRUCCION 
+    --                         + AVALUO_GLOBAL * FACTOR_AVALUO_GLOBAL[eac origen, eac].FACTOR 
+    --                         + suma(SIM_PREDIO[parte].AVALUO_TOTAL) 
+    --                         + suma(SIM_PREDIO[bien comun].(AVALUO_TOTAL * FACTOR_PRORRATEO))
+
+    if tarea_cerrada(p_id_proceso, p_cod_comuna, 'calcula_avaluo_lineas') then
+        leave proc_label;
+    end if;
+
+    call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_avaluo_lineas');
+
+    -- se calcula avaluo de lineas (terreno y construccion)
+    insert into predio_avaluo_lineas(
+           id_proceso,
+           rol,
+           tipo,
+           num_lineas_terreno,
+           num_lineas_construccion,
+           avaluo_terreno,
+           avaluo_construccion)
+    select p.id_proceso,
+           p.rol,
+           p.tipo,
+           coalesce(sum(case when l.tipo_terreno      = 1 then 1 else 0 end), 0) num_lineas_terreno,
+           coalesce(sum(case when l.tipo_construccion = 1 then 1 else 0 end), 0) num_lineas_construccion,
+           coalesce(sum(case when l.tipo_terreno      = 1 then l.avaluo else 0 end), 0) avaluo_terreno,
+           coalesce(sum(case when l.tipo_construccion = 1 then l.avaluo else 0 end), 0) avaluo_construccion
+      from predio_proceso p 
+      join linea_avaluo l
+            on l.id_proceso = p.id_proceso
+           and l.rol = p.rol
+     where p.id_proceso = p_id_proceso
+       and p.cod_comuna = p_cod_comuna
+     group by p.id_proceso,
+           p.rol,
+           p.tipo;
+
+    call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_avaluo_lineas');
+end;
+//
+
+delimiter ;

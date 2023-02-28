@@ -1,8 +1,6 @@
 use avaluo30;
 
 delimiter ;
-drop procedure if exists avaluo30.calcula_valor_terreno;
-drop procedure if exists avaluo30.calcula_valor_terreno_pais;
 drop procedure if exists avaluo30.calcula_avaluo_terreno;
 drop procedure if exists avaluo30.calcula_avaluo_terreno_pais;
 

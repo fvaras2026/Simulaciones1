@@ -4,8 +4,40 @@ use avaluo30;
 
 delimiter ;
 drop procedure if exists avaluo30.reav_ins_predios;
+drop procedure if exists avaluo30.reav_ins_predios_pais;
 
 delimiter //
+create 
+-- definer = jnavarro 
+procedure reav_ins_predios_pais(
+    p_id_proceso int
+)
+modifies sql data
+proc_label:
+begin
+    declare l_cod_comuna varchar(5);
+    declare l_done int default false;
+    declare l_cur_comuna cursor for
+     select cod_comuna
+       from comuna
+      order by cod_comuna;
+    declare continue handler for not found set l_done = true;
+
+    open l_cur_comuna;
+    read_loop: loop
+        fetch l_cur_comuna into l_cod_comuna;
+        if l_done then
+            leave read_loop;
+        end if;
+
+        call reav_ins_predios(p_id_proceso, l_cod_comuna);
+        commit;
+    end loop;
+    
+    close l_cur_comuna;
+end;
+//
+
 create 
 -- definer = jnavarro 
 procedure reav_ins_predios(
@@ -28,11 +60,13 @@ begin
     insert into predio_proceso(
            id_proceso,
            rol,
+           tipo,
            cod_comuna,
            cod_ubicacion
            )
     select r.id,
            p.rol,
+           p.tipo,
            p.cod_comuna,
            coalesce(u.cod_ubicacion, p.cod_ubicacion)
       from proceso r -- simulacion reavaluo

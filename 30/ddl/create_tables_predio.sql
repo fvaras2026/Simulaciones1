@@ -633,6 +633,7 @@ alter table predio add index idx_predio_tipcmn(id_proceso, tipo, cod_comuna_cnp)
 create table predio_proceso (
     id_proceso mediumint not null default -1,
     rol varchar(15) not null,        -- rol cnp
+    tipo varchar(5),
     cod_comuna varchar(5) not null,  -- comuna actual
     cod_ubicacion varchar(5) check (cod_ubicacion is null or cod_ubicacion in ('E','R','U')) comment 'R (rural), U (urbana), E (extension urbana)',
     primary key (id_proceso, rol)
@@ -645,18 +646,32 @@ alter table predio_proceso
 
 alter table predio_proceso add index idx_prediop_cmn(id_proceso, cod_comuna);
 
+/*
 create table predio_avaluo_lineas (
     id_proceso mediumint not null default -1,
     rol varchar(15) not null,        -- rol cnp
-    tipo varchar(5) not null check (tipo in ('CO','TA','TN')) comment 'CO (construccion), TA (terreno agricola), TN (terreno no agricola)',
+    tipo varchar(5) check (tipo is null or tipo in ('BC','CO','PA','PL','RI','RP')) comment 'BC (bien comun), CO (copropiedad: asociado a bienes comunes), RI (rol individual, sin subdivision), RP (rol padre: rol con subdivision logica), PA (parte de una subdivision logica), PL (pozo lastrero)',
+    tipo_linea varchar(5) not null check (tipo_linea in ('CO','TA','TN')) comment 'CO (construccion), TA (terreno agricola), TN (terreno no agricola)',
     num_lineas mediumint not null,
     avaluo decimal(20,0) not null,
-    primary key (id_proceso, rol, tipo)
+    primary key (id_proceso, rol, tipo_linea)
 );
 
 alter table predio_avaluo_lineas
-    add tipo_construccion decimal(1,0) as (case when tipo = 'CO' then 1 else 0 end), 
-    add tipo_terreno decimal(1,0) as (case when tipo in ('TA','TN') then 1 else 0 end);
+    add tipo_construccion decimal(1,0) as (case when tipo_linea = 'CO' then 1 else 0 end), 
+    add tipo_terreno decimal(1,0) as (case when tipo_linea in ('TA','TN') then 1 else 0 end);
+*/
+
+create table predio_avaluo_lineas (
+    id_proceso mediumint not null default -1,
+    rol varchar(15) not null,        -- rol cnp
+    tipo varchar(5),
+    num_lineas_terreno mediumint not null,
+    num_lineas_construccion mediumint not null,
+    avaluo_terreno decimal(20,0) not null,
+    avaluo_construccion decimal(20,0) not null,
+    primary key (id_proceso, rol)
+);
 
 create table predio_avaluo_bienes_comunes (
     id_proceso mediumint not null default -1,
