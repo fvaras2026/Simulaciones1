@@ -59,8 +59,8 @@ begin
            avaluo)
     select s.id,
            pp.rol,
-           count(distinct c.rol_bien_comun),
-           sum(truncate(coalesce(b.avaluo, 0) * c.factor_prorrateo, 0))
+           count(*),
+           sum(truncate((coalesce(b.avaluo_terreno, 0) + coalesce(b.avaluo_construccion, 0)) * c.factor_prorrateo, 0))
       from proceso s
       join predio pp
             on pp.id_proceso = s.id_catastro
