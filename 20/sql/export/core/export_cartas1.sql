@@ -56,6 +56,52 @@ select concat(
  --    or cnt.es_afecto = 0                -- exento
  --    or cnt.tiene_sobretasa              -- con sobretasa
 
+ union all
+
+select concat(
+           par.rol,
+           par.cod_comuna,
+           par.manzana,
+           par.num_predio,
+           rpad(substr(cmn.nombre_comuna, 1, 40), 40, ' '),
+           rpad(substr(coalesce(prc.propietario, ' '), 1, 40), 40, ' '),
+           rpad(coalesce(par.cod_destino, ' '), 2, ' '),
+           rpad(substr(coalesce(dst.descripcion, ' '), 1, 25), 25, ' '),
+           lpad(substr(coalesce(prc.rut_propietario_num, '0'), 1, 9), 9, '0'),
+           coalesce(prc.rut_propietario_dv, '0'),
+           lpad(cast(round(coalesce(cam.factor_actualizacion, 1) * coalesce(par.avaluo_total, 0)) as char), 15, '0'),
+           '07',                 -- num carta
+           lpad('0', 13, '0'),
+           lpad(' ', 25, ' '),   -- tipo camino, TODO: generalizar! (por ahora, blanco para SNE)
+           '000',                -- distancia camino, TODO: generalizar! (por ahora, 0 para SNE)
+           '0100'                -- ajuste, TODO: obtener ajuste de distancia
+       ) data
+  from avaluo20.v_ultima_simulacion sco
+  join avaluo20.proceso sav -- proceso avaluo
+        on sav.id = coalesce(sco.id_proceso_avaluo, sco.id)
+  join avaluo20.eac 
+        on eac.eac = sav.eac
+  join avaluo20.predio pre
+        on pre.id_proceso = sav.id
+       and pre.tipo = 'RP' 
+  join avaluo20.predio prc -- predio anterior (catastro)
+        on prc.id_proceso = sco.id_catastro
+       and prc.rol = pre.rol
+  join avaluo20.predio par
+        on par.id_proceso = sav.id
+       and par.tipo = 'PA'
+       and par.rol_padre = pre.rol
+  join avaluo20.comuna cmn
+        on cmn.cod_comuna = par.cod_comuna
+  left join avaluo20.destino dst
+        on dst.cod_destino = par.cod_destino
+
+  left join cambio_moneda cam -- cambio moneda desde eac destino a moneda actual
+        on cam.moneda1 = eac.moneda
+       and cam.moneda2 = sav.moneda
+
+  order by 1
+
   into outfile 'export/BRTMPCARE1.txt' 
 fields terminated by ';' 
  lines terminated by '\n';

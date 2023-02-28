@@ -80,7 +80,64 @@ select
  --    or cnt.es_afecto = 0                -- exento
  --    or cnt.tiene_sobretasa              -- con sobretasa
 
- order by pre.rol
+ union all
+
+select 
+           par.cod_comuna_cnp,
+           par.manzana_cnp,
+           par.num_predio_cnp,
+           lpad(cast(round(coalesce(cam.factor_actualizacion, 1) * coalesce(par.avaluo_terreno, 0)) as char), 15, '0'),
+           lpad(cast(round(coalesce(cam.factor_actualizacion, 1) * coalesce(par.avaluo_construccion, 0)) as char), 15, '0'),
+           lpad(cast(round(coalesce(cam.factor_actualizacion, 1) * coalesce(par.avaluo_bienes_comunes, 0)) as char), 15, '0'),
+           lpad(cast(round(coalesce(cam.factor_actualizacion, 1) * coalesce(par.avaluo_exento, 0)) as char), 15, '0'),
+           lpad(cast(round(coalesce(cam.factor_actualizacion, 1) * (coalesce(par.avaluo_total, 0) - coalesce(par.avaluo_exento, 0))) as char), 15, '0'),
+           lpad(cast((100 * coalesce(pac.superficie_terreno, 0)) as char), 12, '0'),
+           lpad(cast((100 * coalesce(pac.superficie_construccion, 0)) as char), 12, '0'),
+           lpad(cast((100 * coalesce(pac.volumen_construccion, 0)) as char), 12, '0'),
+           rpad(substr(prc.direccion, 1, 40), 40, ' '),
+           lpad(cast(round(coalesce(cam.factor_actualizacion, 1) *
+                           case when cnt.es_futuro = 1 then 0 else pac.avaluo_total end) as char), 15, '0'),
+           -- lpad(cast(coalesce(cnc.cuota2, 0) as char), 13, '0'), -- TODO: confirmar y generalizar!
+           lpad('0', 13, '0'), -- cuota 2 vigente
+           case when pac.tipo_sne = 'PA' then '2' -- propiedad abandonada
+                when pac.tipo_sne = 'PL' then '3' -- pozo lastrero
+                else                          '1' -- SNE
+           end 
+
+  from avaluo20.v_ultima_simulacion sco
+  join avaluo20.proceso sav -- proceso avaluo
+        on sav.id = coalesce(sco.id_proceso_avaluo, sco.id)
+  join avaluo20.eac 
+        on eac.eac = sav.eac
+  join avaluo20.predio pre
+        on pre.id_proceso = sav.id
+       and pre.tipo = 'RP' 
+  join avaluo20.predio prc -- predio anterior (catastro)
+        on prc.id_proceso = sco.id_catastro
+       and prc.rol = pre.rol
+  join avaluo20.predio par
+        on par.id_proceso = sav.id
+       and par.tipo = 'PA'
+       and par.rol_padre = pre.rol
+  join avaluo20.predio pac -- predio parte anterior (catastro)
+        on pac.id_proceso = sco.id_catastro
+       and pac.rol = par.rol
+  join avaluo20.comuna cmn
+        on cmn.cod_comuna = pre.cod_comuna
+  join avaluo20.contribucion cnt -- contribucion
+        on cnt.id_proceso = pre.id_proceso
+       and cnt.rol = pre.rol
+  join avaluo20.contribucion cnc -- contribucion anterior (catastro)
+        on cnc.id_proceso = sco.id_catastro
+       and cnc.rol = pre.rol
+  left join avaluo20.destino dst
+        on dst.cod_destino = pre.cod_destino
+        
+  left join cambio_moneda cam -- cambio moneda desde eac destino a moneda actual
+        on cam.moneda1 = eac.moneda
+       and cam.moneda2 = sav.moneda
+
+ order by 1, 2, 3
 
 ) t
 
