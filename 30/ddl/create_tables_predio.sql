@@ -633,7 +633,7 @@ alter table predio add index idx_predio_tipcmn(id_proceso, tipo, cod_comuna_cnp)
 create table predio_proceso (
     id_proceso mediumint not null default -1,
     rol varchar(15) not null,        -- rol cnp
-    tipo varchar(5),
+    tipo varchar(5) not null,
     cod_comuna varchar(5) not null,  -- comuna actual
     cod_ubicacion varchar(5) check (cod_ubicacion is null or cod_ubicacion in ('E','R','U')) comment 'R (rural), U (urbana), E (extension urbana)',
     primary key (id_proceso, rol)
@@ -649,11 +649,12 @@ alter table predio_proceso add index idx_prediop_cmn(id_proceso, cod_comuna);
 create table predio_avaluo_lineas (
     id_proceso mediumint not null default -1,
     rol varchar(15) not null,        -- rol cnp
-    tipo varchar(5),
+    tipo varchar(5) not null,
     num_lineas_terreno mediumint not null,
     num_lineas_construccion mediumint not null,
     avaluo_terreno decimal(20,0) not null,
     avaluo_construccion decimal(20,0) not null,
+    avaluo decimal(20,0) as (avaluo_terreno + avaluo_construccion),
     primary key (id_proceso, rol)
 );
 
@@ -669,7 +670,42 @@ create table predio_avaluo_partes (
     id_proceso mediumint not null default -1,
     rol varchar(15) not null,        -- rol cnp
     num_partes mediumint not null,
-    avaluo decimal(20,0) not null,
+    avaluo_terreno decimal(20,0) not null,
+    avaluo_construccion decimal(20,0) not null,
+    avaluo decimal(20,0) as (avaluo_terreno + avaluo_construccion),
+    primary key (id_proceso, rol)
+);
+
+create table predio_avaluo (
+    id_proceso mediumint not null default -1,
+    rol varchar(15) not null,        -- rol cnp
+    tipo varchar(5) not null,
+    num_lineas_terreno mediumint not null,
+    num_lineas_construccion mediumint not null,
+    num_bienes_comunes mediumint,
+    num_partes mediumint,
+    avaluo_terreno_lineas decimal(20,0) not null,
+    avaluo_construccion_lineas decimal(20,0) not null,
+    avaluo_terreno_partes decimal(20,0),
+    avaluo_construccion_partes decimal(20,0),
+    avaluo_bienes_comunes decimal(20,0),
+    avaluo_global decimal(20,0),
+    factor_avaluo_global decimal(9,6),
+    
+    avaluo_ext decimal(20,0),
+    
+    avaluo_terreno decimal(20,0) as (avaluo_terreno_lineas + coalesce(avaluo_terreno_partes, 0),
+    avaluo_construccion decimal(20,0) as (avaluo_construccion_lineas + coalesce(avaluo_construccion_partes, 0),
+    
+    -- llevar este calculo al codigo (logica de negocio)!
+    avaluo_calc decimal(20,0) as ( -- TODO: revisar si las partes pueden tener avaluo global o bienes comunes
+          avaluo_terreno
+        + avaluo_construccion
+        + coalesce(avaluo_global, 0) * coalesce(factor_avaluo_global, 1)
+        + coalesce(avaluo_bienes_comunes, 0),
+
+    avaluo decimal(20,0) as (coalesce(avaluo_ext, avaluo_calc)),
+
     primary key (id_proceso, rol)
 );
 

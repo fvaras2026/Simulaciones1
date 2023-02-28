@@ -60,7 +60,7 @@ begin
     select s.id,
            pp.rol,
            count(*),
-           sum(truncate((coalesce(b.avaluo_terreno, 0) + coalesce(b.avaluo_construccion, 0)) * c.factor_prorrateo, 0))
+           sum(truncate(b.avaluo * c.factor_prorrateo, 0))
       from proceso s
       join predio pp
             on pp.id_proceso = s.id_catastro
