@@ -574,8 +574,6 @@ create table predio (
     cod_exencion2 varchar(5),
     ano_exencion2 decimal(4,0),
     factor_exencion2 decimal(10,6),
-    cod_exencion_ext varchar(5), -- se obtiene de exencion_predio
-    factor_exencion_ext decimal(10,6), -- se obtiene de exencion_predio
     otro varchar(4),
     
     primary key (id_proceso, rol)
@@ -603,13 +601,12 @@ alter table predio
     add rut_propietario_dv varchar(1) as (case when trim(rut_propietario) = '-' then ' ' else right(rut_propietario, 1) end),
     add superficie_agregada decimal(10,0) as (coalesce(superficie_partes, superficie_terreno, superficie)),
     add factor_exencion decimal(10,6) as (
-        greatest(factor_exencion1, factor_exencion2, coalesce(factor_exencion_ext, 0))),
+        greatest(factor_exencion1, factor_exencion2)),
     add cod_exencion varchar(5) as (
         case factor_exencion
              when 0 then null
              when factor_exencion1 then cod_exencion1
              when factor_exencion2 then cod_exencion2
-             when factor_exencion_ext then cod_exencion_ext
              else null
         end),
     add ano_exencion decimal(4,0) as (
@@ -617,7 +614,6 @@ alter table predio
              when 0 then null
              when factor_exencion1 then ano_exencion1
              when factor_exencion2 then ano_exencion2
-             when factor_exencion_ext then null
              else null
         end),
     add es_sne decimal(1,0) as (case when tipo_sne in ('PA', 'PL', 'SNE') then 1 else 0 end)
@@ -699,6 +695,36 @@ create table predio_avaluo (
     avaluo_terreno decimal(20,0) as (avaluo_terreno_lineas + coalesce(avaluo_terreno_partes, 0)),
     avaluo_construccion decimal(20,0) as (avaluo_construccion_lineas + coalesce(avaluo_construccion_partes, 0)),
     avaluo decimal(20,0) as (coalesce(avaluo_ext, avaluo_calc)),
+
+    primary key (id_proceso, rol)
+);
+
+create table predio_factor_exencion (
+    id_proceso mediumint not null default -1,
+    rol varchar(15) not null,        -- rol cnp
+    cod_exencion1 varchar(5),
+    ano_exencion1 decimal(4,0),
+    factor_exencion1 decimal(10,6),
+    cod_exencion2 varchar(5),
+    ano_exencion2 decimal(4,0),
+    factor_exencion2 decimal(10,6),
+
+    factor_exencion decimal(10,6) as (
+        greatest(coalesce(factor_exencion1, 0), coalesce(factor_exencion2, 0))),
+    cod_exencion varchar(5) as (
+        case factor_exencion
+             when 0 then null
+             when factor_exencion1 then cod_exencion1
+             when factor_exencion2 then cod_exencion2
+             else null
+        end),
+    ano_exencion decimal(4,0) as (
+        case factor_exencion
+             when 0 then null
+             when factor_exencion1 then ano_exencion1
+             when factor_exencion2 then ano_exencion2
+             else null
+        end),
 
     primary key (id_proceso, rol)
 );

@@ -133,31 +133,32 @@ begin
     start transaction;
     call calcula_avaluo_proyectado(p_id_proceso);
     commit;
-
-    -- ciclo por comuna
+    */
+    
+    -- calculo de avaluo exento y contribuciones por comuna
     set l_done := false;
     open l_cur_comuna;
-    comuna_loop_3: loop
+    contribuciones_loop: loop
         fetch l_cur_comuna into l_cod_comuna;
         if l_done then
-            leave comuna_loop_3;
+            leave contribuciones_loop;
         end if;
 
         if not comuna_por_procesar(l_cod_comuna) then
-            iterate comuna_loop_3;
+            iterate contribuciones_loop;
         end if;
 
         if tarea_cerrada(p_id_proceso, l_cod_comuna, 'reav_procesa, calculo contribuciones comuna') then
-            iterate comuna_loop_3;
+            iterate contribuciones_loop;
         end if;
 
         start transaction;
         call inicia_tarea(p_id_proceso, l_cod_comuna, 'reav_procesa, calculo contribuciones comuna');
 
         -- calcula avaluo exento predios
-        call calcula_factor_exencion_comuna(     p_id_proceso, l_cod_comuna);
-        call calcula_avaluo_exento_anterior(     p_id_proceso, l_cod_comuna);
-        call calcula_avaluo_exento(              p_id_proceso, l_cod_comuna);
+        call registra_factor_exencion(p_id_proceso, l_cod_comuna);
+/*
+        call calcula_avaluo_exento(   p_id_proceso, l_cod_comuna);
         
         -- calcula contribuciones
         if l_calcula_contribuciones = 1 then
@@ -174,12 +175,12 @@ begin
         call registra_ah_predios_comuna(         p_id_proceso, l_cod_comuna);
         call registra_factores_predios_comuna(   p_id_proceso, l_cod_comuna);
         call registra_bien_comun_predios_comuna( p_id_proceso, l_cod_comuna);
+*/
 
         call cierra_tarea(p_id_proceso, l_cod_comuna, 'reav_procesa, calculo contribuciones comuna');
         commit;
     end loop;
     close l_cur_comuna;
-    */
 
     start transaction;
     call cierra_tarea(p_id_proceso, '0', 'reav_procesa');

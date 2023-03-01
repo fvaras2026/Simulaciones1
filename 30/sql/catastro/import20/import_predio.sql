@@ -33,8 +33,6 @@ insert into avaluo30.predio(
        cod_exencion2,
        ano_exencion2,
        factor_exencion2,
-       cod_exencion_ext,
-       factor_exencion_ext,
        otro)
 
 select c.id,
@@ -71,8 +69,6 @@ select c.id,
        p.cod_exencion2,
        p.ano_exencion2,
        p.factor_exencion2,
-       p.cod_exencion_ext,
-       p.factor_exencion_ext,
        p.otro
   from avaluo20.v_ultima_simulacion s 
   join avaluo20.predio p on p.id_proceso = s.id_catastro
