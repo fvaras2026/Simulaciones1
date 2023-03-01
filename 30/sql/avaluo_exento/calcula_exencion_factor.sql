@@ -1,13 +1,13 @@
 use avaluo30;
 
 delimiter ;
-drop procedure if exists avaluo30.registra_factor_exencion;
-drop procedure if exists avaluo30.registra_factor_exencion_pais;
+drop procedure if exists avaluo30.calcula_exencion_factor;
+drop procedure if exists avaluo30.calcula_exencion_factor_pais;
 
 delimiter //
 create 
 -- definer = jnavarro 
-procedure registra_factor_exencion_pais(
+procedure calcula_exencion_factor_pais(
     p_id_proceso int
 )
 modifies sql data
@@ -28,7 +28,7 @@ begin
             leave read_loop;
         end if;
 
-        call registra_factor_exencion(p_id_proceso, l_cod_comuna);
+        call calcula_exencion_factor(p_id_proceso, l_cod_comuna);
         commit;
     end loop;
     
@@ -38,36 +38,23 @@ end;
 
 create 
 -- definer = jnavarro 
-procedure registra_factor_exencion(
+procedure calcula_exencion_factor(
     p_id_proceso int,
     p_cod_comuna varchar(5)
 ) modifies sql data
 proc_label:
 begin
-    -- Calculo de monto exento y avaluo afecto, SIM_PREDIO.AVALUO_EXENTO y SIM_PREDIO.AVALUO_AFECTO 
-    -- (se calcula primero para partes) (se omiten bienes comunes)
-    --   Para predios en comunas en TASA_COMUNA, con tasa = 0
-    --     SIM_PREDIO.AVALUO_EXENTO = AVALUO_TOTAL
-    --   Para predios con TIPO = 'PA'
-    --     SIM_PREDIO.AVALUO_EXENTO = max(EXENCION[COD_EXENCIONn].FACTOR, EXENCION_PREDIO.FACTOR) * AVALUO_TOTAL (con ANO_EXENCIONn >= EAC.ANO)
-    --   Para predios compuestos
-    --     SIM_PREDIO.AVALUO_EXENTO = sum(SIM_PREDIO[parte].AVALUO_EXENTO)
-    --   Para predios no compuestos
-    --     SIM_PREDIO.AVALUO_EXENTO = max(EXENCION[COD_EXENCIONn].FACTOR, EXENCION_PREDIO.FACTOR) * AVALUO_TOTAL (con ANO_EXENCIONn >= EAC.ANO)
-    --   Para predios habitacionales (COD_DESTINO = 'H', compuestos o no)
-    --     SIM_PREDIO.AVALUO_EXENTO = max(AVALUO_EXENTO, SIMULACION.AVALUO_EXENTO_HAB_PROYECTADO)
-    --   SIM_PREDIO.AVALUO_AFECTO = AVALUO_TOTAL - AVALUO_EXENTO
-
-    if tarea_cerrada(p_id_proceso, p_cod_comuna, 'registra_factor_exencion') then
+    if tarea_cerrada(p_id_proceso, p_cod_comuna, 'calcula_exencion_factor') then
         leave proc_label;
     end if;
 
-    call inicia_tarea(p_id_proceso, p_cod_comuna, 'registra_factor_exencion');
+    call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_exencion_factor');
 
 
-    insert into predio_factor_exencion(
+    insert into predio_exencion_factor(
            id_proceso,
            rol,
+           avaluo,
            cod_exencion1,
            ano_exencion1,
            factor_exencion1,
@@ -77,6 +64,7 @@ begin
 
     select s.id,
            p.rol,
+           a.avaluo,
            p.cod_exencion1,
            p.ano_exencion1,
            e1.factor,
@@ -89,6 +77,9 @@ begin
       join predio p
             on p.id_proceso = s.id_catastro
            and p.cod_comuna = p_cod_comuna
+      join predio_avaluo a
+            on a.id_proceso = s.id
+           and a.rol = p.rol
       left join exencion e1 
             on e1.cod_exencion = p.cod_exencion1
            and (p.ano_exencion1 is null or p.ano_exencion1 >= eac.ano) 
@@ -97,7 +88,7 @@ begin
            and (p.ano_exencion2 is null or p.ano_exencion2 >= eac.ano) 
      where s.id = p_id_proceso;
 
-    call cierra_tarea(p_id_proceso, p_cod_comuna, 'registra_factor_exencion');   
+    call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_exencion_factor');   
 end;
 //
 

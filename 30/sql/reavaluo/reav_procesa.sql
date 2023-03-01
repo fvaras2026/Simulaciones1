@@ -156,7 +156,7 @@ begin
         call inicia_tarea(p_id_proceso, l_cod_comuna, 'reav_procesa, calculo contribuciones comuna');
 
         -- calcula avaluo exento predios
-        call registra_factor_exencion(p_id_proceso, l_cod_comuna);
+        call calcula_exencion_factor(p_id_proceso, l_cod_comuna);
 /*
         call calcula_avaluo_exento(   p_id_proceso, l_cod_comuna);
         

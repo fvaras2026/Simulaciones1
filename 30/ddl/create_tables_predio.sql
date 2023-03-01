@@ -699,9 +699,10 @@ create table predio_avaluo (
     primary key (id_proceso, rol)
 );
 
-create table predio_factor_exencion (
+create table predio_exencion_factor (
     id_proceso mediumint not null default -1,
     rol varchar(15) not null,        -- rol cnp
+    avaluo decimal(20,0) not null,
     cod_exencion1 varchar(5),
     ano_exencion1 decimal(4,0),
     factor_exencion1 decimal(10,6),
@@ -711,6 +712,8 @@ create table predio_factor_exencion (
 
     factor_exencion decimal(10,6) as (
         greatest(coalesce(factor_exencion1, 0), coalesce(factor_exencion2, 0))),
+    avaluo_exento decimal(20,0) as (
+        factor_exencion * avaluo),
     cod_exencion varchar(5) as (
         case factor_exencion
              when 0 then null
@@ -726,6 +729,15 @@ create table predio_factor_exencion (
              else null
         end),
 
+    primary key (id_proceso, rol)
+);
+
+create table predio_exencion_comuna (
+    id_proceso mediumint not null default -1,
+    rol varchar(15) not null,        -- rol cnp
+    avaluo decimal(20,0) not null,
+    tasa decimal(5,3) not null,
+    avaluo_exento decimal(20,0) not null,
     primary key (id_proceso, rol)
 );
 
