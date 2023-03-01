@@ -570,10 +570,10 @@ create table predio (
     avaluo_global decimal(20,0),
     cod_exencion1 varchar(5),
     ano_exencion1 decimal(4,0),
-    factor_exencion1 decimal(10,6) not null default 0,
+    factor_exencion1 decimal(10,6),
     cod_exencion2 varchar(5),
     ano_exencion2 decimal(4,0),
-    factor_exencion2 decimal(10,6) not null default 0,
+    factor_exencion2 decimal(10,6),
     cod_exencion_ext varchar(5), -- se obtiene de exencion_predio
     factor_exencion_ext decimal(10,6), -- se obtiene de exencion_predio
     otro varchar(4),

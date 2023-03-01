@@ -6,18 +6,63 @@ select *
  where c1.id_proceso in (470, 482)
  order by c1.rol,
        c1.id_proceso;
+       
+select min(c2.avaluo_total / c1.avaluo_total) min_av_total,
+       max(c2.avaluo_total / c1.avaluo_total) max_av_total,
+       min(c2.avaluo_exento / c1.avaluo_exento) min_av_exento,
+       max(c2.avaluo_exento / c1.avaluo_exento) max_av_exento,
+       min(c2.cuota_sin_alza_gradual / c1.cuota_sin_alza_gradual) min_cuota_sin_alza_gradual,
+       max(c2.cuota_sin_alza_gradual / c1.cuota_sin_alza_gradual) max_cuota_sin_alza_gradual,
+       min(c2.cuota_sobretasa / c1.cuota_sobretasa) min_cuota_sobretasa,
+       max(c2.cuota_sobretasa / c1.cuota_sobretasa) max_cuota_sobretasa,
+       min(c2.cuota_adicional / c1.cuota_adicional) min_cuota_adicional,
+       max(c2.cuota_adicional / c1.cuota_adicional) max_cuota_adicional,
+       min(c2.cuota_neta_bam_mbase / c1.cuota_neta_bam_mbase) min_cuota_neta_bam_mbase,
+       max(c2.cuota_neta_bam_mbase / c1.cuota_neta_bam_mbase) max_cuota_neta_bam_mbase,
+       min(c2.cuota_neta1 / c1.cuota_neta1) min_cuota_neta1,
+       max(c2.cuota_neta1 / c1.cuota_neta1) max_cuota_neta1,
+       min(c2.cuota_neta2 / c1.cuota_neta2) min_cuota_neta2,
+       max(c2.cuota_neta2 / c1.cuota_neta2) max_cuota_neta2,
+       min(c2.cuota1 / c1.cuota1) min_cuota1,
+       max(c2.cuota1 / c1.cuota1) max_cuota1,
+       min(c2.cuota2 / c1.cuota2) min_cuota2,
+       max(c2.cuota2 / c1.cuota2) max_cuota2,
+       max(abs(c2.cuota1_concepto - c1.cuota1_concepto)) dif_concepto1,
+       max(abs(c2.cuota2_concepto - c1.cuota2_concepto)) dif_concepto2
+  from contribucion c1
+  join contribucion c2
+        on c2.id_proceso = 487
+       and c2.rol = c1.rol
+ where c1.id_proceso = 494
+ order by c1.rol,
+       c1.id_proceso;
 
-select c1.rol,
-       c1.avaluo_total,
-       c2.avaluo_total,
-       c1.avaluo_exento,
+select id_proceso,
+       rol,
+       avaluo_total_anterior,
+       avaluo_exento_anterior,
+       avaluo_total,
+       avaluo_exento,
+       cuota_comparacion,
+       cuota_sin_alza_gradual,
+       cuota_neta1,
+       cuota_neta2,
+       cuota_sobretasa,
+       cuota_adicional
+  from contribucion
+ where id_proceso in (482, 489)
+   and rol in (
+select c1.rol
   from contribucion c1
   join contribucion c2
         on c2.id_proceso = 482
        and c2.rol = c1.rol
- where c1.id_proceso = 470
- order by c1.rol,
-       c1.id_proceso;
+ where c1.id_proceso = 489
+   and (c2.cuota_adicional / c1.cuota_adicional < 1.04 or
+        c2.cuota_adicional / c1.cuota_adicional > 1.07))
+ order by rol,
+       id_proceso;
+
 
 -- revision
 select c.nombre_comuna,
