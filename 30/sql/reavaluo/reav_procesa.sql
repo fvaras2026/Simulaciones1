@@ -121,9 +121,7 @@ begin
         call calcula_avaluo_lineas(        p_id_proceso, l_cod_comuna);
         call calcula_avaluo_bienes_comunes(p_id_proceso, l_cod_comuna);
         call calcula_avaluo_partes(        p_id_proceso, l_cod_comuna);
-        /*
-        call calcula_avaluo_predios(       p_id_proceso, l_cod_comuna);
-        */
+        call calcula_avaluo_total(         p_id_proceso, l_cod_comuna);
 
         call cierra_tarea(p_id_proceso, l_cod_comuna, 'reav_procesa, calculo avaluo predios comuna');
         commit;

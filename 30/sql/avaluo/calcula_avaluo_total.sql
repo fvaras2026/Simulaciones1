@@ -1,0 +1,120 @@
+use avaluo30;
+
+delimiter ;
+drop procedure if exists avaluo30.calcula_avaluo_total;
+drop procedure if exists avaluo30.calcula_avaluo_total_pais;
+
+delimiter //
+create 
+-- definer = jnavarro 
+procedure calcula_avaluo_total_pais(
+    p_id_proceso int
+)
+modifies sql data
+proc_label:
+begin
+    declare l_cod_comuna varchar(5);
+    declare l_done int default false;
+    declare l_cur_comuna cursor for
+     select cod_comuna
+       from comuna
+      order by cod_comuna;
+    declare continue handler for not found set l_done = true;
+
+    open l_cur_comuna;
+    read_loop: loop
+        fetch l_cur_comuna into l_cod_comuna;
+        if l_done then
+            leave read_loop;
+        end if;
+
+        call calcula_avaluo_total(p_id_proceso, l_cod_comuna);
+        commit;
+    end loop;
+    
+    close l_cur_comuna;
+end;
+//
+
+create 
+-- definer = jnavarro 
+procedure calcula_avaluo_total(
+    p_id_proceso int,
+    p_cod_comuna varchar(5)
+) modifies sql data
+proc_label:
+begin
+    if tarea_cerrada(p_id_proceso, p_cod_comuna, 'calcula_avaluo_total') then
+        leave proc_label;
+    end if;
+
+    call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_avaluo_total');
+
+    -- se calcula avaluo de predios compuestos
+    insert into predio_avaluo(
+           id_proceso,
+           rol,
+           tipo,
+           num_lineas_terreno,
+           num_lineas_construccion,
+           num_bienes_comunes,
+           num_partes,
+           avaluo_terreno_lineas,
+           avaluo_construccion_lineas,
+           avaluo_terreno_partes,
+           avaluo_construccion_partes,
+           avaluo_bienes_comunes,
+           avaluo_global,
+           factor_avaluo_global,
+           avaluo_calc)
+
+    select s.id,
+           p.rol,
+           p.tipo,
+           coalesce(avl.num_lineas_terreno, 0),
+           coalesce(avl.num_lineas_construccion, 0),
+           avb.num_bienes_comunes,
+           avp.num_partes,
+           coalesce(avl.avaluo_terreno, 0),
+           coalesce(avl.avaluo_construccion, 0),
+           avp.avaluo_terreno,
+           avp.avaluo_construccion,
+           avb.avaluo,
+           p.avaluo_global,
+           e.factor_avaluo_global,
+
+           coalesce(avl.avaluo_terreno, 0)
+           + coalesce(avl.avaluo_construccion, 0)
+           + coalesce(p.avaluo_global, 0) * coalesce(e.factor_avaluo_global, 1)
+           + coalesce(avb.avaluo, 0)
+           + coalesce(avp.avaluo, 0)
+           
+      from proceso s
+      join predio p
+            on p.id_proceso = s.id_catastro
+           and p.cod_comuna = p_cod_comuna
+      join eac_base e 
+            on e.id_proceso = s.id
+           and e.eac_base = p.eac_base
+           and e.procesar = 1
+      join predio_proceso pp
+            on pp.id_proceso = s.id
+           and pp.rol = p.rol
+      left join predio_avaluo_lineas avl
+            on avl.id_proceso = s.id
+           and avl.rol = p.rol
+      left join predio_avaluo_bienes_comunes avb
+            on avb.id_proceso = s.id
+           and avb.rol = p.rol
+      left join predio_avaluo_partes avp
+            on avp.id_proceso = s.id
+           and avp.rol = p.rol
+     where s.id = p_id_proceso
+     group by s.id,
+           pp.rol;
+
+    call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_avaluo_total');
+end;
+//
+
+delimiter ;

@@ -567,6 +567,7 @@ create table predio (
     ano_vigencia_desde decimal(4,0),
     ano_vigencia_hasta decimal(4,0),
     piso_maximo decimal(3,0),
+    avaluo_global decimal(20,0),
     cod_exencion1 varchar(5),
     ano_exencion1 decimal(4,0),
     factor_exencion1 decimal(10,6) not null default 0,
@@ -692,18 +693,11 @@ create table predio_avaluo (
     avaluo_global decimal(20,0),
     factor_avaluo_global decimal(9,6),
     
+    avaluo_calc decimal(20,0) not null,
     avaluo_ext decimal(20,0),
     
-    avaluo_terreno decimal(20,0) as (avaluo_terreno_lineas + coalesce(avaluo_terreno_partes, 0),
-    avaluo_construccion decimal(20,0) as (avaluo_construccion_lineas + coalesce(avaluo_construccion_partes, 0),
-    
-    -- llevar este calculo al codigo (logica de negocio)!
-    avaluo_calc decimal(20,0) as ( -- TODO: revisar si las partes pueden tener avaluo global o bienes comunes
-          avaluo_terreno
-        + avaluo_construccion
-        + coalesce(avaluo_global, 0) * coalesce(factor_avaluo_global, 1)
-        + coalesce(avaluo_bienes_comunes, 0),
-
+    avaluo_terreno decimal(20,0) as (avaluo_terreno_lineas + coalesce(avaluo_terreno_partes, 0)),
+    avaluo_construccion decimal(20,0) as (avaluo_construccion_lineas + coalesce(avaluo_construccion_partes, 0)),
     avaluo decimal(20,0) as (coalesce(avaluo_ext, avaluo_calc)),
 
     primary key (id_proceso, rol)
