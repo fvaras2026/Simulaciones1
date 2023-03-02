@@ -55,12 +55,16 @@ begin
            id_proceso,
            rol,
            avaluo,
+           cod_comuna,
+           cod_destino,
            tasa,
            avaluo_exento)
 
     select s.id,
            p.rol,
            a.avaluo,
+           t.cod_comuna,
+           t.cod_destino,
            t.tasa,
            a.avaluo * (100.0 - t.tasa) / 100.0 as avaluo_exento
       from proceso s
@@ -74,8 +78,8 @@ begin
             on t.id_proceso = s.id
            and t.cod_comuna = p.cod_comuna
            and (t.cod_destino is null or t.cod_destino = p.cod_destino)
-           and t.tasa = 0 
-           and t.desde_avaluo = 0
+           and t.tasa = 0           -- se esta calculando exencion
+           and t.desde_avaluo = 0   -- solo valido para primer tramo
            and (t.hasta_avaluo is null or t.hasta_avaluo > a.avaluo)
            and t.es_final = 1
      where s.id = p_id_proceso;

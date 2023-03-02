@@ -418,7 +418,7 @@ alter table linea add index idx_linea_cmn(id_proceso, cod_comuna);
 alter table linea add index idx_linea_cmncnp(id_proceso, cod_comuna_cnp);
 
 create table linea_proceso (
-    id_proceso mediumint not null default -1,
+    id_proceso mediumint not null,
     rol varchar(15) not null,        -- rol cnp
     tipo varchar(5) not null check (tipo in ('CO','TA','TN')) comment 'CO (construccion), TA (terreno agricola), TN (terreno no agricola)',
     num_linea decimal(4,0) not null,
@@ -628,7 +628,7 @@ alter table predio add index idx_predio_tipcmn(id_proceso, tipo, cod_comuna_cnp)
 -- tal vez se pueda eliminar idx_predio_cmncnp, no me queda claro que se este usando
 
 create table predio_proceso (
-    id_proceso mediumint not null default -1,
+    id_proceso mediumint not null,
     rol varchar(15) not null,        -- rol cnp
     tipo varchar(5) not null,
     cod_comuna varchar(5) not null,  -- comuna actual
@@ -644,7 +644,7 @@ alter table predio_proceso
 alter table predio_proceso add index idx_prediop_cmn(id_proceso, cod_comuna);
 
 create table predio_avaluo_lineas (
-    id_proceso mediumint not null default -1,
+    id_proceso mediumint not null,
     rol varchar(15) not null,        -- rol cnp
     tipo varchar(5) not null,
     num_lineas_terreno mediumint not null,
@@ -656,7 +656,7 @@ create table predio_avaluo_lineas (
 );
 
 create table predio_avaluo_bienes_comunes (
-    id_proceso mediumint not null default -1,
+    id_proceso mediumint not null,
     rol varchar(15) not null,        -- rol cnp
     num_bienes_comunes mediumint not null,
     avaluo decimal(20,0) not null,
@@ -664,7 +664,7 @@ create table predio_avaluo_bienes_comunes (
 );
 
 create table predio_avaluo_partes (
-    id_proceso mediumint not null default -1,
+    id_proceso mediumint not null,
     rol varchar(15) not null,        -- rol cnp
     num_partes mediumint not null,
     avaluo_terreno decimal(20,0) not null,
@@ -674,7 +674,7 @@ create table predio_avaluo_partes (
 );
 
 create table predio_avaluo (
-    id_proceso mediumint not null default -1,
+    id_proceso mediumint not null,
     rol varchar(15) not null,        -- rol cnp
     tipo varchar(5) not null,
     num_lineas_terreno mediumint not null,
@@ -700,7 +700,7 @@ create table predio_avaluo (
 );
 
 create table predio_exencion_factor (
-    id_proceso mediumint not null default -1,
+    id_proceso mediumint not null,
     rol varchar(15) not null,        -- rol cnp
     avaluo decimal(20,0) not null,
     cod_exencion1 varchar(5),
@@ -733,9 +733,22 @@ create table predio_exencion_factor (
 );
 
 create table predio_exencion_comuna (
-    id_proceso mediumint not null default -1,
+    id_proceso mediumint not null,
     rol varchar(15) not null,        -- rol cnp
     avaluo decimal(20,0) not null,
+    cod_comuna varchar(5) not null,
+    cod_destino varchar(5),
+    tasa decimal(5,3) not null,
+    avaluo_exento decimal(20,0) not null,
+    primary key (id_proceso, rol)
+);
+
+create table predio_exencion_destino (
+    id_proceso mediumint not null,
+    rol varchar(15) not null,        -- rol cnp
+    avaluo decimal(20,0) not null,
+    cod_comuna varchar(5),
+    cod_destino varchar(5) not null,
     tasa decimal(5,3) not null,
     avaluo_exento decimal(20,0) not null,
     primary key (id_proceso, rol)
