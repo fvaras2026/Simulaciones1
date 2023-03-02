@@ -1,0 +1,83 @@
+use avaluo30;
+
+delimiter ;
+drop procedure if exists avaluo30.calcula_exencion_partes;
+drop procedure if exists avaluo30.calcula_exencion_partes_pais;
+
+delimiter //
+create 
+-- definer = jnavarro 
+procedure calcula_exencion_partes_pais(
+    p_id_proceso int
+)
+modifies sql data
+proc_label:
+begin
+    declare l_cod_comuna varchar(5);
+    declare l_done int default false;
+    declare l_cur_comuna cursor for
+     select cod_comuna
+       from comuna
+      order by cod_comuna;
+    declare continue handler for not found set l_done = true;
+
+    open l_cur_comuna;
+    read_loop: loop
+        fetch l_cur_comuna into l_cod_comuna;
+        if l_done then
+            leave read_loop;
+        end if;
+
+        call calcula_exencion_partes(p_id_proceso, l_cod_comuna);
+        commit;
+    end loop;
+    
+    close l_cur_comuna;
+end;
+//
+
+create 
+-- definer = jnavarro 
+-- calcula avaluo exento para comuna, con tasa 0
+procedure calcula_exencion_partes(
+    p_id_proceso int,
+    p_cod_comuna varchar(5)
+) modifies sql data
+proc_label:
+begin
+    if tarea_cerrada(p_id_proceso, p_cod_comuna, 'calcula_exencion_partes') then
+        leave proc_label;
+    end if;
+
+    call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_exencion_partes');
+
+    insert into predio_exencion_partes(
+           id_proceso,
+           rol,
+           avaluo,
+           avaluo_exento)
+
+    select s.id,
+           p.rol,
+           sum(e.avaluo),
+           sum(e.avaluo_exento)
+      from proceso s
+      join predio p
+            on p.id_proceso = s.id_catastro
+           and p.tipo = 'RP'
+           and p.cod_comuna = p_cod_comuna
+      join predio pa
+            on pa.id_proceso = s.id_catastro
+           and pa.tipo = 'PA'
+           and pa.rol_padre = p.rol
+      join predio_exencion_factor e
+            on e.id_proceso = s.id
+           and e.rol = pa.rol
+     where s.id = p_id_proceso
+     group by s.id, p.rol;
+
+    call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_exencion_partes');   
+end;
+//
+
+delimiter ;

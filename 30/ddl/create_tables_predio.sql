@@ -754,6 +754,14 @@ create table predio_exencion_destino (
     primary key (id_proceso, rol)
 );
 
+create table predio_exencion_partes (
+    id_proceso mediumint not null,
+    rol varchar(15) not null,        -- rol cnp
+    avaluo decimal(20,0) not null,
+    avaluo_exento decimal(20,0) not null,
+    primary key (id_proceso, rol)
+);
+
 -- predios a considerar en la prueba
 create table prueba (
     id_proceso mediumint not null,

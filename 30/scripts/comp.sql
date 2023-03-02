@@ -7,6 +7,7 @@ source sql/avaluo/calcula_avaluo_total.sql;
 source sql/avaluo_exento/calcula_exencion_comuna.sql;
 source sql/avaluo_exento/calcula_exencion_destino.sql;
 source sql/avaluo_exento/calcula_exencion_factor.sql;
+source sql/avaluo_exento/calcula_exencion_partes.sql;
 source sql/general/comuna_por_procesar.sql;
 source sql/general/tareas.sql;
 source sql/lineas_construccion/calcula_avaluo_construccion.sql;
