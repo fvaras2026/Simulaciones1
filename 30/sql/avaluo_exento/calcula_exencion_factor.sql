@@ -86,7 +86,8 @@ begin
       left join exencion e2 
             on e2.cod_exencion = p.cod_exencion2
            and (p.ano_exencion2 is null or p.ano_exencion2 >= eac.ano) 
-     where s.id = p_id_proceso;
+     where s.id = p_id_proceso
+       and coalesce(e1.factor, e2.factor) is not null;
 
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_exencion_factor');   
 end;
