@@ -22,6 +22,28 @@ create table bien_comun (
 
 alter table bien_comun add index idx_biencm_predio(id_proceso, rol_predio);
 
+create table contribucion (
+    id_proceso mediumint not null,
+    rol varchar(15) not null,        -- rol cnp
+
+    avaluo decimal(20,0) not null,
+    avaluo_exento decimal(20,0) not null,
+    cuota_sin_alza_gradual decimal(20,0) not null,
+
+    primary key (id_proceso, rol)    
+);
+
+create table contribucion_cuota (
+    id_proceso mediumint not null,
+    rol varchar(15) not null,        -- rol cnp
+    num_cuota mediumint not null,
+
+    avaluo_exento decimal(20,0) not null,
+    cuota_sin_alza_gradual decimal(20,0) not null,
+
+    primary key (id_proceso, rol)    
+);
+
 /*
 create table contribucion
 (
@@ -377,12 +399,8 @@ create table linea (
     cod_destino_predio varchar(5),
     cod_destino varchar(5),
     
-    cod_clase_catastro varchar(5),
-    cod_clase_mapeo varchar(5),
-
-    calidad_catastro decimal(2,0),
-    calidad_mapeo decimal(2,0),
-    calidad_ext decimal(2,0),
+    cod_clase varchar(5),
+    calidad decimal(2,0),
 
     superficie decimal(11,2),
     numero_piso decimal(3,0),
@@ -404,8 +422,6 @@ alter table linea
     add rol_actual varchar(15) as (concat(cod_comuna, manzana, num_predio)),
     add tipo_construccion decimal(1,0) as (case when tipo = 'CO' then 1 else 0 end), 
     add tipo_terreno decimal(1,0) as (case when tipo in ('TA','TN') then 1 else 0 end), 
-    add cod_clase varchar(5) as (trim(coalesce(cod_clase_mapeo, cod_clase_catastro))), -- trim mientras no reponemos las FK
-    add calidad decimal(2,0) as (coalesce(calidad_ext, calidad_mapeo, calidad_catastro)),
     add fondo_calc decimal(9,0) as (case when frente is null then null
                                          when tipo in ('TA', 'TN') and frente > 0 then greatest(superficie / frente, 1) 
                                          else 0 

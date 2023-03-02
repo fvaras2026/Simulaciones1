@@ -160,6 +160,8 @@ begin
         call calcula_exencion_comuna(p_id_proceso, l_cod_comuna);
         call calcula_exencion_destino(p_id_proceso, l_cod_comuna);
         call calcula_exencion_partes(p_id_proceso, l_cod_comuna);
+        call calcula_exencion_plenos_derechos(p_id_proceso, l_cod_comuna);
+        call calcula_avaluo_exento(p_id_proceso, l_cod_comuna);
 /*
         call calcula_avaluo_exento(   p_id_proceso, l_cod_comuna);
         

@@ -144,4 +144,92 @@ begin
 end;
 //
 
+
+create 
+-- definer = jnavarro 
+function factor_superficie(
+    p_id_proceso int,
+    p_rol varchar(15),
+    p_num_linea int
+) returns decimal(5,2) deterministic
+begin
+    declare l_factor decimal(5,2);
+
+/*
+    select fsu.suma / pre.superficie_agregada
+      into l_factor
+      from linea lin
+      join predio pre
+            on pre.id_proceso = p_id_proceso
+           and pre.rol = p_rol
+           and pre.tipo != 'BC'
+           and pre.tiene_bien_comun is null
+      join area_homogenea aho
+            on aho.id_proceso = p_id_proceso
+           and aho.cod_comuna = pre.cod_comuna
+           and aho.cod_ah = lin.cod_ah
+      join (select l.num_linea,
+                   sum(f.factor * (least(coalesce(f.superficie_hasta, p.superficie_agregada), p.superficie_agregada) - f.superficie_desde + 1)) suma
+              from linea l
+              join predio p
+                    on p.id_proceso = p_id_proceso
+                   and p.rol = p_rol
+              join factor_superficie f
+                    on f.id_proceso = p_id_proceso
+                   and f.cod_comuna = p.cod_comuna
+                   and f.cod_ah = l.cod_ah
+                   and f.superficie_desde <= p.superficie_agregada
+             where l.id_proceso = p_id_proceso
+               and l.rol = p_rol
+               and l.tipo_terreno = 1
+             group by l.num_linea) fsu
+            on fsu.num_linea = lin.num_linea
+     where lin.id_proceso = p_id_proceso
+       and lin.rol = p_rol
+       and lin.tipo_terreno = 1
+       -- and pre.superficie_agregada > aho.superficie_maxima
+       ;
+*/
+
+    select round(fsu.suma / pre.superficie_agregada, 2)
+      into l_factor
+      from proceso s
+      join linea_proceso lin
+            on lin.id_proceso = s.id
+           and lin.rol = p_rol
+           and lin.tipo_terreno = 1
+           and lin.num_linea = p_num_linea
+      join predio pre
+            on pre.id_proceso = s.id_catastro
+           and pre.rol = lin.rol
+           and pre.tipo != 'BC'
+           and pre.tiene_bien_comun is null
+      join (select l.rol,
+                   l.num_linea,
+                   sum(f.factor * (least(coalesce(f.superficie_hasta, p.superficie_agregada), p.superficie_agregada) - f.superficie_desde + 1)) suma
+              from proceso s
+              join linea_proceso l
+                    on l.id_proceso = s.id
+                   and l.rol = p_rol
+                   and l.tipo_terreno = 1
+                   and l.num_linea = p_num_linea
+              join predio p
+                    on p.id_proceso = s.id_catastro
+                   and p.rol = l.rol
+              join factor_superficie f
+                    on f.id_proceso = s.id
+                   and f.cod_comuna = p.cod_comuna
+                   and f.cod_ah = l.cod_ah
+                   and f.superficie_desde <= p.superficie_agregada
+             where s.id = p_id_proceso
+             group by l.rol, 
+                   l.num_linea) fsu
+            on fsu.rol = lin.rol
+           and fsu.num_linea = lin.num_linea
+     where s.id = p_id_proceso;
+
+    return l_factor;
+end;
+//
+
 delimiter ;

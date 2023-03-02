@@ -426,29 +426,6 @@ begin
 
     commit;
 
-    call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2, insert exencion_predio');
-
-    insert into exencion_predio(
-           id_proceso,
-           rol,
-           cod_exencion,
-           factor_exencion)
-    select p_id_proceso,
-           e.rol,
-           e.cod_exencion,
-           e.factor_exencion
-      from exencion_predio e
-      join proceso s
-            on s.id = e.id_proceso
-      join predio p
-            on p.id_proceso = s.id_catastro
-           and p.rol_actual = e.rol 
-     where e.id_proceso = p_id_parametros;
-
-    call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert exencion_predio');
-
-    commit;
-
     call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2, insert factor_altura');
 
     insert into factor_altura(
