@@ -4,6 +4,7 @@ source sql/avaluo/calcula_avaluo_bienes_comunes.sql;
 source sql/avaluo/calcula_avaluo_lineas.sql;
 source sql/avaluo/calcula_avaluo_partes.sql;
 source sql/avaluo/calcula_avaluo_total.sql;
+source sql/avaluo_exento/calcula_avaluo_exento.sql;
 source sql/avaluo_exento/calcula_exencion_comuna.sql;
 source sql/avaluo_exento/calcula_exencion_destino.sql;
 source sql/avaluo_exento/calcula_exencion_factor.sql;

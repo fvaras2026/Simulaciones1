@@ -38,7 +38,6 @@ end;
 
 create 
 -- definer = jnavarro 
--- calcula avaluo exento para comuna, con tasa 0
 procedure calcula_exencion_destino(
     p_id_proceso int,
     p_cod_comuna varchar(5)

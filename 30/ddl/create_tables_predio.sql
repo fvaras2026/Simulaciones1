@@ -770,6 +770,29 @@ create table predio_exencion_plenos_derechos (
     primary key (id_proceso, rol)
 );
 
+create table predio_avaluo_exento (
+    id_proceso mediumint not null,
+    rol varchar(15) not null,        -- rol cnp
+    avaluo_exento decimal(20,0) not null,
+    avaluo_exento_comuna decimal(20,0),
+    avaluo_exento_destino decimal(20,0),
+    avaluo_exento_factor decimal(20,0),
+    avaluo_exento_partes decimal(20,0),
+    avaluo_exento_plenos_derechos decimal(20,0),
+
+    tipo_avaluo_exento varchar(5) as (
+        case avaluo_exento
+             when avaluo_exento_comuna          then 'COMNA'
+             when avaluo_exento_destino         then 'DESTN'
+             when avaluo_exento_factor          then 'FACTR'
+             when avaluo_exento_partes          then 'PARTE'
+             when avaluo_exento_plenos_derechos then 'PLEDE'
+             else ''
+        end),
+
+    primary key (id_proceso, rol)
+);
+
 -- predios a considerar en la prueba
 create table prueba (
     id_proceso mediumint not null,

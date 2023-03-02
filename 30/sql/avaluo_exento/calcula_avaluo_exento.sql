@@ -1,0 +1,112 @@
+use avaluo30;
+
+delimiter ;
+drop procedure if exists avaluo30.calcula_avaluo_exento;
+drop procedure if exists avaluo30.calcula_avaluo_exento_pais;
+
+delimiter //
+create 
+-- definer = jnavarro 
+procedure calcula_avaluo_exento_pais(
+    p_id_proceso int
+)
+modifies sql data
+proc_label:
+begin
+    declare l_cod_comuna varchar(5);
+    declare l_done int default false;
+    declare l_cur_comuna cursor for
+     select cod_comuna
+       from comuna
+      order by cod_comuna;
+    declare continue handler for not found set l_done = true;
+
+    open l_cur_comuna;
+    read_loop: loop
+        fetch l_cur_comuna into l_cod_comuna;
+        if l_done then
+            leave read_loop;
+        end if;
+
+        call calcula_avaluo_exento(p_id_proceso, l_cod_comuna);
+        commit;
+    end loop;
+    
+    close l_cur_comuna;
+end;
+//
+
+create 
+-- definer = jnavarro 
+procedure calcula_avaluo_exento(
+    p_id_proceso int,
+    p_cod_comuna varchar(5)
+) modifies sql data
+proc_label:
+begin
+    if tarea_cerrada(p_id_proceso, p_cod_comuna, 'calcula_avaluo_exento') then
+        leave proc_label;
+    end if;
+
+    call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_avaluo_exento');
+
+    insert into predio_avaluo_exento(
+           id_proceso,
+           rol,
+           avaluo_exento,
+           avaluo_exento_comuna,
+           avaluo_exento_destino,
+           avaluo_exento_factor,
+           avaluo_exento_partes,
+           avaluo_exento_plenos_derechos)
+
+    select s.id,
+           p.rol,
+
+           greatest(
+               coalesce(ec.avaluo_exento,  0),
+               coalesce(ed.avaluo_exento,  0),
+               coalesce(ef.avaluo_exento,  0),
+               coalesce(epa.avaluo_exento, 0),
+               coalesce(epd.avaluo_exento, 0)
+           ),
+
+           ec.avaluo_exento,
+           ed.avaluo_exento,
+           ef.avaluo_exento,
+           epa.avaluo_exento,
+           epd.avaluo_exento
+      from proceso s
+      join predio p
+            on p.id_proceso = s.id_catastro
+           and p.cod_comuna = p_cod_comuna
+      join predio_avaluo a
+            on a.id_proceso = s.id
+           and a.rol = p.rol
+      left join predio_exencion_comuna ec
+            on ec.id_proceso = s.id
+           and ec.rol = p.rol 
+      left join predio_exencion_destino ed
+            on ed.id_proceso = s.id
+           and ed.rol = p.rol 
+      left join predio_exencion_factor ef
+            on ef.id_proceso = s.id
+           and ef.rol = p.rol 
+      left join predio_exencion_partes epa
+            on epa.id_proceso = s.id
+           and epa.rol = p.rol 
+      left join predio_exencion_plenos_derechos epd
+            on epd.id_proceso = s.id
+           and epd.rol = p.rol 
+     where s.id = p_id_proceso
+       and coalesce(ec.avaluo_exento,
+                    ed.avaluo_exento,
+                    ef.avaluo_exento,
+                    epa.avaluo_exento,
+                    epd.avaluo_exento) > 0;
+
+    call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_avaluo_exento');   
+end;
+//
+
+delimiter ;
