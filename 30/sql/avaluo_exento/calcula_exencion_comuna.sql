@@ -78,8 +78,7 @@ begin
            and t.desde_avaluo = 0
            and (t.hasta_avaluo is null or t.hasta_avaluo > a.avaluo)
            and t.es_final = 1
-     where p.id_proceso = p_id_proceso
-       and p.cod_comuna = p_cod_comuna;
+     where s.id = p_id_proceso;
 
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_exencion_comuna');   
 end;
