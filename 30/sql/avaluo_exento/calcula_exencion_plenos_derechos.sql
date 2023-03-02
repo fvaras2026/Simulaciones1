@@ -1,0 +1,79 @@
+use avaluo30;
+
+delimiter ;
+drop procedure if exists avaluo30.calcula_exencion_plenos_derechos;
+drop procedure if exists avaluo30.calcula_exencion_plenos_derechos_pais;
+
+delimiter //
+create 
+-- definer = jnavarro 
+procedure calcula_exencion_plenos_derechos_pais(
+    p_id_proceso int
+)
+modifies sql data
+proc_label:
+begin
+    declare l_cod_comuna varchar(5);
+    declare l_done int default false;
+    declare l_cur_comuna cursor for
+     select cod_comuna
+       from comuna
+      order by cod_comuna;
+    declare continue handler for not found set l_done = true;
+
+    open l_cur_comuna;
+    read_loop: loop
+        fetch l_cur_comuna into l_cod_comuna;
+        if l_done then
+            leave read_loop;
+        end if;
+
+        call calcula_exencion_plenos_derechos(p_id_proceso, l_cod_comuna);
+        commit;
+    end loop;
+    
+    close l_cur_comuna;
+end;
+//
+
+create 
+-- definer = jnavarro 
+-- calcula avaluo exento para comuna, con tasa 0
+procedure calcula_exencion_plenos_derechos(
+    p_id_proceso int,
+    p_cod_comuna varchar(5)
+) modifies sql data
+proc_label:
+begin
+    if tarea_cerrada(p_id_proceso, p_cod_comuna, 'calcula_exencion_plenos_derechos') then
+        leave proc_label;
+    end if;
+
+    call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_exencion_plenos_derechos');
+
+    insert into predio_exencion_plenos_derechos(
+           id_proceso,
+           rol,
+           avaluo,
+           avaluo_exento)
+
+    select s.id,
+           p.rol,
+           a.avaluo,
+           a.avaluo
+      from proceso s
+      join predio p
+            on p.id_proceso = s.id_catastro
+           and p.cod_comuna = p_cod_comuna
+           and p.tipo not in ('BC', 'PA')
+      join predio_avaluo a
+            on a.id_proceso = s.id
+           and a.rol = p.rol
+           and a.avaluo <= s.exencion_plenos_derechos
+     where s.id = p_id_proceso;
+
+    call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_exencion_plenos_derechos');   
+end;
+//
+
+delimiter ;

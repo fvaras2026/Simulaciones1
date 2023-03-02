@@ -98,7 +98,7 @@ create table proceso (
     piso_ref decimal(3,0) not null,
     avaluo_total_anterior decimal(20,0),
     avaluo_total decimal(20,0),
-    avaluo_exencion_total decimal(20,0), -- monto para exencion total (plenos derechos), ley 17.235
+    exencion_plenos_derechos decimal(20,0), -- monto para exencion total (plenos derechos), ley 17.235
     tipo_moneda_construccion varchar(2) not null, -- '$', 'UF'
     tipo_moneda_terreno varchar(2) not null, -- '$', 'UF'
     semestre_uf mediumint not null, -- semestre UF utilizada: el programa debe actualizar montos, si difiere de eac.moneda
