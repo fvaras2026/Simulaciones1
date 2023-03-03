@@ -30,7 +30,7 @@ create table contribucion (
     avaluo_exento decimal(20,0) not null,
     cuota_sin_alza_gradual decimal(20,0) not null,
 
-    primary key (id_proceso, rol)    
+    primary key (id_proceso, rol)
 );
 
 create table contribucion_cuota (
@@ -38,10 +38,12 @@ create table contribucion_cuota (
     rol varchar(15) not null,        -- rol cnp
     num_cuota mediumint not null,
 
-    avaluo_exento decimal(20,0) not null,
-    cuota_sin_alza_gradual decimal(20,0) not null,
+    contribucion_neta decimal(20,0),
+    sobretasa decimal(20,0),
+    adicional decimal(20,0),         -- sobretasa adicional, 0.025%
+    cuota_pago decimal(20,0),
 
-    primary key (id_proceso, rol)    
+    primary key (id_proceso, rol, num_cuota)
 );
 
 /*
