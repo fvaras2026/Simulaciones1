@@ -1,4 +1,4 @@
-insert into avaluo30.contribucion_cuota(
+insert into avaluo30.giro_cuota(
        id_proceso,
        rol,
        num_cuota,
@@ -17,7 +17,7 @@ select ca.id,
   join avaluo20.contribucion c on c.id_proceso = s.id_catastro
   cross join avaluo30.v_ultimo_catastro ca;
 
-insert into avaluo30.contribucion_cuota(
+insert into avaluo30.giro_cuota(
        id_proceso,
        rol,
        num_cuota,

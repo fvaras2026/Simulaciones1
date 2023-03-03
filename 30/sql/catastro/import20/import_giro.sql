@@ -1,4 +1,4 @@
-insert into avaluo30.contribucion(
+insert into avaluo30.giro(
        id_proceso,
        rol,
        avaluo,

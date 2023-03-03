@@ -123,6 +123,17 @@ create table proceso (
     unique (eac, origen, simulacion)
 );
 
+create table proceso_giro (
+    id mediumint not null auto_increment,
+
+    -- id proceso avaluo asociado
+    id_proceso mediumint,
+    fecha_proceso datetime not null,
+    moneda_giro mediumint not null,  -- semestre de la moneda a utilizar: 20231, ...
+
+    primary key (id)
+);
+
 create table proceso_tasa (
     id_proceso mediumint not null default -1,
     cod_comuna varchar(5),

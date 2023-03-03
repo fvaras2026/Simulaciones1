@@ -22,7 +22,7 @@ create table bien_comun (
 
 alter table bien_comun add index idx_biencm_predio(id_proceso, rol_predio);
 
-create table contribucion (
+create table giro (
     id_proceso mediumint not null,
     rol varchar(15) not null,        -- rol cnp
 
@@ -33,7 +33,7 @@ create table contribucion (
     primary key (id_proceso, rol)
 );
 
-create table contribucion_cuota (
+create table giro_cuota (
     id_proceso mediumint not null,
     rol varchar(15) not null,        -- rol cnp
     num_cuota mediumint not null,
@@ -46,7 +46,7 @@ create table contribucion_cuota (
     primary key (id_proceso, rol, num_cuota)
 );
 
-create table contribucion_proceso (
+create table giro_proceso (
     id_proceso mediumint not null,
     rol varchar(15) not null,        -- rol cnp
 
