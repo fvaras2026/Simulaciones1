@@ -46,6 +46,15 @@ create table contribucion_cuota (
     primary key (id_proceso, rol, num_cuota)
 );
 
+create table contribucion_proceso (
+    id_proceso mediumint not null,
+    rol varchar(15) not null,        -- rol cnp
+
+    -- pendiente ...
+
+    primary key (id_proceso, rol)
+);
+
 /*
 create table contribucion
 (
