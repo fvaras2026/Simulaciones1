@@ -103,7 +103,7 @@ create table proceso (
     tipo_moneda_terreno varchar(2) not null, -- '$', 'UF'
     semestre_uf mediumint not null, -- semestre UF utilizada: el programa debe actualizar montos, si difiere de eac.moneda
     monto_uf decimal(8,2) not null, 
-    moneda_avaluo mediumint not null, -- semestre de la moneda a utilizar: 20231, ...
+    moneda_giro mediumint not null, -- semestre de la moneda a utilizar: 20231, ...
     
     procesa_solo_setup decimal(1,0) not null default 0,
     procesa_solo_sne decimal(1,0) not null default 0,
@@ -239,7 +239,7 @@ insert into avaluo30.proceso(
     tipo_moneda_terreno,
     semestre_uf,
     monto_uf,
-    moneda_avaluo,
+    moneda_giro,
     procesa_solo_sne,
     calcula_avaluo_exento_habitacional,
     calcula_factor_frente_fondo
@@ -262,7 +262,7 @@ values(
     '$',       -- tipo moneda terreno
     20212,     -- semestre UF
     29766.28,  -- monto UF
-    20231,     -- moneda proceso
+    20231,     -- moneda giro
     1,         -- procesa solo SNE
     0,         -- calcula avaluo exento habitacional
     0          -- calcula coef frente fondo

@@ -8,7 +8,7 @@ select concat(
            lpad(cast(round(coalesce(lin.factor_corrector_terreno, 1) * 100) as char), 4, '0'),
            lpad(cast(round(coalesce(lin.superficie, 0) * 100) as char), 12, '0'),
            lpad(cast(coalesce(lin.fondo, 0) as char), 9, '0'),
-           lpad(cast(round(coalesce(cam.factor_actualizacion, 1) * coalesce(lin.avaluo, 0)) as char), 9, '0'),
+           lpad(cast(round(coalesce(cam.factor_actualizacion, 1) * coalesce(lin.avaluo, 0)) as char), 15, '0'),
            lpad(cast(round(coalesce(lin.factor_superficie, 1) * 100) as char), 3, '0'),
            lpad(cast(round(coalesce(lin.factor_frente_fondo, 1) * 100) as char), 3, '0'),
            lpad(cast(round(coalesce(lin.factor_altura, 1) * 100) as char), 3, '0'),

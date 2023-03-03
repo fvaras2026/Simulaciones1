@@ -46,11 +46,17 @@ create table giro_cuota (
     primary key (id_proceso, rol, num_cuota)
 );
 
-create table giro_proceso (
+create table giro_contribucion (
     id_proceso mediumint not null,
     rol varchar(15) not null,        -- rol cnp
 
-    -- pendiente ...
+    -- valores ajustados a la moneda de giro
+    avaluo_anterior decimal(20,0) not null,
+    avaluo_exento_anterior decimal(20,0) not null,
+    cuota_comparacion decimal(20,0) not null,
+    avaluo decimal(20,0) not null,
+    avaluo_exento decimal(20,0) not null,
+    cuota_sin_alza_gradual decimal(20,0) not null,
 
     primary key (id_proceso, rol)
 );
@@ -594,7 +600,6 @@ create table predio (
     ano_vigencia_desde decimal(4,0),
     ano_vigencia_hasta decimal(4,0),
     piso_maximo decimal(3,0),
-    avaluo_global decimal(20,0),
     cod_exencion1 varchar(5),
     ano_exencion1 decimal(4,0),
     factor_exencion1 decimal(10,6),
@@ -602,6 +607,13 @@ create table predio (
     ano_exencion2 decimal(4,0),
     factor_exencion2 decimal(10,6),
     otro varchar(4),
+    
+    -- datos de avaluo para catastro
+    avaluo_terreno decimal(20,0),
+    avaluo_construccion decimal(20,0),
+    avaluo_global decimal(20,0),
+    avaluo decimal(20,0),
+    avaluo_exento decimal(20,0),
     
     primary key (id_proceso, rol)
 );

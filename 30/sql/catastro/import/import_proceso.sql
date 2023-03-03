@@ -24,7 +24,7 @@ ignore 1 rows
        -- tipo_moneda_terreno, (en version 2.0 no esta en el export)
        monto_uf, 
        semestre_uf, 
-       moneda_avaluo, 
+       moneda_giro, 
        procesa_solo_setup, 
        procesa_solo_sne, 
        usa_datos_catastro, 
