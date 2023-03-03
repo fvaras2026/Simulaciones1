@@ -249,11 +249,11 @@ begin
            cuota_sin_alza_gradual)
     select p_id_proceso,
            p.rol,
-           p.avaluo                 * coalesce(cmvd.factor_actualizacion, 1) * coalesce(cmdg.factor_actualizacion, 1),
-           p.avaluo_exento          * coalesce(cmvd.factor_actualizacion, 1) * coalesce(cmdg.factor_actualizacion, 1),
-           c.cuota_sin_alza_gradual * coalesce(cmgg.factor_actualizacion, 1),
-           a.avaluo                 * coalesce(cmdg.factor_actualizacion, 1),
-           ae.avaluo_exento         * coalesce(cmdg.factor_actualizacion, 1),
+           p.avaluo                      * coalesce(cmvd.factor_actualizacion, 1) * coalesce(cmdg.factor_actualizacion, 1),
+           coalesce(p.avaluo_exento, 0)  * coalesce(cmvd.factor_actualizacion, 1) * coalesce(cmdg.factor_actualizacion, 1),
+           c.cuota_sin_alza_gradual      * coalesce(cmgg.factor_actualizacion, 1),
+           a.avaluo                      * coalesce(cmdg.factor_actualizacion, 1),
+           coalesce(ae.avaluo_exento, 0) * coalesce(cmdg.factor_actualizacion, 1),
            0 -- cuota sin alza gradual, por ahora no lo calculamos
       from proceso s
       join proceso sc
@@ -265,13 +265,13 @@ begin
       join predio_avaluo a
             on a.id_proceso = coalesce(s.id_proceso_avaluo, s.id)
            and a.rol = p.rol
-      join predio_avaluo_exento ae
-            on ae.id_proceso = coalesce(s.id_proceso_avaluo, s.id)
-           and ae.rol = p.rol
       join eac e
             on e.eac = s.eac
       join eac eb
             on eb.eac = p.eac_base
+      left join predio_avaluo_exento ae
+            on ae.id_proceso = coalesce(s.id_proceso_avaluo, s.id)
+           and ae.rol = p.rol
       left join giro c
             on c.id_proceso = s.id_catastro
            and c.rol = p.rol
