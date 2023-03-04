@@ -22,6 +22,7 @@ create table bien_comun (
 
 alter table bien_comun add index idx_biencm_predio(id_proceso, rol_predio);
 
+-- TODO: rename -> cat_giro
 create table giro (
     id_proceso mediumint not null,
     rol varchar(15) not null,        -- rol cnp
@@ -33,6 +34,7 @@ create table giro (
     primary key (id_proceso, rol)
 );
 
+-- TODO: rename -> cat_giro_cuota
 create table giro_cuota (
     id_proceso mediumint not null,
     rol varchar(15) not null,        -- rol cnp
@@ -46,20 +48,37 @@ create table giro_cuota (
     primary key (id_proceso, rol, num_cuota)
 );
 
+-- TODO: rename -> giro
+-- valores ajustados a la moneda de giro
 create table giro_contribucion (
     id_proceso mediumint not null,
     rol varchar(15) not null,        -- rol cnp
 
-    -- valores ajustados a la moneda de giro
     avaluo_anterior decimal(20,0) not null,
     avaluo_exento_anterior decimal(20,0) not null,
     cuota_comparacion decimal(20,0) not null,
     avaluo decimal(20,0) not null,
     avaluo_exento decimal(20,0) not null,
-    cuota_sin_alza_gradual decimal(20,0) not null,
+
+    piso_avaluo_tasa1 decimal(20,0),
+    tasa1 decimal(5,3),
+    piso_avaluo_tasa2 decimal(20,0),
+    tasa2 decimal(5,3),
 
     primary key (id_proceso, rol)
 );
+
+create table giro_cuota_sag_partes (
+    id_proceso mediumint not null,
+    rol varchar(15) not null,        -- rol cnp
+
+    -- valores ajustados a la moneda de giro
+    parte1 decimal(20,0) not null,
+    parte2 decimal(20,0) not null,
+
+    primary key (id_proceso, rol)
+);
+
 
 /*
 create table contribucion
@@ -402,6 +421,7 @@ alter table contribucion
     ;
 */
 
+-- TODO: rename -> cat_linea
 create table linea (
     id_proceso mediumint not null default -1,
     eac_base varchar(10) not null,
@@ -450,6 +470,7 @@ alter table linea
 alter table linea add index idx_linea_cmn(id_proceso, cod_comuna);
 alter table linea add index idx_linea_cmncnp(id_proceso, cod_comuna_cnp);
 
+-- TODO: rename -> linea
 create table linea_proceso (
     id_proceso mediumint not null,
     rol varchar(15) not null,        -- rol cnp
@@ -570,6 +591,7 @@ alter table linea_avaluo
     add tipo_construccion decimal(1,0) as (case when tipo = 'CO' then 1 else 0 end), 
     add tipo_terreno decimal(1,0) as (case when tipo in ('TA','TN') then 1 else 0 end);
 
+-- TODO: rename -> cat_predio
 create table predio (
     id_proceso mediumint not null default -1,
     rol varchar(15) not null,        -- rol cnp
@@ -666,6 +688,7 @@ alter table predio add index idx_predio_cmncnp(id_proceso, cod_comuna_cnp);
 alter table predio add index idx_predio_tipcmn(id_proceso, tipo, cod_comuna_cnp);
 -- tal vez se pueda eliminar idx_predio_cmncnp, no me queda claro que se este usando
 
+-- TODO: rename -> predio
 create table predio_proceso (
     id_proceso mediumint not null,
     rol varchar(15) not null,        -- rol cnp

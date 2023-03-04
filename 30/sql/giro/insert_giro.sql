@@ -241,20 +241,43 @@ begin
     insert into giro_contribucion(
            id_proceso,
            rol,
+
            avaluo_anterior,
            avaluo_exento_anterior,
            cuota_comparacion,
            avaluo,
            avaluo_exento,
-           cuota_sin_alza_gradual)
+
+           piso_avaluo_tasa1,
+           tasa1,
+           piso_avaluo_tasa2,
+           tasa2)
     select p_id_proceso,
            p.rol,
+
            p.avaluo                      * coalesce(cmvd.factor_actualizacion, 1) * coalesce(cmdg.factor_actualizacion, 1),
            coalesce(p.avaluo_exento, 0)  * coalesce(cmvd.factor_actualizacion, 1) * coalesce(cmdg.factor_actualizacion, 1),
            c.cuota_sin_alza_gradual      * coalesce(cmgg.factor_actualizacion, 1),
            a.avaluo                      * coalesce(cmdg.factor_actualizacion, 1),
            coalesce(ae.avaluo_exento, 0) * coalesce(cmdg.factor_actualizacion, 1),
-           0 -- cuota sin alza gradual, por ahora no lo calculamos
+
+           case when tc.id_proceso is not null then tc.avaluo1
+                when td.id_proceso is not null then td.avaluo1
+                else                                t.avaluo1
+           end,
+           case when tc.id_proceso is not null then tc.tasa1
+                when td.id_proceso is not null then td.tasa1
+                else                                t.tasa1
+           end,
+           case when tc.id_proceso is not null then tc.avaluo2
+                when td.id_proceso is not null then td.avaluo2
+                else                                t.avaluo2
+           end,
+           case when tc.id_proceso is not null then tc.tasa2
+                when td.id_proceso is not null then td.tasa2
+                else                                t.tasa2
+           end
+
       from proceso s
       join proceso sc
             on sc.id = s.id_catastro
@@ -285,6 +308,22 @@ begin
       left join cambio_moneda cmgg -- cambio moneda desde giro catastro a moneda giro
             on cmgg.moneda1 = sc.moneda_giro
            and cmgg.moneda2 = s.moneda_giro
+
+      left join proceso_tasa_2 tc
+            on tc.id_proceso = s.id
+           and tc.es_final = 1
+           and tc.cod_comuna = p.cod_comuna
+           and tc.cod_destino is null
+      left join proceso_tasa_2 td
+            on td.id_proceso = s.id
+           and td.es_final = 1
+           and td.cod_comuna is null
+           and td.cod_destino = p.cod_destino
+      left join proceso_tasa_2 t
+            on t.id_proceso = s.id
+           and t.es_final = 1
+           and t.cod_comuna is null
+           and t.cod_destino is null
 
      where s.id = p_id_proceso;
     
