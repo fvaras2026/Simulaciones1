@@ -4,7 +4,10 @@ select concat(
            pre.manzana,
            pre.num_predio,
            rpad(substr(cmn.nombre_comuna, 1, 40), 40, ' '),
-           rpad(substr(coalesce(prc.propietario, ' '), 1, 40), 40, ' '),
+           case when trim(coalesce(prc.propietario, '')) = '' or trim(prc.propietario) like '---%---'
+               then rpad('NO REGISTRADO', 40, ' ')
+               else rpad(substr(coalesce(prc.propietario, ' '), 1, 40), 40, ' ')
+           end,
            rpad(coalesce(pre.cod_destino, ' '), 2, ' '),
            rpad(substr(coalesce(dst.descripcion, ' '), 1, 25), 25, ' '),
            lpad(substr(coalesce(prc.rut_propietario_num, '0'), 1, 9), 9, '0'),
@@ -64,7 +67,10 @@ select concat(
            par.manzana,
            par.num_predio,
            rpad(substr(cmn.nombre_comuna, 1, 40), 40, ' '),
-           rpad(substr(coalesce(prc.propietario, ' '), 1, 40), 40, ' '),
+           case when trim(coalesce(prc.propietario, '')) = '' or trim(prc.propietario) like '---%---'
+               then rpad('NO REGISTRADO', 40, ' ')
+               else rpad(substr(coalesce(prc.propietario, ' '), 1, 40), 40, ' ')
+           end,
            rpad(coalesce(par.cod_destino, ' '), 2, ' '),
            rpad(substr(coalesce(dst.descripcion, ' '), 1, 25), 25, ' '),
            lpad(substr(coalesce(prc.rut_propietario_num, '0'), 1, 9), 9, '0'),
