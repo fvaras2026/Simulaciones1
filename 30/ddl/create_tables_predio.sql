@@ -75,7 +75,15 @@ create table giro_sag_partes (
 
     -- valores ajustados a la moneda de giro
     parte1 decimal(20,0) not null,
-    parte2 decimal(20,0) not null,
+    parte2 decimal(20,0),
+
+    tasa1 decimal(5,3) not null,
+    tasa2 decimal(5,3),
+
+    cuota_anual decimal(20,0) as (
+        0.01 -- 0.01 porque las tasas son porcentuales
+        * (coalesce(tasa1 * parte1, 0) + 
+           coalesce(tasa2 * parte2, 0))),
 
     primary key (id_proceso, rol)
 );

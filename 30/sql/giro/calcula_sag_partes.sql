@@ -1,8 +1,6 @@
 use avaluo30;
 
 delimiter ;
-drop procedure if exists avaluo30.calcula_cuota_sag_partes;
-drop procedure if exists avaluo30.calcula_cuota_sag_partes_pais;
 drop procedure if exists avaluo30.calcula_sag_partes;
 drop procedure if exists avaluo30.calcula_sag_partes_pais;
 
@@ -103,33 +101,28 @@ begin
            id_proceso,
            rol,
            parte1,
-           parte2)
+           parte2,
+           tasa1,
+           tasa2)
     select p_id_proceso,
            p.rol,
            -- si piso_avaluo_tasa2 is null -> parte1 = max(0, avaluo_total - max(avaluo_exento, piso_avaluo_tasa1))
            greatest(0,
-                    least(s.avaluo, coalesce(piso_avaluo_tasa2, a.avaluo))
-                    - greatest(ae.avaluo_exento, coalesce(piso_avaluo_tasa1, 0))),
+                    least(g.avaluo, coalesce(g.piso_avaluo_tasa2, g.avaluo))
+                    - greatest(coalesce(g.avaluo_exento, 0), coalesce(g.piso_avaluo_tasa1, 0))),
            -- si piso_avaluo_tasa2 is null -> parte2 = max(0, avaluo_total - avaluo_total) = 0
            greatest(0,
-                    a.avaluo
-                    - greatest(ae.avaluo_exento, coalesce(piso_avaluo_tasa2, a.avaluo)))
+                    g.avaluo
+                    - greatest(coalesce(g.avaluo_exento, 0), coalesce(g.piso_avaluo_tasa2, g.avaluo))),
+           g.tasa1,
+           g.tasa2
       from proceso s
-      join proceso sc
-            on sc.id = s.id_catastro
       join predio p
             on p.id_proceso = coalesce(s.id_proceso_avaluo, s.id)
            and p.cod_comuna = p_cod_comuna 
-      join predio_avaluo a
-            on a.id_proceso = p.id_proceso
-           and a.rol = p.rol
       join giro g
             on g.id_proceso = s.id
            and g.rol = p.rol
-      left join predio_avaluo_exento ae
-            on ae.id_proceso = coalesce(s.id_proceso_avaluo, s.id)
-           and ae.rol = p.rol
-
      where s.id = p_id_proceso;
     
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_sag_partes');

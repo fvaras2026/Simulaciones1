@@ -140,21 +140,33 @@ begin
            id_proceso,
            cod_comuna,
            cod_destino,
+           es_final,
            avaluo1,
            tasa1,
            avaluo2,
            tasa2,
-           es_final)
-    select p_id_proceso_giro,
-           cod_comuna,
-           cod_destino,
-           avaluo1,
-           case when tasa1 > 0 then p_tasa else 0 end,
-           avaluo2,
-           case when tasa2 > 0 then p_tasa else 0 end,
-           es_final
-      from proceso_tasa_2
-     where id_proceso = p_id_proceso;
+           descripcion)
+    select p1.id_proceso,
+           p1.cod_comuna,
+           p1.cod_destino,
+           p1.es_final,
+           p1.desde_avaluo avaluo1,
+           p1.tasa tasa1,
+           p1.hasta_avaluo avaluo2,
+           p2.tasa tasa2,
+           p1.descripcion
+      from proceso_tasa p1
+      left join proceso_tasa p2
+            on p2.id_proceso = p1.id_proceso
+           and p2.es_final = 1
+           and coalesce(p2.cod_comuna, '_') = coalesce(p1.cod_comuna, '_')
+           and coalesce(p2.cod_destino, '_') = coalesce(p1.cod_destino, '_')
+           and p2.desde_avaluo = p1.hasta_avaluo
+     where p1.id_proceso = p_id_proceso
+       and p1.es_final = 1 
+       and (p1.hasta_avaluo is null or p1.tasa > 0)                 -- descarta tramo habitacional con tasa 0
+       and (p1.cod_destino is null or p1.hasta_avaluo is not null); -- descarta tramo habitacional max
+
 end;
 //
 
