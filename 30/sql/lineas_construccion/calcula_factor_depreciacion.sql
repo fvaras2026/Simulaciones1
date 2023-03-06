@@ -146,10 +146,10 @@ begin
       from proceso s
       join eac
             on eac.eac = s.eac
-      join linea_proceso lin
+      join linea lin
             on lin.id_proceso = s.id
            and lin.tipo_construccion = 1
-      join linea lic
+      join cat_linea lic
             on lic.id_proceso = s.id_catastro
            and lic.rol = lin.rol
            and lic.tipo = lin.tipo

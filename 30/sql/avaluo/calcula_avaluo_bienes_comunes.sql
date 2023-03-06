@@ -62,7 +62,7 @@ begin
            count(*),
            sum(truncate(b.avaluo * c.factor_prorrateo, 0))
       from proceso s
-      join predio pp
+      join cat_predio pp
             on pp.id_proceso = s.id_catastro
            and pp.cod_comuna = p_cod_comuna
            and pp.tiene_bien_comun = 1
@@ -93,18 +93,20 @@ begin
 
     select sum(truncate(coalesce(b.avaluo_total, 0) * c.factor_prorrateo, 0))
       into l_avaluo
-      from predio p
+      from proceso s
+      join cat_predio p
+            on p.id_proceso = coalesce(s.id_catastro, s.id)
+           and p.rol = p_rol
+           and p.tiene_bien_comun = 1
+           and p.tipo != 'BC' -- para evitar errores en catastro (un bien comun no tiene bienes comunes)
       join bien_comun c
-            on c.id_proceso = p_id_proceso
+            on c.id_proceso = p.id_proceso
            and c.rol_predio = p_rol
-      join predio b
-            on b.id_proceso = p_id_proceso
+      join cat_predio b
+            on b.id_proceso = p.id_proceso
            and b.rol = c.rol_bien_comun
            and b.tipo = 'BC'
-     where p.id_proceso = p_id_proceso
-       and p.rol = p_rol
-       and p.tiene_bien_comun = 1
-       and p.tipo != 'BC'; -- para evitar errores en catastro (un bien comun no tiene bienes comunes)
+     where s.id = p_id_proceso;
 
     return l_avaluo;
 end;

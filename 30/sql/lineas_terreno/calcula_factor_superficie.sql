@@ -108,10 +108,10 @@ begin
            'SUPER',
            round(fsu.suma / pre.superficie_agregada, 2)
       from proceso s
-      join linea_proceso lin
+      join linea lin
             on lin.id_proceso = s.id
            and lin.tipo_terreno = 1
-      join predio pre
+      join cat_predio pre
             on pre.id_proceso = s.id_catastro
            and pre.cod_comuna = p_cod_comuna 
            and pre.rol = lin.rol
@@ -121,10 +121,10 @@ begin
                    l.num_linea,
                    sum(f.factor * (least(coalesce(f.superficie_hasta, p.superficie_agregada), p.superficie_agregada) - f.superficie_desde + 1)) suma
               from proceso s
-              join linea_proceso l
+              join linea l
                     on l.id_proceso = s.id
                    and l.tipo_terreno = 1
-              join predio p
+              join cat_predio p
                     on p.id_proceso = s.id_catastro
                    and p.cod_comuna = p_cod_comuna 
                    and p.rol = l.rol
@@ -194,12 +194,12 @@ begin
     select round(fsu.suma / pre.superficie_agregada, 2)
       into l_factor
       from proceso s
-      join linea_proceso lin
+      join linea lin
             on lin.id_proceso = s.id
            and lin.rol = p_rol
            and lin.tipo_terreno = 1
            and lin.num_linea = p_num_linea
-      join predio pre
+      join cat_predio pre
             on pre.id_proceso = s.id_catastro
            and pre.rol = lin.rol
            and pre.tipo != 'BC'
@@ -208,12 +208,12 @@ begin
                    l.num_linea,
                    sum(f.factor * (least(coalesce(f.superficie_hasta, p.superficie_agregada), p.superficie_agregada) - f.superficie_desde + 1)) suma
               from proceso s
-              join linea_proceso l
+              join linea l
                     on l.id_proceso = s.id
                    and l.rol = p_rol
                    and l.tipo_terreno = 1
                    and l.num_linea = p_num_linea
-              join predio p
+              join cat_predio p
                     on p.id_proceso = s.id_catastro
                    and p.rol = l.rol
               join factor_superficie f

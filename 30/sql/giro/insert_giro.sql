@@ -238,7 +238,7 @@ begin
      where s.id = p_id_proceso;
     */
     
-    insert into giro_contribucion(
+    insert into giro(
            id_proceso,
            rol,
 
@@ -281,7 +281,7 @@ begin
       from proceso s
       join proceso sc
             on sc.id = s.id_catastro
-      join predio p
+      join cat_predio p
             on p.id_proceso = s.id_catastro
            and p.cod_comuna = p_cod_comuna
            and p.tipo not in ('BC', 'PA')
@@ -295,7 +295,7 @@ begin
       left join predio_avaluo_exento ae
             on ae.id_proceso = coalesce(s.id_proceso_avaluo, s.id)
            and ae.rol = p.rol
-      left join giro c
+      left join cat_giro c
             on c.id_proceso = s.id_catastro
            and c.rol = p.rol
 

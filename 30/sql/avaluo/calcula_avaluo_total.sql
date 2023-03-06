@@ -90,14 +90,14 @@ begin
            + coalesce(avp.avaluo, 0)
            
       from proceso s
-      join predio p
+      join cat_predio p
             on p.id_proceso = s.id_catastro
            and p.cod_comuna = p_cod_comuna
       join eac_base e 
             on e.id_proceso = s.id
            and e.eac_base = p.eac_base
            and e.procesar = 1
-      join predio_proceso pp
+      join predio pp
             on pp.id_proceso = s.id
            and pp.rol = p.rol
       left join predio_avaluo_lineas avl

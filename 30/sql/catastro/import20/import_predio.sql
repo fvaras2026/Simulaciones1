@@ -1,4 +1,4 @@
-insert into avaluo30.predio(
+insert into avaluo30.cat_predio(
        id_proceso,
        rol,
        cod_comuna,

@@ -77,17 +77,17 @@ begin
            'FREFO',
            round(fff.factor, 2)
       from proceso s
-      join linea_proceso lin
+      join linea lin
             on lin.id_proceso = s.id
            and lin.tipo_terreno = 1
            and lin.frente is not null
            -- and lin.frente > 0
-      join linea lic
+      join cat_linea lic
             on lic.id_proceso = s.id_catastro
            and lic.rol = lin.rol
            and lic.tipo = lin.tipo
            and lic.num_linea = lin.num_linea
-      join predio pre
+      join cat_predio pre
             on pre.id_proceso = s.id_catastro
            and pre.cod_comuna = p_cod_comuna
            and pre.rol = lin.rol
@@ -105,7 +105,7 @@ begin
            and aho.cod_ah = lin.cod_ah
 
       -- otras lineas de terreno, para verificar que no haya
-      left join linea_proceso lin2
+      left join linea lin2
             on lin2.id_proceso = s.id
            and lin2.rol = lin.rol
            and lin2.tipo_terreno = 1
@@ -141,14 +141,14 @@ begin
     select fff.factor
       into l_factor
       from proceso s
-      join linea lin
+      join cat_linea lin
             on lin.id_proceso = s.id_catastro
            and lin.rol = p_rol
            and lin.tipo_terreno = 1
            and lin.num_linea = p_linea
            and lin.frente is not null
            -- and lin.frente > 0
-      join predio pre
+      join cat_predio pre
             on pre.id_proceso = lin.id_proceso
            and pre.rol = lin.rol
            and pre.tipo not in ('BC', 'PA', 'RP')
@@ -165,8 +165,8 @@ begin
            and aho.cod_ah = lin.cod_ah
 
       -- otras lineas de terreno, para verificar que no haya
-      left join linea lin2
-            on lin2.id_proceso = lin.id_proceso
+      left join cat_linea lin2
+            on lin2.id_proceso = lin.id_catastro
            and lin2.rol = lin.rol
            and lin2.tipo_terreno = 1
            and lin2.num_linea != lin.num_linea

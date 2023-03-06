@@ -57,7 +57,7 @@ begin
     
     call inicia_tarea(p_id_proceso, p_cod_comuna, 'reav_ins_predios, insert 1');
 
-    insert into predio_proceso(
+    insert into predio(
            id_proceso,
            rol,
            tipo,
@@ -70,7 +70,7 @@ begin
            p.cod_comuna,
            coalesce(u.cod_ubicacion, p.cod_ubicacion)
       from proceso r -- simulacion reavaluo
-      join predio p
+      join cat_predio p
             on p.id_proceso = r.id_catastro
            and p.cod_comuna = p_cod_comuna
            and p.tipo <> 'PA'
@@ -93,7 +93,7 @@ begin
     
     call inicia_tarea(p_id_proceso, p_cod_comuna, 'reav_ins_predios, insert 2');
 
-    insert into predio_proceso(
+    insert into predio(
            id_proceso,
            rol,
            tipo,
@@ -106,7 +106,7 @@ begin
            p.cod_comuna,
            coalesce(u.cod_ubicacion, p.cod_ubicacion)
       from proceso r -- simulacion reavaluo
-      join predio p
+      join cat_predio p
             on p.id_proceso = r.id_catastro
            and p.cod_comuna = p_cod_comuna
            and p.tipo = 'PA'

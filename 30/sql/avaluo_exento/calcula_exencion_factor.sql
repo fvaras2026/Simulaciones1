@@ -74,7 +74,7 @@ begin
       from proceso s
       join eac 
             on eac.eac = s.eac
-      join predio p
+      join cat_predio p
             on p.id_proceso = s.id_catastro
            and p.cod_comuna = p_cod_comuna
       join predio_avaluo a

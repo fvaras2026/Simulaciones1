@@ -63,11 +63,11 @@ begin
            sum(av.avaluo_terreno),
            sum(av.avaluo_construccion)
       from proceso s
-      join predio pp
+      join cat_predio pp
             on pp.id_proceso = s.id_catastro
            and pp.cod_comuna = p_cod_comuna
            and pp.tipo = 'RP' -- para evitar errores en catastro
-      join predio ph
+      join cat_predio ph
             on ph.id_proceso = s.id_catastro
            and ph.rol_padre = pp.rol
            and ph.tipo = 'PA'

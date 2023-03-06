@@ -12,6 +12,7 @@ source sql/avaluo_exento/calcula_exencion_partes.sql;
 source sql/avaluo_exento/calcula_exencion_plenos_derechos.sql;
 source sql/general/comuna_por_procesar.sql;
 source sql/general/tareas.sql;
+source sql/giro/calcula_sag_partes.sql;
 source sql/giro/insert_giro.sql;
 source sql/giro/main_giro.sql;
 source sql/lineas_construccion/calcula_avaluo_construccion.sql;

@@ -22,7 +22,7 @@ begin
 
     call inicia_tarea(p_id_proceso, p_cod_comuna, 'reav_ins_lineas');
 
-    insert into linea_proceso(
+    insert into linea(
            id_proceso,
            rol,
            tipo,
@@ -56,10 +56,10 @@ begin
            coc.factor
 
       from proceso s
-      join predio_proceso p
+      join predio p
             on p.id_proceso = s.id
            and p.cod_comuna = p_cod_comuna
-      join linea l
+      join cat_linea l
             on l.id_proceso = s.id_catastro
            and l.rol = p.rol
 

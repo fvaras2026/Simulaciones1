@@ -94,10 +94,10 @@ begin
              as valor_unitario
 
       from proceso s
-      join linea_proceso lin
+      join linea lin
             on lin.id_proceso = s.id
            and lin.tipo_construccion = 1
-      join linea lic
+      join cat_linea lic
             on lic.id_proceso = s.id_catastro
            and lic.rol = lin.rol
            and lic.tipo = lin.tipo
@@ -107,7 +107,7 @@ begin
       join calidad cal
             on cal.id_proceso = p_id_proceso
            -- por ahora la calidad se toma desde catastro,
-           -- en adelante podria ser desde parametros (linea_proceso) 
+           -- en adelante podria ser desde parametros (linea) 
            and cal.cod_clase = lic.cod_clase
            and cal.calidad = lic.calidad
 
@@ -160,10 +160,10 @@ begin
       from proceso s
       join eac
             on eac.eac = s.eac  
-      join linea_proceso lin
+      join linea lin
             on lin.id_proceso = s.id
            and lin.tipo_construccion = 1
-      join linea lic
+      join cat_linea lic
             on lic.id_proceso = s.id_catastro
            and lic.rol = lin.rol
            and lic.tipo = lin.tipo

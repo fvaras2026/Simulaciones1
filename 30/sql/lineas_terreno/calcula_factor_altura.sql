@@ -75,15 +75,15 @@ begin
            'ALTRA',
            round(fal_aho.factor, 2)
       from proceso s
-      join linea_proceso lin
+      join linea lin
             on lin.id_proceso = s.id
            and lin.tipo_terreno = 1
-      join linea lic
+      join cat_linea lic
             on lic.id_proceso = s.id_catastro
            and lic.rol = lin.rol
            and lic.tipo = lin.tipo
            and lic.num_linea = lin.num_linea
-      join predio pre
+      join cat_predio pre
             on pre.id_proceso = s.id_catastro
            and pre.cod_comuna = p_cod_comuna 
            and pre.rol = lin.rol
@@ -111,10 +111,10 @@ begin
     select fal_aho.factor
       into l_factor
       from proceso s
-      join linea lin
+      join cat_linea lin
             on lin.id_proceso = s.id_catastro
            and lin.tipo_terreno = 1
-      join predio pre
+      join cat_predio pre
             on pre.id_proceso = lin.id_proceso
            and pre.rol = lin.rol
       join factor_altura fal_aho -- factor de altura configurado a nivel de area homogenea

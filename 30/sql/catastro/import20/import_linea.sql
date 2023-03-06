@@ -1,4 +1,4 @@
-insert into avaluo30.linea(
+insert into avaluo30.cat_linea(
     id_proceso,
     eac_base,
     rol,

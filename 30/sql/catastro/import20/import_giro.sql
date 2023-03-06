@@ -1,4 +1,4 @@
-insert into avaluo30.giro(
+insert into avaluo30.cat_giro(
        id_proceso,
        rol,
        avaluo,

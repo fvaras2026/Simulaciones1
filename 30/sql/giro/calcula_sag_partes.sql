@@ -3,11 +3,13 @@ use avaluo30;
 delimiter ;
 drop procedure if exists avaluo30.calcula_cuota_sag_partes;
 drop procedure if exists avaluo30.calcula_cuota_sag_partes_pais;
+drop procedure if exists avaluo30.calcula_sag_partes;
+drop procedure if exists avaluo30.calcula_sag_partes_pais;
 
 delimiter //
 create 
 -- definer = jnavarro 
-procedure calcula_cuota_sag_partes_pais(
+procedure calcula_sag_partes_pais(
     p_id_proceso int
 )
 modifies sql data
@@ -21,11 +23,11 @@ begin
       order by cod_comuna;
     declare continue handler for not found set l_done = true;
 
-    if tarea_cerrada(p_id_proceso, '0', 'calcula_cuota_sag_partes_pais') then
+    if tarea_cerrada(p_id_proceso, '0', 'calcula_sag_partes_pais') then
         leave proc_label;
     end if;
 
-    call inicia_reinicia_tarea(p_id_proceso, '0', 'calcula_cuota_sag_partes_pais');
+    call inicia_reinicia_tarea(p_id_proceso, '0', 'calcula_sag_partes_pais');
 
     -- TODO: averiguar si hay datos en stg_predio_csv,
     --       si fuese asi, invocar a cat_ins_predios_comuna_csv
@@ -41,20 +43,20 @@ begin
             iterate read_loop;
         end if;
 
-        call calcula_cuota_sag_partes(p_id_proceso, l_cod_comuna);
+        call calcula_sag_partes(p_id_proceso, l_cod_comuna);
         commit;
     end loop;
     
     close l_cur_comuna;
 
-    call cierra_tarea(p_id_proceso, '0', 'calcula_cuota_sag_partes_pais');
+    call cierra_tarea(p_id_proceso, '0', 'calcula_sag_partes_pais');
     commit;
 end;
 //
 
 create 
 -- definer = jnavarro 
-procedure calcula_cuota_sag_partes(
+procedure calcula_sag_partes(
     p_id_proceso int,
     p_cod_comuna varchar(5)
 ) modifies sql data
@@ -91,13 +93,13 @@ begin
 
     declare l_cuota int;
 
-    if tarea_cerrada(p_id_proceso, p_cod_comuna, 'calcula_cuota_sag_partes') then
+    if tarea_cerrada(p_id_proceso, p_cod_comuna, 'calcula_sag_partes') then
         leave proc_label;
     end if;
 
-    call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_sag_partes');
+    call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_sag_partes');
 
-    insert into giro_cuota_sag_partes(
+    insert into giro_sag_partes(
            id_proceso,
            rol,
            parte1,
@@ -115,13 +117,13 @@ begin
       from proceso s
       join proceso sc
             on sc.id = s.id_catastro
-      join predio_proceso p
+      join predio p
             on p.id_proceso = coalesce(s.id_proceso_avaluo, s.id)
            and p.cod_comuna = p_cod_comuna 
       join predio_avaluo a
             on a.id_proceso = p.id_proceso
            and a.rol = p.rol
-      join giro_contribucion g
+      join giro g
             on g.id_proceso = s.id
            and g.rol = p.rol
       left join predio_avaluo_exento ae
@@ -130,7 +132,7 @@ begin
 
      where s.id = p_id_proceso;
     
-    call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_sag_partes');
+    call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_sag_partes');
 end;
 //
 

@@ -61,7 +61,7 @@ begin
            a.avaluo,
            a.avaluo
       from proceso s
-      join predio p
+      join cat_predio p
             on p.id_proceso = s.id_catastro
            and p.cod_comuna = p_cod_comuna
            and p.tipo not in ('BC', 'PA')
