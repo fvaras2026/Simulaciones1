@@ -88,6 +88,15 @@ create table giro_sag_partes (
     primary key (id_proceso, rol)
 );
 
+create table giro_cuota_anual (
+    id_proceso mediumint not null,
+    rol varchar(15) not null,        -- rol cnp
+
+    cuota_sag decimal(20,0) not null,
+    
+    
+    primary key (id_proceso, rol)
+);
 
 /*
 create table contribucion
