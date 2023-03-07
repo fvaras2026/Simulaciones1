@@ -107,8 +107,31 @@ create table giro_cuota (
     adicional_bam decimal(20,0),
     sobretasa_bam decimal(20,0),
 
-    ano decimal(4,0) as (ano_eac + truncate((cuota - 1) / 2, 0)),
-    semestre decimal(1,0) as (mod(cuota - 1, 2) + 1),
+    ano decimal(4,0) as (
+        ano_eac + truncate((cuota - 1) / 2, 0)),
+    semestre decimal(1,0) as (
+        mod(cuota - 1, 2) + 1),
+
+    bam_aplica decimal(1,0) as (
+        case
+            when cuota > 1
+                then 0
+            when neta_bam is null and adicional_bam is null and sobretasa_bam is null 
+                then 0
+            when neta_calc + adicional_calc + sobretasa_calc <=
+                 coalesce(neta_bam, 0) + coalesce(adicional_bam, 0) + coalesce(sobretasa_bam, 0) 
+                then 0
+                else 1 
+        end),
+
+    neta decimal(20,0) as (
+        case when bam_aplica = 1 then neta_bam else neta_calc end),
+
+    adicional decimal(20,0) as (
+        case when bam_aplica = 1 then adicional_bam else adicional_calc end),
+
+    sobretasa decimal(20,0) as (
+        case when bam_aplica = 1 then sobretasa_bam else sobretasa_calc end),
 
     primary key (id_proceso, rol, cuota)
 );
