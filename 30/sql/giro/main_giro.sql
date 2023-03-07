@@ -29,8 +29,8 @@ begin
     declare l_id_proceso_giro int;
     
     call insert_proceso_giro(p_id_proceso, p_moneda, p_tasa, l_id_proceso_giro);
-    call insert_giro_pais(l_id_proceso_giro);
-    call insert_sag_partes_pais(l_id_proceso_giro);
+    call calcula_cuota_base_pais(l_id_proceso_giro);
+    call calcula_cuota_sag_pais(l_id_proceso_giro);
 end;
 //
 

@@ -1,13 +1,15 @@
 use avaluo30;
 
 delimiter ;
+drop procedure if exists avaluo30.calcula_cuota_base;
+drop procedure if exists avaluo30.calcula_cuota_base_pais;
 drop procedure if exists avaluo30.insert_giro;
 drop procedure if exists avaluo30.insert_giro_pais;
 
 delimiter //
 create 
 -- definer = jnavarro 
-procedure insert_giro_pais(
+procedure calcula_cuota_base_pais(
     p_id_proceso int
 )
 modifies sql data
@@ -21,11 +23,11 @@ begin
       order by cod_comuna;
     declare continue handler for not found set l_done = true;
 
-    if tarea_cerrada(p_id_proceso, '0', 'insert_giro_pais') then
+    if tarea_cerrada(p_id_proceso, '0', 'calcula_cuota_base_pais') then
         leave proc_label;
     end if;
 
-    call inicia_reinicia_tarea(p_id_proceso, '0', 'insert_giro_pais');
+    call inicia_reinicia_tarea(p_id_proceso, '0', 'calcula_cuota_base_pais');
 
     -- TODO: averiguar si hay datos en stg_predio_csv,
     --       si fuese asi, invocar a cat_ins_predios_comuna_csv
@@ -41,20 +43,20 @@ begin
             iterate read_loop;
         end if;
 
-        call insert_giro(p_id_proceso, l_cod_comuna);
+        call calcula_cuota_base(p_id_proceso, l_cod_comuna);
         commit;
     end loop;
     
     close l_cur_comuna;
 
-    call cierra_tarea(p_id_proceso, '0', 'insert_giro_pais');
+    call cierra_tarea(p_id_proceso, '0', 'calcula_cuota_base_pais');
     commit;
 end;
 //
 
 create 
 -- definer = jnavarro 
-procedure insert_giro(
+procedure calcula_cuota_base(
     p_id_proceso int,
     p_cod_comuna varchar(5)
 ) modifies sql data
@@ -91,11 +93,11 @@ begin
 
     declare l_cuota int;
 
-    if tarea_cerrada(p_id_proceso, p_cod_comuna, 'insert_giro') then
+    if tarea_cerrada(p_id_proceso, p_cod_comuna, 'calcula_cuota_base') then
         leave proc_label;
     end if;
 
-    call inicia_tarea(p_id_proceso, p_cod_comuna, 'insert_giro');
+    call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_base');
 
     /*
     insert into contribucion(
@@ -238,13 +240,15 @@ begin
      where s.id = p_id_proceso;
     */
     
-    insert into giro(
+    insert into giro_cuota_base(
            id_proceso,
            rol,
 
            avaluo_anterior,
            avaluo_exento_anterior,
            cuota_comparacion,
+           cuota_base,
+           
            avaluo,
            avaluo_exento,
 
@@ -252,12 +256,17 @@ begin
            tasa1,
            piso_avaluo_tasa2,
            tasa2)
-    select p_id_proceso,
+    select s.id,
            p.rol,
 
            p.avaluo                      * coalesce(cmvd.factor_actualizacion, 1) * coalesce(cmdg.factor_actualizacion, 1),
            coalesce(p.avaluo_exento, 0)  * coalesce(cmvd.factor_actualizacion, 1) * coalesce(cmdg.factor_actualizacion, 1),
+           -- cuota_comparacion = catastro.cuota_sin_alza_gradual
            c.cuota_sin_alza_gradual      * coalesce(cmgg.factor_actualizacion, 1),
+           -- cuota_base = max(cuota_comparacion, cuota_base_minima)),
+           greatest(c.cuota_sin_alza_gradual * coalesce(cmgg.factor_actualizacion, 1), 
+                    s.cuota_base_minima * coalesce(cmdg.factor_actualizacion, 1)),
+           
            a.avaluo                      * coalesce(cmdg.factor_actualizacion, 1),
            coalesce(ae.avaluo_exento, 0) * coalesce(cmdg.factor_actualizacion, 1),
 
@@ -327,7 +336,7 @@ begin
 
      where s.id = p_id_proceso;
     
-    call cierra_tarea(p_id_proceso, p_cod_comuna, 'insert_giro');
+    call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_base');
 end;
 //
 
