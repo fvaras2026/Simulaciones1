@@ -99,15 +99,17 @@ create table giro_cuota (
     rol varchar(15) not null,
     ano_eac decimal(4,0) not null,
     cuota decimal(3,0) not null,
-    ano decimal(4,0) as (ano_eac + truncate((cuota - 1) / 2, 0)),
-    semestre decimal(1,0) as (mod(cuota - 1, 2) + 1),
     sin_alza_gradual decimal(20,0) not null,
-    neta decimal(20,0) not null,
-    adicional decimal(20,0) not null,
-    sobretasa decimal(20,0) not null,
+    neta_calc decimal(20,0) not null,
+    adicional_calc decimal(20,0) not null,
+    sobretasa_calc decimal(20,0) not null,
     neta_bam decimal(20,0),
     adicional_bam decimal(20,0),
     sobretasa_bam decimal(20,0),
+
+    ano decimal(4,0) as (ano_eac + truncate((cuota - 1) / 2, 0)),
+    semestre decimal(1,0) as (mod(cuota - 1, 2) + 1),
+
     primary key (id_proceso, rol, cuota)
 );
 

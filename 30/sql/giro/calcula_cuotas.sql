@@ -239,31 +239,28 @@ begin
     */
 
 /*
-    add alza_gradual1_aplica decimal(1,0) as (
-        case
-            when es_futuro = 1 then 0
-            when coalesce(cuota_sin_alza_gradual, 0) <= coalesce(cuota_base, 0) * 1.25 then 0 
-            else 1
-        end),
+    add cuota_adicional_anual_base decimal(20,0) as (
+          0.00025            -- factor contribucion adicional
+        * greatest(0, avaluo_total - greatest(avaluo_exento, coalesce(piso_avaluo_tasa2, 0)))),
 
-    add cuota_neta1_calc decimal(20,0) as (
-        case when alza_gradual1_aplica = 1 then coalesce(cuota_base, 0) * 1.25
-             else coalesce(cuota_sin_alza_gradual, 0)
-        end),
-    
-    add cuota_neta1_calc_par decimal(20,0) as (    
-        cuota_neta1_calc + mod(cuota_neta1_calc, 2)),
+    add cuota_adicional_anual decimal(20,0) as (
+        cuota_adicional_anual_base + mod(cuota_adicional_anual_base, 2)),
+
+    add cuota_adicional_calc decimal(20,0) as (
+        0.5 * cuota_adicional_anual), -- 0.5 para llevar el dato a semestre
+
+    add cuota_adicional_calc_par decimal(20,0) as (    
+        cuota_adicional_calc + mod(cuota_adicional_calc, 2)),
 */
-    
     insert into giro_cuota(
            id_proceso,
            rol,
            ano_eac,
            cuota,
            sin_alza_gradual,
-           neta,
-           adicional,
-           sobretasa,
+           neta_calc,
+           adicional_calc,
+           sobretasa_calc,
            neta_bam,
            adicional_bam,
            sobretasa_bam)
@@ -271,12 +268,25 @@ begin
            p.rol,
            eac.ano,
            1,
+           
+           -- cuota sin alza gradual
            sag.cuota_semestral,
+           
+           -- ontribucion neta calculada
            case when cb.es_futuro = 1
                 then round(sag.cuota_semestral / 2) * 2
                 else round(least(sag.cuota_semestral, round(cb.cuota_base * 1.25)) / 2) * 2
            end,
-           0,
+           
+           -- contribucion adicional calculada
+           round(
+               round(
+                   round(
+                       0.00025            -- factor contribucion adicional
+                       * greatest(0, cb.avaluo - greatest(cb.avaluo_exento, coalesce(cb.piso_avaluo_tasa2, 0))))
+                   / 2)                   -- obtiene cuota semestral
+               / 2) * 2,                  -- redondea a par superior
+
            0,
            null,
            null,
