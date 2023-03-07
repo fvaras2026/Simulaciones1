@@ -3,8 +3,6 @@ use avaluo30;
 delimiter ;
 drop procedure if exists avaluo30.calcula_cuota_base;
 drop procedure if exists avaluo30.calcula_cuota_base_pais;
-drop procedure if exists avaluo30.insert_giro;
-drop procedure if exists avaluo30.insert_giro_pais;
 
 delimiter //
 create 
@@ -243,6 +241,7 @@ begin
     insert into giro_cuota_base(
            id_proceso,
            rol,
+           es_futuro,
 
            avaluo_anterior,
            avaluo_exento_anterior,
@@ -258,6 +257,7 @@ begin
            tasa2)
     select s.id,
            p.rol,
+           case when e.ano <= p.ano_vigencia_desde then 1 else 0 end,
 
            p.avaluo                      * coalesce(cmvd.factor_actualizacion, 1) * coalesce(cmdg.factor_actualizacion, 1),
            coalesce(p.avaluo_exento, 0)  * coalesce(cmvd.factor_actualizacion, 1) * coalesce(cmdg.factor_actualizacion, 1),
