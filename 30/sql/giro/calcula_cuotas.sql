@@ -330,6 +330,40 @@ begin
 
      where s.id = p_id_proceso;
     
+    set l_cuota = 2;
+    while l_cuota <= 2 do -- TODO: parametrizar num cuotas
+        insert into giro_cuota (
+               id_proceso,
+               rol,
+               ano_eac,
+               cuota,
+               sin_alza_gradual,
+               neta_calc,
+               adicional_calc,
+               sobretasa_calc)
+        select c.id_proceso,
+               c.rol,
+               c.ano_eac,
+               c.cuota + 1,
+               c.sin_alza_gradual,
+               round(least(c.neta_calc * 1.1, c.sin_alza_gradual) / 2) * 2, 
+               c.adicional_calc,
+               c.sobretasa_calc
+          from proceso s
+          join eac
+                on eac.eac = s.eac
+          join cat_predio p
+                on p.id_proceso = s.id_catastro
+               and p.cod_comuna = p_cod_comuna
+          join giro_cuota c
+                on c.id_proceso = s.id
+               and c.rol = p.rol
+               and c.cuota = l_cuota - 1
+         where s.id = p_id_proceso;
+
+        set l_cuota = l_cuota + 1;
+    end while;
+
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuotas');
 end;
 //
