@@ -10,7 +10,7 @@ create
 function round_par_superior(
     p_num int
 ) returns boolean
-reads sql data
+deterministic
 begin
     return p_num + mod(p_num, 2);
 end;

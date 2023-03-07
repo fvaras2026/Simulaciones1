@@ -69,7 +69,7 @@ create table giro (
     primary key (id_proceso, rol)
 );
 
-create table giro_sag_partes (
+create table giro_cuota_sag (
     id_proceso mediumint not null,
     rol varchar(15) not null,        -- rol cnp
 
@@ -80,21 +80,13 @@ create table giro_sag_partes (
     tasa1 decimal(5,3) not null,
     tasa2 decimal(5,3),
 
-    cuota_anual decimal(20,0) as (
-        0.01 -- 0.01 porque las tasas son porcentuales
-        * (coalesce(tasa1 * parte1, 0) + 
-           coalesce(tasa2 * parte2, 0))),
+    cuota_semestral decimal(20,0) as (
+        round((coalesce(tasa1 * parte1, 0) + 
+               coalesce(tasa2 * parte2, 0))
+              * 0.01 -- 0.01 porque las tasas son porcentuales
+              * 0.5  -- 0.5 para pasar de anual a semestral
+             )),
 
-    primary key (id_proceso, rol)
-);
-
-create table giro_cuota_anual (
-    id_proceso mediumint not null,
-    rol varchar(15) not null,        -- rol cnp
-
-    cuota_sag decimal(20,0) not null,
-    
-    
     primary key (id_proceso, rol)
 );
 

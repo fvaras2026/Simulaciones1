@@ -97,7 +97,7 @@ begin
 
     call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_sag_partes');
 
-    insert into giro_sag_partes(
+    insert into giro_cuota_sag(
            id_proceso,
            rol,
            parte1,
