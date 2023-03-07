@@ -346,7 +346,7 @@ begin
                c.ano_eac,
                c.cuota + 1,
                c.sin_alza_gradual,
-               round(least(c.neta_calc * 1.1, c.sin_alza_gradual) / 2) * 2, 
+               round(least(round(c.neta_calc * 1.1), c.sin_alza_gradual) / 2) * 2, 
                c.adicional_calc,
                c.sobretasa_calc
           from proceso s
