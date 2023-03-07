@@ -666,7 +666,12 @@ create table cat_predio (
     avaluo_global decimal(20,0),
     avaluo decimal(20,0),
     avaluo_exento decimal(20,0),
-    
+
+    anulacion_sobretasa varchar(5),
+    tipo_abandono varchar(5),
+    inicio_sobretasa decimal(5,0),
+    fin_periodo decimal(5,0),
+
     primary key (id_proceso, rol)
 );
 

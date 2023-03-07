@@ -540,15 +540,15 @@ begin
     insert into sin_sobretasa(
            id_proceso,
            rol)
-    select p_id_proceso,
+    select s.id,
            b.rol
-      from sin_sobretasa b
-      join proceso s
-            on s.id = b.id_proceso
+      from proceso s
+      join sin_sobretasa b
+            on b.id_proceso = p_id_parametros
       join cat_predio p
             on p.id_proceso = s.id_catastro
            and p.rol_actual = b.rol 
-     where b.id_proceso = p_id_parametros;
+     where s.id = p_id_proceso;
 
     call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert sin_sobretasa');
     
