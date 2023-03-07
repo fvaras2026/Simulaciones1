@@ -8,7 +8,10 @@ select concat(
                 when cnt.es_afecto = 1 and cnt.alza_gradual1_aplica = 1      then '05' -- afecto, con alza gradual
                 else                                                              '04' -- afecto, sin alza gradual
            end, -- num carta
-           rpad(substr(coalesce(prc.propietario, ' '), 1, 40), 40, ' '),
+           case when trim(coalesce(prc.propietario, '')) = '' or trim(prc.propietario) like '---%---'
+               then rpad('NO REGISTRADO', 40, ' ')
+               else rpad(substr(coalesce(prc.propietario, ' '), 1, 40), 40, ' ')
+           end,
            
            rpad(substr(case when trim(coalesce(prc.direccion_postal, '')) = '' 
                             then coalesce(prc.direccion, '') 
