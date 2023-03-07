@@ -169,18 +169,18 @@ begin
            contribucion_neta,
            contribucion_adicional,
            contribucion_sobretasa)
-    select p_id_proceso,
+    select s.id,
            b.rol,
            b.contribucion_neta,
            b.contribucion_adicional,
            b.contribucion_sobretasa
-      from beneficio_adulto_mayor b
-      join proceso s
-            on s.id = b.id_proceso
+      from proceso s
+      join beneficio_adulto_mayor b
+            on b.id_proceso = p_id_parametros
       join cat_predio p
             on p.id_proceso = s.id_catastro
            and p.rol_actual = b.rol 
-     where b.id_proceso = p_id_parametros;
+     where s.id = p_id_proceso;
 
     call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert beneficio_adulto_mayor');
 

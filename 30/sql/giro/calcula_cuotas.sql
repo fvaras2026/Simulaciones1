@@ -283,30 +283,34 @@ begin
            -- sobretasa calculada
            case when sne.id_proceso is not null
                  and n.id_proceso is null
-                 and p.cod_ubicacion = 'U'
-                 and not ((coalesce(p.anulacion_sobretasa, '_') like '%T%' or
-                           coalesce(p.anulacion_sobretasa, '_') like '%U%'
+                 and coalesce(p.cod_ubicacion, pc.cod_ubicacion) = 'U'
+                 and not ((coalesce(pc.anulacion_sobretasa, '_') like '%T%' or
+                           coalesce(pc.anulacion_sobretasa, '_') like '%U%'
                           ) 
-                          and (p.tipo = 'BC' or coalesce(p.tiene_bien_comun, 0) = 1)
+                          and (p.tipo = 'BC' or coalesce(pc.tiene_bien_comun, 0) = 1)
                          ) 
-                 and not ((coalesce(p.tipo_abandono, '_') like '%F%' or
-                           coalesce(p.tipo_abandono, '_') like '%S%'
+                 and not ((coalesce(pc.tipo_abandono, '_') like '%F%' or
+                           coalesce(pc.tipo_abandono, '_') like '%S%'
                           ) 
-                          and (coalesce(p.fin_periodo, 0) = 0 or p.fin_periodo >= eac.ano * 10 + 1) -- TODO: confirmar, flexibilizar el semestre!!
+                          and (coalesce(pc.fin_periodo, 0) = 0 or pc.fin_periodo >= eac.ano * 10 + 1) -- TODO: confirmar, flexibilizar el semestre!!
                          )
                then round(sag.cuota_semestral / 2) * 2
                else 0
            end,
 
-           null,
-           null,
-           null
+           -- beneficio adulto mayor
+           bam.contribucion_neta,
+           bam.contribucion_adicional,
+           bam.contribucion_sobretasa
       from proceso s
       join eac
             on eac.eac = s.eac
-      join cat_predio p
-            on p.id_proceso = s.id_catastro
-           and p.cod_comuna = p_cod_comuna
+      join predio p
+            on p.id_proceso = coalesce(s.id_proceso_avaluo, s.id)
+      join cat_predio pc
+            on pc.id_proceso = s.id_catastro
+           and pc.rol = p.rol 
+           and pc.cod_comuna = p_cod_comuna
       join giro_cuota_base cb
             on cb.id_proceso = s.id
            and cb.rol = p.rol 
@@ -315,14 +319,14 @@ begin
            and sag.rol = p.rol 
 
       left join beneficio_adulto_mayor bam
-            on bam.id_proceso = s.id
-           and bam.rol = p.rol_actual
+            on bam.id_proceso = p.id_proceso
+           and bam.rol = pc.rol_actual
       left join sne
-            on sne.id_proceso = s.id
+            on sne.id_proceso = p.id_proceso
            and sne.rol = p.rol 
       left join sin_sobretasa n
-            on n.id_proceso = s.id
-           and n.rol = p.rol_actual
+            on n.id_proceso = p.id_proceso
+           and n.rol = pc.rol_actual
 
      where s.id = p_id_proceso;
     
