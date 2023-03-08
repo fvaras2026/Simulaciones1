@@ -58,49 +58,52 @@ begin
       from proceso s
       join predio p
             on p.id_proceso = s.id
-           and p.cod_comuna = p_cod_comuna
+      join cat_predio pc
+            on pc.id_proceso = s.id_catastro
+           and pc.rol = p.rol
+           and pc.cod_comuna = p_cod_comuna
       join cat_linea l
             on l.id_proceso = s.id_catastro
            and l.rol = p.rol
 
       left join frente f
             on f.id_proceso = s.id
-           and f.rol = l.rol_actual
+           and f.rol = pc.rol_actual
            and l.tipo_terreno = 1
            and f.num_linea = l.num_linea
 
       left join datos_linea_terreno dlt_lin -- configurado a nivel de linea
             on l.tipo_terreno = 1
            and dlt_lin.id_proceso = s.id
-           and dlt_lin.rol = l.rol_actual
+           and dlt_lin.rol = pc.rol_actual
            and dlt_lin.num_linea = l.num_linea
       left join datos_linea_terreno dlt_pre -- configurado a nivel de predio
             on l.tipo_terreno = 1
            and dlt_pre.id_proceso = s.id
-           and dlt_pre.rol = l.rol_actual
+           and dlt_pre.rol = pc.rol_actual
            and dlt_pre.num_linea is null
 
       left join factor_comercial fco_lin -- factores comerciales configurados a nivel de linea
             on l.tipo_construccion = 1
            and fco_lin.id_proceso = s.id
-           and fco_lin.rol = l.rol_actual
+           and fco_lin.rol = pc.rol_actual
            and fco_lin.num_linea = l.num_linea
       left join factor_comercial fco_pre -- factores comerciales configurados a nivel de predio
             on l.tipo_construccion = 1
            and fco_pre.id_proceso = s.id
-           and fco_pre.rol = l.rol_actual
+           and fco_pre.rol = pc.rol_actual
            and fco_pre.num_linea is null
       left join factor_comercial fco_man -- factores comerciales configurados a nivel de manzana
             on l.tipo_construccion = 1
            and fco_man.id_proceso = s.id
-           and fco_man._cod_comuna = l.cod_comuna
-           and fco_man._manzana = l.manzana
+           and fco_man._cod_comuna = pc.cod_comuna
+           and fco_man._manzana = pc.manzana
            and fco_man._rol = '_' -- rol is null
            and fco_man._num_linea = -1 -- num_linea is null
       left join factor_comercial fco_com -- factores comerciales configurados a nivel de comuna
             on l.tipo_construccion = 1
            and fco_com.id_proceso = s.id
-           and fco_com._cod_comuna = l.cod_comuna
+           and fco_com._cod_comuna = pc.cod_comuna
            and fco_com._manzana = '_' -- manzana is null
            and fco_com._rol = '_' -- rol is null
            and fco_com._num_linea = -1 -- num_linea is null
@@ -108,7 +111,7 @@ begin
       left join comuna_grupo_comunal cgc
             on l.tipo_construccion = 1
            and cgc.id_proceso = s.id
-           and cgc.cod_comuna = l.cod_comuna
+           and cgc.cod_comuna = pc.cod_comuna
       left join grupo_comunal gco
             on l.tipo_construccion = 1
            and gco.id_proceso = s.id

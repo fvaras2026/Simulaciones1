@@ -171,9 +171,6 @@ create table cat_linea (
     id_proceso mediumint not null default -1,
     eac_base varchar(10) not null,
     rol varchar(15) not null,        -- rol cnp
-    cod_comuna varchar(5) not null,  -- comuna actual
-    manzana varchar(5) not null,     -- manzana actual
-    num_predio varchar(5) not null,  -- predio actual
     tipo varchar(5) not null check (tipo in ('CO','TA','TN')) comment 'CO (construccion), TA (terreno agricola), TN (terreno no agricola)',
     num_linea decimal(4,0) not null,
     ano_construccion decimal(4,0),
@@ -201,7 +198,6 @@ alter table cat_linea
     add cod_comuna_cnp varchar(5) as (substr(rol, 1, 5)),
     add manzana_cnp varchar(5) as (substr(rol, 6, 5)),
     add num_predio_cnp varchar(5) as (substr(rol, 11, 5)),
-    add rol_actual varchar(15) as (concat(cod_comuna, manzana, num_predio)),
     add tipo_construccion decimal(1,0) as (case when tipo = 'CO' then 1 else 0 end), 
     add tipo_terreno decimal(1,0) as (case when tipo in ('TA','TN') then 1 else 0 end), 
     add fondo_calc decimal(9,0) as (case when frente is null then null
@@ -342,7 +338,7 @@ create table cat_predio (
     manzana varchar(5) not null,     -- manzana actual
     num_predio varchar(5) not null,  -- predio actual
     rol_padre varchar(15),
-    num_partes int,
+    num_partes mediumint,
     direccion varchar(100),
     propietario varchar(100),
     direccion_postal varchar(100),
@@ -350,8 +346,8 @@ create table cat_predio (
     cod_postal varchar(5),
     rut_propietario varchar(20),
     distancia_camino mediumint,
-    eac_base varchar(10),
-    tipo varchar(5) check (tipo is null or tipo in ('BC','CO','PA','PL','RI','RP')) comment 'BC (bien comun), CO (copropiedad: asociado a bienes comunes), RI (rol individual, sin subdivision), RP (rol padre: rol con subdivision logica), PA (parte de una subdivision logica), PL (pozo lastrero)',
+    eac_base varchar(10) not null,
+    tipo varchar(5) not null, -- tipo in ('BC','PA','PL','RI','RP')) comment 'BC (bien comun), RI (rol individual, sin subdivision), RP (rol padre: rol con subdivision logica), PA (parte de una subdivision logica), PL (pozo lastrero)',
     tipo_sne varchar(5),
     tipo_camino varchar(25),
     tiene_bien_comun decimal(1),

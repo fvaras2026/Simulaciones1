@@ -99,7 +99,10 @@ begin
            and lic.rol = lin.rol
            and lic.tipo = lin.tipo
            and lic.num_linea = lin.num_linea
-           and lic.cod_comuna = p_cod_comuna
+      join cat_predio pre
+            on pre.id_proceso = s.id_catastro
+           and pre.rol = lin.rol
+           and pre.cod_comuna = p_cod_comuna 
       join area_homogenea aho
             on aho.id_proceso = s.id
            and aho.cod_comuna = p_cod_comuna 
@@ -165,14 +168,17 @@ begin
            and lic.rol = lin.rol
            and lic.tipo = lin.tipo
            and lic.num_linea = lin.num_linea
-           and lic.cod_comuna = p_cod_comuna
+      join cat_predio pre
+            on pre.id_proceso = s.id_catastro
+           and pre.rol = lin.rol
+           and pre.cod_comuna = p_cod_comuna 
       join linea_terreno lit
             on lit.id_proceso = s.id
            and lit.rol = lin.rol
            and lit.num_linea = lin.num_linea
       join area_homogenea aho
             on aho.id_proceso = s.id
-           and aho.cod_comuna = p_cod_comuna 
+           and aho.cod_comuna = pre.cod_comuna 
            and aho.cod_ah = lin.cod_ah
 
             -- actualizacion valor UF a moneda EAC

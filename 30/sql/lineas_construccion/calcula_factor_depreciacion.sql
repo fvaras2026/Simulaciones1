@@ -154,11 +154,14 @@ begin
            and lic.rol = lin.rol
            and lic.tipo = lin.tipo
            and lic.num_linea = lin.num_linea
-           and lic.cod_comuna = p_cod_comuna
            and lic.ano_construccion < eac.ano
            -- and lin.ano_construccion > 0
            -- clases P y W (piscinas y pavimento) no se deprecian, segun anexo 3
            and lic.cod_clase not in ('P', 'W')
+      join cat_predio pre
+            on pre.id_proceso = s.id_catastro
+           and pre.rol = lin.rol
+           and pre.cod_comuna = p_cod_comuna 
       join clase cla
             on cla.id_proceso = s.id
            and cla.cod_clase = lic.cod_clase

@@ -102,7 +102,10 @@ begin
            and lic.rol = lin.rol
            and lic.tipo = lin.tipo
            and lic.num_linea = lin.num_linea
-           and lic.cod_comuna = p_cod_comuna
+      join cat_predio pre
+            on pre.id_proceso = s.id_catastro
+           and pre.rol = lin.rol
+           and pre.cod_comuna = p_cod_comuna 
 
       join calidad cal
             on cal.id_proceso = p_id_proceso
@@ -168,7 +171,10 @@ begin
            and lic.rol = lin.rol
            and lic.tipo = lin.tipo
            and lic.num_linea = lin.num_linea
-           and lic.cod_comuna = p_cod_comuna
+      join cat_predio pre
+            on pre.id_proceso = s.id_catastro
+           and pre.rol = lin.rol
+           and pre.cod_comuna = p_cod_comuna 
       join linea_construccion lco
             on lco.id_proceso = s.id
            and lco.rol = lin.rol
