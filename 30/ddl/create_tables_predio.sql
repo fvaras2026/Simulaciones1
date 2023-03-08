@@ -2,16 +2,35 @@ use avaluo30;
 
 -- drop tables
 
-drop table if exists avaluo30.linea_avaluo cascade;
-drop table if exists avaluo30.linea_factor cascade;
-drop table if exists avaluo30.linea cascade;
-drop table if exists avaluo30.prueba cascade;
-drop table if exists avaluo30.predio cascade;
-
+-- drop table catastro
 drop table if exists avaluo30.bien_comun cascade;
 drop table if exists avaluo30.cat_giro cascade;
 drop table if exists avaluo30.cat_linea cascade;
 drop table if exists avaluo30.cat_predio cascade;
+
+-- drop table simulacion
+drop table if exists avaluo30.giro_cuota_base cascade;
+drop table if exists avaluo30.giro_cuota_sag cascade;
+drop table if exists avaluo30.giro_cuota cascade;
+drop table if exists avaluo30.linea_avaluo cascade;
+drop table if exists avaluo30.linea_construccion cascade;
+drop table if exists avaluo30.linea_terreno cascade;
+drop table if exists avaluo30.linea_factor cascade;
+drop table if exists avaluo30.linea cascade;
+drop table if exists avaluo30.predio_exencion_comuna cascade;
+drop table if exists avaluo30.predio_exencion_destino cascade;
+drop table if exists avaluo30.predio_exencion_factor cascade;
+drop table if exists avaluo30.predio_exencion_partes cascade;
+drop table if exists avaluo30.predio_exencion_plenos_derechos cascade;
+drop table if exists avaluo30.predio_avaluo_exento cascade;
+drop table if exists avaluo30.predio_avaluo_bienes_comunes cascade;
+drop table if exists avaluo30.predio_avaluo_lineas cascade;
+drop table if exists avaluo30.predio_avaluo_partes cascade;
+drop table if exists avaluo30.predio_avaluo cascade;
+drop table if exists avaluo30.predio cascade;
+
+-- otros
+drop table if exists avaluo30.prueba cascade;
 
 -- create tables
 
@@ -97,6 +116,7 @@ create table giro_cuota_sag (
 create table giro_cuota (
     id_proceso mediumint not null,
     rol varchar(15) not null,
+    es_futuro decimal(1,0) not null,
     ano_eac decimal(4,0) not null,
     cuota decimal(3,0) not null,
     sin_alza_gradual decimal(20,0) not null,
@@ -133,8 +153,20 @@ create table giro_cuota (
     sobretasa decimal(20,0) as (
         case when bam_aplica = 1 then sobretasa_bam else sobretasa_calc end),
 
+    total decimal(20,0) as (
+        neta + adicional + sobretasa),
+
+    concepto varchar(1) as (
+        case when bam_aplica = 1          then '4' -- adulto mayor
+             when total = 0               then '0' -- cuota = 0
+             when es_futuro = 1           then '1' -- sin beneficio
+             when neta < sin_alza_gradual then '2' -- alza gradual
+             else                              '1' -- sin beneficio
+        end),
+
     primary key (id_proceso, rol, cuota)
 );
+
 
 /*
 create table contribucion

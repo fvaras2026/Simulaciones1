@@ -103,6 +103,7 @@ begin
     insert into giro_cuota(
            id_proceso,
            rol,
+           es_futuro,
            ano_eac,
            cuota,
            sin_alza_gradual,
@@ -114,6 +115,7 @@ begin
            sobretasa_bam)
     select s.id,
            p.rol,
+           cb.es_futuro,
            eac.ano,
            1,
            
@@ -157,6 +159,7 @@ begin
            bam.contribucion_neta,
            bam.contribucion_adicional,
            bam.contribucion_sobretasa
+
       from proceso s
       join eac
             on eac.eac = s.eac
@@ -195,6 +198,7 @@ begin
         insert into giro_cuota (
                id_proceso,
                rol,
+               es_futuro,
                ano_eac,
                cuota,
                sin_alza_gradual,
@@ -203,6 +207,7 @@ begin
                sobretasa_calc)
         select c.id_proceso,
                c.rol,
+               c.es_futuro,
                c.ano_eac,
                c.cuota + 1,
                c.sin_alza_gradual,
