@@ -1,13 +1,15 @@
 use avaluo30;
 
 delimiter ;
+drop procedure if exists avaluo30.calcula_cuota_final;
+drop procedure if exists avaluo30.calcula_cuota_final_pais;
 drop procedure if exists avaluo30.calcula_cuotas;
 drop procedure if exists avaluo30.calcula_cuotas_pais;
 
 delimiter //
 create 
 -- definer = jnavarro 
-procedure calcula_cuotas_pais(
+procedure calcula_cuota_final_pais(
     p_id_proceso int
 )
 modifies sql data
@@ -21,11 +23,11 @@ begin
       order by cod_comuna;
     declare continue handler for not found set l_done = true;
 
-    if tarea_cerrada(p_id_proceso, '0', 'calcula_cuotas_pais') then
+    if tarea_cerrada(p_id_proceso, '0', 'calcula_cuota_final_pais') then
         leave proc_label;
     end if;
 
-    call inicia_reinicia_tarea(p_id_proceso, '0', 'calcula_cuotas_pais');
+    call inicia_reinicia_tarea(p_id_proceso, '0', 'calcula_cuota_final_pais');
 
     -- TODO: averiguar si hay datos en stg_predio_csv,
     --       si fuese asi, invocar a cat_ins_predios_comuna_csv
@@ -41,20 +43,20 @@ begin
             iterate read_loop;
         end if;
 
-        call calcula_cuotas(p_id_proceso, l_cod_comuna);
+        call calcula_cuota_final(p_id_proceso, l_cod_comuna);
         commit;
     end loop;
     
     close l_cur_comuna;
 
-    call cierra_tarea(p_id_proceso, '0', 'calcula_cuotas_pais');
+    call cierra_tarea(p_id_proceso, '0', 'calcula_cuota_final_pais');
     commit;
 end;
 //
 
 create 
 -- definer = jnavarro 
-procedure calcula_cuotas(
+procedure calcula_cuota_final(
     p_id_proceso int,
     p_cod_comuna varchar(5)
 ) modifies sql data
@@ -90,161 +92,14 @@ begin
     --  14                |      0.933 |      1.088 | 131.591.830 |            47.360.490 |                199.931
 
     declare l_cuota int;
+    declare l_num_cuotas int;
 
-    if tarea_cerrada(p_id_proceso, p_cod_comuna, 'calcula_cuotas') then
+    if tarea_cerrada(p_id_proceso, p_cod_comuna, 'calcula_cuota_final') then
         leave proc_label;
     end if;
 
-    call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuotas');
+    call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_final');
 
-    /*
-    insert into contribucion(
-           id_proceso,
-           rol,
-           cod_comuna,
-           manzana,
-           num_predio,
-           ano_vigencia_desde,
-           ano_vigencia_hasta,
-           ano_eac,
-           cod_destino,
-
-           piso_avaluo_tasa1_mbase,
-           tasa1,
-           piso_avaluo_tasa2_mbase,
-           tasa2,
-
-           actualizacion_anterior_destino,
-           actualizacion_destino_contrib,
-
-           avaluo_total_anterior_mbase,
-           avaluo_exento_anterior_mbase,
-           cuota_sin_alza_gradual_anterior_mbase,
-           cuota_anterior_mbase,
-           cuotas_minima_mbase,
-           avaluo_total_mbase,
-           avaluo_exento_mbase,
-           tiene_sobretasa,
-           cuota_neta_bam_mbase,
-           cuota_adicional_bam_mbase,
-           cuota_sobretasa_bam_mbase
-           )
-    select p_id_proceso,
-           p.rol,
-           p.cod_comuna,
-           p.manzana,
-           p.num_predio,
-           p.ano_vigencia_desde,
-           p.ano_vigencia_hasta,
-           e.ano,
-           p.cod_destino,
-
-           case when tc.id_proceso is not null then tc.avaluo1
-                when td.id_proceso is not null then td.avaluo1
-                else                                t.avaluo1
-           end,
-           case when tc.id_proceso is not null then tc.tasa1
-                when td.id_proceso is not null then td.tasa1
-                else                                t.tasa1
-           end,
-           case when tc.id_proceso is not null then tc.avaluo2
-                when td.id_proceso is not null then td.avaluo2
-                else                                t.avaluo2
-           end,
-           case when tc.id_proceso is not null then tc.tasa2
-                when td.id_proceso is not null then td.tasa2
-                else                                t.tasa2
-           end,
-
-           coalesce(cab.factor_actualizacion, 1), -- actualizacion_anterior_destino
-           coalesce(cam.factor_actualizacion, 1), -- actualizacion_destino_contrib
-
-           -- p.avaluo_total_anterior,
-           -- p.avaluo_exento_anterior,
-           -- esto por ahora, dado que estamos dejando las contribuciones en moneda actual
-           p.avaluo_total_anterior  * coalesce(cam.factor_actualizacion, 1),
-           p.avaluo_exento_anterior * coalesce(cam.factor_actualizacion, 1),
-           c.cuota_sin_alza_gradual,
-           c.cuota2,
-           s.cuotas_minima,
-           -- p.avaluo_total,
-           -- p.avaluo_exento,
-           -- esto por ahora, dado que estamos dejando las contribuciones en moneda actual
-           p.avaluo_total  * coalesce(cam.factor_actualizacion, 1),
-           p.avaluo_exento * coalesce(cam.factor_actualizacion, 1),
-           case when sne.id_proceso is not null
-                 and n.id_proceso is null
-                 and p.cod_ubicacion = 'U'
-                 and not ((coalesce(p.anulacion_sobretasa, '_') like '%T%' or
-                           coalesce(p.anulacion_sobretasa, '_') like '%U%'
-                          ) 
-                          and (p.tipo = 'BC' or coalesce(p.tiene_bien_comun, 0) = 1)
-                         ) 
-                 and not ((coalesce(p.tipo_abandono, '_') like '%F%' or
-                           coalesce(p.tipo_abandono, '_') like '%S%'
-                          ) 
-                          and (coalesce(p.fin_periodo, 0) = 0 or p.fin_periodo >= e.ano * 10 + 1) -- TODO: confirmar, flexibilizar el semestre!!
-                         )
-               then 1 
-               else 0
-           end,
-           bam.contribucion_neta,
-           bam.contribucion_adicional,
-           bam.contribucion_sobretasa
-      from proceso s
-      join predio p
-            on p.id_proceso = coalesce(s.id_proceso_avaluo, s.id)
-           and p.cod_comuna = p_cod_comuna
-           and p.tipo not in ('BC', 'PA')
-      join eac e
-            on e.eac = s.eac
-      join eac eb
-            on eb.eac = p.eac_base
-      left join contribucion c
-            on c.id_proceso = s.id_catastro
-           and c.rol = p.rol
-      left join cambio_moneda cab -- cambio moneda desde eac vigente a eac destino
-            on cab.moneda1 = eb.moneda
-           and cab.moneda2 = e.moneda
-      left join cambio_moneda cam -- cambio moneda desde eac destino a moneda actual
-            on cam.moneda1 = e.moneda
-           and cam.moneda2 = s.moneda
-
-      left join proceso_tasa_2 tc
-            on tc.id_proceso = s.id
-           and tc.es_final = 1
-           and tc.cod_comuna = p.cod_comuna
-           and tc.cod_destino is null
-      left join proceso_tasa_2 td
-            on td.id_proceso = s.id
-           and td.es_final = 1
-           and td.cod_comuna is null
-           and td.cod_destino = p.cod_destino
-      left join proceso_tasa_2 t
-            on t.id_proceso = s.id
-           and t.es_final = 1
-           and t.cod_comuna is null
-           and t.cod_destino is null
-
-      left join beneficio_adulto_mayor bam
-            on bam.id_proceso = p.id_proceso
-           and bam.rol = p.rol_actual
-      left join brtmpnosne sne
-            on sne.id_proceso = p.id_proceso
-           and sne.rol = p.rol 
-      left join brsimsobretasa n
-            on n.id_proceso = p.id_proceso
-           and n.rol = p.rol_actual
-     where s.id = p_id_proceso;
-    */
-
-/*
-    add cuota_sobretasa_calc decimal(20,0) as (
-        case when tiene_sobretasa = 1 then cuota_sin_alza_gradual else 0 end),
-
-    add cuota_sobretasa_calc_par decimal(20,0) as (    
-        cuota_sobretasa_calc + mod(cuota_sobretasa_calc, 2)),
-*/
     insert into giro_cuota(
            id_proceso,
            rol,
@@ -329,9 +184,14 @@ begin
            and n.rol = pc.rol_actual
 
      where s.id = p_id_proceso;
+
+    select num_cuotas
+      into l_num_cuotas
+      from proceso s
+     where s.id = p_id_proceso;
     
     set l_cuota = 2;
-    while l_cuota <= 2 do -- TODO: parametrizar num cuotas
+    while l_cuota <= l_num_cuotas do
         insert into giro_cuota (
                id_proceso,
                rol,
@@ -364,7 +224,7 @@ begin
         set l_cuota = l_cuota + 1;
     end while;
 
-    call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuotas');
+    call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_final');
 end;
 //
 

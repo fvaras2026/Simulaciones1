@@ -35,6 +35,7 @@ begin
            fecha_creacion,
            fecha_proceso,
            cuota_base_minima,
+           num_cuotas,
            factor_terreno,
            factor_construccion,
            piso_ref,
@@ -66,6 +67,7 @@ begin
            now(),
            sysdate(), -- revisar esto!
            cuota_base_minima,
+           num_cuotas,
            factor_terreno,
            factor_construccion,
            piso_ref,

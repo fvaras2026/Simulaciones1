@@ -10,9 +10,6 @@ procedure delete_proceso(
     p_id_proceso int
 ) modifies sql data
 begin
-    delete from giro where id_proceso = p_id_proceso;
-    commit;
-    
     delete from cat_giro_cuota where id_proceso = p_id_proceso;
     commit;
     
@@ -20,6 +17,21 @@ begin
     commit;
     
     delete from bien_comun where id_proceso = p_id_proceso;
+    commit;
+    
+    delete from cat_linea where id_proceso = p_id_proceso;
+    commit;
+    
+    delete from cat_predio where id_proceso = p_id_proceso;
+    commit;
+    
+    delete from giro_cuota where id_proceso = p_id_proceso;
+    commit;
+    
+    delete from giro_cuota_sag where id_proceso = p_id_proceso;
+    commit;
+    
+    delete from giro_cuota_base where id_proceso = p_id_proceso;
     commit;
     
     delete from linea_avaluo where id_proceso = p_id_proceso;
@@ -35,9 +47,6 @@ begin
     commit;
     
     delete from linea where id_proceso = p_id_proceso;
-    commit;
-    
-    delete from cat_linea where id_proceso = p_id_proceso;
     commit;
     
     delete from predio_avaluo_exento where id_proceso = p_id_proceso;
@@ -71,9 +80,6 @@ begin
     commit;
     
     delete from predio where id_proceso = p_id_proceso;
-    commit;
-    
-    delete from cat_predio where id_proceso = p_id_proceso;
     commit;
     
     delete from factor_superficie where id_proceso = p_id_proceso;

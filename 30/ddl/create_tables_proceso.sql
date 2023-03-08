@@ -93,6 +93,7 @@ create table proceso (
     fecha_creacion datetime not null,
     fecha_proceso datetime not null,
     cuota_base_minima decimal(8,2) not null,
+    num_cuotas mediumint not null, -- cuotas semestrales
     factor_terreno decimal(5,2) not null,
     factor_construccion decimal(5,2) not null,
     piso_ref decimal(3,0) not null,
