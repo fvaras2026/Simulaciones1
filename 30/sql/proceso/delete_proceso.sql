@@ -16,7 +16,7 @@ begin
     delete from cat_giro where id_proceso = p_id_proceso;
     commit;
     
-    delete from bien_comun where id_proceso = p_id_proceso;
+    delete from cat_bien_comun where id_proceso = p_id_proceso;
     commit;
     
     delete from cat_linea where id_proceso = p_id_proceso;
@@ -119,6 +119,9 @@ begin
     delete from comuna_grupo_comunal where id_proceso = p_id_proceso;
     commit;
     
+    delete from frente where id_proceso = p_id_proceso;
+    commit;
+    
     delete from grupo_comunal where id_proceso = p_id_proceso;
     commit;
     
@@ -126,6 +129,15 @@ begin
     commit;
     
     delete from proceso_tasa where id_proceso = p_id_proceso;
+    delete from proceso_tasa_2 where id_proceso = p_id_proceso;
+
+    delete from sin_sobretasa where id_proceso = p_id_proceso;
+
+    delete from sne where id_proceso = p_id_proceso;
+
+    delete from ubicacion where id_proceso = p_id_proceso;
+    delete from ubicacion_ah where id_proceso = p_id_proceso;
+
     delete from proceso where id = p_id_proceso;
     commit;
 end;

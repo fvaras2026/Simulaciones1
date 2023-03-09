@@ -2,10 +2,10 @@ insert into avaluo30.cat_giro_cuota(
        id_proceso,
        rol,
        num_cuota,
-       contribucion_neta,
+       neta,
        sobretasa,
        adicional,
-       cuota_pago)
+       total)
 select ca.id,
        c.rol,
        1, -- num_cuota
@@ -21,10 +21,10 @@ insert into avaluo30.cat_giro_cuota(
        id_proceso,
        rol,
        num_cuota,
-       contribucion_neta,
+       neta,
        sobretasa,
        adicional,
-       cuota_pago)
+       total)
 select ca.id,
        c.rol,
        2, -- num_cuota

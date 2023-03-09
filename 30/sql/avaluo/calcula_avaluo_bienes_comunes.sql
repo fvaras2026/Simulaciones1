@@ -67,7 +67,7 @@ begin
            and pp.cod_comuna = p_cod_comuna
            and pp.tiene_bien_comun = 1
            and pp.tipo != 'BC' -- para evitar errores en catastro (un bien comun no tiene bienes comunes)
-      join bien_comun c
+      join cat_bien_comun c
             on c.id_proceso = s.id_catastro
            and c.rol_predio = pp.rol 
       join predio_avaluo_lineas b
@@ -99,7 +99,7 @@ begin
            and p.rol = p_rol
            and p.tiene_bien_comun = 1
            and p.tipo != 'BC' -- para evitar errores en catastro (un bien comun no tiene bienes comunes)
-      join bien_comun c
+      join cat_bien_comun c
             on c.id_proceso = p.id_proceso
            and c.rol_predio = p_rol
       join cat_predio b

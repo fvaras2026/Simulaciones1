@@ -35,9 +35,9 @@ create table giro_cuota_base (
     rol varchar(15) not null,        -- rol cnp
     es_futuro decimal(1,0) not null,
 
-    avaluo_anterior decimal(20,0) not null,
-    avaluo_exento_anterior decimal(20,0) not null,
-    cuota_comparacion decimal(20,0) not null,
+    avaluo_anterior decimal(20,0),
+    avaluo_exento_anterior decimal(20,0),
+    cuota_comparacion decimal(20,0),
     cuota_base decimal(20,0) not null,    
     avaluo decimal(20,0) not null,
     avaluo_exento decimal(20,0) not null,
@@ -130,7 +130,7 @@ create table giro_cuota (
 create table linea (
     id_proceso mediumint not null,
     rol varchar(15) not null,        -- rol cnp
-    tipo varchar(5) not null check (tipo in ('CO','TA','TN')) comment 'CO (construccion), TA (terreno agricola), TN (terreno no agricola)',
+    tipo varchar(5) not null comment 'CO (construccion), TA (terreno agricola), TN (terreno no agricola)',
     num_linea decimal(4,0) not null,
     
     -- se toma desde tabla frente (frente.csv)
@@ -301,10 +301,10 @@ create table predio_avaluo (
     num_lineas_construccion mediumint not null,
     num_bienes_comunes mediumint,
     num_partes mediumint,
-    avaluo_terreno_lineas decimal(20,0) not null,
-    avaluo_construccion_lineas decimal(20,0) not null,
-    avaluo_terreno_partes decimal(20,0),
-    avaluo_construccion_partes decimal(20,0),
+    avaluo_lineas_terreno decimal(20,0) not null,
+    avaluo_lineas_construccion decimal(20,0) not null,
+    avaluo_partes_terreno decimal(20,0),
+    avaluo_partes_construccion decimal(20,0),
     avaluo_bienes_comunes decimal(20,0),
     avaluo_global decimal(20,0),
     factor_avaluo_global decimal(9,6),
@@ -312,8 +312,8 @@ create table predio_avaluo (
     avaluo_calc decimal(20,0) not null,
     avaluo_ext decimal(20,0),
     
-    avaluo_terreno decimal(20,0) as (avaluo_terreno_lineas + coalesce(avaluo_terreno_partes, 0)),
-    avaluo_construccion decimal(20,0) as (avaluo_construccion_lineas + coalesce(avaluo_construccion_partes, 0)),
+    avaluo_terreno decimal(20,0) as (avaluo_lineas_terreno + coalesce(avaluo_partes_terreno, 0)),
+    avaluo_construccion decimal(20,0) as (avaluo_lineas_construccion + coalesce(avaluo_partes_construccion, 0)),
     avaluo decimal(20,0) as (coalesce(avaluo_ext, avaluo_calc)),
 
     primary key (id_proceso, rol)

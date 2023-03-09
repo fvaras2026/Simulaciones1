@@ -9,7 +9,7 @@ drop table if exists avaluo30.cat_predio cascade;
 
 -- create tables
 
-create table bien_comun (
+create table cat_bien_comun (
     id_proceso mediumint not null default -1,
     rol_predio varchar(15) not null,
     rol_bien_comun varchar(15) not null,
@@ -17,7 +17,7 @@ create table bien_comun (
     primary key (id_proceso, rol_predio, rol_bien_comun)
 );
 
-alter table bien_comun add index idx_biencm_predio(id_proceso, rol_predio);
+alter table cat_bien_comun add index idx_biencm_predio(id_proceso, rol_predio);
 
 create table cat_giro (
     id_proceso mediumint not null,
@@ -35,19 +35,18 @@ create table cat_giro_cuota (
     rol varchar(15) not null,        -- rol cnp
     num_cuota mediumint not null,
 
-    contribucion_neta decimal(20,0),
+    neta decimal(20,0),
     sobretasa decimal(20,0),
     adicional decimal(20,0),         -- sobretasa adicional, 0.025%
-    cuota_pago decimal(20,0),
+    total decimal(20,0),
 
     primary key (id_proceso, rol, num_cuota)
 );
 
 create table cat_linea (
     id_proceso mediumint not null default -1,
-    eac_base varchar(10) not null,
     rol varchar(15) not null,        -- rol cnp
-    tipo varchar(5) not null check (tipo in ('CO','TA','TN')) comment 'CO (construccion), TA (terreno agricola), TN (terreno no agricola)',
+    tipo varchar(5) not null comment 'CO (construccion), TA (terreno agricola), TN (terreno no agricola)',
     num_linea decimal(4,0) not null,
     ano_construccion decimal(4,0),
     cod_ah varchar(6),
@@ -62,8 +61,7 @@ create table cat_linea (
     frente decimal(8,2),
     fondo_ext decimal(9,0),
     
-    cod_excepcion_catastro varchar(5),
-    cod_excepcion_ext varchar(5),
+    cod_excepcion varchar(5),
     cod_condicion varchar(5),
     factor_otros decimal(6,2),
     
@@ -81,8 +79,7 @@ alter table cat_linea
                                          else 0 
                                     end),
     add fondo decimal(9,0) as (coalesce(fondo_ext, fondo_calc)),
-    add cuoc_frente_fondo decimal(8,3) as (case when tipo in ('TA', 'TN') and fondo > 0 then frente / fondo else 0 end),
-    add cod_excepcion varchar(5) as (coalesce(cod_excepcion_ext, cod_excepcion_catastro));
+    add cuoc_frente_fondo decimal(8,3) as (case when tipo in ('TA', 'TN') and fondo > 0 then frente / fondo else 0 end);
 
 alter table cat_linea add index idx_linea_cmn(id_proceso, cod_comuna);
 alter table cat_linea add index idx_linea_cmncnp(id_proceso, cod_comuna_cnp);

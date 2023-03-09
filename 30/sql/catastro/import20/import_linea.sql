@@ -20,8 +20,7 @@ insert into avaluo30.cat_linea(
     numero_piso,
     frente,
     fondo_ext,
-    cod_excepcion_catastro,
-    cod_excepcion_ext,
+    cod_excepcion,
     cod_condicion)
  
 select 
@@ -47,7 +46,6 @@ select
     l.frente,
     l.fondo_ext,
     l.cod_excepcion_catastro,
-    l.cod_excepcion_ext,
     l.cod_condicion
   from avaluo20.v_ultima_simulacion s 
   join avaluo20.linea l on l.id_proceso = s.id_catastro
