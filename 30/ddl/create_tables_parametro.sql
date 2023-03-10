@@ -94,7 +94,7 @@ create table comuna_grupo_comunal (
     id_proceso mediumint not null default -1,
     cod_comuna varchar(5) not null,
     cod_grupo_comunal varchar(5) not null,
-    primary key (id_proceso, cod_comuna, cod_grupo_comunal)
+    primary key (id_proceso, cod_comuna)
 );
 
 create table datos_linea_terreno (
@@ -250,13 +250,6 @@ create table sin_sobretasa (
     id_proceso mediumint not null default -1,
     rol varchar(15) not null,
     primary key (id_proceso, rol)
-);
-
-create table tasa_comuna (
-    id_proceso mediumint not null default -1,
-    cod_comuna varchar(5) not null,
-    tasa decimal(5,3) not null,
-    primary key (id_proceso, cod_comuna)
 );
 
 create table ubicacion (

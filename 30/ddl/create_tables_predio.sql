@@ -42,8 +42,8 @@ create table giro_cuota_base (
     avaluo decimal(20,0) not null,
     avaluo_exento decimal(20,0) not null,
 
-    piso_avaluo_tasa1 decimal(20,0),
-    tasa1 decimal(5,3),
+    piso_avaluo_tasa1 decimal(20,0) not null,
+    tasa1 decimal(5,3) not null,
     piso_avaluo_tasa2 decimal(20,0),
     tasa2 decimal(5,3),
 
@@ -105,13 +105,13 @@ create table giro_cuota (
         end),
 
     neta decimal(20,0) as (
-        case when bam_aplica = 1 then neta_bam else neta_calc end),
+        case when bam_aplica = 1 then coalesce(neta_bam, 0) else neta_calc end),
 
     adicional decimal(20,0) as (
-        case when bam_aplica = 1 then adicional_bam else adicional_calc end),
+        case when bam_aplica = 1 then coalesce(adicional_bam, 0) else adicional_calc end),
 
     sobretasa decimal(20,0) as (
-        case when bam_aplica = 1 then sobretasa_bam else sobretasa_calc end),
+        case when bam_aplica = 1 then coalesce(sobretasa_bam, 0) else sobretasa_calc end),
 
     total decimal(20,0) as (
         neta + adicional + sobretasa),
