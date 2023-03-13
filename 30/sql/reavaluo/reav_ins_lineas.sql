@@ -58,11 +58,11 @@ begin
       from proceso s
       join predio p
             on p.id_proceso = s.id
-      join cat_predio pc
+      join av30_catastro.predio pc
             on pc.id_proceso = s.id_catastro
            and pc.rol = p.rol
            and pc.cod_comuna = p_cod_comuna
-      join cat_linea l
+      join av30_catastro.linea l
             on l.id_proceso = s.id_catastro
            and l.rol = p.rol
 

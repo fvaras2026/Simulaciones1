@@ -70,7 +70,7 @@ begin
            p.cod_comuna,
            coalesce(u.cod_ubicacion, p.cod_ubicacion)
       from proceso r -- simulacion reavaluo
-      join cat_predio p
+      join av30_catastro.predio p
             on p.id_proceso = r.id_catastro
            and p.cod_comuna = p_cod_comuna
            and p.tipo <> 'PA'
@@ -106,7 +106,7 @@ begin
            p.cod_comuna,
            coalesce(u.cod_ubicacion, p.cod_ubicacion)
       from proceso r -- simulacion reavaluo
-      join cat_predio p
+      join av30_catastro.predio p
             on p.id_proceso = r.id_catastro
            and p.cod_comuna = p_cod_comuna
            and p.tipo = 'PA'

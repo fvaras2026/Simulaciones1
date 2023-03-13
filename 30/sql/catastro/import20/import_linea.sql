@@ -14,7 +14,8 @@ insert into av30_catastro.linea(
     frente,
     fondo_ext,
     cod_excepcion,
-    cod_condicion)
+    cod_condicion,
+    factor_otros)
  
 select 
     c.id,
@@ -32,7 +33,8 @@ select
     l.frente,
     l.fondo_ext,
     l.cod_excepcion_catastro,
-    l.cod_condicion
+    l.cod_condicion,
+    l.factor_otros
   from avaluo20.v_ultima_simulacion s 
   join avaluo20.linea l on l.id_proceso = s.id_catastro
   cross join avaluo30.v_ultimo_catastro c;

@@ -51,27 +51,46 @@ select id,
   from proceso;
 
 create view v_check as
-select a2.cnt cnt2,
+select a2.id idp2,
+       a31.id idp3,
+       a2.cnt cnt2,
        a31.cnt cnt31,
        a32.cnt cnt32,
+       a2.a a2,
+       a31.a a3,
+       a2.e e2,
+       a31.e e3,
        a2.c1 c21,
        a31.c1 c31,
        a2.c2 c22,
        a32.c2 c32,
        case when a2.cnt = a31.cnt and a2.cnt = a32.cnt then 'ok' else 'dif' end c_cnt,
+       case when a2.a = a31.a then 'ok' else 'dif' end a,
+       case when a2.e = a31.e then 'ok' else 'dif' end e,
        case when a2.c1 = a31.c1 then 'ok' else 'dif' end c_c1,
        case when a2.c2 = a32.c2 then 'ok' else 'dif' end c_c2
   from (
-select count(*) cnt, sum(c.cuota1) c1, sum(c.cuota2) c2
+select s.id, count(*) cnt, sum(p.avaluo_total) a, sum(p.avaluo_exento) e, sum(c.cuota1) c1, sum(c.cuota2) c2
   from avaluo20.v_ultima_simulacion s
+  join avaluo20.predio p
+        on p.id_proceso = s.id
   join avaluo20.contribucion c
-        on c.id_proceso = s.id) a2
+        on c.id_proceso = s.id
+       and c.rol = p.rol
+ group by s.id) a2
  cross join (
-select count(*) cnt, sum(c.total) c1
+select s.id, count(*) cnt, sum(a.avaluo) a, sum(e.avaluo_exento) e, sum(c.total) c1
   from avaluo30.v_ultima_simulacion s
+  join avaluo30.predio_avaluo a
+        on a.id_proceso = s.id
   join avaluo30.giro_cuota c
         on c.id_proceso = s.id
-       and c.cuota = 1) a31
+       and c.rol = a.rol
+       and c.cuota = 1
+  left join avaluo30.predio_avaluo_exento e
+        on e.id_proceso = s.id
+	   and e.rol = a.rol
+ group by s.id) a31
  cross join (
 select count(*) cnt, sum(c.total) c2
   from avaluo30.v_ultima_simulacion s

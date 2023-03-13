@@ -111,7 +111,7 @@ begin
       join linea lin
             on lin.id_proceso = s.id
            and lin.tipo_terreno = 1
-      join cat_predio pre
+      join av30_catastro.predio pre
             on pre.id_proceso = s.id_catastro
            and pre.cod_comuna = p_cod_comuna 
            and pre.rol = lin.rol
@@ -124,7 +124,7 @@ begin
               join linea l
                     on l.id_proceso = s.id
                    and l.tipo_terreno = 1
-              join cat_predio p
+              join av30_catastro.predio p
                     on p.id_proceso = s.id_catastro
                    and p.cod_comuna = p_cod_comuna 
                    and p.rol = l.rol
@@ -199,7 +199,7 @@ begin
            and lin.rol = p_rol
            and lin.tipo_terreno = 1
            and lin.num_linea = p_num_linea
-      join cat_predio pre
+      join av30_catastro.predio pre
             on pre.id_proceso = s.id_catastro
            and pre.rol = lin.rol
            and pre.tipo != 'BC'
@@ -213,7 +213,7 @@ begin
                    and l.rol = p_rol
                    and l.tipo_terreno = 1
                    and l.num_linea = p_num_linea
-              join cat_predio p
+              join av30_catastro.predio p
                     on p.id_proceso = s.id_catastro
                    and p.rol = l.rol
               join factor_superficie f

@@ -188,7 +188,7 @@ begin
       from proceso s
       join beneficio_adulto_mayor b
             on b.id_proceso = p_id_parametros
-      join cat_predio p
+      join av30_catastro.predio p
             on p.id_proceso = s.id_catastro
            and p.rol_actual = b.rol 
      where s.id = p_id_proceso;
@@ -313,7 +313,7 @@ begin
       from calidad_linea c
       join proceso s
             on s.id = c.id_proceso
-      join cat_predio p
+      join av30_catastro.predio p
             on p.id_proceso = s.id_catastro
            and p.rol_actual = c.rol 
      where c.id_proceso = p_id_parametros;
@@ -347,7 +347,7 @@ begin
       from datos_linea_terreno d
       join proceso s
             on s.id = p_id_proceso
-      join cat_predio p
+      join av30_catastro.predio p
             on p.id_proceso = s.id_catastro
            and p.rol_actual = d.rol 
      where d.id_proceso = -1;
@@ -379,7 +379,7 @@ begin
        and d.rol is null
        and exists (select 1
                      from proceso s
-                     join cat_predio p
+                     join av30_catastro.predio p
                            on p.id_proceso = s.id_catastro
                           and p.cod_comuna = d.cod_comuna
                           and p.manzana = d.manzana
@@ -428,7 +428,7 @@ begin
       from dfl2 d
       join proceso s
             on s.id = d.id_proceso
-      join cat_predio p
+      join av30_catastro.predio p
             on p.id_proceso = s.id_catastro
            and p.rol_actual = d.rol 
      where d.id_proceso = p_id_parametros;
@@ -481,7 +481,7 @@ begin
       from factor_comercial f
       join proceso s
             on s.id = f.id_proceso
-      join cat_predio p
+      join av30_catastro.predio p
             on p.id_proceso = s.id_catastro
            and p.rol_actual = f.rol 
      where f.id_proceso = p_id_parametros;
@@ -556,7 +556,7 @@ begin
       from proceso s
       join sin_sobretasa b
             on b.id_proceso = p_id_parametros
-      join cat_predio p
+      join av30_catastro.predio p
             on p.id_proceso = s.id_catastro
            and p.rol_actual = b.rol 
      where s.id = p_id_proceso;

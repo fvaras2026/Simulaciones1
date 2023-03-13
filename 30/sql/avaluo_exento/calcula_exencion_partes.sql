@@ -61,11 +61,11 @@ begin
            sum(e.avaluo),
            sum(e.avaluo_exento)
       from proceso s
-      join cat_predio p
+      join av30_catastro.predio p
             on p.id_proceso = s.id_catastro
            and p.tipo = 'RP'
            and p.cod_comuna = p_cod_comuna
-      join cat_predio pa
+      join av30_catastro.predio pa
             on pa.id_proceso = s.id_catastro
            and pa.tipo = 'PA'
            and pa.rol_padre = p.rol

@@ -65,11 +65,11 @@ begin
     call inicia_tarea(p_id_proceso, p_cod_comuna, 'registra_partes, update superficie_partes (tipo = ''RP'')');
 
     -- padre.superficie_partes = sum(parte.superficie)
-    update cat_predio p
+    update av30_catastro.predio p
       join (select pa.rol_padre rol,
                    count(pa.rol) cnt,
                    sum(pa.superficie) superficie
-			  from cat_predio pa
+			  from av30_catastro.predio pa
              where pa.id_proceso = p_id_proceso
                and pa.cod_comuna = p_cod_comuna
              group by pa.rol_padre) t
@@ -85,8 +85,8 @@ begin
     call inicia_tarea(p_id_proceso, p_cod_comuna, 'registra_partes, update superficie_partes (tipo = ''PA'')');
 
     -- parte.superficie_partes = padre.superficie_partes
-    update cat_predio pa
-      join cat_predio p
+    update av30_catastro.predio pa
+      join av30_catastro.predio p
             on p.id_proceso = p_id_proceso
            and p.cod_comuna = p_cod_comuna
            and p.rol = pa.rol_padre

@@ -97,12 +97,12 @@ begin
       join linea lin
             on lin.id_proceso = s.id
            and lin.tipo_construccion = 1
-      join cat_linea lic
+      join av30_catastro.linea lic
             on lic.id_proceso = s.id_catastro
            and lic.rol = lin.rol
            and lic.tipo = lin.tipo
            and lic.num_linea = lin.num_linea
-      join cat_predio pre
+      join av30_catastro.predio pre
             on pre.id_proceso = s.id_catastro
            and pre.rol = lin.rol
            and pre.cod_comuna = p_cod_comuna 
@@ -166,12 +166,12 @@ begin
       join linea lin
             on lin.id_proceso = s.id
            and lin.tipo_construccion = 1
-      join cat_linea lic
+      join av30_catastro.linea lic
             on lic.id_proceso = s.id_catastro
            and lic.rol = lin.rol
            and lic.tipo = lin.tipo
            and lic.num_linea = lin.num_linea
-      join cat_predio pre
+      join av30_catastro.predio pre
             on pre.id_proceso = s.id_catastro
            and pre.rol = lin.rol
            and pre.cod_comuna = p_cod_comuna 

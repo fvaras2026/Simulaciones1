@@ -68,7 +68,7 @@ begin
            t.tasa,
            a.avaluo * (100.0 - t.tasa) / 100.0 as avaluo_exento
       from proceso s
-      join cat_predio p
+      join av30_catastro.predio p
             on p.id_proceso = s.id_catastro
            and p.cod_comuna = p_cod_comuna
       join predio_avaluo a

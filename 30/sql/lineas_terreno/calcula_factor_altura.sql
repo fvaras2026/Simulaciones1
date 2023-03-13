@@ -78,12 +78,12 @@ begin
       join linea lin
             on lin.id_proceso = s.id
            and lin.tipo_terreno = 1
-      join cat_linea lic
+      join av30_catastro.linea lic
             on lic.id_proceso = s.id_catastro
            and lic.rol = lin.rol
            and lic.tipo = lin.tipo
            and lic.num_linea = lin.num_linea
-      join cat_predio pre
+      join av30_catastro.predio pre
             on pre.id_proceso = s.id_catastro
            and pre.rol = lin.rol
            and pre.cod_comuna = p_cod_comuna 
@@ -111,10 +111,10 @@ begin
     select fal_aho.factor
       into l_factor
       from proceso s
-      join cat_linea lin
+      join av30_catastro.linea lin
             on lin.id_proceso = s.id_catastro
            and lin.tipo_terreno = 1
-      join cat_predio pre
+      join av30_catastro.predio pre
             on pre.id_proceso = lin.id_proceso
            and pre.rol = lin.rol
       join factor_altura fal_aho -- factor de altura configurado a nivel de area homogenea

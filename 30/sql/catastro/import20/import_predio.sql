@@ -34,7 +34,9 @@ insert into av30_catastro.predio(
        cod_exencion2,
        ano_exencion2,
        factor_exencion2,
-       otro)
+       otro,
+       avaluo,
+       avaluo_exento)
 
 select c.id,
        p.rol,
@@ -71,7 +73,9 @@ select c.id,
        p.cod_exencion2,
        p.ano_exencion2,
        p.factor_exencion2,
-       p.otro
+       p.otro,
+       p.avaluo_total,
+       p.avaluo_exento       
   from avaluo20.v_ultima_simulacion s 
   join avaluo20.predio p on p.id_proceso = s.id_catastro
   cross join avaluo30.v_ultimo_catastro c;

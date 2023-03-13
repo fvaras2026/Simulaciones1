@@ -165,7 +165,7 @@ begin
             on eac.eac = s.eac
       join predio p
             on p.id_proceso = coalesce(s.id_proceso_avaluo, s.id)
-      join cat_predio pc
+      join av30_catastro.predio pc
             on pc.id_proceso = s.id_catastro
            and pc.rol = p.rol 
            and pc.cod_comuna = p_cod_comuna
@@ -217,7 +217,7 @@ begin
           from proceso s
           join eac
                 on eac.eac = s.eac
-          join cat_predio p
+          join av30_catastro.predio p
                 on p.id_proceso = s.id_catastro
                and p.cod_comuna = p_cod_comuna
           join giro_cuota c

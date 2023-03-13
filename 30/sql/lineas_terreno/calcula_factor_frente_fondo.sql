@@ -82,12 +82,12 @@ begin
            and lin.tipo_terreno = 1
            and lin.frente is not null
            -- and lin.frente > 0
-      join cat_linea lic
+      join av30_catastro.linea lic
             on lic.id_proceso = s.id_catastro
            and lic.rol = lin.rol
            and lic.tipo = lin.tipo
            and lic.num_linea = lin.num_linea
-      join cat_predio pre
+      join av30_catastro.predio pre
             on pre.id_proceso = s.id_catastro
            and pre.cod_comuna = p_cod_comuna
            and pre.rol = lin.rol
@@ -141,14 +141,14 @@ begin
     select fff.factor
       into l_factor
       from proceso s
-      join cat_linea lin
+      join av30_catastro.linea lin
             on lin.id_proceso = s.id_catastro
            and lin.rol = p_rol
            and lin.tipo_terreno = 1
            and lin.num_linea = p_linea
            and lin.frente is not null
            -- and lin.frente > 0
-      join cat_predio pre
+      join av30_catastro.predio pre
             on pre.id_proceso = lin.id_proceso
            and pre.rol = lin.rol
            and pre.tipo not in ('BC', 'PA', 'RP')
@@ -165,7 +165,7 @@ begin
            and aho.cod_ah = lin.cod_ah
 
       -- otras lineas de terreno, para verificar que no haya
-      left join cat_linea lin2
+      left join av30_catastro.linea lin2
             on lin2.id_proceso = lin.id_catastro
            and lin2.rol = lin.rol
            and lin2.tipo_terreno = 1

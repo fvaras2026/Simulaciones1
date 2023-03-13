@@ -90,7 +90,7 @@ begin
            + coalesce(avp.avaluo, 0)
            
       from proceso s
-      join cat_predio p
+      join av30_catastro.predio p
             on p.id_proceso = s.id_catastro
            and p.cod_comuna = p_cod_comuna
       join eac_base e 
