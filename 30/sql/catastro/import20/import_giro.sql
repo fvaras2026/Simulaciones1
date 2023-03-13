@@ -1,4 +1,4 @@
-insert into avaluo30.cat_giro(
+insert into av30_catastro.giro(
        id_proceso,
        rol,
        avaluo,

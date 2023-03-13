@@ -70,7 +70,7 @@ create table proceso (
     id mediumint not null auto_increment,
 
     -- simulacion informatica, o identificador logico interno si es de avaluaciones
-    simulacion decimal(4,0) not null default -1,
+    simulacion decimal(5,1) not null default -1,
 
     -- id simulacion catastro asociado
     id_catastro mediumint,

@@ -1,5 +1,8 @@
 use avaluo30;
 
+-- comparacion ultimas simulaciones av20 y av30, para chequear consistencia
+drop view if exists avaluo30.v_check cascade;
+
 drop view if exists avaluo30.v_proceso_param cascade;
 drop view if exists avaluo30.v_ultima_simulacion cascade;
 drop view if exists avaluo30.v_ultimo_catastro cascade;
@@ -31,7 +34,7 @@ select id,
        cuota_base_minima,
        factor_terreno,
        factor_construccion,
-       avaluo_exencion_total, -- monto para exencion total, ley 17.235
+       exencion_plenos_derechos, -- monto para exencion total, ley 17.235
        tipo_moneda_construccion,
        monto_uf,
        semestre_uf,
@@ -46,3 +49,32 @@ select id,
        calcula_cuota_comparacion,
        ano_depreciacion
   from proceso;
+
+create view v_check as
+select a2.cnt cnt2,
+       a31.cnt cnt31,
+       a32.cnt cnt32,
+       a2.c1 c21,
+       a31.c1 c31,
+       a2.c2 c22,
+       a32.c2 c32,
+       case when a2.cnt = a31.cnt and a2.cnt = a32.cnt then 'ok' else 'dif' end c_cnt,
+       case when a2.c1 = a31.c1 then 'ok' else 'dif' end c_c1,
+       case when a2.c2 = a32.c2 then 'ok' else 'dif' end c_c2
+  from (
+select count(*) cnt, sum(c.cuota1) c1, sum(c.cuota2) c2
+  from avaluo20.v_ultima_simulacion s
+  join avaluo20.contribucion c
+        on c.id_proceso = s.id) a2
+ cross join (
+select count(*) cnt, sum(c.total) c1
+  from avaluo30.v_ultima_simulacion s
+  join avaluo30.giro_cuota c
+        on c.id_proceso = s.id
+       and c.cuota = 1) a31
+ cross join (
+select count(*) cnt, sum(c.total) c2
+  from avaluo30.v_ultima_simulacion s
+  join avaluo30.giro_cuota c
+        on c.id_proceso = s.id
+       and c.cuota = 2) a32;

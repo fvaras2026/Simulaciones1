@@ -1,4 +1,4 @@
-insert into avaluo30.bien_comun(
+insert into av30_catastro.bien_comun(
     id_proceso,
     rol_predio,
     rol_bien_comun,

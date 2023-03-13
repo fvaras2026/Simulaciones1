@@ -26,6 +26,7 @@ create table cambio_moneda (
     primary key (moneda1, moneda2)
 );
 
+-- ver para que se esta usando
 create table caso_excepcional (
     cod_excepcion varchar(5) not null,
     descripcion varchar(500) not null,
