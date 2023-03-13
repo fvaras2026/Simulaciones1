@@ -35,6 +35,9 @@ insert into av30_catastro.predio(
        ano_exencion2,
        factor_exencion2,
        otro,
+       anulacion_sobretasa,
+       tipo_abandono,
+       fin_periodo,
        avaluo,
        avaluo_exento)
 
@@ -74,6 +77,9 @@ select c.id,
        p.ano_exencion2,
        p.factor_exencion2,
        p.otro,
+       p.anulacion_sobretasa,
+       p.tipo_abandono,
+       p.fin_periodo,
        p.avaluo_total,
        p.avaluo_exento       
   from avaluo20.v_ultima_simulacion s 
