@@ -26,9 +26,9 @@ begin
     declare l_tipo varchar(20);
     declare l_done int default false;
     declare l_cur_comuna cursor for
-     select cod_comuna
-       from comuna
-      order by cod_comuna;
+     select codigo
+       from av30_general.comuna
+      order by 1;
     declare continue handler for not found set l_done = true;
 
     if tarea_cerrada(p_id_proceso, '0', 'reav_insert') then

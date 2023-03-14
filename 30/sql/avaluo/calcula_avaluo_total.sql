@@ -17,7 +17,7 @@ begin
     declare l_done int default false;
     declare l_cur_comuna cursor for
      select cod_comuna
-       from comuna
+       from av30_general.comuna
       order by cod_comuna;
     declare continue handler for not found set l_done = true;
 

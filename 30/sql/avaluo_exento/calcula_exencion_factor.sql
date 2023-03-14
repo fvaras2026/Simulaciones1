@@ -16,9 +16,9 @@ begin
     declare l_cod_comuna varchar(5);
     declare l_done int default false;
     declare l_cur_comuna cursor for
-     select cod_comuna
-       from comuna
-      order by cod_comuna;
+     select codigo
+       from av30_general.comuna
+      order by 1;
     declare continue handler for not found set l_done = true;
 
     open l_cur_comuna;
@@ -80,11 +80,11 @@ begin
       join av30_simulacion.predio_avaluo a
             on a.id_proceso = s.id
            and a.rol = p.rol
-      left join exencion e1 
-            on e1.cod_exencion = p.cod_exencion1
+      left join av30_general.exencion e1 
+            on e1.codigo = p.cod_exencion1
            and (p.ano_exencion1 is null or p.ano_exencion1 >= eac.ano) 
-      left join exencion e2 
-            on e2.cod_exencion = p.cod_exencion2
+      left join av30_general.exencion e2 
+            on e2.codigo = p.cod_exencion2
            and (p.ano_exencion2 is null or p.ano_exencion2 >= eac.ano) 
      where s.id = p_id_proceso
        and coalesce(e1.factor, e2.factor) is not null;

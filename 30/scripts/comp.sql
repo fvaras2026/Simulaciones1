@@ -11,7 +11,6 @@ source sql/avaluo_exento/calcula_exencion_factor.sql;
 source sql/avaluo_exento/calcula_exencion_partes.sql;
 source sql/avaluo_exento/calcula_exencion_plena.sql;
 source sql/general/comuna_por_procesar.sql;
-source sql/general/round_par_superior.sql;
 source sql/general/tareas.sql;
 source sql/giro/calcula_cuota_base.sql;
 source sql/giro/calcula_cuota_sag.sql;

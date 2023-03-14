@@ -1,26 +1,26 @@
-use avaluo30;
+use av30_general;
 
 /* drop tables */
 
-drop table if exists cambio_moneda cascade;
-drop table if exists caso_excepcional cascade;
-drop table if exists clase_definicion cascade;
-drop table if exists rol_proceso cascade;
-drop table if exists comuna_proceso cascade;
-drop table if exists comuna cascade;
-drop table if exists condicion_linea_construccion cascade;
-drop table if exists destino cascade;
-drop table if exists direccion_regional cascade;
-drop table if exists exencion cascade;
-drop table if exists log cascade;
-drop table if exists rol_cambio_comuna cascade;
+drop table if exists av30_general.cambio_moneda cascade;
+drop table if exists av30_general.caso_excepcional cascade;
+drop table if exists av30_general.clase_definicion cascade;
+drop table if exists av30_general.rol_proceso cascade;
+drop table if exists av30_general.comuna_proceso cascade;
+drop table if exists av30_general.comuna cascade;
+drop table if exists av30_general.condicion_construccion cascade;
+drop table if exists av30_general.destino cascade;
+drop table if exists av30_general.direccion_regional cascade;
+drop table if exists av30_general.exencion cascade;
+drop table if exists av30_general.log cascade;
+drop table if exists av30_general.rol_cambio_comuna cascade;
 
 /* create tables */
 
 create table cambio_moneda (
-    moneda1 mediumint not null,
+    moneda1 decimal(5,0) not null,
     moneda1_nombre varchar(6) as (concat(cast((moneda1 div 10) as char(4)), '/', cast((moneda1 mod 10) as char(1)))),
-    moneda2 mediumint not null,
+    moneda2 decimal(5,0) not null,
     moneda2_nombre varchar(6) as (concat(cast((moneda2 div 10) as char(4)), '/', cast((moneda2 mod 10) as char(1)))),
     factor_actualizacion decimal(7,6) not null,
     primary key (moneda1, moneda2)
@@ -28,10 +28,10 @@ create table cambio_moneda (
 
 -- ver para que se esta usando
 create table caso_excepcional (
-    cod_excepcion varchar(5) not null,
-    descripcion varchar(500) not null,
+    codigo varchar(5) not null,
+    nombre varchar(500) not null,
     factor decimal(4,2) not null,
-    primary key (cod_excepcion)
+    primary key (codigo)
 );
 
 create table clase_definicion (
@@ -44,10 +44,10 @@ create table clase_definicion (
 );
 
 create table comuna (
-    cod_comuna varchar(5) not null,
-    nombre_comuna varchar(100) not null,
+    codigo varchar(5) not null,
+    nombre varchar(100) not null,
     cod_direccion_regional varchar(5) not null,
-    primary key (cod_comuna)
+    primary key (codigo)
 );
 
 create table comuna_proceso (
@@ -63,31 +63,31 @@ create table rol_proceso (
 );
 
 create table condicion_construccion (
-    cod_condicion varchar(5) not null,
-    descripcion varchar(50),
+    codigo varchar(5) not null,
+    nombre varchar(50),
     factor decimal(4,2) not null,
-    primary key (cod_condicion)
+    primary key (codigo)
 );
 
 create table destino (
-    cod_destino varchar(5) not null,
-    descripcion varchar(100) not null,
-    primary key (cod_destino)
+    codigo varchar(5) not null,
+    nombre varchar(100) not null,
+    primary key (codigo)
 );
 
 create table direccion_regional (
-    cod_direccion_regional varchar(5) not null,
-    nombre_direccion_regional varchar(100) not null,
+    codigo varchar(5) not null,
+    nombre varchar(100) not null,
     orden decimal(2),
-    primary key (cod_direccion_regional)
+    primary key (codigo)
 );
 
 create table exencion (
-    cod_exencion varchar(5) not null,
-    descripcion varchar(50) null,
+    codigo varchar(5) not null,
+    nombre varchar(50) null,
     factor decimal(4,2) not null,
     exencion_dfl2 decimal(1,0) not null, 
-    primary key (cod_exencion)
+    primary key (codigo)
 );
 
 create table log (
@@ -110,11 +110,11 @@ create table rol_cambio_comuna (
     primary key (rol_cnp)
 );
 
-alter table rol_cambio_comuna add index idx_rcc_actual(rol_actual);
-alter table rol_cambio_comuna add index idx_rcc_cnp(cod_comuna_cnp, manzana_cnp, num_predio_cnp);
+alter table rol_cambio_comuna add index idx_rcc_ractual(rol_actual);
+alter table rol_cambio_comuna add index idx_rcc_rcnp(cod_comuna_cnp, manzana_cnp, num_predio_cnp);
 
 alter table comuna_proceso 
  add constraint fk_comuna_proceso
     foreign key (cod_comuna) 
-    references comuna (cod_comuna) 
+    references comuna (codigo) 
     on delete no action on update no action;

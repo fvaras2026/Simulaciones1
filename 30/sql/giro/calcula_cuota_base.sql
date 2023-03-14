@@ -16,9 +16,9 @@ begin
     declare l_cod_comuna varchar(5);
     declare l_done int default false;
     declare l_cur_comuna cursor for
-     select cod_comuna
-       from comuna
-      order by cod_comuna;
+     select codigo
+       from av30_general.comuna
+      order by 1;
     declare continue handler for not found set l_done = true;
 
     if tarea_cerrada(p_id_proceso, '0', 'calcula_cuota_base_pais') then
@@ -167,13 +167,13 @@ begin
             on c.id_proceso = s.id_catastro
            and c.rol = p.rol
 
-      left join cambio_moneda cmvd -- cambio moneda desde eac vigente a eac destino
+      left join av30_general.cambio_moneda cmvd -- cambio moneda desde eac vigente a eac destino
             on cmvd.moneda1 = eb.moneda
            and cmvd.moneda2 = e.moneda
-      left join cambio_moneda cmdg -- cambio moneda desde eac destino a moneda giro
+      left join av30_general.cambio_moneda cmdg -- cambio moneda desde eac destino a moneda giro
             on cmdg.moneda1 = e.moneda
            and cmdg.moneda2 = s.moneda_giro
-      left join cambio_moneda cmgg -- cambio moneda desde giro catastro a moneda giro
+      left join av30_general.cambio_moneda cmgg -- cambio moneda desde giro catastro a moneda giro
             on cmgg.moneda1 = sc.moneda_giro
            and cmgg.moneda2 = s.moneda_giro
 

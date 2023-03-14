@@ -117,9 +117,9 @@ begin
            and gco.id_proceso = s.id
            and gco.cod_grupo_comunal = cgc.cod_grupo_comunal
 
-      left join condicion_construccion coc
+      left join av30_general.condicion_construccion coc
             on l.tipo_construccion = 1
-           and coc.cod_condicion = l.cod_condicion
+           and coc.codigo = l.cod_condicion
 
      where s.id = p_id_proceso;
 

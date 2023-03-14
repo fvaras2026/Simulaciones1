@@ -16,9 +16,9 @@ begin
     declare l_cod_comuna varchar(5);
     declare l_done int default false;
     declare l_cur_comuna cursor for
-     select cod_comuna
-       from comuna
-      order by cod_comuna;
+     select codigo
+       from av30_general.comuna
+      order by 1;
     declare continue handler for not found set l_done = true;
 
     open l_cur_comuna;
@@ -182,11 +182,11 @@ begin
            and aho.cod_ah = lin.cod_ah
 
             -- actualizacion valor UF a moneda EAC
-      left join cambio_moneda cam
+      left join av30_general.cambio_moneda cam
             on s.tipo_moneda_terreno = 'UF' 
            and cam.moneda1 = s.semestre_uf
            and cam.moneda2 = eac.moneda
-      left join cambio_moneda camd -- ajuste hacia atras
+      left join av30_general.cambio_moneda camd -- ajuste hacia atras
             on s.tipo_moneda_terreno = 'UF' 
            and camd.moneda1 = eac.moneda
            and camd.moneda2 = s.semestre_uf
