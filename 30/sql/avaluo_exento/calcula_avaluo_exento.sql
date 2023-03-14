@@ -50,7 +50,7 @@ begin
 
     call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_avaluo_exento');
 
-    insert into predio_avaluo_exento(
+    insert into av30_simulacion.predio_avaluo_exento(
            id_proceso,
            rol,
            avaluo_exento,
@@ -80,22 +80,22 @@ begin
       join av30_catastro.predio p
             on p.id_proceso = s.id_catastro
            and p.cod_comuna = p_cod_comuna
-      join predio_avaluo a
+      join av30_simulacion.predio_avaluo a
             on a.id_proceso = s.id
            and a.rol = p.rol
-      left join predio_exencion_comuna ec
+      left join av30_simulacion.predio_exencion_comuna ec
             on ec.id_proceso = s.id
            and ec.rol = p.rol 
-      left join predio_exencion_destino ed
+      left join av30_simulacion.predio_exencion_destino ed
             on ed.id_proceso = s.id
            and ed.rol = p.rol 
-      left join predio_exencion_factor ef
+      left join av30_simulacion.predio_exencion_factor ef
             on ef.id_proceso = s.id
            and ef.rol = p.rol 
-      left join predio_exencion_partes epa
+      left join av30_simulacion.predio_exencion_partes epa
             on epa.id_proceso = s.id
            and epa.rol = p.rol 
-      left join predio_exencion_plenos_derechos epd
+      left join av30_simulacion.predio_exencion_plena epd
             on epd.id_proceso = s.id
            and epd.rol = p.rol 
      where s.id = p_id_proceso

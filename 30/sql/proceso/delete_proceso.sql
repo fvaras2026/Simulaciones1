@@ -49,37 +49,37 @@ begin
     delete from av30_simulacion.linea where id_proceso = p_id_proceso;
     commit;
     
-    delete from predio_avaluo_exento where id_proceso = p_id_proceso;
+    delete from av30_simulacion.predio_avaluo_exento where id_proceso = p_id_proceso;
     commit;
     
-    delete from predio_exencion_comuna where id_proceso = p_id_proceso;
+    delete from av30_simulacion.predio_exencion_comuna where id_proceso = p_id_proceso;
     commit;
     
-    delete from predio_exencion_destino where id_proceso = p_id_proceso;
+    delete from av30_simulacion.predio_exencion_destino where id_proceso = p_id_proceso;
     commit;
     
-    delete from predio_exencion_factor where id_proceso = p_id_proceso;
+    delete from av30_simulacion.predio_exencion_factor where id_proceso = p_id_proceso;
     commit;
     
-    delete from predio_exencion_partes where id_proceso = p_id_proceso;
+    delete from av30_simulacion.predio_exencion_partes where id_proceso = p_id_proceso;
     commit;
     
-    delete from predio_exencion_plenos_derechos where id_proceso = p_id_proceso;
+    delete from av30_simulacion.predio_exencion_plena where id_proceso = p_id_proceso;
     commit;
     
-    delete from predio_avaluo where id_proceso = p_id_proceso;
+    delete from av30_simulacion.predio_avaluo where id_proceso = p_id_proceso;
     commit;
     
-    delete from predio_avaluo_bienes_comunes where id_proceso = p_id_proceso;
+    delete from av30_simulacion.predio_avaluo_bc where id_proceso = p_id_proceso;
     commit;
     
-    delete from predio_avaluo_partes where id_proceso = p_id_proceso;
+    delete from av30_simulacion.predio_avaluo_partes where id_proceso = p_id_proceso;
     commit;
     
-    delete from predio_avaluo_lineas where id_proceso = p_id_proceso;
+    delete from av30_simulacion.predio_avaluo_lineas where id_proceso = p_id_proceso;
     commit;
     
-    delete from predio where id_proceso = p_id_proceso;
+    delete from av30_simulacion.predio where id_proceso = p_id_proceso;
     commit;
     
     delete from factor_superficie where id_proceso = p_id_proceso;

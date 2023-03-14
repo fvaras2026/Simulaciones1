@@ -118,10 +118,10 @@ begin
         start transaction;
         call inicia_tarea(p_id_proceso, l_cod_comuna, 'reav_procesa, calculo avaluo predios comuna');
 
-        call calcula_avaluo_lineas(        p_id_proceso, l_cod_comuna);
-        call calcula_avaluo_bienes_comunes(p_id_proceso, l_cod_comuna);
-        call calcula_avaluo_partes(        p_id_proceso, l_cod_comuna);
-        call calcula_avaluo_total(         p_id_proceso, l_cod_comuna);
+        call calcula_avaluo_lineas(p_id_proceso, l_cod_comuna);
+        call calcula_avaluo_bc(    p_id_proceso, l_cod_comuna);
+        call calcula_avaluo_partes(p_id_proceso, l_cod_comuna);
+        call calcula_avaluo_total( p_id_proceso, l_cod_comuna);
 
         call cierra_tarea(p_id_proceso, l_cod_comuna, 'reav_procesa, calculo avaluo predios comuna');
         commit;
@@ -156,18 +156,18 @@ begin
         call inicia_tarea(p_id_proceso, l_cod_comuna, 'reav_procesa, calculo contribuciones comuna');
 
         -- calcula avaluo exento predios
-        call calcula_exencion_factor(         p_id_proceso, l_cod_comuna);
-        call calcula_exencion_comuna(         p_id_proceso, l_cod_comuna);
-        call calcula_exencion_destino(        p_id_proceso, l_cod_comuna);
-        call calcula_exencion_partes(         p_id_proceso, l_cod_comuna);
-        call calcula_exencion_plenos_derechos(p_id_proceso, l_cod_comuna);
-        call calcula_avaluo_exento(           p_id_proceso, l_cod_comuna);
+        call calcula_exencion_factor( p_id_proceso, l_cod_comuna);
+        call calcula_exencion_comuna( p_id_proceso, l_cod_comuna);
+        call calcula_exencion_destino(p_id_proceso, l_cod_comuna);
+        call calcula_exencion_partes( p_id_proceso, l_cod_comuna);
+        call calcula_exencion_plena(  p_id_proceso, l_cod_comuna);
+        call calcula_avaluo_exento(   p_id_proceso, l_cod_comuna);
 
         -- calcula contribuciones
         if l_calcula_contribuciones = 1 then
-            call calcula_cuota_base( p_id_proceso, l_cod_comuna);
-            call calcula_cuota_sag(  p_id_proceso, l_cod_comuna);
-            call calcula_cuota_final(p_id_proceso, l_cod_comuna);
+            call calcula_cuota_base(     p_id_proceso, l_cod_comuna);
+            call calcula_cuota_sag(      p_id_proceso, l_cod_comuna);
+            call calcula_cuota_semestral(p_id_proceso, l_cod_comuna);
         end if;
 
 /*

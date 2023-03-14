@@ -51,7 +51,7 @@ begin
     call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_avaluo_partes');
 
     -- se calcula avaluo de predios compuestos
-    insert into predio_avaluo_partes(
+    insert into av30_simulacion.predio_avaluo_partes(
            id_proceso,
            rol,
            num_partes,
@@ -71,7 +71,7 @@ begin
             on ph.id_proceso = s.id_catastro
            and ph.rol_padre = pp.rol
            and ph.tipo = 'PA'
-      join predio_avaluo_lineas av
+      join av30_simulacion.predio_avaluo_lineas av
             on av.id_proceso = s.id
            and av.rol = ph.rol
      where s.id = p_id_proceso

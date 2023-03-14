@@ -1,6 +1,9 @@
 use avaluo30;
 
 delimiter ;
+drop function  if exists avaluo30.avaluo_bc;
+drop procedure if exists avaluo30.calcula_avaluo_bc;
+drop procedure if exists avaluo30.calcula_avaluo_bc_pais;
 drop function  if exists avaluo30.avaluo_bienes_comunes;
 drop procedure if exists avaluo30.calcula_avaluo_bienes_comunes;
 drop procedure if exists avaluo30.calcula_avaluo_bienes_comunes_pais;
@@ -8,7 +11,7 @@ drop procedure if exists avaluo30.calcula_avaluo_bienes_comunes_pais;
 delimiter //
 create 
 -- definer = jnavarro 
-procedure calcula_avaluo_bienes_comunes_pais(
+procedure calcula_avaluo_bc_pais(
     p_id_proceso int
 )
 modifies sql data
@@ -29,7 +32,7 @@ begin
             leave read_loop;
         end if;
 
-        call calcula_avaluo_bienes_comunes(p_id_proceso, l_cod_comuna);
+        call calcula_avaluo_bc(p_id_proceso, l_cod_comuna);
         commit;
     end loop;
     
@@ -39,20 +42,20 @@ end;
 
 create 
 -- definer = jnavarro 
-procedure calcula_avaluo_bienes_comunes(
+procedure calcula_avaluo_bc(
     p_id_proceso int,
     p_cod_comuna varchar(5)
 ) modifies sql data
 proc_label:
 begin
-    if tarea_cerrada(p_id_proceso, p_cod_comuna, 'calcula_avaluo_bienes_comunes') then
+    if tarea_cerrada(p_id_proceso, p_cod_comuna, 'calcula_avaluo_bc') then
         leave proc_label;
     end if;
 
-    call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_avaluo_bienes_comunes');
+    call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_avaluo_bc');
 
     -- se calcula avaluo de bienes comunes
-    insert into predio_avaluo_bienes_comunes(
+    insert into av30_simulacion.predio_avaluo_bc(
            id_proceso,
            rol,
            num_bienes_comunes,
@@ -70,7 +73,7 @@ begin
       join av30_catastro.bien_comun c
             on c.id_proceso = s.id_catastro
            and c.rol_predio = pp.rol 
-      join predio_avaluo_lineas b
+      join av30_simulacion.predio_avaluo_lineas b
             on b.id_proceso = s.id
            and b.rol = c.rol_bien_comun
            and b.tipo = 'BC'
@@ -78,13 +81,13 @@ begin
      group by s.id,
            pp.rol;
 
-    call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_avaluo_bienes_comunes');
+    call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_avaluo_bc');
 end;
 //
 
 create 
 -- definer = jnavarro 
-function avaluo_bienes_comunes(
+function avaluo_bc(
     p_rol varchar(15),
     p_id_proceso int
 ) returns decimal(5,2) deterministic

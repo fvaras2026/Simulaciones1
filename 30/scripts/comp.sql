@@ -1,6 +1,6 @@
 use avaluo30;
 
-source sql/avaluo/calcula_avaluo_bienes_comunes.sql;
+source sql/avaluo/calcula_avaluo_bc.sql;
 source sql/avaluo/calcula_avaluo_lineas.sql;
 source sql/avaluo/calcula_avaluo_partes.sql;
 source sql/avaluo/calcula_avaluo_total.sql;
@@ -9,13 +9,13 @@ source sql/avaluo_exento/calcula_exencion_comuna.sql;
 source sql/avaluo_exento/calcula_exencion_destino.sql;
 source sql/avaluo_exento/calcula_exencion_factor.sql;
 source sql/avaluo_exento/calcula_exencion_partes.sql;
-source sql/avaluo_exento/calcula_exencion_plenos_derechos.sql;
+source sql/avaluo_exento/calcula_exencion_plena.sql;
 source sql/general/comuna_por_procesar.sql;
 source sql/general/round_par_superior.sql;
 source sql/general/tareas.sql;
 source sql/giro/calcula_cuota_base.sql;
-source sql/giro/calcula_cuota_final.sql;
 source sql/giro/calcula_cuota_sag.sql;
+source sql/giro/calcula_cuota_semestral.sql;
 source sql/giro/main_giro.sql;
 source sql/lineas_construccion/calcula_avaluo_construccion.sql;
 source sql/lineas_construccion/calcula_factor_depreciacion.sql;

@@ -56,7 +56,7 @@ begin
            coc.factor
 
       from proceso s
-      join predio p
+      join av30_simulacion.predio p
             on p.id_proceso = s.id
       join av30_catastro.predio pc
             on pc.id_proceso = s.id_catastro

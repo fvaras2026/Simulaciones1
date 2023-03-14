@@ -1,6 +1,8 @@
 use avaluo30;
 
 delimiter ;
+drop procedure if exists avaluo30.calcula_cuota_semestral;
+drop procedure if exists avaluo30.calcula_cuota_semestral_pais;
 drop procedure if exists avaluo30.calcula_cuota_final;
 drop procedure if exists avaluo30.calcula_cuota_final_pais;
 drop procedure if exists avaluo30.calcula_cuotas;
@@ -9,7 +11,7 @@ drop procedure if exists avaluo30.calcula_cuotas_pais;
 delimiter //
 create 
 -- definer = jnavarro 
-procedure calcula_cuota_final_pais(
+procedure calcula_cuota_semestral_pais(
     p_id_proceso int
 )
 modifies sql data
@@ -23,11 +25,11 @@ begin
       order by cod_comuna;
     declare continue handler for not found set l_done = true;
 
-    if tarea_cerrada(p_id_proceso, '0', 'calcula_cuota_final_pais') then
+    if tarea_cerrada(p_id_proceso, '0', 'calcula_cuota_semestral_pais') then
         leave proc_label;
     end if;
 
-    call inicia_reinicia_tarea(p_id_proceso, '0', 'calcula_cuota_final_pais');
+    call inicia_reinicia_tarea(p_id_proceso, '0', 'calcula_cuota_semestral_pais');
 
     -- TODO: averiguar si hay datos en stg_predio_csv,
     --       si fuese asi, invocar a cat_ins_predios_comuna_csv
@@ -43,20 +45,20 @@ begin
             iterate read_loop;
         end if;
 
-        call calcula_cuota_final(p_id_proceso, l_cod_comuna);
+        call calcula_cuota_semestral(p_id_proceso, l_cod_comuna);
         commit;
     end loop;
     
     close l_cur_comuna;
 
-    call cierra_tarea(p_id_proceso, '0', 'calcula_cuota_final_pais');
+    call cierra_tarea(p_id_proceso, '0', 'calcula_cuota_semestral_pais');
     commit;
 end;
 //
 
 create 
 -- definer = jnavarro 
-procedure calcula_cuota_final(
+procedure calcula_cuota_semestral(
     p_id_proceso int,
     p_cod_comuna varchar(5)
 ) modifies sql data
@@ -94,11 +96,11 @@ begin
     declare l_cuota int;
     declare l_num_cuotas int;
 
-    if tarea_cerrada(p_id_proceso, p_cod_comuna, 'calcula_cuota_final') then
+    if tarea_cerrada(p_id_proceso, p_cod_comuna, 'calcula_cuota_semestral') then
         leave proc_label;
     end if;
 
-    call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_final');
+    call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_semestral');
 
     insert into giro_cuota(
            id_proceso,
@@ -163,7 +165,7 @@ begin
       from proceso s
       join eac
             on eac.eac = s.eac
-      join predio p
+      join av30_simulacion.predio p
             on p.id_proceso = coalesce(s.id_proceso_avaluo, s.id)
       join av30_catastro.predio pc
             on pc.id_proceso = s.id_catastro
@@ -229,7 +231,7 @@ begin
         set l_cuota = l_cuota + 1;
     end while;
 
-    call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_final');
+    call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_semestral');
 end;
 //
 

@@ -50,7 +50,7 @@ begin
 
     call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_exencion_partes');
 
-    insert into predio_exencion_partes(
+    insert into av30_simulacion.predio_exencion_partes(
            id_proceso,
            rol,
            avaluo,
@@ -69,7 +69,7 @@ begin
             on pa.id_proceso = s.id_catastro
            and pa.tipo = 'PA'
            and pa.rol_padre = p.rol
-      join predio_exencion_factor e
+      join av30_simulacion.predio_exencion_factor e
             on e.id_proceso = s.id
            and e.rol = pa.rol
      where s.id = p_id_proceso

@@ -117,7 +117,7 @@ begin
            g.tasa1,
            g.tasa2
       from proceso s
-      join predio p
+      join av30_simulacion.predio p
             on p.id_proceso = coalesce(s.id_proceso_avaluo, s.id)
            and p.cod_comuna = p_cod_comuna 
       join giro_cuota_base g

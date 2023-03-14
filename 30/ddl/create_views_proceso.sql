@@ -81,13 +81,13 @@ select s.id, count(*) cnt, sum(p.avaluo_total) a, sum(p.avaluo_exento) e, sum(c.
  cross join (
 select s.id, count(*) cnt, sum(a.avaluo) a, sum(e.avaluo_exento) e, sum(c.total) c1
   from avaluo30.v_ultima_simulacion s
-  join avaluo30.predio_avaluo a
+  join av30_simulacion.predio_avaluo a
         on a.id_proceso = s.id
   join avaluo30.giro_cuota c
         on c.id_proceso = s.id
        and c.rol = a.rol
        and c.cuota = 1
-  left join avaluo30.predio_avaluo_exento e
+  left join av30_simulacion.predio_avaluo_exento e
         on e.id_proceso = s.id
 	   and e.rol = a.rol
  group by s.id) a31

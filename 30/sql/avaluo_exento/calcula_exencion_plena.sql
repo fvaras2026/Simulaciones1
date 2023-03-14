@@ -1,13 +1,15 @@
 use avaluo30;
 
 delimiter ;
+drop procedure if exists avaluo30.calcula_exencion_plena;
+drop procedure if exists avaluo30.calcula_exencion_plena_pais;
 drop procedure if exists avaluo30.calcula_exencion_plenos_derechos;
 drop procedure if exists avaluo30.calcula_exencion_plenos_derechos_pais;
 
 delimiter //
 create 
 -- definer = jnavarro 
-procedure calcula_exencion_plenos_derechos_pais(
+procedure calcula_exencion_plena_pais(
     p_id_proceso int
 )
 modifies sql data
@@ -28,7 +30,7 @@ begin
             leave read_loop;
         end if;
 
-        call calcula_exencion_plenos_derechos(p_id_proceso, l_cod_comuna);
+        call calcula_exencion_plena(p_id_proceso, l_cod_comuna);
         commit;
     end loop;
     
@@ -38,19 +40,19 @@ end;
 
 create 
 -- definer = jnavarro 
-procedure calcula_exencion_plenos_derechos(
+procedure calcula_exencion_plena(
     p_id_proceso int,
     p_cod_comuna varchar(5)
 ) modifies sql data
 proc_label:
 begin
-    if tarea_cerrada(p_id_proceso, p_cod_comuna, 'calcula_exencion_plenos_derechos') then
+    if tarea_cerrada(p_id_proceso, p_cod_comuna, 'calcula_exencion_plena') then
         leave proc_label;
     end if;
 
-    call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_exencion_plenos_derechos');
+    call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_exencion_plena');
 
-    insert into predio_exencion_plenos_derechos(
+    insert into av30_simulacion.predio_exencion_plena(
            id_proceso,
            rol,
            avaluo,
@@ -65,13 +67,13 @@ begin
             on p.id_proceso = s.id_catastro
            and p.cod_comuna = p_cod_comuna
            and p.tipo not in ('BC', 'PA')
-      join predio_avaluo a
+      join av30_simulacion.predio_avaluo a
             on a.id_proceso = s.id
            and a.rol = p.rol
            and a.avaluo <= s.exencion_plenos_derechos
      where s.id = p_id_proceso;
 
-    call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_exencion_plenos_derechos');   
+    call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_exencion_plena');   
 end;
 //
 

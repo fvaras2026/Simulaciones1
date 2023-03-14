@@ -153,14 +153,14 @@ begin
             on p.id_proceso = s.id_catastro
            and p.cod_comuna = p_cod_comuna
            and p.tipo not in ('BC', 'PA')
-      join predio_avaluo a
+      join av30_simulacion.predio_avaluo a
             on a.id_proceso = coalesce(s.id_proceso_avaluo, s.id)
            and a.rol = p.rol
       join eac e
             on e.eac = s.eac
       join eac eb
             on eb.eac = p.eac_base
-      left join predio_avaluo_exento ae
+      left join av30_simulacion.predio_avaluo_exento ae
             on ae.id_proceso = coalesce(s.id_proceso_avaluo, s.id)
            and ae.rol = p.rol
       left join av30_catastro.giro c

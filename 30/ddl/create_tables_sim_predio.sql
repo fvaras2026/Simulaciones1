@@ -1,0 +1,232 @@
+use av30_simulacion;
+
+-- drop tables
+
+drop table if exists av30_simulacion.predio_avaluo_exento cascade;
+drop table if exists av30_simulacion.predio_exencion_comuna cascade;
+drop table if exists av30_simulacion.predio_exencion_destino cascade;
+drop table if exists av30_simulacion.predio_exencion_factor cascade;
+drop table if exists av30_simulacion.predio_exencion_partes cascade;
+drop table if exists av30_simulacion.predio_exencion_plena cascade;
+drop table if exists av30_simulacion.predio_avaluo_bc cascade;
+drop table if exists av30_simulacion.predio_avaluo_lineas cascade;
+drop table if exists av30_simulacion.predio_avaluo_partes cascade;
+drop table if exists av30_simulacion.predio_avaluo cascade;
+drop table if exists av30_simulacion.predio cascade;
+
+-- otros
+drop table if exists av30_simulacion.prueba cascade;
+
+-- create tables
+
+create table predio (
+    id_proceso mediumint not null,
+    rol varchar(15) not null,        -- rol cnp
+    tipo varchar(5) not null,
+    cod_comuna varchar(5) not null,  -- comuna actual
+    cod_ubicacion varchar(5) check (cod_ubicacion is null or cod_ubicacion in ('E','R','U')) comment 'R (rural), U (urbana), E (extension urbana)',
+    primary key (id_proceso, rol)
+);
+
+alter table predio
+    add cod_comuna_cnp varchar(5) as (substr(rol, 1, 5)),
+    add manzana_cnp varchar(5) as (substr(rol, 6, 5)),
+    add num_predio_cnp varchar(5) as (substr(rol, 11, 5));
+
+alter table predio add index idx_prd_cmn(id_proceso, cod_comuna);
+
+create table predio_avaluo_lineas (
+    id_proceso mediumint not null,
+    rol varchar(15) not null,        -- rol cnp
+    tipo varchar(5) not null,
+    num_lineas_terreno mediumint not null,
+    num_lineas_construccion mediumint not null,
+    avaluo_terreno decimal(20,0) not null,
+    avaluo_construccion decimal(20,0) not null,
+    avaluo decimal(20,0) as (avaluo_terreno + avaluo_construccion),
+    primary key (id_proceso, rol)
+);
+
+create table predio_avaluo_bc (
+    id_proceso mediumint not null,
+    rol varchar(15) not null,        -- rol cnp
+    num_bienes_comunes mediumint not null,
+    avaluo decimal(20,0) not null,
+    primary key (id_proceso, rol)
+);
+
+create table predio_avaluo_partes (
+    id_proceso mediumint not null,
+    rol varchar(15) not null,        -- rol cnp
+    num_partes mediumint not null,
+    avaluo_terreno decimal(20,0) not null,
+    avaluo_construccion decimal(20,0) not null,
+    avaluo decimal(20,0) as (avaluo_terreno + avaluo_construccion),
+    primary key (id_proceso, rol)
+);
+
+create table predio_avaluo (
+    id_proceso mediumint not null,
+    rol varchar(15) not null,        -- rol cnp
+    tipo varchar(5) not null,
+    num_lineas_terreno mediumint not null,
+    num_lineas_construccion mediumint not null,
+    num_bienes_comunes mediumint,
+    num_partes mediumint,
+    avaluo_lineas_terreno decimal(20,0) not null,
+    avaluo_lineas_construccion decimal(20,0) not null,
+    avaluo_partes_terreno decimal(20,0),
+    avaluo_partes_construccion decimal(20,0),
+    avaluo_bienes_comunes decimal(20,0),
+    avaluo_global decimal(20,0),
+    factor_avaluo_global decimal(9,6),
+    
+    avaluo_calc decimal(20,0) not null,
+    avaluo_ext decimal(20,0),
+    
+    avaluo_terreno decimal(20,0) as (avaluo_lineas_terreno + coalesce(avaluo_partes_terreno, 0)),
+    avaluo_construccion decimal(20,0) as (avaluo_lineas_construccion + coalesce(avaluo_partes_construccion, 0)),
+    avaluo decimal(20,0) as (coalesce(avaluo_ext, avaluo_calc)),
+
+    primary key (id_proceso, rol)
+);
+
+create table predio_exencion_factor (
+    id_proceso mediumint not null,
+    rol varchar(15) not null,        -- rol cnp
+    avaluo decimal(20,0) not null,
+    cod_exencion1 varchar(5),
+    ano_exencion1 decimal(4,0),
+    factor_exencion1 decimal(10,6),
+    cod_exencion2 varchar(5),
+    ano_exencion2 decimal(4,0),
+    factor_exencion2 decimal(10,6),
+
+    factor_exencion decimal(10,6) as (
+        greatest(coalesce(factor_exencion1, 0), coalesce(factor_exencion2, 0))),
+    avaluo_exento decimal(20,0) as (
+        factor_exencion * avaluo),
+    cod_exencion varchar(5) as (
+        case factor_exencion
+             when 0 then null
+             when factor_exencion1 then cod_exencion1
+             when factor_exencion2 then cod_exencion2
+             else null
+        end),
+    ano_exencion decimal(4,0) as (
+        case factor_exencion
+             when 0 then null
+             when factor_exencion1 then ano_exencion1
+             when factor_exencion2 then ano_exencion2
+             else null
+        end),
+
+    primary key (id_proceso, rol)
+);
+
+create table predio_exencion_comuna (
+    id_proceso mediumint not null,
+    rol varchar(15) not null,        -- rol cnp
+    avaluo decimal(20,0) not null,
+    cod_comuna varchar(5) not null,
+    cod_destino varchar(5),
+    tasa decimal(5,3) not null,
+    avaluo_exento decimal(20,0) not null,
+    primary key (id_proceso, rol)
+);
+
+create table predio_exencion_destino (
+    id_proceso mediumint not null,
+    rol varchar(15) not null,        -- rol cnp
+    avaluo decimal(20,0) not null,
+    cod_comuna varchar(5),
+    cod_destino varchar(5) not null,
+    tasa decimal(5,3) not null,
+    avaluo_exento decimal(20,0) not null,
+    primary key (id_proceso, rol)
+);
+
+create table predio_exencion_partes (
+    id_proceso mediumint not null,
+    rol varchar(15) not null,        -- rol cnp
+    avaluo decimal(20,0) not null,
+    avaluo_exento decimal(20,0) not null,
+    primary key (id_proceso, rol)
+);
+
+create table predio_exencion_plena (
+    id_proceso mediumint not null,
+    rol varchar(15) not null,        -- rol cnp
+    avaluo decimal(20,0) not null,
+    avaluo_exento decimal(20,0) not null,
+    primary key (id_proceso, rol)
+);
+
+create table predio_avaluo_exento (
+    id_proceso mediumint not null,
+    rol varchar(15) not null,        -- rol cnp
+    avaluo_exento decimal(20,0) not null,
+    avaluo_exento_comuna decimal(20,0),
+    avaluo_exento_destino decimal(20,0),
+    avaluo_exento_factor decimal(20,0),
+    avaluo_exento_partes decimal(20,0),
+    avaluo_exento_plenos_derechos decimal(20,0),
+
+    tipo_avaluo_exento varchar(5) as (
+        case avaluo_exento
+             when avaluo_exento_comuna          then 'COMNA'
+             when avaluo_exento_destino         then 'DESTN'
+             when avaluo_exento_factor          then 'FACTR'
+             when avaluo_exento_partes          then 'PARTE'
+             when avaluo_exento_plenos_derechos then 'PLEDE'
+             else ''
+        end),
+
+    primary key (id_proceso, rol)
+);
+
+-- predios a considerar en la prueba
+create table prueba (
+    id_proceso mediumint not null,
+    rol varchar(15) not null,        -- rol cnp
+    nombre varchar(50) not null,
+    descripcion varchar(100),
+    primary key (id_proceso, rol, nombre)
+);
+
+/*
+-- create foreign keys
+
+alter table predio 
+ add constraint fk_precmn
+    foreign key (cod_comuna) 
+    references comuna (cod_comuna) 
+    on delete no action on update no action;
+
+alter table predio
+ add constraint fk_predes
+    foreign key (cod_destino) 
+    references destino (cod_destino) 
+    on delete no action on update no action;
+
+alter table predio
+ add constraint fk_preeac
+    foreign key (eac_base) 
+    references eac (eac) 
+    on delete no action on update no action;
+
+alter table predio
+ add constraint fk_peaexn_exencion1
+    foreign key (cod_exencion1) 
+    references exencion (cod_exencion) 
+    on delete no action on update no action;
+
+alter table predio
+ add constraint fk_peaexn_exencion2
+    foreign key (cod_exencion2) 
+    references exencion (cod_exencion) 
+    on delete no action on update no action;
+
+-- TODO: agregar FKs hacia tabla proceso
+-- TODO: agregar FKs en predio, etc.
+*/

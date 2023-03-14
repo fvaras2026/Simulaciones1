@@ -57,7 +57,7 @@ begin
     
     call inicia_tarea(p_id_proceso, p_cod_comuna, 'reav_ins_predios, insert 1');
 
-    insert into predio(
+    insert into av30_simulacion.predio(
            id_proceso,
            rol,
            tipo,
@@ -93,7 +93,7 @@ begin
     
     call inicia_tarea(p_id_proceso, p_cod_comuna, 'reav_ins_predios, insert 2');
 
-    insert into predio(
+    insert into av30_simulacion.predio(
            id_proceso,
            rol,
            tipo,

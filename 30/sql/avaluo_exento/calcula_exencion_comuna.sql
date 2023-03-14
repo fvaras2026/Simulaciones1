@@ -51,7 +51,7 @@ begin
 
     call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_exencion_comuna');
 
-    insert into predio_exencion_comuna(
+    insert into av30_simulacion.predio_exencion_comuna(
            id_proceso,
            rol,
            avaluo,
@@ -71,7 +71,7 @@ begin
       join av30_catastro.predio p
             on p.id_proceso = s.id_catastro
            and p.cod_comuna = p_cod_comuna
-      join predio_avaluo a
+      join av30_simulacion.predio_avaluo a
             on a.id_proceso = s.id
            and a.rol = p.rol
       join proceso_tasa t

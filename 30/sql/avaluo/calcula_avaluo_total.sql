@@ -51,7 +51,7 @@ begin
     call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_avaluo_total');
 
     -- se calcula avaluo de predios compuestos
-    insert into predio_avaluo(
+    insert into av30_simulacion.predio_avaluo(
            id_proceso,
            rol,
            tipo,
@@ -97,16 +97,16 @@ begin
             on e.id_proceso = s.id
            and e.eac_base = p.eac_base
            and e.procesar = 1
-      join predio pp
+      join av30_simulacion.predio pp
             on pp.id_proceso = s.id
            and pp.rol = p.rol
-      left join predio_avaluo_lineas avl
+      left join av30_simulacion.predio_avaluo_lineas avl
             on avl.id_proceso = s.id
            and avl.rol = p.rol
-      left join predio_avaluo_bienes_comunes avb
+      left join av30_simulacion.predio_avaluo_bc avb
             on avb.id_proceso = s.id
            and avb.rol = p.rol
-      left join predio_avaluo_partes avp
+      left join av30_simulacion.predio_avaluo_partes avp
             on avp.id_proceso = s.id
            and avp.rol = p.rol
      where s.id = p_id_proceso
