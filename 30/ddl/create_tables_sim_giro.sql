@@ -1,0 +1,109 @@
+use av30_simulacion;
+
+-- drop tables
+
+-- drop table simulacion
+drop table if exists av30_simulacion.cuota_base cascade;
+drop table if exists av30_simulacion.cuota_sag cascade;
+drop table if exists av30_simulacion.cuota_semestral cascade;
+
+-- create tables
+
+create table cuota_base (
+    -- valores ajustados a la moneda de giro
+
+    id_proceso mediumint not null,
+    rol varchar(15) not null,        -- rol cnp
+    es_futuro decimal(1,0) not null,
+
+    avaluo_anterior decimal(20,0),
+    avaluo_exento_anterior decimal(20,0),
+    cuota_comparacion decimal(20,0),
+    cuota_base decimal(20,0) not null,    
+    avaluo decimal(20,0) not null,
+    avaluo_exento decimal(20,0) not null,
+
+    piso_avaluo_tasa1 decimal(20,0) not null,
+    tasa1 decimal(5,3) not null,
+    piso_avaluo_tasa2 decimal(20,0),
+    tasa2 decimal(5,3),
+
+    primary key (id_proceso, rol)
+);
+
+create table cuota_sag (
+    id_proceso mediumint not null,
+    rol varchar(15) not null,        -- rol cnp
+
+    -- valores ajustados a la moneda de giro
+    parte1 decimal(20,0) not null,
+    parte2 decimal(20,0),
+
+    tasa1 decimal(5,3) not null,
+    tasa2 decimal(5,3),
+
+    cuota_semestral decimal(20,0) as (
+        -- 0.01 porque las tasas son porcentuales
+        round(0.01 * (coalesce(tasa1 * parte1, 0) + coalesce(tasa2 * parte2, 0)))
+        -- 0.5 para pasar de anual a semestral
+        * 0.5),
+
+    cuota_anual decimal(20,0) as (
+        2 * cuota_semestral),
+
+    primary key (id_proceso, rol)
+);
+
+create table cuota_semestral (
+    id_proceso mediumint not null,
+    rol varchar(15) not null,
+    es_futuro decimal(1,0) not null,
+    ano_eac decimal(4,0) not null,
+    cuota decimal(3,0) not null,
+    sin_alza_gradual decimal(20,0) not null,
+    neta_calc decimal(20,0) not null,
+    adicional_calc decimal(20,0) not null,
+    sobretasa_calc decimal(20,0) not null,
+    neta_bam decimal(20,0),
+    adicional_bam decimal(20,0),
+    sobretasa_bam decimal(20,0),
+
+    ano decimal(4,0) as (
+        ano_eac + truncate((cuota - 1) / 2, 0)),
+    semestre decimal(1,0) as (
+        mod(cuota - 1, 2) + 1),
+
+    bam_aplica decimal(1,0) as (
+        case
+            when cuota > 1
+                then 0
+            when neta_bam is null and adicional_bam is null and sobretasa_bam is null 
+                then 0
+            when neta_calc + adicional_calc + sobretasa_calc <=
+                 coalesce(neta_bam, 0) + coalesce(adicional_bam, 0) + coalesce(sobretasa_bam, 0) 
+                then 0
+                else 1 
+        end),
+
+    neta decimal(20,0) as (
+        case when bam_aplica = 1 then coalesce(neta_bam, 0) else neta_calc end),
+
+    adicional decimal(20,0) as (
+        case when bam_aplica = 1 then coalesce(adicional_bam, 0) else adicional_calc end),
+
+    sobretasa decimal(20,0) as (
+        case when bam_aplica = 1 then coalesce(sobretasa_bam, 0) else sobretasa_calc end),
+
+    total decimal(20,0) as (
+        neta + adicional + sobretasa),
+
+    concepto varchar(1) as (
+        case when bam_aplica = 1          then '4' -- adulto mayor
+             when total = 0               then '0' -- cuota = 0
+             when es_futuro = 1           then '1' -- sin beneficio
+             when neta < sin_alza_gradual then '2' -- alza gradual
+             else                              '1' -- sin beneficio
+        end),
+
+    primary key (id_proceso, rol, cuota)
+);

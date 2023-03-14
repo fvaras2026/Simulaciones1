@@ -102,7 +102,7 @@ begin
 
     call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_semestral');
 
-    insert into giro_cuota(
+    insert into av30_simulacion.cuota_semestral(
            id_proceso,
            rol,
            es_futuro,
@@ -171,10 +171,10 @@ begin
             on pc.id_proceso = s.id_catastro
            and pc.rol = p.rol 
            and pc.cod_comuna = p_cod_comuna
-      join giro_cuota_base cb
+      join av30_simulacion.cuota_base cb
             on cb.id_proceso = s.id
            and cb.rol = p.rol 
-      join giro_cuota_sag sag
+      join av30_simulacion.cuota_sag sag
             on sag.id_proceso = s.id
            and sag.rol = p.rol 
 
@@ -197,7 +197,7 @@ begin
     
     set l_cuota = 2;
     while l_cuota <= l_num_cuotas do
-        insert into giro_cuota (
+        insert into av30_simulacion.cuota_semestral (
                id_proceso,
                rol,
                es_futuro,
@@ -222,7 +222,7 @@ begin
           join av30_catastro.predio p
                 on p.id_proceso = s.id_catastro
                and p.cod_comuna = p_cod_comuna
-          join giro_cuota c
+          join av30_simulacion.cuota_semestral c
                 on c.id_proceso = s.id
                and c.rol = p.rol
                and c.cuota = l_cuota - 1

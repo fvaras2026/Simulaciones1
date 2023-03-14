@@ -97,7 +97,7 @@ begin
 
     call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_base');
 
-    insert into giro_cuota_base(
+    insert into av30_simulacion.cuota_base(
            id_proceso,
            rol,
            es_futuro,

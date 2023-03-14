@@ -97,7 +97,7 @@ begin
 
     call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_sag');
 
-    insert into giro_cuota_sag(
+    insert into av30_simulacion.cuota_sag(
            id_proceso,
            rol,
            parte1,
@@ -120,7 +120,7 @@ begin
       join av30_simulacion.predio p
             on p.id_proceso = coalesce(s.id_proceso_avaluo, s.id)
            and p.cod_comuna = p_cod_comuna 
-      join giro_cuota_base g
+      join av30_simulacion.cuota_base g
             on g.id_proceso = s.id
            and g.rol = p.rol
      where s.id = p_id_proceso;
