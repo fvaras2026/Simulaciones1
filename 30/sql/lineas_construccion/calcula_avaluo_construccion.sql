@@ -62,7 +62,7 @@ begin
 
     call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_avaluo_construccion');
 
-    insert into linea_construccion(
+    insert into av30_simulacion.linea_construccion(
            id_proceso,
            rol,
            num_linea,
@@ -94,7 +94,7 @@ begin
              as valor_unitario
 
       from proceso s
-      join linea lin
+      join av30_simulacion.linea lin
             on lin.id_proceso = s.id
            and lin.tipo_construccion = 1
       join av30_catastro.linea lic
@@ -114,7 +114,7 @@ begin
            and cal.cod_clase = lic.cod_clase
            and cal.calidad = lic.calidad
 
-      left join linea_factor fde
+      left join av30_simulacion.linea_factor fde
             on fde.id_proceso = s.id
            and fde.rol = lin.rol
            and fde.tipo = lin.tipo
@@ -123,7 +123,7 @@ begin
 
      where s.id = p_id_proceso;
 
-    insert into linea_avaluo(
+    insert into av30_simulacion.linea_avaluo(
            id_proceso,
            rol,
            tipo,
@@ -163,7 +163,7 @@ begin
       from proceso s
       join eac
             on eac.eac = s.eac  
-      join linea lin
+      join av30_simulacion.linea lin
             on lin.id_proceso = s.id
            and lin.tipo_construccion = 1
       join av30_catastro.linea lic
@@ -175,7 +175,7 @@ begin
             on pre.id_proceso = s.id_catastro
            and pre.rol = lin.rol
            and pre.cod_comuna = p_cod_comuna 
-      join linea_construccion lco
+      join av30_simulacion.linea_construccion lco
             on lco.id_proceso = s.id
            and lco.rol = lin.rol
            and lco.num_linea = lin.num_linea

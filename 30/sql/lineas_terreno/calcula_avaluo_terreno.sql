@@ -50,7 +50,7 @@ begin
 
     call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_avaluo_terreno');
 
-    insert into linea_terreno(
+    insert into av30_simulacion.linea_terreno(
            id_proceso,
            rol,
            num_linea,
@@ -91,7 +91,7 @@ begin
       from proceso s
       join eac
             on eac.eac = s.eac  
-      join linea lin
+      join av30_simulacion.linea lin
             on lin.id_proceso = s.id
            and lin.tipo_terreno = 1
       join av30_catastro.linea lic
@@ -107,19 +107,19 @@ begin
             on aho.id_proceso = s.id
            and aho.cod_comuna = p_cod_comuna 
            and aho.cod_ah = lin.cod_ah
-      left join linea_factor fal
+      left join av30_simulacion.linea_factor fal
             on fal.id_proceso = s.id
            and fal.rol = lin.rol
            and fal.tipo = lin.tipo
            and fal.num_linea = lin.num_linea
            and fal.cod_factor = 'ALTRA'
-      left join linea_factor fff
+      left join av30_simulacion.linea_factor fff
             on fff.id_proceso = s.id
            and fff.rol = lin.rol
            and fff.tipo = lin.tipo
            and fff.num_linea = lin.num_linea
            and fff.cod_factor = 'FREFO'
-      left join linea_factor fsu
+      left join av30_simulacion.linea_factor fsu
             on fsu.id_proceso = s.id
            and fsu.rol = lin.rol
            and fsu.tipo = lin.tipo
@@ -127,7 +127,7 @@ begin
            and fsu.cod_factor = 'SUPER'
      where s.id = p_id_proceso;
 
-    insert into linea_avaluo(
+    insert into av30_simulacion.linea_avaluo(
            id_proceso,
            rol,
            tipo,
@@ -160,7 +160,7 @@ begin
       from proceso s
       join eac
             on eac.eac = s.eac  
-      join linea lin
+      join av30_simulacion.linea lin
             on lin.id_proceso = s.id
            and lin.tipo_terreno = 1
       join av30_catastro.linea lic
@@ -172,7 +172,7 @@ begin
             on pre.id_proceso = s.id_catastro
            and pre.rol = lin.rol
            and pre.cod_comuna = p_cod_comuna 
-      join linea_terreno lit
+      join av30_simulacion.linea_terreno lit
             on lit.id_proceso = s.id
            and lit.rol = lin.rol
            and lit.num_linea = lin.num_linea

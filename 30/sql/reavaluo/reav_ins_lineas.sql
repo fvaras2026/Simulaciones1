@@ -22,7 +22,7 @@ begin
 
     call inicia_tarea(p_id_proceso, p_cod_comuna, 'reav_ins_lineas');
 
-    insert into linea(
+    insert into av30_simulacion.linea(
            id_proceso,
            rol,
            tipo,

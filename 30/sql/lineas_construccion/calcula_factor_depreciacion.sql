@@ -128,7 +128,7 @@ begin
 
     call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_factor_depreciacion, update linea.factor_depreciacion_calc');
 
-    insert into linea_factor (
+    insert into av30_simulacion.linea_factor (
            id_proceso,
            rol,
            tipo,
@@ -146,7 +146,7 @@ begin
       from proceso s
       join eac
             on eac.eac = s.eac
-      join linea lin
+      join av30_simulacion.linea lin
             on lin.id_proceso = s.id
            and lin.tipo_construccion = 1
       join av30_catastro.linea lic

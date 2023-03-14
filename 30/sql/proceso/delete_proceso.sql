@@ -34,19 +34,19 @@ begin
     delete from giro_cuota_base where id_proceso = p_id_proceso;
     commit;
     
-    delete from linea_avaluo where id_proceso = p_id_proceso;
+    delete from av30_simulacion.linea_avaluo where id_proceso = p_id_proceso;
     commit;
     
-    delete from linea_construccion where id_proceso = p_id_proceso;
+    delete from av30_simulacion.linea_construccion where id_proceso = p_id_proceso;
     commit;
     
-    delete from linea_terreno where id_proceso = p_id_proceso;
+    delete from av30_simulacion.linea_terreno where id_proceso = p_id_proceso;
     commit;
     
-    delete from linea_factor where id_proceso = p_id_proceso;
+    delete from av30_simulacion.linea_factor where id_proceso = p_id_proceso;
     commit;
     
-    delete from linea where id_proceso = p_id_proceso;
+    delete from av30_simulacion.linea where id_proceso = p_id_proceso;
     commit;
     
     delete from predio_avaluo_exento where id_proceso = p_id_proceso;

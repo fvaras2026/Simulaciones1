@@ -63,7 +63,7 @@ begin
 
     call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_factor_frente_fondo');
 
-    insert into linea_factor (
+    insert into av30_simulacion.linea_factor (
            id_proceso,
            rol,
            tipo,
@@ -77,7 +77,7 @@ begin
            'FREFO',
            round(fff.factor, 2)
       from proceso s
-      join linea lin
+      join av30_simulacion.linea lin
             on lin.id_proceso = s.id
            and lin.tipo_terreno = 1
            and lin.frente is not null
@@ -105,7 +105,7 @@ begin
            and aho.cod_ah = lin.cod_ah
 
       -- otras lineas de terreno, para verificar que no haya
-      left join linea lin2
+      left join av30_catastro.linea lin2
             on lin2.id_proceso = s.id
            and lin2.rol = lin.rol
            and lin2.tipo_terreno = 1

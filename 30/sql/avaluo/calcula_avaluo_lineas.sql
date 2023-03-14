@@ -76,7 +76,7 @@ begin
            coalesce(sum(case when l.tipo_terreno      = 1 then l.avaluo else 0 end), 0) avaluo_terreno,
            coalesce(sum(case when l.tipo_construccion = 1 then l.avaluo else 0 end), 0) avaluo_construccion
       from predio p 
-      join linea_avaluo l
+      join av30_simulacion.linea_avaluo l
             on l.id_proceso = p.id_proceso
            and l.rol = p.rol
      where p.id_proceso = p_id_proceso

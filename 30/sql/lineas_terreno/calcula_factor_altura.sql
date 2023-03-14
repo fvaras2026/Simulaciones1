@@ -61,7 +61,7 @@ begin
 
     call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_factor_altura');
 
-    insert into linea_factor (
+    insert into av30_simulacion.linea_factor (
            id_proceso,
            rol,
            tipo,
@@ -75,7 +75,7 @@ begin
            'ALTRA',
            round(fal_aho.factor, 2)
       from proceso s
-      join linea lin
+      join av30_simulacion.linea lin
             on lin.id_proceso = s.id
            and lin.tipo_terreno = 1
       join av30_catastro.linea lic
