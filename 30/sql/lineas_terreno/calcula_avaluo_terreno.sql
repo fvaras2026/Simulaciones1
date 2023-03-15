@@ -88,9 +88,9 @@ begin
                * coalesce(s.factor_terreno, 1)
              as valor_unitario
 
-      from proceso s
-      join eac
-            on eac.eac = s.eac  
+      from av30_proceso.proceso s
+      join av30_proceso.eac e
+            on e.eac = s.eac  
       join av30_simulacion.linea lin
             on lin.id_proceso = s.id
            and lin.tipo_terreno = 1
@@ -157,9 +157,9 @@ begin
                 else cam.factor_actualizacion       -- ajuste hacia adelante
 	       end as factor_actualizacion
 
-      from proceso s
-      join eac
-            on eac.eac = s.eac  
+      from av30_proceso.proceso s
+      join av30_proceso.eac e
+            on e.eac = s.eac  
       join av30_simulacion.linea lin
             on lin.id_proceso = s.id
            and lin.tipo_terreno = 1
@@ -185,10 +185,10 @@ begin
       left join av30_general.cambio_moneda cam
             on s.tipo_moneda_terreno = 'UF' 
            and cam.moneda1 = s.semestre_uf
-           and cam.moneda2 = eac.moneda
+           and cam.moneda2 = e.moneda
       left join av30_general.cambio_moneda camd -- ajuste hacia atras
             on s.tipo_moneda_terreno = 'UF' 
-           and camd.moneda1 = eac.moneda
+           and camd.moneda1 = e.moneda
            and camd.moneda2 = s.semestre_uf
            
      where s.id = p_id_proceso;

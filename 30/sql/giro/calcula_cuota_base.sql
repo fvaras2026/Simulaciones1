@@ -146,22 +146,22 @@ begin
                 else                                t.tasa2
            end
 
-      from proceso s
-      join proceso sc
+      from av30_proceso.proceso s
+      join av30_proceso.proceso sc
             on sc.id = s.id_catastro
       join av30_catastro.predio p
             on p.id_proceso = s.id_catastro
            and p.cod_comuna = p_cod_comuna
            and p.tipo not in ('BC', 'PA')
       join av30_simulacion.predio_avaluo a
-            on a.id_proceso = coalesce(s.id_proceso_avaluo, s.id)
+            on a.id_proceso = coalesce(s.id_avaluo, s.id)
            and a.rol = p.rol
-      join eac e
+      join av30_proceso.eac e
             on e.eac = s.eac
-      join eac eb
+      join av30_proceso.eac eb
             on eb.eac = p.eac_base
       left join av30_simulacion.predio_avaluo_exento ae
-            on ae.id_proceso = coalesce(s.id_proceso_avaluo, s.id)
+            on ae.id_proceso = coalesce(s.id_avaluo, s.id)
            and ae.rol = p.rol
       left join av30_catastro.giro c
             on c.id_proceso = s.id_catastro

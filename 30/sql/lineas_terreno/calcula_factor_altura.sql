@@ -74,7 +74,7 @@ begin
            lin.num_linea,
            'ALTRA',
            round(fal_aho.factor, 2)
-      from proceso s
+      from av30_proceso.proceso s
       join av30_simulacion.linea lin
             on lin.id_proceso = s.id
            and lin.tipo_terreno = 1
@@ -110,7 +110,7 @@ begin
 
     select fal_aho.factor
       into l_factor
-      from proceso s
+      from av30_proceso.proceso s
       join av30_catastro.linea lin
             on lin.id_proceso = s.id_catastro
            and lin.tipo_terreno = 1

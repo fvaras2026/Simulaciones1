@@ -13,7 +13,7 @@ begin
     
     select max(id)
       into l_id_proceso
-      from proceso
+      from av30_proceso.proceso
      where tipo = 'catastro';
 
     return l_id_proceso;
@@ -40,7 +40,7 @@ begin
     
     select id
       into l_id_catastro
-      from proceso
+      from av30_proceso.proceso
      where tipo = 'catastro'
        and simulacion = p_simulacion;
 

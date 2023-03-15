@@ -107,7 +107,7 @@ begin
            lin.num_linea,
            'SUPER',
            round(fsu.suma / pre.superficie_agregada, 2)
-      from proceso s
+      from av30_proceso.proceso s
       join av30_simulacion.linea lin
             on lin.id_proceso = s.id
            and lin.tipo_terreno = 1
@@ -120,7 +120,7 @@ begin
       join (select l.rol,
                    l.num_linea,
                    sum(f.factor * (least(coalesce(f.superficie_hasta, p.superficie_agregada), p.superficie_agregada) - f.superficie_desde + 1)) suma
-              from proceso s
+              from av30_proceso.proceso s
               join av30_simulacion.linea l
                     on l.id_proceso = s.id
                    and l.tipo_terreno = 1
@@ -193,7 +193,7 @@ begin
 
     select round(fsu.suma / pre.superficie_agregada, 2)
       into l_factor
-      from proceso s
+      from av30_proceso.proceso s
       join av30_simulacion.linea lin
             on lin.id_proceso = s.id
            and lin.rol = p_rol
@@ -207,7 +207,7 @@ begin
       join (select l.rol,
                    l.num_linea,
                    sum(f.factor * (least(coalesce(f.superficie_hasta, p.superficie_agregada), p.superficie_agregada) - f.superficie_desde + 1)) suma
-              from proceso s
+              from av30_proceso.proceso s
               join av30_simulacion.linea l
                     on l.id_proceso = s.id
                    and l.rol = p_rol

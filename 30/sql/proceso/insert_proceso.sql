@@ -23,19 +23,16 @@ begin
     
     set l_tiempo := current_time(3);
     
-    insert into proceso(
+    insert into av30_proceso.proceso(
            eac,
-           origen,
            simulacion,
            id_catastro,
            tipo,
            tipo_simulacion,
            es_final,
            descripcion,
-           fecha_creacion,
            fecha_proceso,
            cuota_base_minima,
-           num_cuotas,
            factor_terreno,
            factor_construccion,
            piso_ref,
@@ -45,29 +42,22 @@ begin
            semestre_uf,
            moneda_giro,
            exencion_plenos_derechos,
-           procesa_solo_setup,
-           procesa_solo_sne,
            usa_datos_catastro,
-           usa_parametros_terreno,
            calcula_factor_frente_fondo,
-           calcula_avaluo_exento_habitacional,
            calcula_contribuciones,
            calcula_cuota_comparacion,
            ano_depreciacion
     )
     select 
            eac,
-           p_origen,
            p_simulacion,
            p_id_catastro,
            p_tipo,
            p_tipo_simulacion,
            0,         -- es_final
            p_descripcion,
-           now(),
            sysdate(), -- revisar esto!
            cuota_base_minima,
-           num_cuotas,
            factor_terreno,
            factor_construccion,
            piso_ref,
@@ -77,16 +67,12 @@ begin
            semestre_uf,
            coalesce(p_moneda_giro, moneda_giro),
            exencion_plenos_derechos,
-           procesa_solo_setup,
-           procesa_solo_sne,
            usa_datos_catastro,
-           usa_parametros_terreno,
            calcula_factor_frente_fondo,
-           calcula_avaluo_exento_habitacional,
            calcula_contribuciones,
            calcula_cuota_comparacion,
            ano_depreciacion
-      from proceso
+      from av30_proceso.proceso
      where id = case when p_tipo = 'test' then p_id_catastro else p_id_proceso_base end;
 
     set p_id_proceso = last_insert_id();

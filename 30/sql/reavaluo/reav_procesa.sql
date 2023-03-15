@@ -42,18 +42,16 @@ begin
     commit;
     
     select usa_datos_catastro,
-           usa_parametros_terreno,
            calcula_factor_frente_fondo,
            calcula_contribuciones,
            calcula_cuota_comparacion,
            ano_depreciacion
       into l_usa_datos_catastro,
-           l_usa_parametros_terreno,
            l_calcula_factor_frente_fondo,
            l_calcula_contribuciones,
            l_calcula_cuota_comparacion,
            l_ano_depreciacion
-      from proceso
+      from av30_proceso.proceso
      where id = p_id_proceso;
 
     -- calculo de avaluo lineas por comuna

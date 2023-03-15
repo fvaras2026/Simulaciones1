@@ -54,17 +54,15 @@ begin
       join eac_operacion e
             on e.eac = s.eac;
 
-    insert into proceso(
+    insert into av30_proceso.proceso(
            eac,
-           origen,
            simulacion,
            id_catastro,
-           id_proceso_avaluo,
+           id_avaluo,
            tipo,
            tipo_simulacion,
            es_final,
            descripcion,
-           fecha_creacion,
            fecha_proceso,
            cuota_base_minima,
            factor_terreno,
@@ -76,17 +74,14 @@ begin
            tipo_moneda_terreno,
            tipo_moneda_construccion,
            exencion_plenos_derechos,
-           procesa_solo_setup,
            procesa_solo_sne,
-           usa_parametros_terreno,
+           usa_datos_catastro,
            calcula_factor_frente_fondo,
-           calcula_avaluo_exento_habitacional,
            calcula_cuota_comparacion,
            ano_depreciacion
     )
     select 
            eac,
-           origen,
            l_simulacion,
            id_catastro,
            id, -- p_id_proceso_base
@@ -94,7 +89,6 @@ begin
            tipo_simulacion,
            0,         -- es_final
            descripcion,
-           now(),
            sysdate(), -- revisar esto!
            cuota_base_minima,
            factor_terreno,
@@ -106,14 +100,12 @@ begin
            tipo_moneda_terreno,
            tipo_moneda_construccion,
            exencion_plenos_derechos,
-           procesa_solo_setup,
            procesa_solo_sne,
-           usa_parametros_terreno,
+           usa_datos_catastro,
            calcula_factor_frente_fondo,
-           calcula_avaluo_exento_habitacional,
            calcula_cuota_comparacion,
            ano_depreciacion
-      from proceso
+      from av30_proceso.proceso
      where id = p_id_proceso;
 
     set p_id_proceso_giro = last_insert_id();

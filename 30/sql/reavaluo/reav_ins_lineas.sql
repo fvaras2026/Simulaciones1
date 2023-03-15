@@ -55,7 +55,7 @@ begin
            gco.factor,
            coc.factor
 
-      from proceso s
+      from av30_proceso.proceso s
       join av30_simulacion.predio p
             on p.id_proceso = s.id
       join av30_catastro.predio pc

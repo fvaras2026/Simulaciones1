@@ -138,7 +138,8 @@ begin
     delete from ubicacion where id_proceso = p_id_proceso;
     delete from ubicacion_ah where id_proceso = p_id_proceso;
 
-    delete from proceso where id = p_id_proceso;
+    delete from av30_proceso.eac_base where id_proceso = p_id_proceso;
+    delete from av30_proceso.proceso where id = p_id_proceso;
     commit;
 end;
 //

@@ -141,11 +141,11 @@ begin
            lin.num_linea,
            'DEPRE',
            1 - least(cla.max_depreciacion / 100, 
-                     (coalesce(p_ano_depreciacion, eac.ano) - coalesce(lic.ano_construccion, 0)) * cla.depreciacion / 100
+                     (coalesce(p_ano_depreciacion, e.ano) - coalesce(lic.ano_construccion, 0)) * cla.depreciacion / 100
                     )
-      from proceso s
-      join eac
-            on eac.eac = s.eac
+      from av30_proceso.proceso s
+      join av30_proceso.eac e
+            on e.eac = s.eac
       join av30_simulacion.linea lin
             on lin.id_proceso = s.id
            and lin.tipo_construccion = 1
@@ -154,7 +154,7 @@ begin
            and lic.rol = lin.rol
            and lic.tipo = lin.tipo
            and lic.num_linea = lin.num_linea
-           and lic.ano_construccion < eac.ano
+           and lic.ano_construccion < e.ano
            -- and lin.ano_construccion > 0
            -- clases P y W (piscinas y pavimento) no se deprecian, segun anexo 3
            and lic.cod_clase not in ('P', 'W')

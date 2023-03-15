@@ -61,16 +61,9 @@ begin
     call inicia_reinicia_tarea_en_tiempo(p_id_proceso, '0', 'reav_main_sim', l_tiempo);
     commit;
     
-    select procesa_solo_setup
-      into l_procesa_solo_setup
-      from proceso
-     where id = p_id_proceso;
-
-    if l_procesa_solo_setup = 0 then
-        start transaction;
-        call reav_procesa(p_id_proceso);
-        commit;
-    end if;
+    start transaction;
+    call reav_procesa(p_id_proceso);
+    commit;
 
     start transaction;
     call cierra_tarea(p_id_proceso, '0', 'reav_main_sim');

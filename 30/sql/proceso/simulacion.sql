@@ -16,7 +16,7 @@ begin
 
     insert into ultima_simulacion(id_proceso)        
     select id
-      from proceso
+      from av30_proceso.proceso
      where simulacion = p_simulacion;
 end;
 //

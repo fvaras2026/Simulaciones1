@@ -64,7 +64,7 @@ begin
            pp.rol,
            count(*),
            sum(truncate(b.avaluo * c.factor_prorrateo, 0))
-      from proceso s
+      from av30_proceso.proceso s
       join av30_catastro.predio pp
             on pp.id_proceso = s.id_catastro
            and pp.cod_comuna = p_cod_comuna
@@ -96,7 +96,7 @@ begin
 
     select sum(truncate(coalesce(b.avaluo_total, 0) * c.factor_prorrateo, 0))
       into l_avaluo
-      from proceso s
+      from av30_proceso.proceso s
       join av30_catastro.predio p
             on p.id_proceso = coalesce(s.id_catastro, s.id)
            and p.rol = p_rol

@@ -3,10 +3,6 @@ use avaluo30;
 delimiter ;
 drop procedure if exists avaluo30.calcula_cuota_semestral;
 drop procedure if exists avaluo30.calcula_cuota_semestral_pais;
-drop procedure if exists avaluo30.calcula_cuota_final;
-drop procedure if exists avaluo30.calcula_cuota_final_pais;
-drop procedure if exists avaluo30.calcula_cuotas;
-drop procedure if exists avaluo30.calcula_cuotas_pais;
 
 delimiter //
 create 
@@ -118,7 +114,7 @@ begin
     select s.id,
            p.rol,
            cb.es_futuro,
-           eac.ano,
+           e.ano,
            1,
            
            -- cuota sin alza gradual
@@ -151,7 +147,7 @@ begin
                  and not ((coalesce(pc.tipo_abandono, '_') like '%F%' or
                            coalesce(pc.tipo_abandono, '_') like '%S%'
                           ) 
-                          and (coalesce(pc.fin_periodo, 0) = 0 or pc.fin_periodo >= eac.ano * 10 + 1) -- TODO: confirmar, flexibilizar el semestre!!
+                          and (coalesce(pc.fin_periodo, 0) = 0 or pc.fin_periodo >= e.ano * 10 + 1) -- TODO: confirmar, flexibilizar el semestre!!
                          )
                then round(sag.cuota_semestral / 2) * 2
                else 0
@@ -162,11 +158,11 @@ begin
            bam.contribucion_adicional,
            bam.contribucion_sobretasa
 
-      from proceso s
-      join eac
-            on eac.eac = s.eac
+      from av30_proceso.proceso s
+      join av30_proceso.eac e
+            on e.eac = s.eac
       join av30_simulacion.predio p
-            on p.id_proceso = coalesce(s.id_proceso_avaluo, s.id)
+            on p.id_proceso = coalesce(s.id_avaluo, s.id)
       join av30_catastro.predio pc
             on pc.id_proceso = s.id_catastro
            and pc.rol = p.rol 
@@ -190,9 +186,14 @@ begin
 
      where s.id = p_id_proceso;
 
-    select num_cuotas
+    select t.num_cuotas
       into l_num_cuotas
-      from proceso s
+      from av30_proceso.proceso s
+      join av30_proceso.eac e
+            on e.eac = s.eac
+      join av30_proceso.tipo_serie t
+            on t.codigo = e.serie
+           and t.detalle = coalesce(e.detalle, '')
      where s.id = p_id_proceso;
     
     set l_cuota = 2;
@@ -216,9 +217,9 @@ begin
                round(least(round(c.neta_calc * 1.1), c.sin_alza_gradual) / 2) * 2, 
                c.adicional_calc,
                c.sobretasa_calc
-          from proceso s
-          join eac
-                on eac.eac = s.eac
+          from av30_proceso.proceso s
+          join av30_proceso.eac e
+                on e.eac = s.eac
           join av30_catastro.predio p
                 on p.id_proceso = s.id_catastro
                and p.cod_comuna = p_cod_comuna

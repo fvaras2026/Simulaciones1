@@ -37,7 +37,7 @@ begin
 
     call inicia_tarea(p_id_proceso, '0', 'insert_parametros_1, insert eac_base');
 
-    insert into eac_base(
+    insert into av30_proceso.eac_base(
            id_proceso,
            eac_base,
            factor_avaluo_global,
@@ -46,7 +46,7 @@ begin
            eac_base,
            factor_avaluo_global,
            procesar
-      from eac_base
+      from av30_proceso.eac_base
      -- JCN, 04/11: por ahora cargamos eac_base desde nuevos parametros!
      -- where id_proceso = p_id_parametros;
      where id_proceso = -1;
@@ -185,7 +185,7 @@ begin
            b.contribucion_neta,
            b.contribucion_adicional,
            b.contribucion_sobretasa
-      from proceso s
+      from av30_proceso.proceso s
       join beneficio_adulto_mayor b
             on b.id_proceso = p_id_parametros
       join av30_catastro.predio p
@@ -311,7 +311,7 @@ begin
            c.num_linea,
            c.calidad
       from calidad_linea c
-      join proceso s
+      join av30_proceso.proceso s
             on s.id = c.id_proceso
       join av30_catastro.predio p
             on p.id_proceso = s.id_catastro
@@ -345,7 +345,7 @@ begin
            d.factor_excepcion,
            d.factor_guia_terreno
       from datos_linea_terreno d
-      join proceso s
+      join av30_proceso.proceso s
             on s.id = p_id_proceso
       join av30_catastro.predio p
             on p.id_proceso = s.id_catastro
@@ -426,7 +426,7 @@ begin
            d.rol,
            d.fraccion_dfl2
       from dfl2 d
-      join proceso s
+      join av30_proceso.proceso s
             on s.id = d.id_proceso
       join av30_catastro.predio p
             on p.id_proceso = s.id_catastro
@@ -479,7 +479,7 @@ begin
            f.factor_guia,
            f.factor_corrector
       from factor_comercial f
-      join proceso s
+      join av30_proceso.proceso s
             on s.id = f.id_proceso
       join av30_catastro.predio p
             on p.id_proceso = s.id_catastro
@@ -553,7 +553,7 @@ begin
            rol)
     select s.id,
            b.rol
-      from proceso s
+      from av30_proceso.proceso s
       join sin_sobretasa b
             on b.id_proceso = p_id_parametros
       join av30_catastro.predio p

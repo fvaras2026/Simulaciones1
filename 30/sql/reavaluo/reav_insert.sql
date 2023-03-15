@@ -38,7 +38,7 @@ begin
     if p_simulacion is null then
         select coalesce(max(s.simulacion), 0) + 1
           into p_simulacion
-          from proceso s
+          from av30_proceso.proceso s
           join eac_operacion e
                 on e.eac = s.eac
          where s.simulacion < 98;	-- TODO: parametrizar el 98!!!
@@ -73,16 +73,10 @@ begin
     call insert_parametros_1(p_id_proceso, p_id_parametros);
     commit;
 
-    select procesa_solo_setup,
-           usa_datos_catastro
-      into l_procesa_solo_setup,
-           l_usa_datos_catastro
-      from proceso
+    select usa_datos_catastro
+      into l_usa_datos_catastro
+      from av30_proceso.proceso
      where id = p_id_proceso;
-
-    if l_procesa_solo_setup = 1 then
-        leave proc_label;
-    end if;
 
     select count(*)
       into l_procesa_roles_particulares

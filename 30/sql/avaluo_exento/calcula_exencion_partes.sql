@@ -60,7 +60,7 @@ begin
            p.rol,
            sum(e.avaluo),
            sum(e.avaluo_exento)
-      from proceso s
+      from av30_proceso.proceso s
       join av30_catastro.predio p
             on p.id_proceso = s.id_catastro
            and p.tipo = 'RP'

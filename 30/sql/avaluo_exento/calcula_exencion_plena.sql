@@ -62,7 +62,7 @@ begin
            p.rol,
            a.avaluo,
            a.avaluo
-      from proceso s
+      from av30_proceso.proceso s
       join av30_catastro.predio p
             on p.id_proceso = s.id_catastro
            and p.cod_comuna = p_cod_comuna

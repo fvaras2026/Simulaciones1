@@ -62,7 +62,7 @@ begin
            count(*),
            sum(av.avaluo_terreno),
            sum(av.avaluo_construccion)
-      from proceso s
+      from av30_proceso.proceso s
       join av30_catastro.predio pp
             on pp.id_proceso = s.id_catastro
            and pp.cod_comuna = p_cod_comuna

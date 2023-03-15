@@ -69,7 +69,9 @@ begin
            p.tipo,
            p.cod_comuna,
            coalesce(u.cod_ubicacion, p.cod_ubicacion)
-      from proceso r -- simulacion reavaluo
+      from av30_proceso.proceso r -- simulacion reavaluo
+      join av30_proceso.eac e
+            on e.eac = r.eac
       join av30_catastro.predio p
             on p.id_proceso = r.id_catastro
            and p.cod_comuna = p_cod_comuna
@@ -84,7 +86,7 @@ begin
      where r.id = p_id_proceso
        -- si el reavaluo es solo de SNE, solo copiamos predios
        -- que se encuentren en brtmpnosne.txt
-       and (r.procesa_solo_sne = 0 or p.rol = sne.rol)
+       and (e.procesa_solo_sne = 0 or p.rol = sne.rol)
        ;
 
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'reav_ins_predios, insert 1');
@@ -105,7 +107,9 @@ begin
            p.tipo,
            p.cod_comuna,
            coalesce(u.cod_ubicacion, p.cod_ubicacion)
-      from proceso r -- simulacion reavaluo
+      from av30_proceso.proceso r -- simulacion reavaluo
+      join av30_proceso.eac e
+            on e.eac = r.eac
       join av30_catastro.predio p
             on p.id_proceso = r.id_catastro
            and p.cod_comuna = p_cod_comuna
@@ -127,7 +131,7 @@ begin
      where r.id = p_id_proceso
        -- si el reavaluo es solo de SNE, solo copiamos predios
        -- que se encuentren en brtmpnosne.txt  
-       and (r.procesa_solo_sne = 0 or p.rol_padre = sne.rol)
+       and (e.procesa_solo_sne = 0 or p.rol_padre = sne.rol)
        ;
 
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'reav_ins_predios, insert 2');

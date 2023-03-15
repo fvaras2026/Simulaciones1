@@ -76,7 +76,7 @@ begin
            lin.num_linea,
            'FREFO',
            round(fff.factor, 2)
-      from proceso s
+      from av30_proceso.proceso s
       join av30_simulacion.linea lin
             on lin.id_proceso = s.id
            and lin.tipo_terreno = 1
@@ -140,7 +140,7 @@ begin
 
     select fff.factor
       into l_factor
-      from proceso s
+      from av30_proceso.proceso s
       join av30_catastro.linea lin
             on lin.id_proceso = s.id_catastro
            and lin.rol = p_rol

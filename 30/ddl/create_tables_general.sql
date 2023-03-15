@@ -15,6 +15,23 @@ drop table if exists av30_general.exencion cascade;
 drop table if exists av30_general.log cascade;
 drop table if exists av30_general.rol_cambio_comuna cascade;
 
+-- create functions
+drop function if exists avaluo30.nombre_moneda;
+
+delimiter //
+
+create 
+-- definer = jnavarro 
+function avaluo30.nombre_moneda(
+    moneda int
+) returns varchar(6) deterministic
+begin
+    return concat(cast((moneda div 10) as char(4)), '/', cast((moneda mod 10) as char(1)));
+end;
+//
+
+delimiter ;
+
 /* create tables */
 
 create table cambio_moneda (

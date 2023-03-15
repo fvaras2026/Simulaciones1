@@ -116,9 +116,9 @@ begin
                     - greatest(coalesce(g.avaluo_exento, 0), coalesce(g.piso_avaluo_tasa2, g.avaluo))),
            g.tasa1,
            g.tasa2
-      from proceso s
+      from av30_proceso.proceso s
       join av30_simulacion.predio p
-            on p.id_proceso = coalesce(s.id_proceso_avaluo, s.id)
+            on p.id_proceso = coalesce(s.id_avaluo, s.id)
            and p.cod_comuna = p_cod_comuna 
       join av30_simulacion.cuota_base g
             on g.id_proceso = s.id

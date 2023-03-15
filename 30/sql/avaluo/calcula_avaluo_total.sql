@@ -16,9 +16,9 @@ begin
     declare l_cod_comuna varchar(5);
     declare l_done int default false;
     declare l_cur_comuna cursor for
-     select cod_comuna
+     select codigo
        from av30_general.comuna
-      order by cod_comuna;
+      order by 1;
     declare continue handler for not found set l_done = true;
 
     open l_cur_comuna;
@@ -89,11 +89,11 @@ begin
            + coalesce(avb.avaluo, 0)
            + coalesce(avp.avaluo, 0)
            
-      from proceso s
+      from av30_proceso.proceso s
       join av30_catastro.predio p
             on p.id_proceso = s.id_catastro
            and p.cod_comuna = p_cod_comuna
-      join eac_base e 
+      join av30_proceso.eac_base e 
             on e.id_proceso = s.id
            and e.eac_base = p.eac_base
            and e.procesar = 1
