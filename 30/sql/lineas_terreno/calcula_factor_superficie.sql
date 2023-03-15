@@ -128,7 +128,7 @@ begin
                     on p.id_proceso = s.id_catastro
                    and p.cod_comuna = p_cod_comuna 
                    and p.rol = l.rol
-              join factor_superficie f
+              join av30_param_terreno.factor_superficie f
                     on f.id_proceso = s.id
                    and f.cod_comuna = p.cod_comuna
                    and f.cod_ah = l.cod_ah
@@ -216,7 +216,7 @@ begin
               join av30_catastro.predio p
                     on p.id_proceso = s.id_catastro
                    and p.rol = l.rol
-              join factor_superficie f
+              join av30_param_terreno.factor_superficie f
                     on f.id_proceso = s.id
                    and f.cod_comuna = p.cod_comuna
                    and f.cod_ah = l.cod_ah

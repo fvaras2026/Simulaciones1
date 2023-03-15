@@ -27,6 +27,9 @@ procedure insert_parametros_1(
 ) modifies sql data
 proc_label:
 begin
+    declare l_procesa_suelo decimal(1,0);
+    declare l_procesa_terreno decimal(1,0);
+
     if tarea_cerrada(p_id_proceso, '0', 'insert_parametros_1') then
         leave proc_label;
     end if;
@@ -37,6 +40,18 @@ begin
 
     call inicia_tarea(p_id_proceso, '0', 'insert_parametros_1, insert eac_base');
 
+    select t.procesa_suelo,
+           t.procesa_terreno
+      into l_procesa_suelo,
+           l_procesa_terreno
+      from av30_proceso.proceso s
+      join av30_proceso.eac e
+            on e.eac = s.eac
+      join av30_proceso.tipo_serie t
+            on t.codigo = e.serie
+           and t.detalle = coalesce(e.detalle, '')
+     where s.id = p_id_proceso;
+    
     insert into av30_proceso.eac_base(
            id_proceso,
            eac_base,
@@ -121,21 +136,23 @@ begin
 
     call cierra_tarea(p_id_proceso, '0', 'insert_parametros_1, insert proceso_tasa');
 
-    call inicia_tarea(p_id_proceso, '0', 'insert_parametros_1, insert frente');
+    if l_procesa_terreno = 1 then
+        call inicia_tarea(p_id_proceso, '0', 'insert_parametros_1, insert frente');
 
-    insert into frente(
-           id_proceso,
-           rol,
-           num_linea,
-           frente)
-    select p_id_proceso,
-           p.rol,
-           p.num_linea,
-           p.frente
-      from frente p
-     where p.id_proceso = p_id_parametros;
+        insert into av30_param_terreno.frente(
+               id_proceso,
+               rol,
+               num_linea,
+               frente)
+        select p_id_proceso,
+               p.rol,
+               p.num_linea,
+               p.frente
+          from av30_param_terreno.frente p
+         where p.id_proceso = p_id_parametros;
 
-    call cierra_tarea(p_id_proceso, '0', 'insert_parametros_1, insert frente');
+        call cierra_tarea(p_id_proceso, '0', 'insert_parametros_1, insert frente');
+    end if;
 
     call inicia_tarea(p_id_proceso, '0', 'insert_parametros_1, insert ubicacion');
 
@@ -164,6 +181,9 @@ procedure insert_parametros_2(
 ) modifies sql data
 proc_label:
 begin
+    declare l_procesa_suelo decimal(1,0);
+    declare l_procesa_terreno decimal(1,0);
+
     if tarea_cerrada(p_id_proceso, '0', 'insert_parametros_2') then
         leave proc_label;
     end if;
@@ -174,6 +194,18 @@ begin
 
     call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2, insert beneficio_adulto_mayor');
 
+    select t.procesa_suelo,
+           t.procesa_terreno
+      into l_procesa_suelo,
+           l_procesa_terreno
+      from av30_proceso.proceso s
+      join av30_proceso.eac e
+            on e.eac = s.eac
+      join av30_proceso.tipo_serie t
+            on t.codigo = e.serie
+           and t.detalle = coalesce(e.detalle, '')
+     where s.id = p_id_proceso;
+    
     insert into beneficio_adulto_mayor(
            id_proceso,
            rol,
@@ -322,99 +354,126 @@ begin
 
     commit;
 
-    call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2, insert datos_linea_terreno');
+    if l_procesa_terreno = 1 then
+        call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2, insert area_homogenea');
 
-    -- insert datos_linea_terreno a nivel de predio o de linea
-    insert into datos_linea_terreno(
-           id_proceso,
-           cod_comuna,
-           manzana,
-           rol,
-           num_linea,
-           cod_ah,
-           cod_excepcion,
-           factor_excepcion,
-           factor_guia_terreno)
-    select p_id_proceso,
-           d.cod_comuna,
-           d.manzana,
-           d.rol,
-           d.num_linea,
-           d.cod_ah,
-           d.cod_excepcion,
-           d.factor_excepcion,
-           d.factor_guia_terreno
-      from datos_linea_terreno d
-      join av30_proceso.proceso s
-            on s.id = p_id_proceso
-      join av30_catastro.predio p
-            on p.id_proceso = s.id_catastro
-           and p.rol_actual = d.rol 
-     where d.id_proceso = -1;
+        insert into av30_param_terreno.area_homogenea(
+               id_proceso,
+               cod_comuna,
+               cod_ah,
+               nombre_ah,
+               factor,
+               superficie_maxima,
+               valor_uf,
+               valor_pesos)
+        select p_id_proceso,
+               a.cod_comuna,
+               a.cod_ah,
+               a.nombre_ah,
+               a.factor,
+               a.superficie_maxima,
+               a.valor_uf,
+               a.valor_pesos
+          from av30_param_terreno.area_homogenea a
+         where a.id_proceso = p_id_parametros;
+
+        call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert area_homogenea');
+        commit;
+
+        call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2, insert datos_linea');
+
+        -- insert datos_linea_terreno a nivel de predio o de linea
+        insert into av30_param_terreno.datos_linea(
+               id_proceso,
+               cod_comuna,
+               manzana,
+               rol,
+               num_linea,
+               cod_ah,
+               cod_excepcion,
+               factor_excepcion,
+               factor_guia_terreno)
+        select p_id_proceso,
+               d.cod_comuna,
+               d.manzana,
+               d.rol,
+               d.num_linea,
+               d.cod_ah,
+               d.cod_excepcion,
+               d.factor_excepcion,
+               d.factor_guia_terreno
+          from av30_param_terreno.datos_linea d
+          join av30_proceso.proceso s
+                on s.id = p_id_proceso
+          join av30_catastro.predio p
+                on p.id_proceso = s.id_catastro
+               and p.rol_actual = d.rol 
+         where d.id_proceso = -1;
     
-    /*
-    -- insert datos_linea_terreno a nivel de manzana
-    insert into datos_linea_terreno(
-           id_proceso,
-           cod_comuna,
-           manzana,
-           rol,
-           num_linea,
-           cod_ah,
-           cod_excepcion,
-           factor_excepcion,
-           factor_guia_terreno)
-    select p_id_proceso,
-           d.cod_comuna,
-           d.manzana,
-           d.rol,
-           d.num_linea,
-           d.cod_ah,
-           d.cod_excepcion,
-           d.factor_excepcion,
-           d.factor_guia_terreno
-      from datos_linea_terreno d
-     -- where d.id_proceso = p_id_parametros
-     where d.id_proceso = -1
-       and d.rol is null
-       and exists (select 1
-                     from proceso s
-                     join av30_catastro.predio p
-                           on p.id_proceso = s.id_catastro
-                          and p.cod_comuna = d.cod_comuna
-                          and p.manzana = d.manzana
-                    where s.id = p_id_proceso);
-    */
+        call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert datos_linea');
+        commit;
 
-    call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert datos_linea_terreno');
+        call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2, insert factor_altura');
 
-    commit;
+        insert into av30_param_terreno.factor_altura(
+               id_proceso,
+               cod_comuna,
+               cod_ah,
+               -- cod_ubicacion,
+               piso_desde,
+               piso_hasta,
+               factor)
+        select p_id_proceso,
+               f.cod_comuna,
+               f.cod_ah,
+               -- cod_ubicacion,
+               f.piso_desde,
+               f.piso_hasta,
+               f.factor
+          from av30_param_terreno.factor_altura f
+         where f.id_proceso = p_id_parametros;
 
-    call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2, insert area_homogenea');
+        call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert factor_altura');
+        commit;
 
-    insert into area_homogenea(
-           id_proceso,
-           cod_comuna,
-           cod_ah,
-           nombre_ah,
-           factor,
-           superficie_maxima,
-           valor_uf,
-           valor_pesos)
-    select p_id_proceso,
-           a.cod_comuna,
-           a.cod_ah,
-           a.nombre_ah,
-           a.factor,
-           a.superficie_maxima,
-           a.valor_uf,
-           a.valor_pesos
-      from area_homogenea a
-     where a.id_proceso = p_id_parametros;
+        call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2, insert factor_frente_fondo');
 
-    call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert area_homogenea');
+        insert into av30_param_terreno.factor_frente_fondo(
+               id_proceso,
+               cuociente_desde,
+               cuociente_hasta,
+               factor)
+        select p_id_proceso,
+               cuociente_desde,
+               cuociente_hasta,
+               factor
+          from av30_param_terreno.factor_frente_fondo
+         where id_proceso = p_id_parametros;
 
-    commit;
+        call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert factor_frente_fondo');
+        commit;
+
+        call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2, insert factor_superficie');
+
+        insert into av30_param_terreno.factor_superficie(
+               id_proceso,
+               cod_comuna,
+               cod_ah,
+               superficie_desde,
+               superficie_hasta,
+               factor)
+        select p_id_proceso,
+               f.cod_comuna,
+               f.cod_ah,
+               f.superficie_desde,
+               f.superficie_hasta,
+               f.factor
+          from av30_param_terreno.factor_superficie f
+         where f.id_proceso = p_id_parametros;
+
+        call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert factor_superficie');
+        commit;
+    end if;
 
     call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2, insert dfl2');
 
@@ -437,29 +496,6 @@ begin
 
     commit;
 
-    call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2, insert factor_altura');
-
-    insert into factor_altura(
-           id_proceso,
-           cod_comuna,
-           cod_ah,
-           -- cod_ubicacion,
-           piso_desde,
-           piso_hasta,
-           factor)
-    select p_id_proceso,
-           f.cod_comuna,
-           f.cod_ah,
-           -- cod_ubicacion,
-           f.piso_desde,
-           f.piso_hasta,
-           f.factor
-      from factor_altura f
-     where f.id_proceso = p_id_parametros;
-
-    call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert factor_altura');
-
-    commit;
 
     call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2, insert factor_comercial');
 
@@ -487,46 +523,6 @@ begin
      where f.id_proceso = p_id_parametros;
     
     call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert factor_comercial');
-
-    commit;
-
-    call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2, insert factor_frente_fondo');
-
-    insert into factor_frente_fondo(
-           id_proceso,
-           inicio_cuo,
-           fin_cuo,
-           factor)
-    select p_id_proceso,
-           inicio_cuo,
-           fin_cuo,
-           factor
-      from factor_frente_fondo
-     where id_proceso = p_id_parametros;
-
-    call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert factor_frente_fondo');
-
-    commit;
-
-    call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2, insert factor_superficie');
-
-    insert into factor_superficie(
-           id_proceso,
-           cod_comuna,
-           cod_ah,
-           superficie_desde,
-           superficie_hasta,
-           factor)
-    select p_id_proceso,
-           f.cod_comuna,
-           f.cod_ah,
-           f.superficie_desde,
-           f.superficie_hasta,
-           f.factor
-      from factor_superficie f
-     where f.id_proceso = p_id_parametros;
-
-    call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert factor_superficie');
 
     commit;
 

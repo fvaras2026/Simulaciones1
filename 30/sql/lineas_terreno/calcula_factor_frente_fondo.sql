@@ -94,12 +94,12 @@ begin
            and pre.tipo not in ('BC', 'PA', 'RP')
            and pre.tiene_bien_comun is null
 
-      join factor_frente_fondo fff
+      join av30_param_terreno.factor_frente_fondo fff
             on fff.id_proceso = s.id
-           and fff.inicio_cuo <= lic.cuoc_frente_fondo
-           and (lic.cuoc_frente_fondo < fff.fin_cuo or fff.fin_cuo is null) 
+           and fff.cuociente_desde <= lic.cuoc_frente_fondo
+           and (lic.cuoc_frente_fondo < fff.cuociente_hasta or fff.cuociente_hasta is null) 
 
-      join area_homogenea aho
+      join av30_param_terreno.area_homogenea aho
             on aho.id_proceso = s.id
            and aho.cod_comuna = pre.cod_comuna
            and aho.cod_ah = lin.cod_ah
@@ -154,12 +154,12 @@ begin
            and pre.tipo not in ('BC', 'PA', 'RP')
            and pre.tiene_bien_comun is null
 
-      join factor_frente_fondo fff
+      join av30_param_terreno.factor_frente_fondo fff
             on fff.id_proceso = s.id
-           and fff.inicio_cuo <= lin.cuoc_frente_fondo
-           and (lin.cuoc_frente_fondo < fff.fin_cuo or fff.fin_cuo is null) 
+           and fff.cuociente_desde <= lin.cuoc_frente_fondo
+           and (lin.cuoc_frente_fondo < fff.cuociente_hasta or fff.cuociente_hasta is null) 
 
-      join area_homogenea aho
+      join av30_param_terreno.area_homogenea aho
             on aho.id_proceso = s.id
            and aho.cod_comuna = pre.cod_comuna
            and aho.cod_ah = lin.cod_ah

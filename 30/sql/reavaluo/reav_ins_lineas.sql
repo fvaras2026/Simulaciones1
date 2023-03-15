@@ -66,18 +66,18 @@ begin
             on l.id_proceso = s.id_catastro
            and l.rol = p.rol
 
-      left join frente f
+      left join av30_param_terreno.frente f
             on f.id_proceso = s.id
            and f.rol = pc.rol_actual
            and l.tipo_terreno = 1
            and f.num_linea = l.num_linea
 
-      left join datos_linea_terreno dlt_lin -- configurado a nivel de linea
+      left join av30_param_terreno.datos_linea dlt_lin -- configurado a nivel de linea
             on l.tipo_terreno = 1
            and dlt_lin.id_proceso = s.id
            and dlt_lin.rol = pc.rol_actual
            and dlt_lin.num_linea = l.num_linea
-      left join datos_linea_terreno dlt_pre -- configurado a nivel de predio
+      left join av30_param_terreno.datos_linea dlt_pre -- configurado a nivel de predio
             on l.tipo_terreno = 1
            and dlt_pre.id_proceso = s.id
            and dlt_pre.rol = pc.rol_actual

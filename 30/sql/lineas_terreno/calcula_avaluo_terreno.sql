@@ -103,7 +103,7 @@ begin
             on pre.id_proceso = s.id_catastro
            and pre.rol = lin.rol
            and pre.cod_comuna = p_cod_comuna 
-      join area_homogenea aho
+      join av30_param_terreno.area_homogenea aho
             on aho.id_proceso = s.id
            and aho.cod_comuna = p_cod_comuna 
            and aho.cod_ah = lin.cod_ah
@@ -176,7 +176,7 @@ begin
             on lit.id_proceso = s.id
            and lit.rol = lin.rol
            and lit.num_linea = lin.num_linea
-      join area_homogenea aho
+      join av30_param_terreno.area_homogenea aho
             on aho.id_proceso = s.id
            and aho.cod_comuna = pre.cod_comuna 
            and aho.cod_ah = lin.cod_ah

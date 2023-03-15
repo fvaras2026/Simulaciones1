@@ -87,7 +87,7 @@ begin
             on pre.id_proceso = s.id_catastro
            and pre.rol = lin.rol
            and pre.cod_comuna = p_cod_comuna 
-      join factor_altura fal_aho -- factor de altura configurado a nivel de area homogenea
+      join av30_param_terreno.factor_altura fal_aho -- factor de altura configurado a nivel de area homogenea
             on fal_aho.id_proceso = s.id
            and fal_aho.cod_comuna = pre.cod_comuna
            and fal_aho.cod_ah = lin.cod_ah
@@ -117,7 +117,7 @@ begin
       join av30_catastro.predio pre
             on pre.id_proceso = lin.id_proceso
            and pre.rol = lin.rol
-      join factor_altura fal_aho -- factor de altura configurado a nivel de area homogenea
+      join av30_param_terreno.factor_altura fal_aho -- factor de altura configurado a nivel de area homogenea
             on fal_aho.id_proceso = s.id
            and fal_aho.cod_comuna = lin.cod_comuna
            and fal_aho.cod_ah = lin.cod_ah

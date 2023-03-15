@@ -82,13 +82,13 @@ begin
     delete from av30_simulacion.predio where id_proceso = p_id_proceso;
     commit;
     
-    delete from factor_superficie where id_proceso = p_id_proceso;
+    delete from av30_param_terreno.factor_superficie where id_proceso = p_id_proceso;
     commit;
     
-    delete from datos_linea_terreno where id_proceso = p_id_proceso;
+    delete from av30_param_terreno.datos_linea where id_proceso = p_id_proceso;
     commit;
     
-    delete from factor_frente_fondo where id_proceso = p_id_proceso;
+    delete from av30_param_terreno.factor_frente_fondo where id_proceso = p_id_proceso;
     commit;
     
     delete from factor_comercial where id_proceso = p_id_proceso;
@@ -97,7 +97,7 @@ begin
     -- delete from factor_avaluo_global where id_proceso = p_id_proceso;
     -- commit;
     
-    delete from factor_altura where id_proceso = p_id_proceso;
+    delete from av30_param_terreno.factor_altura where id_proceso = p_id_proceso;
     commit;
     
     -- delete from sobretasa_predio where id_proceso = p_id_proceso;
@@ -119,13 +119,13 @@ begin
     delete from comuna_grupo_comunal where id_proceso = p_id_proceso;
     commit;
     
-    delete from frente where id_proceso = p_id_proceso;
+    delete from av30_param_terreno.frente where id_proceso = p_id_proceso;
     commit;
     
     delete from grupo_comunal where id_proceso = p_id_proceso;
     commit;
     
-    delete from area_homogenea where id_proceso = p_id_proceso;
+    delete from av30_param_terreno.area_homogenea where id_proceso = p_id_proceso;
     commit;
     
     delete from proceso_tasa where id_proceso = p_id_proceso;
