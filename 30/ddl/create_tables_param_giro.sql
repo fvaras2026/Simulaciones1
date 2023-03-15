@@ -1,0 +1,65 @@
+use av30_param_giro;
+
+-- drop tables
+
+drop table if exists av30_param_giro.beneficio_adulto_mayor cascade;
+drop table if exists av30_param_giro.sin_sobretasa cascade;
+drop table if exists av30_param_giro.tasa cascade;
+drop table if exists av30_param_giro.tasas cascade;
+
+-- create tables
+
+create table beneficio_adulto_mayor (
+    id_proceso mediumint not null default -1,
+    rol varchar(15) not null,
+    contribucion_neta decimal(20,0) not null,
+    contribucion_adicional decimal(20,0) not null,
+    contribucion_sobretasa decimal(20,0) not null,
+    primary key (id_proceso, rol)
+);
+
+-- predios exentos de sobretasa
+create table sin_sobretasa (
+    id_proceso mediumint not null default -1,
+    rol varchar(15) not null,
+    primary key (id_proceso, rol)
+);
+
+create table tasa
+(
+    id_proceso mediumint not null default -1,
+    cod_comuna varchar(5),
+    cod_destino varchar(5),
+    avaluo_desde decimal(20,0) not null,
+    avaluo_hasta decimal(20,0),
+    es_final mediumint not null default 0,
+    tasa decimal(5,3) not null,
+    descripcion varchar(100),
+    unique (id_proceso, cod_comuna, cod_destino, avaluo_desde)
+);
+
+-- tabla desnormalizada, asume 3 rangos (y 2 tasas, min y max):
+--   0       <= avaluo < avaluo1: tasa = 0
+--   avaluo1 <= avaluo < avaluo2: tasa = tasa1 (min)
+--   avaluo2 <= avaluo:           tasa = tasa2 (max)
+create table tasas
+(
+    id_proceso mediumint not null default -1,
+    cod_comuna varchar(5),
+    cod_destino varchar(5),
+    es_final mediumint not null default 0,
+    avaluo1 decimal(20,0) not null,
+    tasa1 decimal(5,3) not null,
+    avaluo2 decimal(20,0),
+    tasa2 decimal(5,3),
+    descripcion varchar(100),
+    unique (id_proceso, cod_comuna, cod_destino, es_final)
+);
+
+/*
+alter table beneficio_adulto_mayor 
+ add constraint fk_bamsim
+    foreign key (id_proceso) 
+    references proceso (id) 
+    on delete cascade on update no action;
+*/

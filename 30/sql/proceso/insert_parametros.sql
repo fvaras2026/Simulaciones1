@@ -70,40 +70,40 @@ begin
     
     call inicia_tarea(p_id_proceso, '0', 'insert_parametros_1, insert sne');
 
-    insert into sne(
+    insert into av30_param_predio.sne(
            id_proceso,
            rol)
     select p_id_proceso,
            b.rol
-      from sne b
+      from av30_param_predio.sne b
      -- JCN, 04/11: por ahora cargamos brtmpnosne desde nuevos parametros!
      -- where b.id_proceso = p_id_parametros;
      where b.id_proceso = -1;
 
     call cierra_tarea(p_id_proceso, '0', 'insert_parametros_1, insert sne');
 
-    call inicia_tarea(p_id_proceso, '0', 'insert_parametros_1, insert proceso_tasa');
+    call inicia_tarea(p_id_proceso, '0', 'insert_parametros_1, insert tasa');
 
-    insert into proceso_tasa(
+    insert into av30_param_giro.tasa(
            id_proceso,
            cod_comuna,
            cod_destino,
-           desde_avaluo,
-           hasta_avaluo,
+           avaluo_desde,
+           avaluo_hasta,
            es_final,
            tasa)
     select p_id_proceso,
            cod_comuna,
            cod_destino,
-           desde_avaluo,
-           hasta_avaluo,
+           avaluo_desde,
+           avaluo_hasta,
            es_final,
            tasa
-      from proceso_tasa
+      from av30_param_giro.tasa
      -- where id_proceso = p_id_parametros;
      where id_proceso = -1;
 
-    insert into proceso_tasa_2(
+    insert into av30_param_giro.tasas(
            id_proceso,
            cod_comuna,
            cod_destino,
@@ -117,24 +117,24 @@ begin
            p1.cod_comuna,
            p1.cod_destino,
            p1.es_final,
-           p1.desde_avaluo avaluo1,
+           p1.avaluo_desde avaluo1,
            p1.tasa tasa1,
-           p1.hasta_avaluo avaluo2,
+           p1.avaluo_hasta avaluo2,
            p2.tasa tasa2,
            p1.descripcion
-      from proceso_tasa p1
-      left join proceso_tasa p2
+      from av30_param_giro.tasa p1
+      left join av30_param_giro.tasa p2
             on p2.id_proceso = p1.id_proceso
            and p2.es_final = 1
            and coalesce(p2.cod_comuna, '_') = coalesce(p1.cod_comuna, '_')
            and coalesce(p2.cod_destino, '_') = coalesce(p1.cod_destino, '_')
-           and p2.desde_avaluo = p1.hasta_avaluo
+           and p2.avaluo_desde = p1.avaluo_hasta
      where p1.id_proceso = p_id_proceso
        and p1.es_final = 1 
-       and (p1.hasta_avaluo is null or p1.tasa > 0)                 -- descarta tramo habitacional con tasa 0
-       and (p1.cod_destino is null or p1.hasta_avaluo is not null); -- descarta tramo habitacional max
+       and (p1.avaluo_hasta is null or p1.tasa > 0)                 -- descarta tramo habitacional con tasa 0
+       and (p1.cod_destino is null or p1.avaluo_hasta is not null); -- descarta tramo habitacional max
 
-    call cierra_tarea(p_id_proceso, '0', 'insert_parametros_1, insert proceso_tasa');
+    call cierra_tarea(p_id_proceso, '0', 'insert_parametros_1, insert tasa');
 
     if l_procesa_terreno = 1 then
         call inicia_tarea(p_id_proceso, '0', 'insert_parametros_1, insert frente');
@@ -156,14 +156,14 @@ begin
 
     call inicia_tarea(p_id_proceso, '0', 'insert_parametros_1, insert ubicacion');
 
-    insert into ubicacion(
+    insert into av30_param_predio.ubicacion(
            id_proceso,
            rol,
            cod_ubicacion)
     select p_id_proceso,
            p.rol,
            p.cod_ubicacion
-      from ubicacion p
+      from av30_param_predio.ubicacion p
      where p.id_proceso = p_id_parametros;
 
     call cierra_tarea(p_id_proceso, '0', 'insert_parametros_1, insert ubicacion');
@@ -206,7 +206,7 @@ begin
            and t.detalle = coalesce(e.detalle, '')
      where s.id = p_id_proceso;
     
-    insert into beneficio_adulto_mayor(
+    insert into av30_param_giro.beneficio_adulto_mayor(
            id_proceso,
            rol,
            contribucion_neta,
@@ -218,7 +218,7 @@ begin
            b.contribucion_adicional,
            b.contribucion_sobretasa
       from av30_proceso.proceso s
-      join beneficio_adulto_mayor b
+      join av30_param_giro.beneficio_adulto_mayor b
             on b.id_proceso = p_id_parametros
       join av30_catastro.predio p
             on p.id_proceso = s.id_catastro
@@ -477,14 +477,14 @@ begin
 
     call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2, insert dfl2');
 
-    insert into dfl2(
+    insert into av30_param_predio.dfl2(
            id_proceso,
            rol,
            fraccion_dfl2)
     select p_id_proceso,
            d.rol,
            d.fraccion_dfl2
-      from dfl2 d
+      from av30_param_predio.dfl2 d
       join av30_proceso.proceso s
             on s.id = d.id_proceso
       join av30_catastro.predio p
@@ -544,13 +544,13 @@ begin
 
     call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2, insert sin_sobretasa');
 
-    insert into sin_sobretasa(
+    insert into av30_param_giro.sin_sobretasa(
            id_proceso,
            rol)
     select s.id,
            b.rol
       from av30_proceso.proceso s
-      join sin_sobretasa b
+      join av30_param_giro.sin_sobretasa b
             on b.id_proceso = p_id_parametros
       join av30_catastro.predio p
             on p.id_proceso = s.id_catastro

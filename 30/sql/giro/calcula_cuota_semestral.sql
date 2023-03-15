@@ -174,13 +174,13 @@ begin
             on sag.id_proceso = s.id
            and sag.rol = p.rol 
 
-      left join beneficio_adulto_mayor bam
+      left join av30_param_giro.beneficio_adulto_mayor bam
             on bam.id_proceso = p.id_proceso
            and bam.rol = pc.rol_actual
-      left join sne
+      left join av30_param_predio.sne
             on sne.id_proceso = p.id_proceso
            and sne.rol = p.rol 
-      left join sin_sobretasa n
+      left join av30_param_giro.sin_sobretasa n
             on n.id_proceso = p.id_proceso
            and n.rol = pc.rol_actual
 

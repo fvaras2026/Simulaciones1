@@ -74,13 +74,13 @@ begin
       join av30_simulacion.predio_avaluo a
             on a.id_proceso = s.id
            and a.rol = p.rol
-      join proceso_tasa t
+      join av30_param_giro.tasa t
             on t.id_proceso = s.id
            and t.cod_comuna = p.cod_comuna
            and (t.cod_destino is null or t.cod_destino = p.cod_destino)
            and t.tasa = 0           -- se esta calculando exencion
-           and t.desde_avaluo = 0   -- solo valido para primer tramo
-           and (t.hasta_avaluo is null or t.hasta_avaluo > a.avaluo)
+           and t.avaluo_desde = 0   -- solo valido para primer tramo
+           and (t.avaluo_hasta is null or t.avaluo_hasta > a.avaluo)
            and t.es_final = 1
      where s.id = p_id_proceso;
 

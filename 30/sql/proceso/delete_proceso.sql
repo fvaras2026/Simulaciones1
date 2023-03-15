@@ -128,14 +128,14 @@ begin
     delete from av30_param_terreno.area_homogenea where id_proceso = p_id_proceso;
     commit;
     
-    delete from proceso_tasa where id_proceso = p_id_proceso;
-    delete from proceso_tasa_2 where id_proceso = p_id_proceso;
+    delete from av30_param_giro.tasa where id_proceso = p_id_proceso;
+    delete from av30_param_giro.tasas where id_proceso = p_id_proceso;
 
-    delete from sin_sobretasa where id_proceso = p_id_proceso;
+    delete from av30_param_giro.sin_sobretasa where id_proceso = p_id_proceso;
 
-    delete from sne where id_proceso = p_id_proceso;
+    delete from av30_param_predio.sne where id_proceso = p_id_proceso;
 
-    delete from ubicacion where id_proceso = p_id_proceso;
+    delete from av30_param_predio.ubicacion where id_proceso = p_id_proceso;
     delete from ubicacion_ah where id_proceso = p_id_proceso;
 
     delete from av30_proceso.eac_base where id_proceso = p_id_proceso;

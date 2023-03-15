@@ -95,6 +95,16 @@ create table frente (
     primary key (id_proceso, rol)
 );
 
+-- TODO: simplificar: cod_ubicacion debe estar en area_homogenea,
+--       y esta tabla debe tener prefijo stg_
+create table ubicacion_ah (
+    id_proceso mediumint not null default -1,
+    cod_comuna varchar(5) not null,
+    cod_ah varchar(6) not null,
+    cod_ubicacion varchar(5),
+    primary key (id_proceso, cod_comuna, cod_ah)
+);
+
 
 -- create foreign keys
 

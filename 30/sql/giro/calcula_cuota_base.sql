@@ -177,17 +177,17 @@ begin
             on cmgg.moneda1 = sc.moneda_giro
            and cmgg.moneda2 = s.moneda_giro
 
-      left join proceso_tasa_2 tc
+      left join av30_param_giro.tasas tc
             on tc.id_proceso = s.id
            and tc.es_final = 1
            and tc.cod_comuna = p.cod_comuna
            and tc.cod_destino is null
-      left join proceso_tasa_2 td
+      left join av30_param_giro.tasas td
             on td.id_proceso = s.id
            and td.es_final = 1
            and td.cod_comuna is null
            and td.cod_destino = p.cod_destino
-      left join proceso_tasa_2 t
+      left join av30_param_giro.tasas t
             on t.id_proceso = s.id
            and t.es_final = 1
            and t.cod_comuna is null

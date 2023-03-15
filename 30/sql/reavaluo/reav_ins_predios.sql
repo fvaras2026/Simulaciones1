@@ -76,10 +76,10 @@ begin
             on p.id_proceso = r.id_catastro
            and p.cod_comuna = p_cod_comuna
            and p.tipo <> 'PA'
-      left join sne
+      left join av30_param_predio.sne
             on sne.id_proceso = r.id
            and sne.rol = p.rol
-      left join ubicacion u
+      left join av30_param_predio.ubicacion u
             on u.id_proceso = r.id
            and u.rol = p.rol_actual
             
@@ -114,10 +114,10 @@ begin
             on p.id_proceso = r.id_catastro
            and p.cod_comuna = p_cod_comuna
            and p.tipo = 'PA'
-      left join sne
+      left join av30_param_predio.sne
             on sne.id_proceso = r.id
            and sne.rol = p.rol_padre
-      left join ubicacion u
+      left join av30_param_predio.ubicacion u
             on u.id_proceso = r.id
            and u.rol = p.rol_actual
 /*
