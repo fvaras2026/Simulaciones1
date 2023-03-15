@@ -107,7 +107,7 @@ begin
            and pre.rol = lin.rol
            and pre.cod_comuna = p_cod_comuna 
 
-      join calidad cal
+      join av30_param_construccion.calidad cal
             on cal.id_proceso = p_id_proceso
            -- por ahora la calidad se toma desde catastro,
            -- en adelante podria ser desde parametros (linea) 

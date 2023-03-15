@@ -23,7 +23,7 @@ begin
 
     select ano_depreciacion
       into l_ano_depreciacion
-      from proceso
+      from av30_proceso.proceso
      where id = p_id_proceso;
 
     open l_cur_comuna;
@@ -162,7 +162,7 @@ begin
             on pre.id_proceso = s.id_catastro
            and pre.rol = lin.rol
            and pre.cod_comuna = p_cod_comuna 
-      join clase cla
+      join av30_param_construccion.clase cla
             on cla.id_proceso = s.id
            and cla.cod_clase = lic.cod_clase
            and not cla.descripcion like 'FALT%'

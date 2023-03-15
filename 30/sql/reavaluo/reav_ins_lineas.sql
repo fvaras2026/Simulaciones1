@@ -83,24 +83,24 @@ begin
            and dlt_pre.rol = pc.rol_actual
            and dlt_pre.num_linea is null
 
-      left join factor_comercial fco_lin -- factores comerciales configurados a nivel de linea
+      left join av30_param_construccion.factor_comercial fco_lin -- factores comerciales configurados a nivel de linea
             on l.tipo_construccion = 1
            and fco_lin.id_proceso = s.id
            and fco_lin.rol = pc.rol_actual
            and fco_lin.num_linea = l.num_linea
-      left join factor_comercial fco_pre -- factores comerciales configurados a nivel de predio
+      left join av30_param_construccion.factor_comercial fco_pre -- factores comerciales configurados a nivel de predio
             on l.tipo_construccion = 1
            and fco_pre.id_proceso = s.id
            and fco_pre.rol = pc.rol_actual
            and fco_pre.num_linea is null
-      left join factor_comercial fco_man -- factores comerciales configurados a nivel de manzana
+      left join av30_param_construccion.factor_comercial fco_man -- factores comerciales configurados a nivel de manzana
             on l.tipo_construccion = 1
            and fco_man.id_proceso = s.id
            and fco_man._cod_comuna = pc.cod_comuna
            and fco_man._manzana = pc.manzana
            and fco_man._rol = '_' -- rol is null
            and fco_man._num_linea = -1 -- num_linea is null
-      left join factor_comercial fco_com -- factores comerciales configurados a nivel de comuna
+      left join av30_param_construccion.factor_comercial fco_com -- factores comerciales configurados a nivel de comuna
             on l.tipo_construccion = 1
            and fco_com.id_proceso = s.id
            and fco_com._cod_comuna = pc.cod_comuna
@@ -108,14 +108,14 @@ begin
            and fco_com._rol = '_' -- rol is null
            and fco_com._num_linea = -1 -- num_linea is null
 
-      left join comuna_grupo_comunal cgc
+      left join av30_param_construccion.comuna_grupo_comunas cgc
             on l.tipo_construccion = 1
            and cgc.id_proceso = s.id
            and cgc.cod_comuna = pc.cod_comuna
-      left join grupo_comunal gco
+      left join av30_param_construccion.grupo_comunas gco
             on l.tipo_construccion = 1
            and gco.id_proceso = s.id
-           and gco.cod_grupo_comunal = cgc.cod_grupo_comunal
+           and gco.cod_grupo_comunas = cgc.cod_grupo_comunas
 
       left join av30_general.condicion_construccion coc
             on l.tipo_construccion = 1

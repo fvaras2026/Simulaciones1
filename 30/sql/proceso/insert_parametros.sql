@@ -229,41 +229,41 @@ begin
 
     commit;
 
-    call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2, insert grupo_comunal');
+    call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2, insert grupo_comunas');
 
-    insert into grupo_comunal(
+    insert into av30_param_construccion.grupo_comunas(
            id_proceso,
-           cod_grupo_comunal,
+           cod_grupo_comunas,
            factor)
     select p_id_proceso,
-           cod_grupo_comunal,
+           cod_grupo_comunas,
            factor
-      from grupo_comunal
+      from av30_param_construccion.grupo_comunas
      where id_proceso = p_id_parametros;
 
-    call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert grupo_comunal');
+    call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert grupo_comunas');
 
     commit;
 
-    call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2, insert comuna_grupo_comunal');
+    call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2, insert comuna_grupo_comunas');
 
-    insert into comuna_grupo_comunal(
+    insert into av30_param_construccion.comuna_grupo_comunas(
            id_proceso,
-           cod_grupo_comunal,
+           cod_grupo_comunas,
            cod_comuna)
     select p_id_proceso,
-           cod_grupo_comunal,
+           cod_grupo_comunas,
            cod_comuna
-      from comuna_grupo_comunal
+      from av30_param_construccion.comuna_grupo_comunas
      where id_proceso = p_id_parametros;
 
-    call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert comuna_grupo_comunal');
+    call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert comuna_grupo_comunas');
 
     commit;
 
     call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2, insert clase');
 
-    insert into clase(
+    insert into av30_param_construccion.clase(
            id_proceso,
            cod_clase,
            tipo,
@@ -276,7 +276,7 @@ begin
            depreciacion,
            max_depreciacion,
            descripcion
-      from clase
+      from av30_param_construccion.clase
      where id_proceso = p_id_parametros;
 
     call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert clase');
@@ -285,7 +285,7 @@ begin
 
     call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2, insert calidad');
 
-    insert into calidad(
+    insert into av30_param_construccion.calidad(
            id_proceso,
            cod_clase,
            calidad,
@@ -298,16 +298,16 @@ begin
            valor_uf,
            valor_pesos,
            descripcion
-      from calidad
+      from av30_param_construccion.calidad
      where id_proceso = p_id_parametros;
 
     call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert calidad');
 
     commit;
 
-    call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2, insert mapeo_clase_calidad');
+    call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2, insert cambio_clase_calidad');
 
-    insert into mapeo_clase_calidad(
+    insert into av30_param_construccion.cambio_clase_calidad(
            eac_origen,
            cod_clase_origen,
            calidad_origen,
@@ -320,16 +320,16 @@ begin
            p_id_proceso,
            cod_clase,
            calidad
-      from mapeo_clase_calidad
+      from av30_param_construccion.cambio_clase_calidad
      where id_proceso = p_id_parametros;
 
-    call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert mapeo_clase_calidad');
+    call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert cambio_clase_calidad');
 
     commit;
 
     call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2, insert calidad_linea');
 
-    insert into calidad_linea(
+    insert into av30_param_construccion.calidad_linea(
            id_proceso,
            cod_comuna,
            manzana,
@@ -342,7 +342,7 @@ begin
            c.rol,
            c.num_linea,
            c.calidad
-      from calidad_linea c
+      from av30_param_construccion.calidad_linea c
       join av30_proceso.proceso s
             on s.id = c.id_proceso
       join av30_catastro.predio p
@@ -499,7 +499,7 @@ begin
 
     call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2, insert factor_comercial');
 
-    insert into factor_comercial(
+    insert into av30_param_construccion.factor_comercial(
            id_proceso,
            cod_comuna,
            manzana,
@@ -514,7 +514,7 @@ begin
            f.num_linea,
            f.factor_guia,
            f.factor_corrector
-      from factor_comercial f
+      from av30_param_construccion.factor_comercial f
       join av30_proceso.proceso s
             on s.id = f.id_proceso
       join av30_catastro.predio p
@@ -528,14 +528,14 @@ begin
 
     call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2, insert piso_comuna');
 
-    insert into piso_comuna(
+    insert into av30_param_construccion.piso_comuna(
            id_proceso,
            cod_comuna,
            piso)
     select p_id_proceso,
            p.cod_comuna,
            p.piso
-      from piso_comuna p
+      from av30_param_construccion.piso_comuna p
      where p.id_proceso = p_id_parametros;
 
     call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert piso_comuna');

@@ -91,7 +91,7 @@ begin
     delete from av30_param_terreno.factor_frente_fondo where id_proceso = p_id_proceso;
     commit;
     
-    delete from factor_comercial where id_proceso = p_id_proceso;
+    delete from av30_param_construccion.factor_comercial where id_proceso = p_id_proceso;
     commit;
     
     -- delete from factor_avaluo_global where id_proceso = p_id_proceso;
@@ -104,25 +104,25 @@ begin
     -- insert into log(id_proceso, texto) values(p_id_proceso, 'delete_simulacion: sobretasa_predio eliminado');
     -- commit;
     
-    delete from calidad_linea where id_proceso = p_id_proceso;
+    delete from av30_param_construccion.calidad_linea where id_proceso = p_id_proceso;
     commit;
     
-    delete from mapeo_clase_calidad where id_proceso = p_id_proceso;
+    delete from av30_param_construccion.cambio_clase_calidad where id_proceso = p_id_proceso;
     commit;
     
-    delete from calidad where id_proceso = p_id_proceso;
+    delete from av30_param_construccion.calidad where id_proceso = p_id_proceso;
     commit;
     
-    delete from clase where id_proceso = p_id_proceso;
+    delete from av30_param_construccion.clase where id_proceso = p_id_proceso;
     commit;
     
-    delete from comuna_grupo_comunal where id_proceso = p_id_proceso;
+    delete from av30_param_construccion.comuna_grupo_comunas where id_proceso = p_id_proceso;
     commit;
     
     delete from av30_param_terreno.frente where id_proceso = p_id_proceso;
     commit;
     
-    delete from grupo_comunal where id_proceso = p_id_proceso;
+    delete from av30_param_construccion.grupo_comunas where id_proceso = p_id_proceso;
     commit;
     
     delete from av30_param_terreno.area_homogenea where id_proceso = p_id_proceso;
