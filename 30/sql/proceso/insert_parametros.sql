@@ -136,6 +136,20 @@ begin
 
     call cierra_tarea(p_id_proceso, '0', 'insert_parametros_1, insert tasa');
 
+    call inicia_tarea(p_id_proceso, '0', 'insert_parametros_1, insert ubicacion');
+
+    insert into av30_param_predio.ubicacion(
+           id_proceso,
+           rol,
+           cod_ubicacion)
+    select p_id_proceso,
+           p.rol,
+           p.cod_ubicacion
+      from av30_param_predio.ubicacion p
+     where p.id_proceso = p_id_parametros;
+
+    call cierra_tarea(p_id_proceso, '0', 'insert_parametros_1, insert ubicacion');
+
     if l_procesa_terreno = 1 then
         call inicia_tarea(p_id_proceso, '0', 'insert_parametros_1, insert frente');
 
@@ -153,20 +167,6 @@ begin
 
         call cierra_tarea(p_id_proceso, '0', 'insert_parametros_1, insert frente');
     end if;
-
-    call inicia_tarea(p_id_proceso, '0', 'insert_parametros_1, insert ubicacion');
-
-    insert into av30_param_predio.ubicacion(
-           id_proceso,
-           rol,
-           cod_ubicacion)
-    select p_id_proceso,
-           p.rol,
-           p.cod_ubicacion
-      from av30_param_predio.ubicacion p
-     where p.id_proceso = p_id_parametros;
-
-    call cierra_tarea(p_id_proceso, '0', 'insert_parametros_1, insert ubicacion');
 
     call cierra_tarea(p_id_proceso, '0', 'insert_parametros_1');
     commit;
@@ -192,8 +192,6 @@ begin
 
     -- replicacion entradas
 
-    call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2, insert beneficio_adulto_mayor');
-
     select t.procesa_suelo,
            t.procesa_terreno
       into l_procesa_suelo,
@@ -206,28 +204,7 @@ begin
            and t.detalle = coalesce(e.detalle, '')
      where s.id = p_id_proceso;
     
-    insert into av30_param_giro.beneficio_adulto_mayor(
-           id_proceso,
-           rol,
-           contribucion_neta,
-           contribucion_adicional,
-           contribucion_sobretasa)
-    select s.id,
-           b.rol,
-           b.contribucion_neta,
-           b.contribucion_adicional,
-           b.contribucion_sobretasa
-      from av30_proceso.proceso s
-      join av30_param_giro.beneficio_adulto_mayor b
-            on b.id_proceso = p_id_parametros
-      join av30_catastro.predio p
-            on p.id_proceso = s.id_catastro
-           and p.rol_actual = b.rol 
-     where s.id = p_id_proceso;
-
-    call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert beneficio_adulto_mayor');
-
-    commit;
+    -- parametros construccion
 
     call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2, insert grupo_comunas');
 
@@ -354,6 +331,53 @@ begin
 
     commit;
 
+    call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2, insert factor_comercial');
+
+    insert into av30_param_construccion.factor_comercial(
+           id_proceso,
+           cod_comuna,
+           manzana,
+           rol,
+           num_linea,
+           factor_guia,
+           factor_corrector)
+    select p_id_proceso,
+           f.cod_comuna,
+           f.manzana,
+           f.rol,
+           f.num_linea,
+           f.factor_guia,
+           f.factor_corrector
+      from av30_param_construccion.factor_comercial f
+      join av30_proceso.proceso s
+            on s.id = f.id_proceso
+      join av30_catastro.predio p
+            on p.id_proceso = s.id_catastro
+           and p.rol_actual = f.rol 
+     where f.id_proceso = p_id_parametros;
+    
+    call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert factor_comercial');
+
+    commit;
+
+    call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2, insert piso_comuna');
+
+    insert into av30_param_construccion.piso_comuna(
+           id_proceso,
+           cod_comuna,
+           piso)
+    select p_id_proceso,
+           p.cod_comuna,
+           p.piso
+      from av30_param_construccion.piso_comuna p
+     where p.id_proceso = p_id_parametros;
+
+    call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert piso_comuna');
+
+    commit;
+
+    -- parametros terreno
+
     if l_procesa_terreno = 1 then
         call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2, insert area_homogenea');
 
@@ -475,6 +499,8 @@ begin
         commit;
     end if;
 
+    -- parametros predios
+
     call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2, insert dfl2');
 
     insert into av30_param_predio.dfl2(
@@ -496,49 +522,30 @@ begin
 
     commit;
 
+    -- parametros giro
+    
+    call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2, insert beneficio_adulto_mayor');
 
-    call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2, insert factor_comercial');
-
-    insert into av30_param_construccion.factor_comercial(
+    insert into av30_param_giro.beneficio_adulto_mayor(
            id_proceso,
-           cod_comuna,
-           manzana,
            rol,
-           num_linea,
-           factor_guia,
-           factor_corrector)
-    select p_id_proceso,
-           f.cod_comuna,
-           f.manzana,
-           f.rol,
-           f.num_linea,
-           f.factor_guia,
-           f.factor_corrector
-      from av30_param_construccion.factor_comercial f
-      join av30_proceso.proceso s
-            on s.id = f.id_proceso
+           contribucion_neta,
+           contribucion_adicional,
+           contribucion_sobretasa)
+    select s.id,
+           b.rol,
+           b.contribucion_neta,
+           b.contribucion_adicional,
+           b.contribucion_sobretasa
+      from av30_proceso.proceso s
+      join av30_param_giro.beneficio_adulto_mayor b
+            on b.id_proceso = p_id_parametros
       join av30_catastro.predio p
             on p.id_proceso = s.id_catastro
-           and p.rol_actual = f.rol 
-     where f.id_proceso = p_id_parametros;
-    
-    call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert factor_comercial');
+           and p.rol_actual = b.rol 
+     where s.id = p_id_proceso;
 
-    commit;
-
-    call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2, insert piso_comuna');
-
-    insert into av30_param_construccion.piso_comuna(
-           id_proceso,
-           cod_comuna,
-           piso)
-    select p_id_proceso,
-           p.cod_comuna,
-           p.piso
-      from av30_param_construccion.piso_comuna p
-     where p.id_proceso = p_id_parametros;
-
-    call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert piso_comuna');
+    call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert beneficio_adulto_mayor');
 
     commit;
 

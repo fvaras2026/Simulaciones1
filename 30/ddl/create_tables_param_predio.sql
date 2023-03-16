@@ -6,7 +6,6 @@ drop table if exists av30_param_predio.dfl2 cascade;
 drop table if exists av30_param_predio.exencion_predio cascade;
 drop table if exists av30_param_predio.sne cascade;
 drop table if exists av30_param_predio.ubicacion cascade;
--- drop table if exists ubicacion_ah cascade;
 
 -- create tables
 
