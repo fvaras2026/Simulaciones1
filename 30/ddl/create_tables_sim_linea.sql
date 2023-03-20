@@ -69,6 +69,19 @@ create table linea_factor (
     primary key (id_proceso, rol, tipo, num_linea, cod_factor)
 );
 
+create table linea_suelo (
+    id_proceso mediumint not null,
+    rol varchar(15) not null,
+    num_linea decimal(4,0) not null,
+
+    -- factores suelo
+    factor_rebaja_camino decimal(5,2),
+
+    valor_unitario decimal(10,0) not null,
+
+    primary key (id_proceso, rol, num_linea)
+);
+
 create table linea_terreno (
     id_proceso mediumint not null,
     rol varchar(15) not null,
@@ -128,7 +141,9 @@ alter table linea_avaluo
     add manzana_cnp varchar(5) as (substr(rol, 6, 5)),
     add num_predio_cnp varchar(5) as (substr(rol, 11, 5)),
     add tipo_construccion decimal(1,0) as (case when tipo = 'CO' then 1 else 0 end), 
-    add tipo_terreno decimal(1,0) as (case when tipo in ('TA','TN') then 1 else 0 end);
+    add tipo_terreno decimal(1,0) as (case when tipo in ('TA','TN') then 1 else 0 end),
+    -- add tipo_suelo decimal(1,0) as (case when tipo = 'SL' then 1 else 0 end);
+    add tipo_suelo decimal(1,0) as (tipo_terreno);
 
 -- create foreign keys
 

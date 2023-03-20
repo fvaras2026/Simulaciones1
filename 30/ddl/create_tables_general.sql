@@ -5,14 +5,11 @@ use av30_general;
 drop table if exists av30_general.cambio_moneda cascade;
 drop table if exists av30_general.caso_excepcional cascade;
 drop table if exists av30_general.clase_definicion cascade;
-drop table if exists av30_general.rol_proceso cascade;
-drop table if exists av30_general.comuna_proceso cascade;
 drop table if exists av30_general.comuna cascade;
 drop table if exists av30_general.condicion_construccion cascade;
 drop table if exists av30_general.destino cascade;
 drop table if exists av30_general.direccion_regional cascade;
 drop table if exists av30_general.exencion cascade;
-drop table if exists av30_general.log cascade;
 drop table if exists av30_general.rol_cambio_comuna cascade;
 
 -- create functions
@@ -67,18 +64,6 @@ create table comuna (
     primary key (codigo)
 );
 
-create table comuna_proceso (
-    cod_comuna varchar(5) not null,
-    procesar int,
-    primary key (cod_comuna)
-);
-
-create table rol_proceso (
-    rol varchar(15) not null,
-    procesar int,
-    primary key (rol)
-);
-
 create table condicion_construccion (
     codigo varchar(5) not null,
     nombre varchar(50),
@@ -107,14 +92,6 @@ create table exencion (
     primary key (codigo)
 );
 
-create table log (
-    id mediumint not null auto_increment,
-    id_proceso mediumint,
-    fecha timestamp(6) not null default current_timestamp(6),
-    texto varchar(1000),
-    primary key (id)
-);
-
 create table rol_cambio_comuna (
     rol_cnp varchar(15) not null,
     cod_comuna_cnp varchar(5) not null,
@@ -130,8 +107,8 @@ create table rol_cambio_comuna (
 alter table rol_cambio_comuna add index idx_rcc_ractual(rol_actual);
 alter table rol_cambio_comuna add index idx_rcc_rcnp(cod_comuna_cnp, manzana_cnp, num_predio_cnp);
 
-alter table comuna_proceso 
- add constraint fk_comuna_proceso
-    foreign key (cod_comuna) 
-    references comuna (codigo) 
-    on delete no action on update no action;
+create table tipo_camino (
+    codigo varchar(5) not null,
+    nombre varchar(100) not null,
+    primary key (codigo)
+);

@@ -13,6 +13,8 @@ procedure reav_procesa(
 ) modifies sql data
 proc_label:
 begin
+    declare l_procesa_suelo int;
+    declare l_procesa_terreno int;
     declare l_usa_datos_catastro int;
     declare l_usa_parametros_terreno int;
     declare l_calcula_factor_frente_fondo int;
@@ -41,18 +43,27 @@ begin
     call inicia_reinicia_tarea(p_id_proceso, '0', 'reav_procesa');
     commit;
     
-    select usa_datos_catastro,
-           calcula_factor_frente_fondo,
-           calcula_contribuciones,
-           calcula_cuota_comparacion,
-           ano_depreciacion
-      into l_usa_datos_catastro,
+    select ts.procesa_suelo,
+           ts.procesa_terreno,
+           s.usa_datos_catastro,
+           s.calcula_factor_frente_fondo,
+           s.calcula_contribuciones,
+           s.calcula_cuota_comparacion,
+           s.ano_depreciacion
+      into l_procesa_suelo,
+           l_procesa_terreno,
+           l_usa_datos_catastro,
            l_calcula_factor_frente_fondo,
            l_calcula_contribuciones,
            l_calcula_cuota_comparacion,
            l_ano_depreciacion
-      from av30_proceso.proceso
-     where id = p_id_proceso;
+      from av30_proceso.proceso s
+      join av30_proceso.eac e
+            on e.eac = s.eac
+      join av30_proceso.tipo_serie ts
+            on ts.codigo = e.serie
+           and ts.detalle = coalesce(e.detalle, '')
+     where s.id = p_id_proceso;
 
     -- calculo de avaluo lineas por comuna
     open l_cur_comuna;
@@ -79,13 +90,21 @@ begin
         -- determina tipo SNE
         -- call calcula_tipo_sne(p_id_proceso, l_cod_comuna);
 
-        -- calcula factores de terreno
-        call calcula_factor_altura(          p_id_proceso, l_cod_comuna);
-        if l_calcula_factor_frente_fondo = 1 then
-            call calcula_factor_frente_fondo(p_id_proceso, l_cod_comuna);
+        -- calcula factores de suelo
+        if l_procesa_suelo = 1 then
+            call calcula_factor_rebaja_camino(p_id_proceso, l_cod_comuna);
+            call calcula_avaluo_suelo(        p_id_proceso, l_cod_comuna);
         end if;
-        call calcula_factor_superficie(      p_id_proceso, l_cod_comuna);
-        call calcula_avaluo_terreno(         p_id_proceso, l_cod_comuna);
+
+        -- calcula factores de terreno
+        if l_procesa_terreno = 1 then
+            call calcula_factor_altura(          p_id_proceso, l_cod_comuna);
+            if l_calcula_factor_frente_fondo = 1 then
+                call calcula_factor_frente_fondo(p_id_proceso, l_cod_comuna);
+            end if;
+            call calcula_factor_superficie(      p_id_proceso, l_cod_comuna);
+            call calcula_avaluo_terreno(         p_id_proceso, l_cod_comuna);
+        end if;
 
         -- calcula factores de construccion
         call calcula_factor_depreciacion(    p_id_proceso, l_ano_depreciacion, l_cod_comuna);

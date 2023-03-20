@@ -16,7 +16,7 @@ begin
 
     select count(*) 
       into l_count
-      from av30_general.comuna_proceso
+      from avaluo30.comuna_proceso
      where procesar = 1;
 
     if l_count = 0 then
@@ -26,7 +26,7 @@ begin
     
     select count(*) 
       into l_count
-      from av30_general.comuna_proceso
+      from avaluo30.comuna_proceso
      where cod_comuna = p_cod_comuna
        and procesar = 1;
     

@@ -64,15 +64,19 @@ begin
            id_proceso,
            rol,
            tipo,
+           num_lineas_suelo,
            num_lineas_terreno,
            num_lineas_construccion,
+           avaluo_suelo,
            avaluo_terreno,
            avaluo_construccion)
     select p.id_proceso,
            p.rol,
            p.tipo,
+           coalesce(sum(case when l.tipo_suelo        = 1 then 1 else 0 end), 0) num_lineas_suelo,
            coalesce(sum(case when l.tipo_terreno      = 1 then 1 else 0 end), 0) num_lineas_terreno,
            coalesce(sum(case when l.tipo_construccion = 1 then 1 else 0 end), 0) num_lineas_construccion,
+           coalesce(sum(case when l.tipo_suelo        = 1 then l.avaluo else 0 end), 0) avaluo_suelo,
            coalesce(sum(case when l.tipo_terreno      = 1 then l.avaluo else 0 end), 0) avaluo_terreno,
            coalesce(sum(case when l.tipo_construccion = 1 then l.avaluo else 0 end), 0) avaluo_construccion
       from av30_simulacion.predio p 

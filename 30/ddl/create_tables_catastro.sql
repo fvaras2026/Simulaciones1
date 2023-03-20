@@ -48,22 +48,29 @@ create table linea (
     rol varchar(15) not null,        -- rol cnp
     tipo varchar(5) not null comment 'CO (construccion), TA (terreno agricola), TN (terreno no agricola)',
     num_linea decimal(4,0) not null,
-    ano_construccion decimal(4,0),
-    cod_ah varchar(6),
     cod_destino_predio varchar(5),
     cod_destino varchar(5),
-    
-    cod_clase varchar(5),
-    calidad decimal(2,0),
-
     superficie decimal(11,2),
-    numero_piso decimal(3,0),
-    frente decimal(8,2),
-    fondo_ext decimal(9,0),
-    
-    cod_excepcion varchar(5),
+
+    -- datos linea construccion    
+    ano_construccion decimal(4,0),
+    cod_clase varchar(5),     -- usado tambien por lineas de suelo
+    calidad decimal(2,0),
+    numero_piso decimal(3,0), -- parece no estar usandose
     cod_condicion varchar(5),
     factor_otros decimal(6,2),
+
+    -- datos linea suelo
+    tipo_camino varchar(5),
+    distancia_camino decimal(6,2),
+    sector varchar(3),
+    -- cod_clase varchar(5), -- definido para linea construcion
+
+    -- datos linea terreno
+    cod_ah varchar(6),
+    frente decimal(8,2),
+    fondo_ext decimal(9,0),
+    cod_excepcion varchar(5),
     
     primary key (id_proceso, rol, tipo, num_linea)
 );
@@ -73,7 +80,9 @@ alter table linea
     add manzana_cnp varchar(5) as (substr(rol, 6, 5)),
     add num_predio_cnp varchar(5) as (substr(rol, 11, 5)),
     add tipo_construccion decimal(1,0) as (case when tipo = 'CO' then 1 else 0 end), 
+    -- add tipo_suelo decimal(1,0) as (case when tipo = 'SL' then 1 else 0 end), 
     add tipo_terreno decimal(1,0) as (case when tipo in ('TA','TN') then 1 else 0 end), 
+    add tipo_suelo decimal(1,0) as (tipo_terreno), 
     add fondo_calc decimal(9,0) as (case when frente is null then null
                                          when tipo in ('TA', 'TN') and frente > 0 then greatest(superficie / frente, 1) 
                                          else 0 

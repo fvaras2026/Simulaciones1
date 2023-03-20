@@ -18,6 +18,8 @@ source sql/giro/calcula_cuota_semestral.sql;
 source sql/giro/main_giro.sql;
 source sql/lineas_construccion/calcula_avaluo_construccion.sql;
 source sql/lineas_construccion/calcula_factor_depreciacion.sql;
+source sql/lineas_suelo/calcula_avaluo_suelo.sql;
+source sql/lineas_suelo/calcula_factor_rebaja_camino.sql;
 source sql/lineas_terreno/calcula_avaluo_terreno.sql;
 source sql/lineas_terreno/calcula_factor_altura.sql;
 source sql/lineas_terreno/calcula_factor_frente_fondo.sql;

@@ -1,0 +1,164 @@
+use avaluo30;
+
+delimiter ;
+drop procedure if exists avaluo30.calcula_avaluo_suelo;
+drop procedure if exists avaluo30.calcula_avaluo_suelo_pais;
+
+delimiter //
+create 
+-- definer = jnavarro 
+procedure calcula_avaluo_suelo_pais(
+    p_id_proceso int
+)
+modifies sql data
+proc_label:
+begin
+    declare l_cod_comuna varchar(5);
+    declare l_done int default false;
+    declare l_cur_comuna cursor for
+     select codigo
+       from av30_general.comuna
+      order by 1;
+    declare continue handler for not found set l_done = true;
+
+    open l_cur_comuna;
+    read_loop: loop
+        fetch l_cur_comuna into l_cod_comuna;
+        if l_done then
+            leave read_loop;
+        end if;
+
+        call calcula_avaluo_suelo(p_id_proceso, l_cod_comuna);
+        commit;
+    end loop;
+    
+    close l_cur_comuna;
+end;
+//
+
+create procedure calcula_avaluo_suelo(
+    p_id_proceso int,
+    p_cod_comuna varchar(5)
+) modifies sql data
+proc_label:
+begin
+    if tarea_cerrada(p_id_proceso, p_cod_comuna, 'calcula_avaluo_suelo') then
+        leave proc_label;
+    end if;
+
+    call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_avaluo_suelo');
+
+    insert into av30_simulacion.linea_suelo(
+           id_proceso,
+           rol,
+           num_linea,
+
+           -- factores suelo
+           factor_rebaja_camino,
+
+           -- avaluo
+           valor_unitario)
+
+    select s.id,
+           lin.rol,
+           lin.num_linea,
+           frc.factor as factor_rebaja_camino,
+           vsu.valor as valor_unitario
+      from av30_proceso.proceso s
+      join av30_simulacion.linea lin
+            on lin.id_proceso = s.id
+           and lin.tipo_construccion = 1
+      join av30_catastro.linea lic
+            on lic.id_proceso = s.id_catastro
+           and lic.rol = lin.rol
+           and lic.tipo = lin.tipo
+           and lic.num_linea = lin.num_linea
+      join av30_catastro.predio pre
+            on pre.id_proceso = s.id_catastro
+           and pre.rol = lin.rol
+           and pre.cod_comuna = p_cod_comuna 
+
+      join av30_param_suelo.valor_suelo vsu
+            on vsu.id_proceso = s.id
+           and vsu.cod_comuna = pre.cod_comuna
+           and vsu.sector = lic.sector
+           and vsu.clase = lic.cod_clase
+
+      left join av30_simulacion.linea_factor frc
+            on frc.id_proceso = s.id
+           and frc.rol = lin.rol
+           and frc.tipo = lin.tipo
+           and frc.num_linea = lin.num_linea
+           and frc.cod_factor = 'RECAM'
+
+     where s.id = p_id_proceso;
+
+    insert into av30_simulacion.linea_avaluo(
+           id_proceso,
+           rol,
+           tipo,
+           num_linea,
+           superficie,
+
+           -- avaluo
+           valor_unitario,
+           avaluo_calc,
+           factor_actualizacion)
+
+    select s.id,
+           lin.rol,
+           lin.tipo,
+           lin.num_linea,
+           lic.superficie,
+
+           -- avaluo
+           lsl.valor_unitario,
+           -- TODO: revisar truncate, no es consistente con avaluo terreno!
+           truncate(
+               lsl.valor_unitario
+               * lic.superficie 
+               * coalesce(lsl.factor_rebaja_camino, 1),
+               0) as avaluo_calc,
+
+           case when camd.factor_actualizacion is not null 
+                then 1 / camd.factor_actualizacion  -- ajuste hacia atras
+                else cam.factor_actualizacion       -- ajuste hacia adelante
+	       end as factor_actualizacion
+
+      from av30_proceso.proceso s
+      join av30_proceso.eac e
+            on e.eac = s.eac  
+      join av30_simulacion.linea lin
+            on lin.id_proceso = s.id
+           and lin.tipo_construccion = 1
+      join av30_catastro.linea lic
+            on lic.id_proceso = s.id_catastro
+           and lic.rol = lin.rol
+           and lic.tipo = lin.tipo
+           and lic.num_linea = lin.num_linea
+      join av30_catastro.predio pre
+            on pre.id_proceso = s.id_catastro
+           and pre.rol = lin.rol
+           and pre.cod_comuna = p_cod_comuna 
+      join av30_simulacion.linea_suelo lsl
+            on lsl.id_proceso = s.id
+           and lsl.rol = lin.rol
+           and lsl.num_linea = lin.num_linea
+
+            -- actualizacion valor UF a moneda EAC
+      left join av30_general.cambio_moneda cam
+            on s.tipo_moneda_terreno = 'UF' 
+           and cam.moneda1 = s.semestre_uf
+           and cam.moneda2 = e.moneda
+      left join av30_general.cambio_moneda camd -- ajuste hacia atras
+            on s.tipo_moneda_terreno = 'UF' 
+           and camd.moneda1 = e.moneda
+           and camd.moneda2 = s.semestre_uf
+           
+     where s.id = p_id_proceso;
+
+    call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_avaluo_suelo');
+end;
+//
+
+delimiter ;

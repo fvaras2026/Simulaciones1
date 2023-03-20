@@ -305,9 +305,9 @@ alter table contribucion
         case when cuota1 > 0 then 1 else 0 end),
 
     add cuota1_concepto_calc varchar(1) as (
-        case when cuota1 = 0 then '0'
+        case when bam_aplica = 1 then '4'
+             when cuota1 = 0 then '0'
              when es_futuro = 1 then '1'
-             when bam_aplica = 1 then '4'
              when alza_gradual1_aplica = 1 then '2'
              else '1'
         end),
