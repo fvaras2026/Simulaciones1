@@ -39,8 +39,8 @@ select s.id,
        sum(case when c.cuota1 > 0 then 1 else 0 end) cnt_afectos,
        sum(case when c.cuota_anterior = 0 then 1 else 0 end) cnt_exentos_vigente,
        sum(case when c.cuota1 = 0 then 1 else 0 end) cnt_exentos,
-       sum(case when c0.cuota_sobretasa > 0 then 1 else 0 end) cnt_con_sobretasa_vigente,
-       sum(case when c.cuota_sobretasa > 0 then 1 else 0 end) cnt_con_sobretasa,
+       sum(case when c0.cuota_sobretasa1 > 0 then 1 else 0 end) cnt_con_sobretasa_vigente,
+       sum(case when c.cuota_sobretasa1 > 0 then 1 else 0 end) cnt_con_sobretasa,
        sum(case when c.cuota1_concepto = 2 then 1 else 0 end) cnt_con_alza_gradual_1,
        sum(case when c.cuota2_concepto = 2 then 1 else 0 end) cnt_con_alza_gradual_2,
        sum(p.avaluo_total_anterior) av_total_vigente,               -- fila 12, vigente
@@ -59,8 +59,8 @@ select s.id,
        avg(c0.cuota_neta1) contrib_neta1_avg_vigente,
        sum(c0.cuota_neta2) contrib_neta2_vigente,
        avg(c0.cuota_neta2) contrib_neta2_avg_vigente,
-       sum(c0.cuota_adicional) cuota_adicional_vigente,
-       sum(c0.cuota_sobretasa) cuota_sobretasa_vigente,
+       sum(c0.cuota_adicional1) cuota_adicional_vigente,
+       sum(c0.cuota_sobretasa1) cuota_sobretasa_vigente,
        sum(c0.cuota1) cuota1_vigente,
        avg(c0.cuota1) cuota1_avg_vigente,
        sum(c0.cuota2) cuota2_vigente,
@@ -82,14 +82,15 @@ select s.id,
        avg(c0.cuota_neta1) contrib_neta1_avg_vigente_ajust,
        sum(c0.cuota_neta2) contrib_neta2_vigente_ajust,
        avg(c0.cuota_neta2) contrib_neta2_avg_vigente_ajust,
-       sum(c0.cuota_adicional) cuota_adicional_vigente_ajust,
-       sum(c0.cuota_sobretasa) cuota_sobretasa_vigente_ajust,
+       sum(c0.cuota_adicional1) cuota_adicional_vigente_ajust,
+       sum(c0.cuota_sobretasa1) cuota_sobretasa_vigente_ajust,
        sum(c0.cuota1) cuota1_vigente_ajust,
        avg(c0.cuota1) cuota1_avg_vigente_ajust,
        sum(c0.cuota2) cuota2_vigente_ajust,
        avg(c0.cuota2) cuota2_avg_vigente_ajust,
 
        sum(c.cuota_comparacion) cuota_comparacion,
+       sum(c.cuota_sin_alza_gradual) contrib_neta_sag,
        sum(c.cuota_neta1) contrib_neta_1,
        avg(c.cuota_neta1) contrib_neta_1_avg,
        sum(case when c.cuota1_concepto = 2 then c0.cuota_neta1 else 0 end) contrib_neta_vigente_con_ag1,
@@ -99,11 +100,23 @@ select s.id,
        sum(case when c.cuota2_concepto = 2 then c0.cuota_neta2 else 0 end) contrib_neta_vigente_con_ag2,
        sum(case when c.cuota2_concepto = 2 then c.cuota_neta2 else 0 end) contrib_neta_con_ag2,
        sum(case when c.cuota2_concepto = 2 then c.cuota_sin_alza_gradual - c.cuota_neta2 else 0 end) perdida_por_ag2,
-       sum(c.cuota_adicional) cuota_adicional,
-       sum(c.cuota_sobretasa) cuota_sobretasa,
+       sum(c.cuota_adicional1) cuota_adicional,
+       sum(c.cuota_sobretasa1) cuota_sobretasa,
        sum(c.cuota1) cuota_1,
        avg(c.cuota1) cuota_1_avg,
-       sum(c.cuota2) cuota_2
+       sum(c.cuota2) cuota_2,
+
+       sum(case when coalesce(c.alza_gradual1_aplica, 0) = 0   then 1 else 0 end) as num_predios_sag,
+       sum(case when c0.cuota_neta2 = c.cuota_neta1            then 1 else 0 end) as num_predios_mantienen_contrib_neta,
+       sum(case when c0.cuota_neta2 = c.cuota_sin_alza_gradual then 1 else 0 end) as num_predios_mantienen_contrib_neta_sag,
+       sum(case when c0.cuota_neta2 < c.cuota_neta1            then 1 else 0 end) as num_predios_sube_contrib_neta,
+       sum(case when c0.cuota_neta2 < c.cuota_sin_alza_gradual then 1 else 0 end) as num_predios_sube_contrib_neta_sag,
+       sum(case when c0.cuota_neta2 > c.cuota_neta1            then 1 else 0 end) as num_predios_baja_contrib_neta,
+       sum(case when c0.cuota_neta2 > c.cuota_sin_alza_gradual then 1 else 0 end) as num_predios_baja_contrib_neta_sag,
+       sum(case when c0.cuota_neta2 < c.cuota_neta1            then c.cuota_neta1            - c0.cuota_neta2           else 0 end) as monto_sube_contrib_neta,
+       sum(case when c0.cuota_neta2 < c.cuota_sin_alza_gradual then c.cuota_sin_alza_gradual - c0.cuota_neta2           else 0 end) as monto_sube_contrib_neta_sag,
+       sum(case when c0.cuota_neta2 > c.cuota_neta1            then c0.cuota_neta2           - c.cuota_neta1            else 0 end) as monto_baja_contrib_neta,
+       sum(case when c0.cuota_neta2 > c.cuota_sin_alza_gradual then c0.cuota_neta2           - c.cuota_sin_alza_gradual else 0 end) as monto_baja_contrib_neta_sag
   from avaluo20.v_ultima_simulacion s
   join avaluo20.eac
         on eac.eac = s.eac
@@ -180,6 +193,7 @@ select id,
        round(cuota2_avg_vigente_ajust) as cuota2_avg_vigente_ajust,
 
        cuota_comparacion,
+       contrib_neta_sag,
        contrib_neta_1,
        round(contrib_neta_1_avg) as contrib_neta_1_avg,
        contrib_neta_vigente_con_ag1,
@@ -194,7 +208,20 @@ select id,
        cuota_sobretasa,
        cuota_1,
        round(cuota_1_avg) as cuota_1_avg,
-       cuota_2
+       cuota_2,
+
+       num_predios_sag,
+       num_predios_mantienen_contrib_neta,
+       num_predios_mantienen_contrib_neta_sag,
+       num_predios_sube_contrib_neta,
+       num_predios_sube_contrib_neta_sag,
+       num_predios_baja_contrib_neta,
+       num_predios_baja_contrib_neta_sag,
+       monto_sube_contrib_neta,
+       monto_sube_contrib_neta_sag,
+       monto_baja_contrib_neta,
+       monto_baja_contrib_neta_sag
+
   from avaluo20.v_impacto_base_nac;
 
 create view v_impacto_base_cmn as
@@ -218,6 +245,7 @@ select s.id,
        sum(round(coalesce(cam.factor_actualizacion, 1) * coalesce(p.avaluo_terreno_partes, p.avaluo_terreno))) av_terreno_ajust,                            -- reavaluo terreno ajustado
        sum(round(coalesce(cam.factor_actualizacion, 1) * p.avaluo_construccion_anterior)) av_construccion_vigente_ajust, -- avaluo construccion vigente ajustado
        sum(round(coalesce(cam.factor_actualizacion, 1) * coalesce(p.avaluo_construccion_partes, p.avaluo_construccion))) av_construccion_ajust                  -- reavaluo construccion ajustado
+
        /*
        -- al parecer cuota_anterior no esta cargado...
        sum(case when c.cuota_anterior > 0 then 1 else 0 end) cnt_afectos_vigente,

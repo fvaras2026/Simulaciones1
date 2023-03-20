@@ -38,16 +38,16 @@
 038|Perdida por alza gradual 2023-2                   |{b}|{impacto.perdida_por_ag2}|{b3}|
 039|Monto perdida por alza gradual 2023 (39)          |{b}|{impacto.perdida_por_ag}|{b3}|
 040|Monto perdida total por alza gradual (2023-2026)  |{b}|{impacto.perdida_por_ag}|{b3}|
-041|Predios que mantienen contribucion neta           |{b}|                    0|{b3}|
-042|Contribucion neta sin alza gradual                |{b}|                    0|{b3}|
-043|Predios sube contribucion neta                    |{b}|                    0|{b3}|
-044|Predios sube contribucion neta sin alza gradual   |{b}|                    0|{b3}|
-045|Predios no contemplan alza gradual                |{b}|                    0|{b3}|
-046|Monto sube contribucion neta                      |{b}|                    0|{b3}|
-047|Monto sube contribucion neta sin alza gradual     |{b}|                    0|{b3}|
-048|Predios bajan contribucion neta                   |{b}|                    0|{b3}|
-049|Monto bajan contribucion neta                     |{b}|                    0|{b3}|
-050|Monto bajan contribucion neta sin AG              |{b}|                    0|{b3}|
+041|Predios que mantienen contribucion neta           |{b}|{impacto.num_predios_mantienen_contrib_neta}|{b3}|
+042|Contribucion neta sin alza gradual                |{b}|{impacto.contrib_neta_sag}|{b3}|
+043|Predios sube contribucion neta                    |{b}|{impacto.num_predios_sube_contrib_neta}|{b3}|
+044|Predios sube contribucion neta sin alza gradual   |{b}|{impacto.num_predios_sube_contrib_neta_sag}|{b3}|
+045|Predios no contemplan alza gradual                |{b}|{impacto.num_predios_sag}|{b3}|
+046|Monto sube contribucion neta                      |{b}|{impacto.monto_sube_contrib_neta}|{b3}|
+047|Monto sube contribucion neta sin alza gradual     |{b}|{impacto.monto_sube_contrib_neta_sag}|{b3}|
+048|Predios bajan contribucion neta                   |{b}|{impacto.num_predios_baja_contrib_neta}|{b3}|
+049|Monto bajan contribucion neta                     |{b}|{impacto.monto_baja_contrib_neta}|{b3}|
+050|Monto bajan contribucion neta sin AG              |{b}|{impacto.monto_baja_contrib_neta_sag}|{b3}|
 051|Promedio contribucion mts2 ($/m2)                 |                    0|                    0|{b3}|
 052|Avaluo total (52)                                 |                    0|                    0|{b3}|
 053|Cantidad de predios                               |                    0|                    0|{b3}|
