@@ -55,6 +55,7 @@ select s.id,
        sum(round(coalesce(cam.factor_actualizacion, 1) * coalesce(p.avaluo_terreno_partes, p.avaluo_terreno))) av_terreno_ajust,                            -- reavaluo terreno ajustado
        sum(round(coalesce(cam.factor_actualizacion, 1) * p.avaluo_construccion_anterior)) av_construccion_vigente_ajust, -- avaluo construccion vigente ajustado
        sum(round(coalesce(cam.factor_actualizacion, 1) * coalesce(p.avaluo_construccion_partes, p.avaluo_construccion))) av_construccion_ajust,                  -- reavaluo construccion ajustado
+       sum(case when p.avaluo_total_anterior = p.avaluo_total then 1 else 0 end) cnt_mantiene_avaluo, -- avaluo vigente ajustado
        sum(c0.cuota_neta1) contrib_neta1_vigente,
        avg(c0.cuota_neta1) contrib_neta1_avg_vigente,
        sum(c0.cuota_neta2) contrib_neta2_vigente,
@@ -65,6 +66,7 @@ select s.id,
        avg(c0.cuota1) cuota1_avg_vigente,
        sum(c0.cuota2) cuota2_vigente,
        avg(c0.cuota2) cuota2_avg_vigente,
+       sum(p0.superficie) superficie_vigente,
 
        /* pierde sentido desde que datos de contribuciones ya estan ajustados
        sum(round(coalesce(cam.factor_actualizacion, 1) * c0.cuota_neta1)) contrib_neta1_vigente_ajust,
@@ -105,14 +107,15 @@ select s.id,
        sum(c.cuota1) cuota_1,
        avg(c.cuota1) cuota_1_avg,
        sum(c.cuota2) cuota_2,
+       sum(p.superficie_agregada) superficie,
 
-       sum(case when coalesce(c.alza_gradual1_aplica, 0) = 0   then 1 else 0 end) as num_predios_sag,
-       sum(case when c0.cuota_neta2 = c.cuota_neta1            then 1 else 0 end) as num_predios_mantienen_contrib_neta,
-       sum(case when c0.cuota_neta2 = c.cuota_sin_alza_gradual then 1 else 0 end) as num_predios_mantienen_contrib_neta_sag,
-       sum(case when c0.cuota_neta2 < c.cuota_neta1            then 1 else 0 end) as num_predios_sube_contrib_neta,
-       sum(case when c0.cuota_neta2 < c.cuota_sin_alza_gradual then 1 else 0 end) as num_predios_sube_contrib_neta_sag,
-       sum(case when c0.cuota_neta2 > c.cuota_neta1            then 1 else 0 end) as num_predios_baja_contrib_neta,
-       sum(case when c0.cuota_neta2 > c.cuota_sin_alza_gradual then 1 else 0 end) as num_predios_baja_contrib_neta_sag,
+       sum(case when coalesce(c.alza_gradual1_aplica, 0) = 0   then 1 else 0 end) as cnt_sag,
+       sum(case when c0.cuota_neta2 = c.cuota_neta1            then 1 else 0 end) as cnt_mantiene_contrib_neta,
+       sum(case when c0.cuota_neta2 = c.cuota_sin_alza_gradual then 1 else 0 end) as cnt_mantiene_contrib_neta_sag,
+       sum(case when c0.cuota_neta2 < c.cuota_neta1            then 1 else 0 end) as cnt_sube_contrib_neta,
+       sum(case when c0.cuota_neta2 < c.cuota_sin_alza_gradual then 1 else 0 end) as cnt_sube_contrib_neta_sag,
+       sum(case when c0.cuota_neta2 > c.cuota_neta1            then 1 else 0 end) as cnt_baja_contrib_neta,
+       sum(case when c0.cuota_neta2 > c.cuota_sin_alza_gradual then 1 else 0 end) as cnt_baja_contrib_neta_sag,
        sum(case when c0.cuota_neta2 < c.cuota_neta1            then c.cuota_neta1            - c0.cuota_neta2           else 0 end) as monto_sube_contrib_neta,
        sum(case when c0.cuota_neta2 < c.cuota_sin_alza_gradual then c.cuota_sin_alza_gradual - c0.cuota_neta2           else 0 end) as monto_sube_contrib_neta_sag,
        sum(case when c0.cuota_neta2 > c.cuota_neta1            then c0.cuota_neta2           - c.cuota_neta1            else 0 end) as monto_baja_contrib_neta,
@@ -125,6 +128,9 @@ select s.id,
        and p.ano_vigencia_desde < eac.ano
        and p.tipo not in ('PA', 'BC') 
        -- and p.num_predio < '70000' -- esto hace Informatica, en lugar de lo anterior
+  join avaluo20.predio p0
+        on p0.id_proceso = s.id_catastro
+       and p0.rol = p.rol
   join avaluo20.contribucion c
         on c.id_proceso = s.id
        and c.rol = p.rol
@@ -169,6 +175,8 @@ select id,
        av_terreno_ajust,              -- reavaluo terreno ajustado
        av_construccion_vigente_ajust, -- avaluo construccion vigente ajustado
        av_construccion_ajust,         -- reavaluo construccion ajustado
+       cnt_mantiene_avaluo,
+       
        contrib_neta1_vigente,
        round(contrib_neta1_avg_vigente) as contrib_neta1_avg_vigente,
        contrib_neta2_vigente,
@@ -210,17 +218,20 @@ select id,
        round(cuota_1_avg) as cuota_1_avg,
        cuota_2,
 
-       num_predios_sag,
-       num_predios_mantienen_contrib_neta,
-       num_predios_mantienen_contrib_neta_sag,
-       num_predios_sube_contrib_neta,
-       num_predios_sube_contrib_neta_sag,
-       num_predios_baja_contrib_neta,
-       num_predios_baja_contrib_neta_sag,
+       cnt_sag,
+       cnt_mantiene_contrib_neta,
+       cnt_mantiene_contrib_neta_sag,
+       cnt_sube_contrib_neta,
+       cnt_sube_contrib_neta_sag,
+       cnt_baja_contrib_neta,
+       cnt_baja_contrib_neta_sag,
        monto_sube_contrib_neta,
        monto_sube_contrib_neta_sag,
        monto_baja_contrib_neta,
-       monto_baja_contrib_neta_sag
+       monto_baja_contrib_neta_sag,
+       
+       cuota1_vigente / superficie_vigente as contribucion_superficie_vigente,
+       cuota_1 / superficie as contribucion_superficie
 
   from avaluo20.v_impacto_base_nac;
 

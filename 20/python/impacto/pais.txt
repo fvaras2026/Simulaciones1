@@ -12,7 +12,7 @@
 012|Avaluo total                                      |{impacto.av_total_vigente_ajust}|{impacto.av_total_ajust}|{b3}|
 013|Avaluo terreno                                    |{impacto.av_terreno_vigente_ajust}|{impacto.av_terreno_ajust}|{b3}|
 014|Avaluo construccion                               |{impacto.av_construccion_vigente_ajust}|{impacto.av_construccion_ajust}|{b3}|
-015|Predios sin variacion de avaluo                   |{b}|{b}|{b3}|
+015|Predios sin variacion de avaluo                   |{b}|{impacto.cnt_mantiene_avaluo}|{b3}|
 016|Contribucion neta                                 |{impacto.contrib_neta2_vigente_ajust}|{impacto.contrib_neta_1}|{b3}|
 017|Contribucion neta Comparacion                     |{impacto.cuota_comparacion}|{impacto.contrib_neta_1}|{b3}|
 018|Contribucion neta US$                             |{b}|{b}|{b3}|
@@ -38,29 +38,29 @@
 038|Perdida por alza gradual 2023-2                   |{b}|{impacto.perdida_por_ag2}|{b3}|
 039|Monto perdida por alza gradual 2023 (39)          |{b}|{impacto.perdida_por_ag}|{b3}|
 040|Monto perdida total por alza gradual (2023-2026)  |{b}|{impacto.perdida_por_ag}|{b3}|
-041|Predios que mantienen contribucion neta           |{b}|{impacto.num_predios_mantienen_contrib_neta}|{b3}|
+041|Predios que mantienen contribucion neta           |{b}|{impacto.cnt_mantiene_contrib_neta}|{b3}|
 042|Contribucion neta sin alza gradual                |{b}|{impacto.contrib_neta_sag}|{b3}|
-043|Predios sube contribucion neta                    |{b}|{impacto.num_predios_sube_contrib_neta}|{b3}|
-044|Predios sube contribucion neta sin alza gradual   |{b}|{impacto.num_predios_sube_contrib_neta_sag}|{b3}|
-045|Predios no contemplan alza gradual                |{b}|{impacto.num_predios_sag}|{b3}|
+043|Predios sube contribucion neta                    |{b}|{impacto.cnt_sube_contrib_neta}|{b3}|
+044|Predios sube contribucion neta sin alza gradual   |{b}|{impacto.cnt_sube_contrib_neta_sag}|{b3}|
+045|Predios no contemplan alza gradual                |{b}|{impacto.cnt_sag}|{b3}|
 046|Monto sube contribucion neta                      |{b}|{impacto.monto_sube_contrib_neta}|{b3}|
 047|Monto sube contribucion neta sin alza gradual     |{b}|{impacto.monto_sube_contrib_neta_sag}|{b3}|
-048|Predios bajan contribucion neta                   |{b}|{impacto.num_predios_baja_contrib_neta}|{b3}|
+048|Predios bajan contribucion neta                   |{b}|{impacto.cnt_baja_contrib_neta}|{b3}|
 049|Monto bajan contribucion neta                     |{b}|{impacto.monto_baja_contrib_neta}|{b3}|
 050|Monto bajan contribucion neta sin AG              |{b}|{impacto.monto_baja_contrib_neta_sag}|{b3}|
-051|Promedio contribucion mts2 ($/m2)                 |                    0|                    0|{b3}|
-052|Avaluo total (52)                                 |                    0|                    0|{b3}|
-053|Cantidad de predios                               |                    0|                    0|{b3}|
-054|Avaluo Total                                      |                    0|                    0|{b3}|
-055|Avaluo Terreno                                    |                    0|                    0|{b3}|
-056|Avaluo construccion                               |{b}|{b}|{b3}|
-057|Predios sin variacion de avaluo                   |{b}|{b}|{b3}|
-058|Contribucion neta                                 |{b}|                    0|{b3}|
-059|Contribucion neta comparacion                     |                    0|                    0|{b3}|
+051|Promedio contribucion mts2 ($/m2)                 |{impacto.contribucion_superficie_vigente}|{impacto.contribucion_superficie}|{b3}|
+052|Avaluo total (52)                                 |{impacto.av_total_vigente_ajust}|{impacto.av_total_ajust}|{b3}|
+053|Cantidad de predios                               |{impacto.cnt}|{impacto.cnt}|{b3}|
+054|Avaluo Total                                      |{impacto.av_total_vigente_ajust}|{impacto.av_total_ajust}|{b3}|
+055|Avaluo Terreno                                    |{impacto.av_terreno_vigente_ajust}|{impacto.av_terreno_ajust}|{b3}|
+056|Avaluo construccion                               |{impacto.av_construccion_vigente_ajust}|{impacto.av_construccion_ajust}|{b3}|
+057|Predios sin variacion de avaluo                   |{b}|{impacto.cnt_mantiene_avaluo}|{b3}|
+058|Contribucion neta                                 |{impacto.contrib_neta2_vigente_ajust}|{impacto.contrib_neta_1}|{b3}|
+059|Contribucion neta comparacion                     |{impacto.cuota_comparacion}|{impacto.contrib_neta_1}|{b3}|
 060|Recargo 0025%                                     |{b}|                    0|{b3}|
-061|Sobretasa SNE                                     |{b}|                    0|{b3}|
-062|Contribucion Total                                |{b}|                    0|{b3}|
-063|Total de predios  (63)                            |                    0|                    0|{b3}|
+061|Sobretasa SNE                                     |{impacto.cuota_sobretasa_vigente_ajust}|{impacto.cuota_sobretasa}|{b3}|
+062|Contribucion Total                                |{impacto.cuota2_vigente_ajust}|{impacto.cuota_1}|{b3}|
+063|Total de predios  (63)                            |{impacto.cnt}|{impacto.cnt}|{b3}|
 064|Predios por perdida de exencion pleno derecho     |{b}|                    0|{b3}|
 065|Predios por perdida de otras exenciones           |{b}|                    0|{b3}|
 066|Predios afectos                                   |{b}|                    0|{b3}|
