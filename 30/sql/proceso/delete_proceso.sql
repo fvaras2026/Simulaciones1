@@ -24,6 +24,7 @@ begin
     
     delete from av30_simulacion.linea_avaluo where id_proceso = p_id_proceso;
     delete from av30_simulacion.linea_construccion where id_proceso = p_id_proceso;
+    delete from av30_simulacion.linea_suelo where id_proceso = p_id_proceso;
     delete from av30_simulacion.linea_terreno where id_proceso = p_id_proceso;
     delete from av30_simulacion.linea_factor where id_proceso = p_id_proceso;
     delete from av30_simulacion.linea where id_proceso = p_id_proceso;
