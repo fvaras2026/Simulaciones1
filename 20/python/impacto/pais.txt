@@ -63,15 +63,15 @@
 063|Total de predios  (63)                            |{impacto.cnt}|{impacto.cnt}|{b3}|
 064|Predios por perdida de exencion pleno derecho     |{b}|                    0|{b3}|
 065|Predios por perdida de otras exenciones           |{b}|                    0|{b3}|
-066|Predios afectos                                   |{b}|                    0|{b3}|
-067|Predios exentos                                   |                    0|{b}|{b3}|
-068|Predios con sobretasa SNE                         |{b}|                    0|{b3}|
-069|Contrib. neta promedio                            |{b}|                    0|{b3}|
-070|Contrib. total promedio                           |{b}|                    0|{b3}|
-071|Cantidad predios con alza gradual 2022-1          |{b}|                    0|{b3}|
-072|Contrib. con alza gradual 2022-1                  |{b}|                    0|{b3}|
-073|Predios con alza gradual 2022-2                   |{b}|                    0|{b3}|
-074|Contribucion neta con alza gradual 2022-2         |{b}|                    0|{b3}|
+066|Predios afectos                                   |{impacto.cnt_afectos_vigente}|{impacto.cnt_afectos}|{b3}|
+067|Predios exentos                                   |{impacto.cnt_exentos_vigente}|{impacto.cnt_exentos}|{b3}|
+068|Predios con sobretasa SNE                         |{impacto.cnt_con_sobretasa_vigente}|{impacto.cnt_con_sobretasa}|{b3}|
+069|Contrib. neta promedio                            |{impacto.contrib_neta2_avg_vigente}|{impacto.contrib_neta_1_avg}|{b3}|
+070|Contrib. total promedio                           |{impacto.cuota2_avg_vigente}|{impacto.cuota_1_avg}|{b3}|
+071|Cantidad predios con alza gradual 2023-1          |{b}|{impacto.cnt_con_alza_gradual_1}|{b3}|
+072|Contrib. con alza gradual 2023-1                  |{b}|                    0|{b3}|
+073|Predios con alza gradual 2023-2                   |{b}|                    0|{b3}|
+074|Contribucion neta con alza gradual 2023-2         |{b}|                    0|{b3}|
 075|Predios con alza gradual al 2025-2                |{b}|                    0|{b3}|
 076|Perdida por alza gradual al 2022-1                |{b}|                    0|{b3}|
 077|Perdida por alza gradual al 2022-2                |{b}|                    0|{b3}|
