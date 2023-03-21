@@ -41,7 +41,9 @@ alter table linea
     add manzana_cnp varchar(5) as (substr(rol, 6, 5)),
     add num_predio_cnp varchar(5) as (substr(rol, 11, 5)),
     add tipo_construccion decimal(1,0) as (case when tipo = 'CO' then 1 else 0 end), 
-    add tipo_terreno decimal(1,0) as (case when tipo in ('TA','TN') then 1 else 0 end);
+    -- add tipo_suelo decimal(1,0) as (case when tipo = 'SL' then 1 else 0 end),
+    add tipo_terreno decimal(1,0) as (case when tipo in ('TA','TN') then 1 else 0 end),
+    add tipo_suelo decimal(1,0) as (tipo_terreno);
 
 -- factores lineas terreno:
 --    ALTRA(5,2): altura

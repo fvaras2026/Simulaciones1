@@ -376,6 +376,63 @@ begin
 
     commit;
 
+    -- parametros suelo
+
+    if l_procesa_suelo = 1 then
+        call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2, insert av30_param_suelo.comuna_grupo_comunas');
+
+        insert into av30_param_suelo.comuna_grupo_comunas(
+               id_proceso,
+               cod_comuna,
+               cod_grupo_comunas)
+        select p_id_proceso,
+               cgc.cod_comuna,
+               cgc.cod_grupo_comunas
+          from av30_param_suelo.comuna_grupo_comunas cgc
+         where cgc.id_proceso = p_id_parametros;
+
+        call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert av30_param_suelo.comuna_grupo_comunas');
+
+        call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2, insert av30_param_suelo.rebaja_camino');
+
+        insert into av30_param_suelo.rebaja_camino(
+               id_proceso,
+               cod_grupo_comunas,
+               tipo_camino,
+               distancia_desde,
+               distancia_hasta,
+               porcentaje_deduccion)
+        select p_id_proceso,
+               rc.cod_grupo_comunas,
+               rc.tipo_camino,
+               rc.distancia_desde,
+               rc.distancia_hasta,
+               rc.porcentaje_deduccion
+          from av30_param_suelo.rebaja_camino rc
+         where rc.id_proceso = p_id_parametros;
+
+        call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert av30_param_suelo.rebaja_camino');
+
+        call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2, insert av30_param_suelo.valor_suelo');
+
+        insert into av30_param_suelo.valor_suelo(
+               id_proceso,
+               cod_comuna,
+               sector,
+               clase,
+               valor)
+        select p_id_proceso,
+               vs.cod_comuna,
+               vs.sector,
+               vs.clase,
+               vs.valor
+          from av30_param_suelo.valor_suelo vs
+         where vs.id_proceso = p_id_parametros;
+
+        call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert av30_param_suelo.valor_suelo');
+        commit;
+    end if;
+
     -- parametros terreno
 
     if l_procesa_terreno = 1 then

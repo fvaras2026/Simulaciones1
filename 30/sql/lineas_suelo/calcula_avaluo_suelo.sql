@@ -67,7 +67,7 @@ begin
       from av30_proceso.proceso s
       join av30_simulacion.linea lin
             on lin.id_proceso = s.id
-           and lin.tipo_construccion = 1
+           and lin.tipo_suelo = 1
       join av30_catastro.linea lic
             on lic.id_proceso = s.id_catastro
            and lic.rol = lin.rol
@@ -130,7 +130,7 @@ begin
             on e.eac = s.eac  
       join av30_simulacion.linea lin
             on lin.id_proceso = s.id
-           and lin.tipo_construccion = 1
+           and lin.tipo_suelo = 1
       join av30_catastro.linea lic
             on lic.id_proceso = s.id_catastro
            and lic.rol = lin.rol
