@@ -35,8 +35,8 @@ select s.id,
        eac.eac,
        count(*) cnt,
        -- al parecer cuota_anterior no esta cargado...
-       sum(case when c.cuota_anterior > 0 then 1 else 0 end) cnt_afectos_vigente,
-       sum(case when c.cuota1 > 0 then 1 else 0 end) cnt_afectos,
+       sum(case when c.es_futuro = 0 and c.cuota_anterior > 0 then 1 else 0 end) cnt_afectos_vigente,
+       sum(case when c.es_futuro = 0 and c.cuota1 > 0 then 1 else 0 end) cnt_afectos,
        sum(case when c.cuota_anterior = 0 then 1 else 0 end) cnt_exentos_vigente,
        sum(case when c.cuota1 = 0 then 1 else 0 end) cnt_exentos,
        sum(case when c0.cuota_sobretasa1 > 0 then 1 else 0 end) cnt_con_sobretasa_vigente,
@@ -95,13 +95,13 @@ select s.id,
        sum(c.cuota_sin_alza_gradual) contrib_neta_sag,
        sum(c.cuota_neta1) contrib_neta_1,
        avg(c.cuota_neta1) contrib_neta_1_avg,
-       sum(case when c.cuota1_concepto = 2 then c0.cuota_neta1 else 0 end) contrib_neta_vigente_con_ag1,
-       sum(case when c.cuota1_concepto = 2 then c.cuota_neta1 else 0 end) contrib_neta_con_ag1,
-       sum(case when c.cuota1_concepto = 2 then c.cuota_sin_alza_gradual - c.cuota_neta1 else 0 end) perdida_por_ag1,
+       sum(case when c.es_futuro = 0 and c.cuota1_concepto = 2 then c0.cuota_neta1 else 0 end) contrib_neta_vigente_con_ag1,
+       sum(case when c.es_futuro = 0 and c.cuota1_concepto = 2 then c.cuota_neta1 else 0 end) contrib_neta_con_ag1,
+       sum(case when c.es_futuro = 0 and c.cuota1_concepto = 2 then c.cuota_sin_alza_gradual - c.cuota_neta1 else 0 end) perdida_por_ag1,
        sum(c.cuota_neta2) contrib_neta_2,
-       sum(case when c.cuota2_concepto = 2 then c0.cuota_neta2 else 0 end) contrib_neta_vigente_con_ag2,
-       sum(case when c.cuota2_concepto = 2 then c.cuota_neta2 else 0 end) contrib_neta_con_ag2,
-       sum(case when c.cuota2_concepto = 2 then c.cuota_sin_alza_gradual - c.cuota_neta2 else 0 end) perdida_por_ag2,
+       sum(case when c.es_futuro = 0 and c.cuota2_concepto = 2 then c0.cuota_neta2 else 0 end) contrib_neta_vigente_con_ag2,
+       sum(case when c.es_futuro = 0 and c.cuota2_concepto = 2 then c.cuota_neta2 else 0 end) contrib_neta_con_ag2,
+       sum(case when c.es_futuro = 0 and c.cuota2_concepto = 2 then c.cuota_sin_alza_gradual - c.cuota_neta2 else 0 end) perdida_por_ag2,
        sum(c.cuota_adicional1) cuota_adicional,
        sum(c.cuota_sobretasa1) cuota_sobretasa,
        sum(c.cuota1) cuota_1,
@@ -109,23 +109,23 @@ select s.id,
        sum(c.cuota2) cuota_2,
        sum(p.superficie_agregada) superficie,
 
-       sum(case when coalesce(c.alza_gradual1_aplica, 0) = 0   then 1 else 0 end) as cnt_sag,
-       sum(case when c0.cuota_neta2 = c.cuota_neta1            then 1 else 0 end) as cnt_mantiene_contrib_neta,
-       sum(case when c0.cuota_neta2 = c.cuota_sin_alza_gradual then 1 else 0 end) as cnt_mantiene_contrib_neta_sag,
-       sum(case when c0.cuota_neta2 < c.cuota_neta1            then 1 else 0 end) as cnt_sube_contrib_neta,
-       sum(case when c0.cuota_neta2 < c.cuota_sin_alza_gradual then 1 else 0 end) as cnt_sube_contrib_neta_sag,
-       sum(case when c0.cuota_neta2 > c.cuota_neta1            then 1 else 0 end) as cnt_baja_contrib_neta,
-       sum(case when c0.cuota_neta2 > c.cuota_sin_alza_gradual then 1 else 0 end) as cnt_baja_contrib_neta_sag,
-       sum(case when c0.cuota_neta2 < c.cuota_neta1            then c.cuota_neta1            - c0.cuota_neta2           else 0 end) as monto_sube_contrib_neta,
-       sum(case when c0.cuota_neta2 < c.cuota_sin_alza_gradual then c.cuota_sin_alza_gradual - c0.cuota_neta2           else 0 end) as monto_sube_contrib_neta_sag,
-       sum(case when c0.cuota_neta2 > c.cuota_neta1            then c0.cuota_neta2           - c.cuota_neta1            else 0 end) as monto_baja_contrib_neta,
-       sum(case when c0.cuota_neta2 > c.cuota_sin_alza_gradual then c0.cuota_neta2           - c.cuota_sin_alza_gradual else 0 end) as monto_baja_contrib_neta_sag
+       sum(case when c.es_futuro = 0 and coalesce(c.alza_gradual1_aplica, 0) = 0   then 1 else 0 end) as cnt_sag,
+       sum(case when c.es_futuro = 0 and c0.cuota_neta2 = c.cuota_neta1            then 1 else 0 end) as cnt_mantiene_contrib_neta,
+       sum(case when c.es_futuro = 0 and c0.cuota_neta2 = c.cuota_sin_alza_gradual then 1 else 0 end) as cnt_mantiene_contrib_neta_sag,
+       sum(case when c.es_futuro = 0 and c0.cuota_neta2 < c.cuota_neta1            then 1 else 0 end) as cnt_sube_contrib_neta,
+       sum(case when c.es_futuro = 0 and c0.cuota_neta2 < c.cuota_sin_alza_gradual then 1 else 0 end) as cnt_sube_contrib_neta_sag,
+       sum(case when c.es_futuro = 0 and c0.cuota_neta2 > c.cuota_neta1            then 1 else 0 end) as cnt_baja_contrib_neta,
+       sum(case when c.es_futuro = 0 and c0.cuota_neta2 > c.cuota_sin_alza_gradual then 1 else 0 end) as cnt_baja_contrib_neta_sag,
+       sum(case when c.es_futuro = 0 and c0.cuota_neta2 < c.cuota_neta1            then c.cuota_neta1            - c0.cuota_neta2           else 0 end) as monto_sube_contrib_neta,
+       sum(case when c.es_futuro = 0 and c0.cuota_neta2 < c.cuota_sin_alza_gradual then c.cuota_sin_alza_gradual - c0.cuota_neta2           else 0 end) as monto_sube_contrib_neta_sag,
+       sum(case when c.es_futuro = 0 and c0.cuota_neta2 > c.cuota_neta1            then c0.cuota_neta2           - c.cuota_neta1            else 0 end) as monto_baja_contrib_neta,
+       sum(case when c.es_futuro = 0 and c0.cuota_neta2 > c.cuota_sin_alza_gradual then c0.cuota_neta2           - c.cuota_sin_alza_gradual else 0 end) as monto_baja_contrib_neta_sag
   from avaluo20.v_ultima_simulacion s
   join avaluo20.eac
         on eac.eac = s.eac
   join avaluo20.predio p
         on p.id_proceso = coalesce(s.id_proceso_avaluo, s.id)
-       and p.ano_vigencia_desde < eac.ano
+       and p.ano_vigencia_desde < eac.ano -- vigente (no futuro)
        and p.tipo not in ('PA', 'BC') 
        -- and p.num_predio < '70000' -- esto hace Informatica, en lugar de lo anterior
   join avaluo20.predio p0
