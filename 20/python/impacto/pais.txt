@@ -1,3 +1,4 @@
+Datos generales:
 001|EAC Origen / Todos los EAC                        |{param.eac}|{b}|{b3}|
 002|Número simulación                                 |{b}|{param.simulacion}|{b3}|
 003|Tasa mayor                                        |{b}|{param.tasa}|{b3}|
@@ -7,98 +8,89 @@
 007|Factor ajuste avalúo global                       |{b}|                 1,00|{b3}|
 008|Exención habitacional                             |{b}|{b}|{b3}|
 009|Monto cambio de tasa                              |{b}|{b}|{b3}|
+                                                      |{b}|{b}|{b3}|
+Total predios:                                        |{b}|{b}|{b3}| 
 010|Avalúo total                                      |{impacto.av_total_vigente_ajust}|{impacto.av_total_ajust}|{b3}|
 011|Avalúo terreno                                    |{impacto.av_terreno_vigente_ajust}|{impacto.av_terreno_ajust}|{b3}|
 012|Avalúo construcción                               |{impacto.av_construccion_vigente_ajust}|{impacto.av_construccion_ajust}|{b3}|
-013|Predios sin variación de avalúo                   |{b}|{impacto.cnt_mantiene_avaluo}|{b3}|
+013|# predios sin variación de avalúo                 |{b}|{impacto.cnt_mantiene_avaluo}|{b3}|
 014|Contribución neta                                 |{impacto.contrib_neta2_vigente_ajust}|{impacto.contrib_neta_1}|{b3}|
-015|Contribución neta - Comparación                   |{impacto.cuota_comparacion}|{impacto.contrib_neta_1}|{b3}|
+015|Contribución neta - comparación                   |{impacto.cuota_comparacion}|{impacto.contrib_neta_1}|{b3}|
 016|Monto sobretasa 0.025%                            |{impacto.cuota_adicional_vigente_ajust}|{impacto.cuota_adicional}|{b3}|
 017|Monto sobretasa 100%                              |{impacto.cuota_sobretasa_vigente_ajust}|{impacto.cuota_sobretasa}|{b3}|
-018|Contribución total (16+19+20)                     |{impacto.cuota2_vigente_ajust}|{impacto.cuota_1}|{b3}|
-019|Total de predios                                  |{impacto.cnt}|{impacto.cnt}|{b3}|
-020|Predios afectos                                   |{impacto.cnt_afectos_vigente}|{impacto.cnt_afectos}|{b3}|
-021|Predios exentos                                   |{impacto.cnt_exentos_vigente}|{impacto.cnt_exentos}|{b3}|
-022|Predios con sobretasa 100%                        |{impacto.cnt_con_sobretasa_vigente}|{impacto.cnt_con_sobretasa}|{b3}|
-023|Contribución neta promedio (16/22)                |{impacto.contrib_neta2_avg_vigente}|{impacto.contrib_neta_1_avg}|{b3}|
-024|Contribución total promedio (21/22)               |{impacto.cuota2_avg_vigente}|{impacto.cuota_1_avg}|{b3}|
-025|Predios con alza gradual 2023-1                   |{b}|{impacto.cnt_con_alza_gradual_1}|{b3}|
-026|Predios con alza gradual 2023-2                   |{b}|{impacto.cnt_con_alza_gradual_2}|{b3}|
+018|Contribución total (14+16+17)                     |{impacto.cuota2_vigente_ajust}|{impacto.cuota_1}|{b3}|
+019|# predios                                         |{impacto.cnt}|{impacto.cnt}|{b3}|
+020|# predios afectos                                 |{impacto.cnt_afectos_vigente}|{impacto.cnt_afectos}|{b3}|
+021|# predios exentos                                 |{impacto.cnt_exentos_vigente}|{impacto.cnt_exentos}|{b3}|
+022|# predios con sobretasa 100%                      |{impacto.cnt_con_sobretasa_vigente}|{impacto.cnt_con_sobretasa}|{b3}|
+023|Contribución neta promedio (14/19)                |{impacto.contrib_neta2_avg_vigente}|{impacto.contrib_neta_1_avg}|{b3}|
+024|Contribución total promedio (18/19)               |{impacto.cuota2_avg_vigente}|{impacto.cuota_1_avg}|{b3}|
+025|# predios con alza gradual 2023-1                 |{b}|{impacto.cnt_con_alza_gradual_1}|{b3}|
+026|# predios con alza gradual 2023-2                 |{b}|{impacto.cnt_con_alza_gradual_2}|{b3}|
 027|Pérdida por alza gradual 2023-1                   |{b}|{impacto.perdida_por_ag1}|{b3}|
 028|Pérdida por alza gradual 2023-2                   |{b}|{impacto.perdida_por_ag2}|{b3}|
-029|Monto pérdida total por alza gradual 2023 (39)    |{b}|{impacto.perdida_por_ag}|{b3}|
-030|Predios que mantienen contribución neta           |{b}|{impacto.cnt_mantiene_contrib_neta}|{b3}|
-031|Predios sube contribución neta                    |{b}|{impacto.cnt_sube_contrib_neta}|{b3}|
-032|Predios sube contribución neta sin alza gradual   |{b}|{impacto.cnt_sube_contrib_neta_sag}|{b3}|
+029|Monto pérdida total por alza gradual 2023         |{b}|{impacto.perdida_por_ag}|{b3}|
+030|# predios mantiene contribución neta              |{b}|{impacto.cnt_mantiene_contrib_neta}|{b3}|
+031|# predios sube contribución neta                  |{b}|{impacto.cnt_sube_contrib_neta}|{b3}|
+032|# predios sube contribución neta sin alza gradual |{b}|{impacto.cnt_sube_contrib_neta_sag}|{b3}|
 033|Monto sube contribución neta                      |{b}|{impacto.monto_sube_contrib_neta}|{b3}|
 034|Monto sube contribución neta sin alza gradual     |{b}|{impacto.monto_sube_contrib_neta_sag}|{b3}|
-035|Predios bajan contribución neta                   |{b}|{impacto.cnt_baja_contrib_neta}|{b3}|
+035|# predios baja contribución neta                  |{b}|{impacto.cnt_baja_contrib_neta}|{b3}|
 036|Monto baja contribución neta                      |{b}|{impacto.monto_baja_contrib_neta}|{b3}|
-
-050|Monto bajan contribucion neta sin AG              |{b}|{impacto.monto_baja_contrib_neta_sag}|{b3}|
-051|Promedio contribucion mts2 ($/m2)                 |{impacto.contribucion_superficie_vigente}|{impacto.contribucion_superficie}|{b3}|
-052|Avaluo total (52)                                 |{impacto.av_total_vigente_ajust}|{impacto.av_total_ajust}|{b3}|
-053|Cantidad de predios                               |{impacto.cnt}|{impacto.cnt}|{b3}|
-054|Avaluo Total                                      |{impacto.av_total_vigente_ajust}|{impacto.av_total_ajust}|{b3}|
-055|Avaluo Terreno                                    |{impacto.av_terreno_vigente_ajust}|{impacto.av_terreno_ajust}|{b3}|
-056|Avaluo construccion                               |{impacto.av_construccion_vigente_ajust}|{impacto.av_construccion_ajust}|{b3}|
-057|Predios sin variacion de avaluo                   |{b}|{impacto.cnt_mantiene_avaluo}|{b3}|
-058|Contribucion neta                                 |{impacto.contrib_neta2_vigente_ajust}|{impacto.contrib_neta_1}|{b3}|
-059|Contribucion neta comparacion                     |{impacto.cuota_comparacion}|{impacto.contrib_neta_1}|{b3}|
-060|Recargo 0025%                                     |{b}|                    0|{b3}|
-061|Sobretasa SNE                                     |{impacto.cuota_sobretasa_vigente_ajust}|{impacto.cuota_sobretasa}|{b3}|
-062|Contribucion Total                                |{impacto.cuota2_vigente_ajust}|{impacto.cuota_1}|{b3}|
-063|Total de predios  (63)                            |{impacto.cnt}|{impacto.cnt}|{b3}|
-064|Predios por perdida de exencion pleno derecho     |{b}|                    0|{b3}|
-065|Predios por perdida de otras exenciones           |{b}|                    0|{b3}|
-066|Predios afectos                                   |{impacto.cnt_afectos_vigente}|{impacto.cnt_afectos}|{b3}|
-067|Predios exentos                                   |{impacto.cnt_exentos_vigente}|{impacto.cnt_exentos}|{b3}|
-068|Predios con sobretasa SNE                         |{impacto.cnt_con_sobretasa_vigente}|{impacto.cnt_con_sobretasa}|{b3}|
-069|Contrib. neta promedio                            |{impacto.contrib_neta2_avg_vigente}|{impacto.contrib_neta_1_avg}|{b3}|
-070|Contrib. total promedio                           |{impacto.cuota2_avg_vigente}|{impacto.cuota_1_avg}|{b3}|
-071|Cantidad predios con alza gradual 2023-1          |{b}|{impacto.cnt_con_alza_gradual_1}|{b3}|
-072|Contrib. con alza gradual 2023-1                  |{b}|{impacto.contrib_neta_con_ag1}|{b3}|
-073|Predios con alza gradual 2023-2                   |{b}|{impacto.cnt_con_alza_gradual_2}|{b3}|
-074|Contribucion neta con alza gradual 2023-2         |{b}|{impacto.contrib_neta_con_ag2}|{b3}|
-075|Predios con alza gradual al 2025-2                |{b}|                    0|{b3}|
-076|Perdida por alza gradual al 2023-1                |{b}|{impacto.perdida_por_ag1}|{b3}|
-077|Perdida por alza gradual al 2023-2                |{b}|{impacto.perdida_por_ag2}|{b3}|
-078|Perdida total agno 2023                           |{b}|{impacto.perdida_por_ag}|{b3}|
-079|Perdida total por AG 2023-1 al 2025-2             |{b}|{impacto.perdida_por_ag}|{b3}|
-080|Contrib. neta sin alza gradual                    |{b}|{impacto.contrib_neta_sag}|{b3}|
-081|Avaluo Total                                      |{impacto.av_total_vigente_ajust}|{impacto.av_total_ajust}|{b3}|
-082|Cantidad de predios                               |{impacto.cnt}|{impacto.cnt}|{b3}|
-083|Predios con asignaciones de exenciones            |{b}|{b}|{b3}|
-084|Contribucion total                                |{impacto.cuota2_vigente_ajust}|{impacto.cuota_1}|{b3}|
-085|Avaluo total                                      |{impacto.av_total_vigente_ajust}|{impacto.av_total_ajust}|{b3}|
-086|Avaluo terreno                                    |{impacto.av_terreno_vigente_ajust}|{impacto.av_terreno_ajust}|{b3}|
-087|Avaluo construccion                               |{impacto.av_construccion_vigente_ajust}|{impacto.av_construccion_ajust}|{b3}|
-088|Predios sin variacion de avaluo                   |{b}|{b}|{b3}|
-089|Contribucion neta                                 |{impacto.contrib_neta2_vigente_ajust}|{impacto.contrib_neta_1}|{b3}|
-090|Contribucion neta comparacion (90)                |{impacto.cuota_comparacion}|{impacto.contrib_neta_1}|{b3}|
-091|Recargo 0025%                                     |                    0|                    0|{b3}|
-092|Sobretasa SNE                                     |{impacto.cuota_sobretasa_vigente_ajust}|{impacto.cuota_sobretasa}|{b3}|
-093|Contribucion Total                                |{impacto.cuota2_vigente_ajust}|{impacto.cuota_1}|{b3}|
-094|Total de predios                                  |{impacto.cnt}|{impacto.cnt}|{b3}|
-095|Predios con sobretasa SNE                         |{impacto.cnt_con_sobretasa_vigente}|{impacto.cnt_con_sobretasa}|{b3}|
-096|Contrib. neta promedio                            |{impacto.contrib_neta2_avg_vigente}|{impacto.contrib_neta_1_avg}|{b3}|
-097|Contrib. total promedio (97)                      |{impacto.cuota2_avg_vigente}|{impacto.cuota_1_avg}|{b3}|
-098|perdida por AG 2023-1                             |{b}|{impacto.perdida_por_ag1}|{b3}|
-099|perdida por AG 2023-2 (99)                        |{b}|{impacto.perdida_por_ag2}|{b3}|
-100|perdida por AG agno 2023                          |{b}|{impacto.perdida_por_ag}|{b3}|
-101|predios mantienen contrib. neta                   |{b}|{b}|{b3}|
-102|predios suben neta                                |{b}|{impacto.cnt_sube_contrib_neta}|{b3}|
-103|predios suben neta sin AG                         |{b}|{impacto.cnt_sube_contrib_neta_sag}|{b3}|
-104|Monto suben neta                                  |{b}|{impacto.monto_sube_contrib_neta}|{b3}|
-105|Monto suben neta sin AG                           |{b}|{impacto.monto_sube_contrib_neta_sag}|{b3}|
-106| Predios bajan Contrib neta                       |{b}|{impacto.cnt_baja_contrib_neta}|{b3}|
-107| Contribucion  bajan neta (107)                   |{b}|{impacto.monto_baja_contrib_neta}|{b3}|
-108|Contrib. mantienen neta                           |{b}|{b}|{b3}|
-109|Cantidad Predios con AG 2023-1                    |{b}|{impacto.cnt_con_alza_gradual_1}|{b3}|
-110|Contribucion con AG 2023-1                        |{b}|{impacto.contrib_neta_con_ag1}|{b3}|
-111|Cantidad Predios con AG 2023-2                    |{b}|{impacto.cnt_con_alza_gradual_2}|{b3}|
-112|Contribucion con AG 2023-2                        |{b}|{impacto.contrib_neta_con_ag1}|{b3}|
-113|Perdida total por AG (2023-1 2025-2)              |{b}|{impacto.perdida_por_ag}|{b3}|
-114|Predios con BAM                                   |{b}|                    2|{b3}|
-115|Contrib. neta BAM                                 |{b}|                    0|{b3}|
-116|Nro Predio con contrib menor a BAM (116)          |{b}|                    0|{b3}|
+                                                      |{b}|{b}|{b3}|
+Predios exento a exento:                              |{b}|{b}|{b3}|
+037|Avalúo total                                      |{impacto_ee.av_total_vigente_ajust}|{impacto_ee.av_total_ajust}|{b3}|
+038|# predios (exento -> exento)                      |{impacto_ee.cnt}|{impacto_ee.cnt}|{b3}|
+                                                      |{b}|{b}|{b3}|
+Predios exento a afecto:                              |{b}|{b}|{b3}|
+039|Avalúo total                                      |{impacto_ea.av_total_vigente_ajust}|{impacto_ea.av_total_ajust}|{b3}|
+040|Avalúo terreno                                    |{impacto_ea.av_terreno_vigente_ajust}|{impacto_ea.av_terreno_ajust}|{b3}|
+041|Avalúo construcciones                             |{impacto_ea.av_construccion_vigente_ajust}|{impacto_ea.av_construccion_ajust}|{b3}|
+042|# predios sin variacion de avalúo                 |{b}|{impacto_ea.cnt_mantiene_avaluo}|{b3}|
+043|Contribución neta                                 |{impacto_ea.contrib_neta2_vigente_ajust}|{impacto_ea.contrib_neta_1}|{b3}|
+044|Contribución neta - comparación                   |{impacto_ea.cuota_comparacion}|{impacto_ea.contrib_neta_1}|{b3}|
+045|Sobretasa 0.025%                                  |{impacto_ea.cuota_adicional_vigente_ajust}|{impacto_ea.cuota_adicional}|{b3}|
+046|Sobretasa 100%                                    |{impacto_ea.cuota_sobretasa_vigente_ajust}|{impacto_ea.cuota_sobretasa}|{b3}|
+047|Contribución total                                |{impacto_ea.cuota2_vigente_ajust}|{impacto_ea.cuota_1}|{b3}|
+048|# predios (exento -> afecto)                      |{impacto_ea.cnt}|{impacto_ea.cnt}|{b3}|
+049|# predios exentos                                 |{impacto_ea.cnt_exentos_vigente}|{impacto_ea.cnt_exentos}|{b3}|
+050|# predios con sobretasa 100%                      |{impacto_ea.cnt_con_sobretasa_vigente}|{impacto_ea.cnt_con_sobretasa}|{b3}|
+051|Contribución neta promedio                        |{impacto_ea.contrib_neta2_avg_vigente}|{impacto_ea.contrib_neta_1_avg}|{b3}|
+052|Contribución total promedio                       |{impacto_ea.cuota2_avg_vigente}|{impacto_ea.cuota_1_avg}|{b3}|
+053|# predios con alza gradual al 2023-1              |{b}|{impacto_ea.cnt_con_alza_gradual_1}|{b3}|
+054|# predios con alza gradual al 2023-2              |{b}|{impacto_ea.cnt_con_alza_gradual_2}|{b3}|
+055|Pérdida por alza gradual al 2023-1                |{b}|{impacto_ea.perdida_por_ag1}|{b3}|
+056|Pérdida por alza gradual al 2023-2                |{b}|{impacto_ea.perdida_por_ag2}|{b3}|
+057|Pérdida total por alza gradual                    |{b}|{impacto_ea.perdida_por_ag}|{b3}|
+                                                      |{b}|{b}|{b3}|
+Predios afecto a exento:                              |{b}|{b}|{b3}|
+058|Avalúo total                                      |{impacto_ae.av_total_vigente_ajust}|{impacto_ae.av_total_ajust}|{b3}|
+059|# predios (afecto -> exento)                      |{impacto_ae.cnt}|{impacto_ae.cnt}|{b3}|
+060|Contribución total                                |{impacto_ae.cuota2_vigente_ajust}|{impacto_ae.cuota_1}|{b3}|
+                                                      |{b}|{b}|{b3}|
+Predios afecto a afecto:                              |{b}|{b}|{b3}|
+061|Avalúo total                                      |{impacto_aa.av_total_vigente_ajust}|{impacto_aa.av_total_ajust}|{b3}|
+062|Avalúo terreno                                    |{impacto_aa.av_terreno_vigente_ajust}|{impacto_aa.av_terreno_ajust}|{b3}|
+063|Avalúo construcciones                             |{impacto_aa.av_construccion_vigente_ajust}|{impacto_aa.av_construccion_ajust}|{b3}|
+064|# predios sin variacion de avalúo                 |{b}|{impacto_aa.cnt_mantiene_avaluo}|{b3}|
+065|Contribución neta                                 |{impacto_aa.contrib_neta2_vigente_ajust}|{impacto_aa.contrib_neta_1}|{b3}|
+066|Contribución neta - comparación                   |{impacto_aa.cuota_comparacion}|{impacto_aa.contrib_neta_1}|{b3}|
+067|Sobretasa 0.025%                                  |{impacto_aa.cuota_adicional_vigente_ajust}|{impacto_aa.cuota_adicional}|{b3}|
+068|Sobretasa 100%                                    |{impacto_aa.cuota_sobretasa_vigente_ajust}|{impacto_aa.cuota_sobretasa}|{b3}|
+069|Contribución total                                |{impacto_aa.cuota2_vigente_ajust}|{impacto_aa.cuota_1}|{b3}|
+070|# predios (afecto -> afecto)                      |{impacto_aa.cnt}|{impacto_aa.cnt}|{b3}|
+071|# predios con sobretasa 100%                      |{impacto_aa.cnt_con_sobretasa_vigente}|{impacto_aa.cnt_con_sobretasa}|{b3}|
+072|Contribución neta promedio (64/69)                |{impacto_aa.contrib_neta2_avg_vigente}|{impacto_aa.contrib_neta_1_avg}|{b3}|
+073|Contribución total promedio (68/69)               |{impacto_aa.cuota2_avg_vigente}|{impacto_aa.cuota_1_avg}|{b3}|
+074|# predios con alza gradual al 2023-1              |{b}|{impacto_aa.cnt_con_alza_gradual_1}|{b3}|
+075|# predios con alza gradual al 2023-2              |{b}|{impacto_aa.cnt_con_alza_gradual_2}|{b3}|
+076|Pérdida por alza gradual al 2023-1                |{b}|{impacto_aa.perdida_por_ag1}|{b3}|
+077|Pérdida por alza gradual al 2023-2                |{b}|{impacto_aa.perdida_por_ag2}|{b3}|
+078|# predios mantiene contribución neta              |{b}|{impacto_aa.cnt_mantiene_contrib_neta}|{b3}|
+079|# predios sube contribución neta                  |{b}|{impacto_aa.cnt_sube_contrib_neta}|{b3}|
+080|# predios sube contribución neta sin alza gradual |{b}|{impacto_aa.cnt_sube_contrib_neta_sag}|{b3}|
+081|Monto sube contribución neta                      |{b}|{impacto_aa.monto_sube_contrib_neta}|{b3}|
+082|Monto sube contribución neta sin alza gradual     |{b}|{impacto_aa.monto_sube_contrib_neta_sag}|{b3}|
+083|# predios baja contribución neta                  |{b}|{impacto_aa.cnt_baja_contrib_neta}|{b3}|
+084|Monto baja contribución neta                      |{b}|{impacto_aa.monto_baja_contrib_neta}|{b3}|
+085|Pérdida total por alza gradual                    |{b}|{impacto_aa.perdida_por_ag}|{b3}|
