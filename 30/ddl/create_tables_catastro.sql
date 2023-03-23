@@ -122,12 +122,6 @@ create table predio (
     ano_vigencia_desde decimal(4,0),
     ano_vigencia_hasta decimal(4,0),
     piso_maximo decimal(3,0),
-    cod_exencion1 varchar(5),
-    ano_exencion1 decimal(4,0),
-    factor_exencion1 decimal(10,6),
-    cod_exencion2 varchar(5),
-    ano_exencion2 decimal(4,0),
-    factor_exencion2 decimal(10,6),
     otro varchar(4),
     
     -- datos de avaluo para catastro
@@ -168,22 +162,6 @@ alter table predio
     add rut_propietario_num varchar(20) as (left(rut_propietario, length(rut_propietario) - 2)),
     add rut_propietario_dv varchar(1) as (case when trim(rut_propietario) = '-' then ' ' else right(rut_propietario, 1) end),
     add superficie_agregada decimal(10,0) as (coalesce(superficie_partes, superficie_terreno, superficie)),
-    add factor_exencion decimal(10,6) as (
-        greatest(factor_exencion1, factor_exencion2)),
-    add cod_exencion varchar(5) as (
-        case factor_exencion
-             when 0 then null
-             when factor_exencion1 then cod_exencion1
-             when factor_exencion2 then cod_exencion2
-             else null
-        end),
-    add ano_exencion decimal(4,0) as (
-        case factor_exencion
-             when 0 then null
-             when factor_exencion1 then ano_exencion1
-             when factor_exencion2 then ano_exencion2
-             else null
-        end),
     add es_sne decimal(1,0) as (case when tipo_sne in ('PA', 'PL', 'SNE') then 1 else 0 end)
 ;
 
@@ -194,3 +172,13 @@ alter table predio add index idx_prd_rolact(id_proceso, rol_actual);
 alter table predio add index idx_prd_cmncnp(id_proceso, cod_comuna_cnp);
 alter table predio add index idx_prd_tipcmn(id_proceso, tipo, cod_comuna_cnp);
 -- tal vez se pueda eliminar idx_prd_cmncnp, no me queda claro que se este usando
+
+create table predio_exencion (
+    id_proceso mediumint not null,
+    rol varchar(15) not null,        -- rol cnp
+    cod_exencion varchar(5),
+    ano_exencion decimal(4,0),
+    factor_exencion decimal(10,6)
+);
+
+alter table predio_exencion add index idx_pex(id_proceso, rol);

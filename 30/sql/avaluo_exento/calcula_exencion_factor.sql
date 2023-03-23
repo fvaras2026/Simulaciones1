@@ -51,43 +51,59 @@ begin
     call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_exencion_factor');
 
 
+    insert into av30_simulacion.predio_exencion_factores(
+           id_proceso,
+           rol,
+           cod_exencion,
+           ano_exencion,
+           factor_exencion)
+
+    select s.id,
+           p0.rol,
+           pe.cod_exencion,
+           pe.ano_exencion,
+           ex.factor
+      from av30_proceso.proceso s
+      join av30_proceso.eac e
+            on e.eac = s.eac
+      join av30_catastro.predio p0
+            on p0.id_proceso = s.id_catastro
+           and p0.cod_comuna = p_cod_comuna
+      join av30_simulacion.predio p
+            on p.id_proceso = s.id
+           and p.rol = p0.rol
+      join av30_catastro.predio_exencion pe
+            on pe.id_proceso = s.id_catastro
+           and pe.rol = p0.rol
+      join av30_general.exencion ex
+            on ex.codigo = pe.cod_exencion
+           and (pe.ano_exencion is null or pe.ano_exencion >= e.ano) 
+     where s.id = p_id_proceso;
+
     insert into av30_simulacion.predio_exencion_factor(
            id_proceso,
            rol,
            avaluo,
-           cod_exencion1,
-           ano_exencion1,
-           factor_exencion1,
-           cod_exencion2,
-           ano_exencion2,
-           factor_exencion2)
+           factor_exencion)
 
     select s.id,
            p.rol,
-           a.avaluo,
-           p.cod_exencion1,
-           p.ano_exencion1,
-           e1.factor,
-           p.cod_exencion2,
-           p.ano_exencion2,
-           e2.factor
+           p.avaluo,
+           min(pf.factor_exencion)
       from av30_proceso.proceso s
-      join av30_proceso.eac e
-            on e.eac = s.eac
-      join av30_catastro.predio p
-            on p.id_proceso = s.id_catastro
-           and p.cod_comuna = p_cod_comuna
-      join av30_simulacion.predio_avaluo a
-            on a.id_proceso = s.id
-           and a.rol = p.rol
-      left join av30_general.exencion e1 
-            on e1.codigo = p.cod_exencion1
-           and (p.ano_exencion1 is null or p.ano_exencion1 >= e.ano) 
-      left join av30_general.exencion e2 
-            on e2.codigo = p.cod_exencion2
-           and (p.ano_exencion2 is null or p.ano_exencion2 >= e.ano) 
+      join av30_catastro.predio p0
+            on p0.id_proceso = s.id_catastro
+           and p0.cod_comuna = p_cod_comuna
+      join av30_simulacion.predio_avaluo p
+            on p.id_proceso = s.id
+           and p.rol = p0.rol 
+      join av30_simulacion.predio_exencion_factores pf
+            on pf.id_proceso = s.id
+           and pf.rol = p0.rol
      where s.id = p_id_proceso
-       and coalesce(e1.factor, e2.factor) is not null;
+     group by s.id, 
+           p.rol,
+           p.avaluo;
 
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_exencion_factor');   
 end;

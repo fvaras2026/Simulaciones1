@@ -97,36 +97,23 @@ create table predio_avaluo (
     primary key (id_proceso, rol)
 );
 
+create table predio_exencion_factores (
+    id_proceso mediumint not null,
+    rol varchar(15) not null,        -- rol cnp
+    cod_exencion varchar(5),
+    ano_exencion decimal(4,0),
+    factor_exencion decimal(10,6)
+);
+
+alter table predio_exencion_factores add index idx_pef(id_proceso, rol);
+
 create table predio_exencion_factor (
     id_proceso mediumint not null,
     rol varchar(15) not null,        -- rol cnp
     avaluo decimal(20,0) not null,
-    cod_exencion1 varchar(5),
-    ano_exencion1 decimal(4,0),
-    factor_exencion1 decimal(10,6),
-    cod_exencion2 varchar(5),
-    ano_exencion2 decimal(4,0),
-    factor_exencion2 decimal(10,6),
-
-    factor_exencion decimal(10,6) as (
-        greatest(coalesce(factor_exencion1, 0), coalesce(factor_exencion2, 0))),
+    factor_exencion decimal(10,6),
     avaluo_exento decimal(20,0) as (
         factor_exencion * avaluo),
-    cod_exencion varchar(5) as (
-        case factor_exencion
-             when 0 then null
-             when factor_exencion1 then cod_exencion1
-             when factor_exencion2 then cod_exencion2
-             else null
-        end),
-    ano_exencion decimal(4,0) as (
-        case factor_exencion
-             when 0 then null
-             when factor_exencion1 then ano_exencion1
-             when factor_exencion2 then ano_exencion2
-             else null
-        end),
-
     primary key (id_proceso, rol)
 );
 
