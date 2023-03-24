@@ -25,6 +25,9 @@ create table linea (
     factor_excepcion decimal(4,2),
     factor_guia_terreno decimal(5,2),
 
+    -- se toma desde factor_altura (BRSIMALTURA.txt)
+    factor_altura decimal(5,2),
+
     -- se toma desde factor_comercial (BRSIMCFCCOM.txt)
     factor_guia_comercial decimal(6,2),
     factor_corrector_comercial decimal(6,2),

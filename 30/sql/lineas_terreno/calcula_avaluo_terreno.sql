@@ -72,11 +72,11 @@ begin
            lin.num_linea,
 
            aho.factor as factor_ah,
-           fal.factor as factor_altura,
+           lin.factor_altura,
            case when coalesce(lin.factor_excepcion, 1) > 1 
-                then coalesce(fal.factor, 1) * coalesce(lin.factor_excepcion, 1)
-                else coalesce(fal.factor, 1) * least(coalesce(lin.factor_excepcion, 1), 
-                                                     coalesce(fff.factor, 1) * coalesce(fsu.factor, 1))
+                then coalesce(lin.factor_altura, 1) * coalesce(lin.factor_excepcion, 1)
+                else coalesce(lin.factor_altura, 1) * least(coalesce(lin.factor_excepcion, 1), 
+                                                            coalesce(fff.factor, 1) * coalesce(fsu.factor, 1))
            end as factor_corrector_terreno,
            lin.factor_excepcion,
            fff.factor as factor_frente_fondo,
@@ -107,12 +107,6 @@ begin
             on aho.id_proceso = s.id
            and aho.cod_comuna = p_cod_comuna 
            and aho.cod_ah = lin.cod_ah
-      left join av30_simulacion.linea_factor fal
-            on fal.id_proceso = s.id
-           and fal.rol = lin.rol
-           and fal.tipo = lin.tipo
-           and fal.num_linea = lin.num_linea
-           and fal.cod_factor = 'ALTRA'
       left join av30_simulacion.linea_factor fff
             on fff.id_proceso = s.id
            and fff.rol = lin.rol

@@ -98,7 +98,6 @@ begin
 
         -- calcula factores de terreno
         if l_procesa_terreno = 1 then
-            call calcula_factor_altura(          p_id_proceso, l_cod_comuna);
             if l_calcula_factor_frente_fondo = 1 then
                 call calcula_factor_frente_fondo(p_id_proceso, l_cod_comuna);
             end if;

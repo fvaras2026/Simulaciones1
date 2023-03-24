@@ -32,6 +32,7 @@ begin
            
            -- factores terreno
            cod_excepcion,
+           factor_altura,
            factor_excepcion,
            factor_guia_terreno,
            
@@ -48,6 +49,7 @@ begin
            coalesce(dlt_lin.cod_ah, dlt_pre.cod_ah),
            coalesce(f.frente, l.frente),
            coalesce(dlt_lin.cod_excepcion, dlt_pre.cod_excepcion),
+           fal_aho.factor,
            coalesce(dlt_lin.factor_excepcion, dlt_pre.factor_excepcion),
            coalesce(dlt_lin.factor_guia_terreno, dlt_pre.factor_guia_terreno),
            coalesce(fco_lin.factor_guia, fco_pre.factor_guia, fco_man.factor_guia, fco_com.factor_guia),
@@ -82,6 +84,13 @@ begin
            and dlt_pre.id_proceso = s.id
            and dlt_pre.rol = pc.rol_actual
            and dlt_pre.num_linea is null
+
+      left join av30_param_terreno.factor_altura fal_aho -- factor de altura configurado a nivel de area homogenea
+            on fal_aho.id_proceso = s.id
+           and fal_aho.cod_comuna = pc.cod_comuna
+           and fal_aho.cod_ah = coalesce(dlt_lin.cod_ah, dlt_pre.cod_ah)
+           and fal_aho.piso_desde <= coalesce(pc.piso_maximo, 0) 
+           and (fal_aho.piso_hasta is null or coalesce(pc.piso_maximo, 0) <= fal_aho.piso_hasta)
 
       left join av30_param_construccion.factor_comercial fco_lin -- factores comerciales configurados a nivel de linea
             on l.tipo_construccion = 1
