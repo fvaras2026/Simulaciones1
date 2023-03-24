@@ -41,6 +41,7 @@ begin
 end;
 //
 
+-- no se esta usando, el factor altura se esta cargando al crear las lineas, en reav_ins_lineas
 create 
 -- definer = jnavarro 
 procedure calcula_factor_altura(
