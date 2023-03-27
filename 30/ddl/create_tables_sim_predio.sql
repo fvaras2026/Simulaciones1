@@ -100,7 +100,7 @@ create table predio_avaluo (
 create table predio_exencion_factores (
     id_proceso mediumint not null,
     rol varchar(15) not null,        -- rol cnp
-    cod_exencion varchar(5),
+    cod_exencion varchar(5) not null,
     ano_exencion decimal(4,0),
     factor_exencion decimal(10,6)
 );
