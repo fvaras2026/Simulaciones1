@@ -360,6 +360,7 @@ begin
 
     commit;
 
+    /*
     call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2, insert piso_comuna');
 
     insert into av30_param_construccion.piso_comuna(
@@ -375,6 +376,7 @@ begin
     call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert piso_comuna');
 
     commit;
+    */
 
     -- parametros suelo
 
