@@ -10,6 +10,7 @@ create database av30_param_suelo;
 create database av30_param_terreno;
 create database av30_proceso;
 create database av30_simulacion;
+create database av30_stage;
 
 grant all privileges on av30_catastro.*           to jnavarro@localhost;
 grant all privileges on av30_general.*            to jnavarro@localhost;
@@ -20,3 +21,4 @@ grant all privileges on av30_param_suelo.*        to jnavarro@localhost;
 grant all privileges on av30_param_terreno.*      to jnavarro@localhost;
 grant all privileges on av30_proceso.*            to jnavarro@localhost;
 grant all privileges on av30_simulacion.*         to jnavarro@localhost;
+grant all privileges on av30_stage.*              to jnavarro@localhost;

@@ -61,8 +61,6 @@ create table linea (
     factor_otros decimal(6,2),
 
     -- datos linea suelo
-    tipo_camino varchar(5),
-    distancia_camino decimal(6,2),
     sector varchar(3),
     -- cod_clase varchar(5), -- definido para linea construcion
 
@@ -110,7 +108,8 @@ create table predio (
     eac_base varchar(10) not null,
     tipo varchar(5) not null, -- tipo in ('BC','PA','PL','RI','RP')) comment 'BC (bien comun), RI (rol individual, sin subdivision), RP (rol padre: rol con subdivision logica), PA (parte de una subdivision logica), PL (pozo lastrero)',
     tipo_sne varchar(5),
-    tipo_camino varchar(25),
+    tipo_camino varchar(5),
+    distancia_a_camino decimal(10,2),
     tiene_bien_comun decimal(1),
     cod_destino varchar(5) not null,
     cod_ubicacion varchar(5) check (cod_ubicacion is null or cod_ubicacion in ('E','R','U')) comment 'R (rural), U (urbana), E (extension urbana)',
