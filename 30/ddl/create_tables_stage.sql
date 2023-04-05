@@ -6,7 +6,7 @@ drop table if exists av30_stage.predio cascade;
 
 -- create tables
 
-create table linea (
+create table av30_stage.linea (
     peac_eacs_codigo varchar(5),            -- EAC
     pnb_comuna_cnp varchar(5),
     pnb_manzana_cnp varchar(5),
@@ -43,15 +43,16 @@ create table linea (
     lp_aj_cexcep_cod varchar(5),            -- codigo ajuste caso excepcional (terreno)
     lp_fecha_carga_dw varchar(30),
     peri_agno_mes decimal(6,0),
+    fecha_registro datetime,
     comuna varchar(5) as (lpad(pnb_comuna_cnp, 5, '0')),
     manzana varchar(5) as (lpad(pnb_manzana_cnp, 5, '0')),
     predio varchar(5) as (lpad(pnb_predio_cnp, 5, '0')),
     rol varchar(15) as (concat(comuna, manzana, predio)),
-    primary key (peac_eacs_codigo, rol, lp_tipo_linea, lp_numero)
+    primary key (peac_eacs_codigo, pnb_comuna_cnp, pnb_manzana_cnp, pnb_predio_cnp, lp_tipo_linea, lp_numero)
 );
 
-alter table av30_stage.predio add
-    fecha_registro datetime as (str_to_date(@peac_fecha_carga_dw,'%d%b%Y:%T.%f'));
+alter table av30_stage.linea add index idx_stglin_cmn(comuna);
+alter table av30_stage.linea add index idx_stglin_rol(rol);
 
 create table av30_stage.predio (
     peac_eacs_codigo varchar(5),

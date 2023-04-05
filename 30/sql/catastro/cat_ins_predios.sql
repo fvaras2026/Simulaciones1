@@ -1,8 +1,8 @@
 use avaluo30;
 
 delimiter ;
-drop procedure if exists cat_ins_predios_pais;
 drop procedure if exists cat_ins_predios;
+drop procedure if exists cat_ins_predios_pais;
 
 delimiter //
 create 

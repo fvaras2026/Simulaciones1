@@ -58,7 +58,6 @@ create table linea (
     calidad decimal(2,0),
     numero_piso decimal(3,0), -- parece no estar usandose
     cod_condicion varchar(5),
-    factor_otros decimal(6,2),
 
     -- datos linea suelo
     sector varchar(3),
@@ -69,6 +68,28 @@ create table linea (
     frente decimal(8,2),
     fondo_ext decimal(9,0),
     cod_excepcion varchar(5),
+    
+    -- factores terreno
+    factor_altura decimal(5,2),
+    factor_ah decimal(5,2),
+    factor_corrector_terreno decimal(5,2),
+    factor_excepcion decimal(5,2),
+    factor_frente_fondo decimal(5,2),
+    factor_guia_terreno decimal(5,2),
+    factor_superficie decimal(5,2),
+
+    -- factores suelo
+    factor_rebaja_camino decimal(5,2),
+
+    -- factores construccion
+    factor_comuna decimal(5,2),
+    factor_condicion decimal(5,2),
+    factor_corrector_comercial decimal(6,2),
+    factor_depreciacion decimal(6,3),
+    factor_guia_comercial decimal(6,2),
+    factor_otros decimal(6,2),
+
+    avaluo decimal(20,0),
     
     primary key (id_proceso, rol, tipo, num_linea)
 );

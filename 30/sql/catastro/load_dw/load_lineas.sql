@@ -43,7 +43,7 @@ ignore 1 rows
     @lp_aj_altura,
     @lp_aj_cexcep_fac,
     @lp_aj_cexcep_cod,
-    lp_fecha_carga_dw,
+    @lp_fecha_carga_dw,
     peri_agno_mes
 )
 set lp_avaluo_total = nullif(@lp_avaluo_total, ''),
@@ -73,5 +73,7 @@ set lp_avaluo_total = nullif(@lp_avaluo_total, ''),
     lp_aj_frefondo = nullif(@lp_aj_frefondo, ''),
     lp_aj_altura = nullif(@lp_aj_altura, ''),
     lp_aj_cexcep_fac = nullif(@lp_aj_cexcep_fac, ''),
-    lp_aj_cexcep_cod = nullif(@lp_aj_cexcep_cod, '')
+    lp_aj_cexcep_cod = nullif(@lp_aj_cexcep_cod, ''),
+    lp_fecha_carga_dw = @lp_fecha_carga_dw,
+    fecha_registro = str_to_date(@lp_fecha_carga_dw,'%d%b%Y:%T.%f')
 ;
