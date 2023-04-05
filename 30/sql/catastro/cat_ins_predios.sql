@@ -293,7 +293,47 @@ begin
 
     call cierra_tarea(p_id_proceso, p_cod_comuna_cnp, 'cat_ins_predios, insert 2');
 
-    -- TODO: faltan las exenciones!
+    call inicia_tarea(p_id_proceso, p_cod_comuna_cnp, 'cat_ins_predios, insert exencion 1');
+
+    insert into av30_catastro.predio_exencion(
+           id_proceso,
+           rol,
+           cod_exencion,
+           ano_exencion,
+           factor_exencion
+    )
+    select p_id_proceso,
+           p.rol,
+           p.peac_tiex_codigo1,
+           p.peac_agno_term_exencion1,
+           e.factor
+      from av30_stage.predio p
+      left join av30_general.exencion e
+            on e.codigo = p.peac_tiex_codigo1
+     where p.peac_tiex_codigo1 <> '';
+
+    call cierra_tarea(p_id_proceso, p_cod_comuna_cnp, 'cat_ins_predios, insert exencion 1');
+
+    call inicia_tarea(p_id_proceso, p_cod_comuna_cnp, 'cat_ins_predios, insert exencion 2');
+
+    insert into av30_catastro.predio_exencion(
+           id_proceso,
+           rol,
+           cod_exencion,
+           ano_exencion,
+           factor_exencion
+    )
+    select p_id_proceso,
+           p.rol,
+           p.peac_tiex_codigo2,
+           p.peac_agno_term_exencion2,
+           e.factor
+      from av30_stage.predio p
+      left join av30_general.exencion e
+            on e.codigo = p.peac_tiex_codigo2
+     where p.peac_tiex_codigo2 <> '';
+
+    call cierra_tarea(p_id_proceso, p_cod_comuna_cnp, 'cat_ins_predios, insert exencion 2');
 
     call cierra_tarea(p_id_proceso, p_cod_comuna_cnp, 'cat_ins_predios');
 end;
