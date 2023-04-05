@@ -127,6 +127,10 @@ create table predio (
     avaluo_terreno decimal(20,0),
     avaluo_construccion decimal(20,0),
     avaluo_global decimal(20,0),
+    avaluo_agroindustrial decimal(20,0),
+    avaluo_casa_patronal decimal(20,0),
+    avaluo_obras_complementarias decimal(20,0),
+    avaluo_redondeo decimal(20,0),
     avaluo decimal(20,0),
     avaluo_exento decimal(20,0),
 

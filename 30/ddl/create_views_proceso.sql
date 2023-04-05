@@ -93,3 +93,9 @@ select count(*) cnt, sum(c.total) c2
   join av30_simulacion.cuota_semestral c
         on c.id_proceso = s.id
        and c.cuota = 2) a32;
+
+create view avaluo30.v_tarea as
+select * 
+  from avaluo30.tarea 
+ order by id desc 
+ limit 5;

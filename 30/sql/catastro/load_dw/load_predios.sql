@@ -2,7 +2,6 @@ use av30_stage;
 
 truncate table av30_stage.predio;
 
--- load data infile 'import/predios_eac.csv'
 load data infile 'import/catastro/BBRR_PREDIO_EAC.csv'
 into table av30_stage.predio
 character set latin1
@@ -111,7 +110,7 @@ ignore 1 rows
     @peac_marca_munic_4,
     peac_subdestino,
     peri_agno_mes,
-    peac_fecha_carga_dw
+    @peac_fecha_carga_dw
 )
 set peac_avaluo_lin_constr = nullif(@peac_avaluo_lin_constr, ''),
     peac_avaluo_lin_tierra = nullif(@peac_avaluo_lin_tierra, ''),
@@ -139,5 +138,7 @@ set peac_avaluo_lin_constr = nullif(@peac_avaluo_lin_constr, ''),
     peac_marca_munic_1 = nullif(@peac_marca_munic_1, ''),
     peac_marca_munic_2 = nullif(@peac_marca_munic_2, ''),
     peac_marca_munic_3 = nullif(@peac_marca_munic_3, ''),
-    peac_marca_munic_4 = nullif(@peac_marca_munic_4, '')
+    peac_marca_munic_4 = nullif(@peac_marca_munic_4, ''),
+    peac_fecha_carga_dw = @peac_fecha_carga_dw,
+    fecha_registro = str_to_date(@peac_fecha_carga_dw,'%d%b%Y:%T.%f')
 ;

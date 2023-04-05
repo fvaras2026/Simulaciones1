@@ -1,11 +1,59 @@
 use av30_stage;
 
 -- drop tables
+drop table if exists av30_stage.linea cascade;
 drop table if exists av30_stage.predio cascade;
 
 -- create tables
 
-create table predio (
+create table linea (
+    peac_eacs_codigo varchar(5),            -- EAC
+    pnb_comuna_cnp varchar(5),
+    pnb_manzana_cnp varchar(5),
+    pnb_predio_cnp varchar(5),
+    lp_tipo_linea varchar(1),
+    lp_numero decimal(4,0),
+    lp_avaluo_total decimal(20,0),
+    lp_agno_construccion decimal(4,0),
+    lp_superficie_volumen decimal(10,2),    -- superficie o volumen de la linea
+    lp_numero_pisos decimal(4,0),           -- numero de pisos de linea de construccion
+    lp_coef_guia_com decimal(6,2),
+    lp_coef_corrector_com decimal(6,2),
+    lp_otro_coef decimal(6,2),              -- otro coeficiente
+    lp_superficie decimal(10,2),            -- superficie de linea de tierra segun tipo (Ha o m2)
+    lp_coef_guia decimal(6,2),              -- coeficiente guia terreno no agricola
+    lp_frente decimal(8,2),
+    lp_fondo decimal(9,0),
+    lp_coef_uso_exclusivo decimal(5,2),
+    lp_coef_corrector_terr decimal(5,2),
+    lp_coes_codigo varchar(5),              -- codigo condicion especial
+    lp_tiex_codigo varchar(5),              -- identificador exencion
+    lp_zdcs_codigo varchar(6),              -- area homogenea para EAC 7, zona caracteristicas similares para EAC 04
+    lp_dest_codigo varchar(5),              -- destino
+    lp_caco decimal(3,0),                   -- calidad de construccion
+    lp_clco_codigo varchar(5),              -- clase de construccion
+    lp_esco_codigo varchar(5),              -- estado conservacion
+    lp_seco_codigo varchar(3),              -- sector comuna
+    lp_clss_codigo varchar(5),              -- subclase de suelo
+    lp_coef_edad_construccion decimal(6,3),
+    lp_aj_superf decimal(5,2),              -- ajuste superficie (terreno)
+    lp_aj_frefondo decimal(5,2),            -- ajuste frente fondo (terreno)
+    lp_aj_altura decimal(5,2),
+    lp_aj_cexcep_fac decimal(5,2),          -- ajuste caso excepcional (terreno)
+    lp_aj_cexcep_cod varchar(5),            -- codigo ajuste caso excepcional (terreno)
+    lp_fecha_carga_dw varchar(30),
+    peri_agno_mes decimal(6,0),
+    comuna varchar(5) as (lpad(pnb_comuna_cnp, 5, '0')),
+    manzana varchar(5) as (lpad(pnb_manzana_cnp, 5, '0')),
+    predio varchar(5) as (lpad(pnb_predio_cnp, 5, '0')),
+    rol varchar(15) as (concat(comuna, manzana, predio)),
+    primary key (peac_eacs_codigo, rol, lp_tipo_linea, lp_numero)
+);
+
+alter table av30_stage.predio add
+    fecha_registro datetime as (str_to_date(@peac_fecha_carga_dw,'%d%b%Y:%T.%f'));
+
+create table av30_stage.predio (
     peac_eacs_codigo varchar(5),
     pnb_comuna_cnp varchar(5),
     pnb_manzana_cnp varchar(5),
@@ -108,5 +156,67 @@ create table predio (
     peac_subdestino varchar(10),
     peri_agno_mes decimal(6,0),
     peac_fecha_carga_dw varchar(30),
+    fecha_registro datetime,
+    comuna varchar(5) as (lpad(pnb_comuna_cnp, 5, '0')),
+    manzana varchar(5) as (lpad(pnb_manzana_cnp, 5, '0')),
+    predio varchar(5) as (lpad(pnb_predio_cnp, 5, '0')),
+    rol varchar(15) as (concat(comuna, manzana, predio)),
+    comuna_padre varchar(5) as (
+        case when trim(pren_comuna_cnp_padre) = '' then null else lpad(pren_comuna_cnp_padre, 5, '0') end),
+    manzana_padre varchar(5) as (
+        case when trim(pren_manzana_cnp_padre) = '' then null else lpad(pren_manzana_cnp_padre, 5, '0') end),
+    predio_padre varchar(5) as (
+        case when trim(pren_predio_cnp_padre) = '' then null else lpad(pren_predio_cnp_padre, 5, '0') end),
+    rol_padre varchar(15) as (concat(comuna_padre, manzana_padre, predio_padre)),
     primary key (peac_eacs_codigo, pnb_comuna_cnp, pnb_manzana_cnp, pnb_predio_cnp)
 );
+
+alter table av30_stage.predio add index idx_stgpre_cmn(comuna);
+alter table av30_stage.predio add index idx_stgpre_rol(rol);
+
+create table predio_ext (
+    pnb_comuna_cnp varchar(5),
+    pnb_manzana_cnp varchar(5),
+    pnb_predio_cnp varchar(5),
+    pnb_ind_existencia varchar(1),
+    pnb_agno_vigencia decimal(4,0),
+    pnb_sem_vigencia decimal(1,0),
+    pnb_fojas_cbr varchar(10),
+    pnb_numero_cbr decimal(10,0),
+    pnb_agno_cbr decimal(4,0),
+    pnb_fecha_cbr varchar(10),
+    pnb_comu_codigo_postal varchar(10),
+    pnb_cod_postal_postal varchar(10),
+    pnb_cod_postal_predial varchar(10),
+    pnb_direccion_postal varchar(100),
+    pnb_direccion_predial varchar(100),
+    pnb_pob_villa_predial varchar(100),
+    pnb_cont_rut varchar(10),
+    pnb_cont_dv varchar(1),
+    pnb_prop_rut varchar(10),
+    pnb_prop_dv_rut varchar(1),
+    pnb_prop_nombre varchar(100),
+    pnb_comuna_cnp_matriz varchar(5),
+    pnb_manzana_cnp_matriz varchar(5),
+    pnb_predio_cnp_matriz varchar(5),
+    pnb_comuna_actual varchar(5),
+    pnb_manzana_actual varchar(5),
+    pnb_predio_actual varchar(5),
+    pnb_ultimo_eac_aplicado varchar(5),
+    pnb_pago_contribucion varchar(5),
+    pnb_perm_edif_num decimal(10,0),
+    pnb_perm_edif_fecha varchar(10),
+    pnb_recep_num decimal(10,0),
+    pnb_recep_fecha varchar(10),
+    pnb_decre_term_num varchar(10),
+    pnb_decre_term_fecha varchar(10),
+    peri_agno_mes decimal(6,0),
+    pnb_fecha_carga_dw varchar(30),
+    comuna varchar(5) as (lpad(pnb_comuna_cnp, 5, '0')),
+    manzana varchar(5) as (lpad(pnb_manzana_cnp, 5, '0')),
+    predio varchar(5) as (lpad(pnb_predio_cnp, 5, '0')),
+    rol varchar(15) as (concat(comuna, manzana, predio)),
+    primary key(pnb_comuna_cnp, pnb_manzana_cnp, pnb_predio_cnp)
+);
+
+alter table av30_stage.predio_ext add index idx_stgprx_rol(rol);

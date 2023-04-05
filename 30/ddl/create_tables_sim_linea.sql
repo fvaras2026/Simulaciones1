@@ -97,7 +97,7 @@ create table linea_terreno (
     factor_altura decimal(5,2),
     factor_ah decimal(5,2),
     factor_corrector_terreno decimal(5,2),
-    factor_excepcion decimal(4,2),
+    factor_excepcion decimal(5,2),
     factor_frente_fondo decimal(5,2),
     factor_guia_terreno decimal(5,2),
     factor_superficie decimal(5,2),
