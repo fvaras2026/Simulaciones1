@@ -112,7 +112,7 @@ begin
     close l_cur_comuna;
 
     start transaction;
-    call cat_corrige_superficie_lineas(p_id_proceso);
+    -- call cat_corrige_superficie_lineas(p_id_proceso);
     call completa_superficie_predios(p_id_proceso);
     commit;
 
@@ -135,13 +135,14 @@ begin
         start transaction;
         call inicia_tarea(p_id_proceso, l_cod_comuna, 'cat_insert, update comuna');
 
-        call registra_superficie_terreno(          p_id_proceso, l_cod_comuna);
-        call registra_superficie_construccion(     p_id_proceso, l_cod_comuna);
-        call registra_partes(                      p_id_proceso, l_cod_comuna);
-        call registra_factores_predios_comuna(     p_id_proceso, l_cod_comuna);
-        call registra_factor_exencion(             p_id_proceso, l_cod_comuna);
-        call registra_destino_predio_lineas_comuna(p_id_proceso, l_cod_comuna);
-        call registra_ah_predios_comuna(           p_id_proceso, l_cod_comuna);
+        call registra_superficie_terreno(     p_id_proceso, l_cod_comuna);
+        call registra_superficie_construccion(p_id_proceso, l_cod_comuna);
+        call registra_partes(                 p_id_proceso, l_cod_comuna);
+
+        -- registro de informacion para reportes (no usada en calculos)
+        -- call registra_factores_predios(     p_id_proceso, l_cod_comuna);
+        -- call registra_destino_predio_lineas(p_id_proceso, l_cod_comuna);
+        -- call registra_ah_predios(           p_id_proceso, l_cod_comuna);
 
         call cierra_tarea(p_id_proceso, l_cod_comuna, 'cat_insert, update comuna');
         commit;

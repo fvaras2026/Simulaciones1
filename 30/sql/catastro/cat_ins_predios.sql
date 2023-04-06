@@ -310,7 +310,8 @@ begin
       from av30_stage.predio p
       left join av30_general.exencion e
             on e.codigo = p.peac_tiex_codigo1
-     where p.peac_tiex_codigo1 <> '';
+     where p.comuna = p_cod_comuna_cnp
+       and p.peac_tiex_codigo1 <> '';
 
     call cierra_tarea(p_id_proceso, p_cod_comuna_cnp, 'cat_ins_predios, insert exencion 1');
 
@@ -331,7 +332,8 @@ begin
       from av30_stage.predio p
       left join av30_general.exencion e
             on e.codigo = p.peac_tiex_codigo2
-     where p.peac_tiex_codigo2 <> '';
+     where p.comuna = p_cod_comuna_cnp
+       and p.peac_tiex_codigo2 <> '';
 
     call cierra_tarea(p_id_proceso, p_cod_comuna_cnp, 'cat_ins_predios, insert exencion 2');
 

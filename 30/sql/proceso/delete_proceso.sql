@@ -14,6 +14,7 @@ begin
     delete from av30_catastro.giro where id_proceso = p_id_proceso;
     delete from av30_catastro.bien_comun where id_proceso = p_id_proceso;
     delete from av30_catastro.linea where id_proceso = p_id_proceso;
+    delete from av30_catastro.predio_exencion where id_proceso = p_id_proceso;
     delete from av30_catastro.predio where id_proceso = p_id_proceso;
     commit;
     

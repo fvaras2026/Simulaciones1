@@ -77,7 +77,8 @@ begin
            and pe.rol = p0.rol
       join av30_general.exencion ex
             on ex.codigo = pe.cod_exencion
-           and (pe.ano_exencion is null or pe.ano_exencion >= e.ano) 
+           and (pe.ano_exencion is null or pe.ano_exencion >= e.ano) -- descarta exenciones vencidas
+           and (ex.exencion_dfl2 = 0 or p0.cod_destino = 'H')        -- descarta exenciones dfl2 para predios no habitacionales 
      where s.id = p_id_proceso;
 
     insert into av30_simulacion.predio_exencion_factor(
