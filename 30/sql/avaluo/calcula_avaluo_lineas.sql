@@ -14,12 +14,26 @@ modifies sql data
 proc_label:
 begin
     declare l_cod_comuna varchar(5);
+    declare l_procesa_suelo int;
+    declare l_procesa_terreno int;
     declare l_done int default false;
     declare l_cur_comuna cursor for
      select codigo
        from av30_general.comuna
       order by 1;
     declare continue handler for not found set l_done = true;
+
+    select ts.procesa_suelo,
+           ts.procesa_terreno
+      into l_procesa_suelo,
+           l_procesa_terreno
+      from av30_proceso.proceso s
+      join av30_proceso.eac e
+            on e.eac = s.eac
+      join av30_proceso.tipo_serie ts
+            on ts.codigo = e.serie
+           and ts.detalle = coalesce(e.detalle, '')
+     where s.id = p_id_proceso;
 
     open l_cur_comuna;
     read_loop: loop
@@ -28,7 +42,7 @@ begin
             leave read_loop;
         end if;
 
-        call calcula_avaluo_lineas(p_id_proceso, l_cod_comuna);
+        call calcula_avaluo_lineas(p_id_proceso, l_procesa_suelo, l_procesa_terreno, l_cod_comuna);
         commit;
     end loop;
     
@@ -40,6 +54,8 @@ create
 -- definer = jnavarro 
 procedure calcula_avaluo_lineas(
     p_id_proceso int,
+    p_procesa_suelo int,
+    p_procesa_terreno int,
     p_cod_comuna varchar(5)
 ) modifies sql data
 proc_label:
@@ -76,8 +92,8 @@ begin
            coalesce(sum(case when l.tipo_suelo        = 1 then 1 else 0 end), 0) num_lineas_suelo,
            coalesce(sum(case when l.tipo_terreno      = 1 then 1 else 0 end), 0) num_lineas_terreno,
            coalesce(sum(case when l.tipo_construccion = 1 then 1 else 0 end), 0) num_lineas_construccion,
-           coalesce(sum(case when l.tipo_suelo        = 1 then l.avaluo else 0 end), 0) avaluo_suelo,
-           coalesce(sum(case when l.tipo_terreno      = 1 then l.avaluo else 0 end), 0) avaluo_terreno,
+           coalesce(sum(case when p_procesa_suelo   = 1 and l.tipo_suelo   = 1 then l.avaluo else 0 end), 0) avaluo_suelo,
+           coalesce(sum(case when p_procesa_terreno = 1 and l.tipo_terreno = 1 then l.avaluo else 0 end), 0) avaluo_terreno,
            coalesce(sum(case when l.tipo_construccion = 1 then l.avaluo else 0 end), 0) avaluo_construccion
       from av30_simulacion.predio p 
       join av30_simulacion.linea_avaluo l

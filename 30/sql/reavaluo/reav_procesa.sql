@@ -134,7 +134,7 @@ begin
         start transaction;
         call inicia_tarea(p_id_proceso, l_cod_comuna, 'reav_procesa, calculo avaluo predios comuna');
 
-        call calcula_avaluo_lineas(p_id_proceso, l_cod_comuna);
+        call calcula_avaluo_lineas(p_id_proceso, l_procesa_suelo, l_procesa_terreno, l_cod_comuna);
         call calcula_avaluo_bc(    p_id_proceso, l_cod_comuna);
         call calcula_avaluo_partes(p_id_proceso, l_cod_comuna);
         call calcula_avaluo_total( p_id_proceso, l_cod_comuna);

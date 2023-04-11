@@ -65,23 +65,23 @@ begin
            frc.factor as factor_rebaja_camino,
            vsu.valor as valor_unitario
       from av30_proceso.proceso s
+      join av30_catastro.predio pre
+            on pre.id_proceso = s.id_catastro
+           and pre.cod_comuna = p_cod_comuna 
       join av30_simulacion.linea lin
             on lin.id_proceso = s.id
+           and lin.rol = pre.rol
            and lin.tipo_suelo = 1
       join av30_catastro.linea lic
             on lic.id_proceso = s.id_catastro
            and lic.rol = lin.rol
            and lic.tipo = lin.tipo
            and lic.num_linea = lin.num_linea
-      join av30_catastro.predio pre
-            on pre.id_proceso = s.id_catastro
-           and pre.rol = lin.rol
-           and pre.cod_comuna = p_cod_comuna 
 
       join av30_param_suelo.valor_suelo vsu
             on vsu.id_proceso = s.id
            and vsu.cod_comuna = pre.cod_comuna
-           and vsu.sector = lic.sector
+           and vsu.sector = case when lic.sector = '0' then '1' else lic.sector end
            and vsu.clase = lic.cod_clase
 
       left join av30_simulacion.linea_factor frc

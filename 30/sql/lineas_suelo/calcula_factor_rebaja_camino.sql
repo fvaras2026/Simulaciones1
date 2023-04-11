@@ -115,10 +115,12 @@ begin
             on pre.id_proceso = s.id_catastro
            and pre.rol = lin.rol
            and pre.cod_comuna = p_cod_comuna 
+      join av30_param_suelo.tipo_camino_map tcm
+            on tcm.codigo1 = pre.tipo_camino
       join av30_param_suelo.rebaja_camino rca
             on rca.id_proceso = s.id
            and rca.cod_grupo_comunas is null
-           and rca.tipo_camino = pre.tipo_camino           
+           and rca.tipo_camino = tcm.codigo2
            and rca.distancia_desde <= pre.distancia_a_camino
            and (rca.distancia_hasta is null or pre.distancia_a_camino < rca.distancia_hasta)
       left join av30_param_suelo.comuna_grupo_comunas cgc

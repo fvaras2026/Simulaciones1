@@ -17,8 +17,8 @@ create table calidad (
     id_proceso mediumint not null default -1,
     cod_clase varchar(5) not null,
     calidad decimal(2,0) not null,
-    valor_uf decimal(10,4) not null,
-    valor_pesos decimal(20,0) not null,
+    valor_uf decimal(10,4),
+    valor_pesos decimal(20,0),
     descripcion varchar(100),
     primary key (id_proceso, cod_clase, calidad)
 );
