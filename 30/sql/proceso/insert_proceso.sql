@@ -45,6 +45,7 @@ begin
            exencion_plenos_derechos,
            usa_datos_catastro,
            calcula_factor_frente_fondo,
+           calcula_factor_rebaja_camino,
            calcula_contribuciones,
            calcula_cuota_comparacion,
            ano_depreciacion
@@ -71,6 +72,7 @@ begin
            exencion_plenos_derechos,
            usa_datos_catastro,
            calcula_factor_frente_fondo,
+           calcula_factor_rebaja_camino,
            calcula_contribuciones,
            calcula_cuota_comparacion,
            ano_depreciacion

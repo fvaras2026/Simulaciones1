@@ -139,6 +139,12 @@ create table linea_avaluo (
     avaluo_ajustado decimal(20,0) as (round(avaluo_calc * coalesce(factor_actualizacion, 1))),
     avaluo_ext decimal(20,0),
     avaluo decimal(20,0) as (coalesce(avaluo_ext, avaluo_ajustado)),
+    
+    -- pruebas
+    valor_unitario2 decimal(10,0) as (valor_unitario * factor_actualizacion),
+    avaluo2 decimal(20,0) as (valor_unitario2 * superficie),
+    avaluo3 decimal(20,0) as (valor_unitario * superficie * factor_actualizacion),
+
     primary key (id_proceso, rol, tipo, num_linea)
 );
 

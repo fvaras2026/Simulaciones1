@@ -111,14 +111,26 @@ begin
            lin.num_linea,
            lic.superficie,
 
+           -- valor unitario
+           lsl.valor_unitario
+           * case when s.tipo_moneda_suelo = 'UF' then s.monto_uf / 2.0 else 1 end
+           * coalesce(cam.factor_actualizacion, 1)
+           / coalesce(camd.factor_actualizacion, 1),
+
            -- avaluo
-           lsl.valor_unitario,
-           -- TODO: revisar truncate, no es consistente con avaluo terreno!
-           truncate(
+           /*           
+           round(
                lsl.valor_unitario
                * lic.superficie 
-               * coalesce(lsl.factor_rebaja_camino, 1),
-               0) as avaluo_calc,
+               * coalesce(lsl.factor_rebaja_camino, 1)) as avaluo_calc,
+           */
+           round(
+               lsl.valor_unitario
+               * case when s.tipo_moneda_suelo = 'UF' then s.monto_uf / 2.0 else 1 end
+               * coalesce(cam.factor_actualizacion, 1)
+               / coalesce(camd.factor_actualizacion, 1))
+           * lic.superficie
+           * coalesce(lsl.factor_rebaja_camino, 1) as avaluo_calc,
 
            case when camd.factor_actualizacion is not null 
                 then 1 / camd.factor_actualizacion  -- ajuste hacia atras
@@ -145,7 +157,7 @@ begin
            and lsl.rol = lin.rol
            and lsl.num_linea = lin.num_linea
 
-            -- actualizacion valor UF a moneda EAC
+      -- actualizacion valor UF a moneda EAC
       left join av30_general.cambio_moneda cam
             on cam.moneda1 = s.moneda_terreno
            and cam.moneda2 = e.moneda

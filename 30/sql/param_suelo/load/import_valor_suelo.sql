@@ -12,7 +12,8 @@ ignore 1 rows
     @cod_comuna,
     sector,
     clase,
-    valor
+    valor,
+    @v
 )
 set cod_comuna = lpad(@cod_comuna, 5, '0');
 commit;

@@ -18,6 +18,7 @@ begin
     declare l_usa_datos_catastro int;
     declare l_usa_parametros_terreno int;
     declare l_calcula_factor_frente_fondo int;
+    declare l_calcula_factor_rebaja_camino int;
     declare l_calcula_contribuciones int;
     declare l_calcula_cuota_comparacion int;
     declare l_ano_depreciacion int;
@@ -47,6 +48,7 @@ begin
            ts.procesa_terreno,
            s.usa_datos_catastro,
            s.calcula_factor_frente_fondo,
+           s.calcula_factor_rebaja_camino,
            s.calcula_contribuciones,
            s.calcula_cuota_comparacion,
            s.ano_depreciacion
@@ -54,6 +56,7 @@ begin
            l_procesa_terreno,
            l_usa_datos_catastro,
            l_calcula_factor_frente_fondo,
+           l_calcula_factor_rebaja_camino,
            l_calcula_contribuciones,
            l_calcula_cuota_comparacion,
            l_ano_depreciacion
@@ -92,8 +95,10 @@ begin
 
         -- calcula factores de suelo
         if l_procesa_suelo = 1 then
-            call calcula_factor_rebaja_camino(p_id_proceso, l_cod_comuna);
-            call calcula_avaluo_suelo(        p_id_proceso, l_cod_comuna);
+            if l_calcula_factor_rebaja_camino = 1 then
+                call calcula_factor_rebaja_camino(p_id_proceso, l_cod_comuna);
+            end if;
+            call calcula_avaluo_suelo(            p_id_proceso, l_cod_comuna);
         end if;
 
         -- calcula factores de terreno
