@@ -85,6 +85,8 @@ begin
            rut_propietario,
            direccion_postal,
            cod_comuna_postal,
+           tipo_camino,
+           distancia_a_camino,
            tiene_bien_comun,
            cod_destino,
            cod_ubicacion,
@@ -123,6 +125,8 @@ begin
            concat(pe.pnb_prop_rut, '-', pe.pnb_prop_dv_rut),
            pe.pnb_direccion_postal,
            pe.pnb_comu_codigo_postal,
+           p.peac_tica_codigo,
+           p.peac_distancia_a_camino,
            case when p.peac_ind_copropiedad = 'S' then 1           -- revisar!
                 else null 
            end,
@@ -200,6 +204,8 @@ begin
            rut_propietario,
            direccion_postal,
            cod_comuna_postal,
+           tipo_camino,
+           distancia_a_camino,
            tiene_bien_comun,
            cod_destino,
            cod_ubicacion,
@@ -235,6 +241,8 @@ begin
            concat(pe.pnb_prop_rut, '-', pe.pnb_prop_dv_rut),
            pe.pnb_direccion_postal,
            pe.pnb_comu_codigo_postal,
+           p.peac_tica_codigo,
+           p.peac_distancia_a_camino,
            case when p.peac_ind_copropiedad = 'S' then 1           -- revisar!
                 else null 
            end,

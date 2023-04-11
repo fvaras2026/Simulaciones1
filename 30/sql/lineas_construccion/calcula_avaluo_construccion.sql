@@ -182,13 +182,11 @@ begin
 
             -- actualizacion valor UF a moneda EAC
       left join av30_general.cambio_moneda cam
-            on s.tipo_moneda_terreno = 'UF' 
-           and cam.moneda1 = s.semestre_uf
+            on cam.moneda1 = s.moneda_construccion
            and cam.moneda2 = e.moneda
       left join av30_general.cambio_moneda camd -- ajuste hacia atras
-            on s.tipo_moneda_terreno = 'UF' 
-           and camd.moneda1 = e.moneda
-           and camd.moneda2 = s.semestre_uf
+            on camd.moneda1 = e.moneda
+           and camd.moneda2 = s.moneda_construccion
            
      where s.id = p_id_proceso;
 

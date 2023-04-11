@@ -73,24 +73,21 @@ begin
       join av30_simulacion.linea lin
             on lin.id_proceso = s.id
            and lin.tipo_terreno = 1
-      join av30_catastro.linea lic
-            on lic.id_proceso = s.id_catastro
-           and lic.rol = lin.rol
-           and lic.tipo = lin.tipo
-           and lic.num_linea = lin.num_linea
       join av30_catastro.predio pre
             on pre.id_proceso = s.id_catastro
            and pre.rol = lin.rol
            and pre.cod_comuna = p_cod_comuna 
+      join av30_param_suelo.tipo_camino_map tcm
+            on tcm.codigo1 = pre.tipo_camino
       join av30_param_suelo.comuna_grupo_comunas cgc
             on cgc.id_proceso = s.id
            and cgc.cod_comuna = pre.cod_comuna            
       join av30_param_suelo.rebaja_camino rca
             on rca.id_proceso = s.id
            and rca.cod_grupo_comunas = cgc.cod_grupo_comunas
-           and rca.tipo_camino = lic.tipo_camino           
-           and rca.distancia_desde <= lic.distancia_camino
-           and (rca.distancia_hasta is null or lic.distancia_camino < rca.distancia_hasta)
+           and rca.tipo_camino = tcm.codigo2
+           and rca.distancia_desde <= pre.distancia_a_camino
+           and (rca.distancia_hasta is null or pre.distancia_a_camino < rca.distancia_hasta)
      where s.id = p_id_proceso;
 
     -- insert datos default

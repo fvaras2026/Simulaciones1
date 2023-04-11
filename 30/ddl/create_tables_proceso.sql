@@ -95,13 +95,15 @@ create table proceso (
     exencion_plenos_derechos decimal(20,0), -- monto para exencion total (plenos derechos), ley 17.235
     tipo_moneda_construccion varchar(2) not null, -- '$', 'UF'
     tipo_moneda_terreno varchar(2) not null, -- '$', 'UF'
-    semestre_uf decimal(5,0), -- semestre UF utilizada: el programa debe actualizar montos, si difiere de eac.moneda
-    monto_uf decimal(8,2), 
+    moneda_construccion decimal(5,0), -- semestre moneda utilizada: el programa debe actualizar montos, si difiere de eac.moneda
+    moneda_terreno decimal(5,0), -- semestre moneda utilizada: el programa debe actualizar montos, si difiere de eac.moneda
+    monto_uf decimal(8,2), -- deberia haber una tabla con la uF por semestre
     moneda_giro decimal(5,0) not null, -- semestre de la moneda a utilizar: 20231, ...
     
     usa_datos_catastro decimal(1,0) not null default 0,
     -- calcula_avaluo_exento_habitacional decimal(1,0) not null default 1,
     calcula_factor_frente_fondo decimal(1,0) not null default 1,
+    calcula_factor_rebaja_camino decimal(1,0) not null default 1,
     calcula_contribuciones decimal(1,0) not null default 1,
     calcula_cuota_comparacion decimal(1,0) not null default 1,
 
@@ -224,9 +226,10 @@ insert into avaluo30.proceso(
     factor_terreno,
     factor_construccion,
     piso_ref,
-    tipo_moneda_construccion,
     tipo_moneda_terreno,
-    semestre_uf,
+    tipo_moneda_construccion,
+    moneda_terreno,
+    moneda_construccion,
     monto_uf,
     moneda_giro,
     procesa_solo_sne,
@@ -247,9 +250,10 @@ values(
     1,         -- factor terreno
     1,         -- factor construccion
     5,         -- piso ref
-    '$',       -- tipo moneda construccion
     '$',       -- tipo moneda terreno
-    20212,     -- semestre UF
+    '$',       -- tipo moneda construccion
+    20212,     -- moneda terreno
+    20212,     -- moneda construccion
     29766.28,  -- monto UF
     20231,     -- moneda giro
     1,         -- procesa solo SNE

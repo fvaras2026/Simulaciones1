@@ -23,7 +23,7 @@ ignore 1 rows
        tipo_moneda_construccion, 
        -- tipo_moneda_terreno, (en version 2.0 no esta en el export)
        monto_uf, 
-       semestre_uf, 
+       @semestre_moneda, 
        moneda_giro, 
        procesa_solo_setup, 
        procesa_solo_sne, 
@@ -35,6 +35,8 @@ ignore 1 rows
        calcula_cuota_comparacion, 
        @ano_depreciacion
 ) set avaluo_exencion_total = nullif(trim(@avaluo_exencion_total), ''),
-      ano_depreciacion = nullif(trim(@ano_depreciacion), '');
+      ano_depreciacion = nullif(trim(@ano_depreciacion), ''),
+      moneda_terreno = @semestre_moneda,
+      moneda_construccion = @semestre_moneda;
 
 commit;
