@@ -89,7 +89,7 @@ begin
            lin.factor_guia_comercial,
            lic.factor_otros,
 
-           case when s.tipo_moneda_terreno = 'UF' then cal.valor_uf * s.monto_uf else cal.valor_pesos end
+           case when s.tipo_moneda_construccion = 'UF' then cal.valor_uf * s.monto_uf else cal.valor_pesos end
                * coalesce(s.factor_construccion, 1)
              as valor_unitario
 
@@ -108,9 +108,7 @@ begin
            and pre.cod_comuna = p_cod_comuna 
 
       join av30_param_construccion.calidad cal
-            on cal.id_proceso = p_id_proceso
-           -- por ahora la calidad se toma desde catastro,
-           -- en adelante podria ser desde parametros (linea) 
+            on cal.id_proceso = s.id
            and cal.cod_clase = lic.cod_clase
            and cal.calidad = lic.calidad
 
@@ -187,7 +185,7 @@ begin
       left join av30_general.cambio_moneda camd -- ajuste hacia atras
             on camd.moneda1 = e.moneda
            and camd.moneda2 = s.moneda_construccion
-           
+
      where s.id = p_id_proceso;
 
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_avaluo_construccion');

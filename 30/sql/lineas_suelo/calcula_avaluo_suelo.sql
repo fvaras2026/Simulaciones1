@@ -113,7 +113,7 @@ begin
 
            -- valor unitario
            lsl.valor_unitario
-           * case when s.tipo_moneda_suelo = 'UF' then s.monto_uf / 2.0 else 1 end
+           * case when s.tipo_moneda_terreno = 'UF' then s.monto_uf / 2.0 else 1 end
            * coalesce(cam.factor_actualizacion, 1)
            / coalesce(camd.factor_actualizacion, 1),
 
@@ -126,7 +126,7 @@ begin
            */
            round(
                lsl.valor_unitario
-               * case when s.tipo_moneda_suelo = 'UF' then s.monto_uf / 2.0 else 1 end
+               * case when s.tipo_moneda_terreno = 'UF' then s.monto_uf / 2.0 else 1 end
                * coalesce(cam.factor_actualizacion, 1)
                / coalesce(camd.factor_actualizacion, 1))
            * lic.superficie

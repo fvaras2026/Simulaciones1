@@ -83,7 +83,7 @@ create table linea_suelo (
     -- factores suelo
     factor_rebaja_camino decimal(5,2),
 
-    valor_unitario decimal(10,0) not null,
+    valor_unitario decimal(10,2) not null,
 
     primary key (id_proceso, rol, num_linea)
 );
@@ -102,7 +102,7 @@ create table linea_terreno (
     factor_guia_terreno decimal(5,2),
     factor_superficie decimal(5,2),
 
-    valor_unitario decimal(10,0) not null,
+    valor_unitario decimal(10,2) not null,
 
     primary key (id_proceso, rol, num_linea)
 );
@@ -120,7 +120,7 @@ create table linea_construccion (
     factor_guia_comercial decimal(6,2),
     factor_otros decimal(6,2),
 
-    valor_unitario decimal(10,0) not null,
+    valor_unitario decimal(10,2) not null,
 
     primary key (id_proceso, rol, num_linea)
 );
