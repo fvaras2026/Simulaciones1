@@ -89,11 +89,16 @@ begin
            lin.factor_guia_comercial,
            lic.factor_otros,
 
-           case when s.tipo_moneda_construccion = 'UF' then cal.valor_uf * s.monto_uf else cal.valor_pesos end
-               * coalesce(s.factor_construccion, 1)
-             as valor_unitario
+           round(round(
+               case when s.tipo_moneda_construccion = 'UF' then cal.valor_uf * s.monto_uf else cal.valor_pesos end
+               * coalesce(s.factor_construccion, 1))
+             * coalesce(cam.factor_actualizacion, 1)    -- ajuste hacia adelante
+             / coalesce(camd.factor_actualizacion, 1))  -- ajuste hacia atras
+           as valor_unitario
 
       from av30_proceso.proceso s
+      join av30_proceso.eac e
+            on e.eac = s.eac  
       join av30_simulacion.linea lin
             on lin.id_proceso = s.id
            and lin.tipo_construccion = 1
@@ -118,6 +123,14 @@ begin
            and fde.tipo = lin.tipo
            and fde.num_linea = lin.num_linea
            and fde.cod_factor = 'DEPRE'
+
+      -- actualizacion valor UF a moneda EAC
+      left join av30_general.cambio_moneda cam
+            on cam.moneda1 = s.moneda_construccion
+           and cam.moneda2 = e.moneda
+      left join av30_general.cambio_moneda camd -- ajuste hacia atras
+            on camd.moneda1 = e.moneda
+           and camd.moneda2 = s.moneda_construccion
 
      where s.id = p_id_proceso;
 
@@ -147,7 +160,6 @@ begin
            -- TODO: revisar truncate, no es consistente con avaluo terreno!
            truncate(
                lco.valor_unitario
-               * case when s.tipo_moneda_construccion = 'UF' then s.monto_uf else 1 end
                * lic.superficie 
                * coalesce(lco.factor_comuna, 1)
                * coalesce(lco.factor_condicion, 1)
@@ -156,8 +168,6 @@ begin
                * coalesce(lco.factor_guia_comercial, 1)
                * coalesce(lco.factor_otros, 1),
                0) 
-           * coalesce(cam.factor_actualizacion, 1)   -- ajuste hacia adelante
-           / coalesce(camd.factor_actualizacion, 1)  -- ajuste hacia atras
 
       from av30_proceso.proceso s
       join av30_proceso.eac e

@@ -49,7 +49,7 @@ begin
            factor_terreno = 1,
            piso_ref = 5,
            exencion_plenos_derechos = 210127,
-           tipo_moneda_construccion = '$',
+           tipo_moneda_construccion = 'UF',
            tipo_moneda_terreno = '$',
            moneda_construccion = 20212,
            moneda_terreno = 20212,
@@ -57,9 +57,10 @@ begin
            monto_uf = 29766.28,
            usa_datos_catastro = 0,
            calcula_factor_frente_fondo = 0,
-           calcula_factor_rebaja_camino = 1,
+           calcula_factor_rebaja_camino = 0,
            calcula_contribuciones = 1,
-           calcula_cuota_comparacion = 1
+           calcula_cuota_comparacion = 1,
+           ano_depreciacion = null
      where id = -1;
 end;
 //

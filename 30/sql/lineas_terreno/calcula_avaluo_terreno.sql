@@ -146,7 +146,7 @@ begin
            / coalesce(camd.factor_actualizacion, 1), -- ajuste hacia atras
            round(
                lit.valor_unitario
-               * case when s.tipo_moneda_construccion = 'UF' then s.monto_uf else 1 end
+               * case when s.tipo_moneda_terreno = 'UF' then s.monto_uf else 1 end
                * lic.superficie 
                * coalesce(lit.factor_guia_terreno, 1)
                * coalesce(lit.factor_corrector_terreno, 1)
