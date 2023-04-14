@@ -125,6 +125,9 @@ create table linea_construccion (
     primary key (id_proceso, rol, num_linea)
 );
 
+alter table av30_simulacion.linea_avaluo
+    add avaluo decimal(20,0);
+
 create table linea_avaluo (
     id_proceso mediumint not null,
     rol varchar(15) not null,
@@ -134,16 +137,8 @@ create table linea_avaluo (
 
     -- avaluo
     valor_unitario decimal(10,0) not null,
-    avaluo_calc decimal(20,0) not null, -- valor_unitario * superficie * factores
     factor_actualizacion decimal(7,6),
-    avaluo_ajustado decimal(20,0) as (round(avaluo_calc * coalesce(factor_actualizacion, 1))),
-    avaluo_ext decimal(20,0),
-    avaluo decimal(20,0) as (coalesce(avaluo_ext, avaluo_ajustado)),
-    
-    -- pruebas
-    valor_unitario2 decimal(10,0) as (valor_unitario * factor_actualizacion),
-    avaluo2 decimal(20,0) as (valor_unitario2 * superficie),
-    avaluo3 decimal(20,0) as (valor_unitario * superficie * factor_actualizacion),
+    avaluo decimal(20,0) not null,
 
     primary key (id_proceso, rol, tipo, num_linea)
 );
@@ -154,7 +149,6 @@ alter table linea_avaluo
     add num_predio_cnp varchar(5) as (substr(rol, 11, 5)),
     add tipo_construccion decimal(1,0) as (case when tipo = 'CO' then 1 else 0 end), 
     add tipo_terreno decimal(1,0) as (case when tipo in ('TA','TN') then 1 else 0 end),
-    -- add tipo_suelo decimal(1,0) as (case when tipo = 'SL' then 1 else 0 end);
     add tipo_suelo decimal(1,0) as (tipo_terreno);
 
 -- create foreign keys

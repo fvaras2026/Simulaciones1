@@ -191,12 +191,12 @@ begin
             call calcula_cuota_semestral(p_id_proceso, l_cod_comuna);
         end if;
 
-/*
+        /*
         -- completa informacion de predios para reportes SAS
         call registra_ah_predios_comuna(         p_id_proceso, l_cod_comuna);
         call registra_factores_predios_comuna(   p_id_proceso, l_cod_comuna);
         call registra_bien_comun_predios_comuna( p_id_proceso, l_cod_comuna);
-*/
+        */
 
         call cierra_tarea(p_id_proceso, l_cod_comuna, 'reav_procesa, calculo contribuciones comuna');
         commit;

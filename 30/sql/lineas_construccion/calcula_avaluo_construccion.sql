@@ -130,8 +130,9 @@ begin
 
            -- avaluo
            valor_unitario,
-           avaluo_calc,
-           factor_actualizacion)
+           -- avaluo_calc,
+           factor_actualizacion,
+           avaluo)
 
     select s.id,
            lin.rol,
@@ -141,9 +142,12 @@ begin
 
            -- avaluo
            lco.valor_unitario,
+           coalesce(cam.factor_actualizacion, 1)     -- ajuste hacia adelante
+           / coalesce(camd.factor_actualizacion, 1), -- ajuste hacia atras
            -- TODO: revisar truncate, no es consistente con avaluo terreno!
            truncate(
                lco.valor_unitario
+               * case when s.tipo_moneda_construccion = 'UF' then s.monto_uf else 1 end
                * lic.superficie 
                * coalesce(lco.factor_comuna, 1)
                * coalesce(lco.factor_condicion, 1)
@@ -151,12 +155,9 @@ begin
                * coalesce(lco.factor_depreciacion, 1)
                * coalesce(lco.factor_guia_comercial, 1)
                * coalesce(lco.factor_otros, 1),
-               0) as avaluo_calc,
-
-           case when camd.factor_actualizacion is not null 
-                then 1 / camd.factor_actualizacion  -- ajuste hacia atras
-                else cam.factor_actualizacion       -- ajuste hacia adelante
-	       end as factor_actualizacion
+               0) 
+           * coalesce(cam.factor_actualizacion, 1)   -- ajuste hacia adelante
+           / coalesce(camd.factor_actualizacion, 1)  -- ajuste hacia atras
 
       from av30_proceso.proceso s
       join av30_proceso.eac e

@@ -102,8 +102,9 @@ begin
 
            -- avaluo
            valor_unitario,
-           avaluo_calc,
-           factor_actualizacion)
+           -- avaluo_calc,
+           factor_actualizacion,
+           avaluo)
 
     select s.id,
            lin.rol,
@@ -117,25 +118,18 @@ begin
            * coalesce(cam.factor_actualizacion, 1)
            / coalesce(camd.factor_actualizacion, 1),
 
+           -- factor actualizacion
+           coalesce(cam.factor_actualizacion, 1)     -- ajuste hacia adelante
+           / coalesce(camd.factor_actualizacion, 1), -- ajuste hacia atras
+           
            -- avaluo
-           /*           
-           round(
-               lsl.valor_unitario
-               * lic.superficie 
-               * coalesce(lsl.factor_rebaja_camino, 1)) as avaluo_calc,
-           */
            round(
                lsl.valor_unitario
                * case when s.tipo_moneda_terreno = 'UF' then s.monto_uf / 2.0 else 1 end
                * coalesce(cam.factor_actualizacion, 1)
                / coalesce(camd.factor_actualizacion, 1))
            * lic.superficie
-           * coalesce(lsl.factor_rebaja_camino, 1) as avaluo_calc,
-
-           case when camd.factor_actualizacion is not null 
-                then 1 / camd.factor_actualizacion  -- ajuste hacia atras
-                else cam.factor_actualizacion       -- ajuste hacia adelante
-	       end as factor_actualizacion
+           * coalesce(lsl.factor_rebaja_camino, 1)
 
       from av30_proceso.proceso s
       join av30_proceso.eac e
