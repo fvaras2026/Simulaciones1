@@ -151,8 +151,6 @@ begin
                * coalesce(lit.factor_guia_terreno, 1)
                * coalesce(lit.factor_corrector_terreno, 1)
                )
-           * coalesce(cam.factor_actualizacion, 1)   -- ajuste hacia adelante
-           / coalesce(camd.factor_actualizacion, 1)  -- ajuste hacia atras
 
       from av30_proceso.proceso s
       join av30_proceso.eac e

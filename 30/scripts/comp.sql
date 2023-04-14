@@ -42,3 +42,4 @@ source sql/reavaluo/reav_ins_predios.sql;
 source sql/reavaluo/reav_insert.sql;
 source sql/reavaluo/reav_main.sql;
 source sql/reavaluo/reav_procesa.sql;
+source sql/reavaluo/reav_setup.sql;

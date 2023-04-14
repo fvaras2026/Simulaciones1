@@ -11,10 +11,12 @@ create function get_id_catastro() returns int deterministic
 begin
     declare l_id_proceso int;
     
-    select max(id)
+    select max(p.id)
       into l_id_proceso
-      from av30_proceso.proceso
-     where tipo = 'catastro';
+      from av30_proceso.proceso p
+      join avaluo30.eac_operacion e
+            on e.eac = p.eac
+     where p.tipo = 'catastro';
 
     return l_id_proceso;
 end;
