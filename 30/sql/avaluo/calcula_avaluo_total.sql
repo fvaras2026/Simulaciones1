@@ -81,7 +81,12 @@ begin
            avp.num_partes,
            coalesce(avl.avaluo_suelo, 0),
            coalesce(avl.avaluo_terreno, 0),
-           coalesce(avl.avaluo_construccion, 0),
+           coalesce(avl.avaluo_construccion_no_patronal, 0)
+           + greatest(coalesce(avl.avaluo_construccion_patronal, 0)
+                      - coalesce(s.beneficio_casa_patronal, 0)
+                        * coalesce(cam.factor_actualizacion, 1)   -- ajuste hacia adelante
+                        / coalesce(camd.factor_actualizacion, 1), -- ajuste hacia atras
+                      0),
            avp.avaluo_suelo,
            avp.avaluo_terreno,
            avp.avaluo_construccion,
@@ -91,12 +96,19 @@ begin
 
            coalesce(avl.avaluo_suelo, 0)
            + coalesce(avl.avaluo_terreno, 0)
-           + coalesce(avl.avaluo_construccion, 0)
+           + coalesce(avl.avaluo_construccion_no_patronal, 0)
+           + greatest(coalesce(avl.avaluo_construccion_patronal, 0)
+                      - coalesce(s.beneficio_casa_patronal, 0)
+                        * coalesce(cam.factor_actualizacion, 1)   -- ajuste hacia adelante
+                        / coalesce(camd.factor_actualizacion, 1), -- ajuste hacia atras
+                      0)
            + coalesce(p.avaluo_global, 0) * coalesce(e.factor_avaluo_global, 1)
            + coalesce(avb.avaluo, 0)
            + coalesce(avp.avaluo, 0)
            
       from av30_proceso.proceso s
+      join av30_proceso.eac
+            on eac.eac = s.eac  
       join av30_catastro.predio p
             on p.id_proceso = s.id_catastro
            and p.cod_comuna = p_cod_comuna
@@ -116,6 +128,15 @@ begin
       left join av30_simulacion.predio_avaluo_partes avp
             on avp.id_proceso = s.id
            and avp.rol = p.rol
+
+      -- actualizacion valor UF a moneda EAC
+      left join av30_general.cambio_moneda cam
+            on cam.moneda1 = s.moneda_construccion
+           and cam.moneda2 = eac.moneda
+      left join av30_general.cambio_moneda camd -- ajuste hacia atras
+            on camd.moneda1 = eac.moneda
+           and camd.moneda2 = s.moneda_construccion
+
      where s.id = p_id_proceso
      group by s.id,
            pp.rol;

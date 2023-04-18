@@ -63,8 +63,19 @@ begin
     select s.id,
            pp.rol,
            count(*),
-           sum(truncate(b.avaluo * c.factor_prorrateo, 0))
+           sum(truncate(c.factor_prorrateo *
+                        (coalesce(b.avaluo_suelo, 0)
+                         + coalesce(b.avaluo_terreno, 0)
+                         + coalesce(b.avaluo_construccion_no_patronal, 0)
+                         + greatest(coalesce(b.avaluo_construccion_patronal, 0)
+                                    - coalesce(s.beneficio_casa_patronal, 0)
+                                      * coalesce(cam.factor_actualizacion, 1)   -- ajuste hacia adelante
+                                      / coalesce(camd.factor_actualizacion, 1), -- ajuste hacia atras
+                                    0)),
+                        0))
       from av30_proceso.proceso s
+      join av30_proceso.eac e
+            on e.eac = s.eac  
       join av30_catastro.predio pp
             on pp.id_proceso = s.id_catastro
            and pp.cod_comuna = p_cod_comuna
@@ -77,6 +88,15 @@ begin
             on b.id_proceso = s.id
            and b.rol = c.rol_bien_comun
            and b.tipo = 'BC'
+
+      -- actualizacion valor UF a moneda EAC
+      left join av30_general.cambio_moneda cam
+            on cam.moneda1 = s.moneda_construccion
+           and cam.moneda2 = e.moneda
+      left join av30_general.cambio_moneda camd -- ajuste hacia atras
+            on camd.moneda1 = e.moneda
+           and camd.moneda2 = s.moneda_construccion
+
      where s.id = p_id_proceso
      group by s.id,
            pp.rol;

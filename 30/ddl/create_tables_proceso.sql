@@ -92,6 +92,7 @@ create table proceso (
     ano_depreciacion decimal(4,0),
     avaluo_total_anterior decimal(20,0),
     avaluo_total decimal(20,0),
+    beneficio_casa_patronal decimal(20,0),
     exencion_plenos_derechos decimal(20,0), -- monto para exencion total (plenos derechos), ley 17.235
     tipo_moneda_construccion varchar(2) not null, -- '$', 'UF'
     tipo_moneda_terreno varchar(2) not null, -- '$', 'UF'

@@ -85,22 +85,34 @@ begin
            num_lineas_construccion,
            avaluo_suelo,
            avaluo_terreno,
-           avaluo_construccion)
+           avaluo_construccion_patronal,
+           avaluo_construccion_no_patronal)
     select p.id_proceso,
            p.rol,
            p.tipo,
            coalesce(sum(case when l.tipo_suelo        = 1 then 1 else 0 end), 0) num_lineas_suelo,
            coalesce(sum(case when l.tipo_terreno      = 1 then 1 else 0 end), 0) num_lineas_terreno,
            coalesce(sum(case when l.tipo_construccion = 1 then 1 else 0 end), 0) num_lineas_construccion,
-           coalesce(sum(case when p_procesa_suelo   = 1 and l.tipo_suelo   = 1 then l.avaluo else 0 end), 0) avaluo_suelo,
-           coalesce(sum(case when p_procesa_terreno = 1 and l.tipo_terreno = 1 then l.avaluo else 0 end), 0) avaluo_terreno,
-           coalesce(sum(case when l.tipo_construccion = 1 then l.avaluo else 0 end), 0) avaluo_construccion
-      from av30_simulacion.predio p 
+           coalesce(sum(case when p_procesa_suelo   = 1 and l.tipo_suelo   = 1 then l.avaluo else 0 end), 0) av_suelo,
+           coalesce(sum(case when p_procesa_terreno = 1 and l.tipo_terreno = 1 then l.avaluo else 0 end), 0) av_terreno,
+           coalesce(sum(case when l.tipo_construccion = 1 and lc.cod_destino = 'P' then l.avaluo else 0 end), 0) av_const_pat,
+           coalesce(sum(case when l.tipo_construccion = 1 and coalesce(lc.cod_destino, '-') <> 'P' then l.avaluo else 0 end), 0) av_const_no_pat
+      from av30_proceso.proceso s
+      join av30_simulacion.predio p
+            on p.id_proceso = s.id
+      join av30_catastro.predio pc
+            on pc.id_proceso = s.id_catastro
+           and pc.rol = p.rol
+           and pc.cod_comuna = p_cod_comuna
+      join av30_catastro.linea lc
+            on lc.id_proceso = s.id_catastro
+           and lc.rol = p.rol
       join av30_simulacion.linea_avaluo l
             on l.id_proceso = p.id_proceso
            and l.rol = p.rol
-     where p.id_proceso = p_id_proceso
-       and p.cod_comuna = p_cod_comuna
+           and l.tipo = lc.tipo
+           and l.num_linea = lc.num_linea
+     where s.id = p_id_proceso
      group by p.id_proceso,
            p.rol,
            p.tipo;
