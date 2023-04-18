@@ -55,11 +55,13 @@ begin
            id_proceso,
            rol,
            num_partes,
+           avaluo_suelo,
            avaluo_terreno,
            avaluo_construccion)
     select s.id,
            pp.rol,
            count(*),
+           sum(av.avaluo_suelo),
            sum(av.avaluo_terreno),
            sum(av.avaluo_construccion)
       from av30_proceso.proceso s

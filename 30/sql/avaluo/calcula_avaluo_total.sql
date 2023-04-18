@@ -55,12 +55,15 @@ begin
            id_proceso,
            rol,
            tipo,
+           num_lineas_suelo,
            num_lineas_terreno,
            num_lineas_construccion,
            num_bienes_comunes,
            num_partes,
+           avaluo_lineas_suelo,
            avaluo_lineas_terreno,
            avaluo_lineas_construccion,
+           avaluo_partes_suelo,
            avaluo_partes_terreno,
            avaluo_partes_construccion,
            avaluo_bienes_comunes,
@@ -71,19 +74,23 @@ begin
     select s.id,
            p.rol,
            p.tipo,
+           coalesce(avl.num_lineas_suelo, 0),
            coalesce(avl.num_lineas_terreno, 0),
            coalesce(avl.num_lineas_construccion, 0),
            avb.num_bienes_comunes,
            avp.num_partes,
+           coalesce(avl.avaluo_suelo, 0),
            coalesce(avl.avaluo_terreno, 0),
            coalesce(avl.avaluo_construccion, 0),
+           avp.avaluo_suelo,
            avp.avaluo_terreno,
            avp.avaluo_construccion,
            avb.avaluo,
            p.avaluo_global,
            e.factor_avaluo_global,
 
-           coalesce(avl.avaluo_terreno, 0)
+           coalesce(avl.avaluo_suelo, 0)
+           + coalesce(avl.avaluo_terreno, 0)
            + coalesce(avl.avaluo_construccion, 0)
            + coalesce(p.avaluo_global, 0) * coalesce(e.factor_avaluo_global, 1)
            + coalesce(avb.avaluo, 0)

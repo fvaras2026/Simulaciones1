@@ -31,8 +31,40 @@ begin
            calcula_factor_frente_fondo = 0,
            calcula_factor_rebaja_camino = 1,
            calcula_contribuciones = 0,
-           calcula_cuota_comparacion = 0
+           calcula_cuota_comparacion = 0,
+           ano_depreciacion = null
      where id = -1;
+
+    update av30_param_construccion.clase
+       set depreciacion = 1.5
+     where id_proceso = -1
+       and cod_clase = 'G';
+
+    delete from av30_param_construccion.calidad
+     where id_proceso = -1;
+
+    insert into av30_param_construccion.calidad(
+           id_proceso,
+           cod_clase,
+           calidad,
+           valor_uf,
+           valor_pesos,
+           descripcion
+    )
+    select -1, -- id_proceso
+           c.cod_clase,
+           c.calidad,
+           c.valor_uf,
+           c.valor_pesos,
+           c.descripcion
+      from av30_proceso.proceso p
+      join av30_param_construccion.calidad c
+            on c.id_proceso = p.id
+     where p.eac = '13'
+       and p.tipo = 'parametros';
+
+    delete from av30_param_construccion.grupo_comunas
+     where id_proceso = -1;
 end;
 //
 
@@ -62,7 +94,54 @@ begin
            calcula_cuota_comparacion = 1,
            ano_depreciacion = null
      where id = -1;
+
+    update av30_param_construccion.clase
+       set depreciacion = 1.0
+     where id_proceso = -1
+       and cod_clase = 'G';
+
+    -- pendiente calidad!
+    
+    delete from av30_param_construccion.grupo_comunas
+     where id_proceso = -1;
+
+    insert into av30_param_construccion.grupo_comunas(cod_grupo_comunas, factor) values('02', 0.9);
+    insert into av30_param_construccion.grupo_comunas(cod_grupo_comunas, factor) values('03', 0.8);
+    insert into av30_param_construccion.grupo_comunas(cod_grupo_comunas, factor) values('04', 0.7);
 end;
 //
+
+/*
+-- verificaciones:
+
+select c2.cod_clase,
+       c2.depreciacion,
+       c3.depreciacion,
+       c2.max_depreciacion,
+       c3.max_depreciacion
+  -- from avaluo20.clase c2
+  from av30_param_construccion.clase c2
+  join av30_param_construccion.clase c3
+        on c3.id_proceso = -1
+       and c3.cod_clase = c2.cod_clase
+ -- where c2.id_proceso = 533
+ where c2.id_proceso = 179
+   and c2.depreciacion <> c3.depreciacion;
+
+select t.id_proceso,
+       t.cod_clase,
+       t.calidad,
+       d.valor_pesos,
+       t.valor_uf,
+       d.valor_pesos,
+       t.valor_pesos
+  from av30_param_construccion.calidad t
+  join av30_param_construccion.calidad d
+        on d.id_proceso = -1
+       and d.cod_clase = t.cod_clase
+       and d.calidad = t.calidad
+       and d.valor_pesos <> t.valor_pesos
+ where t.id_proceso = 179;
+*/
 
 delimiter ;

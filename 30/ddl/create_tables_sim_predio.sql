@@ -61,9 +61,10 @@ create table predio_avaluo_partes (
     id_proceso mediumint not null,
     rol varchar(15) not null,        -- rol cnp
     num_partes mediumint not null,
+    avaluo_suelo decimal(20,0) not null,
     avaluo_terreno decimal(20,0) not null,
     avaluo_construccion decimal(20,0) not null,
-    avaluo decimal(20,0) as (avaluo_terreno + avaluo_construccion),
+    avaluo decimal(20,0) as (avaluo_suelo + avaluo_terreno + avaluo_construccion),
     primary key (id_proceso, rol)
 );
 
