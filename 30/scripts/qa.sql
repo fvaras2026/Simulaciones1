@@ -18,7 +18,7 @@ select s.id,
        l.num_linea,
        l.sector,
        l.cod_clase,
-       a.avaluo - l.avaluo,
+       a._avaluo_base - l.avaluo,
        'diferencia debida presumiblemente a valor_suelo'
   from v_ultima_simulacion s
   join av30_simulacion.linea_avaluo a
@@ -36,7 +36,46 @@ select s.id,
   join av30_catastro.predio p
         on p.id_proceso = s.id_catastro
        and p.rol = a.rol
- where round(a.avaluo / l.avaluo, 4) <> 1;
+ where round(a._avaluo_base / l.avaluo, 4) <> 1;
+
+-- diferencias en construccion:
+-- falta insertar, omitimos por ahora porque las diferencias son menores (redondeo)
+select l.rol,
+       l.num_linea,
+       c.superficie,
+       cal.valor_pesos,
+       coalesce(cam.factor_actualizacion, 1) / coalesce(camd.factor_actualizacion, 1) as ipc,
+       l.factor_condicion,
+       l.factor_depreciacion,
+       c.avaluo av_cat,
+       a.avaluo av_sim
+  from v_ultima_simulacion s
+  join av30_proceso.eac e
+        on e.eac = s.eac  
+  join av30_simulacion.linea_construccion l
+        on l.id_proceso = s.id
+  join av30_simulacion.linea_avaluo a
+        on a.id_proceso = s.id
+       and a.rol = l.rol
+       and a.tipo_construccion = 1
+       and a.num_linea = l.num_linea
+  join av30_catastro.linea c
+        on c.id_proceso = s.id_catastro
+       and c.rol = l.rol
+       and c.tipo = a.tipo
+       and c.num_linea = l.num_linea
+  join av30_param_construccion.calidad cal
+        on cal.id_proceso = s.id
+       and cal.cod_clase = c.cod_clase
+       and cal.calidad = c.calidad
+  left join av30_general.cambio_moneda cam
+        on cam.moneda1 = s.moneda_construccion
+       and cam.moneda2 = e.moneda
+  left join av30_general.cambio_moneda camd -- ajuste hacia atras
+        on camd.moneda1 = e.moneda
+       and camd.moneda2 = s.moneda_construccion
+ where c.avaluo <> a.avaluo
+ order by abs(c.avaluo - a.avaluo) desc, 1;
 
 -- diferencias en avaluo predio:
 select round(a.avaluo / c.avaluo, 4),
@@ -53,3 +92,59 @@ select round(a.avaluo / c.avaluo, 4),
  -- where not round(a.avaluo / c.avaluo, 4) between 0.9 and 1.1
  group by 1
  order by 2 desc, 1;
+
+-- unica diferencia relevante encontrada
+insert into avaluo30.diferencia(
+    id_proceso,
+    rol,
+    tipo,
+    cod_comuna,
+    monto_diferencia,
+    situacion)
+select s.id,
+       p.rol,
+       p.tipo,
+       p.cod_comuna,
+       a.avaluo - p.avaluo,
+       'diferencia en avaluo predio'
+  from v_ultima_simulacion s
+  join av30_catastro.predio p
+        on p.id_proceso = s.id_catastro
+       and p.rol = '092150030600771'
+  join av30_simulacion.predio_avaluo a
+        on a.id_proceso = s.id
+       and a.rol = p.rol;
+
+-- diferencias en avaluo exento:
+select round(a.avaluo_exento / c.avaluo_exento, 4),
+       count(*)
+  from v_ultima_simulacion s
+  join av30_catastro.predio c
+        on c.id_proceso = s.id_catastro
+  join av30_simulacion.predio_avaluo_exento a
+        on a.id_proceso = s.id
+       and a.rol = c.rol
+  left join avaluo30.diferencia d
+        on d.rol = c.rol
+ where d.rol is null
+ -- where not round(a.avaluo / c.avaluo, 4) between 0.9 and 1.1
+ group by 1
+ order by 2 desc, 1;
+
+select p.rol,
+       p.avaluo av_catastro,
+       a.avaluo av_simulacion,
+       p.avaluo_exento av_ex_catastro,
+       e.avaluo_exento av_ex_simulacion
+  from v_ultima_simulacion s
+  join av30_catastro.predio p
+        on p.id_proceso = s.id_catastro
+  join av30_simulacion.predio_avaluo a
+        on a.id_proceso = s.id
+       and a.rol = p.rol
+  join av30_simulacion.predio_avaluo_exento e
+        on e.id_proceso = s.id
+       and e.rol = p.rol
+ where round(a.avaluo / p.avaluo, 4) = 0.5
+ group by 1
+ order by 1;

@@ -104,7 +104,8 @@ begin
            valor_unitario,
            -- avaluo_calc,
            factor_actualizacion,
-           avaluo)
+           avaluo,
+           _avaluo_base) -- avaluo sin factor, para comparar con catastro
 
     select s.id,
            lin.rol,
@@ -129,7 +130,15 @@ begin
                * coalesce(cam.factor_actualizacion, 1)
                / coalesce(camd.factor_actualizacion, 1))
            * lic.superficie
-           * coalesce(lsl.factor_rebaja_camino, 1)
+           * coalesce(lsl.factor_rebaja_camino, 1),
+
+           -- _avaluo_base (sin factor rebaja camino, para comparar con catastro)
+           round(
+               lsl.valor_unitario
+               * case when s.tipo_moneda_terreno = 'UF' then s.monto_uf / 2.0 else 1 end
+               * coalesce(cam.factor_actualizacion, 1)
+               / coalesce(camd.factor_actualizacion, 1))
+           * lic.superficie
 
       from av30_proceso.proceso s
       join av30_proceso.eac e
