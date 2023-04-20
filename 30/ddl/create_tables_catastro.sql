@@ -51,6 +51,7 @@ create table linea (
     cod_destino_predio varchar(5),
     cod_destino varchar(5),
     superficie decimal(11,2),
+    cod_exencion varchar(5),
 
     -- datos linea construccion    
     ano_construccion decimal(4,0),
