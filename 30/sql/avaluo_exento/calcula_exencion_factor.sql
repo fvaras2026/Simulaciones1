@@ -90,7 +90,7 @@ begin
     select s.id,
            p.rol,
            p.avaluo,
-           min(pf.factor_exencion)
+           max(pf.factor_exencion)
       from av30_proceso.proceso s
       join av30_catastro.predio p0
             on p0.id_proceso = s.id_catastro

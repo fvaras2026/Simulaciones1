@@ -131,11 +131,14 @@ select round(a.avaluo_exento / c.avaluo_exento, 4),
  group by 1
  order by 2 desc, 1;
 
+select p.*
+  from (
 select p.rol,
        p.avaluo av_catastro,
        a.avaluo av_simulacion,
        p.avaluo_exento av_ex_catastro,
-       e.avaluo_exento av_ex_simulacion
+       e.avaluo_exento av_ex_simulacion,
+       round(e.avaluo_exento / p.avaluo_exento, 4) r
   from v_ultima_simulacion s
   join av30_catastro.predio p
         on p.id_proceso = s.id_catastro
@@ -145,6 +148,9 @@ select p.rol,
   join av30_simulacion.predio_avaluo_exento e
         on e.id_proceso = s.id
        and e.rol = p.rol
- where round(a.avaluo / p.avaluo, 4) = 0.5
- group by 1
- order by 1;
+  left join avaluo30.diferencia d
+        on d.rol = p.rol
+ where d.rol is null
+   and round(e.avaluo_exento / p.avaluo_exento, 4) not between 0.9 and 1.1
+) p
+ order by p.rol;

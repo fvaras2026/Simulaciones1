@@ -19,7 +19,7 @@ drop table if exists av30_simulacion.prueba cascade;
 
 -- create tables
 
-create table predio (
+create table av30_simulacion.predio (
     id_proceso mediumint not null,
     rol varchar(15) not null,        -- rol cnp
     tipo varchar(5) not null,
@@ -28,14 +28,14 @@ create table predio (
     primary key (id_proceso, rol)
 );
 
-alter table predio
+alter table av30_simulacion.predio
     add cod_comuna_cnp varchar(5) as (substr(rol, 1, 5)),
     add manzana_cnp varchar(5) as (substr(rol, 6, 5)),
     add num_predio_cnp varchar(5) as (substr(rol, 11, 5));
 
-alter table predio add index idx_prd_cmn(id_proceso, cod_comuna);
+alter table av30_simulacion.predio add index idx_prd_cmn(id_proceso, cod_comuna);
 
-create table predio_avaluo_lineas (
+create table av30_simulacion.predio_avaluo_lineas (
     id_proceso mediumint not null,
     rol varchar(15) not null,        -- rol cnp
     tipo varchar(5) not null,
@@ -51,7 +51,7 @@ create table predio_avaluo_lineas (
     primary key (id_proceso, rol)
 );
 
-create table predio_avaluo_bc (
+create table av30_simulacion.predio_avaluo_bc (
     id_proceso mediumint not null,
     rol varchar(15) not null,        -- rol cnp
     num_bienes_comunes mediumint not null,
@@ -59,7 +59,7 @@ create table predio_avaluo_bc (
     primary key (id_proceso, rol)
 );
 
-create table predio_avaluo_partes (
+create table av30_simulacion.predio_avaluo_partes (
     id_proceso mediumint not null,
     rol varchar(15) not null,        -- rol cnp
     num_partes mediumint not null,
@@ -70,7 +70,7 @@ create table predio_avaluo_partes (
     primary key (id_proceso, rol)
 );
 
-create table predio_avaluo (
+create table av30_simulacion.predio_avaluo (
     id_proceso mediumint not null,
     rol varchar(15) not null,        -- rol cnp
     tipo varchar(5) not null,
@@ -100,7 +100,7 @@ create table predio_avaluo (
     primary key (id_proceso, rol)
 );
 
-create table predio_exencion_factores (
+create table av30_simulacion.predio_exencion_factores (
     id_proceso mediumint not null,
     rol varchar(15) not null,        -- rol cnp
     cod_exencion varchar(5) not null,
@@ -108,9 +108,9 @@ create table predio_exencion_factores (
     factor_exencion decimal(10,6)
 );
 
-alter table predio_exencion_factores add index idx_pef(id_proceso, rol);
+alter table av30_simulacion.predio_exencion_factores add index idx_pef(id_proceso, rol);
 
-create table predio_exencion_factor (
+create table av30_simulacion.predio_exencion_factor (
     id_proceso mediumint not null,
     rol varchar(15) not null,        -- rol cnp
     avaluo decimal(20,0) not null,
@@ -120,7 +120,28 @@ create table predio_exencion_factor (
     primary key (id_proceso, rol)
 );
 
-create table predio_exencion_comuna (
+create table av30_simulacion.predio_exencion_lineas (
+    id_proceso mediumint not null,
+    rol varchar(15) not null,        -- rol cnp
+    tipo varchar(5) not null,
+    num_linea decimal(4,0) not null,
+
+    avaluo decimal(20,0) not null,
+    cod_exencion varchar(5) not null,
+    factor_exencion decimal(10,6),
+    avaluo_exento decimal(20,0) as (
+        factor_exencion * avaluo),
+    primary key (id_proceso, rol, tipo, num_linea)
+);
+
+create table av30_simulacion.predio_exencion_linea (
+    id_proceso mediumint not null,
+    rol varchar(15) not null,        -- rol cnp
+    avaluo_exento decimal(20,0) not null,
+    primary key (id_proceso, rol)
+);
+
+create table av30_simulacion.predio_exencion_comuna (
     id_proceso mediumint not null,
     rol varchar(15) not null,        -- rol cnp
     avaluo decimal(20,0) not null,
@@ -131,7 +152,7 @@ create table predio_exencion_comuna (
     primary key (id_proceso, rol)
 );
 
-create table predio_exencion_destino (
+create table av30_simulacion.predio_exencion_destino (
     id_proceso mediumint not null,
     rol varchar(15) not null,        -- rol cnp
     avaluo decimal(20,0) not null,
@@ -142,7 +163,7 @@ create table predio_exencion_destino (
     primary key (id_proceso, rol)
 );
 
-create table predio_exencion_partes (
+create table av30_simulacion.predio_exencion_partes (
     id_proceso mediumint not null,
     rol varchar(15) not null,        -- rol cnp
     avaluo decimal(20,0) not null,
@@ -150,7 +171,7 @@ create table predio_exencion_partes (
     primary key (id_proceso, rol)
 );
 
-create table predio_exencion_plena (
+create table av30_simulacion.predio_exencion_plena (
     id_proceso mediumint not null,
     rol varchar(15) not null,        -- rol cnp
     avaluo decimal(20,0) not null,
@@ -158,10 +179,11 @@ create table predio_exencion_plena (
     primary key (id_proceso, rol)
 );
 
-create table predio_avaluo_exento (
+create table av30_simulacion.predio_avaluo_exento (
     id_proceso mediumint not null,
     rol varchar(15) not null,        -- rol cnp
     avaluo_exento decimal(20,0) not null,
+    avaluo_exento_linea decimal(20,0),
     avaluo_exento_comuna decimal(20,0),
     avaluo_exento_destino decimal(20,0),
     avaluo_exento_factor decimal(20,0),
@@ -170,6 +192,7 @@ create table predio_avaluo_exento (
 
     tipo_avaluo_exento varchar(5) as (
         case avaluo_exento
+             when avaluo_exento_linea           then 'LINEA'
              when avaluo_exento_comuna          then 'COMNA'
              when avaluo_exento_destino         then 'DESTN'
              when avaluo_exento_factor          then 'FACTR'

@@ -54,6 +54,7 @@ begin
            id_proceso,
            rol,
            avaluo_exento,
+           avaluo_exento_linea,
            avaluo_exento_comuna,
            avaluo_exento_destino,
            avaluo_exento_factor,
@@ -64,6 +65,7 @@ begin
            p.rol,
 
            greatest(
+               coalesce(el.avaluo_exento,  0),
                coalesce(ec.avaluo_exento,  0),
                coalesce(ed.avaluo_exento,  0),
                coalesce(ef.avaluo_exento,  0),
@@ -71,6 +73,7 @@ begin
                coalesce(epd.avaluo_exento, 0)
            ),
 
+           el.avaluo_exento,
            ec.avaluo_exento,
            ed.avaluo_exento,
            ef.avaluo_exento,
@@ -83,6 +86,9 @@ begin
       join av30_simulacion.predio_avaluo a
             on a.id_proceso = s.id
            and a.rol = p.rol
+      left join av30_simulacion.predio_exencion_linea el
+            on el.id_proceso = s.id
+           and el.rol = p.rol 
       left join av30_simulacion.predio_exencion_comuna ec
             on ec.id_proceso = s.id
            and ec.rol = p.rol 
