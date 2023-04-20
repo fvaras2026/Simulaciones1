@@ -35,6 +35,7 @@ source sql/proceso/delete_proceso.sql;
 source sql/proceso/duplica_proceso.sql;
 source sql/proceso/insert_parametros.sql;
 source sql/proceso/insert_proceso.sql;
+source sql/proceso/insert_tasas.sql;
 source sql/proceso/select_proceso.sql;
 source sql/proceso/set_eac_operacion.sql;
 source sql/proceso/simulacion.sql;

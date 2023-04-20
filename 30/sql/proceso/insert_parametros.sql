@@ -131,8 +131,11 @@ begin
            and p2.avaluo_desde = p1.avaluo_hasta
      where p1.id_proceso = p_id_proceso
        and p1.es_final = 1 
-       and (p1.avaluo_hasta is null or p1.tasa > 0)                 -- descarta tramo habitacional con tasa 0
-       and (p1.cod_destino is null or p1.avaluo_hasta is not null); -- descarta tramo habitacional max
+       and (p1.avaluo_hasta is null or p1.tasa > 0)
+           -- descarta tramo destino con tasa 0
+       and (coalesce(p1.cod_destino, '_') <> 'H' or p1.avaluo_hasta is not null)
+           -- descarta tramo habitacional max (pq es parte 2 de registro)
+           ;
 
     call cierra_tarea(p_id_proceso, '0', 'insert_parametros_1, insert tasa');
 
