@@ -1,3 +1,8 @@
+-- correccion en codigos de exencion: 20 -> 020
+update av30_catastro.predio_exencion
+   set cod_exencion = concat('0', cod_exencion)
+ where length(cod_exencion) = 2;
+
 -- diferencias por valor suelo (la causa se determino mirando)
 insert into avaluo30.diferencia(
     id_proceso,
