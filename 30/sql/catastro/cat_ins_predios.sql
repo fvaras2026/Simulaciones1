@@ -48,12 +48,6 @@ begin
     
     close l_cur_comuna;
 
-    -- correccion en codigos de exencion: 20 -> 020
-    update av30_catastro.predio_exencion
-       set cod_exencion = concat('0', cod_exencion)
-     where id_proceso = p_id_proceso
-       and length(cod_exencion) = 2;
-
     call cierra_tarea(p_id_proceso, '0', 'cat_ins_predios_pais');
     commit;
 end;

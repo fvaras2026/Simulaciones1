@@ -3,7 +3,9 @@ use avaluo30;
 -- comparacion ultimas simulaciones av20 y av30, para chequear consistencia
 drop view if exists avaluo30.v_check cascade;
 
+drop view if exists avaluo30.v_proceso_export cascade;
 drop view if exists avaluo30.v_proceso_param cascade;
+drop view if exists avaluo30.v_tarea cascade;
 drop view if exists avaluo30.v_ultima_simulacion cascade;
 drop view if exists avaluo30.v_ultimo_catastro cascade;
 
@@ -24,6 +26,17 @@ select s.*
  order by s.id desc 
  limit 1;
 
+create view v_proceso_export as
+select s.*
+  from av30_proceso.proceso s
+  left join avaluo30.proceso_export exp
+        on exp.id_proceso = s.id
+  left join v_ultima_simulacion u
+        on u.id = s.id
+ where exp.id_proceso is not null
+    or (exp.id_proceso is null and u.id is not null);
+
+/*
 create view v_proceso_param as
 select id,
        id_catastro,
@@ -46,6 +59,32 @@ select id,
        calcula_cuota_comparacion,
        ano_depreciacion
   from av30_proceso.proceso;
+*/
+
+create view v_proceso_param as
+select s.id,
+       s.eac,
+       s.nombre,
+       t.tasa,
+       s.factor_terreno ajuste_terreno,
+       s.factor_construccion ajuste_construccion,
+       coalesce(c.moneda1_nombre, nombre_moneda(e.moneda)) moneda_eac,
+       coalesce(c.moneda2_nombre, nombre_moneda(s.moneda_giro)) moneda_giro,
+       coalesce(c.factor_actualizacion, 1.000000) factor_actualizacion
+  from av30_proceso.proceso s
+  join av30_proceso.eac e
+        on e.eac = s.eac
+  left join av30_param_giro.tasa t
+        on t.id_proceso = s.id
+       and t.es_final = 1
+       and t.cod_comuna is null
+       and t.cod_destino is null 
+       and t.avaluo_desde = 0
+       and t.avaluo_hasta is null
+  left join av30_general.cambio_moneda c
+        on c.moneda1 = e.moneda
+       and c.moneda2 = s.moneda_giro
+ order by s.id;
 
 create view v_check as
 select a2.id idp2,

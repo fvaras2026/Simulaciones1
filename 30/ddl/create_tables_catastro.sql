@@ -9,7 +9,7 @@ drop table if exists av30_catastro.predio cascade;
 
 -- create tables
 
-create table bien_comun (
+create table av30_catastro.bien_comun (
     id_proceso mediumint not null,
     rol_predio varchar(15) not null,
     rol_bien_comun varchar(15) not null,
@@ -17,9 +17,9 @@ create table bien_comun (
     primary key (id_proceso, rol_predio, rol_bien_comun)
 );
 
-alter table bien_comun add index idx_biecmn_predio(id_proceso, rol_predio);
+alter table av30_catastro.bien_comun add index idx_biecmn_predio(id_proceso, rol_predio);
 
-create table giro (
+create table av30_catastro.giro (
     id_proceso mediumint not null,
     rol varchar(15) not null,        -- rol cnp
 
@@ -30,7 +30,7 @@ create table giro (
     primary key (id_proceso, rol)
 );
 
-create table cuota (
+create table av30_catastro.cuota (
     id_proceso mediumint not null,
     rol varchar(15) not null,        -- rol cnp
     num_cuota mediumint not null,
@@ -43,7 +43,7 @@ create table cuota (
     primary key (id_proceso, rol, num_cuota)
 );
 
-create table linea (
+create table av30_catastro.linea (
     id_proceso mediumint not null,
     rol varchar(15) not null,        -- rol cnp
     tipo varchar(5) not null comment 'CO (construccion), TA (terreno agricola), TN (terreno no agricola)',
@@ -95,7 +95,7 @@ create table linea (
     primary key (id_proceso, rol, tipo, num_linea)
 );
 
-alter table linea
+alter table av30_catastro.linea
     add cod_comuna_cnp varchar(5) as (substr(rol, 1, 5)),
     add manzana_cnp varchar(5) as (substr(rol, 6, 5)),
     add num_predio_cnp varchar(5) as (substr(rol, 11, 5)),
@@ -110,9 +110,9 @@ alter table linea
     add fondo decimal(9,0) as (coalesce(fondo_ext, fondo_calc)),
     add cuoc_frente_fondo decimal(8,3) as (case when tipo in ('TA', 'TN') and fondo > 0 then frente / fondo else 0 end);
 
-alter table linea add index idx_lin_cmncnp(id_proceso, cod_comuna_cnp);
+alter table av30_catastro.linea add index idx_lin_cmncnp(id_proceso, cod_comuna_cnp);
 
-create table predio (
+create table av30_catastro.predio (
     id_proceso mediumint not null,
     rol varchar(15) not null,        -- rol cnp
     cod_comuna varchar(5) not null,  -- comuna actual
@@ -144,7 +144,11 @@ create table predio (
     ano_vigencia_hasta decimal(4,0),
     piso_maximo decimal(3,0),
     otro varchar(4),
-    
+
+    cod_exencion varchar(5),
+    ano_exencion decimal(4,0),
+    factor_exencion decimal(10,6)
+
     -- datos de avaluo para catastro
     avaluo_terreno decimal(20,0),
     avaluo_construccion decimal(20,0),
@@ -165,7 +169,7 @@ create table predio (
 );
 
 /*
-alter table predio
+alter table av30_catastro.predio
     drop column cod_comuna_cnp,
     drop column manzana_cnp,
     drop column num_predio_cnp,
@@ -179,7 +183,7 @@ alter table predio
 ;
 */
 
-alter table predio
+alter table av30_catastro.predio
     add cod_comuna_cnp varchar(5) as (substr(rol, 1, 5)),
     add manzana_cnp varchar(5) as (substr(rol, 6, 5)),
     add num_predio_cnp varchar(5) as (substr(rol, 11, 5)),
@@ -190,15 +194,15 @@ alter table predio
     add es_sne decimal(1,0) as (case when tipo_sne in ('PA', 'PL', 'SNE') then 1 else 0 end)
 ;
 
-alter table predio add index idx_prd_cmn(id_proceso, cod_comuna);
-alter table predio add index idx_prd_mnz(id_proceso, cod_comuna, manzana);
-alter table predio add index idx_prd_padre(id_proceso, rol_padre);
-alter table predio add index idx_prd_rolact(id_proceso, rol_actual);
-alter table predio add index idx_prd_cmncnp(id_proceso, cod_comuna_cnp);
-alter table predio add index idx_prd_tipcmn(id_proceso, tipo, cod_comuna_cnp);
+alter table av30_catastro.predio add index idx_prd_cmn(id_proceso, cod_comuna);
+alter table av30_catastro.predio add index idx_prd_mnz(id_proceso, cod_comuna, manzana);
+alter table av30_catastro.predio add index idx_prd_padre(id_proceso, rol_padre);
+alter table av30_catastro.predio add index idx_prd_rolact(id_proceso, rol_actual);
+alter table av30_catastro.predio add index idx_prd_cmncnp(id_proceso, cod_comuna_cnp);
+alter table av30_catastro.predio add index idx_prd_tipcmn(id_proceso, tipo, cod_comuna_cnp);
 -- tal vez se pueda eliminar idx_prd_cmncnp, no me queda claro que se este usando
 
-create table predio_exencion (
+create table av30_catastro.predio_exencion (
     id_proceso mediumint not null,
     rol varchar(15) not null,        -- rol cnp
     cod_exencion varchar(5),
@@ -206,4 +210,4 @@ create table predio_exencion (
     factor_exencion decimal(10,6)
 );
 
-alter table predio_exencion add index idx_pex(id_proceso, rol);
+alter table av30_catastro.predio_exencion add index idx_pex(id_proceso, rol);
