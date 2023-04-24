@@ -34,8 +34,6 @@ begin
     delete from av30_simulacion.predio_avaluo_exento where id_proceso = p_id_proceso;
     delete from av30_simulacion.predio_exencion_comuna where id_proceso = p_id_proceso;
     delete from av30_simulacion.predio_exencion_destino where id_proceso = p_id_proceso;
-    delete from av30_simulacion.predio_exencion_factor where id_proceso = p_id_proceso;
-    delete from av30_simulacion.predio_exencion_factores where id_proceso = p_id_proceso;
     delete from av30_simulacion.predio_exencion_partes where id_proceso = p_id_proceso;
     delete from av30_simulacion.predio_exencion_plena where id_proceso = p_id_proceso;
     commit;
