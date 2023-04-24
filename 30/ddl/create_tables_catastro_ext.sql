@@ -11,16 +11,16 @@ create table av30_catastro_ext.predio (
     num_lineas_terreno int,
     num_lineas_construccion int,
     cod_ah varchar(6), -- ah de linea de terreno, de parte, o de bien comun
-    factor_altura decimal(5,2),
     cod_excepcion varchar(5),
+    factor_ah decimal(5,2),
+    factor_altura decimal(5,2),
+    factor_comuna decimal(5,2),
+    factor_corrector_terreno decimal(5,2),
     factor_excepcion decimal(4,2),
     factor_frente_fondo decimal(5,2),
-    factor_superficie decimal(5,2),
-    factor_rebaja_camino ,
-    factor_ah decimal(5,2),
     factor_guia_terreno decimal(5,2),
-    factor_corrector_terreno decimal(5,2),
-    valor_unitario_terreno decimal(10,0),
+    factor_rebaja_camino decimal(5,2),
+    factor_superficie decimal(5,2),
 
     primary key (id_proceso, rol)
 );

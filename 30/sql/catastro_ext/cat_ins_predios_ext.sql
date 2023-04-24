@@ -69,69 +69,73 @@ begin
            rol,
            num_lineas_terreno,
            num_lineas_construccion,
-           factor_altura,
            cod_excepcion,
+           factor_ah,
+           factor_altura,
+           factor_comuna,
+           factor_corrector_terreno,
            factor_excepcion,
            factor_frente_fondo,
-           factor_superficie,
-           factor_rebaja_camino,
-           factor_ah,
            factor_guia_terreno,
-           factor_corrector_terreno,
-           valor_unitario_terreno
+           factor_rebaja_camino,
+           factor_superficie
            )
 
     select p.id_proceso,
            p.rol,
            t.cnt,
            c.cnt,
-           t.factor_altura,
            t.cod_excepcion,
+           t.factor_ah,
+           t.factor_altura,
+           c.factor_comuna,
+           t.factor_corrector_terreno,
            t.factor_excepcion,
            t.factor_frente_fondo,
-           t.factor_superficie,
-           t.factor_rebaja_camino,
-           t.factor_ah,
            t.factor_guia_terreno,
-           t.factor_corrector_terreno,
-           t.valor_unitario_terreno,
-           c.factor_comuna
+           t.factor_rebaja_camino,
+           t.factor_superficie
 
       from av30_catastro.predio p
 
       left join (
-           select lt.rol,
+           select pt.rol,
                   count(*) cnt,
-                  max(lt.factor_altura) factor_altura,
                   max(lt.cod_excepcion) cod_excepcion,
+                  max(lt.factor_ah) factor_ah,
+                  max(lt.factor_altura) factor_altura,
+                  max(lt.factor_corrector_terreno) factor_corrector_terreno,
                   max(lt.factor_excepcion) factor_excepcion,
                   max(lt.factor_frente_fondo) factor_frente_fondo,
-                  max(lt.factor_superficie) factor_superficie,
-                  max(lt.factor_rebaja_camino) factor_rebaja_camino,
-                  max(lt.factor_ah) factor_ah,
                   max(lt.factor_guia_terreno) factor_guia_terreno,
-                  max(lt.factor_corrector_terreno) factor_corrector_terreno,
-                  max(lt.valor_unitario) valor_unitario_terreno
-             from av30_catastro.linea lt
-            where lt.id_proceso = p_id_proceso
-              and lt.cod_comuna = p_cod_comuna
-              and lt.tipo_terreno = 1
-            group by lt.rol) t
+                  max(lt.factor_rebaja_camino) factor_rebaja_camino,
+                  max(lt.factor_superficie) factor_superficie
+             from av30_catastro.predio pt
+             join av30_catastro.linea lt
+                   on lt.id_proceso = pt.id_proceso
+                  and lt.rol = pt.rol
+                  and lt.tipo_terreno = 1
+            where pt.id_proceso = p_id_proceso
+              and pt.cod_comuna = p_cod_comuna_cnp
+            group by pt.rol) t
             on t.rol = p.rol  
 
       left join (
-           select lc.rol,
+           select pc.rol,
                   count(*) cnt,
                   max(lc.factor_comuna) factor_comuna
-             from av30_catastro.linea lc
-            where lc.id_proceso = p_id_proceso
-              and lc.cod_comuna = p_cod_comuna
-              and lc.tipo_construccion = 1
-            group by lc.rol) c
+             from av30_catastro.predio pc
+             join av30_catastro.linea lc
+                   on lc.id_proceso = pc.id_proceso
+                  and lc.rol = pc.rol
+                  and lc.tipo_construccion = 1
+            where pc.id_proceso = p_id_proceso
+              and pc.cod_comuna = p_cod_comuna_cnp
+            group by pc.rol) c
             on c.rol = p.rol 
 
      where p.id_proceso = p_id_proceso
-       and p.cod_comuna = p_cod_comuna;
+       and p.cod_comuna = p_cod_comuna_cnp;
 
     call cierra_tarea(p_id_proceso, p_cod_comuna_cnp, 'cat_ins_predios_ext');
 end;

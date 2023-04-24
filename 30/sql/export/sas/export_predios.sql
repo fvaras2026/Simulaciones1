@@ -1,5 +1,3 @@
-use avaluo30;
-
 select 'id_proceso',
        'simulacion',
        'simulado',
@@ -207,9 +205,7 @@ select s.id,
        0 as bc2_avaluo,
        0 as bc2_factor_prorrateo
 
-  from avaluo30.v_proceso_export exp
-  join av30_proceso.proceso s
-        on pro.id = exp.id_proceso
+  from avaluo30.v_proceso_export s
   join av30_proceso.eac 
         on eac.eac = s.eac
   join av30_catastro.predio p -- predio catastro
@@ -217,11 +213,11 @@ select s.id,
   join av30_proceso.eac eab -- eac base (origen)
         on eab.eac = p.eac_base
   join av30_proceso.eac_base
-        on e.id_proceso = s.id
-       and e.eac_base = p.eac_base
-       and e.procesar = 1
+        on eac_base.id_proceso = s.id
+       and eac_base.eac_base = p.eac_base
+       and eac_base.procesar = 1
   join av30_simulacion.predio_avaluo a
-        on a.id_proceso = coalesce(s.id_proceso_avaluo, s.id)
+        on a.id_proceso = coalesce(s.id_avaluo, s.id)
        -- and p.ano_vigencia_desde < eac.ano
        and a.rol = p.rol
   left join av30_general.comuna cmn
@@ -230,11 +226,14 @@ select s.id,
         on dre.codigo = cmn.cod_direccion_regional
   left join av30_general.destino dep
         on dep.codigo = p.cod_destino
+  left join av30_catastro_ext.predio pe -- predio catastro, data adicional
+        on pe.id_proceso = s.id_catastro
+       and pe.rol = p.rol
   
   -- join con p.cod_excepcion, para evitar los null de p.cod_excepcion
   -- (la informacion solo es usada en filtros, asi que no hay problema)
   left join av30_general.caso_excepcional cex 
-        on cex.codigo = p.cod_excepcion
+        on cex.codigo = pe.cod_excepcion
 
   left join av30_proceso.tasas tc0
         on tc0.eac = s.eac
