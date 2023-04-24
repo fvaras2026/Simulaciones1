@@ -15,6 +15,7 @@ source sql/catastro/cat_insert.sql;
 source sql/catastro/cat_ins_lineas.sql;
 source sql/catastro/cat_ins_predios.sql;
 source sql/catastro/cat_ins_predios_exencion.sql;
+source sql/catastro_ext/cat_ins_predios_ext.sql;
 source sql/general/comuna_por_procesar.sql;
 source sql/general/tareas.sql;
 source sql/giro/calcula_cuota_base.sql;

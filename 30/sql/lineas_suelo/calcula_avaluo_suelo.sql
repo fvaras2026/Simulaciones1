@@ -48,7 +48,7 @@ begin
 
     call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_avaluo_suelo');
 
-    insert into av30_simulacion.linea_suelo(
+    insert into av30_simulacion.linea_terreno(
            id_proceso,
            rol,
            num_linea,
@@ -155,7 +155,7 @@ begin
             on pre.id_proceso = s.id_catastro
            and pre.rol = lin.rol
            and pre.cod_comuna = p_cod_comuna 
-      join av30_simulacion.linea_suelo lsl
+      join av30_simulacion.linea_terreno lsl
             on lsl.id_proceso = s.id
            and lsl.rol = lin.rol
            and lsl.num_linea = lin.num_linea

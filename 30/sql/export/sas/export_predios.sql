@@ -71,7 +71,7 @@ select 'id_proceso',
        'avaluo_exento_comuna',
        'avaluo_exento_factor',
        'avaluo_exento_partes',
-       'avaluo_exento_habitacional',
+       'avaluo_exento_destino',
        'avaluo_exento',
        'hay_reavaluo',
        'hay_sobretasa',
@@ -146,10 +146,24 @@ select s.id,
        coalesce(p.piso_maximo, ''),
        coalesce(p.factor_exencion, ''),
        coalesce(p.cod_exencion, ''),
-       coalesce(p.tasa_menor_anterior, ''),
-       coalesce(p.tasa_mayor_anterior, ''),
-       coalesce(p.tasa_menor, ''),
-       coalesce(p.tasa_mayor, ''),
+
+       case when tc.id_proceso is not null then tc0.tasa1
+            when td.id_proceso is not null then td0.tasa1
+            else                                t0.tasa1
+       end,
+       case when tc.id_proceso is not null then tc0.tasa2
+            when td.id_proceso is not null then td0.tasa2
+            else                                t0.tasa2
+       end,
+       case when tc.id_proceso is not null then tc.tasa1
+            when td.id_proceso is not null then td.tasa1
+            else                                t.tasa1
+       end,
+       case when tc.id_proceso is not null then tc.tasa2
+            when td.id_proceso is not null then td.tasa2
+            else                                t.tasa2
+       end,
+
        0 as avaluo_terreno_anterior,
        0 as avaluo_construccion_anterior,
        0 as avaluo_total_anterior,
@@ -160,18 +174,18 @@ select s.id,
        0 as avaluo_exento_habita_anterior,
        0.000000 as factor_actualizacion_anterior,
 
-       case when pre.ano_vigencia_desde < eac.ano then coalesce(p.avaluo_terreno, 0) else 0 end,
-       case when pre.ano_vigencia_desde < eac.ano then coalesce(p.avaluo_construccion, 0) else 0 end,
-       case when pre.ano_vigencia_desde < eac.ano then coalesce(p.avaluo_global, 0) else 0 end,
-       case when pre.ano_vigencia_desde < eac.ano then coalesce(p.factor_avaluo_global, 0) else 0 end,
-       case when pre.ano_vigencia_desde < eac.ano then coalesce(p.avaluo_partes, 0) else 0 end,
-       case when pre.ano_vigencia_desde < eac.ano then coalesce(p.avaluo_bienes_comunes, 0) else 0 end,
-       case when pre.ano_vigencia_desde < eac.ano then coalesce(p.avaluo_total, 0) else 0 end,
-       case when pre.ano_vigencia_desde < eac.ano then coalesce(p.avaluo_exento_comuna, 0) else 0 end,
-       case when pre.ano_vigencia_desde < eac.ano then coalesce(p.avaluo_exento_factor, 0) else 0 end,
-       case when pre.ano_vigencia_desde < eac.ano then coalesce(p.avaluo_exento_partes, 0) else 0 end,
-       case when pre.ano_vigencia_desde < eac.ano then coalesce(p.avaluo_exento_habitacional, 0) else 0 end,
-       case when pre.ano_vigencia_desde < eac.ano then coalesce(p.avaluo_exento, 0) else 0 end,
+       case when p.ano_vigencia_desde < eac.ano then coalesce(p.avaluo_terreno, 0) else 0 end,
+       case when p.ano_vigencia_desde < eac.ano then coalesce(p.avaluo_construccion, 0) else 0 end,
+       case when p.ano_vigencia_desde < eac.ano then coalesce(p.avaluo_global, 0) else 0 end,
+       case when p.ano_vigencia_desde < eac.ano then coalesce(eac_base.factor_avaluo_global, 0) else 0 end,
+       0 as avaluo_partes,
+       0 as avaluo_bienes_comunes,
+       case when p.ano_vigencia_desde < eac.ano then coalesce(p.avaluo, 0) else 0 end,
+       0 as avaluo_exento_comuna,
+       0 as avaluo_exento_factor,
+       0 as avaluo_exento_partes,
+       0 as avaluo_exento_destino,
+       case when p.ano_vigencia_desde < eac.ano then coalesce(p.avaluo_exento, 0) else 0 end,
        
        0 as hay_reavaluo,
        0 as hay_sobretasa,
@@ -202,6 +216,10 @@ select s.id,
         on p.id_proceso = s.id_catastro
   join av30_proceso.eac eab -- eac base (origen)
         on eab.eac = p.eac_base
+  join av30_proceso.eac_base
+        on e.id_proceso = s.id
+       and e.eac_base = p.eac_base
+       and e.procesar = 1
   join av30_simulacion.predio_avaluo a
         on a.id_proceso = coalesce(s.id_proceso_avaluo, s.id)
        -- and p.ano_vigencia_desde < eac.ano
@@ -213,17 +231,46 @@ select s.id,
   left join av30_general.destino dep
         on dep.codigo = p.cod_destino
   
-  -- join con pre.cod_excepcion, para evitar los null de prc.cod_excepcion
+  -- join con p.cod_excepcion, para evitar los null de p.cod_excepcion
   -- (la informacion solo es usada en filtros, asi que no hay problema)
   left join av30_general.caso_excepcional cex 
-        on cex.cod_excepcion = pre.cod_excepcion
-  
+        on cex.codigo = p.cod_excepcion
+
+  left join av30_proceso.tasas tc0
+        on tc0.eac = s.eac
+       and tc0.cod_comuna = p.cod_comuna
+       and tc0.cod_destino is null
+  left join av30_proceso.tasas td0
+        on td0.eac = s.eac
+       and td0.cod_comuna is null
+       and td0.cod_destino = p.cod_destino
+  left join av30_proceso.tasas t0
+        on t0.eac = s.eac
+       and t0.cod_comuna is null
+       and t0.cod_destino is null
+ 
+  left join av30_param_giro.tasas tc
+        on tc.id_proceso = s.id
+       and tc.es_final = 1
+       and tc.cod_comuna = p.cod_comuna
+       and tc.cod_destino is null
+  left join av30_param_giro.tasas td
+        on td.id_proceso = s.id
+       and td.es_final = 1
+       and td.cod_comuna is null
+       and td.cod_destino = p.cod_destino
+  left join av30_param_giro.tasas t
+        on t.id_proceso = s.id
+       and t.es_final = 1
+       and t.cod_comuna is null
+       and t.cod_destino is null
+ 
   left join av30_simulacion.cuota_semestral cnt
         on cnt.id_proceso = s.id 
-       and cnt.rol = prc.rol 
+       and cnt.rol = p.rol 
   left join av30_general.cambio_moneda cam -- cambio moneda desde eac base
         on cam.moneda1 = eab.moneda
-       and cam.moneda2 = s.moneda
+       and cam.moneda2 = eac.moneda
 
 /*
  union all

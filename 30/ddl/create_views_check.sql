@@ -82,7 +82,7 @@ select round(a.avaluo / l.avaluo, 4) d,
   join av30_simulacion.linea_avaluo a
         on a.id_proceso = s.id 
 	   and a.tipo_suelo = 1
-  join av30_simulacion.linea_suelo c
+  join av30_simulacion.linea_terreno c
         on c.id_proceso = s.id 
 	   and c.rol = a.rol
        and c.num_linea = a.num_linea
