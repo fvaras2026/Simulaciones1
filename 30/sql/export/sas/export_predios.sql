@@ -18,19 +18,19 @@ select 'id_proceso',
        'anulacion_sobretasa',
        'tipo_abandono',
        'fin_periodo',
-       -- 'cod_ah_anterior',
-       -- 'cod_ah',
-       -- 'factor_altura',
-       -- 'cod_excepcion',
-       -- 'excepcion',
-       -- 'factor_excepcion',
+       'cod_ah_anterior',
+       'cod_ah',
+       'factor_altura',
+       'cod_excepcion',
+       'excepcion',
+       'factor_excepcion',
 
-       -- 'factor_frente_fondo',
-       -- 'factor_superficie',
-       -- 'factor_comuna_ah',
-       -- 'factor_guia_terreno',
-       -- 'factor_corrector_terreno',
-       -- 'factor_terreno_utilizado',
+       'factor_frente_fondo',
+       'factor_superficie',
+       'factor_ah',
+       'factor_guia_terreno',
+       'factor_corrector_terreno',
+       'factor_rebaja_camino',
        'valor_unitario_terreno',
 
        'manzana',
@@ -113,22 +113,21 @@ select s.id,
        coalesce(p.anulacion_sobretasa, ''),
        coalesce(p.tipo_abandono, ''),
        coalesce(p.fin_periodo, ''),
-       -- coalesce(prc.cod_ah, '') cod_ah_anterior,
-       -- coalesce(prc.cod_ah, '') cod_ah,
+       coalesce(pe.cod_ah, '') cod_ah_anterior,
+       coalesce(pe.cod_ah, '') cod_ah,
        
        -- factores se toman de pre (y no de prc), para evitar los null
        -- (la informacion solo es usada en filtros, asi que no hay problema)
-       -- coalesce(pre.factor_altura, ''),
-       -- coalesce(pre.cod_excepcion, ''),
-       -- coalesce(concat(pre.cod_excepcion, ' - ', coalesce(cex.descripcion, ' ')), '') as excepcion,
-       -- coalesce(pre.factor_excepcion, ''),
-       -- coalesce(pre.factor_frente_fondo, ''),
-       -- coalesce(pre.factor_superficie, ''),
-       -- coalesce(pre.factor_comuna_ah, ''),
-       -- coalesce(pre.factor_guia_terreno, ''),
-       -- coalesce(pre.factor_corrector_terreno, ''),
-       -- coalesce(pre.factor_terreno_utilizado, ''),
-
+       coalesce(pe.factor_altura, ''),
+       coalesce(pe.cod_excepcion, ''),
+       coalesce(concat(pe.cod_excepcion, ' - ', coalesce(cex.nombre, ' ')), '') as excepcion,
+       coalesce(pe.factor_excepcion, ''),
+       coalesce(pe.factor_frente_fondo, ''),
+       coalesce(pe.factor_superficie, ''),
+       coalesce(pe.factor_ah, ''),
+       coalesce(pe.factor_guia_terreno, ''),
+       coalesce(pe.factor_corrector_terreno, ''),
+       coalesce(pe.factor_rebaja_camino, ''),
        0 as valor_unitario_terreno,
 
        coalesce(p.manzana, ''),
@@ -434,10 +433,8 @@ select pro.id,
 
  -- order by 3, 5
 
-/*
-  into outfile 'export/predios.csv' 
+  into outfile 'export/sas/predios.csv' 
 fields optionally enclosed by '"' 
        terminated by ';' 
  lines terminated by '\n'
-*/
 ;
