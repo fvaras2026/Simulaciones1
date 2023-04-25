@@ -80,15 +80,13 @@ begin
            id_proceso,
            rol,
            tipo,
-           avaluo_suelo,
            avaluo_terreno,
            avaluo_construccion_patronal,
            avaluo_construccion_no_patronal)
     select p.id_proceso,
            p.rol,
            p.tipo,
-           coalesce(sum(case when p_procesa_suelo   = 1 and l.tipo_suelo   = 1 then l.avaluo else 0 end), 0) av_suelo,
-           coalesce(sum(case when p_procesa_terreno = 1 and l.tipo_terreno = 1 then l.avaluo else 0 end), 0) av_terreno,
+           coalesce(sum(case when l.tipo_terreno = 1 then l.avaluo else 0 end), 0) av_terreno,
            coalesce(sum(case when l.tipo_construccion = 1 and lc.cod_destino = 'P' then l.avaluo else 0 end), 0) av_const_pat,
            coalesce(sum(case when l.tipo_construccion = 1 and coalesce(lc.cod_destino, '-') <> 'P' then l.avaluo else 0 end), 0) av_const_no_pat
       from av30_proceso.proceso s

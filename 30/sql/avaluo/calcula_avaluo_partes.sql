@@ -54,12 +54,10 @@ begin
     insert into av30_simulacion.predio_avaluo_partes(
            id_proceso,
            rol,
-           avaluo_suelo,
            avaluo_terreno,
            avaluo_construccion)
     select s.id,
            pp.rol,
-           sum(av.avaluo_suelo),
            sum(av.avaluo_terreno),
            sum(coalesce(av.avaluo_construccion_no_patronal, 0)
                + greatest(coalesce(av.avaluo_construccion_patronal, 0)

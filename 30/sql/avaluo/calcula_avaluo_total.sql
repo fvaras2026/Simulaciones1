@@ -55,10 +55,8 @@ begin
            id_proceso,
            rol,
            tipo,
-           avaluo_lineas_suelo,
            avaluo_lineas_terreno,
            avaluo_lineas_construccion,
-           avaluo_partes_suelo,
            avaluo_partes_terreno,
            avaluo_partes_construccion,
            avaluo_bienes_comunes,
@@ -69,7 +67,6 @@ begin
     select s.id,
            p.rol,
            p.tipo,
-           coalesce(avl.avaluo_suelo, 0),
            coalesce(avl.avaluo_terreno, 0),
            coalesce(avl.avaluo_construccion_no_patronal, 0)
            + greatest(coalesce(avl.avaluo_construccion_patronal, 0)
@@ -77,15 +74,13 @@ begin
                         * coalesce(cam.factor_actualizacion, 1)   -- ajuste hacia adelante
                         / coalesce(camd.factor_actualizacion, 1), -- ajuste hacia atras
                       0),
-           avp.avaluo_suelo,
            avp.avaluo_terreno,
            avp.avaluo_construccion,
            avb.avaluo,
            p.avaluo_global,
            e.factor_avaluo_global,
 
-           coalesce(avl.avaluo_suelo, 0)
-           + coalesce(avl.avaluo_terreno, 0)
+           coalesce(avl.avaluo_terreno, 0)
            + coalesce(avl.avaluo_construccion_no_patronal, 0)
            + greatest(coalesce(avl.avaluo_construccion_patronal, 0)
                       - coalesce(s.beneficio_casa_patronal, 0)

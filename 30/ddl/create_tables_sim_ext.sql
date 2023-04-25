@@ -1,11 +1,12 @@
 -- drop tables
+
 drop table if exists av30_simulacion_ext.predio cascade;
 
 -- create tables
 
 create table av30_simulacion_ext.predio (
     id_proceso mediumint not null,
-    rol varchar(15) not null,        -- rol cnp
+    rol varchar(15) not null, -- rol cnp
 
     -- datos para SAS
     cod_ah varchar(6), -- ah de linea de terreno, de parte, o de bien comun
@@ -19,6 +20,7 @@ create table av30_simulacion_ext.predio (
     factor_guia_terreno decimal(5,2),
     factor_rebaja_camino decimal(5,2),
     factor_superficie decimal(5,2),
+    valor_unitario_terreno decimal(10,0),
 
     primary key (id_proceso, rol)
 );

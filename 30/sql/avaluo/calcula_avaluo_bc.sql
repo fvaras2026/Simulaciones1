@@ -4,9 +4,6 @@ delimiter ;
 drop function  if exists avaluo30.avaluo_bc;
 drop procedure if exists avaluo30.calcula_avaluo_bc;
 drop procedure if exists avaluo30.calcula_avaluo_bc_pais;
-drop function  if exists avaluo30.avaluo_bienes_comunes;
-drop procedure if exists avaluo30.calcula_avaluo_bienes_comunes;
-drop procedure if exists avaluo30.calcula_avaluo_bienes_comunes_pais;
 
 delimiter //
 create 
@@ -62,8 +59,7 @@ begin
     select s.id,
            pp.rol,
            sum(truncate(c.factor_prorrateo *
-                        (coalesce(b.avaluo_suelo, 0)
-                         + coalesce(b.avaluo_terreno, 0)
+                        (coalesce(b.avaluo_terreno, 0)
                          + coalesce(b.avaluo_construccion_no_patronal, 0)
                          + greatest(coalesce(b.avaluo_construccion_patronal, 0)
                                     - coalesce(s.beneficio_casa_patronal, 0)
