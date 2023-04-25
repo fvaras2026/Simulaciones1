@@ -10,6 +10,8 @@ create table av30_catastro_ext.predio (
     -- datos para SAS
     num_lineas_terreno int,
     num_lineas_construccion int,
+    num_bienes_comunes int,
+    num_partes int,
     cod_ah varchar(6), -- ah de linea de terreno, de parte, o de bien comun
     cod_excepcion varchar(5),
     factor_ah decimal(5,2),

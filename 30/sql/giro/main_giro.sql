@@ -39,7 +39,7 @@ create
 -- definer = jnavarro 
 procedure insert_proceso_giro(
     p_id_proceso int,
-    p_moneda_giro int,
+    p_moneda_simulacion int,
     p_tasa decimal(5,3),
     out p_id_proceso_giro int
 )
@@ -71,7 +71,7 @@ begin
            monto_uf,
            moneda_terreno,
            moneda_construccion,
-           moneda_giro,
+           moneda_simulacion,
            tipo_moneda_terreno,
            tipo_moneda_construccion,
            exencion_plenos_derechos,
@@ -98,7 +98,7 @@ begin
            monto_uf,
            moneda_terreno,
            moneda_construccion,
-           coalesce(p_moneda_giro, moneda_giro),
+           coalesce(p_moneda_simulacion, moneda_simulacion),
            tipo_moneda_terreno,
            tipo_moneda_construccion,
            exencion_plenos_derechos,

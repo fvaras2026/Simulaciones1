@@ -18,7 +18,7 @@ insert into avaluo30.proceso(
        monto_uf, 
        moneda_terreno,
        moneda_construccion,
-       moneda_giro, 
+       moneda_simulacion, 
        procesa_solo_setup, 
        procesa_solo_sne, 
        usa_datos_catastro, 

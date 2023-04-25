@@ -7,7 +7,6 @@ select 'id_proceso',
        'tipo',
        'tipo_sne',
        'rol_padre',
-       'num_lineas_suelo',
        'num_lineas_terreno',
        'num_lineas_construccion',
        'cod_comuna',
@@ -82,7 +81,7 @@ select 'id_proceso',
        'factor_prorrateo_bc',
        'avaluo_bc',
        'avaluo_bc_prorrateado',
-       'factor_actualizacion',
+       'ipc_eacbase_eac',
        'tiene_bien_comun',
        'bc1_rol',
        'bc1_avaluo',
@@ -102,9 +101,8 @@ select s.id,
        p.tipo,
        coalesce(p.tipo_sne, ''),
        coalesce(p.rol_padre, ''),
-       coalesce(a.num_lineas_suelo, ''),
-       coalesce(a.num_lineas_terreno, ''),
-       coalesce(a.num_lineas_construccion, ''),
+       coalesce(pe.num_lineas_terreno, ''),
+       coalesce(pe.num_lineas_construccion, ''),
        p.cod_comuna,
        cmn.nombre as comuna,
        cmn.cod_direccion_regional,
@@ -148,18 +146,18 @@ select s.id,
             when td.id_proceso is not null then td0.tasa1
             else                                t0.tasa1
        end,
-       case when tc.id_proceso is not null then tc0.tasa2
-            when td.id_proceso is not null then td0.tasa2
-            else                                t0.tasa2
-       end,
+       coalesce(case when tc.id_proceso is not null then tc0.tasa2
+                     when td.id_proceso is not null then td0.tasa2
+                     else                                t0.tasa2
+                end, ''),
        case when tc.id_proceso is not null then tc.tasa1
             when td.id_proceso is not null then td.tasa1
             else                                t.tasa1
        end,
-       case when tc.id_proceso is not null then tc.tasa2
-            when td.id_proceso is not null then td.tasa2
-            else                                t.tasa2
-       end,
+       coalesce(case when tc.id_proceso is not null then tc.tasa2
+                     when td.id_proceso is not null then td.tasa2
+                     else                                t.tasa2
+                end, ''),
 
        0 as avaluo_terreno_anterior,
        0 as avaluo_construccion_anterior,
@@ -266,34 +264,32 @@ select s.id,
   left join av30_simulacion.cuota_semestral cnt
         on cnt.id_proceso = s.id 
        and cnt.rol = p.rol 
-  left join av30_general.cambio_moneda cam -- cambio moneda desde eac base
+  left join av30_general.cambio_moneda cam -- cambio moneda desde eac base a eac
         on cam.moneda1 = eab.moneda
        and cam.moneda2 = eac.moneda
 
-/*
  union all
 
-select pro.id,
-       cast(pro.simulacion as signed) as simulacion,
+select s.id,
+       cast(s.simulacion as signed) as simulacion,
        1 as simulado,
-       pre.rol_actual,
-       pre.rol as rol_cnp,
-       pre.eac_base,
-       pre.tipo,
-       coalesce(prc.tipo_sne, ''),
-       coalesce(pre.rol_padre, ''),
-       coalesce(pre.num_lineas_suelo, ''),
-       coalesce(pre.num_lineas_terreno, ''),
-       coalesce(pre.num_lineas_construccion, ''),
-       pre.cod_comuna,
-       cmn.nombre_comuna as comuna,
+       p.rol_actual,
+       p.rol as rol_cnp,
+       p.eac_base,
+       p.tipo,
+       coalesce(p.tipo_sne, ''),
+       coalesce(p.rol_padre, ''),
+       coalesce(pe.num_lineas_terreno, ''),
+       coalesce(pe.num_lineas_construccion, ''),
+       p.cod_comuna,
+       cmn.nombre as comuna,
        cmn.cod_direccion_regional,
-       dre.nombre_direccion_regional as direccion_regional,
+       dre.nombre as direccion_regional,
        dre.orden as orden_direccion_regional,
-       coalesce(pre.anulacion_sobretasa, ''),
-       coalesce(pre.tipo_abandono, ''),
-       coalesce(pre.fin_periodo, ''),
-       coalesce(pre.cod_ah_anterior, '') cod_ah_anterior,
+       coalesce(p.anulacion_sobretasa, ''),
+       coalesce(p.tipo_abandono, ''),
+       coalesce(p.fin_periodo, ''),
+       coalesce(p.cod_ah, '') cod_ah_anterior,
        coalesce(pre.cod_ah, '') cod_ah,
        coalesce(pre.factor_altura, ''),
        coalesce(pre.cod_excepcion, ''),
@@ -370,71 +366,72 @@ select pro.id,
        coalesce(b2.avaluo_total, 0),
        case when b2.rol is null then 0 else bc2.factor_prorrateo end
 
-  from avaluo20.proceso_export exp
-  join avaluo20.proceso pro
-        on pro.id = exp.id_proceso
-  join avaluo20.eac 
-        on eac.eac = pro.eac
-  join avaluo20.predio pre
-        on pre.id_proceso = coalesce(pro.id_proceso_avaluo, pro.id)
-       -- and pre.ano_vigencia_desde < eac.ano
-  join avaluo20.predio prc -- predio catastro
-        on prc.id_proceso = pro.id_catastro
-       and prc.rol = pre.rol
-  join avaluo20.eac eaa -- eac anterior
-        on eaa.eac = prc.eac_base
-  left join avaluo20.comuna cmn
-        on cmn.cod_comuna = pre.cod_comuna
-  left join avaluo20.direccion_regional dre
-        on dre.cod_direccion_regional = cmn.cod_direccion_regional
-  left join avaluo20.destino dep 
-        on dep.cod_destino = pre.cod_destino
-  left join avaluo20.caso_excepcional cex
-        on cex.cod_excepcion = pre.cod_excepcion
-  left join avaluo20.contribucion cnt
-        on cnt.id_proceso = pro.id 
-       and cnt.rol = pre.rol 
-  left join avaluo20.cambio_moneda cma -- cambio moneda anterior
-        on cma.moneda1 = eaa.moneda
-       and cma.moneda2 = pro.moneda
-  left join avaluo20.cambio_moneda cms -- cambio moneda simulado
-        on cms.moneda1 = eac.moneda
-       and cms.moneda2 = pro.moneda
+  from avaluo30.v_proceso_export s
+  join av30_proceso.eac 
+        on eac.eac = s.eac
+  join av30_catastro.predio p -- predio catastro
+        on p.id_proceso = s.id_catastro
+  join av30_proceso.eac eab -- eac base (origen)
+        on eab.eac = p.eac_base
+  join av30_proceso.eac_base
+        on eac_base.id_proceso = s.id
+       and eac_base.eac_base = p.eac_base
+       and eac_base.procesar = 1
 
-  left join avaluo20.bien_comun bc1
-        on bc1.id_proceso = pro.id
-       and bc1.rol_predio = pre.rol
-  left join avaluo20.predio b1
-        on b1.id_proceso = pro.id
+  join av30_simulacion.predio_avaluo a
+        on a.id_proceso = coalesce(s.id_avaluo, s.id)
+       and a.rol = p.rol
+  left join av30_general.comuna cmn
+        on cmn.codigo = p.cod_comuna
+  left join av30_general.direccion_regional dre
+        on dre.codigo = cmn.cod_direccion_regional
+  left join av30_general.destino dep
+        on dep.codigo = p.cod_destino
+  left join av30_general.caso_excepcional cex
+        on cex.codigo = p.cod_excepcion
+  -- left join avaluo20.contribucion cnt
+  --       on cnt.id_proceso = s.id
+  --      and cnt.rol = pre.rol
+  left join av30_catastro_ext.predio pe -- predio catastro, data adicional
+        on pe.id_proceso = s.id_catastro
+       and pe.rol = p.rol
+
+  left join av30_catastro.bien_comun bc1
+        on bc1.id_proceso = s.id
+       and bc1.rol_predio = p.rol
+  left join av30_catastro.predio b1
+        on b1.id_proceso = s.id
        and b1.rol = bc1.rol_bien_comun
        and b1.tipo = 'BC'
-  left join avaluo20.bien_comun bc1p
-        on bc1p.id_proceso = pro.id
-       and bc1p.rol_predio = pre.rol
+  left join av30_catastro.bien_comun bc1p
+        on bc1p.id_proceso = s.id
+       and bc1p.rol_predio = p.rol
        and bc1p.rol_bien_comun < bc1.rol_bien_comun
 
-  left join avaluo20.bien_comun bc2
-        on bc2.id_proceso = pro.id
-       and bc2.rol_predio = pre.rol
+  left join av30_catastro.bien_comun bc2
+        on bc2.id_proceso = s.id
+       and bc2.rol_predio = p.rol
        and bc2.rol_bien_comun > bc1.rol_bien_comun
-  left join avaluo20.predio b2
-        on b2.id_proceso = pro.id
+  left join av30_catastro.predio b2
+        on b2.id_proceso = s.id
        and b2.rol = bc2.rol_bien_comun
        and b2.tipo = 'BC'
-  left join avaluo20.bien_comun bc2p
-        on bc2p.id_proceso = pro.id
-       and bc2p.rol_predio = pre.rol
+  left join av30_catastro.bien_comun bc2p
+        on bc2p.id_proceso = s.id
+       and bc2p.rol_predio = p.rol
        and bc2p.rol_bien_comun <> bc1.rol_bien_comun
        and bc2p.rol_bien_comun < bc2.rol_bien_comun
 
+  left join av30_general.cambio_moneda cam -- cambio moneda desde eac base a eac
+        on cam.moneda1 = eab.moneda
+       and cam.moneda2 = eac.moneda
+
  where bc1p.rol_bien_comun is null
    and bc2p.rol_bien_comun is null
-*/
 
- -- order by 3, 5
+ -- order by 1, 3, 5)
 
   into outfile 'export/sas/predios.csv' 
 fields optionally enclosed by '"' 
        terminated by ';' 
- lines terminated by '\n'
-;
+ lines terminated by '\n';

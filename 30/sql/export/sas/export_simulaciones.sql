@@ -7,8 +7,8 @@ select 'id_simulacion',
        'ajuste_terreno',
        'ajuste_construccion',
        'moneda_eac',
-       'moneda_giro',
-       'factor_actualizacion',
+       'moneda_simulacion',
+       'ipc_eac_simulacion',
        'activo'
 
  union all
@@ -22,8 +22,8 @@ select p.id as id_simulacion,
        p.ajuste_terreno,
        p.ajuste_construccion,
        p.moneda_eac,
-       p.moneda_giro,
-       p.factor_actualizacion,
+       p.moneda_simulacion,
+       p.ipc_eac_simulacion,
        1 as activo
 
   from avaluo30.v_proceso_export exp

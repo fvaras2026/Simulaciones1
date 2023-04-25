@@ -74,11 +74,14 @@ create table av30_simulacion.predio_avaluo (
     id_proceso mediumint not null,
     rol varchar(15) not null,        -- rol cnp
     tipo varchar(5) not null,
-    num_lineas_suelo mediumint not null,
-    num_lineas_terreno mediumint not null,
-    num_lineas_construccion mediumint not null,
-    num_bienes_comunes mediumint,
-    num_partes mediumint,
+    
+    -- pasa a av30_catastro.predio_ext
+    -- num_lineas_suelo mediumint not null,
+    -- num_lineas_terreno mediumint not null,
+    -- num_lineas_construccion mediumint not null,
+    -- num_bienes_comunes mediumint,
+    -- num_partes mediumint,
+
     avaluo_lineas_suelo decimal(20,0) not null,
     avaluo_lineas_terreno decimal(20,0) not null,
     avaluo_lineas_construccion decimal(20,0) not null,

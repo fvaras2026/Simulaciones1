@@ -58,11 +58,9 @@ begin
     insert into av30_simulacion.predio_avaluo_bc(
            id_proceso,
            rol,
-           num_bienes_comunes,
            avaluo)
     select s.id,
            pp.rol,
-           count(*),
            sum(truncate(c.factor_prorrateo *
                         (coalesce(b.avaluo_suelo, 0)
                          + coalesce(b.avaluo_terreno, 0)

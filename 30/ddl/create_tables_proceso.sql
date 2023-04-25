@@ -99,7 +99,7 @@ create table proceso (
     moneda_construccion decimal(5,0), -- semestre moneda utilizada: el programa debe actualizar montos, si difiere de eac.moneda
     moneda_terreno decimal(5,0), -- semestre moneda utilizada: el programa debe actualizar montos, si difiere de eac.moneda
     monto_uf decimal(8,2), -- deberia haber una tabla con la uF por semestre
-    moneda_giro decimal(5,0) not null, -- semestre de la moneda a utilizar: 20231, ...
+    moneda_simulacion decimal(5,0) not null, -- semestre de la moneda a utilizar: 20231, ...
     
     usa_datos_catastro decimal(1,0) not null default 0,
     -- calcula_avaluo_exento_habitacional decimal(1,0) not null default 1,
@@ -232,7 +232,7 @@ insert into avaluo30.proceso(
     moneda_terreno,
     moneda_construccion,
     monto_uf,
-    moneda_giro,
+    moneda_simulacion,
     procesa_solo_sne,
     calcula_avaluo_exento_habitacional,
     calcula_factor_frente_fondo

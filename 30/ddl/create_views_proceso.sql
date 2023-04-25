@@ -52,7 +52,7 @@ select id,
        monto_uf,
        moneda_terreno,
        moneda_construccion,
-       moneda_giro,
+       moneda_simulacion,
        usa_datos_catastro,
        calcula_factor_frente_fondo,
        calcula_contribuciones,
@@ -69,8 +69,8 @@ select s.id,
        s.factor_terreno ajuste_terreno,
        s.factor_construccion ajuste_construccion,
        coalesce(c.moneda1_nombre, nombre_moneda(e.moneda)) moneda_eac,
-       coalesce(c.moneda2_nombre, nombre_moneda(s.moneda_giro)) moneda_giro,
-       coalesce(c.factor_actualizacion, 1.000000) factor_actualizacion
+       coalesce(c.moneda2_nombre, nombre_moneda(s.moneda_simulacion)) moneda_simulacion,
+       coalesce(c.factor_actualizacion, 1.000000) ipc_eac_simulacion
   from av30_proceso.proceso s
   join av30_proceso.eac e
         on e.eac = s.eac
@@ -83,7 +83,7 @@ select s.id,
        and t.avaluo_hasta is null
   left join av30_general.cambio_moneda c
         on c.moneda1 = e.moneda
-       and c.moneda2 = s.moneda_giro
+       and c.moneda2 = s.moneda_simulacion
  order by s.id;
 
 create view v_check as

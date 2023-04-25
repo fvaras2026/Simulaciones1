@@ -13,7 +13,7 @@ procedure insert_proceso(
     p_origen varchar(5),
     p_tipo varchar(20),
     p_tipo_simulacion varchar(5),
-    p_moneda_giro mediumint,
+    p_moneda_simulacion mediumint,
     p_descripcion varchar(100),
     out p_id_proceso int
 )
@@ -40,7 +40,7 @@ begin
            tipo_moneda_construccion,
            moneda_terreno,
            moneda_construccion,
-           moneda_giro,
+           moneda_simulacion,
            monto_uf,
            beneficio_casa_patronal,
            exencion_plenos_derechos,
@@ -68,7 +68,7 @@ begin
            tipo_moneda_construccion,
            moneda_terreno,
            moneda_construccion,
-           coalesce(p_moneda_giro, moneda_giro),
+           coalesce(p_moneda_simulacion, moneda_simulacion),
            monto_uf,
            beneficio_casa_patronal,
            exencion_plenos_derechos,

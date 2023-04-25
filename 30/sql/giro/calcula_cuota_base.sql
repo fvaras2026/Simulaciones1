@@ -172,10 +172,10 @@ begin
            and cmvd.moneda2 = e.moneda
       left join av30_general.cambio_moneda cmdg -- cambio moneda desde eac destino a moneda giro
             on cmdg.moneda1 = e.moneda
-           and cmdg.moneda2 = s.moneda_giro
+           and cmdg.moneda2 = s.moneda_simulacion
       left join av30_general.cambio_moneda cmgg -- cambio moneda desde giro catastro a moneda giro
-            on cmgg.moneda1 = sc.moneda_giro
-           and cmgg.moneda2 = s.moneda_giro
+            on cmgg.moneda1 = sc.moneda_simulacion
+           and cmgg.moneda2 = s.moneda_simulacion
 
       left join av30_param_giro.tasas tc
             on tc.id_proceso = s.id
