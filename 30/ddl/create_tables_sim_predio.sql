@@ -86,7 +86,11 @@ create table av30_simulacion.predio_avaluo (
     
     avaluo_calc decimal(20,0) not null,
     avaluo_ext decimal(20,0),
-    
+
+    avaluo_partes decimal(20,0) as (case when avaluo_partes_terreno is null and avaluo_partes_construccion is null
+                                         then null
+                                         else coalesce(avaluo_partes_terreno, 0) + coalesce(avaluo_partes_construccion, 0)
+                                    end),
     avaluo_terreno decimal(20,0) as (avaluo_lineas_terreno + coalesce(avaluo_partes_terreno, 0)),
     avaluo_construccion decimal(20,0) as (avaluo_lineas_construccion + coalesce(avaluo_partes_construccion, 0)),
     avaluo decimal(20,0) as (coalesce(avaluo_ext, avaluo_calc)),

@@ -64,31 +64,26 @@ select 'id_proceso',
        'factor_avaluo_global',
        'avaluo_partes',
        'avaluo_bienes_comunes',
+       'bc1_rol',
+       'bc1_factor_prorrateo',
+       'bc1_avaluo',
+       'bc2_rol',
+       'bc2_factor_prorrateo',
+       'bc2_avaluo',
        'avaluo_total',
        'avaluo_exento_comuna',
        'avaluo_exento_factor',
        'avaluo_exento_partes',
        'avaluo_exento_destino',
        'avaluo_exento',
-       'hay_reavaluo',
-       'hay_sobretasa',
+       -- 'hay_reavaluo',
+       -- 'hay_sobretasa',
        'cuota_comparacion',
        'cuota_base',
        'cuota_sin_benef_alza_gradual',
        'cuota1',
        'cuota2',
-       'rol_bc',
-       'factor_prorrateo_bc',
-       'avaluo_bc',
-       'avaluo_bc_prorrateado',
-       'ipc_eacbase_eac',
-       'tiene_bien_comun',
-       'bc1_rol',
-       'bc1_avaluo',
-       'bc1_factor_prorrateo',
-       'bc2_rol',
-       'bc2_avaluo',
-       'bc2_factor_prorrateo'
+       'ipc_eacbase_eac'
 
  union all
 
@@ -167,7 +162,7 @@ select s.id,
        0 as avaluo_exento_comuna_anterior,
        0 as avaluo_exento_factor_anterior,
        0 as avaluo_exento_partes_anterior,
-       0 as avaluo_exento_habita_anterior,
+       0 as avaluo_exento_destino_anterior,
        coalesce(cam.factor_actualizacion, 1) as ipc_eac_anterior_vigente,
 
        case when p.ano_vigencia_desde < eac.ano then coalesce(p.avaluo_terreno, 0) else 0 end,
@@ -176,6 +171,12 @@ select s.id,
        case when p.ano_vigencia_desde < eac.ano then coalesce(eac_base.factor_avaluo_global, 0) else 0 end,
        0 as avaluo_partes,
        0 as avaluo_bienes_comunes,
+       '' as bc1_rol,
+       0 as bc1_factor_prorrateo,
+       0 as bc1_avaluo,
+       '' as bc2_rol,
+       0 as bc2_factor_prorrateo,
+       0 as bc2_avaluo,
        case when p.ano_vigencia_desde < eac.ano then coalesce(p.avaluo, 0) else 0 end,
        0 as avaluo_exento_comuna,
        0 as avaluo_exento_factor,
@@ -183,25 +184,14 @@ select s.id,
        0 as avaluo_exento_destino,
        case when p.ano_vigencia_desde < eac.ano then coalesce(p.avaluo_exento, 0) else 0 end,
        
-       0 as hay_reavaluo,
-       0 as hay_sobretasa,
+       -- 0 as hay_reavaluo,
+       -- 0 as hay_sobretasa,
        0 as cuota_comparacion,
        0 as cuota_base,
        0 as cuota_sin_alza_gradual,
        0 as cuota1, -- coalesce(cnt.cuota_anterior, ''),
        0 as cuota2, -- coalesce(cnt.cuota_anterior, ''),
-       '' as rol_bc,
-       '' as factor_prorrateo_bc,
-       0 as avaluo_bc,
-       0 as avaluo_bc_prorrateado,
-       coalesce(cam.factor_actualizacion, ''),
-       coalesce(p.tiene_bien_comun, ''),
-       '' as bc1_rol,
-       0 as bc1_avaluo,
-       0 as bc1_factor_prorrateo,
-       '' as bc2_rol,
-       0 as bc2_avaluo,
-       0 as bc2_factor_prorrateo
+       coalesce(cam.factor_actualizacion, '')
 
   from avaluo30.v_proceso_export s
   join av30_proceso.eac 
@@ -349,34 +339,30 @@ select s.id,
        coalesce(a.avaluo_construccion, ''),
        coalesce(a.avaluo_global, ''),
        coalesce(a.factor_avaluo_global, ''),
-       coalesce(pre.avaluo_partes, ''),
-       coalesce(pre.avaluo_bienes_comunes, ''),
-       coalesce(pre.avaluo_total, ''),
-       coalesce(pre.avaluo_exento_comuna, ''),
-       coalesce(pre.avaluo_exento_factor, ''),
-       coalesce(pre.avaluo_exento_partes, ''),
-       coalesce(pre.avaluo_exento_habitacional, ''),
-       coalesce(pre.avaluo_exento, ''),
+       coalesce(a.avaluo_partes, ''),
+       coalesce(a.avaluo_bienes_comunes, ''),
+       '' as bc1_rol,
+       0 as bc1_factor_prorrateo,
+       0 as bc1_avaluo,
+       '' as bc2_rol,
+       0 as bc2_factor_prorrateo,
+       0 as bc2_avaluo,
+       coalesce(a.avaluo, ''),
+       coalesce(e.avaluo_exento_comuna, ''),
+       coalesce(e.avaluo_exento_factor, ''),
+       coalesce(e.avaluo_exento_partes, ''),
+       coalesce(e.avaluo_exento_destino, ''),
+       coalesce(e.avaluo_exento, ''),
 
-       coalesce(pre.hay_reavaluo, ''),
-       coalesce(pre.hay_sobretasa, ''),
-       coalesce(cnt.cuota_comparacion, ''),
-       coalesce(pre.cuota_base, ''),
-       coalesce(cnt.cuota_sin_alza_gradual, ''),
-       coalesce(cnt.cuota1, ''),
-       coalesce(cnt.cuota2, ''),
-       coalesce(pre.rol_bc_1, ''),
-       coalesce(pre.factor_prorrateo_bc_1, ''),
-       coalesce(pre.avaluo_bc_1, ''),
-       coalesce(pre.avaluo_bc_prorrateado_1, ''),
-       coalesce(cms.factor_actualizacion, ''),
-       coalesce(pre.tiene_bien_comun, ''),
-       coalesce(b1.rol, ''),
-       coalesce(b1.avaluo_total, 0),
-       case when b1.rol is null then 0 else bc1.factor_prorrateo end,
-       coalesce(b2.rol, ''),
-       coalesce(b2.avaluo_total, 0),
-       case when b2.rol is null then 0 else bc2.factor_prorrateo end
+       -- coalesce(p.hay_reavaluo, ''),
+       -- coalesce(p.hay_sobretasa, ''),
+       coalesce(cbs.cuota_comparacion, ''),
+       coalesce(cbs.cuota_base, ''),
+       coalesce(sag.cuota_semestral, ''),
+       coalesce(cs1.total, ''),
+       coalesce(cs2.total, ''),
+
+       coalesce(cam.factor_actualizacion, '')
 
   from avaluo30.v_proceso_export s
   join av30_proceso.eac 
@@ -405,17 +391,14 @@ select s.id,
         on dre.codigo = cmn.cod_direccion_regional
   left join av30_general.destino d
         on d.codigo = p.cod_destino
-  left join av30_general.caso_excepcional cex
-        on cex.codigo = p.cod_excepcion
-  -- left join avaluo20.contribucion cnt
-  --       on cnt.id_proceso = s.id
-  --      and cnt.rol = pre.rol
   left join av30_catastro_ext.predio pe -- predio catastro, data adicional
         on pe.id_proceso = s.id_catastro
        and pe.rol = p.rol
   left join av30_simulacion_ext.predio pse -- predio simulacion, data adicional
         on pse.id_proceso = ps.id_proceso
        and pse.rol = p.rol
+  left join av30_general.caso_excepcional cex
+        on cex.codigo = pe.cod_excepcion
 
   left join av30_catastro.bien_comun bc1
         on bc1.id_proceso = ps.id_proceso
@@ -475,6 +458,23 @@ select s.id,
   left join av30_general.cambio_moneda cam -- cambio moneda desde eac base a eac
         on cam.moneda1 = eab.moneda
        and cam.moneda2 = eac.moneda
+
+  left join av30_simulacion.cuota_base cbs
+        on cbs.id_proceso = s.id
+       and cbs.rol = p.rol
+  left join av30_simulacion.cuota_sag sag
+        on sag.id_proceso = s.id
+       and sag.rol = p.rol
+  left join av30_simulacion.cuota_semestral cs1
+        on cs1.id_proceso = s.id
+       and cs1.rol = p.rol
+       and cs1.cuota = 1
+       and coalesce(cs1.es_futuro, 0) = 0
+  left join av30_simulacion.cuota_semestral cs2
+        on cs2.id_proceso = s.id
+       and cs2.rol = p.rol
+       and cs2.cuota = 2
+       and coalesce(cs2.es_futuro, 0) = 0
 
  where bc1p.rol_bien_comun is null
    and bc2p.rol_bien_comun is null
