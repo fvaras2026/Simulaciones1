@@ -1,5 +1,3 @@
-use av30_stage;
-
 truncate table av30_stage.linea;
 
 load data infile 'import/catastro/BBRR_MAESTRO_LINEAS.csv'

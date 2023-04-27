@@ -25,7 +25,7 @@ create table av30_catastro.giro (
 
     avaluo decimal(20,0) not null,
     avaluo_exento decimal(20,0) not null,
-    cuota_sin_alza_gradual decimal(20,0) not null,
+    cuota_sin_alza_gradual decimal(20,0),
 
     primary key (id_proceso, rol)
 );

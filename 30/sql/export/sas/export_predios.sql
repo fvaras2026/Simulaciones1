@@ -1,3 +1,8 @@
+-- TODO: obtener bienes comunes, 
+--       por ahora paso de eso dado que no hay bc en avaluo agricola
+-- TODO: obtener AH desde lineas, 
+--       por ahora paso de eso dado que no hay AH en avaluo agricola
+
 select 'id_proceso',
        'simulacion',
        'simulado',
@@ -57,7 +62,7 @@ select 'id_proceso',
        'avaluo_exento_factor_anterior',
        'avaluo_exento_partes_anterior',
        'avaluo_exento_destino_anterior',
-       'ipc_eac_anterior_vigente',
+
        'avaluo_terreno',
        'avaluo_construccion',
        'avaluo_global',
@@ -83,7 +88,8 @@ select 'id_proceso',
        'cuota_sin_benef_alza_gradual',
        'cuota1',
        'cuota2',
-       'ipc_eacbase_eac'
+
+       'ipc_hasta_eac'
 
  union all
 
@@ -107,10 +113,7 @@ select s.id,
        coalesce(p.tipo_abandono, ''),
        coalesce(p.fin_periodo, ''),
        coalesce(pe.cod_ah, '') cod_ah_anterior,
-       coalesce(pe.cod_ah, '') cod_ah,
-       
-       -- factores se toman de pre (y no de prc), para evitar los null
-       -- (la informacion solo es usada en filtros, asi que no hay problema)
+       coalesce(pe.cod_ah, '') cod_ah,       
        coalesce(pe.factor_altura, ''),
        coalesce(pe.cod_excepcion, ''),
        coalesce(concat(pe.cod_excepcion, ' - ', coalesce(cex.nombre, ' ')), '') as excepcion,
@@ -155,6 +158,7 @@ select s.id,
                      else                          t0.tasa2
                 end, ''),
 
+       -- en set de datos de avaluo vigente, omitimos datos de avaluo anterior
        0 as avaluo_terreno_anterior,
        0 as avaluo_construccion_anterior,
        0 as avaluo_total_anterior,
@@ -163,11 +167,11 @@ select s.id,
        0 as avaluo_exento_factor_anterior,
        0 as avaluo_exento_partes_anterior,
        0 as avaluo_exento_destino_anterior,
-       coalesce(cam.factor_actualizacion, 1) as ipc_eac_anterior_vigente,
 
        case when p.ano_vigencia_desde < eac.ano then coalesce(p.avaluo_terreno, 0) else 0 end,
        case when p.ano_vigencia_desde < eac.ano then coalesce(p.avaluo_construccion, 0) else 0 end,
        case when p.ano_vigencia_desde < eac.ano then coalesce(p.avaluo_global, 0) else 0 end,
+       -- TODO: revisar factor avaluo global, parece estar cargandose el actual y no el anterior
        case when p.ano_vigencia_desde < eac.ano then coalesce(eac_base.factor_avaluo_global, 0) else 0 end,
        0 as avaluo_partes,
        0 as avaluo_bienes_comunes,
@@ -183,15 +187,16 @@ select s.id,
        0 as avaluo_exento_partes,
        0 as avaluo_exento_destino,
        case when p.ano_vigencia_desde < eac.ano then coalesce(p.avaluo_exento, 0) else 0 end,
-       
+
        -- 0 as hay_reavaluo,
        -- 0 as hay_sobretasa,
        0 as cuota_comparacion,
        0 as cuota_base,
-       0 as cuota_sin_alza_gradual,
-       0 as cuota1, -- coalesce(cnt.cuota_anterior, ''),
-       0 as cuota2, -- coalesce(cnt.cuota_anterior, ''),
-       coalesce(cam.factor_actualizacion, '')
+       coalesce(g.cuota_sin_alza_gradual, ''),
+       coalesce(cu1.total, ''),
+       coalesce(cu2.total, ''),
+
+       coalesce(cam.factor_actualizacion, 1) as ipc_hasta_eac
 
   from avaluo30.v_proceso_export s
   join av30_proceso.eac 
@@ -249,9 +254,18 @@ select s.id,
        and t0.cod_comuna is null
        and t0.cod_destino is null
 
-  left join av30_simulacion.cuota_semestral cnt
-        on cnt.id_proceso = s.id 
-       and cnt.rol = p.rol 
+  left join av30_catastro.giro g
+        on g.id_proceso = s.id_catastro
+       and g.rol = p.rol
+  left join av30_catastro.cuota cu1
+        on cu1.id_proceso = s.id_catastro
+       and cu1.rol = p.rol
+       and cu1.num_cuota = 1
+  left join av30_catastro.cuota cu2
+        on cu2.id_proceso = s.id_catastro
+       and cu2.rol = p.rol
+       and cu2.num_cuota = 2
+
   left join av30_general.cambio_moneda cam -- cambio moneda desde eac base a eac
         on cam.moneda1 = eab.moneda
        and cam.moneda2 = eac.moneda
@@ -333,8 +347,6 @@ select s.id,
        case when p.ano_vigencia_desde < eac.ano then coalesce(e.avaluo_exento_partes, 0) else 0 end,
        case when p.ano_vigencia_desde < eac.ano then coalesce(e.avaluo_exento_destino, 0) else 0 end,
 
-       coalesce(cam.factor_actualizacion, 1) as ipc_eac_anterior_vigente,
-
        coalesce(a.avaluo_terreno, ''),
        coalesce(a.avaluo_construccion, ''),
        coalesce(a.avaluo_global, ''),
@@ -362,7 +374,7 @@ select s.id,
        coalesce(cs1.total, ''),
        coalesce(cs2.total, ''),
 
-       coalesce(cam.factor_actualizacion, '')
+       coalesce(cam.factor_actualizacion, 1) as ipc_hasta_eac
 
   from avaluo30.v_proceso_export s
   join av30_proceso.eac 

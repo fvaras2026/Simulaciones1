@@ -3,6 +3,43 @@ update av30_catastro.predio_exencion
    set cod_exencion = concat('0', cod_exencion)
  where length(cod_exencion) = 2;
 
+-- razon av catastro / av simulacion, agrupadas
+select round(a._avaluo_base / l.avaluo, 4) d,
+       count(*)
+  from v_ultima_simulacion s
+  join av30_simulacion.linea_avaluo a
+        on a.id_proceso = s.id 
+	   and a.tipo_terreno = 1
+  join av30_catastro.linea l
+        on l.id_proceso = s.id_catastro
+       and l.rol = a.rol
+       and l.tipo = a.tipo
+       and l.num_linea = a.num_linea
+ group by 1
+ order by 1 desc;
+
+-- diferencias en avaluo suelo, agrupadas
+select round(a._avaluo_base / l.avaluo, 4) d,
+       p.cod_comuna,
+       l.sector,
+       l.cod_clase,
+       count(*)
+  from v_ultima_simulacion s
+  join av30_simulacion.linea_avaluo a
+        on a.id_proceso = s.id 
+	   and a.tipo_terreno = 1
+  join av30_catastro.linea l
+        on l.id_proceso = s.id_catastro
+       and l.rol = a.rol
+       and l.tipo = a.tipo
+       and l.num_linea = a.num_linea
+  join av30_catastro.predio p
+        on p.id_proceso = s.id_catastro
+       and p.rol = a.rol
+ where round(a._avaluo_base / l.avaluo, 4) <> 1
+ group by 1, 2, 3, 4
+ order by 1 desc, 2, 3, 4;
+
 -- diferencias por valor suelo (la causa se determino mirando)
 insert into avaluo30.diferencia(
     id_proceso,
@@ -129,9 +166,9 @@ select round(a.avaluo_exento / c.avaluo_exento, 4),
   join av30_simulacion.predio_avaluo_exento a
         on a.id_proceso = s.id
        and a.rol = c.rol
-  left join avaluo30.diferencia d
-        on d.rol = c.rol
- where d.rol is null
+ --  left join avaluo30.diferencia d
+ --        on d.rol = c.rol
+ -- where d.rol is null
  -- where not round(a.avaluo / c.avaluo, 4) between 0.9 and 1.1
  group by 1
  order by 2 desc, 1;

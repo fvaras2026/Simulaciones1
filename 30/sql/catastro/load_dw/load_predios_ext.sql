@@ -1,5 +1,3 @@
-use av30_stage;
-
 truncate table av30_stage.predio_ext;
 
 load data infile 'import/catastro/BBRR_PREDIO_NACIONAL.csv'

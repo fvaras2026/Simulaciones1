@@ -1,10 +1,30 @@
 use av30_stage;
 
 -- drop tables
+drop table if exists av30_stage.giro cascade;
 drop table if exists av30_stage.linea cascade;
 drop table if exists av30_stage.predio cascade;
 
 -- create tables
+
+create table av30_stage.giro (
+    comuna_actual varchar(5),
+    manzana_actual varchar(5),
+    predio_actual varchar(5),
+    neta_sem decimal(20,0),
+    adicional_sem decimal(20,0),
+    sobretasa_sem decimal(20,0),
+    sobret_0275_sem decimal(20,0),
+    aseo_sem decimal(20,0),
+
+    comuna varchar(5) as (lpad(comuna_actual, 5, '0')),
+    manzana varchar(5) as (lpad(manzana_actual, 5, '0')),
+    predio varchar(5) as (lpad(predio_actual, 5, '0')),
+    rol varchar(15) as (concat(comuna, manzana, predio))
+);
+
+alter table av30_stage.giro add index idx_stggir_cmn(comuna);
+alter table av30_stage.giro add index idx_stggir_rol(rol);
 
 create table av30_stage.linea (
     peac_eacs_codigo varchar(5),            -- EAC
