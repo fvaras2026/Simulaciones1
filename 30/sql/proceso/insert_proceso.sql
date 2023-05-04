@@ -83,6 +83,13 @@ begin
 
     set p_id_proceso = last_insert_id();
     
+    -- si no se define el id del avaluo,
+    -- entonces es el mismo proceso
+    update av30_proceso.proceso
+       set id_avaluo = id
+     where id = p_id_proceso
+       and id_avaluo is null;
+       
     call inicia_tarea_en_tiempo(p_id_proceso, '0', 'insert_proceso', l_tiempo);
     
     call cierra_tarea(p_id_proceso, '0', 'insert_proceso');

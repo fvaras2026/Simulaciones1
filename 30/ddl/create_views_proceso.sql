@@ -10,7 +10,7 @@ drop view if exists avaluo30.v_ultima_simulacion cascade;
 drop view if exists avaluo30.v_ultimo_catastro cascade;
 
 
-create view v_ultima_simulacion as
+create view avaluo30.v_ultima_simulacion as
 select s.* 
   from av30_proceso.proceso s 
   join (select max(id_proceso) id_proceso from ultima_simulacion) u
@@ -19,19 +19,19 @@ select s.*
  order by s.id desc 
  limit 1;
 
-create view v_ultimo_catastro as
+create view avaluo30.v_ultimo_catastro as
 select s.* 
   from av30_proceso.proceso s 
  where binary s.tipo = 'catastro' 
  order by s.id desc 
  limit 1;
 
-create view v_proceso_export as
+create view avaluo30.v_proceso_export as
 select s.*
   from av30_proceso.proceso s
   left join avaluo30.proceso_export exp
         on exp.id_proceso = s.id
-  left join v_ultima_simulacion u
+  left join avaluo30.v_ultima_simulacion u
         on u.id = s.id
  where exp.id_proceso is not null
     or (exp.id_proceso is null and u.id is not null);
@@ -61,32 +61,30 @@ select id,
   from av30_proceso.proceso;
 */
 
-create view v_proceso_param as
+create view avaluo30.v_proceso_param as
 select s.id,
+       s.simulacion,
        s.eac,
        s.nombre,
-       t.tasa,
+       t.tasa1,
+       t.tasa2,
        s.factor_terreno ajuste_terreno,
        s.factor_construccion ajuste_construccion,
-       coalesce(c.moneda1_nombre, nombre_moneda(e.moneda)) moneda_eac,
-       coalesce(c.moneda2_nombre, nombre_moneda(s.moneda_simulacion)) moneda_simulacion,
+       coalesce(c.moneda1_nombre, av30_general.nombre_moneda(e.moneda)) moneda_eac,
+       coalesce(c.moneda2_nombre, av30_general.nombre_moneda(s.moneda_simulacion)) moneda_simulacion,
        coalesce(c.factor_actualizacion, 1.000000) ipc_eac_simulacion
   from av30_proceso.proceso s
   join av30_proceso.eac e
         on e.eac = s.eac
-  left join av30_param_giro.tasa t
-        on t.id_proceso = s.id
-       and t.es_final = 1
-       and t.cod_comuna is null
-       and t.cod_destino is null 
-       and t.avaluo_desde = 0
-       and t.avaluo_hasta is null
+  join av30_param_giro.tasas t
+        on t.cod_comuna = '01101' -- comuna cualquiera, no exenta
+       and t.cod_destino = 'P'    -- destino cualquiera
   left join av30_general.cambio_moneda c
         on c.moneda1 = e.moneda
        and c.moneda2 = s.moneda_simulacion
  order by s.id;
-
-create view v_check as
+ 
+create view avaluo30.v_check as
 select a2.id idp2,
        a31.id idp3,
        a2.cnt cnt2,

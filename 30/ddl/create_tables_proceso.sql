@@ -12,7 +12,7 @@ drop table if exists av30_proceso.eac cascade;
 
 -- create tables
 
-create table tipo_serie (
+create table av30_proceso.tipo_serie (
     codigo varchar(1) not null check (codigo in ('A','N')) comment 'A (agricola), N (no agricola)',
     detalle varchar(10) not null,
     nombre varchar(100),
@@ -22,7 +22,7 @@ create table tipo_serie (
     primary key (codigo, detalle)
 );
 
-create table eac (
+create table av30_proceso.eac (
     eac varchar(10) not null,
     serie varchar(1) not null check (serie in ('A','N')) comment 'A (agricola), N (no agricola)',
     detalle varchar(10),
@@ -33,7 +33,7 @@ create table eac (
     primary key (eac)
 );
 
-create table tasa (
+create table av30_proceso.tasa (
     eac varchar(10) not null,
     cod_comuna varchar(5),
     cod_destino varchar(5),
@@ -47,7 +47,7 @@ create table tasa (
 --   0       <= avaluo < avaluo1: tasa = 0
 --   avaluo1 <= avaluo < avaluo2: tasa = tasa1 (min)
 --   avaluo2 <= avaluo:           tasa = tasa2 (max)
-create table tasas (
+create table av30_proceso.tasas (
     eac varchar(10) not null,
     cod_comuna varchar(5),
     cod_destino varchar(5),
@@ -65,7 +65,7 @@ create table eac_operacion (
 );
 */
 
-create table proceso (
+create table av30_proceso.proceso (
     id mediumint not null auto_increment,
 
     -- simulacion informatica, o identificador logico interno si es de avaluaciones
@@ -116,7 +116,7 @@ create table proceso (
     unique (eac, simulacion)
 );
 
-create table eac_base (
+create table av30_proceso.eac_base (
     id_proceso mediumint not null default -1,
     eac_base varchar(10) not null,
     factor_avaluo_global decimal(9,6) not null,

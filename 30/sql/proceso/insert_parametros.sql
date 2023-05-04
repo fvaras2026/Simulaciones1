@@ -103,6 +103,7 @@ begin
      -- where id_proceso = p_id_parametros;
      where id_proceso = -1;
 
+    /*
     insert into av30_param_giro.tasas(
            id_proceso,
            cod_comuna,
@@ -136,6 +137,86 @@ begin
        and (coalesce(p1.cod_destino, '_') <> 'H' or p1.avaluo_hasta is not null)
            -- descarta tramo habitacional max (pq es parte 2 de registro)
            ;
+    */
+
+    -- reset (tabla temporal)
+    delete from av30_param_giro.tasas;
+
+    -- tasas de comunas exentas
+    insert into av30_param_giro.tasas(
+           cod_comuna,
+           cod_destino,
+           avaluo1,
+           tasa1)
+    select c.codigo cod_comuna,
+           d.codigo cod_destino,
+           t1.avaluo_desde,
+           t1.tasa
+      from av30_general.comuna c
+     cross join av30_general.destino d
+      join av30_param_giro.tasa t1
+            on t1.id_proceso = p_id_proceso
+           and t1.es_final = 1
+           and t1.cod_comuna = c.codigo
+           and t1.cod_destino is null;
+
+    -- tasas de destinos particulares
+    insert into av30_param_giro.tasas(
+           cod_comuna,
+           cod_destino,
+           avaluo1,
+           tasa1,
+           avaluo2,
+           tasa2)
+    select c.codigo cod_comuna,
+           d.codigo cod_destino,
+           t1.avaluo_desde,
+           t1.tasa,
+           t2.avaluo_desde,
+           t2.tasa
+      from av30_general.comuna c
+     cross join av30_general.destino d
+      join av30_param_giro.tasa t1
+            on t1.id_proceso = p_id_proceso
+           and t1.es_final = 1
+           and t1.cod_destino = d.codigo
+           and t1.cod_comuna is null
+           and t1.tasa > 0
+           and (coalesce(t1.cod_destino, '_') <> 'H' or t1.avaluo_hasta is not null)
+      left join av30_param_giro.tasa t2
+            on t2.id_proceso = t1.id_proceso
+           and t2.es_final = 1
+           and t2.cod_destino = d.codigo
+           and t2.cod_comuna is null
+           and t2.tasa > 0
+           and t2.avaluo_desde = t1.avaluo_hasta
+      left join av30_param_giro.tasas ts
+            on ts.cod_comuna = c.codigo
+           and ts.cod_destino = d.codigo
+     where ts.cod_comuna is null;
+
+    -- tasas de comunas y destinos generales
+    insert into av30_param_giro.tasas(
+           cod_comuna,
+           cod_destino,
+           avaluo1,
+           tasa1)
+    select c.codigo cod_comuna,
+           d.codigo cod_destino,
+           t1.avaluo_desde,
+           t1.tasa
+      from av30_general.comuna c
+     cross join av30_general.destino d
+      join av30_param_giro.tasa t1
+            on t1.id_proceso = p_id_proceso
+           and t1.es_final = 1
+           and t1.cod_destino is null
+           and t1.cod_comuna is null
+           and t1.tasa > 0
+      left join av30_param_giro.tasas ts
+            on ts.cod_comuna = c.codigo
+           and ts.cod_destino = d.codigo
+     where ts.cod_comuna is null;
 
     call cierra_tarea(p_id_proceso, '0', 'insert_parametros_1, insert tasa');
 

@@ -74,7 +74,6 @@ begin
     commit;
     
     delete from av30_param_giro.tasa where id_proceso = p_id_proceso;
-    delete from av30_param_giro.tasas where id_proceso = p_id_proceso;
     delete from av30_param_giro.sin_sobretasa where id_proceso = p_id_proceso;
 
     delete from av30_param_predio.sne where id_proceso = p_id_proceso;

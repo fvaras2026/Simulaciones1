@@ -1,9 +1,10 @@
 use avaluo30;
 
 select 'id_simulacion',
-       'eac',
        'simulacion',
-       'tasa',
+       'eac',
+       'nombre_simulacion',
+       'tasa1',
        'ajuste_terreno',
        'ajuste_construccion',
        'moneda_eac',
@@ -16,9 +17,11 @@ select 'id_simulacion',
 select *
   from (
 select p.id as id_simulacion,
+       p.simulacion,
        p.eac,
-       p.nombre as simulacion,
-       p.tasa,
+       p.nombre as nombre_simulacion,
+       p.tasa1,
+       p.tasa2,
        p.ajuste_terreno,
        p.ajuste_construccion,
        p.moneda_eac,

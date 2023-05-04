@@ -118,7 +118,7 @@ begin
            g.tasa2
       from av30_proceso.proceso s
       join av30_simulacion.predio p
-            on p.id_proceso = coalesce(s.id_avaluo, s.id)
+            on p.id_proceso = s.id_avaluo
            and p.cod_comuna = p_cod_comuna 
       join av30_simulacion.cuota_base g
             on g.id_proceso = s.id

@@ -162,7 +162,7 @@ begin
       join av30_proceso.eac e
             on e.eac = s.eac
       join av30_simulacion.predio p
-            on p.id_proceso = coalesce(s.id_avaluo, s.id)
+            on p.id_proceso = s.id_avaluo
       join av30_catastro.predio pc
             on pc.id_proceso = s.id_catastro
            and pc.rol = p.rol 

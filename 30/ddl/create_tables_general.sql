@@ -13,13 +13,13 @@ drop table if exists av30_general.exencion cascade;
 drop table if exists av30_general.rol_cambio_comuna cascade;
 
 -- create functions
-drop function if exists avaluo30.nombre_moneda;
+drop function if exists av30_general.nombre_moneda;
 
 delimiter //
 
 create 
 -- definer = jnavarro 
-function avaluo30.nombre_moneda(
+function av30_general.nombre_moneda(
     moneda int
 ) returns varchar(6) deterministic
 begin
@@ -31,7 +31,7 @@ delimiter ;
 
 /* create tables */
 
-create table cambio_moneda (
+create table av30_general.cambio_moneda (
     moneda1 decimal(5,0) not null,
     moneda1_nombre varchar(6) as (concat(cast((moneda1 div 10) as char(4)), '/', cast((moneda1 mod 10) as char(1)))),
     moneda2 decimal(5,0) not null,
@@ -41,14 +41,14 @@ create table cambio_moneda (
 );
 
 -- ver para que se esta usando
-create table caso_excepcional (
+create table av30_general.caso_excepcional (
     codigo varchar(5) not null,
     nombre varchar(500) not null,
     factor decimal(4,2) not null,
     primary key (codigo)
 );
 
-create table clase_definicion (
+create table av30_general.clase_definicion (
     cod_clase varchar(5) not null,
     descripcion varchar(100) not null,
     tipo varchar(4) not null check (tipo in ('GALP','OBCI','OBCO','COTR')) 
@@ -57,34 +57,34 @@ create table clase_definicion (
     primary key (cod_clase)
 );
 
-create table comuna (
+create table av30_general.comuna (
     codigo varchar(5) not null,
     nombre varchar(100) not null,
     cod_direccion_regional varchar(5) not null,
     primary key (codigo)
 );
 
-create table condicion_construccion (
+create table av30_general.condicion_construccion (
     codigo varchar(5) not null,
     nombre varchar(50),
     factor decimal(4,2) not null,
     primary key (codigo)
 );
 
-create table destino (
+create table av30_general.destino (
     codigo varchar(5) not null,
     nombre varchar(100) not null,
     primary key (codigo)
 );
 
-create table direccion_regional (
+create table av30_general.direccion_regional (
     codigo varchar(5) not null,
     nombre varchar(100) not null,
     orden decimal(2),
     primary key (codigo)
 );
 
-create table exencion (
+create table av30_general.exencion (
     codigo varchar(5) not null,
     nombre varchar(50) null,
     factor decimal(4,2) not null,
@@ -92,7 +92,7 @@ create table exencion (
     primary key (codigo)
 );
 
-create table rol_cambio_comuna (
+create table av30_general.rol_cambio_comuna (
     rol_cnp varchar(15) not null,
     cod_comuna_cnp varchar(5) not null,
     manzana_cnp varchar(5) not null,
@@ -104,10 +104,10 @@ create table rol_cambio_comuna (
     primary key (rol_cnp)
 );
 
-alter table rol_cambio_comuna add index idx_rcc_ractual(rol_actual);
-alter table rol_cambio_comuna add index idx_rcc_rcnp(cod_comuna_cnp, manzana_cnp, num_predio_cnp);
+alter table av30_general.rol_cambio_comuna add index idx_rcc_ractual(rol_actual);
+alter table av30_general.rol_cambio_comuna add index idx_rcc_rcnp(cod_comuna_cnp, manzana_cnp, num_predio_cnp);
 
-create table tipo_camino (
+create table av30_general.tipo_camino (
     codigo varchar(5) not null,
     nombre varchar(100) not null,
     primary key (codigo)

@@ -129,22 +129,10 @@ begin
            a.avaluo                      * coalesce(cmdg.factor_actualizacion, 1),
            coalesce(ae.avaluo_exento, 0) * coalesce(cmdg.factor_actualizacion, 1),
 
-           case when tc.id_proceso is not null then tc.avaluo1
-                when td.id_proceso is not null then td.avaluo1
-                else                                t.avaluo1
-           end,
-           case when tc.id_proceso is not null then tc.tasa1
-                when td.id_proceso is not null then td.tasa1
-                else                                t.tasa1
-           end,
-           case when tc.id_proceso is not null then tc.avaluo2
-                when td.id_proceso is not null then td.avaluo2
-                else                                t.avaluo2
-           end,
-           case when tc.id_proceso is not null then tc.tasa2
-                when td.id_proceso is not null then td.tasa2
-                else                                t.tasa2
-           end
+           t.avaluo1,
+           t.tasa1,
+           t.avaluo2,
+           t.tasa2
 
       from av30_proceso.proceso s
       join av30_proceso.proceso sc
@@ -153,19 +141,22 @@ begin
             on p.id_proceso = s.id_catastro
            and p.cod_comuna = p_cod_comuna
            and p.tipo not in ('BC', 'PA')
+      join av30_catastro.giro c
+            on c.id_proceso = s.id_catastro
+           and c.rol = p.rol
       join av30_simulacion.predio_avaluo a
-            on a.id_proceso = coalesce(s.id_avaluo, s.id)
+            on a.id_proceso = s.id_avaluo
            and a.rol = p.rol
       join av30_proceso.eac e
             on e.eac = s.eac
       join av30_proceso.eac eb
             on eb.eac = p.eac_base
+      join av30_param_giro.tasas t
+            on t.cod_comuna = p.cod_comuna
+           and t.cod_destino = p.cod_destino
       left join av30_simulacion.predio_avaluo_exento ae
-            on ae.id_proceso = coalesce(s.id_avaluo, s.id)
+            on ae.id_proceso = s.id_avaluo
            and ae.rol = p.rol
-      left join av30_catastro.giro c
-            on c.id_proceso = s.id_catastro
-           and c.rol = p.rol
 
       left join av30_general.cambio_moneda cmvd -- cambio moneda desde eac vigente a eac destino
             on cmvd.moneda1 = eb.moneda
@@ -176,22 +167,6 @@ begin
       left join av30_general.cambio_moneda cmgg -- cambio moneda desde giro catastro a moneda giro
             on cmgg.moneda1 = sc.moneda_simulacion
            and cmgg.moneda2 = s.moneda_simulacion
-
-      left join av30_param_giro.tasas tc
-            on tc.id_proceso = s.id
-           and tc.es_final = 1
-           and tc.cod_comuna = p.cod_comuna
-           and tc.cod_destino is null
-      left join av30_param_giro.tasas td
-            on td.id_proceso = s.id
-           and td.es_final = 1
-           and td.cod_comuna is null
-           and td.cod_destino = p.cod_destino
-      left join av30_param_giro.tasas t
-            on t.id_proceso = s.id
-           and t.es_final = 1
-           and t.cod_comuna is null
-           and t.cod_destino is null
 
      where s.id = p_id_proceso;
     

@@ -9,7 +9,7 @@ drop table if exists av30_param_giro.tasas cascade;
 
 -- create tables
 
-create table beneficio_adulto_mayor (
+create table av30_param_giro.beneficio_adulto_mayor (
     id_proceso mediumint not null default -1,
     rol varchar(15) not null,
     contribucion_neta decimal(20,0) not null,
@@ -19,13 +19,13 @@ create table beneficio_adulto_mayor (
 );
 
 -- predios exentos de sobretasa
-create table sin_sobretasa (
+create table av30_param_giro.sin_sobretasa (
     id_proceso mediumint not null default -1,
     rol varchar(15) not null,
     primary key (id_proceso, rol)
 );
 
-create table tasa
+create table av30_param_giro.tasa
 (
     id_proceso mediumint not null default -1,
     cod_comuna varchar(5),
@@ -42,18 +42,17 @@ create table tasa
 --   0       <= avaluo < avaluo1: tasa = 0
 --   avaluo1 <= avaluo < avaluo2: tasa = tasa1 (min)
 --   avaluo2 <= avaluo:           tasa = tasa2 (max)
-create table tasas
+-- se crean todas las combinaciones, para agilizar las busquedas
+-- (se simplifican los joins, no hay nulls)
+create table av30_param_giro.tasas
 (
-    id_proceso mediumint not null default -1,
-    cod_comuna varchar(5),
-    cod_destino varchar(5),
-    es_final mediumint not null default 0,
+    cod_comuna varchar(5) not null,
+    cod_destino varchar(5) not null,
     avaluo1 decimal(20,0) not null,
     tasa1 decimal(5,3) not null,
     avaluo2 decimal(20,0),
     tasa2 decimal(5,3),
-    descripcion varchar(100),
-    unique (id_proceso, cod_comuna, cod_destino, es_final)
+    primary key (cod_comuna, cod_destino)
 );
 
 /*
