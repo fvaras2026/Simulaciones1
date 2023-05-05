@@ -196,3 +196,56 @@ select p.rol,
    and round(e.avaluo_exento / p.avaluo_exento, 4) not between 0.9 and 1.1
 ) p
  order by p.rol;
+
+-- giro
+
+select abs(g.cuota_sin_alza_gradual - cb.cuota_comparacion) dif,
+       count(*)
+  from v_ultima_simulacion s
+  join av30_catastro.giro g
+        on g.id_proceso = s.id_catastro
+  join av30_simulacion.cuota_base cb
+        on cb.id_proceso = s.id
+       and cb.rol = g.rol
+ group by 1
+ order by 1 desc;
+
+select round(cs.neta / c.neta, 4) r,
+       count(*)
+  from v_ultima_simulacion s
+  join av30_catastro.cuota c
+        on c.id_proceso = s.id_catastro
+       and c.num_cuota = 1
+  join av30_simulacion.cuota_semestral cs
+        on cs.id_proceso = s.id
+       and cs.rol = c.rol
+       and cs.cuota = c.num_cuota
+ group by 1
+ order by 2 desc;
+
+select round(cs.total / c.total, 4) r,
+       count(*)
+  from v_ultima_simulacion s
+  join av30_catastro.cuota c
+        on c.id_proceso = s.id_catastro
+       and c.num_cuota = 1
+  join av30_simulacion.cuota_semestral cs
+        on cs.id_proceso = s.id
+       and cs.rol = c.rol
+       and cs.cuota = c.num_cuota
+ group by 1
+ order by 2 desc;
+
+select round(cs.total / c.total, 4) r,
+       count(*)
+  from v_ultima_simulacion s
+  join av30_catastro.cuota c
+        on c.id_proceso = s.id_catastro
+       and c.num_cuota = 1
+  join av30_simulacion.cuota_semestral cs
+        on cs.id_proceso = s.id
+       and cs.rol = c.rol
+       and cs.cuota = c.num_cuota
+ group by 1
+ order by 2 desc;
+

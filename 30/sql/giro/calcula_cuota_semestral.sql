@@ -90,6 +90,8 @@ begin
     --  14                |      0.933 |      1.088 | 131.591.830 |            47.360.490 |                199.931
 
     declare l_cuota int;
+    declare l_incluye_sobretasa int;
+    declare l_incluye_adicional_025 int;
     declare l_num_cuotas int;
 
     if tarea_cerrada(p_id_proceso, p_cod_comuna, 'calcula_cuota_semestral') then
@@ -98,6 +100,20 @@ begin
 
     call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_semestral');
 
+    select t.num_cuotas,
+           t.incluye_sobretasa,
+           t.incluye_adicional_025
+      into l_num_cuotas,
+           l_incluye_sobretasa,
+           l_incluye_adicional_025
+      from av30_proceso.proceso s
+      join av30_proceso.eac e
+            on e.eac = s.eac
+      join av30_proceso.tipo_serie t
+            on t.codigo = e.serie
+           and t.detalle = coalesce(e.detalle, '')
+     where s.id = p_id_proceso;
+    
     insert into av30_simulacion.cuota_semestral(
            id_proceso,
            rol,
@@ -120,20 +136,24 @@ begin
            -- cuota sin alza gradual
            sag.cuota_semestral,
            
-           -- ontribucion neta calculada
+           -- contribucion neta calculada
            case when cb.es_futuro = 1
                 then round(sag.cuota_semestral / 2) * 2
                 else round(least(sag.cuota_semestral, round(cb.cuota_base * 1.25)) / 2) * 2
            end,
            
            -- contribucion adicional calculada
-           round(
-               round(
+           case when l_incluye_adicional_025 = 0
+               then 0
+               else
                    round(
-                       0.00025            -- factor contribucion adicional
-                       * greatest(0, cb.avaluo - greatest(cb.avaluo_exento, coalesce(cb.piso_avaluo_tasa2, 0))))
-                   / 2)                   -- obtiene cuota semestral
-               / 2) * 2,                  -- redondea a par superior
+                       round(
+                           round(
+                               0.00025            -- factor contribucion adicional
+                               * greatest(0, cb.avaluo - greatest(cb.avaluo_exento, coalesce(cb.piso_avaluo_tasa2, 0))))
+                           / 2)                   -- obtiene cuota semestral
+                       / 2) * 2                   -- redondea a par superior
+               end,
 
            -- sobretasa calculada
            case when sne.id_proceso is not null
@@ -149,6 +169,7 @@ begin
                           ) 
                           and (coalesce(pc.fin_periodo, 0) = 0 or pc.fin_periodo >= e.ano * 10 + 1) -- TODO: confirmar, flexibilizar el semestre!!
                          )
+                 and l_incluye_sobretasa = 1
                then round(sag.cuota_semestral / 2) * 2
                else 0
            end,
@@ -186,16 +207,6 @@ begin
 
      where s.id = p_id_proceso;
 
-    select t.num_cuotas
-      into l_num_cuotas
-      from av30_proceso.proceso s
-      join av30_proceso.eac e
-            on e.eac = s.eac
-      join av30_proceso.tipo_serie t
-            on t.codigo = e.serie
-           and t.detalle = coalesce(e.detalle, '')
-     where s.id = p_id_proceso;
-    
     set l_cuota = 2;
     while l_cuota <= l_num_cuotas do
         insert into av30_simulacion.cuota_semestral (

@@ -19,6 +19,8 @@ create table av30_proceso.tipo_serie (
     num_cuotas mediumint not null, -- # cuotas semestrales
     procesa_suelo decimal(1,0) not null,
     procesa_terreno decimal(1,0) not null,
+    incluye_sobretasa decimal(1,0) not null,
+    incluye_adicional_025 decimal(1,0) not null,
     primary key (codigo, detalle)
 );
 
