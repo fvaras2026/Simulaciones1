@@ -118,11 +118,10 @@ begin
            p.rol,
            case when e.ano <= p.ano_vigencia_desde then 1 else 0 end,
 
+           -- OJO, parece faltar redondeos intermedios
            p.avaluo                      * coalesce(cmvd.factor_actualizacion, 1) * coalesce(cmdg.factor_actualizacion, 1),
            coalesce(p.avaluo_exento, 0)  * coalesce(cmvd.factor_actualizacion, 1) * coalesce(cmdg.factor_actualizacion, 1),
-           -- cuota_comparacion = catastro.cuota_sin_alza_gradual
            c.cuota_sin_alza_gradual      * coalesce(cmgg.factor_actualizacion, 1),
-           -- cuota_base = max(cuota_comparacion, cuota_base_minima)),
            greatest(c.cuota_sin_alza_gradual * coalesce(cmgg.factor_actualizacion, 1), 
                     s.cuota_base_minima * coalesce(cmdg.factor_actualizacion, 1)),
            
