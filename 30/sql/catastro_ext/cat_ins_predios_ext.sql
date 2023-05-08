@@ -137,6 +137,8 @@ begin
      where p.id_proceso = p_id_proceso
        and p.cod_comuna = p_cod_comuna_cnp;
 
+    -- TODO: registrar av30_catastro_ext.predio.num_partes!
+    
     call cierra_tarea(p_id_proceso, p_cod_comuna_cnp, 'cat_ins_predios_ext');
 end;
 //

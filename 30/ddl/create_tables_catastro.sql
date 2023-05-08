@@ -119,7 +119,6 @@ create table av30_catastro.predio (
     manzana varchar(5) not null,     -- manzana actual
     num_predio varchar(5) not null,  -- predio actual
     rol_padre varchar(15),
-    num_partes mediumint,
     direccion varchar(100),
     propietario varchar(100),
     direccion_postal varchar(100),
