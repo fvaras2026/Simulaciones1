@@ -131,8 +131,6 @@ select p.cod_comuna,
        p.manzana_cnp,
        p.num_predio_cnp
   from avaluo30.v_ultima_simulacion s
-  -- join av30_proceso.proceso sav -- proceso avaluo
-  --       on sav.id = sco.id_avaluo
   join av30_proceso.eac 
         on eac.eac = s.eac
   join av30_catastro.predio p -- predio catastro
