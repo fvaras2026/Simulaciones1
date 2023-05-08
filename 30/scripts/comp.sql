@@ -33,6 +33,7 @@ source sql/lineas_terreno/calcula_factor_frente_fondo.sql;
 source sql/lineas_terreno/calcula_factor_superficie.sql;
 source sql/predios/completa_superficie_predios.sql;
 source sql/predios/registra_partes.sql;
+source sql/predios/registra_sim_predios_ext.sql;
 source sql/predios/registra_superficie_construccion.sql;
 source sql/predios/registra_superficie_terreno.sql;
 source sql/proceso/delete_proceso.sql;

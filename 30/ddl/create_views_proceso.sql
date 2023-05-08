@@ -65,6 +65,7 @@ create view avaluo30.v_proceso_param as
 select s.id,
        s.simulacion,
        s.eac,
+       s.descripcion,
        s.nombre,
        t.tasa1,
        t.tasa2,

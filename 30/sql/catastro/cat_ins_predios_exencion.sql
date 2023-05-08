@@ -72,12 +72,14 @@ begin
     insert into av30_catastro.predio_exencion(
            id_proceso,
            rol,
+           numero,
            cod_exencion,
            ano_exencion,
            factor_exencion
     )
     select p_id_proceso,
            p.rol,
+           1,
            e.codigo,
            p.peac_agno_term_exencion1,
            e.factor
@@ -94,12 +96,14 @@ begin
     insert into av30_catastro.predio_exencion(
            id_proceso,
            rol,
+           numero,
            cod_exencion,
            ano_exencion,
            factor_exencion
     )
     select p_id_proceso,
            p.rol,
+           2,
            e.codigo,
            p.peac_agno_term_exencion2,
            e.factor
@@ -137,7 +141,7 @@ begin
              join av30_general.exencion ex0
                    on ex0.codigo = e0.cod_exencion
                   and (e0.ano_exencion is null or e0.ano_exencion >= eac.ano) -- descarta exenciones vencidas
-                  and (ex0.exencion_dfl2 = 0 or p.cod_destino = 'H')         -- descarta exenciones dfl2 para predios no habitacionales 
+                  and (ex0.exencion_dfl2 = 0 or p.cod_destino = 'H')          -- descarta exenciones dfl2 para predios no habitacionales 
             where e0.id_proceso = p.id_proceso
               and e0.rol = p.rol
               and (e0.factor_exencion > e.factor_exencion or

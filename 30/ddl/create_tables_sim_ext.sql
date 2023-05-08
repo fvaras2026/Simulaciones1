@@ -11,6 +11,7 @@ create table av30_simulacion_ext.predio (
     -- datos para SAS
     cod_ah varchar(6), -- ah de linea de terreno, de parte, o de bien comun
     cod_excepcion varchar(5),
+    afecto_coef_comercial decimal(1,0),
     factor_ah decimal(5,2),
     factor_altura decimal(5,2),
     factor_comuna decimal(5,2),

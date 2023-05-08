@@ -205,9 +205,11 @@ alter table av30_catastro.predio add index idx_prd_tipcmn(id_proceso, tipo, cod_
 create table av30_catastro.predio_exencion (
     id_proceso mediumint not null,
     rol varchar(15) not null,        -- rol cnp
+    numero mediumint not null,
     cod_exencion varchar(5),
     ano_exencion decimal(4,0),
-    factor_exencion decimal(10,6)
+    factor_exencion decimal(10,6),
+    primary key (id_proceso, rol, numero)
 );
 
 alter table av30_catastro.predio_exencion add index idx_pex(id_proceso, rol);

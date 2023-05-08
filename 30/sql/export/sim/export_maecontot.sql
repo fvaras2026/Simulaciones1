@@ -1,4 +1,3 @@
-/*
 select 'comuna_actual',
        'manzana_actual',
        'predio_actual',
@@ -59,84 +58,78 @@ select 'comuna_actual',
 
 select *
   from (
-*/
 select p.cod_comuna,
        p.manzana,
        p.num_predio,
        
-       case when cs.es_futuro = 1 then 0 else cb.avaluo_anterior end as avaluo_vig,
-       case when cs.es_futuro = 1 then 0 else cb.avaluo_exento_anterior end as avaluo_exento_vig,
-       case when cs.es_futuro = 1 then 0 else cb.avaluo_anterior - cb.avaluo_exento_anterior end as avaluo_afecto_vig,
+       case when cs1.es_futuro = 1 then 0 else cb.avaluo_anterior end as avaluo_vig,
+       case when cs1.es_futuro = 1 then 0 else cb.avaluo_exento_anterior end as avaluo_exento_vig,
+       case when cs1.es_futuro = 1 then 0 else cb.avaluo_anterior - cb.avaluo_exento_anterior end as avaluo_afecto_vig,
        -- esta columna es el avaluo afecto vigente ajustado, pero todo esta ajustado, asi que no tiene sentido
        -- (es igual a la columna anterior)
-       case when cs.es_futuro = 1 then 0 else cb.avaluo_anterior - cb.avaluo_exento_anterior end as avaluo_afecto_vig_ajust,
-       case when cs.es_futuro = 1 then 0 else cb.avaluo end as avaluo_sim,
-       case when cs.es_futuro = 1 then 0 else cb.avaluo_exento end as avaluo_exento_sim,
-       case when cs.es_futuro = 1 then 0 else cb.avaluo - cb.avaluo_exento end as avaluo_afecto_sim,
+       case when cs1.es_futuro = 1 then 0 else cb.avaluo_anterior - cb.avaluo_exento_anterior end as avaluo_afecto_vig_ajust,
+       case when cs1.es_futuro = 1 then 0 else cb.avaluo end as avaluo_sim,
+       case when cs1.es_futuro = 1 then 0 else cb.avaluo_exento end as avaluo_exento_sim,
+       case when cs1.es_futuro = 1 then 0 else cb.avaluo - cb.avaluo_exento end as avaluo_afecto_sim,
 
        -- TODO: revisar, falta IPC, supongo que deberia agregarse!
-       case when cs.es_futuro = 1 then 0 else coalesce(c.neta, 0) end as cuota_neta_vig,
-       case when cs.es_futuro = 1 then 0 else coalesce(c.adicional, 0) end as cuota_adicional_vig,
-       case when cs.es_futuro = 1 then 0 else coalesce(c.sobretasa, 0) end as cuota_sobretasa_vig,
+       case when cs1.es_futuro = 1 then 0 else coalesce(c.neta, 0) end as cuota_neta_vig,
+       case when cs1.es_futuro = 1 then 0 else coalesce(c.adicional, 0) end as cuota_adicional_vig,
+       case when cs1.es_futuro = 1 then 0 else coalesce(c.sobretasa, 0) end as cuota_sobretasa_vig,
        0 as sobretasa0275_vig,
 
        -- TODO: datos de giro de la simulacion, deberian estar actualizados en la base de datos
-       case when cs.es_futuro = 1 then 0 else coalesce(cb.cuota_comparacion, 0) end as cuota_comparacion,
-       coalesce(cb.cuota_base, 0) as cuota_base
-       /*
-       case when cnt.bam_aplica = 1 then 4 else 1 end ind_cuota_base, -- falta caso 2 (ficticia)
-       -- round(round(coalesce(cct.cuota2, 0) * coalesce(cab.factor_actualizacion, 1))
-       --     * coalesce(cam.factor_actualizacion, 1)) cuota_ant,
-       case when cnt.es_futuro = 1 then 0 else coalesce(cct.cuota2, 0) end as cuota_anterior,
-       case when cnt.es_futuro = 1 then '0' else coalesce(cct.cuota2_concepto, '0') end as concepto_ant,
-       -- round(coalesce(cnt.cuota_neta1, 0) * coalesce(cam.factor_actualizacion, 1)) cuota_neta1,
-       coalesce(cnt.cuota_neta1, 0) as cuota_neta1,
-       -- round(coalesce(cnt.cuota_adicional, 0) * coalesce(cam.factor_actualizacion, 1)) cuota_adicional1,
-       coalesce(cnt.cuota_adicional1, 0) as cuota_adicional1,
-       -- round(coalesce(cnt.cuota_sobretasa, 0) * coalesce(cam.factor_actualizacion, 1)) sobretasa1,
-       coalesce(cnt.cuota_sobretasa1, 0) as sobretasa1,
-       -- round(coalesce(cnt.cuota_sin_alza_gradual, 0) * coalesce(cam.factor_actualizacion, 1)) sin_alza_gradual1,
-       coalesce(cnt.cuota_sin_alza_gradual, 0) as sin_alza_gradual1,
-       -- round(coalesce(cnt.cuota1, 0) * coalesce(cam.factor_actualizacion, 1)) cuota1,
-       coalesce(cnt.cuota1, 0) as cuota1,
-       coalesce(cnt.cuota1_concepto, cnt.cuota1_concepto_calc, '0') concepto1,
-       -- round(coalesce(cnt.cuota_neta2, 0) * coalesce(cam.factor_actualizacion, 1)) cuota_neta2,
-       coalesce(cnt.cuota_neta2, 0) as cuota_neta2,
-       -- round(coalesce(cnt.cuota_adicional, 0) * coalesce(cam.factor_actualizacion, 1)) cuota_adicional2,
-       coalesce(cnt.cuota_adicional2, 0) as cuota_adicional2, 
-       -- round(coalesce(cnt.cuota_sobretasa, 0) * coalesce(cam.factor_actualizacion, 1)) sobretasa2,
-       coalesce(cnt.cuota_sobretasa2, 0) as sobretasa2,
-       -- round(coalesce(cnt.cuota_sin_alza_gradual, 0) * coalesce(cam.factor_actualizacion, 1)) sin_alza_gradual2,
-       coalesce(cnt.cuota_sin_alza_gradual, 0) as sin_alza_gradual2,
-       -- round(coalesce(cnt.cuota2, 0) * coalesce(cam.factor_actualizacion, 1)) cuota2,
-       coalesce(cnt.cuota2, 0) as cuota2,
-       coalesce(cnt.cuota2_concepto, cnt.cuota2_concepto_calc, '0') concepto2,
-       coalesce(pre.cod_destino, ' ') destino,
-       coalesce(pre.cod_ubicacion, ' ') ubicacion,
-       coalesce(pre.ano_exencion, 0) ano_exencion,
-       lpad(cast(cast(sco.simulacion as unsigned) as char), 2, '0') simulacion,
-       case when pre.es_sne = 1 then 'S' else 'N' end es_sne,
-       case when min(lcc.num_linea) is null then 'N' else 'S' end afecto_coef_comercial,
-       case when e1.cod_exencion is null and e2.cod_exencion is null then 'N' else 'S' end es_dfl2,
-       case when pre.ano_vigencia_desde >= eac.ano then 'S' else 'N' end as vigencia_futura,
-       coalesce(pre.cod_ah, ' ') area_homogenea,
-       case when pre.tiene_bien_comun = 1 then 'S' else 'N' end tiene_bien_comun,
-       case when pre.tipo = 'RP' then 'S' else 'N' end es_padre,
-       ' ' as tipo_carta,
-       pre.eac_base eac_origen,
-       coalesce(pre.cod_ah_anterior, ' ') area_homogenea_ant,
-       -- round(coalesce(cnt.cuota1, 0) * coalesce(cam.factor_actualizacion, 1)) contrib_con_bam,
-       coalesce(cnt.cuota1, 0) as contrib_con_bam,
-       lpad(coalesce(pre.cod_exencion1, ''), 3, '0') exencion1,
-       coalesce(pre.ano_exencion1, 0) fin_exencion1,
-       lpad(coalesce(pre.cod_exencion2, ''), 3, '0') exencion2,
-       coalesce(pre.ano_exencion2, 0) fin_exencion2,
-       lpad(coalesce(prc.rut_propietario_num, ''), 8, ' ') rut_propietario,
-       lpad(coalesce(prc.rut_propietario_dv, ''), 1, ' ') dv_propietario,
-       pre.cod_comuna_cnp,
-       pre.manzana_cnp,
-       pre.num_predio_cnp
-       */
+       case when cs1.es_futuro = 1 then 0 else coalesce(cb.cuota_comparacion, 0) end as cuota_comparacion,
+       coalesce(cb.cuota_base, 0) as cuota_base,
+       case when cs1.bam_aplica = 1 then 3 else 1 end ind_cuota_base, -- falta caso 2 (ficticia)
+       case when cs1.es_futuro = 1 
+           then 0 
+           else round(round(coalesce(c.total, 0) * coalesce(ipc1.factor_actualizacion, 1))
+                           * coalesce(ipc2.factor_actualizacion, 1)) 
+       end as cuota_vig,
+       case when cs2.es_futuro = 1 
+           then '0' 
+           else '1' -- TODO: recuperar concepto!
+       end as concepto_vig,
+       case when cs1.es_futuro = 1 then 0 else coalesce(cs1.neta, 0) end as neta1,
+       case when cs1.es_futuro = 1 then 0 else coalesce(cs1.adicional, 0) end as adicional1,
+       case when cs1.es_futuro = 1 then 0 else coalesce(cs1.sobretasa, 0) end as sobretasa1,
+       case when cs1.es_futuro = 1 then 0 else coalesce(sag.cuota_semestral, 0) end as sin_alza_gradual1,
+       case when cs1.es_futuro = 1 then 0 else coalesce(cs1.total, 0) end as cuota1,
+       case when cs1.es_futuro = 1 then 0 else coalesce(cs1.concepto, 0) end as concepto1,
+       case when cs1.es_futuro = 1 then 0 else coalesce(cs2.neta, 0) end as neta2,
+       case when cs1.es_futuro = 1 then 0 else coalesce(cs2.adicional, 0) end as adicional2,
+       case when cs1.es_futuro = 1 then 0 else coalesce(cs2.sobretasa, 0) end as sobretasa2,
+       case when cs1.es_futuro = 1 then 0 else coalesce(sag.cuota_semestral, 0) end as sin_alza_gradual2,
+       case when cs1.es_futuro = 1 then 0 else coalesce(cs2.total, 0) end as cuota2,
+       case when cs1.es_futuro = 1 then 0 else coalesce(cs2.concepto, 0) end as concepto2,
+       coalesce(p.cod_destino, '') destino,
+       coalesce(ps.cod_ubicacion, p.cod_ubicacion, '') ubicacion,
+       coalesce(p.ano_exencion, '') ano_exencion,
+       lpad(cast(cast(s.simulacion as unsigned) as char), 2, '0') simulacion,
+       case when coalesce(p.es_sne, 0) = 1 then 'S' else 'N' end es_sne,
+       case when coalesce(pse.afecto_coef_comercial, 0) = 1 then 'S' else 'N' end afecto_coef_comercial,
+       case when dfl.codigo is null then 'N' else 'S' end es_dfl2,
+       
+       -- TODO: revisar esto!
+       -- case when p.ano_vigencia_desde >= eac.ano then 'S' else 'N' end as vigencia_futura,
+       case when p.ano_vigencia_desde > eac.ano then 'S' else 'N' end as vigencia_futura,
+       coalesce(pse.cod_ah, '') area_homogenea,
+       case when p.tiene_bien_comun = 1 then 'S' else 'N' end tiene_bien_comun,
+       case when p.tipo = 'RP' then 'S' else 'N' end es_padre,       
+       '' as tipo_carta,
+       p.eac_base eac_origen,
+       coalesce(pe.cod_ah, '') area_homogenea_vig,
+       coalesce(cs1.total, 0) as contrib_con_bam,
+       coalesce(lpad(pe1.cod_exencion, 3, '0'), '') exencion1,
+       coalesce(pe1.ano_exencion, '') fin_exencion1,
+       coalesce(lpad(pe2.cod_exencion, 3, '0'), '') exencion2,
+       coalesce(pe2.ano_exencion, '') fin_exencion2,
+       lpad(coalesce(p.rut_propietario_num, ''), 8, ' ') rut_propietario,
+       lpad(coalesce(p.rut_propietario_dv, ''), 1, ' ') dv_propietario,
+       p.cod_comuna_cnp,
+       p.manzana_cnp,
+       p.num_predio_cnp
   from avaluo30.v_ultima_simulacion s
   -- join av30_proceso.proceso sav -- proceso avaluo
   --       on sav.id = sco.id_avaluo
@@ -145,35 +138,42 @@ select p.cod_comuna,
   join av30_catastro.predio p -- predio catastro
         on p.id_proceso = s.id_catastro
        -- and p.ano_vigencia_desde < eac.ano
-       and p.cod_comuna = '01101'
+       -- and p.cod_comuna = '09204'
+  join av30_catastro_ext.predio pe -- predio catastro
+        on pe.id_proceso = s.id_catastro
+       and pe.rol = p.rol
   join av30_catastro.cuota c -- cuota
         on c.id_proceso = s.id_catastro
        and c.rol = p.rol
        and c.num_cuota = 1 -- Ojo, deberia ser 2, deberia generalizarse
-  -- join av30_simulacion.predio_avaluo a
-  --       on a.id_proceso = s.id_avaluo
-  --      and a.rol = p.rol
-  join av30_simulacion.cuota_base cb      -- simulacion
+  join av30_simulacion.predio ps -- predio simulacion
+        on ps.id_proceso = s.id_avaluo
+       and ps.rol = p.rol
+  join av30_simulacion.cuota_base cb -- simulacion
         on cb.id_proceso = s.id
        and cb.rol = p.rol
-  join av30_simulacion.cuota_semestral cs -- contribuciones simulacion
-        on cs.id_proceso = s.id
-       and cs.rol = p.rol
-       and cs.cuota = 1
-  -- left join av30_simulacion.predio_avaluo_exento e
-  --       on e.id_proceso = s.id_avaluo
-  --      and e.rol = p.rol
-/*
-  left join avaluo20.contribucion cct -- contribuciones catastro (vigente)
-        on cct.id_proceso = sco.id_catastro
-       and cct.rol = pre.rol
-  left join avaluo20.comuna cmn 
-        on cmn.cod_comuna = pre.cod_comuna
-  left join avaluo20.direccion_regional dr 
-        on dr.cod_direccion_regional = cmn.cod_direccion_regional
-  left join avaluo20.destino des 
-        on des.cod_destino = pre.cod_destino
-*/
+  join av30_simulacion.cuota_sag sag -- contribuciones simulacion
+        on sag.id_proceso = s.id
+       and sag.rol = p.rol
+  join av30_simulacion.cuota_semestral cs1 -- contribuciones simulacion
+        on cs1.id_proceso = s.id
+       and cs1.rol = p.rol
+       and cs1.cuota = 1
+  left join av30_simulacion.cuota_semestral cs2 -- contribuciones simulacion
+        on cs2.id_proceso = s.id
+       and cs2.rol = p.rol
+       and cs2.cuota = 2
+  left join av30_catastro.predio_exencion pe1
+        on pe1.id_proceso = s.id_catastro
+       and pe1.rol = p.rol
+       and pe1.numero = 1
+  left join av30_catastro.predio_exencion pe2
+        on pe2.id_proceso = s.id_catastro
+       and pe2.rol = p.rol
+       and pe2.numero = 2
+  left join av30_simulacion_ext.predio pse -- predio simulacion extension
+        on pse.id_proceso = s.id_avaluo
+       and pse.rol = p.rol
   left join av30_proceso.eac eab
         on eab.eac = p.eac_base
   left join av30_general.cambio_moneda ipc1 -- cambio moneda desde eac vigente a eac destino
@@ -182,31 +182,18 @@ select p.cod_comuna,
   left join av30_general.cambio_moneda ipc2 -- cambio moneda desde eac destino a moneda actual
         on ipc2.moneda1 = eac.moneda
        and ipc2.moneda2 = s.moneda_simulacion
-  /*
-  left join avaluo20.linea lcc
-        on lcc.id_proceso = pre.id_proceso
-       and lcc.rol = pre.rol
-       and lcc.tipo_construccion = 1
-       and (coalesce(lcc.factor_guia_comercial, 1) <> 1 or coalesce(lcc.factor_corrector_comercial, 1) <> 1)
-
-  left join exencion e1
-        on e1.cod_exencion = pre.cod_exencion1
-       and e1.exencion_dfl2 = 1
-       and pre.ano_exencion1 >= eac.ano 
-  left join exencion e2
-        on e2.cod_exencion = pre.cod_exencion2
-       and e2.exencion_dfl2 = 1
-       and pre.ano_exencion2 >= eac.ano 
-*/
+  left join av30_general.exencion dfl
+        on dfl.codigo = p.cod_exencion
+       and dfl.exencion_dfl2 = 1
+       and p.ano_exencion >= eac.ano 
  order by
        p.cod_comuna,
        p.manzana,
        p.num_predio
-/*       ) t
+       ) t
 
   into outfile 'export/sim/brmaecontot.csv' 
 
 fields terminated by '|' 
  lines terminated by '\n'
-*/
 ;
