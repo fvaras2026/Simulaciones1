@@ -63,7 +63,7 @@ begin
            lin.rol,
            lin.num_linea,
            frc.factor as factor_rebaja_camino,
-           vsu.valor as valor_unitario
+           vsu.valor * coalesce(s.factor_terreno, 1) as valor_unitario
       from av30_proceso.proceso s
       join av30_catastro.predio pre
             on pre.id_proceso = s.id_catastro
