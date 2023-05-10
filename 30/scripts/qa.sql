@@ -249,7 +249,8 @@ select round(cs.total / c.total, 4) r,
  group by 1
  order by 2 desc;
 
-select s.id,
+select s.simulacion,
+       s.descripcion,
        sum(case when coalesce(c.cuota, 1) = 1 then 1 else 0 end) cnt,
        sum(case when coalesce(c.cuota, 1) = 1 then a.avaluo else 0 end) avaluo,
        sum(case when coalesce(c.cuota, 1) = 1 then e.avaluo_exento else 0 end) avaluo_exento,
@@ -264,5 +265,6 @@ select s.id,
         on c.id_proceso = s.id
        and c.rol = a.rol
  where s.id >= 228
- group by s.id
- order by s.id; 
+ group by s.simulacion,
+       s.descripcion
+ order by s.simulacion; 
