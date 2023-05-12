@@ -137,13 +137,6 @@ select p.cod_comuna,
         on p.id_proceso = s.id_catastro
        -- and p.ano_vigencia_desde < eac.ano
        -- and p.cod_comuna = '09204'
-  join av30_catastro_ext.predio pe -- predio catastro
-        on pe.id_proceso = s.id_catastro
-       and pe.rol = p.rol
-  join av30_catastro.cuota c -- cuota
-        on c.id_proceso = s.id_catastro
-       and c.rol = p.rol
-       and c.num_cuota = 1 -- Ojo, deberia ser 2, deberia generalizarse
   join av30_simulacion.predio ps -- predio simulacion
         on ps.id_proceso = s.id_avaluo
        and ps.rol = p.rol
@@ -157,6 +150,13 @@ select p.cod_comuna,
         on cs1.id_proceso = s.id
        and cs1.rol = p.rol
        and cs1.cuota = 1
+  left join av30_catastro_ext.predio pe -- predio catastro
+        on pe.id_proceso = s.id_catastro
+       and pe.rol = p.rol
+  left join av30_catastro.cuota c -- cuota
+        on c.id_proceso = s.id_catastro
+       and c.rol = p.rol
+       and c.num_cuota = 1 -- Ojo, deberia ser 2, deberia generalizarse
   left join av30_simulacion.cuota_semestral cs2 -- contribuciones simulacion
         on cs2.id_proceso = s.id
        and cs2.rol = p.rol

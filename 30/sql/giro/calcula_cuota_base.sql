@@ -116,7 +116,8 @@ begin
            tasa2)
     select s.id,
            p.rol,
-           case when e.ano <= p.ano_vigencia_desde then 1 else 0 end,
+           -- TODO: revisar si es < o <=
+           case when e.ano < p.ano_vigencia_desde then 1 else 0 end,
 
            -- OJO, parece faltar redondeos intermedios
            p.avaluo                      * coalesce(cmvd.factor_actualizacion, 1) * coalesce(cmdg.factor_actualizacion, 1),

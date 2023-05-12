@@ -64,3 +64,29 @@ update av30_param_giro.tasa
    set tasa = 0.514
  where id_proceso = -1
    and tasa = 0.68;
+
+-- 11/05/2023:
+
+update av30_proceso.proceso s
+  join av30_proceso.eac e
+        on e.eac = s.eac
+  join av30_catastro.predio p
+        on p.id_proceso = s.id_catastro
+  join av30_simulacion.cuota_base c
+        on c.id_proceso = s.id
+       and c.rol = p.rol
+       and c.es_futuro = 1
+   set c.es_futuro = case when e.ano < p.ano_vigencia_desde then 1 else 0 end 
+ where s.id >= 228; 
+
+update av30_proceso.proceso s
+  join av30_proceso.eac e
+        on e.eac = s.eac
+  join av30_catastro.predio p
+        on p.id_proceso = s.id_catastro
+  join av30_simulacion.cuota_semestral c
+        on c.id_proceso = s.id
+       and c.rol = p.rol
+       and c.es_futuro = 1
+   set c.es_futuro = case when e.ano < p.ano_vigencia_desde then 1 else 0 end 
+ where s.id >= 228; 
