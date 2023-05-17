@@ -90,7 +90,6 @@ select 'id_proceso',
        'cuota2',
 
        'ipc_hasta_eac'
-       
 
  union all
 
@@ -204,6 +203,9 @@ select s.id,
         on eac.eac = s.eac
   join av30_catastro.predio p -- predio catastro
         on p.id_proceso = s.id_catastro
+  join avaluo30.conjunto_predios cp
+        on cp.id_conjunto = 1
+       and cp.rol = p.rol
   join av30_proceso.eac eab -- eac base (origen)
         on eab.eac = p.eac_base
   join av30_proceso.eac_base
@@ -376,6 +378,9 @@ select s.id,
         on eac.eac = s.eac
   join av30_catastro.predio p -- predio catastro
         on p.id_proceso = s.id_catastro
+  join avaluo30.conjunto_predios cp
+        on cp.id_conjunto = 1
+       and cp.rol = p.rol
   join av30_simulacion.predio ps
         on ps.id_proceso = s.id_avaluo
        and ps.rol = p.rol

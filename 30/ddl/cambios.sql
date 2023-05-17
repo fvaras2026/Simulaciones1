@@ -90,3 +90,10 @@ update av30_proceso.proceso s
        and c.es_futuro = 1
    set c.es_futuro = case when e.ano < p.ano_vigencia_desde then 1 else 0 end 
  where s.id >= 228; 
+
+-- los valores estaban al 50%
+
+update av30_param_suelo.valor_suelo
+   set valor = 2 * valor
+ where id_proceso = -1;
+ 

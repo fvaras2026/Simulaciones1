@@ -268,3 +268,24 @@ select s.simulacion,
  group by s.simulacion,
        s.descripcion
  order by s.simulacion; 
+ 
+select s.simulacion,
+       s.descripcion,
+       sum(case when coalesce(c.cuota, 1) = 1 then 1 else 0 end) cnt,
+       sum(case when coalesce(c.cuota, 1) = 1 then a.avaluo else 0 end) avaluo,
+       sum(case when coalesce(c.cuota, 1) = 1 then e.avaluo_exento else 0 end) avaluo_exento,
+       sum(c.total) giro
+  from av30_proceso.proceso s
+  join av30_simulacion.predio_avaluo a
+        on a.id_proceso = s.id_avaluo
+  left join av30_simulacion.predio_avaluo_exento e
+        on e.id_proceso = s.id_avaluo
+       and e.rol = a.rol
+  left join av30_simulacion.cuota_semestral c
+        on c.id_proceso = s.id
+       and c.rol = a.rol
+ where s.id >= 240
+ group by s.simulacion,
+       s.descripcion
+ order by s.simulacion;  
+ 

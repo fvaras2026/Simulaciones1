@@ -1,5 +1,3 @@
-use avaluo30;
-
 /* drop tables */
 drop table if exists avaluo30.diferencia cascade;
 
@@ -16,3 +14,16 @@ create table avaluo30.diferencia(
     situacion varchar(100),
     index idx_dif(rol)
 );
+
+create table avaluo30.conjunto_predios(
+    id_conjunto mediumint not null default 1,
+    comuna_cnp varchar(5),
+    manzana_cnp varchar(5),
+    predio_cnp varchar(5),
+    comuna varchar(5) as (lpad(comuna_cnp, 5, '0')),
+    manzana varchar(5) as (lpad(manzana_cnp, 5, '0')),
+    predio varchar(5) as (lpad(predio_cnp, 5, '0')),
+    rol varchar(15) as (concat(comuna, manzana, predio))
+);
+
+alter table avaluo30.conjunto_predios add index idx_cnjprd_rol(id_conjunto, rol);

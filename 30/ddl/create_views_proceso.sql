@@ -26,6 +26,7 @@ select s.*
  order by s.id desc 
  limit 1;
 
+/*
 create view avaluo30.v_proceso_export as
 select s.*
   from av30_proceso.proceso s
@@ -35,6 +36,13 @@ select s.*
         on u.id = s.id
  where exp.id_proceso is not null
     or (exp.id_proceso is null and u.id is not null);
+*/
+
+create view avaluo30.v_proceso_export as
+select s.*
+  from av30_proceso.proceso s
+  join avaluo30.proceso_export exp
+        on exp.id_proceso = s.id;
 
 /*
 create view v_proceso_param as
