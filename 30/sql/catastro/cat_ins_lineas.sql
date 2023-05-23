@@ -119,7 +119,7 @@ begin
            l.lp_coef_edad_construccion,
            l.lp_coef_guia_com,
            l.lp_coef_corrector_com,
-           l.lp_otro_coef,
+           case when l.lp_tipo_linea = 'C' and l.lp_otro_coef = 0 then 1 else l.lp_otro_coef end,
            l.lp_coes_codigo,
            l.lp_avaluo_total
       from av30_stage.linea l

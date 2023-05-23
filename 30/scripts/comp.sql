@@ -11,6 +11,7 @@ source sql/avaluo_exento/calcula_exencion_factor.sql;
 source sql/avaluo_exento/calcula_exencion_linea.sql;
 source sql/avaluo_exento/calcula_exencion_partes.sql;
 source sql/avaluo_exento/calcula_exencion_plena.sql;
+source sql/avaluo_exento/calcula_montos_exencion.sql;
 source sql/catastro/cat_insert.sql;
 source sql/catastro/cat_ins_contribuciones.sql;
 source sql/catastro/cat_ins_lineas.sql;

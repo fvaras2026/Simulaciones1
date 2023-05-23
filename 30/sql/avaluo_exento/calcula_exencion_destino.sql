@@ -82,7 +82,6 @@ begin
            and (t.cod_comuna is null or t.cod_comuna = p.cod_comuna)
            and t.tasa = 0           -- se esta calculando exencion
            and t.avaluo_desde = 0   -- solo valido para primer tramo
-           and t.es_final = 1
            -- condicion adicional para destino habitacional: tipo no es bien comun ni parte
            and (t.cod_destino <> 'H' or p.tipo not in ('BC', 'PA'))
      where s.id = p_id_proceso;

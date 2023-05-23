@@ -14,12 +14,13 @@ lines terminated by '\n'
 ignore 1 rows
 (cod_clase,
  @calidad,
- @valor_uf,
- @valor_pesos
+ -- @valor_uf,
+ @valor_pesos,
+ @columna_que_sobra
 )
 set 
  calidad = cast(case when trim(@calidad) = '' then '0' else trim(@calidad) end as decimal(2,0)),
- valor_uf = nullif(trim(@valor_uf), ''),
+ -- valor_uf = nullif(trim(@valor_uf), ''),
  valor_pesos = nullif(trim(@valor_pesos), '')
 ;
 

@@ -80,6 +80,7 @@ begin
            usa_datos_catastro,
            calcula_factor_frente_fondo,
            calcula_factor_rebaja_camino,
+           calcula_montos_exencion,
            calcula_contribuciones,
            calcula_cuota_comparacion,
            ano_depreciacion
@@ -107,6 +108,7 @@ begin
            usa_datos_catastro,
            calcula_factor_frente_fondo,
            calcula_factor_rebaja_camino,
+           calcula_montos_exencion,
            calcula_contribuciones,
            calcula_cuota_comparacion,
            ano_depreciacion
@@ -377,14 +379,12 @@ begin
            cod_destino,
            avaluo_desde,
            avaluo_hasta,
-           es_final,
            tasa)
     select p_id_proceso_destino,
            cod_comuna,
            cod_destino,
            avaluo_desde,
            avaluo_hasta,
-           es_final,
            tasa
       from av30_param_giro.tasa
      where id_proceso = p_id_proceso_origen;

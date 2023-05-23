@@ -107,6 +107,7 @@ create table av30_proceso.proceso (
     -- calcula_avaluo_exento_habitacional decimal(1,0) not null default 1,
     calcula_factor_frente_fondo decimal(1,0) not null default 1,
     calcula_factor_rebaja_camino decimal(1,0) not null default 1,
+    calcula_montos_exencion decimal(1,0) not null default 1,
     calcula_contribuciones decimal(1,0) not null default 1,
     calcula_cuota_comparacion decimal(1,0) not null default 1,
 
@@ -134,7 +135,6 @@ create table proceso_tasa (
     cod_destino varchar(5),
     desde_avaluo decimal(20,0) not null,
     hasta_avaluo decimal(20,0),
-    es_final mediumint not null default 0,
     tasa decimal(5,3) not null,
     descripcion varchar(100),
     unique (id_proceso, cod_comuna, cod_destino, desde_avaluo)
@@ -148,13 +148,12 @@ create table proceso_tasa_2 (
     id_proceso mediumint not null default -1,
     cod_comuna varchar(5),
     cod_destino varchar(5),
-    es_final mediumint not null default 0,
     avaluo1 decimal(20,0) not null,
     tasa1 decimal(5,3) not null,
     avaluo2 decimal(20,0),
     tasa2 decimal(5,3),
     descripcion varchar(100),
-    unique (id_proceso, cod_comuna, cod_destino, es_final)
+    unique (id_proceso, cod_comuna, cod_destino)
 );
 
 create table proceso_export (

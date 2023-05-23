@@ -116,7 +116,7 @@ create table av30_stage.predio (
     peac_dole_numero varchar(10),
     peac_dole_agno decimal(4,0),
     peac_dole_fecha_emision varchar(10),
-    peac_contr_ultima_resol varchar(10),
+    peac_contr_ultima_resol varchar(20),
     peac_mov_tipo_movimiento varchar(10),
     peac_mov_unidad varchar(10),
     peac_mov_agno decimal(4,0),
@@ -195,7 +195,7 @@ create table av30_stage.predio (
 alter table av30_stage.predio add index idx_stgpre_cmn(comuna);
 alter table av30_stage.predio add index idx_stgpre_rol(rol);
 
-create table predio_ext (
+create table av30_stage.predio_ext (
     pnb_comuna_cnp varchar(5),
     pnb_manzana_cnp varchar(5),
     pnb_predio_cnp varchar(5),
@@ -227,7 +227,7 @@ create table predio_ext (
     pnb_pago_contribucion varchar(5),
     pnb_perm_edif_num decimal(10,0),
     pnb_perm_edif_fecha varchar(10),
-    pnb_recep_num decimal(10,0),
+    pnb_recep_num varchar(10),
     pnb_recep_fecha varchar(10),
     pnb_decre_term_num varchar(10),
     pnb_decre_term_fecha varchar(10),

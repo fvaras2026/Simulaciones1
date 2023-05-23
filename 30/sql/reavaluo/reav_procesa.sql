@@ -19,6 +19,7 @@ begin
     declare l_usa_parametros_terreno int;
     declare l_calcula_factor_frente_fondo int;
     declare l_calcula_factor_rebaja_camino int;
+    declare l_calcula_montos_exencion int;
     declare l_calcula_contribuciones int;
     declare l_calcula_cuota_comparacion int;
     declare l_ano_depreciacion int;
@@ -49,6 +50,7 @@ begin
            s.usa_datos_catastro,
            s.calcula_factor_frente_fondo,
            s.calcula_factor_rebaja_camino,
+           s.calcula_montos_exencion,
            s.calcula_contribuciones,
            s.calcula_cuota_comparacion,
            s.ano_depreciacion
@@ -57,6 +59,7 @@ begin
            l_usa_datos_catastro,
            l_calcula_factor_frente_fondo,
            l_calcula_factor_rebaja_camino,
+           l_calcula_montos_exencion,
            l_calcula_contribuciones,
            l_calcula_cuota_comparacion,
            l_ano_depreciacion
@@ -149,13 +152,13 @@ begin
     end loop;
     close l_cur_comuna;
 
-    /*
-    -- calcula montos proyectados
-    start transaction;
-    call calcula_avaluo_proyectado(p_id_proceso);
-    commit;
-    */
-    
+    -- calculo de montos exento y de cambio de tasa
+    if l_calcula_montos_exencion = 1 then
+        start transaction;
+        call calcula_montos_exencion(p_id_proceso);
+        commit;
+    end if;
+
     -- calculo de avaluo exento y contribuciones por comuna
     set l_done := false;
     open l_cur_comuna;

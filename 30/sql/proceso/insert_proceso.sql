@@ -47,6 +47,7 @@ begin
            usa_datos_catastro,
            calcula_factor_frente_fondo,
            calcula_factor_rebaja_camino,
+           calcula_montos_exencion,
            calcula_contribuciones,
            calcula_cuota_comparacion,
            ano_depreciacion
@@ -75,6 +76,7 @@ begin
            usa_datos_catastro,
            calcula_factor_frente_fondo,
            calcula_factor_rebaja_camino,
+           calcula_montos_exencion,
            calcula_contribuciones,
            calcula_cuota_comparacion,
            ano_depreciacion

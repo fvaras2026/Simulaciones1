@@ -4,12 +4,11 @@ update av30_catastro.predio_exencion
  where length(cod_exencion) = 2;
 
 -- razon av catastro / av simulacion, agrupadas
-select round(a._avaluo_base / l.avaluo, 4) d,
+select round(case when l.tipo_terreno = 1 then a._avaluo_base else a.avaluo end / l.avaluo, 4) d,
        count(*)
   from v_ultima_simulacion s
   join av30_simulacion.linea_avaluo a
         on a.id_proceso = s.id 
-	   and a.tipo_terreno = 1
   join av30_catastro.linea l
         on l.id_proceso = s.id_catastro
        and l.rol = a.rol
@@ -128,12 +127,28 @@ select round(a.avaluo / c.avaluo, 4),
   join av30_simulacion.predio_avaluo a
         on a.id_proceso = s.id
        and a.rol = c.rol
-  left join avaluo30.diferencia d
-        on d.rol = c.rol
- where d.rol is null
  -- where not round(a.avaluo / c.avaluo, 4) between 0.9 and 1.1
- group by 1
- order by 2 desc, 1;
+ group by 1, abs(1 - round(a.avaluo / c.avaluo, 4))
+ order by 2 desc, abs(1 - round(a.avaluo / c.avaluo, 4)) desc;
+
+-- diferencias en avaluo predio:
+select round(a.avaluo / c.avaluo, 4),
+       c.rol,
+       c.avaluo_construccion,
+       a.avaluo_construccion,
+       c.avaluo_terreno,
+       a.avaluo_terreno,
+       c.avaluo,
+       a.avaluo
+  from v_ultima_simulacion s
+  join av30_catastro.predio c
+        on c.id_proceso = s.id_catastro
+  join av30_simulacion.predio_avaluo a
+        on a.id_proceso = s.id
+       and a.rol = c.rol
+ -- where not round(a.avaluo / c.avaluo, 4) between 0.9 and 1.1
+ where a.avaluo <> c.avaluo
+ order by abs(1 - round(a.avaluo / c.avaluo, 4)) desc;
 
 -- unica diferencia relevante encontrada
 insert into avaluo30.diferencia(
