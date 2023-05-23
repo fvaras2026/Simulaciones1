@@ -124,12 +124,12 @@ begin
            / coalesce(camd.factor_actualizacion, 1), -- ajuste hacia atras
            
            -- avaluo
-           round(
+           round((
                lsl.valor_unitario
                * case when s.tipo_moneda_terreno = 'UF' then s.monto_uf / 2.0 else 1 end
                * coalesce(cam.factor_actualizacion, 1)
                / coalesce(camd.factor_actualizacion, 1))
-           * lic.superficie
+             * lic.superficie)
            * coalesce(lsl.factor_rebaja_camino, 1),
 
            -- _avaluo_base (sin factor rebaja camino, para comparar con catastro)

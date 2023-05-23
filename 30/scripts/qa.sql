@@ -3,8 +3,10 @@ update av30_catastro.predio_exencion
    set cod_exencion = concat('0', cod_exencion)
  where length(cod_exencion) = 2;
 
--- razon av catastro / av simulacion, agrupadas
-select round(case when l.tipo_terreno = 1 then a._avaluo_base else a.avaluo end / l.avaluo, 4) d,
+-- dif catastro v/s simulacion, agrupadas
+select l.tipo,
+       round(case when l.tipo_terreno = 1 then a._avaluo_base else a.avaluo end / l.avaluo, 4) d,
+       abs(case when l.tipo_terreno = 1 then a._avaluo_base else a.avaluo end - l.avaluo) r,
        count(*)
   from v_ultima_simulacion s
   join av30_simulacion.linea_avaluo a
@@ -14,9 +16,9 @@ select round(case when l.tipo_terreno = 1 then a._avaluo_base else a.avaluo end 
        and l.rol = a.rol
        and l.tipo = a.tipo
        and l.num_linea = a.num_linea
- group by 1
- order by 1 desc;
-
+ group by 1, 2, 3
+ order by 4 desc, 2 desc, 3 desc, 1;
+ 
 -- diferencias en avaluo suelo, agrupadas
 select round(a._avaluo_base / l.avaluo, 4) d,
        p.cod_comuna,
@@ -78,6 +80,53 @@ select s.id,
         on p.id_proceso = s.id_catastro
        and p.rol = a.rol
  where round(a._avaluo_base / l.avaluo, 4) <> 1;
+
+-- diferencias en terreno:
+select p.rol,
+       l.num_linea,
+       p.cod_comuna,
+       cmn.nombre comuna,
+       l.sector,
+       l.cod_clase,
+       c.valor_unitario,
+       coalesce(ipc1.factor_actualizacion, 1) / coalesce(ipc2.factor_actualizacion, 1) as ipc,
+       l.superficie,
+       l.avaluo,
+       a._avaluo_base
+  from v_ultima_simulacion s
+  join av30_proceso.eac e
+        on e.eac = s.eac
+  join av30_simulacion.linea_avaluo a
+        on a.id_proceso = s.id 
+	   and a.tipo_suelo = 1
+  join av30_simulacion.linea_terreno c
+        on c.id_proceso = s.id 
+	   and c.rol = a.rol
+       and c.num_linea = a.num_linea
+  join av30_catastro.linea l
+        on l.id_proceso = s.id_catastro
+       and l.rol = a.rol
+       and l.tipo = a.tipo
+       and l.num_linea = a.num_linea
+  join av30_catastro.predio p
+        on p.id_proceso = s.id_catastro
+       and p.rol = a.rol
+  join av30_general.comuna cmn
+        on cmn.codigo = p.cod_comuna
+  left join av30_param_suelo.valor_suelo ps
+        on ps.id_proceso = s.id_avaluo
+       and ps.cod_comuna = p.cod_comuna 
+       and ps.sector = l.sector
+       and ps.clase = l.cod_clase
+  left join av30_general.cambio_moneda ipc1
+        on ipc1.moneda1 = s.moneda_terreno
+       and ipc1.moneda2 = e.moneda
+  left join av30_general.cambio_moneda ipc2 -- ajuste hacia atras
+        on ipc2.moneda1 = e.moneda
+       and ipc2.moneda2 = s.moneda_terreno
+ where coalesce(l.avaluo, 0) <> coalesce(a._avaluo_base, 0)
+ order by abs(l.avaluo - a._avaluo_base) desc, 1;
+ -- where coalesce(round(a._avaluo_base / l.avaluo, 4), 0) <> 1;
 
 -- diferencias en construccion:
 -- falta insertar, omitimos por ahora porque las diferencias son menores (redondeo)
@@ -149,6 +198,22 @@ select round(a.avaluo / c.avaluo, 4),
  -- where not round(a.avaluo / c.avaluo, 4) between 0.9 and 1.1
  where a.avaluo <> c.avaluo
  order by abs(1 - round(a.avaluo / c.avaluo, 4)) desc;
+
+select p.rol,
+       p.avaluo_terreno,
+       a.avaluo_terreno,
+       p.avaluo_construccion,
+       a.avaluo_construccion,
+       p.avaluo,
+       a.avaluo
+  from v_ultima_simulacion s
+  join av30_catastro.predio p
+        on p.id_proceso = s.id_catastro
+  join av30_simulacion.predio_avaluo a
+        on a.id_proceso = s.id
+       and a.rol = p.rol
+ where abs(a.avaluo - p.avaluo) > 1000
+ order by abs(a.avaluo - p.avaluo) desc, 1;
 
 -- unica diferencia relevante encontrada
 insert into avaluo30.diferencia(

@@ -157,17 +157,15 @@ begin
            lco.valor_unitario,
            coalesce(cam.factor_actualizacion, 1)     -- ajuste hacia adelante
            / coalesce(camd.factor_actualizacion, 1), -- ajuste hacia atras
-           -- TODO: revisar truncate, no es consistente con avaluo terreno!
-           truncate(
-               lco.valor_unitario
+
+           lco.valor_unitario
                * lic.superficie 
                * coalesce(lco.factor_comuna, 1)
                * coalesce(lco.factor_condicion, 1)
                * coalesce(lco.factor_corrector_comercial, 1)
                * coalesce(lco.factor_depreciacion, 1)
                * coalesce(lco.factor_guia_comercial, 1)
-               * coalesce(lco.factor_otros, 1),
-               0) 
+               * coalesce(lco.factor_otros, 1)
 
       from av30_proceso.proceso s
       join av30_proceso.eac e
