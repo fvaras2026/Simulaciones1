@@ -88,6 +88,7 @@ create table av30_general.exencion (
     codigo varchar(5) not null,
     nombre varchar(50) null,
     factor decimal(4,2) not null,
+    factor_bak decimal(4,2),
     exencion_dfl2 decimal(1,0) not null, 
     primary key (codigo)
 );

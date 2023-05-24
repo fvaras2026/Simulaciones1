@@ -199,6 +199,18 @@ select round(a.avaluo / c.avaluo, 4),
  where a.avaluo <> c.avaluo
  order by abs(1 - round(a.avaluo / c.avaluo, 4)) desc;
 
+select a.avaluo - c.avaluo,
+       count(*)
+  from v_ultima_simulacion s
+  join av30_catastro.predio c
+        on c.id_proceso = s.id_catastro
+  join av30_simulacion.predio_avaluo a
+        on a.id_proceso = s.id
+       and a.rol = c.rol
+ -- where not round(a.avaluo / c.avaluo, 4) between 0.9 and 1.1
+ group by 1, abs(a.avaluo - c.avaluo)
+ order by abs(a.avaluo - c.avaluo) desc;
+
 select p.rol,
        p.avaluo_terreno,
        a.avaluo_terreno,
@@ -238,20 +250,62 @@ select s.id,
        and a.rol = p.rol;
 
 -- diferencias en avaluo exento:
-select round(a.avaluo_exento / c.avaluo_exento, 4),
+select tipo_avaluo_exento,
+       round(avaluo_exento_sim / avaluo_exento_vig, 4) d,
+       count(*)
+  from (
+select p.rol,
+       p.cod_exencion,
+       p.ano_exencion,
+       p.factor_exencion,
+       p.avaluo avaluo_vig,
+       a.avaluo avaluo_sim,
+       -- a.avaluo - p.avaluo as dif_avaluo,
+       case when p.avaluo_exento = 30169049 and e.avaluo_exento = 24222145
+           then e.avaluo_exento
+           else p.avaluo_exento
+       end avaluo_exento_vig,
+       e.avaluo_exento as avaluo_exento_sim,
+       -- e.avaluo_exento - p.avaluo_exento as dif_avaluo_exento,
+       case e.tipo_avaluo_exento
+           when 'DESTN' then 'exención agrícola'
+           when 'FACTR' then 'coeficiente exención predio'
+           when 'LINEA' then 'coeficiente exención línea'
+           when 'COMNA' then 'exención comuna'
+           else e.tipo_avaluo_exento
+       end tipo_avaluo_exento
+  from v_ultima_simulacion s
+  join av30_catastro.predio p
+        on p.id_proceso = s.id_catastro
+  join av30_simulacion.predio_avaluo a
+        on a.id_proceso = s.id_avaluo
+       and a.rol = p.rol
+       and abs(a.avaluo - p.avaluo) < 100
+  join av30_simulacion.predio_avaluo_exento e
+        on e.id_proceso = s.id_avaluo
+       and e.rol = p.rol
+       -- and abs(e.avaluo_exento - p.avaluo_exento) < 1000
+       -- and abs(e.avaluo_exento - p.avaluo_exento) > 0
+       -- and abs(e.avaluo_exento - a.avaluo) > 0
+       -- and e.tipo_avaluo_exento = 'LINEA'
+) t
+ group by 1, 2, abs(round(avaluo_exento_sim / avaluo_exento_vig, 4))
+ order by abs(round(avaluo_exento_sim / avaluo_exento_vig, 4)) desc, 3 desc;
+
+select e.avaluo_exento - p.avaluo_exento,
        count(*)
   from v_ultima_simulacion s
-  join av30_catastro.predio c
-        on c.id_proceso = s.id_catastro
-  join av30_simulacion.predio_avaluo_exento a
-        on a.id_proceso = s.id
-       and a.rol = c.rol
- --  left join avaluo30.diferencia d
- --        on d.rol = c.rol
- -- where d.rol is null
- -- where not round(a.avaluo / c.avaluo, 4) between 0.9 and 1.1
- group by 1
- order by 2 desc, 1;
+  join av30_catastro.predio p
+        on p.id_proceso = s.id_catastro
+  join av30_simulacion.predio_avaluo a
+        on a.id_proceso = s.id_avaluo
+       and a.rol = p.rol
+       and abs(a.avaluo - p.avaluo) < 1000
+  join av30_simulacion.predio_avaluo_exento e
+        on e.id_proceso = s.id_avaluo
+       and e.rol = p.rol
+ group by 1, abs(e.avaluo_exento - p.avaluo_exento)
+ order by abs(e.avaluo_exento - p.avaluo_exento) desc, 2 desc;
 
 select p.*
   from (
