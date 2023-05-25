@@ -104,7 +104,8 @@ begin
            avaluo_obras_complementarias,
            avaluo_redondeo,
            avaluo,
-           avaluo_exento,
+           avaluo_exento_dw,
+           moneda_avaluo_exento_dw,
            anulacion_sobretasa,
            tipo_abandono,
            inicio_sobretasa,
@@ -153,6 +154,7 @@ begin
            coalesce(p.peac_avaluo_redondeo, 0),
            coalesce(p.peac_avaluo_total, 0),
            coalesce(p.peac_avaluo_exento, 0),
+           p.peac_agno_calculo_exencion * 10 + p.peac_sem_calculo_exencion,
            p.peac_tian_codigo,
            p.peac_causal_apli_stasa,
            p.peac_cas_ini_ano * 10 + p.peac_cas_ini_sem,
@@ -223,7 +225,10 @@ begin
            avaluo_obras_complementarias,
            avaluo_redondeo,
            avaluo,
-           avaluo_exento,
+           -- probablemente el avaluo exento no tenga sentido para los hijos,
+           -- pero por ahora lo cargamos igual
+           avaluo_exento_dw,
+           moneda_avaluo_exento_dw,
            anulacion_sobretasa,
            tipo_abandono,
            inicio_sobretasa,
@@ -269,6 +274,7 @@ begin
            coalesce(p.peac_avaluo_redondeo, 0),
            coalesce(p.peac_avaluo_total, 0),
            coalesce(p.peac_avaluo_exento, 0),
+           p.peac_agno_calculo_exencion * 10 + p.peac_sem_calculo_exencion,
            p.peac_tian_codigo,
            p.peac_causal_apli_stasa,
            p.peac_cas_ini_ano * 10 + p.peac_cas_ini_sem,
@@ -301,6 +307,22 @@ begin
        and p0.rol is null;
 
     call cierra_tarea(p_id_proceso, p_cod_comuna_cnp, 'cat_ins_predios, insert 2');
+
+    call inicia_tarea(p_id_proceso, p_cod_comuna_cnp, 'cat_ins_predios, update av30_catastro.predio.avaluo_exento');
+
+    update av30_proceso.proceso s
+      join av30_proceso.eac e
+            on e.eac = s.eac
+      join av30_catastro.predio p
+            on p.id_proceso = s.id
+           and p.cod_comuna = p_cod_comuna_cnp
+      left join av30_general.cambio_moneda ipc
+            on ipc.moneda1 = e.moneda
+           and ipc.moneda2 = p.moneda_avaluo_exento_dw
+       set p.avaluo_exento = p.avaluo_exento_dw / coalesce(ipc.factor_actualizacion, 1)
+     where s.id = p_id_proceso;
+
+    call cierra_tarea(p_id_proceso, p_cod_comuna_cnp, 'cat_ins_predios, update av30_catastro.predio.avaluo_exento');
 
     call cierra_tarea(p_id_proceso, p_cod_comuna_cnp, 'cat_ins_predios');
 end;

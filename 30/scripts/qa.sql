@@ -261,10 +261,7 @@ select p.rol,
        p.avaluo avaluo_vig,
        a.avaluo avaluo_sim,
        -- a.avaluo - p.avaluo as dif_avaluo,
-       case when p.avaluo_exento = 30169049 and e.avaluo_exento = 24222145
-           then e.avaluo_exento
-           else p.avaluo_exento
-       end avaluo_exento_vig,
+       p.avaluo_exento as avaluo_exento_vig,
        e.avaluo_exento as avaluo_exento_sim,
        -- e.avaluo_exento - p.avaluo_exento as dif_avaluo_exento,
        case e.tipo_avaluo_exento
@@ -280,7 +277,7 @@ select p.rol,
   join av30_simulacion.predio_avaluo a
         on a.id_proceso = s.id_avaluo
        and a.rol = p.rol
-       and abs(a.avaluo - p.avaluo) < 100
+       and abs(a.avaluo - p.avaluo) < 1000
   join av30_simulacion.predio_avaluo_exento e
         on e.id_proceso = s.id_avaluo
        and e.rol = p.rol
@@ -291,6 +288,35 @@ select p.rol,
 ) t
  group by 1, 2, abs(round(avaluo_exento_sim / avaluo_exento_vig, 4))
  order by abs(round(avaluo_exento_sim / avaluo_exento_vig, 4)) desc, 3 desc;
+
+select p.rol,
+       p.cod_exencion,
+       p.ano_exencion,
+       p.factor_exencion,
+       p.avaluo avaluo_vig,
+       a.avaluo avaluo_sim,
+       -- a.avaluo - p.avaluo as dif_avaluo,
+       p.avaluo_exento as avaluo_exento_vig,
+       e.avaluo_exento as avaluo_exento_sim,
+       -- e.avaluo_exento - p.avaluo_exento as dif_avaluo_exento,
+       case e.tipo_avaluo_exento
+           when 'DESTN' then 'exención agrícola'
+           when 'FACTR' then 'coeficiente exención predio'
+           when 'LINEA' then 'coeficiente exención línea'
+           when 'COMNA' then 'exención comuna'
+           else e.tipo_avaluo_exento
+       end tipo_avaluo_exento
+  from v_ultima_simulacion s
+  join av30_catastro.predio p
+        on p.id_proceso = s.id_catastro
+  join av30_simulacion.predio_avaluo a
+        on a.id_proceso = s.id_avaluo
+       and a.rol = p.rol
+       and abs(a.avaluo - p.avaluo) < 1000
+  join av30_simulacion.predio_avaluo_exento e
+        on e.id_proceso = s.id_avaluo
+       and e.rol = p.rol
+ order by abs(avaluo_exento_sim - avaluo_exento_vig) desc, 1;
 
 select e.avaluo_exento - p.avaluo_exento,
        count(*)
@@ -345,19 +371,6 @@ select abs(g.cuota_sin_alza_gradual - cb.cuota_comparacion) dif,
  order by 1 desc;
 
 select round(cs.neta / c.neta, 4) r,
-       count(*)
-  from v_ultima_simulacion s
-  join av30_catastro.cuota c
-        on c.id_proceso = s.id_catastro
-       and c.num_cuota = 1
-  join av30_simulacion.cuota_semestral cs
-        on cs.id_proceso = s.id
-       and cs.rol = c.rol
-       and cs.cuota = c.num_cuota
- group by 1
- order by 2 desc;
-
-select round(cs.total / c.total, 4) r,
        count(*)
   from v_ultima_simulacion s
   join av30_catastro.cuota c

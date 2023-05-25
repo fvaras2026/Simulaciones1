@@ -104,7 +104,7 @@ begin
         -- call cat_ins_bienes_comunes(p_id_proceso, l_cod_comuna);
         call cat_ins_lineas(p_id_proceso, l_cod_comuna);
         -- se omite por ahora, dejamos contribuciones para despues
-        -- call cat_ins_contribuciones(p_id_proceso, l_cod_comuna);
+        call cat_ins_contribuciones(p_id_proceso, l_cod_comuna);
 
         call cierra_tarea(p_id_proceso, l_cod_comuna, 'cat_insert, insert comuna');
         commit;

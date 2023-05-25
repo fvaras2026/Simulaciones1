@@ -157,7 +157,9 @@ create table av30_catastro.predio (
     avaluo_obras_complementarias decimal(20,0),
     avaluo_redondeo decimal(20,0),
     avaluo decimal(20,0),
-    avaluo_exento decimal(20,0),
+    avaluo_exento_dw decimal(20,0),       -- avaluo exento registrado en DW
+    moneda_avaluo_exento_dw decimal(5,0), -- moneda en que esta expresado el avaluo exento en DW
+    avaluo_exento decimal(20,0),          -- avaluo exento estandarizado a moneda EAC
 
     anulacion_sobretasa varchar(5),
     tipo_abandono varchar(5),
