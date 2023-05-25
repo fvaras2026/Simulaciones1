@@ -86,7 +86,8 @@ select s.id,
   join av30_proceso.eac e
         on e.eac = s.eac
   join av30_param_giro.tasas t
-        on t.cod_comuna = '01101' -- comuna cualquiera, no exenta
+        on t.id_proceso = s.id 
+       and t.cod_comuna = '01101' -- comuna cualquiera, no exenta
        and t.cod_destino = 'P'    -- destino cualquiera
   left join av30_general.cambio_moneda c
         on c.moneda1 = e.moneda

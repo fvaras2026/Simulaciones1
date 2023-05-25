@@ -76,16 +76,15 @@ begin
 
     call inicia_tarea(p_id_proceso, '0', 'calcula_montos_exencion, insert av30_param_giro.tasas');
 
-    -- reset (tabla temporal)
-    delete from av30_param_giro.tasas;
-
     -- tasas de comunas exentas
     insert into av30_param_giro.tasas(
+           id_proceso,
            cod_comuna,
            cod_destino,
            avaluo1,
            tasa1)
-    select c.codigo cod_comuna,
+    select p_id_proceso,
+           c.codigo cod_comuna,
            d.codigo cod_destino,
            t1.avaluo_desde,
            t1.tasa
@@ -98,13 +97,15 @@ begin
 
     -- tasas de destinos particulares
     insert into av30_param_giro.tasas(
+           id_proceso,
            cod_comuna,
            cod_destino,
            avaluo1,
            tasa1,
            avaluo2,
            tasa2)
-    select c.codigo cod_comuna,
+    select p_id_proceso,
+           c.codigo cod_comuna,
            d.codigo cod_destino,
            t1.avaluo_desde,
            t1.tasa,
@@ -125,17 +126,20 @@ begin
            and t2.tasa > 0
            and t2.avaluo_desde = t1.avaluo_hasta
       left join av30_param_giro.tasas ts
-            on ts.cod_comuna = c.codigo
+            on ts.id_proceso = p_id_proceso
+           and ts.cod_comuna = c.codigo
            and ts.cod_destino = d.codigo
      where ts.cod_comuna is null;
 
     -- tasas de comunas y destinos generales
     insert into av30_param_giro.tasas(
+           id_proceso,
            cod_comuna,
            cod_destino,
            avaluo1,
            tasa1)
-    select c.codigo cod_comuna,
+    select p_id_proceso,
+           c.codigo cod_comuna,
            d.codigo cod_destino,
            t1.avaluo_desde,
            t1.tasa
@@ -147,7 +151,8 @@ begin
            and t1.cod_comuna is null
            and t1.tasa > 0
       left join av30_param_giro.tasas ts
-            on ts.cod_comuna = c.codigo
+            on ts.id_proceso = p_id_proceso
+           and ts.cod_comuna = c.codigo
            and ts.cod_destino = d.codigo
      where ts.cod_comuna is null;
 

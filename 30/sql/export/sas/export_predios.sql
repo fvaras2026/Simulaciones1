@@ -452,7 +452,8 @@ select s.id,
        and t0.cod_destino is null
 
   left join av30_param_giro.tasas t
-        on t.cod_comuna = p.cod_comuna
+        on t.id_proceso = s.id 
+       and t.cod_comuna = p.cod_comuna
        and t.cod_destino = p.cod_destino
 
   left join av30_general.cambio_moneda ipc -- cambio moneda desde eac base a eac

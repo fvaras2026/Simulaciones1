@@ -116,14 +116,15 @@ begin
            tasa2)
     select s.id,
            p.rol,
-           -- TODO: revisar si es < o <=
+           -- TODO: revisar si el operador requerido es < o <=
            case when e.ano < p.ano_vigencia_desde then 1 else 0 end,
 
-           -- OJO, parece faltar redondeos intermedios
-           p.avaluo                      * coalesce(cmvd.factor_actualizacion, 1) * coalesce(cmdg.factor_actualizacion, 1),
-           coalesce(p.avaluo_exento, 0)  * coalesce(cmvd.factor_actualizacion, 1) * coalesce(cmdg.factor_actualizacion, 1),
-           c.cuota_sin_alza_gradual      * coalesce(cmgg.factor_actualizacion, 1),
-           greatest(c.cuota_sin_alza_gradual * coalesce(cmgg.factor_actualizacion, 1), 
+           round(p.avaluo                      * coalesce(cmvd.factor_actualizacion, 1)) * coalesce(cmdg.factor_actualizacion, 1),
+           round(coalesce(p.avaluo_exento, 0)  * coalesce(cmvd.factor_actualizacion, 1)) * coalesce(cmdg.factor_actualizacion, 1),
+           -- c.cuota_sin_alza_gradual      * coalesce(cmgg.factor_actualizacion, 1),
+           c.cuota_sin_alza_gradual      * coalesce(cmdg.factor_actualizacion, 1),
+           -- greatest(c.cuota_sin_alza_gradual * coalesce(cmgg.factor_actualizacion, 1), 
+           greatest(c.cuota_sin_alza_gradual * coalesce(cmdg.factor_actualizacion, 1), 
                     s.cuota_base_minima * coalesce(cmdg.factor_actualizacion, 1)),
            
            a.avaluo                      * coalesce(cmdg.factor_actualizacion, 1),
@@ -152,7 +153,8 @@ begin
       join av30_proceso.eac eb
             on eb.eac = p.eac_base
       join av30_param_giro.tasas t
-            on t.cod_comuna = p.cod_comuna
+            on t.id_proceso = s.id
+           and t.cod_comuna = p.cod_comuna
            and t.cod_destino = p.cod_destino
       left join av30_simulacion.predio_avaluo_exento ae
             on ae.id_proceso = s.id_avaluo

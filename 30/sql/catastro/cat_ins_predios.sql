@@ -310,6 +310,9 @@ begin
 
     call inicia_tarea(p_id_proceso, p_cod_comuna_cnp, 'cat_ins_predios, update av30_catastro.predio.avaluo_exento');
 
+    -- TODO: ojo, el catastro esta en la moneda del EAC base, no la del EAC
+    --       (la simulacion esta en moneda EAC), asi que hay que hacer join
+    --       con moneda del EAC base (queda pendiente, dado que en esta vuelta es lo mismo)
     update av30_proceso.proceso s
       join av30_proceso.eac e
             on e.eac = s.eac

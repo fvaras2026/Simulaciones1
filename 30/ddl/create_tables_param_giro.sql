@@ -45,13 +45,14 @@ create table av30_param_giro.tasa
 -- (se simplifican los joins, no hay nulls)
 create table av30_param_giro.tasas
 (
+    id_proceso mediumint not null,
     cod_comuna varchar(5) not null,
     cod_destino varchar(5) not null,
     avaluo1 decimal(20,0) not null,
     tasa1 decimal(5,3) not null,
     avaluo2 decimal(20,0),
     tasa2 decimal(5,3),
-    primary key (cod_comuna, cod_destino)
+    primary key (id_proceso, cod_comuna, cod_destino)
 );
 
 /*

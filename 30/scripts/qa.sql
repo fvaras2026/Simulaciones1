@@ -359,7 +359,7 @@ select p.rol,
 
 -- giro
 
-select abs(g.cuota_sin_alza_gradual - cb.cuota_comparacion) dif,
+select cb.cuota_comparacion / g.cuota_sin_alza_gradual dif,
        count(*)
   from v_ultima_simulacion s
   join av30_catastro.giro g
@@ -395,6 +395,40 @@ select round(cs.total / c.total, 4) r,
        and cs.cuota = c.num_cuota
  group by 1
  order by 2 desc;
+
+select p.rol,
+       cb.avaluo_anterior avaluo_vigente,
+       cb.avaluo avaluo_simulado,
+       cb.avaluo_exento_anterior avaluo_exento_vigente,
+       cb.avaluo_exento avaluo_exento_simulado,
+       cb.cuota_comparacion,
+       cb.cuota_base,
+       sag.cuota_semestral as cuota_sin_alza_gradual,
+       c1.total as cuota_vig,
+       cs1.total as cuota_sim,
+       t.tasa1
+  from v_ultima_simulacion s
+  join av30_catastro.predio p
+        on p.id_proceso = s.id_catastro
+  join av30_catastro.cuota c1
+        on c1.id_proceso = s.id_catastro
+       and c1.rol = p.rol
+       and c1.num_cuota = 1
+  join av30_param_giro.tasas t
+        on t.id_proceso = s.id
+       and t.cod_comuna = p.cod_comuna
+       and t.cod_destino = p.cod_destino
+  left join av30_simulacion.cuota_base cb
+        on cb.id_proceso = s.id
+       and cb.rol = p.rol
+  left join av30_simulacion.cuota_sag sag
+        on sag.id_proceso = s.id
+       and sag.rol = p.rol
+  left join av30_simulacion.cuota_semestral cs1
+        on cs1.id_proceso = s.id
+       and cs1.rol = p.rol
+       and cs1.cuota = c1.num_cuota
+ order by abs(cs1.total - c1.total) desc, 1;
 
 select s.simulacion,
        s.descripcion,
