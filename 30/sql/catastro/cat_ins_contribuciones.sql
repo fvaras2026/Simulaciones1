@@ -98,7 +98,8 @@ begin
             on t.eac = s.eac
            and t.cod_comuna is null
            and t.cod_destino = p.cod_destino
-           and t.avaluo_desde < p.avaluo
+           -- TODO: confirmar que es correcto <= en lugar de < (<= incluye casos con avaluo 0)
+           and t.avaluo_desde <= p.avaluo
            and (t.avaluo_hasta is null or t.avaluo_hasta > p.avaluo_exento)
      where s.id = p_id_proceso
      group by 1, 2, 3, 4;
