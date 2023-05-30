@@ -67,6 +67,7 @@ begin
            cuota_base_minima,
            factor_terreno,
            factor_construccion,
+           beneficio_casa_patronal,
            piso_ref,
            monto_uf,
            moneda_terreno,
@@ -75,10 +76,11 @@ begin
            tipo_moneda_terreno,
            tipo_moneda_construccion,
            exencion_plenos_derechos,
-           procesa_solo_sne,
            usa_datos_catastro,
            calcula_factor_frente_fondo,
-           calcula_cuota_comparacion,
+           calcula_factor_rebaja_camino,
+           calcula_montos_exencion,
+           calcula_contribuciones,
            ano_depreciacion
     )
     select 
@@ -94,6 +96,7 @@ begin
            cuota_base_minima,
            factor_terreno,
            factor_construccion,
+           beneficio_casa_patronal,
            piso_ref,
            monto_uf,
            moneda_terreno,
@@ -102,30 +105,31 @@ begin
            tipo_moneda_terreno,
            tipo_moneda_construccion,
            exencion_plenos_derechos,
-           procesa_solo_sne,
            usa_datos_catastro,
            calcula_factor_frente_fondo,
-           calcula_cuota_comparacion,
+           calcula_factor_rebaja_camino,
+           calcula_montos_exencion,
+           calcula_contribuciones,
            ano_depreciacion
       from av30_proceso.proceso
      where id = p_id_proceso;
 
     set p_id_proceso_giro = last_insert_id();
     
-    insert into proceso_tasa(
+    insert into av30_param_giro.tasa(
            id_proceso,
            cod_comuna,
            cod_destino,
-           desde_avaluo,
-           hasta_avaluo,
+           avaluo_desde,
+           avaluo_hasta,
            tasa)
     select p_id_proceso_giro,
            cod_comuna,
            cod_destino,
-           desde_avaluo,
-           hasta_avaluo,
-           case when tasa > 0 then p_tasa else 0 end
-      from proceso_tasa
+           avaluo_desde,
+           avaluo_hasta,
+           case when tasa > 0 and coalesce(cod_destino, '_') <> 'H' then p_tasa else tasa end
+      from av30_param_giro.tasa
      -- where id_proceso = p_id_parametros;
      where id_proceso = p_id_proceso;
 

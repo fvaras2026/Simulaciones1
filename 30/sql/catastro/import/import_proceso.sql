@@ -32,7 +32,7 @@ ignore 1 rows
        calcula_avaluo_exento_habitacional, 
        calcula_factor_frente_fondo, 
        calcula_contribuciones, 
-       calcula_cuota_comparacion, 
+       @calcula_cuota_comparacion, 
        @ano_depreciacion
 ) set avaluo_exencion_total = nullif(trim(@avaluo_exencion_total), ''),
       ano_depreciacion = nullif(trim(@ano_depreciacion), ''),

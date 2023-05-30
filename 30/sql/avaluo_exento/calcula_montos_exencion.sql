@@ -40,7 +40,9 @@ begin
       join av30_catastro.predio p
             on p.id_proceso = s.id_catastro
            and p.tipo not in ('BC', 'PA')
-           and p.ano_vigencia_desde < e.ano
+           -- TODO: revisar si corresponde < o <=
+           -- and p.ano_vigencia_desde < e.ano
+           and p.ano_vigencia_desde <= e.ano
       join av30_simulacion.predio_avaluo a
             on a.id_proceso = s.id_avaluo
            and a.rol = p.rol

@@ -21,7 +21,6 @@ begin
     declare l_calcula_factor_rebaja_camino int;
     declare l_calcula_montos_exencion int;
     declare l_calcula_contribuciones int;
-    declare l_calcula_cuota_comparacion int;
     declare l_ano_depreciacion int;
     declare l_cod_comuna varchar(5);
     declare l_done int default false;
@@ -52,7 +51,6 @@ begin
            s.calcula_factor_rebaja_camino,
            s.calcula_montos_exencion,
            s.calcula_contribuciones,
-           s.calcula_cuota_comparacion,
            s.ano_depreciacion
       into l_procesa_suelo,
            l_procesa_terreno,
@@ -61,7 +59,6 @@ begin
            l_calcula_factor_rebaja_camino,
            l_calcula_montos_exencion,
            l_calcula_contribuciones,
-           l_calcula_cuota_comparacion,
            l_ano_depreciacion
       from av30_proceso.proceso s
       join av30_proceso.eac e

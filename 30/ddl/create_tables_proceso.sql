@@ -109,7 +109,7 @@ create table av30_proceso.proceso (
     calcula_factor_rebaja_camino decimal(1,0) not null default 1,
     calcula_montos_exencion decimal(1,0) not null default 1,
     calcula_contribuciones decimal(1,0) not null default 1,
-    calcula_cuota_comparacion decimal(1,0) not null default 1,
+    -- calcula_cuota_comparacion decimal(1,0) not null default 1,
 
     -- columnas calculadas
     nombre varchar(110) as (concat(lpad(cast(cast(simulacion as decimal) as char(10)), 2, '0'), ' - ', descripcion)),

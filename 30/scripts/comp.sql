@@ -32,6 +32,7 @@ source sql/lineas_terreno/calcula_avaluo_terreno.sql;
 source sql/lineas_terreno/calcula_factor_altura.sql;
 source sql/lineas_terreno/calcula_factor_frente_fondo.sql;
 source sql/lineas_terreno/calcula_factor_superficie.sql;
+source sql/param_construccion/set_valores_constr_sim.sql;
 source sql/predios/completa_superficie_predios.sql;
 source sql/predios/registra_partes.sql;
 source sql/predios/registra_sim_predios_ext.sql;

@@ -1,10 +1,10 @@
 -- 2023/05/09:
 
+-- sim 4:
+-- paso temporal a param 235 (moneda construccion 2021/2)
 delete 
   from av30_param_construccion.calidad 
  where id_proceso = -1;
-
--- paso temporal a param 140
 insert into av30_param_construccion.calidad(
        id_proceso,
        cod_clase,
@@ -19,16 +19,24 @@ select -1,
        valor_pesos,
        descripcion
   from av30_param_construccion.calidad
- where id_proceso = 140;
-
--- construccion param 140
+ where id_proceso = 235;
+-- construccion param 235
 update av30_proceso.proceso 
-   set factor_terreno = 1, 
-       factor_construccion = 1, 
-       moneda_construccion = 20192 
+   set factor_terreno = 0.5, 
+       factor_construccion = 0.5, 
+       moneda_construccion = 20212 
  where id = -1;
 
--- vuelta a param 232
+-- sim 5:
+update av30_proceso.proceso 
+   set factor_construccion = 1
+ where id = -1;
+
+-- sim 7:
+-- vuelta a param 261 (moneda construccion 2020/1)
+delete 
+  from av30_param_construccion.calidad 
+ where id_proceso = -1;
 insert into av30_param_construccion.calidad(
        id_proceso,
        cod_clase,
@@ -43,7 +51,11 @@ select -1,
        valor_pesos,
        descripcion
   from av30_param_construccion.calidad
- where id_proceso = 232;
+ where id_proceso = 261;
+-- construccion param 261
+update av30_proceso.proceso 
+   set moneda_construccion = 20201
+ where id = -1;
 
 update av30_param_giro.tasa
    set tasa = 1

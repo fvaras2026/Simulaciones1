@@ -82,7 +82,7 @@ begin
            calcula_factor_rebaja_camino,
            calcula_montos_exencion,
            calcula_contribuciones,
-           calcula_cuota_comparacion,
+           -- calcula_cuota_comparacion,
            ano_depreciacion
     )
     select 
@@ -110,7 +110,7 @@ begin
            calcula_factor_rebaja_camino,
            calcula_montos_exencion,
            calcula_contribuciones,
-           calcula_cuota_comparacion,
+           -- calcula_cuota_comparacion,
            ano_depreciacion
       from av30_proceso.proceso
      where id = p_id_proceso;

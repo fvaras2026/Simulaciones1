@@ -5,6 +5,7 @@ drop view if exists avaluo30.v_check cascade;
 
 drop view if exists avaluo30.v_proceso_export cascade;
 drop view if exists avaluo30.v_proceso_param cascade;
+drop view if exists avaluo30.v_simulaciones_varias cascade;
 drop view if exists avaluo30.v_tarea cascade;
 drop view if exists avaluo30.v_ultima_simulacion cascade;
 drop view if exists avaluo30.v_ultimo_catastro cascade;
@@ -64,7 +65,7 @@ select id,
        usa_datos_catastro,
        calcula_factor_frente_fondo,
        calcula_contribuciones,
-       calcula_cuota_comparacion,
+       -- calcula_cuota_comparacion,
        ano_depreciacion
   from av30_proceso.proceso;
 */
@@ -147,3 +148,24 @@ select *
   from avaluo30.tarea 
  order by id desc 
  limit 5;
+
+create view avaluo30.v_simulaciones_varias as
+select s.simulacion,
+       s.descripcion,
+       sum(case when coalesce(c.cuota, 1) = 1 then 1 else 0 end) cnt,
+       sum(case when coalesce(c.cuota, 1) = 1 then a.avaluo else 0 end) avaluo,
+       sum(case when coalesce(c.cuota, 1) = 1 then e.avaluo_exento else 0 end) avaluo_exento,
+       sum(c.total) giro
+  from av30_proceso.proceso s
+  join av30_simulacion.predio_avaluo a
+        on a.id_proceso = s.id_avaluo
+  left join av30_simulacion.predio_avaluo_exento e
+        on e.id_proceso = s.id_avaluo
+       and e.rol = a.rol
+  left join av30_simulacion.cuota_semestral c
+        on c.id_proceso = s.id
+       and c.rol = a.rol
+ where s.id >= 261
+ group by s.simulacion,
+       s.descripcion
+ order by s.simulacion; 

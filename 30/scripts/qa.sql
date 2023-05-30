@@ -446,7 +446,7 @@ select s.simulacion,
   left join av30_simulacion.cuota_semestral c
         on c.id_proceso = s.id
        and c.rol = a.rol
- where s.id >= 228
+ where s.id >= 261
  group by s.simulacion,
        s.descripcion
  order by s.simulacion; 

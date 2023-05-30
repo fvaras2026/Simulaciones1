@@ -25,8 +25,8 @@ insert into av30_proceso.proceso(
     monto_uf,
     usa_datos_catastro,
     calcula_factor_frente_fondo,
-    calcula_contribuciones,
-    calcula_cuota_comparacion)
+    -- calcula_cuota_comparacion,
+    calcula_contribuciones)
  
 select 
     id,
@@ -55,6 +55,6 @@ select
     monto_uf,
     usa_datos_catastro,
     calcula_factor_frente_fondo,
-    calcula_contribuciones,
-    calcula_cuota_comparacion
+    -- calcula_cuota_comparacion,
+    calcula_contribuciones
   from avaluo30._proceso;

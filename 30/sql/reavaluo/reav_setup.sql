@@ -31,7 +31,7 @@ begin
            calcula_factor_frente_fondo = 0,
            calcula_factor_rebaja_camino = 1,
            calcula_contribuciones = 0,
-           calcula_cuota_comparacion = 0,
+           -- calcula_cuota_comparacion = 0,
            ano_depreciacion = null
      where id = -1;
 
@@ -91,7 +91,7 @@ begin
            calcula_factor_frente_fondo = 0,
            calcula_factor_rebaja_camino = 0,
            calcula_contribuciones = 1,
-           calcula_cuota_comparacion = 1,
+           -- calcula_cuota_comparacion = 1,
            ano_depreciacion = null
      where id = -1;
 
