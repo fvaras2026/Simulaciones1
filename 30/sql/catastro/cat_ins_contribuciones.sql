@@ -96,6 +96,10 @@ begin
            and p.cod_comuna = p_cod_comuna
       join av30_proceso.tasa t
             on t.eac = s.eac
+           -- TODO: revisar, falta considerar comunas exentas, y destinos no indicados,
+           --       parece que esto esta ok solo para agricola...
+           --       convendria replicar la estructura de av30_param_giro.tasas,
+           --       en que se registra el cross join por comuna y destino
            and t.cod_comuna is null
            and t.cod_destino = p.cod_destino
            -- TODO: confirmar que es correcto <= en lugar de < (<= incluye casos con avaluo 0)

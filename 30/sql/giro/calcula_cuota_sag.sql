@@ -104,7 +104,7 @@ begin
            parte2,
            tasa1,
            tasa2)
-    select p_id_proceso,
+    select s.id,
            p.rol,
            -- si piso_avaluo_tasa2 is null -> parte1 = max(0, avaluo_total - max(avaluo_exento, piso_avaluo_tasa1))
            greatest(0,

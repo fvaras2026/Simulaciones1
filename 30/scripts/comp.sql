@@ -24,6 +24,7 @@ source sql/giro/calcula_cuota_base.sql;
 source sql/giro/calcula_cuota_sag.sql;
 source sql/giro/calcula_cuota_semestral.sql;
 source sql/giro/main_giro.sql;
+source sql/giro/registra_tasas.sql;
 source sql/lineas_construccion/calcula_avaluo_construccion.sql;
 source sql/lineas_construccion/calcula_factor_depreciacion.sql;
 source sql/lineas_suelo/calcula_avaluo_suelo.sql;

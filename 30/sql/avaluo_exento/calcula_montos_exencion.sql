@@ -76,8 +76,9 @@ begin
         
     call cierra_tarea(p_id_proceso, '0', 'calcula_montos_exencion, update av30_param_giro.tasa[avaluo_desde,avaluo_hasta]');
 
-    call inicia_tarea(p_id_proceso, '0', 'calcula_montos_exencion, insert av30_param_giro.tasas');
-
+    call registra_tasas(p_id_proceso);
+    
+    /*
     -- tasas de comunas exentas
     insert into av30_param_giro.tasas(
            id_proceso,
@@ -159,6 +160,7 @@ begin
      where ts.cod_comuna is null;
 
     call cierra_tarea(p_id_proceso, '0', 'calcula_montos_exencion, insert av30_param_giro.tasas');
+    */
 
     call cierra_tarea(p_id_proceso, '0', 'calcula_montos_exencion');
 end;
