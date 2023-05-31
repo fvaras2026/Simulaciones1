@@ -41,6 +41,7 @@ begin
     delete from av30_simulacion.predio_avaluo_bc where id_proceso = p_id_proceso;
     delete from av30_simulacion.predio_avaluo_partes where id_proceso = p_id_proceso;
     delete from av30_simulacion.predio_avaluo_lineas where id_proceso = p_id_proceso;
+    delete from av30_simulacion.predio_factor where id_proceso = p_id_proceso;
     delete from av30_simulacion.predio where id_proceso = p_id_proceso;
     commit;
     

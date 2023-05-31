@@ -41,7 +41,7 @@ select round(a._avaluo_base / l.avaluo, 4) d,
  group by 1, 2, 3, 4
  order by 1 desc, 2, 3, 4;
 
--- diferencias por valor suelo (la causa se determino mirando)
+-- diferencias por valor suelo
 insert into avaluo30.diferencia(
     id_proceso,
     rol,
@@ -79,7 +79,7 @@ select s.id,
   join av30_catastro.predio p
         on p.id_proceso = s.id_catastro
        and p.rol = a.rol
- where round(a._avaluo_base / l.avaluo, 4) <> 1;
+ where coalesce(a._avaluo_base, 0) <> coalesce(l.avaluo, 0);
 
 -- diferencias en terreno:
 select p.rol,
@@ -164,7 +164,7 @@ select l.rol,
   left join av30_general.cambio_moneda camd -- ajuste hacia atras
         on camd.moneda1 = e.moneda
        and camd.moneda2 = s.moneda_construccion
- where c.avaluo <> a.avaluo
+ where coalesce(c.avaluo, 0) <> coalesce(a.avaluo, 0)
  order by abs(c.avaluo - a.avaluo) desc, 1;
 
 -- diferencias en avaluo predio:

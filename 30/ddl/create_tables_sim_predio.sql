@@ -35,6 +35,16 @@ alter table av30_simulacion.predio
 
 alter table av30_simulacion.predio add index idx_prd_cmn(id_proceso, cod_comuna);
 
+create table av30_simulacion.predio_factor (
+    id_proceso mediumint not null,
+    rol varchar(15) not null,
+    cod_factor varchar(5) not null,
+    factor_calc decimal(6,3),
+    factor_ext decimal(6,3),
+    factor decimal(6,3) as (coalesce(factor_ext, factor_calc)),
+    primary key (id_proceso, rol, cod_factor)
+);
+
 create table av30_simulacion.predio_avaluo_lineas (
     id_proceso mediumint not null,
     rol varchar(15) not null,        -- rol cnp

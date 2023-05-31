@@ -5,6 +5,7 @@ drop view if exists avaluo30.v_check cascade;
 
 drop view if exists avaluo30.v_proceso_export cascade;
 drop view if exists avaluo30.v_proceso_param cascade;
+drop view if exists avaluo30.v_simulaciones_prueba cascade;
 drop view if exists avaluo30.v_simulaciones_varias cascade;
 drop view if exists avaluo30.v_tarea cascade;
 drop view if exists avaluo30.v_ultima_simulacion cascade;
@@ -169,3 +170,46 @@ select s.simulacion,
  group by s.simulacion,
        s.descripcion
  order by s.simulacion; 
+
+create view avaluo30.v_simulaciones_prueba as
+select s.simulacion, 
+       s.factor_terreno f_terr, 
+       s.factor_construccion f_constr, 
+       s.moneda_construccion m_constr, 
+       s.moneda_simulacion m_sim, 
+       s.avaluo_vigente avaluo_pres_vig,
+       s.avaluo_simulado avaluo_pres_sim,
+       t.avaluo1 monto_exencion,
+       t.tasa1 tasa,
+       s.descripcion,
+       count(*) cnt,
+       sum(p.avaluo) avaluo_vig,
+       sum(p.avaluo_exento) avaluo_exento_vig,
+       sum(a.avaluo) avaluo_sim,
+       sum(e.avaluo_exento) avaluo_exento_sim,
+       sum(c1.total) cuota1,
+       sum(c2.total) cuota2
+  from av30_proceso.proceso s
+  join av30_param_giro.tasas t
+        on t.id_proceso = s.id
+       and t.cod_comuna = '01101'
+       and t.cod_destino = 'A'
+  join av30_catastro.predio p
+        on p.id_proceso = s.id_catastro
+  left join av30_simulacion.predio_avaluo a
+        on a.id_proceso = s.id_avaluo
+       and a.rol = p.rol 
+  left join av30_simulacion.predio_avaluo_exento e
+        on e.id_proceso = s.id_avaluo
+       and e.rol = p.rol
+  left join av30_simulacion.cuota_semestral c1
+        on c1.id_proceso = s.id
+       and c1.rol = p.rol
+       and c1.cuota = 1
+  left join av30_simulacion.cuota_semestral c2
+        on c2.id_proceso = s.id
+       and c2.rol = p.rol
+       and c2.cuota = 2
+ where s.id >= 261
+ group by 1, 2, 3, 4, 5, 6, 7, 8, 9, 10
+ order by s.simulacion;
