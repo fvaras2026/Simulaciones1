@@ -84,11 +84,9 @@ begin
            and vsu.sector = case when lic.sector = '0' then '1' else lic.sector end
            and vsu.clase = lic.cod_clase
 
-      left join av30_simulacion.linea_factor frc
+      left join av30_simulacion.predio_factor frc
             on frc.id_proceso = s.id
            and frc.rol = lin.rol
-           and frc.tipo = lin.tipo
-           and frc.num_linea = lin.num_linea
            and frc.cod_factor = 'RECAM'
 
      where s.id = p_id_proceso;
@@ -128,7 +126,7 @@ begin
                * case when s.tipo_moneda_terreno = 'UF' then s.monto_uf / 2.0 else 1 end
                * coalesce(cam.factor_actualizacion, 1)
                / coalesce(camd.factor_actualizacion, 1))
-           * lic.superficie,
+           * lic.superficie
 
       from av30_proceso.proceso s
       join av30_proceso.eac e

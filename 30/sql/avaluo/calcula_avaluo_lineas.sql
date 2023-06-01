@@ -111,22 +111,6 @@ begin
            and a.rol = p.rol
            and a.tipo = l.tipo
            and a.num_linea = l.num_linea
-      /*
-      join av30_simulacion.predio p
-            on p.id_proceso = s.id
-      join av30_catastro.predio pc
-            on pc.id_proceso = s.id_catastro
-           and pc.rol = p.rol
-           and pc.cod_comuna = p_cod_comuna
-      join av30_catastro.linea lc
-            on lc.id_proceso = s.id_catastro
-           and lc.rol = p.rol
-      join av30_simulacion.linea_avaluo l
-            on l.id_proceso = p.id_proceso
-           and l.rol = p.rol
-           and l.tipo = lc.tipo
-           and l.num_linea = lc.num_linea
-           */
      where s.id = p_id_proceso
      group by s.id,
            p.rol,

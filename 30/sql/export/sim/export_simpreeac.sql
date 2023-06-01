@@ -6,6 +6,7 @@ select 'comuna_cnp',
        'inicio_vigencia',
        'fin_vigencia',
        'ubicacion',
+       'coef_rebaja_camino',
        'avaluo_total',
        'avaluo_exento',
        'tipo_exencion',
@@ -52,6 +53,7 @@ select p.cod_comuna_cnp,
        coalesce(p.ano_vigencia_desde * 10 + 1, 0) vigencia_desde, -- TODO: revisar semestre!
        coalesce(p.ano_vigencia_hasta * 10 + 1, 0) vigencia_hasta,
        coalesce(ps.cod_ubicacion, p.cod_ubicacion, ' ') ubicacion,
+       coalesce(frc.factor, ' ') coef_rebaja_camino,
        coalesce(a.avaluo, 0) avaluo_total,
        coalesce(e.avaluo_exento, 0) avaluo_exento,
        case e.tipo_avaluo_exento when ''      then 0
@@ -116,6 +118,11 @@ select p.cod_comuna_cnp,
   left join av30_param_construccion.comuna_grupo_comunas cgc
         on cgc.id_proceso = s.id_avaluo
        and cgc.cod_comuna = p.cod_comuna
+  left join av30_simulacion.predio_factor frc
+        on frc.id_proceso = s.id_avaluo
+       and frc.rol = p.rol
+       and frc.cod_factor = 'RECAM'
+
  order by
        p.cod_comuna_cnp,
        p.manzana_cnp,

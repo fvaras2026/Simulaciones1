@@ -428,8 +428,9 @@ select p.rol,
         on cs1.id_proceso = s.id
        and cs1.rol = p.rol
        and cs1.cuota = c1.num_cuota
- -- order by 1;
- order by abs(cs1.total - c1.total) desc, 1;
+ order by 1
+ -- order by abs(cs1.total - c1.total) desc, 1
+ ;
 
 select s.simulacion,
        s.descripcion,

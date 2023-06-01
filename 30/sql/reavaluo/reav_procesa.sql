@@ -156,6 +156,11 @@ begin
         commit;
     end if;
 
+    -- se registran las tasas por comuna y destino
+    -- (debe hacerse despues del calculo de montos de exencion,
+    -- que modifica los puntos de cambio de tasa)
+    call registra_tasas(p_id_proceso);
+
     -- calculo de avaluo exento y contribuciones por comuna
     set l_done := false;
     open l_cur_comuna;

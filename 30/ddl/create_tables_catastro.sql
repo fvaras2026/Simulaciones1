@@ -203,6 +203,9 @@ alter table av30_catastro.predio add index idx_prd_cmncnp(id_proceso, cod_comuna
 alter table av30_catastro.predio add index idx_prd_tipcmn(id_proceso, tipo, cod_comuna_cnp);
 -- tal vez se pueda eliminar idx_prd_cmncnp, no me queda claro que se este usando
 
+-- necesario para queries que van a eac_base, para obtener el IPC (por ej, calcula_cuota_base)
+alter table av30_catastro.predio add index idx_prd_eab(eac_base);
+
 create table av30_catastro.predio_exencion (
     id_proceso mediumint not null,
     rol varchar(15) not null,        -- rol cnp
