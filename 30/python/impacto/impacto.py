@@ -5,7 +5,7 @@ from sqlalchemy import MetaData, Table, create_engine
 
 username = "root"
 password = ""
-dbname = "avaluo20"
+dbname = "av30_simulacion"
 db_uri = f"mysql://{username}:{password}@127.0.0.1/{dbname}"
 
 engine = create_engine(db_uri, pool_size=20, max_overflow=0)
@@ -28,27 +28,34 @@ def procesa(plantilla):
     procesa_tablas()
 
     with open(plantilla, encoding="utf-8") as f:
-        content = f.read()
-        exp = re.findall(r'\{[a-z,0-9,_,\.]*\}', content)
-        i0 = i1 = 0
-        p = ''
-        for e in exp:
-            i1 = content.find(e, i0)
-            p += content[i0:i1]
-            if e == '{b}':
-                p += 21 * ' '
-            elif e == '{b3}':
-                p += 11 * ' '
-            else:
-                partes = e[1:-1].split('.')
-                if len(partes) == 2:
-                    tabla = partes[0]
-                    columna = partes[1]
-                    r = result[tabla][0][columna]
-                    p += str(r).replace('.', ',').rjust(21, ' ')
-            i0 = i1 + len(e)
-        p += content[i0:]
-        print(p)
+        content = f.read().splitlines()
+        for s in content:
+            if s.find('<EOF>') == 0:
+                break
+
+            if s[0] == '#':
+                continue
+
+            exp = re.findall(r'\{[a-z,0-9,_,\.]*\}', s)
+            i0 = i1 = 0
+            p = ''
+            for e in exp:
+                i1 = s.find(e, i0)
+                p += s[i0:i1]
+                if e == '{b}':
+                    p += 21 * ' '
+                elif e == '{b3}':
+                    p += 11 * ' '
+                else:
+                    partes = e[1:-1].split('.')
+                    if len(partes) == 2:
+                        tabla = partes[0]
+                        columna = partes[1]
+                        r = result[tabla][0][columna]
+                        p += str(r).replace('.', ',').rjust(21, ' ')
+                i0 = i1 + len(e)
+            p += s[i0:]
+            print(p)
 
 if __name__ == '__main__':
     # plantilla = sys.argv[1]
