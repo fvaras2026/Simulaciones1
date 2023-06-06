@@ -24,11 +24,14 @@ begin
      order by id desc
      limit 1;
 
-    select id
+    select e.id
       into l_id_simulacion_eliminar
-      from av30_proceso.proceso
-     where eac = l_eac
-       and simulacion = - p_simulacion;
+      from av30_proceso.proceso e -- eliminar
+      join av30_proceso.proceso r -- renombrar
+            on r.eac = l_eac
+           and r.simulacion = p_simulacion
+     where e.eac = l_eac
+       and e.simulacion = - p_simulacion;
 
     if l_id_simulacion_eliminar is not null then
         call delete_proceso(l_id_simulacion_eliminar);
