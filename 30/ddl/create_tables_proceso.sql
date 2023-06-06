@@ -83,6 +83,7 @@ create table av30_proceso.proceso (
     
     tipo varchar(20) not null,
     tipo_simulacion varchar(5) not null check (tipo_simulacion in ('P','R','T')) comment 'P (con poblamiento), R (con refresco), T (solo modificacion de tasas)',
+    es_simulacion0 decimal(1,0) not null,
     es_final decimal(1,0) not null,
     descripcion varchar(100) not null,
     fecha_proceso datetime not null,

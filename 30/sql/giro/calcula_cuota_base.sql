@@ -116,13 +116,13 @@ begin
            tasa2)
     select s.id,
            p.rol,
-           -- TODO: revisar si el operador requerido es < o <=
-           case when e.ano < p.ano_vigencia_desde then 1 else 0 end,
+           -- en EAC 13, predios con vigencia 2020 no son futuros, por eso la condicion
+           case when (e.ano <= p.ano_vigencia_desde and s.es_simulacion0 = 0) or e.ano < p.ano_vigencia_desde then 1 else 0 end,
 
            round(p.avaluo                      * coalesce(cmvd.factor_actualizacion, 1)) * coalesce(cmdg.factor_actualizacion, 1),
            round(coalesce(p.avaluo_exento, 0)  * coalesce(cmvd.factor_actualizacion, 1)) * coalesce(cmdg.factor_actualizacion, 1),
-           -- c.cuota_sin_alza_gradual      * coalesce(cmgg.factor_actualizacion, 1),
-           c.cuota_sin_alza_gradual      * coalesce(cmdg.factor_actualizacion, 1),
+           -- c.cuota_sin_alza_gradual * coalesce(cmgg.factor_actualizacion, 1),
+           c.cuota_sin_alza_gradual * coalesce(cmdg.factor_actualizacion, 1),
            -- greatest(c.cuota_sin_alza_gradual * coalesce(cmgg.factor_actualizacion, 1), 
            greatest(c.cuota_sin_alza_gradual * coalesce(cmdg.factor_actualizacion, 1), 
                     s.cuota_base_minima * coalesce(cmdg.factor_actualizacion, 1)),

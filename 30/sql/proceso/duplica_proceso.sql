@@ -63,6 +63,7 @@ begin
            id_catastro,
            tipo,
            tipo_simulacion,
+           es_simulacion0,
            es_final,
            descripcion,
            fecha_proceso,
@@ -91,6 +92,7 @@ begin
            id_catastro,
            tipo,
            tipo_simulacion,
+           es_simulacion0,
            es_final,
            descripcion,
            sysdate(), -- revisar esto!

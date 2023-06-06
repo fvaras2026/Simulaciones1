@@ -111,9 +111,7 @@ select p.cod_comuna,
        case when coalesce(pse.afecto_coef_comercial, 0) = 1 then 'S' else 'N' end afecto_coef_comercial,
        case when dfl.codigo is null then 'N' else 'S' end es_dfl2,
        
-       -- TODO: revisar esto!
-       -- case when p.ano_vigencia_desde >= eac.ano then 'S' else 'N' end as vigencia_futura,
-       case when p.ano_vigencia_desde > eac.ano then 'S' else 'N' end as vigencia_futura,
+       case when (p.ano_vigencia_desde >= eac.ano and s.es_simulacion0 = 0) or p.ano_vigencia_desde > eac.ano then 'S' else 'N' end as vigencia_futura,
        coalesce(pse.cod_ah, ' ') area_homogenea,
        case when p.tiene_bien_comun = 1 then 'S' else 'N' end tiene_bien_comun,
        case when p.tipo = 'RP' then 'S' else 'N' end es_padre,       

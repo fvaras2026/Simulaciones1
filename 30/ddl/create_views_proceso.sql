@@ -171,14 +171,21 @@ select s.simulacion,
        s.descripcion
  order by s.simulacion; 
 
+drop view if exists avaluo30.v_simulaciones_prueba;
+
 create view avaluo30.v_simulaciones_prueba as
 select s.simulacion, 
+       s.eac,
+       'RAV 2018' as rav,
+       '2020/1' as moneda,
        s.factor_terreno f_terr, 
        s.factor_construccion f_constr, 
        s.moneda_construccion m_constr, 
        s.moneda_simulacion m_sim, 
        s.avaluo_vigente avaluo_pres_vig,
        s.avaluo_simulado avaluo_pres_sim,
+       sum(case when cb.es_futuro = 0 then p.avaluo else 0 end) avaluo_vig_nof,
+       sum(case when cb.es_futuro = 0 then a.avaluo else 0 end) avaluo_sim_nof,
        t.avaluo1 monto_exencion,
        t.tasa1 tasa,
        s.descripcion,
@@ -196,9 +203,12 @@ select s.simulacion,
        and t.cod_destino = 'A'
   join av30_catastro.predio p
         on p.id_proceso = s.id_catastro
-  left join av30_simulacion.predio_avaluo a
+  join av30_simulacion.predio_avaluo a
         on a.id_proceso = s.id_avaluo
        and a.rol = p.rol 
+  join av30_simulacion.cuota_base cb
+        on cb.id_proceso = s.id_avaluo
+       and cb.rol = p.rol 
   left join av30_simulacion.predio_avaluo_exento e
         on e.id_proceso = s.id_avaluo
        and e.rol = p.rol
@@ -211,5 +221,20 @@ select s.simulacion,
        and c2.rol = p.rol
        and c2.cuota = 2
  where s.id >= 261
- group by 1, 2, 3, 4, 5, 6, 7, 8, 9, 10
- order by s.simulacion;
+ group by s.simulacion, 
+       s.eac,
+       s.factor_terreno, 
+       s.factor_construccion, 
+       s.moneda_construccion, 
+       s.moneda_simulacion, 
+       s.avaluo_vigente,
+       s.avaluo_simulado,
+       t.avaluo1,
+       t.tasa1,
+       s.descripcion
+ order by s.simulacion,
+       s.eac;
+
+drop table avaluo30.sim_prueba;
+
+create table avaluo30.sim_prueba as select * from avaluo30.v_simulaciones_prueba;
