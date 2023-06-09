@@ -123,7 +123,6 @@ begin
       join av30_simulacion.cuota_base g
             on g.id_proceso = s.id
            and g.rol = p.rol
-           and g.es_futuro = 0
      where s.id = p_id_proceso;
     
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_sag');
