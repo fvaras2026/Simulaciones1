@@ -60,6 +60,7 @@ begin
            id_avaluo,
            tipo,
            tipo_simulacion,
+           es_simulacion0,
            es_final,
            descripcion,
            fecha_proceso,
@@ -89,6 +90,7 @@ begin
            id, -- p_id_proceso_base
            tipo,
            tipo_simulacion,
+           es_simulacion0,
            0,         -- es_final
            descripcion,
            sysdate(), -- revisar esto!

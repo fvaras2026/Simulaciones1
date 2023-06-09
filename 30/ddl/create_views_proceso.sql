@@ -171,24 +171,24 @@ select s.simulacion,
        s.descripcion
  order by s.simulacion; 
 
-drop view if exists avaluo30.v_simulaciones_prueba;
+drop view if exists avaluo30.v_simulaciones_prueba_base;
 
-create view avaluo30.v_simulaciones_prueba as
-select s.simulacion, 
+create view avaluo30.v_simulaciones_prueba_base as
+select s.id,
+       s.simulacion, 
        s.eac,
-       'RAV 2018' as rav,
-       '2020/1' as moneda,
+       s.descripcion,
+       s.moneda_simulacion m_sim, 
+       s.moneda_construccion m_constr, 
        s.factor_terreno f_terr, 
        s.factor_construccion f_constr, 
-       s.moneda_construccion m_constr, 
-       s.moneda_simulacion m_sim, 
-       s.avaluo_vigente avaluo_pres_vig,
-       s.avaluo_simulado avaluo_pres_sim,
+       sum(case when cb.es_futuro = 0 then 1 else 0 end) count_nof,
        sum(case when cb.es_futuro = 0 then p.avaluo else 0 end) avaluo_vig_nof,
+       sum(case when cb.es_futuro = 0 then p.avaluo_exento else 0 end) avaluo_exento_vig_nof,
        sum(case when cb.es_futuro = 0 then a.avaluo else 0 end) avaluo_sim_nof,
+       sum(case when cb.es_futuro = 0 then e.avaluo_exento else 0 end) avaluo_exento_sim_nof,
        t.avaluo1 monto_exencion,
        t.tasa1 tasa,
-       s.descripcion,
        count(*) cnt,
        sum(p.avaluo) avaluo_vig,
        sum(p.avaluo_exento) avaluo_exento_vig,
@@ -207,7 +207,7 @@ select s.simulacion,
         on a.id_proceso = s.id_avaluo
        and a.rol = p.rol 
   join av30_simulacion.cuota_base cb
-        on cb.id_proceso = s.id_avaluo
+        on cb.id_proceso = s.id
        and cb.rol = p.rol 
   left join av30_simulacion.predio_avaluo_exento e
         on e.id_proceso = s.id_avaluo
@@ -220,21 +220,79 @@ select s.simulacion,
         on c2.id_proceso = s.id
        and c2.rol = p.rol
        and c2.cuota = 2
- where s.id >= 261
- group by s.simulacion, 
+ where s.id >= 290
+ group by s.id,
+       s.simulacion, 
        s.eac,
+       s.descripcion,
+       s.moneda_simulacion, 
+       s.moneda_construccion, 
        s.factor_terreno, 
        s.factor_construccion, 
-       s.moneda_construccion, 
-       s.moneda_simulacion, 
        s.avaluo_vigente,
        s.avaluo_simulado,
        t.avaluo1,
-       t.tasa1,
-       s.descripcion
- order by s.simulacion,
-       s.eac;
+       t.tasa1;
 
 drop table avaluo30.sim_prueba;
 
-create table avaluo30.sim_prueba as select * from avaluo30.v_simulaciones_prueba;
+create table avaluo30.sim_prueba as select * from avaluo30.v_simulaciones_prueba_base;
+
+drop view if exists avaluo30.v_simulaciones_prueba;
+
+create view avaluo30.v_simulaciones_prueba as
+select s.simulacion, 
+       s.eac,
+       s.descripcion,
+       s.m_sim, 
+       count(c.id_proceso) num_val_construccion,
+       case count(c.id_proceso) when 71 then 'RAV 2022' 
+                                when 72 then 'RAV 2018' 
+                                else         '-' 
+	   end rav,
+       s.m_constr, 
+       s.f_terr, 
+       s.f_constr, 
+       s.count_nof,
+       s.avaluo_vig_nof,
+       s.avaluo_exento_vig_nof,
+       s.avaluo_sim_nof,
+       s.avaluo_exento_sim_nof,
+       s.monto_exencion,
+       s.tasa,
+       s.cnt,
+       s.avaluo_vig,
+       s.avaluo_exento_vig,
+       s.avaluo_sim,
+       s.avaluo_exento_sim,
+       s.cuota1,
+       s.cuota2
+  from avaluo30.sim_prueba s
+  join av30_proceso.proceso p
+        on p.id = s.id
+  left join av30_param_construccion.calidad c
+        on c.id_proceso = p.id_avaluo
+ group by s.simulacion, 
+       s.eac,
+       case when s.simulacion in (5, 6) then 'RAV 2022' else 'RAV 2018' end,
+       s.m_sim, 
+       s.f_terr, 
+       s.f_constr, 
+       s.count_nof,
+       s.m_constr, 
+       s.avaluo_vig_nof,
+       s.avaluo_exento_vig_nof,
+       s.avaluo_sim_nof,
+       s.avaluo_exento_sim_nof,
+       s.monto_exencion,
+       s.tasa,
+       s.descripcion,
+       s.cnt,
+       s.avaluo_vig,
+       s.avaluo_exento_vig,
+       s.avaluo_sim,
+       s.avaluo_exento_sim,
+       s.cuota1,
+       s.cuota2
+ order by s.simulacion,
+       s.eac;

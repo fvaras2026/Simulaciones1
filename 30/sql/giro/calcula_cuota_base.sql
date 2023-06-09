@@ -105,8 +105,8 @@ begin
            avaluo_anterior,
            avaluo_exento_anterior,
            cuota_comparacion,
-           cuota_base,
-           
+           cuota_base_calc,
+
            avaluo,
            avaluo_exento,
 
