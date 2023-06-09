@@ -27,6 +27,8 @@ begin
 
     call inicia_reinicia_tarea(p_id_proceso, '0', 'calcula_cuota_semestral_pais');
 
+    -- TODO: parametrizar valores 1.25, 1.1, 0.00025 en tabla av30_proceso.proceso
+
     -- TODO: averiguar si hay datos en stg_predio_csv,
     --       si fuese asi, invocar a cat_ins_predios_comuna_csv
     
