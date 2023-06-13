@@ -5,7 +5,6 @@
 
 select 'id_proceso',
        'simulacion',
-       'simulado',
        'rol',
        'rol_cnp',
        'eac_base',
@@ -58,10 +57,10 @@ select 'id_proceso',
        'avaluo_construccion_anterior',
        'avaluo_total_anterior',
        'avaluo_exento_anterior',
-       'avaluo_exento_comuna_anterior',
-       'avaluo_exento_factor_anterior',
-       'avaluo_exento_partes_anterior',
-       'avaluo_exento_destino_anterior',
+       -- 'avaluo_exento_comuna_anterior',
+       -- 'avaluo_exento_factor_anterior',
+       -- 'avaluo_exento_partes_anterior',
+       -- 'avaluo_exento_destino_anterior',
 
        'avaluo_terreno',
        'avaluo_construccion',
@@ -95,189 +94,6 @@ select 'id_proceso',
 
 select s.id,
        cast(s.simulacion as signed) as simulacion,
-       0 as simulado,
-       p.rol_actual,
-       p.rol as rol_cnp,
-       p.eac_base,
-       p.tipo,
-       coalesce(p.tipo_sne, ''),
-       coalesce(p.rol_padre, ''),
-       coalesce(pe.num_lineas_terreno, ''),
-       coalesce(pe.num_lineas_construccion, ''),
-       p.cod_comuna,
-       cmn.nombre as comuna,
-       cmn.cod_direccion_regional,
-       dre.nombre as direccion_regional,
-       dre.orden as orden_direccion_regional,
-       coalesce(p.anulacion_sobretasa, ''),
-       coalesce(p.tipo_abandono, ''),
-       coalesce(p.fin_periodo, ''),
-       coalesce(pe.cod_ah, '') cod_ah_anterior,
-       coalesce(pe.cod_ah, '') cod_ah,       
-       coalesce(pe.factor_altura, ''),
-       coalesce(pe.cod_excepcion, ''),
-       coalesce(concat(pe.cod_excepcion, ' - ', coalesce(cex.nombre, ' ')), '') as excepcion,
-       coalesce(pe.factor_excepcion, ''),
-       coalesce(pe.factor_frente_fondo, ''),
-       coalesce(pe.factor_superficie, ''),
-       coalesce(pe.factor_ah, ''),
-       coalesce(pe.factor_guia_terreno, ''),
-       coalesce(pe.factor_corrector_terreno, ''),
-       coalesce(pe.factor_rebaja_camino, ''),
-       0 as valor_unitario_terreno,
-
-       coalesce(p.manzana, ''),
-       coalesce(p.num_predio, ''),
-       coalesce(p.cod_destino, ''),
-       coalesce(dep.nombre, '') destino,
-       coalesce(p.cod_ubicacion, '') ubicacion_anterior,
-       coalesce(p.cod_ubicacion, '') ubicacion,
-       coalesce(p.superficie, ''),
-       coalesce(p.ano_vigencia_desde, ''),
-       coalesce(p.ano_vigencia_hasta, ''),
-       case when p.ano_vigencia_desde <= eac.ano then 0 else 1 end vigencia_futura,
-       coalesce(p.piso_maximo, ''),
-
-       coalesce(p.factor_exencion, ''),
-       coalesce(p.cod_exencion, ''),
-
-       case when tc00.eac is not null then tc00.tasa1
-            when td00.eac is not null then td00.tasa1
-            else                           t00.tasa1
-       end,
-       coalesce(case when tc00.eac is not null then tc00.tasa2
-                     when td00.eac is not null then td00.tasa2
-                     else                           t00.tasa2
-                end, ''),
-       case when tc0.eac is not null then tc0.tasa1
-            when td0.eac is not null then td0.tasa1
-            else                          t0.tasa1
-       end,
-       coalesce(case when tc0.eac is not null then tc0.tasa2
-                     when td0.eac is not null then td0.tasa2
-                     else                          t0.tasa2
-                end, ''),
-
-       -- en set de datos de avaluo vigente, omitimos datos de avaluo anterior
-       0 as avaluo_terreno_anterior,
-       0 as avaluo_construccion_anterior,
-       0 as avaluo_total_anterior,
-       0 as avaluo_exento_anterior,
-       0 as avaluo_exento_comuna_anterior,
-       0 as avaluo_exento_factor_anterior,
-       0 as avaluo_exento_partes_anterior,
-       0 as avaluo_exento_destino_anterior,
-
-       case when p.ano_vigencia_desde <= eac.ano then coalesce(p.avaluo_terreno, 0) else 0 end,
-       case when p.ano_vigencia_desde <= eac.ano then coalesce(p.avaluo_construccion, 0) else 0 end,
-       case when p.ano_vigencia_desde <= eac.ano then coalesce(p.avaluo_global, 0) else 0 end,
-       -- TODO: revisar factor avaluo global, parece estar cargandose el actual y no el anterior
-       case when p.ano_vigencia_desde <= eac.ano then coalesce(eac_base.factor_avaluo_global, 0) else 0 end,
-       0 as avaluo_partes,
-       0 as avaluo_bienes_comunes,
-       '' as bc1_rol,
-       0 as bc1_factor_prorrateo,
-       0 as bc1_avaluo,
-       '' as bc2_rol,
-       0 as bc2_factor_prorrateo,
-       0 as bc2_avaluo,
-       case when p.ano_vigencia_desde <= eac.ano then coalesce(p.avaluo, 0) else 0 end,
-       0 as avaluo_exento_comuna,
-       0 as avaluo_exento_factor,
-       0 as avaluo_exento_partes,
-       0 as avaluo_exento_destino,
-       case when p.ano_vigencia_desde <= eac.ano then coalesce(p.avaluo_exento, 0) else 0 end,
-
-       -- 0 as hay_reavaluo,
-       -- 0 as hay_sobretasa,
-       0 as cuota_comparacion,
-       0 as cuota_base,
-       coalesce(g.cuota_sin_alza_gradual, ''),
-       coalesce(cu1.total, ''),
-       coalesce(cu2.total, ''),
-
-       coalesce(ipc.factor_actualizacion, 1) as ipc_hasta_eac
-
-  from avaluo30.v_proceso_export s
-  join av30_proceso.eac 
-        on eac.eac = s.eac
-  join av30_catastro.predio p -- predio catastro
-        on p.id_proceso = s.id_catastro
-  join avaluo30.conjunto_predios cp
-        on cp.id_conjunto = 1
-       and cp.rol = p.rol
-  join av30_proceso.eac eab -- eac base (origen)
-        on eab.eac = p.eac_base
-  join av30_proceso.eac_base
-        on eac_base.id_proceso = s.id
-       and eac_base.eac_base = p.eac_base
-       and eac_base.procesar = 1
-  join av30_simulacion.predio_avaluo a
-        on a.id_proceso = s.id_avaluo
-       -- and p.ano_vigencia_desde < eac.ano
-       and a.rol = p.rol
-  left join av30_general.comuna cmn
-        on cmn.codigo = p.cod_comuna
-  left join av30_general.direccion_regional dre
-        on dre.codigo = cmn.cod_direccion_regional
-  left join av30_general.destino dep
-        on dep.codigo = p.cod_destino
-  left join av30_catastro_ext.predio pe -- predio catastro, data adicional
-        on pe.id_proceso = s.id_catastro
-       and pe.rol = p.rol
-  
-  -- join con p.cod_excepcion, para evitar los null de p.cod_excepcion
-  -- (la informacion solo es usada en filtros, asi que no hay problema)
-  left join av30_general.caso_excepcional cex 
-        on cex.codigo = pe.cod_excepcion
-
-  left join av30_proceso.tasas tc00
-        on tc00.eac = p.eac_base
-       and tc00.cod_comuna = p.cod_comuna
-       and tc00.cod_destino is null
-  left join av30_proceso.tasas td00
-        on td00.eac = p.eac_base
-       and td00.cod_comuna is null
-       and td00.cod_destino = p.cod_destino
-  left join av30_proceso.tasas t00
-        on t00.eac = p.eac_base
-       and t00.cod_comuna is null
-       and t00.cod_destino is null
-
-  left join av30_proceso.tasas tc0
-        on tc0.eac = s.eac
-       and tc0.cod_comuna = p.cod_comuna
-       and tc0.cod_destino is null
-  left join av30_proceso.tasas td0
-        on td0.eac = s.eac
-       and td0.cod_comuna is null
-       and td0.cod_destino = p.cod_destino
-  left join av30_proceso.tasas t0
-        on t0.eac = s.eac
-       and t0.cod_comuna is null
-       and t0.cod_destino is null
-
-  left join av30_catastro.giro g
-        on g.id_proceso = s.id_catastro
-       and g.rol = p.rol
-  left join av30_catastro.cuota cu1
-        on cu1.id_proceso = s.id_catastro
-       and cu1.rol = p.rol
-       and cu1.num_cuota = 1
-  left join av30_catastro.cuota cu2
-        on cu2.id_proceso = s.id_catastro
-       and cu2.rol = p.rol
-       and cu2.num_cuota = 2
-
-  left join av30_general.cambio_moneda ipc -- cambio moneda desde eac vigente a eac simulacion
-        on ipc.moneda1 = eab.moneda
-       and ipc.moneda2 = eac.moneda
-
- union all
-
-select s.id,
-       cast(s.simulacion as signed) as simulacion,
-       1 as simulado,
        p.rol_actual,
        p.rol as rol_cnp,
        p.eac_base,
@@ -335,14 +151,14 @@ select s.id,
        t.tasa1,
        t.tasa2,
 
-       case when p.ano_vigencia_desde <= eac.ano then coalesce(a.avaluo_terreno, 0) else 0 end,
-       case when p.ano_vigencia_desde <= eac.ano then coalesce(a.avaluo_construccion, 0) else 0 end,
-       case when p.ano_vigencia_desde <= eac.ano then coalesce(a.avaluo, 0) else 0 end,
-       case when p.ano_vigencia_desde <= eac.ano then coalesce(e.avaluo_exento, 0) else 0 end,
-       case when p.ano_vigencia_desde <= eac.ano then coalesce(e.avaluo_exento_comuna, 0) else 0 end,
-       case when p.ano_vigencia_desde <= eac.ano then coalesce(e.avaluo_exento_factor, 0) else 0 end,
-       case when p.ano_vigencia_desde <= eac.ano then coalesce(e.avaluo_exento_partes, 0) else 0 end,
-       case when p.ano_vigencia_desde <= eac.ano then coalesce(e.avaluo_exento_destino, 0) else 0 end,
+       case when p.ano_vigencia_desde <= eac.ano then coalesce(p.avaluo_terreno, 0) else 0 end,
+       case when p.ano_vigencia_desde <= eac.ano then coalesce(p.avaluo_construccion, 0) else 0 end,
+       case when p.ano_vigencia_desde <= eac.ano then coalesce(p.avaluo, 0) else 0 end,
+       case when p.ano_vigencia_desde <= eac.ano then coalesce(p.avaluo_exento, 0) else 0 end,
+       -- case when p.ano_vigencia_desde <= eac.ano then coalesce(p.avaluo_exento_comuna, 0) else 0 end,
+       -- case when p.ano_vigencia_desde <= eac.ano then coalesce(p.avaluo_exento_factor, 0) else 0 end,
+       -- case when p.ano_vigencia_desde <= eac.ano then coalesce(p.avaluo_exento_partes, 0) else 0 end,
+       -- case when p.ano_vigencia_desde <= eac.ano then coalesce(p.avaluo_exento_destino, 0) else 0 end,
 
        coalesce(a.avaluo_terreno, ''),
        coalesce(a.avaluo_construccion, ''),
