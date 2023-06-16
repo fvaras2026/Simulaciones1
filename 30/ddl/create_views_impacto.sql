@@ -119,7 +119,7 @@ select s.id,
         on eac.eac = s.eac
   join av30_catastro.predio p
         on p.id_proceso = s.id_catastro
-       -- and p0.ano_vigencia_desde < eac.ano -- vigente (no futuro)
+       and p0.ano_vigencia_desde < eac.ano -- vigente (no futuro)
        and p.tipo not in ('PA', 'BC') 
   join av30_simulacion.predio_avaluo a
         on a.id_proceso = s.id_avaluo

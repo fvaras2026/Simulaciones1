@@ -82,6 +82,7 @@ select 'id_proceso',
        'avaluo_exento',
        -- 'hay_reavaluo',
        -- 'hay_sobretasa',
+       'cuota_anterior',
        'cuota_comparacion',
        'cuota_base',
        'cuota_sin_benef_alza_gradual',
@@ -140,16 +141,16 @@ select s.id,
        coalesce(p.factor_exencion, ''),
        coalesce(p.cod_exencion, ''),
 
-       case when tc0.eac is not null then tc0.tasa1
-            when td0.eac is not null then td0.tasa1
-            else                          t0.tasa1
-       end,
+       coalesce(case when tc0.eac is not null then tc0.tasa1
+                     when td0.eac is not null then td0.tasa1
+                     else                          t0.tasa1
+                end, ''),
        coalesce(case when tc0.eac is not null then tc0.tasa2
                      when td0.eac is not null then td0.tasa2
                      else                          t0.tasa2
                 end, ''),
-       t.tasa1,
-       t.tasa2,
+       coalesce(t.tasa1, ''),
+       coalesce(t.tasa2, ''),
 
        case when p.ano_vigencia_desde <= eac.ano then coalesce(p.avaluo_terreno, 0) else 0 end,
        case when p.ano_vigencia_desde <= eac.ano then coalesce(p.avaluo_construccion, 0) else 0 end,
@@ -181,6 +182,7 @@ select s.id,
 
        -- coalesce(p.hay_reavaluo, ''),
        -- coalesce(p.hay_sobretasa, ''),
+       coalesce(c01.total),
        coalesce(cbs.cuota_comparacion, ''),
        coalesce(cbs.cuota_base, ''),
        coalesce(sag.cuota_semestral, ''),
@@ -292,6 +294,11 @@ select s.id,
        and cs2.rol = p.rol
        and cs2.cuota = 2
        and coalesce(cs2.es_futuro, 0) = 0
+  left join av30_catastro.cuota c01
+        on c01.id_proceso = s.id_catastro
+       and c01.rol = p.rol
+       and c01.num_cuota = 1
+       and coalesce(cs1.es_futuro, 0) = 0
 
  where bc1p.rol_bien_comun is null
    and bc2p.rol_bien_comun is null
