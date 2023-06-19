@@ -30,7 +30,11 @@ select 'id_proceso',
        'factor_exencion',
        'cod_exencion',
 
+       -- 'tipo_avaluo', -- 'C' (construccion), 'E' (exento), 'G' (global), 'T' (terreno)
+       -- 'avaluo',
        'avaluo_terreno',
+       'avaluo_construccion_patronal',
+       'avaluo_construccion_no_patronal',       
        'avaluo_construccion',
        'avaluo_global',
        'factor_avaluo_global',
@@ -72,6 +76,8 @@ select s.id,
        coalesce(p.cod_exencion, ''),
 
        case when p.ano_vigencia_desde <= eac.ano then coalesce(p.avaluo_terreno, 0) else 0 end,
+       0 as avaluo_construccion_patronal,
+       0 as avaluo_construccion_no_patronal,
        case when p.ano_vigencia_desde <= eac.ano then coalesce(p.avaluo_construccion, 0) else 0 end,
        case when p.ano_vigencia_desde <= eac.ano then coalesce(p.avaluo_global, 0) else 0 end,
        -- TODO: revisar factor avaluo global, parece estar cargandose el actual y no el anterior
@@ -88,9 +94,9 @@ select s.id,
         on eac.eac = s.eac
   join av30_catastro.predio p -- predio catastro
         on p.id_proceso = s.id_catastro
-  join avaluo30.conjunto_predios cp
-        on cp.id_conjunto = 1
-       and cp.rol = p.rol
+  -- join avaluo30.conjunto_predios cp
+  --       on cp.id_conjunto = 1
+  --      and cp.rol = p.rol
   join av30_proceso.eac eab -- eac base (origen)
         on eab.eac = p.eac_base
   join av30_proceso.eac_base
@@ -151,6 +157,8 @@ select s.id,
        coalesce(p.cod_exencion, ''),
 
        coalesce(a.avaluo_terreno, ''),
+       coalesce(al.avaluo_construccion_patronal, ''),
+       coalesce(al.avaluo_construccion_no_patronal, ''),
        coalesce(a.avaluo_construccion, ''),
        coalesce(a.avaluo_global, ''),
        coalesce(a.factor_avaluo_global, ''),
@@ -166,9 +174,9 @@ select s.id,
         on eac.eac = s.eac
   join av30_catastro.predio p -- predio catastro
         on p.id_proceso = s.id_catastro
-  join avaluo30.conjunto_predios cp
-        on cp.id_conjunto = 1
-       and cp.rol = p.rol
+  -- join avaluo30.conjunto_predios cp
+  --       on cp.id_conjunto = 1
+  --      and cp.rol = p.rol
   join av30_simulacion.predio ps
         on ps.id_proceso = s.id_avaluo
        and ps.rol = p.rol
@@ -182,6 +190,9 @@ select s.id,
   join av30_simulacion.predio_avaluo a
         on a.id_proceso = ps.id_proceso
        and a.rol = p.rol
+  join av30_simulacion.predio_avaluo_lineas al
+        on al.id_proceso = ps.id_proceso
+       and al.rol = p.rol
   left join av30_simulacion.predio_avaluo_exento e
         on e.id_proceso = ps.id_proceso
        and e.rol = p.rol

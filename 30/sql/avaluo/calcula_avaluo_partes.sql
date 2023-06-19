@@ -50,7 +50,11 @@ begin
 
     call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_avaluo_partes');
 
-    -- se calcula avaluo de predios compuestos
+    -- se calcula avaluo de predios compuestos 
+    -- TODO: revisar manejo de beneficio casa patronal en predios compuestos, 
+    --       es posible que primero haya que agregar totales a nivel del predio compuesto, 
+    --       y luego aplicar el beneficio; es decir, no aplicar el beneficio en partes 
+    --       como esta programado actualmente
     insert into av30_simulacion.predio_avaluo_partes(
            id_proceso,
            rol,
