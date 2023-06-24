@@ -23,3 +23,13 @@ update contribucion c0
                                        * 0.5   -- paso de cuota anual a semestral
  where c0.id_proceso = 316
    and c0.cuota_sin_benef_alza_gradual = 0;
+
+-- corregir al actualizar catastro:
+update av30_catastro.linea
+   set cod_excepcion = lpad(cod_excepcion, 2, '0')
+ where length(cod_excepcion) < 2;
+
+-- ojo, revisar que no se este registrando mal en simulacion, por ahora corrijo
+update av30_simulacion.linea
+   set cod_excepcion = lpad(cod_excepcion, 2, '0')
+ where length(cod_excepcion) < 2;
