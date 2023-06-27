@@ -185,6 +185,7 @@ begin
         call calcula_exencion_linea(     p_id_proceso, l_cod_comuna);
         call calcula_exencion_comuna(    p_id_proceso, l_cod_comuna);
         call calcula_exencion_destino(   p_id_proceso, l_cod_comuna);
+        call calcula_exencion_factor(    p_id_proceso, l_cod_comuna);
         call calcula_exencion_partes(    p_id_proceso, l_cod_comuna);
         call calcula_exencion_plena(     p_id_proceso, l_cod_comuna);
         call calcula_avaluo_exento(      p_id_proceso, l_cod_comuna);

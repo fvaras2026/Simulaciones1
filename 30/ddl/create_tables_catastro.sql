@@ -144,9 +144,11 @@ create table av30_catastro.predio (
     piso_maximo decimal(3,0),
     otro varchar(4),
 
+    /* no corresponde a catastro, factor exencion elegido depende de EAC, por vencimiento
     cod_exencion varchar(5),
     ano_exencion decimal(4,0),
     factor_exencion decimal(10,6)
+    */
 
     -- datos de avaluo para catastro
     avaluo_terreno decimal(20,0),

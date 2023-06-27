@@ -59,7 +59,7 @@ begin
     select s.id,
            p.rol,
            sum(a.avaluo),
-           sum(coalesce(pa.factor_exencion * a.avaluo, 0))
+           sum(e.avaluo_exento)
       from av30_proceso.proceso s
       join av30_catastro.predio p
             on p.id_proceso = s.id_catastro
@@ -72,6 +72,9 @@ begin
       join av30_simulacion.predio_avaluo a
             on a.id_proceso = s.id
            and a.rol = pa.rol
+      join av30_simulacion.predio_exencion_factor e
+            on e.id_proceso = s.id
+           and e.rol = pa.rol
      where s.id = p_id_proceso
      group by s.id, p.rol;
 

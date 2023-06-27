@@ -115,6 +115,7 @@ begin
 
     call cierra_tarea(p_id_proceso, p_cod_comuna_cnp, 'cat_ins_predios_exencion, insert exencion 2');
 
+    /* se elimina lo que sigue, es dependiente del EAC, no corresponde a catastro!
     call inicia_tarea(p_id_proceso, p_cod_comuna_cnp, 'cat_ins_predios_exencion, update predio');
 
     update av30_proceso.proceso c
@@ -151,6 +152,7 @@ begin
        );
 
     call cierra_tarea(p_id_proceso, p_cod_comuna_cnp, 'cat_ins_predios_exencion, update predio');
+    */
 
     call cierra_tarea(p_id_proceso, p_cod_comuna_cnp, 'cat_ins_predios_exencion');
 end;

@@ -65,9 +65,9 @@ begin
            p.rol,
 
            greatest(
-               coalesce(p.factor_exencion * a.avaluo, 0),
                coalesce(ec.avaluo_exento,  0),
                coalesce(ed.avaluo_exento,  0),
+               coalesce(ef.avaluo_exento, 0),
                coalesce(el.avaluo_exento,  0),
                coalesce(epa.avaluo_exento, 0),
                coalesce(epd.avaluo_exento, 0)
@@ -76,7 +76,7 @@ begin
            el.avaluo_exento,
            ec.avaluo_exento,
            ed.avaluo_exento,
-           p.factor_exencion * a.avaluo,
+           ef.avaluo_exento,
            epa.avaluo_exento,
            epd.avaluo_exento
       from av30_proceso.proceso s
@@ -95,6 +95,9 @@ begin
       left join av30_simulacion.predio_exencion_destino ed
             on ed.id_proceso = s.id
            and ed.rol = p.rol 
+      left join av30_simulacion.predio_exencion_factor ef
+            on ef.id_proceso = s.id
+           and ef.rol = p.rol 
       left join av30_simulacion.predio_exencion_partes epa
             on epa.id_proceso = s.id
            and epa.rol = p.rol 
@@ -103,9 +106,9 @@ begin
            and epd.rol = p.rol 
      where s.id = p_id_proceso
        and greatest(
-             coalesce(p.factor_exencion, 0),
              coalesce(ec.avaluo_exento,  0),
              coalesce(ed.avaluo_exento,  0),
+             coalesce(ef.avaluo_exento,  0),
              coalesce(el.avaluo_exento,  0),
              coalesce(epa.avaluo_exento, 0),
              coalesce(epd.avaluo_exento, 0)
