@@ -230,6 +230,7 @@ select s.id,
        and c2.rol = p.rol
        and c2.cuota = 2
  where s.id >= 290
+   -- and s.id = 308
  group by s.id,
        s.simulacion, 
        s.eac,

@@ -47,8 +47,9 @@ select 'id_proceso',
        'ano_vigencia_hasta',
        'vigencia_futura',
        'piso_maximo',
-       'factor_exencion',
        'cod_exencion',
+       'ano_exencion',
+       'factor_exencion',
        'tasa_menor_anterior',
        'tasa_mayor_anterior',
        'tasa_menor',
@@ -140,8 +141,9 @@ select s.id,
        case when p.ano_vigencia_desde <= eac.ano then 0 else 1 end vigencia_futura,
        coalesce(p.piso_maximo, ''),
 
-       coalesce(p.factor_exencion, ''),
-       coalesce(p.cod_exencion, ''),
+       coalesce(ef.cod_exencion, ''),
+       coalesce(ef.ano_exencion, ''),
+       coalesce(ef.factor_exencion, ''),
 
        coalesce(case when tc0.eac is not null then tc0.tasa1
                      when td0.eac is not null then td0.tasa1
@@ -222,6 +224,10 @@ select s.id,
   left join av30_simulacion.predio_avaluo_exento e
         on e.id_proceso = ps.id_proceso
        and e.rol = p.rol
+  left join av30_simulacion.predio_exencion_factor ef
+        on ef.id_proceso = ps.id_proceso
+       and ef.rol = p.rol
+
   left join av30_general.comuna cmn
         on cmn.codigo = p.cod_comuna
   left join av30_general.direccion_regional dre

@@ -58,7 +58,8 @@ begin
            ano_exencion,
            factor_exencion)
 
-    select s.id,
+    select distinct
+           s.id,
            p0.rol,
            pe.cod_exencion,
            pe.ano_exencion,
@@ -85,12 +86,16 @@ begin
            id_proceso,
            rol,
            avaluo,
+           cod_exencion,
+           ano_exencion,
            factor_exencion)
 
     select s.id,
            p.rol,
            p.avaluo,
-           max(pf.factor_exencion)
+           pf.cod_exencion,
+           pf.ano_exencion,
+           pf.factor_exencion
       from av30_proceso.proceso s
       join av30_catastro.predio p0
             on p0.id_proceso = s.id_catastro
@@ -101,10 +106,15 @@ begin
       join av30_simulacion.predio_exencion_factores pf
             on pf.id_proceso = s.id
            and pf.rol = p0.rol
+      left join av30_simulacion.predio_exencion_factores pf0 -- pf0 mejor que pf
+            on pf0.id_proceso = s.id
+           and pf0.rol = p0.rol
+           and (pf0.factor_exencion > pf.factor_exencion or
+                (pf0.factor_exencion = pf.factor_exencion and coalesce(pf0.ano_exencion, 10000) > coalesce(pf.ano_exencion, 10000)) or
+                (pf0.factor_exencion = pf.factor_exencion and coalesce(pf0.ano_exencion, 10000) = coalesce(pf.ano_exencion, 10000) and pf0.cod_exencion < pf.cod_exencion)
+               ) 
      where s.id = p_id_proceso
-     group by s.id, 
-           p.rol,
-           p.avaluo;
+       and pf0.id_proceso is null; -- no hay pf0 mejor que pf => pf es el mejor (max factor)
 
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_exencion_factor');   
 end;

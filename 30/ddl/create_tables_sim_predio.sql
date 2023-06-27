@@ -122,7 +122,9 @@ create table av30_simulacion.predio_exencion_factor (
     id_proceso mediumint not null,
     rol varchar(15) not null,        -- rol cnp
     avaluo decimal(20,0) not null,
-    factor_exencion decimal(10,6),
+    cod_exencion varchar(5) not null,
+    ano_exencion decimal(4,0),
+    factor_exencion decimal(10,6) not null,
     avaluo_exento decimal(20,0) as (
         factor_exencion * avaluo),
     primary key (id_proceso, rol)
