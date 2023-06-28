@@ -1,7 +1,7 @@
 select 'id_simulacion_avaluo',
        'id_simulacion_contrib',
        'simulacion',
-       'simulado',
+       -- 'simulado',
        'rol',
        'rol_cnp',
        'eac_base',
@@ -54,6 +54,7 @@ select 'id_simulacion_avaluo',
        'cuota2_simulado',
        'ipc_hasta_eac'
 
+/*
  union all
 
 select sav.id as id_simulacion_avaluo,
@@ -150,13 +151,14 @@ select sav.id as id_simulacion_avaluo,
   left join avaluo20.cambio_moneda ipc_eac -- cambio moneda desde eac vigente a eac destino
         on ipc_eac.moneda1 = eab.moneda
        and ipc_eac.moneda2 = eac.moneda
+*/
 
  union all
 
 select sav.id as id_simulacion_avaluo,
        s.id as id_simulacion_contrib,
        s.simulacion as simulacion,
-       1 as simulado,
+       -- 1 as simulado,
        p.rol_actual as rol,
        p.rol as rol_cnp,
        p.eac_base,
@@ -172,8 +174,8 @@ select sav.id as id_simulacion_avaluo,
        coalesce(des.nombre, '') as destino,
        coalesce(p.ano_vigencia_desde, '') as ano_vigencia_desde,
        coalesce(p.ano_vigencia_hasta, '') as ano_vigencia_hasta,
-       coalesce(p.factor_exencion, ''),
-       coalesce(p.cod_exencion, ''),
+       coalesce(ef.factor_exencion, ''),
+       coalesce(ef.cod_exencion, ''),
        coalesce(p.avaluo_terreno, ''),
        coalesce(p.avaluo_construccion, ''),
        coalesce(p.avaluo, ''),
@@ -244,6 +246,9 @@ select sav.id as id_simulacion_avaluo,
   left join av30_simulacion.predio_avaluo_exento e
         on e.id_proceso = s.id_avaluo
        and e.rol = p.rol
+  left join av30_simulacion.predio_exencion_factor ef
+        on ef.id_proceso = s.id_avaluo
+       and ef.rol = p.rol
   left join av30_catastro.cuota cc1       -- cuota catastro (vigente)
         on cc1.id_proceso = s.id_catastro
        and cc1.rol = p.rol

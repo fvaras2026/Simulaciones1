@@ -13,7 +13,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description='Simula un reavaluo de predios')
     parser.add_argument('-e, --eac', type=int, metavar='EAC', dest='eac')
     parser.add_argument('-c, --fcnst', type=float, metavar='factor_construccion', dest='factor_construccion')
-    parser.add_argument('-t, --fterr', type=float, metavar='factor_terremp', dest='factor_terreno')
+    parser.add_argument('-t, --fterr', type=float, metavar='factor_terreno', dest='factor_terreno')
     parser.add_argument('-s, --sim', type=int, metavar='simulacion', dest='simulacion')
     parser.add_argument('-d, --dsim', type=str, metavar='descripcion_simulacion', dest='descripcion_simulacion')
     parser.add_argument('--calc_m_ex', action=argparse.BooleanOptionalAction, dest='calcula_montos_exencion')

@@ -71,8 +71,10 @@ select s.id,
        case when p.ano_vigencia_desde <= eac.ano then 0 else 1 end vigencia_futura,
        coalesce(p.piso_maximo, ''),
 
-       coalesce(p.factor_exencion, ''),
-       coalesce(p.cod_exencion, ''),
+       -- coalesce(p.factor_exencion, ''),
+       -- coalesce(p.cod_exencion, ''),
+       '' as factor_exencion,
+       '' as cod_exencion,
 
        'C' as tipo_avaluo,
        case when p.ano_vigencia_desde <= eac.ano then coalesce(p.avaluo_construccion, 0) else 0 end as avaluo,
@@ -153,8 +155,10 @@ select s.id,
        case when p.ano_vigencia_desde <= eac.ano then 0 else 1 end vigencia_futura,
        coalesce(p.piso_maximo, ''),
 
-       coalesce(p.factor_exencion, ''),
-       coalesce(p.cod_exencion, ''),
+       -- coalesce(p.factor_exencion, ''),
+       -- coalesce(p.cod_exencion, ''),
+       '' as factor_exencion,
+       '' as cod_exencion,
 
        'T' as tipo_avaluo,
        case when p.ano_vigencia_desde <= eac.ano then coalesce(p.avaluo_terreno, 0) else 0 end as avaluo,
@@ -226,8 +230,10 @@ select s.id,
        case when p.ano_vigencia_desde <= eac.ano then 0 else 1 end vigencia_futura,
        coalesce(p.piso_maximo, ''),
 
-       coalesce(p.factor_exencion, ''),
-       coalesce(p.cod_exencion, ''),
+       -- coalesce(p.factor_exencion, ''),
+       -- coalesce(p.cod_exencion, ''),
+       '' as factor_exencion,
+       '' as cod_exencion,
 
        'G' as tipo_avaluo,
        case when p.ano_vigencia_desde <= eac.ano then coalesce(p.avaluo_global, 0) else 0 end as avaluo,
@@ -299,8 +305,10 @@ select s.id,
        case when p.ano_vigencia_desde <= eac.ano then 0 else 1 end vigencia_futura,
        coalesce(p.piso_maximo, ''),
 
-       coalesce(p.factor_exencion, ''),
-       coalesce(p.cod_exencion, ''),
+       -- coalesce(p.factor_exencion, ''),
+       -- coalesce(p.cod_exencion, ''),
+       '' as factor_exencion,
+       '' as cod_exencion,
 
        'E' as tipo_avaluo,
        case when p.ano_vigencia_desde <= eac.ano then coalesce(p.avaluo_exento, 0) else 0 end as avaluo,
@@ -372,8 +380,8 @@ select s.id,
        case when p.ano_vigencia_desde <= eac.ano then 0 else 1 end vigencia_futura,
        coalesce(p.piso_maximo, ''),
 
-       coalesce(p.factor_exencion, ''),
-       coalesce(p.cod_exencion, ''),
+       coalesce(ef.factor_exencion, ''),
+       coalesce(ef.cod_exencion, ''),
 
        'C' as tipo_avaluo,
        coalesce(a.avaluo_construccion, ''),
@@ -423,6 +431,9 @@ select s.id,
   left join av30_simulacion.predio_avaluo_exento e
         on e.id_proceso = ps.id_proceso
        and e.rol = p.rol
+  left join av30_simulacion.predio_exencion_factor ef
+        on ef.id_proceso = ps.id_proceso
+       and ef.rol = p.rol
   left join av30_general.comuna cmn
         on cmn.codigo = p.cod_comuna
   left join av30_general.direccion_regional dre
@@ -467,8 +478,8 @@ select s.id,
        case when p.ano_vigencia_desde <= eac.ano then 0 else 1 end vigencia_futura,
        coalesce(p.piso_maximo, ''),
 
-       coalesce(p.factor_exencion, ''),
-       coalesce(p.cod_exencion, ''),
+       coalesce(ef.factor_exencion, ''),
+       coalesce(ef.cod_exencion, ''),
 
        'T' as tipo_avaluo,
        coalesce(a.avaluo_terreno, ''),
@@ -505,6 +516,9 @@ select s.id,
   left join av30_simulacion.predio_avaluo_exento e
         on e.id_proceso = ps.id_proceso
        and e.rol = p.rol
+  left join av30_simulacion.predio_exencion_factor ef
+        on ef.id_proceso = ps.id_proceso
+       and ef.rol = p.rol
   left join av30_general.comuna cmn
         on cmn.codigo = p.cod_comuna
   left join av30_general.direccion_regional dre
@@ -549,8 +563,8 @@ select s.id,
        case when p.ano_vigencia_desde <= eac.ano then 0 else 1 end vigencia_futura,
        coalesce(p.piso_maximo, ''),
 
-       coalesce(p.factor_exencion, ''),
-       coalesce(p.cod_exencion, ''),
+       coalesce(ef.factor_exencion, ''),
+       coalesce(ef.cod_exencion, ''),
 
        'G' as tipo_avaluo,
        coalesce(a.avaluo_global, ''),
@@ -587,6 +601,9 @@ select s.id,
   left join av30_simulacion.predio_avaluo_exento e
         on e.id_proceso = ps.id_proceso
        and e.rol = p.rol
+  left join av30_simulacion.predio_exencion_factor ef
+        on ef.id_proceso = ps.id_proceso
+       and ef.rol = p.rol
   left join av30_general.comuna cmn
         on cmn.codigo = p.cod_comuna
   left join av30_general.direccion_regional dre
@@ -631,8 +648,8 @@ select s.id,
        case when p.ano_vigencia_desde <= eac.ano then 0 else 1 end vigencia_futura,
        coalesce(p.piso_maximo, ''),
 
-       coalesce(p.factor_exencion, ''),
-       coalesce(p.cod_exencion, ''),
+       coalesce(ef.factor_exencion, ''),
+       coalesce(ef.cod_exencion, ''),
 
        'E' as tipo_avaluo,
        coalesce(e.avaluo_exento, ''),
@@ -669,6 +686,9 @@ select s.id,
   left join av30_simulacion.predio_avaluo_exento e
         on e.id_proceso = ps.id_proceso
        and e.rol = p.rol
+  left join av30_simulacion.predio_exencion_factor ef
+        on ef.id_proceso = ps.id_proceso
+       and ef.rol = p.rol
   left join av30_general.comuna cmn
         on cmn.codigo = p.cod_comuna
   left join av30_general.direccion_regional dre

@@ -229,8 +229,8 @@ select s.id,
         on c2.id_proceso = s.id
        and c2.rol = p.rol
        and c2.cuota = 2
- where s.id >= 290
-   -- and s.id = 308
+ where s.simulacion >= 0
+   and s.eac = '16'
  group by s.id,
        s.simulacion, 
        s.eac,
