@@ -185,10 +185,10 @@ select s.id,
        s.factor_terreno f_terr, 
        s.factor_construccion f_constr, 
        sum(case when cb.es_futuro = 0 then 1 else 0 end) count_nof,
-       sum(case when cb.es_futuro = 0 then p.avaluo_terreno else 0 end) avaluo_terreno_vig_nof,
-       sum(case when cb.es_futuro = 0 then p.avaluo_construccion else 0 end) avaluo_construccion_vig_nof,
-       sum(case when cb.es_futuro = 0 then p.avaluo else 0 end) avaluo_vig_nof,
-       sum(case when cb.es_futuro = 0 then p.avaluo_exento else 0 end) avaluo_exento_vig_nof,
+       sum(case when cb.es_futuro = 0 then round(p.avaluo_terreno * coalesce(ipc.factor_actualizacion, 1)) else 0 end) avaluo_terreno_vig_nof,
+       sum(case when cb.es_futuro = 0 then round(p.avaluo_construccion * coalesce(ipc.factor_actualizacion, 1)) else 0 end) avaluo_construccion_vig_nof,
+       sum(case when cb.es_futuro = 0 then round(p.avaluo * coalesce(ipc.factor_actualizacion, 1)) else 0 end) avaluo_vig_nof,
+       sum(case when cb.es_futuro = 0 then round(p.avaluo_exento * coalesce(ipc.factor_actualizacion, 1)) else 0 end) avaluo_exento_vig_nof,
        sum(case when cb.es_futuro = 0 then a.avaluo_terreno else 0 end) avaluo_terreno_sim_nof,
        sum(case when cb.es_futuro = 0 then a.avaluo_construccion else 0 end) avaluo_construccion_sim_nof,
        sum(case when cb.es_futuro = 0 then a.avaluo else 0 end) avaluo_sim_nof,
@@ -196,16 +196,17 @@ select s.id,
        t.avaluo1 monto_exencion,
        t.tasa1 tasa,
        count(*) cnt,
-       sum(p.avaluo_terreno) avaluo_terreno_vig,
-       sum(p.avaluo_construccion) avaluo_construccion_vig,
-       sum(p.avaluo) avaluo_vig,
-       sum(p.avaluo_exento) avaluo_exento_vig,
+       sum(round(p.avaluo_terreno * coalesce(ipc.factor_actualizacion, 1))) avaluo_terreno_vig,
+       sum(round(p.avaluo_construccion * coalesce(ipc.factor_actualizacion, 1))) avaluo_construccion_vig,
+       sum(round(p.avaluo * coalesce(ipc.factor_actualizacion, 1))) avaluo_vig,
+       sum(round(p.avaluo_exento * coalesce(ipc.factor_actualizacion, 1))) avaluo_exento_vig,
        sum(a.avaluo_terreno) avaluo_terreno_sim,
        sum(a.avaluo_construccion) avaluo_construccion_sim,
        sum(a.avaluo) avaluo_sim,
        sum(e.avaluo_exento) avaluo_exento_sim,
        sum(c1.total) cuota1,
        sum(c2.total) cuota2
+       
   from av30_proceso.proceso s
   join av30_proceso.eac
         on eac.eac = s.eac
@@ -215,6 +216,8 @@ select s.id,
        and t.cod_destino = 'A'
   join av30_catastro.predio p
         on p.id_proceso = s.id_catastro
+  join av30_proceso.eac eab -- eac base (origen)
+        on eab.eac = p.eac_base
   join av30_simulacion.predio_avaluo a
         on a.id_proceso = s.id_avaluo
        and a.rol = p.rol 
@@ -232,8 +235,15 @@ select s.id,
         on c2.id_proceso = s.id
        and c2.rol = p.rol
        and c2.cuota = 2
- where s.simulacion >= 0
-   and s.eac = '16'
+  left join av30_general.cambio_moneda ipc -- cambio moneda desde eac base a eac
+        on ipc.moneda1 = eab.moneda
+       and ipc.moneda2 = eac.moneda
+ where ((s.eac = '13' and s.simulacion = 0) or
+        (s.eac = '16' and s.simulacion >= 0))
+
+   -- filtro temporal
+   and s.simulacion = 1
+       
  group by s.id,
        s.simulacion, 
        s.eac,
