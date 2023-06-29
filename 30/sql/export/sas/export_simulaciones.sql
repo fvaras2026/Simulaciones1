@@ -26,15 +26,18 @@ select p.id as id_simulacion,
        coalesce(p.tasa2, ''),
        p.ajuste_terreno,
        p.ajuste_construccion,
-       p.beneficio_casa_patronal,
+       round(p.beneficio_casa_patronal * coalesce(ipc_const.factor_actualizacion, 1)),
        p.moneda_eac,
        p.moneda_simulacion,
        p.ipc_eac_simulacion,
        1 as activo
 
-  from avaluo30.v_proceso_export exp
+  from avaluo30.v_proceso_export s
   join avaluo30.v_proceso_param p
-        on p.id = exp.id
+        on p.id = s.id
+  left join av30_general.cambio_moneda ipc_const
+        on ipc_const.moneda1 = s.moneda_construccion
+       and ipc_const.moneda2 = s.moneda_simulacion
  order by p.nombre) t
 
   into outfile 'export/sas/simulaciones.csv' 
