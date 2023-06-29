@@ -64,13 +64,19 @@ begin
     select s.id,
            p.rol,
 
-           greatest(
-               coalesce(ec.avaluo_exento,  0),
-               coalesce(ed.avaluo_exento,  0),
-               coalesce(ef.avaluo_exento, 0),
-               coalesce(el.avaluo_exento,  0),
-               coalesce(epa.avaluo_exento, 0),
-               coalesce(epd.avaluo_exento, 0)
+           least( -- asegura que el avaluo exento no supere el avaluo,
+                  -- lo que puede ocurrir con el avaluo exento de lineas,
+                  -- debido a diferencias en el redondeo (factor rebaja camino
+                  -- se aplica sobre la suma, en cambio las exenciones de las lineas
+                  -- se aplican sobre cada linea)
+               greatest(
+                   coalesce(ec.avaluo_exento,  0),
+                   coalesce(ed.avaluo_exento,  0),
+                   coalesce(ef.avaluo_exento, 0),
+                   coalesce(el.avaluo_exento,  0),
+                   coalesce(epa.avaluo_exento, 0),
+                   coalesce(epd.avaluo_exento, 0)),
+               a.avaluo 
            ),
 
            el.avaluo_exento,

@@ -179,6 +179,7 @@ select s.id,
        s.simulacion, 
        s.eac,
        s.descripcion,
+       eac.moneda m_eac,
        s.moneda_simulacion m_sim, 
        s.moneda_construccion m_constr, 
        s.factor_terreno f_terr, 
@@ -206,6 +207,8 @@ select s.id,
        sum(c1.total) cuota1,
        sum(c2.total) cuota2
   from av30_proceso.proceso s
+  join av30_proceso.eac
+        on eac.eac = s.eac
   join av30_param_giro.tasas t
         on t.id_proceso = s.id
        and t.cod_comuna = '01101'
@@ -235,6 +238,7 @@ select s.id,
        s.simulacion, 
        s.eac,
        s.descripcion,
+       eac.moneda,
        s.moneda_simulacion, 
        s.moneda_construccion, 
        s.factor_terreno, 
@@ -254,6 +258,7 @@ create view avaluo30.v_simulaciones_prueba as
 select s.simulacion, 
        s.eac,
        s.descripcion,
+       s.m_eac,
        s.m_sim, 
        count(c.id_proceso) num_val_construccion,
        case count(c.id_proceso) when 71 then 'RAV 2022' 
@@ -293,6 +298,7 @@ select s.simulacion,
  group by s.simulacion, 
        s.eac,
        case when s.simulacion in (5, 6) then 'RAV 2022' else 'RAV 2018' end,
+       s.m_eac,
        s.m_sim, 
        s.f_terr, 
        s.f_constr, 
@@ -320,5 +326,4 @@ select s.simulacion,
        s.avaluo_exento_sim,
        s.cuota1,
        s.cuota2
- order by s.simulacion,
-       s.eac;
+ order by s.eac, s.simulacion;

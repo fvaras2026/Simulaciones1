@@ -86,6 +86,17 @@ begin
     select t.id_proceso,
            t.rol,
            t.tipo,
+           -- TODO: revisar, factor rebaja camino se aplica sobre el total de las lineas,
+           --       y las exenciones a las lineas se aplican sobre cada linea (eso esta
+           --       bien, las lineas podrian tener exenciones diferentes), lo que se traduce
+           --       en posibles incompatibilidades por aproximacion: en predio 164040013400015,
+           --       el avaluo exento resulto mayor (en $ 2) que el avaluo total.
+           --       Por ahora corregire haciendo que el avaluo exento no pueda superar el total,
+           --       pero esto no corrige el posible error al reves (que el exento resulte inferior
+           --       al total en $ 2).
+           --       El ideal seria que el factor de rebaja de camino se aplicara sobre cada linea
+           --       y se redondeara sobre cada linea, de modo que el avaluo exento sobre la linea
+           --       se aplicara correctamente.
            t.av_terreno * coalesce(frc.factor, 1),
            t.av_const_pat,
            t.av_const_no_pat
