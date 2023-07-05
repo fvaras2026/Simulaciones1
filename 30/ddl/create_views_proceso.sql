@@ -238,11 +238,11 @@ select s.id,
   left join av30_general.cambio_moneda ipc -- cambio moneda desde eac base a eac
         on ipc.moneda1 = eab.moneda
        and ipc.moneda2 = eac.moneda
- where ((s.eac = '13' and s.simulacion = 0) or
-        (s.eac = '16' and s.simulacion >= 0))
-
+ -- where ((s.eac = '13' and s.simulacion = 0) or
+ --        (s.eac = '16' and s.simulacion >= 0))
+ where s.eac = '16' and s.simulacion between 5 and 9
    -- filtro temporal
-   and s.simulacion = 1
+   -- and s.simulacion = 1
        
  group by s.id,
        s.simulacion, 

@@ -89,9 +89,16 @@ begin
            lin.factor_guia_comercial,
            lic.factor_otros,
 
-           round(round(
+           -- version que replica calculo informatica (incluye ajuste en este punto, es raro)
+           -- round(round(
+           --     case when s.tipo_moneda_construccion = 'UF' then cal.valor_uf * s.monto_uf else cal.valor_pesos end
+           --     * coalesce(s.factor_construccion, 1))
+           --   * coalesce(cam.factor_actualizacion, 1)    -- ajuste hacia adelante
+           --   / coalesce(camd.factor_actualizacion, 1))  -- ajuste hacia atras
+           -- as valor_unitario
+
+           round(
                case when s.tipo_moneda_construccion = 'UF' then cal.valor_uf * s.monto_uf else cal.valor_pesos end
-               * coalesce(s.factor_construccion, 1))
              * coalesce(cam.factor_actualizacion, 1)    -- ajuste hacia adelante
              / coalesce(camd.factor_actualizacion, 1))  -- ajuste hacia atras
            as valor_unitario
@@ -144,7 +151,7 @@ begin
            -- avaluo
            valor_unitario,
            -- avaluo_calc,
-           factor_actualizacion,
+           factor_actualizacion, -- ojo, el valor unitario ya incluye esta actualizacion
            avaluo)
 
     select s.id,

@@ -141,7 +141,7 @@ select s.id,
        -- coalesce(lin.factor_terreno_utilizado, ''),
 
        coalesce(l.avaluo, '') as avaluo_anterior,
-       coalesce(a.valor_unitario, ''),
+       coalesce(lc.valor_unitario, lt.valor_unitario, ''),
        coalesce(a.avaluo, ''),
 
        coalesce(ipc.factor_actualizacion, 1) as ipc_hasta_eac
@@ -152,9 +152,9 @@ select s.id,
   join av30_catastro.predio p
         on p.id_proceso = s.id_catastro
        -- and pre.ano_vigencia_desde < eac.ano
-  join avaluo30.conjunto_predios cp
-        on cp.id_conjunto = 1
-       and cp.rol = p.rol
+  -- join avaluo30.conjunto_predios cp
+  --       on cp.id_conjunto = 1
+  --      and cp.rol = p.rol
   join av30_catastro.linea l
         on l.id_proceso = s.id_catastro 
        and l.rol = p.rol
@@ -174,11 +174,13 @@ select s.id,
   join av30_proceso.eac eab -- eac anterior
         on eab.eac = p.eac_base
   left join av30_simulacion.linea_construccion lc
-        on lc.id_proceso = s.id_avaluo
+        on l.tipo_construccion = 1 
+       and lc.id_proceso = s.id_avaluo
        and lc.rol = l.rol
        and lc.num_linea = l.num_linea
   left join av30_simulacion.linea_terreno lt
-        on lt.id_proceso = s.id_avaluo
+        on l.tipo_terreno = 1
+       and lt.id_proceso = s.id_avaluo
        and lt.rol = l.rol
        and lt.num_linea = l.num_linea
   left join av30_general.comuna cmn 

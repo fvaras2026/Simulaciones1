@@ -63,8 +63,20 @@ begin
            lin.rol,
            lin.num_linea,
            frc.factor as factor_rebaja_camino,
-           vsu.valor * coalesce(s.factor_terreno, 1) as valor_unitario
+           
+           -- version informatica
+           -- vsu.valor * coalesce(s.factor_terreno, 1) as valor_unitario
+           
+           -- version estandarizada
+           vsu.valor 
+               * case when s.tipo_moneda_terreno = 'UF' then s.monto_uf / 2.0 else 1 end
+               * coalesce(cam.factor_actualizacion, 1)
+               / coalesce(camd.factor_actualizacion, 1)
+           as valor_unitario
+
       from av30_proceso.proceso s
+      join av30_proceso.eac e
+            on e.eac = s.eac  
       join av30_catastro.predio pre
             on pre.id_proceso = s.id_catastro
            and pre.cod_comuna = p_cod_comuna 
@@ -89,6 +101,14 @@ begin
            and frc.rol = lin.rol
            and frc.cod_factor = 'RECAM'
 
+      -- actualizacion valor UF a moneda EAC
+      left join av30_general.cambio_moneda cam
+            on cam.moneda1 = s.moneda_terreno
+           and cam.moneda2 = e.moneda
+      left join av30_general.cambio_moneda camd -- ajuste hacia atras
+            on camd.moneda1 = e.moneda
+           and camd.moneda2 = s.moneda_terreno
+
      where s.id = p_id_proceso;
 
     insert into av30_simulacion.linea_avaluo(
@@ -101,7 +121,7 @@ begin
            -- avaluo
            valor_unitario,
            -- avaluo_calc,
-           factor_actualizacion,
+           factor_actualizacion, -- no parece tener sentido registrar el factor de actualizacion aca
            avaluo)
 
     select s.id,
@@ -110,22 +130,31 @@ begin
            lin.num_linea,
            lic.superficie,
 
-           -- valor unitario
-           lsl.valor_unitario
-           * case when s.tipo_moneda_terreno = 'UF' then s.monto_uf / 2.0 else 1 end
-           * coalesce(cam.factor_actualizacion, 1)
-           / coalesce(camd.factor_actualizacion, 1),
+           -- valor unitario (version anterior)
+           -- lsl.valor_unitario
+           -- * case when s.tipo_moneda_terreno = 'UF' then s.monto_uf / 2.0 else 1 end
+           -- * coalesce(cam.factor_actualizacion, 1)
+           -- / coalesce(camd.factor_actualizacion, 1),
+           
+           -- version nueva
+           lsl.valor_unitario * coalesce(s.factor_terreno, 1),
 
            -- factor actualizacion
            coalesce(cam.factor_actualizacion, 1)     -- ajuste hacia adelante
            / coalesce(camd.factor_actualizacion, 1), -- ajuste hacia atras
            
-           -- avaluo
+           -- avaluo (version anterior)
+           -- round(
+           --     lsl.valor_unitario
+           --     * case when s.tipo_moneda_terreno = 'UF' then s.monto_uf / 2.0 else 1 end
+           --     * coalesce(cam.factor_actualizacion, 1)
+           --     / coalesce(camd.factor_actualizacion, 1))
+           -- * lic.superficie
+
+           -- avaluo (version actual)
            round(
-               lsl.valor_unitario
-               * case when s.tipo_moneda_terreno = 'UF' then s.monto_uf / 2.0 else 1 end
-               * coalesce(cam.factor_actualizacion, 1)
-               / coalesce(camd.factor_actualizacion, 1))
+               round(lsl.valor_unitario              -- round para reproducir logica de informatica
+                     * coalesce(s.factor_terreno, 1)))
            * lic.superficie
 
       from av30_proceso.proceso s

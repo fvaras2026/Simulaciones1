@@ -19,6 +19,7 @@ if __name__ == '__main__':
     parser.add_argument('--calc_m_ex', action=argparse.BooleanOptionalAction, dest='calcula_montos_exencion')
     parser.add_argument('--val_cnst', type=int, metavar='id_sim_valores_construccion', dest='id_sim_valores_construccion')
     parser.add_argument('--exec', action=argparse.BooleanOptionalAction)
+    parser.add_argument('--tasa', type=float, metavar='tasa', dest='tasa')
     parser.set_defaults(exec=True)
     args = parser.parse_args()
 
@@ -54,7 +55,13 @@ if __name__ == '__main__':
 
         if args.id_sim_valores_construccion:
             with connection.cursor() as cursor:
-                cursor.callproc('avaluo30.set_valores_constr_sim', [str(args.id_sim_valores_construccion)])
+                cursor.callproc('avaluo30.set_valores_constr_sim', [args.id_sim_valores_construccion])
+                connection.commit()
+
+        if args.tasa:
+            with connection.cursor() as cursor:
+                cursor.execute("update av30_param_giro.tasa set tasa = %s where id_proceso = -1 and coalesce(cod_destino, '_') <> 'H' and tasa > 0", 
+                               [args.tasa])
                 connection.commit()
 
         if args.exec:

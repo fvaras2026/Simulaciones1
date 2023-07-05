@@ -34,7 +34,7 @@ begin
       from av30_param_construccion.calidad
      where id_proceso = p_id_proceso;
 
-    -- opiamos moneda desde simulacion indicada
+    -- copiamos moneda desde simulacion indicada
     update av30_proceso.proceso s
       join av30_proceso.proceso p
             on p.id = p_id_proceso
