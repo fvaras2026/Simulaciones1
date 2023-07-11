@@ -127,7 +127,8 @@ select s.id,
        coalesce(pse.factor_ah, ''),
        coalesce(pse.factor_guia_terreno, ''),
        coalesce(pse.factor_corrector_terreno, ''),
-       coalesce(pse.factor_rebaja_camino, ''),
+       -- coalesce(pse.factor_rebaja_camino, ''),
+       coalesce(frc.factor, ''), -- factor rebaja camino (aun no cargamos av30_simulacion_ext.predio)
        coalesce(pse.valor_unitario_terreno, ''),
 
        coalesce(p.manzana, ''),
@@ -136,7 +137,7 @@ select s.id,
        coalesce(d.nombre, '') destino,
        coalesce(p.cod_ubicacion, '') ubicacion_anterior,
        coalesce(ps.cod_ubicacion, '') ubicacion,
-       coalesce(p.superficie, ''),
+       coalesce(p.superficie, 0),
        coalesce(p.ano_vigencia_desde, ''),
        coalesce(p.ano_vigencia_hasta, ''),
        case when p.ano_vigencia_desde <= eac.ano then 0 else 1 end vigencia_futura,
@@ -314,6 +315,11 @@ select s.id,
        and c01.rol = p.rol
        and c01.num_cuota = 1
        and coalesce(cs1.es_futuro, 0) = 0
+
+  left join av30_simulacion.predio_factor frc
+        on frc.id_proceso = s.id_avaluo
+       and frc.rol = p.rol
+       and frc.cod_factor = 'RECAM'
 
  where bc1p.rol_bien_comun is null
    and bc2p.rol_bien_comun is null

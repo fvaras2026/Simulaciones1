@@ -82,6 +82,7 @@ select s.id,
        s.factor_terreno ajuste_terreno,
        s.factor_construccion ajuste_construccion,
        s.beneficio_casa_patronal,
+       e.ano ano_eac,
        coalesce(c.moneda1_nombre, av30_general.nombre_moneda(e.moneda)) moneda_eac,
        coalesce(c.moneda2_nombre, av30_general.nombre_moneda(s.moneda_simulacion)) moneda_simulacion,
        coalesce(c.factor_actualizacion, 1.000000) ipc_eac_simulacion
@@ -205,7 +206,7 @@ select s.id,
        sum(a.avaluo) avaluo_sim,
        sum(e.avaluo_exento) avaluo_exento_sim,
        sum(c1.total) cuota1,
-       sum(c2.total) cuota2
+       sum(c8.total) cuota8
        
   from av30_proceso.proceso s
   join av30_proceso.eac
@@ -231,16 +232,15 @@ select s.id,
         on c1.id_proceso = s.id
        and c1.rol = p.rol
        and c1.cuota = 1
-  left join av30_simulacion.cuota_semestral c2
-        on c2.id_proceso = s.id
-       and c2.rol = p.rol
-       and c2.cuota = 2
+  left join av30_simulacion.cuota_semestral c8
+        on c8.id_proceso = s.id
+       and c8.rol = p.rol
+       and c8.cuota = 8
   left join av30_general.cambio_moneda ipc -- cambio moneda desde eac base a eac
         on ipc.moneda1 = eab.moneda
        and ipc.moneda2 = eac.moneda
- -- where ((s.eac = '13' and s.simulacion = 0) or
- --        (s.eac = '16' and s.simulacion >= 0))
- where s.eac = '16' and s.simulacion between 5 and 9
+ where ((s.eac = '13' and s.simulacion = 0) or
+        (s.eac = '16' and s.simulacion >= 0))
    -- filtro temporal
    -- and s.simulacion = 1
        

@@ -16,6 +16,7 @@ select 'id_proceso',
        'manzana',
        'num_predio',       
        'destino_predio',
+       'cod_destino_linea',
        'destino',
        'cod_clase',
        'clase',
@@ -59,6 +60,8 @@ select 'id_proceso',
        'factor_otros',
        'cod_condicion',
        'factor_condicion',
+       'factor_rebaja_camino',
+       'factor_exencion',
        -- 'factor_terreno_utilizado',
 
        'avaluo_anterior',
@@ -88,6 +91,7 @@ select s.id,
        p.manzana,
        p.num_predio,
        coalesce(dep.nombre, '') as destino_predio,
+       coalesce(l.cod_destino, '') as cod_destino_linea,
        coalesce(del.nombre, '') as destino_linea,
        coalesce(l.cod_clase, ''),
        coalesce(cls.descripcion, '') as clase,
@@ -138,6 +142,8 @@ select s.id,
        coalesce(lc.factor_otros, ''),
        coalesce(l.cod_condicion, ''),
        coalesce(lc.factor_condicion, ''),
+       coalesce(frc.factor, ''),
+       coalesce(e.factor, ''),
        -- coalesce(lin.factor_terreno_utilizado, ''),
 
        coalesce(l.avaluo, '') as avaluo_anterior,
@@ -202,6 +208,15 @@ select s.id,
   left join av30_param_construccion.clase cls
         on cls.id_proceso = s.id_avaluo
        and cls.cod_clase = l.cod_clase
+
+  left join av30_simulacion.predio_factor frc
+        on frc.id_proceso = s.id_avaluo
+       and frc.rol = p.rol
+       and frc.cod_factor = 'RECAM'
+       and l.tipo_terreno = 1
+  left join av30_general.exencion e
+        on e.codigo = l.cod_exencion
+       and (e.exencion_dfl2 = 0 or p.cod_destino = 'H') -- descarta exenciones dfl2 para predios no habitacionales 
 
 /*
   left join avaluo20.cambio_moneda cma -- cambio moneda anterior
