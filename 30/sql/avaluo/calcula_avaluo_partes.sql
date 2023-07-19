@@ -50,19 +50,28 @@ begin
 
     call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_avaluo_partes');
 
-    -- se calcula avaluo de predios compuestos
+    -- se calcula avaluo de predios compuestos 
+    -- TODO: revisar manejo de beneficio casa patronal en predios compuestos, 
+    --       es posible que primero haya que agregar totales a nivel del predio compuesto, 
+    --       y luego aplicar el beneficio; es decir, no aplicar el beneficio en partes 
+    --       como esta programado actualmente
     insert into av30_simulacion.predio_avaluo_partes(
            id_proceso,
            rol,
-           num_partes,
            avaluo_terreno,
            avaluo_construccion)
     select s.id,
            pp.rol,
-           count(*),
            sum(av.avaluo_terreno),
-           sum(av.avaluo_construccion)
+           sum(coalesce(av.avaluo_construccion_no_patronal, 0)
+               + greatest(coalesce(av.avaluo_construccion_patronal, 0)
+                          - coalesce(s.beneficio_casa_patronal, 0)
+                            * coalesce(cam.factor_actualizacion, 1)   -- ajuste hacia adelante
+                            / coalesce(camd.factor_actualizacion, 1), -- ajuste hacia atras
+                          0))
       from av30_proceso.proceso s
+      join av30_proceso.eac e
+            on e.eac = s.eac  
       join av30_catastro.predio pp
             on pp.id_proceso = s.id_catastro
            and pp.cod_comuna = p_cod_comuna
@@ -74,6 +83,15 @@ begin
       join av30_simulacion.predio_avaluo_lineas av
             on av.id_proceso = s.id
            and av.rol = ph.rol
+
+      -- actualizacion valor UF a moneda EAC
+      left join av30_general.cambio_moneda cam
+            on cam.moneda1 = s.moneda_construccion
+           and cam.moneda2 = e.moneda
+      left join av30_general.cambio_moneda camd -- ajuste hacia atras
+            on camd.moneda1 = e.moneda
+           and camd.moneda2 = s.moneda_construccion
+
      where s.id = p_id_proceso
      group by s.id,
            pp.rol;

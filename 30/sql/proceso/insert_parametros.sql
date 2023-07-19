@@ -90,49 +90,16 @@ begin
            cod_destino,
            avaluo_desde,
            avaluo_hasta,
-           es_final,
            tasa)
     select p_id_proceso,
            cod_comuna,
            cod_destino,
            avaluo_desde,
            avaluo_hasta,
-           es_final,
            tasa
       from av30_param_giro.tasa
      -- where id_proceso = p_id_parametros;
      where id_proceso = -1;
-
-    insert into av30_param_giro.tasas(
-           id_proceso,
-           cod_comuna,
-           cod_destino,
-           es_final,
-           avaluo1,
-           tasa1,
-           avaluo2,
-           tasa2,
-           descripcion)
-    select p1.id_proceso,
-           p1.cod_comuna,
-           p1.cod_destino,
-           p1.es_final,
-           p1.avaluo_desde avaluo1,
-           p1.tasa tasa1,
-           p1.avaluo_hasta avaluo2,
-           p2.tasa tasa2,
-           p1.descripcion
-      from av30_param_giro.tasa p1
-      left join av30_param_giro.tasa p2
-            on p2.id_proceso = p1.id_proceso
-           and p2.es_final = 1
-           and coalesce(p2.cod_comuna, '_') = coalesce(p1.cod_comuna, '_')
-           and coalesce(p2.cod_destino, '_') = coalesce(p1.cod_destino, '_')
-           and p2.avaluo_desde = p1.avaluo_hasta
-     where p1.id_proceso = p_id_proceso
-       and p1.es_final = 1 
-       and (p1.avaluo_hasta is null or p1.tasa > 0)                 -- descarta tramo habitacional con tasa 0
-       and (p1.cod_destino is null or p1.avaluo_hasta is not null); -- descarta tramo habitacional max
 
     call cierra_tarea(p_id_proceso, '0', 'insert_parametros_1, insert tasa');
 

@@ -104,7 +104,7 @@ begin
            parte2,
            tasa1,
            tasa2)
-    select p_id_proceso,
+    select s.id,
            p.rol,
            -- si piso_avaluo_tasa2 is null -> parte1 = max(0, avaluo_total - max(avaluo_exento, piso_avaluo_tasa1))
            greatest(0,
@@ -118,7 +118,7 @@ begin
            g.tasa2
       from av30_proceso.proceso s
       join av30_simulacion.predio p
-            on p.id_proceso = coalesce(s.id_avaluo, s.id)
+            on p.id_proceso = s.id_avaluo
            and p.cod_comuna = p_cod_comuna 
       join av30_simulacion.cuota_base g
             on g.id_proceso = s.id

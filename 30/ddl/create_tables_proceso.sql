@@ -12,17 +12,19 @@ drop table if exists av30_proceso.eac cascade;
 
 -- create tables
 
-create table tipo_serie (
+create table av30_proceso.tipo_serie (
     codigo varchar(1) not null check (codigo in ('A','N')) comment 'A (agricola), N (no agricola)',
     detalle varchar(10) not null,
     nombre varchar(100),
     num_cuotas mediumint not null, -- # cuotas semestrales
     procesa_suelo decimal(1,0) not null,
     procesa_terreno decimal(1,0) not null,
+    incluye_sobretasa decimal(1,0) not null,
+    incluye_adicional_025 decimal(1,0) not null,
     primary key (codigo, detalle)
 );
 
-create table eac (
+create table av30_proceso.eac (
     eac varchar(10) not null,
     serie varchar(1) not null check (serie in ('A','N')) comment 'A (agricola), N (no agricola)',
     detalle varchar(10),
@@ -33,7 +35,7 @@ create table eac (
     primary key (eac)
 );
 
-create table tasa (
+create table av30_proceso.tasa (
     eac varchar(10) not null,
     cod_comuna varchar(5),
     cod_destino varchar(5),
@@ -47,7 +49,7 @@ create table tasa (
 --   0       <= avaluo < avaluo1: tasa = 0
 --   avaluo1 <= avaluo < avaluo2: tasa = tasa1 (min)
 --   avaluo2 <= avaluo:           tasa = tasa2 (max)
-create table tasas (
+create table av30_proceso.tasas (
     eac varchar(10) not null,
     cod_comuna varchar(5),
     cod_destino varchar(5),
@@ -65,7 +67,7 @@ create table eac_operacion (
 );
 */
 
-create table proceso (
+create table av30_proceso.proceso (
     id mediumint not null auto_increment,
 
     -- simulacion informatica, o identificador logico interno si es de avaluaciones
@@ -81,6 +83,7 @@ create table proceso (
     
     tipo varchar(20) not null,
     tipo_simulacion varchar(5) not null check (tipo_simulacion in ('P','R','T')) comment 'P (con poblamiento), R (con refresco), T (solo modificacion de tasas)',
+    es_simulacion0 decimal(1,0) not null,
     es_final decimal(1,0) not null,
     descripcion varchar(100) not null,
     fecha_proceso datetime not null,
@@ -92,18 +95,22 @@ create table proceso (
     ano_depreciacion decimal(4,0),
     avaluo_total_anterior decimal(20,0),
     avaluo_total decimal(20,0),
+    beneficio_casa_patronal decimal(20,0),
     exencion_plenos_derechos decimal(20,0), -- monto para exencion total (plenos derechos), ley 17.235
     tipo_moneda_construccion varchar(2) not null, -- '$', 'UF'
     tipo_moneda_terreno varchar(2) not null, -- '$', 'UF'
-    semestre_uf decimal(5,0), -- semestre UF utilizada: el programa debe actualizar montos, si difiere de eac.moneda
-    monto_uf decimal(8,2), 
-    moneda_giro decimal(5,0) not null, -- semestre de la moneda a utilizar: 20231, ...
+    moneda_construccion decimal(5,0), -- semestre moneda utilizada: el programa debe actualizar montos, si difiere de eac.moneda
+    moneda_terreno decimal(5,0), -- semestre moneda utilizada: el programa debe actualizar montos, si difiere de eac.moneda
+    monto_uf decimal(8,2), -- deberia haber una tabla con la uF por semestre
+    moneda_simulacion decimal(5,0) not null, -- semestre de la moneda a utilizar: 20231, ...
     
     usa_datos_catastro decimal(1,0) not null default 0,
     -- calcula_avaluo_exento_habitacional decimal(1,0) not null default 1,
     calcula_factor_frente_fondo decimal(1,0) not null default 1,
+    calcula_factor_rebaja_camino decimal(1,0) not null default 1,
+    calcula_montos_exencion decimal(1,0) not null default 1,
     calcula_contribuciones decimal(1,0) not null default 1,
-    calcula_cuota_comparacion decimal(1,0) not null default 1,
+    -- calcula_cuota_comparacion decimal(1,0) not null default 1,
 
     -- columnas calculadas
     nombre varchar(110) as (concat(lpad(cast(cast(simulacion as decimal) as char(10)), 2, '0'), ' - ', descripcion)),
@@ -113,7 +120,7 @@ create table proceso (
     unique (eac, simulacion)
 );
 
-create table eac_base (
+create table av30_proceso.eac_base (
     id_proceso mediumint not null default -1,
     eac_base varchar(10) not null,
     factor_avaluo_global decimal(9,6) not null,
@@ -129,7 +136,6 @@ create table proceso_tasa (
     cod_destino varchar(5),
     desde_avaluo decimal(20,0) not null,
     hasta_avaluo decimal(20,0),
-    es_final mediumint not null default 0,
     tasa decimal(5,3) not null,
     descripcion varchar(100),
     unique (id_proceso, cod_comuna, cod_destino, desde_avaluo)
@@ -143,13 +149,12 @@ create table proceso_tasa_2 (
     id_proceso mediumint not null default -1,
     cod_comuna varchar(5),
     cod_destino varchar(5),
-    es_final mediumint not null default 0,
     avaluo1 decimal(20,0) not null,
     tasa1 decimal(5,3) not null,
     avaluo2 decimal(20,0),
     tasa2 decimal(5,3),
     descripcion varchar(100),
-    unique (id_proceso, cod_comuna, cod_destino, es_final)
+    unique (id_proceso, cod_comuna, cod_destino)
 );
 
 create table proceso_export (
@@ -224,11 +229,12 @@ insert into avaluo30.proceso(
     factor_terreno,
     factor_construccion,
     piso_ref,
-    tipo_moneda_construccion,
     tipo_moneda_terreno,
-    semestre_uf,
+    tipo_moneda_construccion,
+    moneda_terreno,
+    moneda_construccion,
     monto_uf,
-    moneda_giro,
+    moneda_simulacion,
     procesa_solo_sne,
     calcula_avaluo_exento_habitacional,
     calcula_factor_frente_fondo
@@ -247,9 +253,10 @@ values(
     1,         -- factor terreno
     1,         -- factor construccion
     5,         -- piso ref
-    '$',       -- tipo moneda construccion
     '$',       -- tipo moneda terreno
-    20212,     -- semestre UF
+    '$',       -- tipo moneda construccion
+    20212,     -- moneda terreno
+    20212,     -- moneda construccion
     29766.28,  -- monto UF
     20231,     -- moneda giro
     1,         -- procesa solo SNE

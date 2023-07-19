@@ -81,7 +81,6 @@ begin
            and t.tasa = 0           -- se esta calculando exencion
            and t.avaluo_desde = 0   -- solo valido para primer tramo
            and (t.avaluo_hasta is null or t.avaluo_hasta > a.avaluo)
-           and t.es_final = 1
      where s.id = p_id_proceso;
 
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_exencion_comuna');   

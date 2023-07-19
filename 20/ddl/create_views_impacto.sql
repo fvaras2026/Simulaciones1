@@ -119,17 +119,22 @@ select s.id,
        sum(c.cuota2) cuota_2,
        sum(p.superficie_agregada) superficie,
 
-       sum(case when coalesce(c.alza_gradual1_aplica, 0) = 0   then 1 else 0 end) as cnt_sag,
-       sum(case when c0.cuota_neta2 = c.cuota_neta1            then 1 else 0 end) as cnt_mantiene_contrib_neta,
-       sum(case when c0.cuota_neta2 = c.cuota_sin_alza_gradual then 1 else 0 end) as cnt_mantiene_contrib_neta_sag,
-       sum(case when c0.cuota_neta2 < c.cuota_neta1            then 1 else 0 end) as cnt_sube_contrib_neta,
-       sum(case when c0.cuota_neta2 < c.cuota_sin_alza_gradual then 1 else 0 end) as cnt_sube_contrib_neta_sag,
-       sum(case when c0.cuota_neta2 > c.cuota_neta1            then 1 else 0 end) as cnt_baja_contrib_neta,
-       sum(case when c0.cuota_neta2 > c.cuota_sin_alza_gradual then 1 else 0 end) as cnt_baja_contrib_neta_sag,
-       sum(case when c0.cuota_neta2 < c.cuota_neta1            then c.cuota_neta1            - c0.cuota_neta2           else 0 end) as monto_sube_contrib_neta,
-       sum(case when c0.cuota_neta2 < c.cuota_sin_alza_gradual then c.cuota_sin_alza_gradual - c0.cuota_neta2           else 0 end) as monto_sube_contrib_neta_sag,
-       sum(case when c0.cuota_neta2 > c.cuota_neta1            then c0.cuota_neta2           - c.cuota_neta1            else 0 end) as monto_baja_contrib_neta,
-       sum(case when c0.cuota_neta2 > c.cuota_sin_alza_gradual then c0.cuota_neta2           - c.cuota_sin_alza_gradual else 0 end) as monto_baja_contrib_neta_sag
+       sum(case when coalesce(c.alza_gradual1_aplica, 0) = 0 then 1 else 0 end) as cnt_sag,
+       sum(case when c0.cuota_neta2 = c.cuota_neta1 then 1 else 0 end) as cnt_mantiene_contrib_neta,
+       -- sum(case when c0.cuota_neta2 = c.cuota_sin_alza_gradual then 1 else 0 end) as cnt_mantiene_contrib_neta_sag,
+       sum(case when c0.cuota_neta2 = c.cuota_neta1 and c.cuota1_concepto <> 2 then 1 else 0 end) as cnt_mantiene_contrib_neta_sag,
+       sum(case when c0.cuota_neta2 < c.cuota_neta1 then 1 else 0 end) as cnt_sube_contrib_neta,
+       -- sum(case when c0.cuota_neta2 < c.cuota_sin_alza_gradual then 1 else 0 end) as cnt_sube_contrib_neta_sag,
+       sum(case when c0.cuota_neta2 < c.cuota_neta1 and c.cuota1_concepto <> 2 then 1 else 0 end) as cnt_sube_contrib_neta_sag,
+       sum(case when c0.cuota_neta2 > c.cuota_neta1 then 1 else 0 end) as cnt_baja_contrib_neta,
+       -- sum(case when c0.cuota_neta2 > c.cuota_sin_alza_gradual then 1 else 0 end) as cnt_baja_contrib_neta_sag,
+       sum(case when c0.cuota_neta2 > c.cuota_neta1 and c.cuota1_concepto <> 2 then 1 else 0 end) as cnt_baja_contrib_neta_sag,
+       sum(case when c0.cuota_neta2 < c.cuota_neta1 then c.cuota_neta1 - c0.cuota_neta2 else 0 end) as monto_sube_contrib_neta,
+       -- sum(case when c0.cuota_neta2 < c.cuota_sin_alza_gradual then c.cuota_sin_alza_gradual - c0.cuota_neta2 else 0 end) as monto_sube_contrib_neta_sag,
+       sum(case when c0.cuota_neta2 < c.cuota_neta1 and c.cuota1_concepto <> 2 then c.cuota_neta1 - c0.cuota_neta2 else 0 end) as monto_sube_contrib_neta_sag,
+       sum(case when c0.cuota_neta2 > c.cuota_neta1 then c0.cuota_neta2 - c.cuota_neta1 else 0 end) as monto_baja_contrib_neta,
+       -- sum(case when c0.cuota_neta2 > c.cuota_sin_alza_gradual then c0.cuota_neta2 - c.cuota_sin_alza_gradual else 0 end) as monto_baja_contrib_neta_sag
+       sum(case when c0.cuota_neta2 > c.cuota_neta1 and c.cuota1_concepto <> 2 then c0.cuota_neta2 - c.cuota_neta1 else 0 end) as monto_baja_contrib_neta_sag
   from avaluo20.v_ultima_simulacion s
   join avaluo20.eac
         on eac.eac = s.eac

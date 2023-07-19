@@ -54,6 +54,7 @@ begin
            id_proceso,
            rol,
            avaluo_exento,
+           avaluo_exento_linea,
            avaluo_exento_comuna,
            avaluo_exento_destino,
            avaluo_exento_factor,
@@ -63,14 +64,22 @@ begin
     select s.id,
            p.rol,
 
-           greatest(
-               coalesce(ec.avaluo_exento,  0),
-               coalesce(ed.avaluo_exento,  0),
-               coalesce(ef.avaluo_exento,  0),
-               coalesce(epa.avaluo_exento, 0),
-               coalesce(epd.avaluo_exento, 0)
+           least( -- asegura que el avaluo exento no supere el avaluo,
+                  -- lo que puede ocurrir con el avaluo exento de lineas,
+                  -- debido a diferencias en el redondeo (factor rebaja camino
+                  -- se aplica sobre la suma, en cambio las exenciones de las lineas
+                  -- se aplican sobre cada linea)
+               greatest(
+                   coalesce(ec.avaluo_exento,  0),
+                   coalesce(ed.avaluo_exento,  0),
+                   coalesce(ef.avaluo_exento, 0),
+                   coalesce(el.avaluo_exento,  0),
+                   coalesce(epa.avaluo_exento, 0),
+                   coalesce(epd.avaluo_exento, 0)),
+               a.avaluo 
            ),
 
+           el.avaluo_exento,
            ec.avaluo_exento,
            ed.avaluo_exento,
            ef.avaluo_exento,
@@ -83,6 +92,9 @@ begin
       join av30_simulacion.predio_avaluo a
             on a.id_proceso = s.id
            and a.rol = p.rol
+      left join av30_simulacion.predio_exencion_linea el
+            on el.id_proceso = s.id
+           and el.rol = p.rol 
       left join av30_simulacion.predio_exencion_comuna ec
             on ec.id_proceso = s.id
            and ec.rol = p.rol 
@@ -99,11 +111,14 @@ begin
             on epd.id_proceso = s.id
            and epd.rol = p.rol 
      where s.id = p_id_proceso
-       and coalesce(ec.avaluo_exento,
-                    ed.avaluo_exento,
-                    ef.avaluo_exento,
-                    epa.avaluo_exento,
-                    epd.avaluo_exento) > 0;
+       and greatest(
+             coalesce(ec.avaluo_exento,  0),
+             coalesce(ed.avaluo_exento,  0),
+             coalesce(ef.avaluo_exento,  0),
+             coalesce(el.avaluo_exento,  0),
+             coalesce(epa.avaluo_exento, 0),
+             coalesce(epd.avaluo_exento, 0)
+           ) > 0;
 
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_avaluo_exento');   
 end;

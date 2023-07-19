@@ -16,8 +16,9 @@ insert into avaluo30.proceso(
        tipo_moneda_construccion, 
        tipo_moneda_terreno,
        monto_uf, 
-       semestre_uf, 
-       moneda_giro, 
+       moneda_terreno,
+       moneda_construccion,
+       moneda_simulacion, 
        procesa_solo_setup, 
        procesa_solo_sne, 
        usa_datos_catastro, 
@@ -25,7 +26,7 @@ insert into avaluo30.proceso(
        calcula_avaluo_exento_habitacional, 
        calcula_factor_frente_fondo, 
        calcula_contribuciones, 
-       calcula_cuota_comparacion, 
+       -- calcula_cuota_comparacion, 
        ano_depreciacion)
 
 select c.simulacion, 
@@ -46,6 +47,7 @@ select c.simulacion,
        '$',
        c.uf, 
        c.semestre_uf, 
+       c.semestre_uf, 
        c.moneda, 
        c.procesa_solo_setup, 
        c.procesa_solo_sne, 
@@ -54,7 +56,7 @@ select c.simulacion,
        c.calcula_avaluo_exento_habitacional, 
        c.calcula_factor_frente_fondo, 
        c.calcula_contribuciones, 
-       c.calcula_cuota_comparacion, 
+       -- c.calcula_cuota_comparacion, 
        c.ano_depreciacion
   from avaluo20.v_ultima_simulacion s 
   join avaluo20.proceso c on c.id = s.id_catastro;

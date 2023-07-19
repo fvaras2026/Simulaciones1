@@ -56,79 +56,67 @@ begin
     call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_factor_rebaja_camino');
 
     -- insert para comunas de grupos particulares
-    insert into av30_simulacion.linea_factor (
+    insert into av30_simulacion.predio_factor (
            id_proceso,
            rol,
-           tipo,
-           num_linea,
            cod_factor,
            factor_calc)
     select s.id,
-           lin.rol,
-           lin.tipo,
-           lin.num_linea,
+           p.rol,
            'RECAM',
            round(1 - rca.porcentaje_deduccion / 100, 2)
       from av30_proceso.proceso s
-      join av30_simulacion.linea lin
-            on lin.id_proceso = s.id
-           and lin.tipo_terreno = 1
-      join av30_catastro.linea lic
-            on lic.id_proceso = s.id_catastro
-           and lic.rol = lin.rol
-           and lic.tipo = lin.tipo
-           and lic.num_linea = lin.num_linea
-      join av30_catastro.predio pre
-            on pre.id_proceso = s.id_catastro
-           and pre.rol = lin.rol
-           and pre.cod_comuna = p_cod_comuna 
+      -- join av30_simulacion.linea lin
+      --       on lin.id_proceso = s.id
+      --      and lin.tipo_terreno = 1
+      join av30_catastro.predio p
+            on p.id_proceso = s.id_catastro
+      --      and pre.rol = lin.rol
+           and p.cod_comuna = p_cod_comuna 
+      join av30_param_suelo.tipo_camino_map tcm
+            on tcm.codigo1 = p.tipo_camino
       join av30_param_suelo.comuna_grupo_comunas cgc
             on cgc.id_proceso = s.id
-           and cgc.cod_comuna = pre.cod_comuna            
+           and cgc.cod_comuna = p.cod_comuna            
       join av30_param_suelo.rebaja_camino rca
             on rca.id_proceso = s.id
            and rca.cod_grupo_comunas = cgc.cod_grupo_comunas
-           and rca.tipo_camino = lic.tipo_camino           
-           and rca.distancia_desde <= lic.distancia_camino
-           and (rca.distancia_hasta is null or lic.distancia_camino < rca.distancia_hasta)
+           and rca.tipo_camino = tcm.codigo2
+           and rca.distancia_desde <= p.distancia_a_camino
+           and (rca.distancia_hasta is null or p.distancia_a_camino < rca.distancia_hasta)
      where s.id = p_id_proceso;
 
     -- insert datos default
-    insert into av30_simulacion.linea_factor (
+    insert into av30_simulacion.predio_factor (
            id_proceso,
            rol,
-           tipo,
-           num_linea,
            cod_factor,
            factor_calc)
     select s.id,
-           lin.rol,
-           lin.tipo,
-           lin.num_linea,
+           p.rol,
+           -- lin.tipo,
+           -- lin.num_linea,
            'RECAM',
            round(1 - rca.porcentaje_deduccion / 100, 2)
       from av30_proceso.proceso s
-      join av30_simulacion.linea lin
-            on lin.id_proceso = s.id
-           and lin.tipo_terreno = 1
-      join av30_catastro.linea lic
-            on lic.id_proceso = s.id_catastro
-           and lic.rol = lin.rol
-           and lic.tipo = lin.tipo
-           and lic.num_linea = lin.num_linea
-      join av30_catastro.predio pre
-            on pre.id_proceso = s.id_catastro
-           and pre.rol = lin.rol
-           and pre.cod_comuna = p_cod_comuna 
+      -- join av30_simulacion.linea lin
+      --       on lin.id_proceso = s.id
+      --      and lin.tipo_terreno = 1
+      join av30_catastro.predio p
+            on p.id_proceso = s.id_catastro
+      --      and p.rol = lin.rol
+           and p.cod_comuna = p_cod_comuna 
+      join av30_param_suelo.tipo_camino_map tcm
+            on tcm.codigo1 = p.tipo_camino
       join av30_param_suelo.rebaja_camino rca
             on rca.id_proceso = s.id
            and rca.cod_grupo_comunas is null
-           and rca.tipo_camino = lic.tipo_camino           
-           and rca.distancia_desde <= lic.distancia_camino
-           and (rca.distancia_hasta is null or lic.distancia_camino < rca.distancia_hasta)
+           and rca.tipo_camino = tcm.codigo2
+           and rca.distancia_desde <= p.distancia_a_camino
+           and (rca.distancia_hasta is null or p.distancia_a_camino < rca.distancia_hasta)
       left join av30_param_suelo.comuna_grupo_comunas cgc
             on cgc.id_proceso = s.id
-           and cgc.cod_comuna = pre.cod_comuna            
+           and cgc.cod_comuna = p.cod_comuna
      where s.id = p_id_proceso
        and cgc.cod_grupo_comunas is null;
 

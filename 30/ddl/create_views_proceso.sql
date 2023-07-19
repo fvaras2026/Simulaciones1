@@ -3,12 +3,16 @@ use avaluo30;
 -- comparacion ultimas simulaciones av20 y av30, para chequear consistencia
 drop view if exists avaluo30.v_check cascade;
 
+drop view if exists avaluo30.v_proceso_export cascade;
 drop view if exists avaluo30.v_proceso_param cascade;
+drop view if exists avaluo30.v_simulaciones_prueba cascade;
+drop view if exists avaluo30.v_simulaciones_varias cascade;
+drop view if exists avaluo30.v_tarea cascade;
 drop view if exists avaluo30.v_ultima_simulacion cascade;
 drop view if exists avaluo30.v_ultimo_catastro cascade;
 
 
-create view v_ultima_simulacion as
+create view avaluo30.v_ultima_simulacion as
 select s.* 
   from av30_proceso.proceso s 
   join (select max(id_proceso) id_proceso from ultima_simulacion) u
@@ -17,13 +21,32 @@ select s.*
  order by s.id desc 
  limit 1;
 
-create view v_ultimo_catastro as
+create view avaluo30.v_ultimo_catastro as
 select s.* 
   from av30_proceso.proceso s 
  where binary s.tipo = 'catastro' 
  order by s.id desc 
  limit 1;
 
+/*
+create view avaluo30.v_proceso_export as
+select s.*
+  from av30_proceso.proceso s
+  left join avaluo30.proceso_export exp
+        on exp.id_proceso = s.id
+  left join avaluo30.v_ultima_simulacion u
+        on u.id = s.id
+ where exp.id_proceso is not null
+    or (exp.id_proceso is null and u.id is not null);
+*/
+
+create view avaluo30.v_proceso_export as
+select s.*
+  from av30_proceso.proceso s
+  join avaluo30.proceso_export exp
+        on exp.id_proceso = s.id;
+
+/*
 create view v_proceso_param as
 select id,
        id_catastro,
@@ -37,16 +60,45 @@ select id,
        exencion_plenos_derechos, -- monto para exencion total, ley 17.235
        tipo_moneda_construccion,
        monto_uf,
-       semestre_uf,
-       moneda_giro,
+       moneda_terreno,
+       moneda_construccion,
+       moneda_simulacion,
        usa_datos_catastro,
        calcula_factor_frente_fondo,
        calcula_contribuciones,
-       calcula_cuota_comparacion,
+       -- calcula_cuota_comparacion,
        ano_depreciacion
   from av30_proceso.proceso;
+*/
 
-create view v_check as
+create view avaluo30.v_proceso_param as
+select s.id,
+       s.simulacion,
+       s.eac,
+       s.descripcion,
+       s.nombre,
+       t.tasa1,
+       t.tasa2,
+       s.factor_terreno ajuste_terreno,
+       s.factor_construccion ajuste_construccion,
+       s.beneficio_casa_patronal,
+       e.ano ano_eac,
+       coalesce(c.moneda1_nombre, av30_general.nombre_moneda(e.moneda)) moneda_eac,
+       coalesce(c.moneda2_nombre, av30_general.nombre_moneda(s.moneda_simulacion)) moneda_simulacion,
+       coalesce(c.factor_actualizacion, 1.000000) ipc_eac_simulacion
+  from av30_proceso.proceso s
+  join av30_proceso.eac e
+        on e.eac = s.eac
+  join av30_param_giro.tasas t
+        on t.id_proceso = s.id 
+       and t.cod_comuna = '01101' -- comuna cualquiera, no exenta
+       and t.cod_destino = 'P'    -- destino cualquiera
+  left join av30_general.cambio_moneda c
+        on c.moneda1 = e.moneda
+       and c.moneda2 = s.moneda_simulacion
+ order by s.id;
+ 
+create view avaluo30.v_check as
 select a2.id idp2,
        a31.id idp3,
        a2.cnt cnt2,
@@ -93,3 +145,195 @@ select count(*) cnt, sum(c.total) c2
   join av30_simulacion.cuota_semestral c
         on c.id_proceso = s.id
        and c.cuota = 2) a32;
+
+create view avaluo30.v_tarea as
+select * 
+  from avaluo30.tarea 
+ order by id desc 
+ limit 5;
+
+create view avaluo30.v_simulaciones_varias as
+select s.simulacion,
+       s.descripcion,
+       sum(case when coalesce(c.cuota, 1) = 1 then 1 else 0 end) cnt,
+       sum(case when coalesce(c.cuota, 1) = 1 then a.avaluo else 0 end) avaluo,
+       sum(case when coalesce(c.cuota, 1) = 1 then e.avaluo_exento else 0 end) avaluo_exento,
+       sum(c.total) giro
+  from av30_proceso.proceso s
+  join av30_simulacion.predio_avaluo a
+        on a.id_proceso = s.id_avaluo
+  left join av30_simulacion.predio_avaluo_exento e
+        on e.id_proceso = s.id_avaluo
+       and e.rol = a.rol
+  left join av30_simulacion.cuota_semestral c
+        on c.id_proceso = s.id
+       and c.rol = a.rol
+ where s.id >= 261
+ group by s.simulacion,
+       s.descripcion
+ order by s.simulacion; 
+
+drop view if exists avaluo30.v_simulaciones_prueba_base;
+
+create view avaluo30.v_simulaciones_prueba_base as
+select s.id,
+       s.simulacion, 
+       s.eac,
+       s.descripcion,
+       eac.moneda m_eac,
+       s.moneda_simulacion m_sim, 
+       s.moneda_construccion m_constr, 
+       s.factor_terreno f_terr, 
+       s.factor_construccion f_constr, 
+       sum(case when cb.es_futuro = 0 then 1 else 0 end) count_nof,
+       sum(case when cb.es_futuro = 0 then round(p.avaluo_terreno * coalesce(ipc.factor_actualizacion, 1)) else 0 end) avaluo_terreno_vig_nof,
+       sum(case when cb.es_futuro = 0 then round(p.avaluo_construccion * coalesce(ipc.factor_actualizacion, 1)) else 0 end) avaluo_construccion_vig_nof,
+       sum(case when cb.es_futuro = 0 then round(p.avaluo * coalesce(ipc.factor_actualizacion, 1)) else 0 end) avaluo_vig_nof,
+       sum(case when cb.es_futuro = 0 then round(p.avaluo_exento * coalesce(ipc.factor_actualizacion, 1)) else 0 end) avaluo_exento_vig_nof,
+       sum(case when cb.es_futuro = 0 then a.avaluo_terreno else 0 end) avaluo_terreno_sim_nof,
+       sum(case when cb.es_futuro = 0 then a.avaluo_construccion else 0 end) avaluo_construccion_sim_nof,
+       sum(case when cb.es_futuro = 0 then a.avaluo else 0 end) avaluo_sim_nof,
+       sum(case when cb.es_futuro = 0 then e.avaluo_exento else 0 end) avaluo_exento_sim_nof,
+       t.avaluo1 monto_exencion,
+       t.tasa1 tasa,
+       count(*) cnt,
+       sum(round(p.avaluo_terreno * coalesce(ipc.factor_actualizacion, 1))) avaluo_terreno_vig,
+       sum(round(p.avaluo_construccion * coalesce(ipc.factor_actualizacion, 1))) avaluo_construccion_vig,
+       sum(round(p.avaluo * coalesce(ipc.factor_actualizacion, 1))) avaluo_vig,
+       sum(round(p.avaluo_exento * coalesce(ipc.factor_actualizacion, 1))) avaluo_exento_vig,
+       sum(a.avaluo_terreno) avaluo_terreno_sim,
+       sum(a.avaluo_construccion) avaluo_construccion_sim,
+       sum(a.avaluo) avaluo_sim,
+       sum(e.avaluo_exento) avaluo_exento_sim,
+       sum(c1.total) cuota1,
+       sum(c8.total) cuota8
+       
+  from av30_proceso.proceso s
+  join av30_proceso.eac
+        on eac.eac = s.eac
+  join av30_param_giro.tasas t
+        on t.id_proceso = s.id
+       and t.cod_comuna = '01101'
+       and t.cod_destino = 'A'
+  join av30_catastro.predio p
+        on p.id_proceso = s.id_catastro
+  join av30_proceso.eac eab -- eac base (origen)
+        on eab.eac = p.eac_base
+  join av30_simulacion.predio_avaluo a
+        on a.id_proceso = s.id_avaluo
+       and a.rol = p.rol 
+  join av30_simulacion.cuota_base cb
+        on cb.id_proceso = s.id
+       and cb.rol = p.rol 
+  left join av30_simulacion.predio_avaluo_exento e
+        on e.id_proceso = s.id_avaluo
+       and e.rol = p.rol
+  left join av30_simulacion.cuota_semestral c1
+        on c1.id_proceso = s.id
+       and c1.rol = p.rol
+       and c1.cuota = 1
+  left join av30_simulacion.cuota_semestral c8
+        on c8.id_proceso = s.id
+       and c8.rol = p.rol
+       and c8.cuota = 8
+  left join av30_general.cambio_moneda ipc -- cambio moneda desde eac base a eac
+        on ipc.moneda1 = eab.moneda
+       and ipc.moneda2 = eac.moneda
+ where ((s.eac = '13' and s.simulacion = 0) or
+        (s.eac = '16' and s.simulacion >= 0))
+   -- filtro temporal
+   -- and s.simulacion = 1
+       
+ group by s.id,
+       s.simulacion, 
+       s.eac,
+       s.descripcion,
+       eac.moneda,
+       s.moneda_simulacion, 
+       s.moneda_construccion, 
+       s.factor_terreno, 
+       s.factor_construccion, 
+       s.avaluo_vigente,
+       s.avaluo_simulado,
+       t.avaluo1,
+       t.tasa1;
+
+drop table avaluo30.sim_prueba;
+
+create table avaluo30.sim_prueba as select * from avaluo30.v_simulaciones_prueba_base;
+
+drop view if exists avaluo30.v_simulaciones_prueba;
+
+create view avaluo30.v_simulaciones_prueba as
+select s.simulacion, 
+       s.eac,
+       s.descripcion,
+       s.m_eac,
+       s.m_sim, 
+       count(c.id_proceso) num_val_construccion,
+       case count(c.id_proceso) when 71 then 'RAV 2022' 
+                                when 72 then 'RAV 2018' 
+                                else         '-' 
+	   end rav,
+       s.m_constr, 
+       s.f_terr, 
+       s.f_constr, 
+       s.count_nof,
+       s.avaluo_terreno_vig_nof,
+       s.avaluo_construccion_vig_nof,
+       s.avaluo_vig_nof,
+       s.avaluo_exento_vig_nof,
+       s.avaluo_terreno_sim_nof,
+       s.avaluo_construccion_sim_nof,
+       s.avaluo_sim_nof,
+       s.avaluo_exento_sim_nof,
+       s.monto_exencion,
+       s.tasa,
+       s.cnt,
+       s.avaluo_terreno_vig,
+       s.avaluo_construccion_vig,
+       s.avaluo_vig,
+       s.avaluo_exento_vig,
+       s.avaluo_terreno_sim,
+       s.avaluo_construccion_sim,
+       s.avaluo_sim,
+       s.avaluo_exento_sim,
+       s.cuota1,
+       s.cuota2
+  from avaluo30.sim_prueba s
+  join av30_proceso.proceso p
+        on p.id = s.id
+  left join av30_param_construccion.calidad c
+        on c.id_proceso = p.id_avaluo
+ group by s.simulacion, 
+       s.eac,
+       case when s.simulacion in (5, 6) then 'RAV 2022' else 'RAV 2018' end,
+       s.m_eac,
+       s.m_sim, 
+       s.f_terr, 
+       s.f_constr, 
+       s.count_nof,
+       s.m_constr, 
+       s.avaluo_terreno_vig_nof,
+       s.avaluo_construccion_vig_nof,
+       s.avaluo_vig_nof,
+       s.avaluo_exento_vig_nof,
+       s.avaluo_terreno_sim_nof,
+       s.avaluo_construccion_sim_nof,
+       s.avaluo_sim_nof,
+       s.avaluo_exento_sim_nof,
+       s.monto_exencion,
+       s.tasa,
+       s.descripcion,
+       s.cnt,
+       s.avaluo_terreno_vig,
+       s.avaluo_construccion_vig,
+       s.avaluo_vig,
+       s.avaluo_exento_vig,
+       s.avaluo_terreno_sim,
+       s.avaluo_construccion_sim,
+       s.avaluo_sim,
+       s.avaluo_exento_sim,
+       s.cuota1,
+       s.cuota2
+ order by s.eac, s.simulacion;

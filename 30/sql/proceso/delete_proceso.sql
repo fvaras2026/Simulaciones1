@@ -14,6 +14,7 @@ begin
     delete from av30_catastro.giro where id_proceso = p_id_proceso;
     delete from av30_catastro.bien_comun where id_proceso = p_id_proceso;
     delete from av30_catastro.linea where id_proceso = p_id_proceso;
+    delete from av30_catastro.predio_exencion where id_proceso = p_id_proceso;
     delete from av30_catastro.predio where id_proceso = p_id_proceso;
     commit;
     
@@ -24,7 +25,6 @@ begin
     
     delete from av30_simulacion.linea_avaluo where id_proceso = p_id_proceso;
     delete from av30_simulacion.linea_construccion where id_proceso = p_id_proceso;
-    delete from av30_simulacion.linea_suelo where id_proceso = p_id_proceso;
     delete from av30_simulacion.linea_terreno where id_proceso = p_id_proceso;
     delete from av30_simulacion.linea_factor where id_proceso = p_id_proceso;
     delete from av30_simulacion.linea where id_proceso = p_id_proceso;
@@ -43,6 +43,7 @@ begin
     delete from av30_simulacion.predio_avaluo_bc where id_proceso = p_id_proceso;
     delete from av30_simulacion.predio_avaluo_partes where id_proceso = p_id_proceso;
     delete from av30_simulacion.predio_avaluo_lineas where id_proceso = p_id_proceso;
+    delete from av30_simulacion.predio_factor where id_proceso = p_id_proceso;
     delete from av30_simulacion.predio where id_proceso = p_id_proceso;
     commit;
     
@@ -76,7 +77,6 @@ begin
     commit;
     
     delete from av30_param_giro.tasa where id_proceso = p_id_proceso;
-    delete from av30_param_giro.tasas where id_proceso = p_id_proceso;
     delete from av30_param_giro.sin_sobretasa where id_proceso = p_id_proceso;
 
     delete from av30_param_predio.sne where id_proceso = p_id_proceso;

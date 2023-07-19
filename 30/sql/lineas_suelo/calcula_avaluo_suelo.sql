@@ -48,7 +48,7 @@ begin
 
     call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_avaluo_suelo');
 
-    insert into av30_simulacion.linea_suelo(
+    insert into av30_simulacion.linea_terreno(
            id_proceso,
            rol,
            num_linea,
@@ -63,33 +63,51 @@ begin
            lin.rol,
            lin.num_linea,
            frc.factor as factor_rebaja_camino,
-           vsu.valor as valor_unitario
+           
+           -- version informatica
+           -- vsu.valor * coalesce(s.factor_terreno, 1) as valor_unitario
+           
+           -- version estandarizada
+           vsu.valor 
+               * case when s.tipo_moneda_terreno = 'UF' then s.monto_uf / 2.0 else 1 end
+               * coalesce(cam.factor_actualizacion, 1)
+               / coalesce(camd.factor_actualizacion, 1)
+           as valor_unitario
+
       from av30_proceso.proceso s
+      join av30_proceso.eac e
+            on e.eac = s.eac  
+      join av30_catastro.predio pre
+            on pre.id_proceso = s.id_catastro
+           and pre.cod_comuna = p_cod_comuna 
       join av30_simulacion.linea lin
             on lin.id_proceso = s.id
+           and lin.rol = pre.rol
            and lin.tipo_suelo = 1
       join av30_catastro.linea lic
             on lic.id_proceso = s.id_catastro
            and lic.rol = lin.rol
            and lic.tipo = lin.tipo
            and lic.num_linea = lin.num_linea
-      join av30_catastro.predio pre
-            on pre.id_proceso = s.id_catastro
-           and pre.rol = lin.rol
-           and pre.cod_comuna = p_cod_comuna 
 
       join av30_param_suelo.valor_suelo vsu
             on vsu.id_proceso = s.id
            and vsu.cod_comuna = pre.cod_comuna
-           and vsu.sector = lic.sector
+           and vsu.sector = case when lic.sector = '0' then '1' else lic.sector end
            and vsu.clase = lic.cod_clase
 
-      left join av30_simulacion.linea_factor frc
+      left join av30_simulacion.predio_factor frc
             on frc.id_proceso = s.id
            and frc.rol = lin.rol
-           and frc.tipo = lin.tipo
-           and frc.num_linea = lin.num_linea
            and frc.cod_factor = 'RECAM'
+
+      -- actualizacion valor UF a moneda EAC
+      left join av30_general.cambio_moneda cam
+            on cam.moneda1 = s.moneda_terreno
+           and cam.moneda2 = e.moneda
+      left join av30_general.cambio_moneda camd -- ajuste hacia atras
+            on camd.moneda1 = e.moneda
+           and camd.moneda2 = s.moneda_terreno
 
      where s.id = p_id_proceso;
 
@@ -102,8 +120,9 @@ begin
 
            -- avaluo
            valor_unitario,
-           avaluo_calc,
-           factor_actualizacion)
+           -- avaluo_calc,
+           factor_actualizacion, -- no parece tener sentido registrar el factor de actualizacion aca
+           avaluo)
 
     select s.id,
            lin.rol,
@@ -111,19 +130,32 @@ begin
            lin.num_linea,
            lic.superficie,
 
-           -- avaluo
-           lsl.valor_unitario,
-           -- TODO: revisar truncate, no es consistente con avaluo terreno!
-           truncate(
-               lsl.valor_unitario
-               * lic.superficie 
-               * coalesce(lsl.factor_rebaja_camino, 1),
-               0) as avaluo_calc,
+           -- valor unitario (version anterior)
+           -- lsl.valor_unitario
+           -- * case when s.tipo_moneda_terreno = 'UF' then s.monto_uf / 2.0 else 1 end
+           -- * coalesce(cam.factor_actualizacion, 1)
+           -- / coalesce(camd.factor_actualizacion, 1),
+           
+           -- version nueva
+           lsl.valor_unitario * coalesce(s.factor_terreno, 1),
 
-           case when camd.factor_actualizacion is not null 
-                then 1 / camd.factor_actualizacion  -- ajuste hacia atras
-                else cam.factor_actualizacion       -- ajuste hacia adelante
-	       end as factor_actualizacion
+           -- factor actualizacion
+           coalesce(cam.factor_actualizacion, 1)     -- ajuste hacia adelante
+           / coalesce(camd.factor_actualizacion, 1), -- ajuste hacia atras
+           
+           -- avaluo (version anterior)
+           -- round(
+           --     lsl.valor_unitario
+           --     * case when s.tipo_moneda_terreno = 'UF' then s.monto_uf / 2.0 else 1 end
+           --     * coalesce(cam.factor_actualizacion, 1)
+           --     / coalesce(camd.factor_actualizacion, 1))
+           -- * lic.superficie
+
+           -- avaluo (version actual)
+           round(
+               round(lsl.valor_unitario              -- round para reproducir logica de informatica
+                     * coalesce(s.factor_terreno, 1)))
+           * lic.superficie
 
       from av30_proceso.proceso s
       join av30_proceso.eac e
@@ -140,20 +172,18 @@ begin
             on pre.id_proceso = s.id_catastro
            and pre.rol = lin.rol
            and pre.cod_comuna = p_cod_comuna 
-      join av30_simulacion.linea_suelo lsl
+      join av30_simulacion.linea_terreno lsl
             on lsl.id_proceso = s.id
            and lsl.rol = lin.rol
            and lsl.num_linea = lin.num_linea
 
-            -- actualizacion valor UF a moneda EAC
+      -- actualizacion valor UF a moneda EAC
       left join av30_general.cambio_moneda cam
-            on s.tipo_moneda_terreno = 'UF' 
-           and cam.moneda1 = s.semestre_uf
+            on cam.moneda1 = s.moneda_terreno
            and cam.moneda2 = e.moneda
       left join av30_general.cambio_moneda camd -- ajuste hacia atras
-            on s.tipo_moneda_terreno = 'UF' 
-           and camd.moneda1 = e.moneda
-           and camd.moneda2 = s.semestre_uf
+            on camd.moneda1 = e.moneda
+           and camd.moneda2 = s.moneda_terreno
            
      where s.id = p_id_proceso;
 

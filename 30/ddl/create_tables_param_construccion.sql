@@ -8,6 +8,7 @@ drop table if exists av30_param_construccion.calidad_linea cascade;
 drop table if exists av30_param_construccion.calidad cascade;
 drop table if exists av30_param_construccion.clase cascade;
 drop table if exists av30_param_construccion.factor_comercial cascade;
+drop table if exists av30_param_construccion.factor_construccion cascade;
 drop table if exists av30_param_construccion.grupo_comunas cascade;
 drop table if exists av30_param_construccion.piso_comuna cascade;
 
@@ -17,8 +18,8 @@ create table calidad (
     id_proceso mediumint not null default -1,
     cod_clase varchar(5) not null,
     calidad decimal(2,0) not null,
-    valor_uf decimal(10,4) not null,
-    valor_pesos decimal(20,0) not null,
+    valor_uf decimal(10,4),
+    valor_pesos decimal(20,0),
     descripcion varchar(100),
     primary key (id_proceso, cod_clase, calidad)
 );
@@ -80,6 +81,14 @@ create table factor_comercial (
 );
 
 alter table factor_comercial add index idx_fcomrc_lin(id_proceso, rol, num_linea);
+
+create table av30_param_construccion.factor_construccion (
+    id_proceso mediumint not null default -1,
+    codigo varchar(5),
+    nombre varchar(100),
+    factor decimal(5,2),
+    primary key (id_proceso, codigo)
+);
 
 create table grupo_comunas (
     id_proceso mediumint not null default -1,

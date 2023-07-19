@@ -18,8 +18,9 @@ begin
     declare l_usa_datos_catastro int;
     declare l_usa_parametros_terreno int;
     declare l_calcula_factor_frente_fondo int;
+    declare l_calcula_factor_rebaja_camino int;
+    declare l_calcula_montos_exencion int;
     declare l_calcula_contribuciones int;
-    declare l_calcula_cuota_comparacion int;
     declare l_ano_depreciacion int;
     declare l_cod_comuna varchar(5);
     declare l_done int default false;
@@ -47,15 +48,17 @@ begin
            ts.procesa_terreno,
            s.usa_datos_catastro,
            s.calcula_factor_frente_fondo,
+           s.calcula_factor_rebaja_camino,
+           s.calcula_montos_exencion,
            s.calcula_contribuciones,
-           s.calcula_cuota_comparacion,
            s.ano_depreciacion
       into l_procesa_suelo,
            l_procesa_terreno,
            l_usa_datos_catastro,
            l_calcula_factor_frente_fondo,
+           l_calcula_factor_rebaja_camino,
+           l_calcula_montos_exencion,
            l_calcula_contribuciones,
-           l_calcula_cuota_comparacion,
            l_ano_depreciacion
       from av30_proceso.proceso s
       join av30_proceso.eac e
@@ -92,8 +95,10 @@ begin
 
         -- calcula factores de suelo
         if l_procesa_suelo = 1 then
-            call calcula_factor_rebaja_camino(p_id_proceso, l_cod_comuna);
-            call calcula_avaluo_suelo(        p_id_proceso, l_cod_comuna);
+            if l_calcula_factor_rebaja_camino = 1 then
+                call calcula_factor_rebaja_camino(p_id_proceso, l_cod_comuna);
+            end if;
+            call calcula_avaluo_suelo(            p_id_proceso, l_cod_comuna);
         end if;
 
         -- calcula factores de terreno
@@ -134,7 +139,7 @@ begin
         start transaction;
         call inicia_tarea(p_id_proceso, l_cod_comuna, 'reav_procesa, calculo avaluo predios comuna');
 
-        call calcula_avaluo_lineas(p_id_proceso, l_cod_comuna);
+        call calcula_avaluo_lineas(p_id_proceso, l_procesa_suelo, l_procesa_terreno, l_cod_comuna);
         call calcula_avaluo_bc(    p_id_proceso, l_cod_comuna);
         call calcula_avaluo_partes(p_id_proceso, l_cod_comuna);
         call calcula_avaluo_total( p_id_proceso, l_cod_comuna);
@@ -144,13 +149,18 @@ begin
     end loop;
     close l_cur_comuna;
 
-    /*
-    -- calcula montos proyectados
-    start transaction;
-    call calcula_avaluo_proyectado(p_id_proceso);
-    commit;
-    */
-    
+    -- calculo de montos exento y de cambio de tasa
+    if l_calcula_montos_exencion = 1 then
+        start transaction;
+        call calcula_montos_exencion(p_id_proceso);
+        commit;
+    end if;
+
+    -- se registran las tasas por comuna y destino
+    -- (debe hacerse despues del calculo de montos de exencion,
+    -- que modifica los puntos de cambio de tasa)
+    call registra_tasas(p_id_proceso);
+
     -- calculo de avaluo exento y contribuciones por comuna
     set l_done := false;
     open l_cur_comuna;
@@ -172,12 +182,13 @@ begin
         call inicia_tarea(p_id_proceso, l_cod_comuna, 'reav_procesa, calculo contribuciones comuna');
 
         -- calcula avaluo exento predios
-        call calcula_exencion_factor( p_id_proceso, l_cod_comuna);
-        call calcula_exencion_comuna( p_id_proceso, l_cod_comuna);
-        call calcula_exencion_destino(p_id_proceso, l_cod_comuna);
-        call calcula_exencion_partes( p_id_proceso, l_cod_comuna);
-        call calcula_exencion_plena(  p_id_proceso, l_cod_comuna);
-        call calcula_avaluo_exento(   p_id_proceso, l_cod_comuna);
+        call calcula_exencion_linea(     p_id_proceso, l_cod_comuna);
+        call calcula_exencion_comuna(    p_id_proceso, l_cod_comuna);
+        call calcula_exencion_destino(   p_id_proceso, l_cod_comuna);
+        call calcula_exencion_factor(    p_id_proceso, l_cod_comuna);
+        call calcula_exencion_partes(    p_id_proceso, l_cod_comuna);
+        call calcula_exencion_plena(     p_id_proceso, l_cod_comuna);
+        call calcula_avaluo_exento(      p_id_proceso, l_cod_comuna);
 
         -- calcula contribuciones
         if l_calcula_contribuciones = 1 then
@@ -186,12 +197,17 @@ begin
             call calcula_cuota_semestral(p_id_proceso, l_cod_comuna);
         end if;
 
-/*
         -- completa informacion de predios para reportes SAS
+        
+        -- por ahora insert, TODO: cambiar para que al comienzo haya un insert general
+        -- en av30_simulacion_ext.predio, y luego haya update con las diferentes caracteristicas
+        -- (se aparta de modelo funcional - solo inserts -, pero solo para generar datos para SAS)
+        call registra_sim_predios_ext(       p_id_proceso, l_cod_comuna);
+        /*
         call registra_ah_predios_comuna(         p_id_proceso, l_cod_comuna);
         call registra_factores_predios_comuna(   p_id_proceso, l_cod_comuna);
         call registra_bien_comun_predios_comuna( p_id_proceso, l_cod_comuna);
-*/
+        */
 
         call cierra_tarea(p_id_proceso, l_cod_comuna, 'reav_procesa, calculo contribuciones comuna');
         commit;

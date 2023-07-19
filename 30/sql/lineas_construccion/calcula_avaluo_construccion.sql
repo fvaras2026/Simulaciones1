@@ -89,11 +89,23 @@ begin
            lin.factor_guia_comercial,
            lic.factor_otros,
 
-           case when s.tipo_moneda_terreno = 'UF' then cal.valor_uf * s.monto_uf else cal.valor_pesos end
-               * coalesce(s.factor_construccion, 1)
-             as valor_unitario
+           -- version que replica calculo informatica (incluye ajuste en este punto, es raro)
+           -- round(round(
+           --     case when s.tipo_moneda_construccion = 'UF' then cal.valor_uf * s.monto_uf else cal.valor_pesos end
+           --     * coalesce(s.factor_construccion, 1))
+           --   * coalesce(cam.factor_actualizacion, 1)    -- ajuste hacia adelante
+           --   / coalesce(camd.factor_actualizacion, 1))  -- ajuste hacia atras
+           -- as valor_unitario
+
+           round(
+               case when s.tipo_moneda_construccion = 'UF' then cal.valor_uf * s.monto_uf else cal.valor_pesos end
+             * coalesce(cam.factor_actualizacion, 1)    -- ajuste hacia adelante
+             / coalesce(camd.factor_actualizacion, 1))  -- ajuste hacia atras
+           as valor_unitario
 
       from av30_proceso.proceso s
+      join av30_proceso.eac e
+            on e.eac = s.eac  
       join av30_simulacion.linea lin
             on lin.id_proceso = s.id
            and lin.tipo_construccion = 1
@@ -108,9 +120,7 @@ begin
            and pre.cod_comuna = p_cod_comuna 
 
       join av30_param_construccion.calidad cal
-            on cal.id_proceso = p_id_proceso
-           -- por ahora la calidad se toma desde catastro,
-           -- en adelante podria ser desde parametros (linea) 
+            on cal.id_proceso = s.id
            and cal.cod_clase = lic.cod_clase
            and cal.calidad = lic.calidad
 
@@ -120,6 +130,14 @@ begin
            and fde.tipo = lin.tipo
            and fde.num_linea = lin.num_linea
            and fde.cod_factor = 'DEPRE'
+
+      -- actualizacion valor UF a moneda EAC
+      left join av30_general.cambio_moneda cam
+            on cam.moneda1 = s.moneda_construccion
+           and cam.moneda2 = e.moneda
+      left join av30_general.cambio_moneda camd -- ajuste hacia atras
+            on camd.moneda1 = e.moneda
+           and camd.moneda2 = s.moneda_construccion
 
      where s.id = p_id_proceso;
 
@@ -132,8 +150,9 @@ begin
 
            -- avaluo
            valor_unitario,
-           avaluo_calc,
-           factor_actualizacion)
+           -- avaluo_calc,
+           factor_actualizacion, -- ojo, el valor unitario ya incluye esta actualizacion
+           avaluo)
 
     select s.id,
            lin.rol,
@@ -143,22 +162,17 @@ begin
 
            -- avaluo
            lco.valor_unitario,
-           -- TODO: revisar truncate, no es consistente con avaluo terreno!
-           truncate(
-               lco.valor_unitario
+           coalesce(cam.factor_actualizacion, 1)     -- ajuste hacia adelante
+           / coalesce(camd.factor_actualizacion, 1), -- ajuste hacia atras
+
+           lco.valor_unitario
                * lic.superficie 
                * coalesce(lco.factor_comuna, 1)
                * coalesce(lco.factor_condicion, 1)
                * coalesce(lco.factor_corrector_comercial, 1)
                * coalesce(lco.factor_depreciacion, 1)
                * coalesce(lco.factor_guia_comercial, 1)
-               * coalesce(lco.factor_otros, 1),
-               0) as avaluo_calc,
-
-           case when camd.factor_actualizacion is not null 
-                then 1 / camd.factor_actualizacion  -- ajuste hacia atras
-                else cam.factor_actualizacion       -- ajuste hacia adelante
-	       end as factor_actualizacion
+               * coalesce(lco.factor_otros, 1)
 
       from av30_proceso.proceso s
       join av30_proceso.eac e
@@ -182,14 +196,12 @@ begin
 
             -- actualizacion valor UF a moneda EAC
       left join av30_general.cambio_moneda cam
-            on s.tipo_moneda_terreno = 'UF' 
-           and cam.moneda1 = s.semestre_uf
+            on cam.moneda1 = s.moneda_construccion
            and cam.moneda2 = e.moneda
       left join av30_general.cambio_moneda camd -- ajuste hacia atras
-            on s.tipo_moneda_terreno = 'UF' 
-           and camd.moneda1 = e.moneda
-           and camd.moneda2 = s.semestre_uf
-           
+            on camd.moneda1 = e.moneda
+           and camd.moneda2 = s.moneda_construccion
+
      where s.id = p_id_proceso;
 
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_avaluo_construccion');

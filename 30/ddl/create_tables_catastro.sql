@@ -9,7 +9,7 @@ drop table if exists av30_catastro.predio cascade;
 
 -- create tables
 
-create table bien_comun (
+create table av30_catastro.bien_comun (
     id_proceso mediumint not null,
     rol_predio varchar(15) not null,
     rol_bien_comun varchar(15) not null,
@@ -17,20 +17,20 @@ create table bien_comun (
     primary key (id_proceso, rol_predio, rol_bien_comun)
 );
 
-alter table bien_comun add index idx_biecmn_predio(id_proceso, rol_predio);
+alter table av30_catastro.bien_comun add index idx_biecmn_predio(id_proceso, rol_predio);
 
-create table giro (
+create table av30_catastro.giro (
     id_proceso mediumint not null,
     rol varchar(15) not null,        -- rol cnp
 
     avaluo decimal(20,0) not null,
     avaluo_exento decimal(20,0) not null,
-    cuota_sin_alza_gradual decimal(20,0) not null,
+    cuota_sin_alza_gradual decimal(20,0),
 
     primary key (id_proceso, rol)
 );
 
-create table cuota (
+create table av30_catastro.cuota (
     id_proceso mediumint not null,
     rol varchar(15) not null,        -- rol cnp
     num_cuota mediumint not null,
@@ -43,7 +43,7 @@ create table cuota (
     primary key (id_proceso, rol, num_cuota)
 );
 
-create table linea (
+create table av30_catastro.linea (
     id_proceso mediumint not null,
     rol varchar(15) not null,        -- rol cnp
     tipo varchar(5) not null comment 'CO (construccion), TA (terreno agricola), TN (terreno no agricola)',
@@ -51,6 +51,7 @@ create table linea (
     cod_destino_predio varchar(5),
     cod_destino varchar(5),
     superficie decimal(11,2),
+    cod_exencion varchar(5),
 
     -- datos linea construccion    
     ano_construccion decimal(4,0),
@@ -58,11 +59,8 @@ create table linea (
     calidad decimal(2,0),
     numero_piso decimal(3,0), -- parece no estar usandose
     cod_condicion varchar(5),
-    factor_otros decimal(6,2),
 
     -- datos linea suelo
-    tipo_camino varchar(5),
-    distancia_camino decimal(6,2),
     sector varchar(3),
     -- cod_clase varchar(5), -- definido para linea construcion
 
@@ -72,10 +70,32 @@ create table linea (
     fondo_ext decimal(9,0),
     cod_excepcion varchar(5),
     
+    -- factores terreno
+    factor_altura decimal(5,2),
+    factor_ah decimal(5,2),
+    factor_corrector_terreno decimal(5,2),
+    factor_excepcion decimal(5,2),
+    factor_frente_fondo decimal(5,2),
+    factor_guia_terreno decimal(5,2),
+    factor_superficie decimal(5,2),
+
+    -- factores suelo
+    factor_rebaja_camino decimal(5,2),
+
+    -- factores construccion
+    factor_comuna decimal(5,2),
+    factor_condicion decimal(5,2),
+    factor_corrector_comercial decimal(6,2),
+    factor_depreciacion decimal(6,3),
+    factor_guia_comercial decimal(6,2),
+    factor_otros decimal(6,2),
+
+    avaluo decimal(20,0),
+    
     primary key (id_proceso, rol, tipo, num_linea)
 );
 
-alter table linea
+alter table av30_catastro.linea
     add cod_comuna_cnp varchar(5) as (substr(rol, 1, 5)),
     add manzana_cnp varchar(5) as (substr(rol, 6, 5)),
     add num_predio_cnp varchar(5) as (substr(rol, 11, 5)),
@@ -90,16 +110,15 @@ alter table linea
     add fondo decimal(9,0) as (coalesce(fondo_ext, fondo_calc)),
     add cuoc_frente_fondo decimal(8,3) as (case when tipo in ('TA', 'TN') and fondo > 0 then frente / fondo else 0 end);
 
-alter table linea add index idx_lin_cmncnp(id_proceso, cod_comuna_cnp);
+alter table av30_catastro.linea add index idx_lin_cmncnp(id_proceso, cod_comuna_cnp);
 
-create table predio (
+create table av30_catastro.predio (
     id_proceso mediumint not null,
     rol varchar(15) not null,        -- rol cnp
     cod_comuna varchar(5) not null,  -- comuna actual
     manzana varchar(5) not null,     -- manzana actual
     num_predio varchar(5) not null,  -- predio actual
     rol_padre varchar(15),
-    num_partes mediumint,
     direccion varchar(100),
     propietario varchar(100),
     direccion_postal varchar(100),
@@ -110,7 +129,8 @@ create table predio (
     eac_base varchar(10) not null,
     tipo varchar(5) not null, -- tipo in ('BC','PA','PL','RI','RP')) comment 'BC (bien comun), RI (rol individual, sin subdivision), RP (rol padre: rol con subdivision logica), PA (parte de una subdivision logica), PL (pozo lastrero)',
     tipo_sne varchar(5),
-    tipo_camino varchar(25),
+    tipo_camino varchar(5),
+    distancia_a_camino decimal(10,2),
     tiene_bien_comun decimal(1),
     cod_destino varchar(5) not null,
     cod_ubicacion varchar(5) check (cod_ubicacion is null or cod_ubicacion in ('E','R','U')) comment 'R (rural), U (urbana), E (extension urbana)',
@@ -123,13 +143,25 @@ create table predio (
     ano_vigencia_hasta decimal(4,0),
     piso_maximo decimal(3,0),
     otro varchar(4),
-    
+
+    /* no corresponde a catastro, factor exencion elegido depende de EAC, por vencimiento
+    cod_exencion varchar(5),
+    ano_exencion decimal(4,0),
+    factor_exencion decimal(10,6)
+    */
+
     -- datos de avaluo para catastro
     avaluo_terreno decimal(20,0),
     avaluo_construccion decimal(20,0),
     avaluo_global decimal(20,0),
+    avaluo_agroindustrial decimal(20,0),
+    avaluo_casa_patronal decimal(20,0),
+    avaluo_obras_complementarias decimal(20,0),
+    avaluo_redondeo decimal(20,0),
     avaluo decimal(20,0),
-    avaluo_exento decimal(20,0),
+    avaluo_exento_dw decimal(20,0),       -- avaluo exento registrado en DW
+    moneda_avaluo_exento_dw decimal(5,0), -- moneda en que esta expresado el avaluo exento en DW
+    avaluo_exento decimal(20,0),          -- avaluo exento estandarizado a moneda EAC
 
     anulacion_sobretasa varchar(5),
     tipo_abandono varchar(5),
@@ -140,7 +172,7 @@ create table predio (
 );
 
 /*
-alter table predio
+alter table av30_catastro.predio
     drop column cod_comuna_cnp,
     drop column manzana_cnp,
     drop column num_predio_cnp,
@@ -154,7 +186,7 @@ alter table predio
 ;
 */
 
-alter table predio
+alter table av30_catastro.predio
     add cod_comuna_cnp varchar(5) as (substr(rol, 1, 5)),
     add manzana_cnp varchar(5) as (substr(rol, 6, 5)),
     add num_predio_cnp varchar(5) as (substr(rol, 11, 5)),
@@ -165,20 +197,25 @@ alter table predio
     add es_sne decimal(1,0) as (case when tipo_sne in ('PA', 'PL', 'SNE') then 1 else 0 end)
 ;
 
-alter table predio add index idx_prd_cmn(id_proceso, cod_comuna);
-alter table predio add index idx_prd_mnz(id_proceso, cod_comuna, manzana);
-alter table predio add index idx_prd_padre(id_proceso, rol_padre);
-alter table predio add index idx_prd_rolact(id_proceso, rol_actual);
-alter table predio add index idx_prd_cmncnp(id_proceso, cod_comuna_cnp);
-alter table predio add index idx_prd_tipcmn(id_proceso, tipo, cod_comuna_cnp);
+alter table av30_catastro.predio add index idx_prd_cmn(id_proceso, cod_comuna);
+alter table av30_catastro.predio add index idx_prd_mnz(id_proceso, cod_comuna, manzana);
+alter table av30_catastro.predio add index idx_prd_padre(id_proceso, rol_padre);
+alter table av30_catastro.predio add index idx_prd_rolact(id_proceso, rol_actual);
+alter table av30_catastro.predio add index idx_prd_cmncnp(id_proceso, cod_comuna_cnp);
+alter table av30_catastro.predio add index idx_prd_tipcmn(id_proceso, tipo, cod_comuna_cnp);
 -- tal vez se pueda eliminar idx_prd_cmncnp, no me queda claro que se este usando
 
-create table predio_exencion (
+-- necesario para queries que van a eac_base, para obtener el IPC (por ej, calcula_cuota_base)
+alter table av30_catastro.predio add index idx_prd_eab(eac_base);
+
+create table av30_catastro.predio_exencion (
     id_proceso mediumint not null,
     rol varchar(15) not null,        -- rol cnp
+    numero mediumint not null,
     cod_exencion varchar(5),
     ano_exencion decimal(4,0),
-    factor_exencion decimal(10,6)
+    factor_exencion decimal(10,6),
+    primary key (id_proceso, rol, numero)
 );
 
-alter table predio_exencion add index idx_pex(id_proceso, rol);
+alter table av30_catastro.predio_exencion add index idx_pex(id_proceso, rol);

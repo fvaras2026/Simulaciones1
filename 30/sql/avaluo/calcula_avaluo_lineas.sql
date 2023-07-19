@@ -14,12 +14,26 @@ modifies sql data
 proc_label:
 begin
     declare l_cod_comuna varchar(5);
+    declare l_procesa_suelo int;
+    declare l_procesa_terreno int;
     declare l_done int default false;
     declare l_cur_comuna cursor for
      select codigo
        from av30_general.comuna
       order by 1;
     declare continue handler for not found set l_done = true;
+
+    select ts.procesa_suelo,
+           ts.procesa_terreno
+      into l_procesa_suelo,
+           l_procesa_terreno
+      from av30_proceso.proceso s
+      join av30_proceso.eac e
+            on e.eac = s.eac
+      join av30_proceso.tipo_serie ts
+            on ts.codigo = e.serie
+           and ts.detalle = coalesce(e.detalle, '')
+     where s.id = p_id_proceso;
 
     open l_cur_comuna;
     read_loop: loop
@@ -28,7 +42,7 @@ begin
             leave read_loop;
         end if;
 
-        call calcula_avaluo_lineas(p_id_proceso, l_cod_comuna);
+        call calcula_avaluo_lineas(p_id_proceso, l_procesa_suelo, l_procesa_terreno, l_cod_comuna);
         commit;
     end loop;
     
@@ -40,6 +54,8 @@ create
 -- definer = jnavarro 
 procedure calcula_avaluo_lineas(
     p_id_proceso int,
+    p_procesa_suelo int,
+    p_procesa_terreno int,
     p_cod_comuna varchar(5)
 ) modifies sql data
 proc_label:
@@ -64,30 +80,56 @@ begin
            id_proceso,
            rol,
            tipo,
-           num_lineas_suelo,
-           num_lineas_terreno,
-           num_lineas_construccion,
-           avaluo_suelo,
            avaluo_terreno,
-           avaluo_construccion)
-    select p.id_proceso,
+           avaluo_construccion_patronal,
+           avaluo_construccion_no_patronal)
+    select t.id_proceso,
+           t.rol,
+           t.tipo,
+           -- TODO: revisar, factor rebaja camino se aplica sobre el total de las lineas,
+           --       y las exenciones a las lineas se aplican sobre cada linea (eso esta
+           --       bien, las lineas podrian tener exenciones diferentes), lo que se traduce
+           --       en posibles incompatibilidades por aproximacion: en predio 164040013400015,
+           --       el avaluo exento resulto mayor (en $ 2) que el avaluo total.
+           --       Por ahora corregire haciendo que el avaluo exento no pueda superar el total,
+           --       pero esto no corrige el posible error al reves (que el exento resulte inferior
+           --       al total en $ 2).
+           --       El ideal seria que el factor de rebaja de camino se aplicara sobre cada linea
+           --       y se redondeara sobre cada linea, de modo que el avaluo exento sobre la linea
+           --       se aplicara correctamente.
+           t.av_terreno * coalesce(frc.factor, 1),
+           t.av_const_pat,
+           t.av_const_no_pat
+      from (
+    select s.id as id_proceso,
            p.rol,
            p.tipo,
-           coalesce(sum(case when l.tipo_suelo        = 1 then 1 else 0 end), 0) num_lineas_suelo,
-           coalesce(sum(case when l.tipo_terreno      = 1 then 1 else 0 end), 0) num_lineas_terreno,
-           coalesce(sum(case when l.tipo_construccion = 1 then 1 else 0 end), 0) num_lineas_construccion,
-           coalesce(sum(case when l.tipo_suelo        = 1 then l.avaluo else 0 end), 0) avaluo_suelo,
-           coalesce(sum(case when l.tipo_terreno      = 1 then l.avaluo else 0 end), 0) avaluo_terreno,
-           coalesce(sum(case when l.tipo_construccion = 1 then l.avaluo else 0 end), 0) avaluo_construccion
-      from av30_simulacion.predio p 
-      join av30_simulacion.linea_avaluo l
-            on l.id_proceso = p.id_proceso
+           coalesce(sum(case when l.tipo_terreno = 1 then a.avaluo else 0 end), 0) av_terreno,
+           coalesce(sum(case when l.tipo_construccion = 1 and l.cod_destino = 'P' then a.avaluo else 0 end), 0) av_const_pat,
+           coalesce(sum(case when l.tipo_construccion = 1 and coalesce(l.cod_destino, '-') <> 'P' then a.avaluo else 0 end), 0) av_const_no_pat
+      from av30_proceso.proceso s
+      join av30_catastro.predio p
+            on p.id_proceso = s.id_catastro
+           and p.cod_comuna = p_cod_comuna
+      join av30_simulacion.predio ps
+            on ps.id_proceso = s.id
+           and ps.rol = p.rol
+      join av30_catastro.linea l
+            on l.id_proceso = s.id_catastro
            and l.rol = p.rol
-     where p.id_proceso = p_id_proceso
-       and p.cod_comuna = p_cod_comuna
-     group by p.id_proceso,
+      join av30_simulacion.linea_avaluo a
+            on a.id_proceso = s.id
+           and a.rol = p.rol
+           and a.tipo = l.tipo
+           and a.num_linea = l.num_linea
+     where s.id = p_id_proceso
+     group by s.id,
            p.rol,
-           p.tipo;
+           p.tipo) t
+      left join av30_simulacion.predio_factor frc
+            on frc.id_proceso = t.id_proceso
+           and frc.rol = t.rol
+           and frc.cod_factor = 'RECAM';
 
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_avaluo_lineas');
 end;

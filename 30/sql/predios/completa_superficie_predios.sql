@@ -1,0 +1,35 @@
+use avaluo30;
+
+delimiter ;
+drop procedure if exists completa_superficie_predios;
+
+delimiter //
+create 
+-- definer = jnavarro 
+procedure completa_superficie_predios(
+    p_id_proceso int
+)
+modifies sql data
+proc_label:
+begin
+    if tarea_cerrada(p_id_proceso, '0', 'completa_superficie_predios') then
+        leave proc_label;
+    end if;
+
+    call inicia_tarea(p_id_proceso, '0', 'completa_superficie_predios');
+
+    -- para predios con superficie null
+    update av30_catastro.predio p
+       set p.superficie = (select coalesce(sum(l.superficie), 0)
+                             from av30_catastro.linea l
+                            where l.id_proceso = p_id_proceso
+                              and l.rol = p.rol
+                              and l.tipo_terreno = 1)
+     where p.id_proceso = p_id_proceso
+       and p.superficie is null;
+ 
+    call cierra_tarea(p_id_proceso, '0', 'completa_superficie_predios');
+end;
+//
+
+delimiter ;

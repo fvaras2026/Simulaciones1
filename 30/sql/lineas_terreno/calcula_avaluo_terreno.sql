@@ -130,8 +130,9 @@ begin
 
            -- avaluo
            valor_unitario,
-           avaluo_calc,
-           factor_actualizacion)
+           -- avaluo_calc,
+           factor_actualizacion,
+           avaluo)
 
     select s.id,
            lin.rol,
@@ -141,15 +142,15 @@ begin
 
            -- avaluo
            lit.valor_unitario,
-           lit.valor_unitario
-           * lic.superficie 
-           * coalesce(lit.factor_guia_terreno, 1)
-           * coalesce(lit.factor_corrector_terreno, 1) as avaluo_calc,
-           
-           case when camd.factor_actualizacion is not null 
-                then 1 / camd.factor_actualizacion  -- ajuste hacia atras
-                else cam.factor_actualizacion       -- ajuste hacia adelante
-	       end as factor_actualizacion
+           coalesce(cam.factor_actualizacion, 1)     -- ajuste hacia adelante
+           / coalesce(camd.factor_actualizacion, 1), -- ajuste hacia atras
+           round(
+               lit.valor_unitario
+               * case when s.tipo_moneda_terreno = 'UF' then s.monto_uf else 1 end
+               * lic.superficie 
+               * coalesce(lit.factor_guia_terreno, 1)
+               * coalesce(lit.factor_corrector_terreno, 1)
+               )
 
       from av30_proceso.proceso s
       join av30_proceso.eac e
@@ -177,13 +178,11 @@ begin
 
             -- actualizacion valor UF a moneda EAC
       left join av30_general.cambio_moneda cam
-            on s.tipo_moneda_terreno = 'UF' 
-           and cam.moneda1 = s.semestre_uf
+            on cam.moneda1 = s.moneda_terreno
            and cam.moneda2 = e.moneda
       left join av30_general.cambio_moneda camd -- ajuste hacia atras
-            on s.tipo_moneda_terreno = 'UF' 
-           and camd.moneda1 = e.moneda
-           and camd.moneda2 = s.semestre_uf
+            on camd.moneda1 = e.moneda
+           and camd.moneda2 = s.moneda_terreno
            
      where s.id = p_id_proceso;
 

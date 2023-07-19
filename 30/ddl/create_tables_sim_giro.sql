@@ -9,7 +9,7 @@ drop table if exists av30_simulacion.cuota_semestral cascade;
 
 -- create tables
 
-create table cuota_base (
+create table av30_simulacion.cuota_base (
     -- valores ajustados a la moneda de giro
 
     id_proceso mediumint not null,
@@ -19,7 +19,7 @@ create table cuota_base (
     avaluo_anterior decimal(20,0),
     avaluo_exento_anterior decimal(20,0),
     cuota_comparacion decimal(20,0),
-    cuota_base decimal(20,0) not null,    
+    cuota_base_calc decimal(20,0) not null,    
     avaluo decimal(20,0) not null,
     avaluo_exento decimal(20,0) not null,
 
@@ -28,10 +28,12 @@ create table cuota_base (
     piso_avaluo_tasa2 decimal(20,0),
     tasa2 decimal(5,3),
 
+    cuota_base decimal(20,0) as (case when es_futuro = 0 then cuota_base_calc else 0 end),
+
     primary key (id_proceso, rol)
 );
 
-create table cuota_sag (
+create table av30_simulacion.cuota_sag (
     id_proceso mediumint not null,
     rol varchar(15) not null,        -- rol cnp
 
@@ -54,7 +56,7 @@ create table cuota_sag (
     primary key (id_proceso, rol)
 );
 
-create table cuota_semestral (
+create table av30_simulacion.cuota_semestral (
     id_proceso mediumint not null,
     rol varchar(15) not null,
     es_futuro decimal(1,0) not null,

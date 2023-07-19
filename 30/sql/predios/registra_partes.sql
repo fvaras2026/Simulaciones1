@@ -74,7 +74,7 @@ begin
                and pa.cod_comuna = p_cod_comuna
              group by pa.rol_padre) t
             on t.rol = p.rol
-	   set p.num_partes = t.cnt,
+	   set -- p.num_partes = t.cnt,
 	       p.superficie_partes = t.superficie
      where p.id_proceso = p_id_proceso
        and p.cod_comuna = p_cod_comuna

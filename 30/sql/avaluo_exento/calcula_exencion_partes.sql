@@ -58,7 +58,7 @@ begin
 
     select s.id,
            p.rol,
-           sum(e.avaluo),
+           sum(a.avaluo),
            sum(e.avaluo_exento)
       from av30_proceso.proceso s
       join av30_catastro.predio p
@@ -69,6 +69,9 @@ begin
             on pa.id_proceso = s.id_catastro
            and pa.tipo = 'PA'
            and pa.rol_padre = p.rol
+      join av30_simulacion.predio_avaluo a
+            on a.id_proceso = s.id
+           and a.rol = pa.rol
       join av30_simulacion.predio_exencion_factor e
             on e.id_proceso = s.id
            and e.rol = pa.rol

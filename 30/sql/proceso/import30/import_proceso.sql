@@ -6,6 +6,7 @@ insert into av30_proceso.proceso(
     eac,
     tipo,
     tipo_simulacion,
+    es_simulacion0,
     es_final,
     descripcion,
     fecha_proceso,
@@ -19,13 +20,14 @@ insert into av30_proceso.proceso(
     exencion_plenos_derechos,
     tipo_moneda_construccion,
     tipo_moneda_terreno,
-    semestre_uf,
+    moneda_construccion,
+    moneda_terreno,
+    moneda_simulacion,
     monto_uf,
-    moneda_giro,
     usa_datos_catastro,
     calcula_factor_frente_fondo,
-    calcula_contribuciones,
-    calcula_cuota_comparacion)
+    -- calcula_cuota_comparacion,
+    calcula_contribuciones)
  
 select 
     id,
@@ -35,6 +37,7 @@ select
     eac,
     tipo,
     tipo_simulacion,
+    0,
     es_final,
     descripcion,
     fecha_proceso,
@@ -49,10 +52,11 @@ select
     tipo_moneda_construccion,
     tipo_moneda_terreno,
     semestre_uf,
+    semestre_uf,
+    moneda_simulacion,
     monto_uf,
-    moneda_giro,
     usa_datos_catastro,
     calcula_factor_frente_fondo,
-    calcula_contribuciones,
-    calcula_cuota_comparacion
+    -- calcula_cuota_comparacion,
+    calcula_contribuciones
   from avaluo30._proceso;
