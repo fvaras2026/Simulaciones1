@@ -12,6 +12,31 @@ drop view if exists avaluo30.v_ultima_simulacion cascade;
 drop view if exists avaluo30.v_ultimo_catastro cascade;
 
 
+-- TODO: mover los create table a archivo de creacion de tablas!
+
+create table avaluo30.ultima_simulacion (
+    id_proceso mediumint not null,
+    primary key (id_proceso)
+);
+
+create table avaluo30.proceso_export (
+    id_proceso mediumint not null,
+    primary key (id_proceso)
+);
+
+create table avaluo30.tarea
+(
+    id int not null auto_increment,
+    id_proceso mediumint not null,
+    cod_comuna varchar(5) not null,
+    tarea varchar(500) not null,
+    inicio datetime(3) not null,
+    fin datetime(3),
+    duracion int as (round(timestampdiff(microsecond, inicio, fin) / 1000)),
+    primary key (id),
+    unique (id_proceso, cod_comuna, tarea)
+);
+
 create view avaluo30.v_ultima_simulacion as
 select s.* 
   from av30_proceso.proceso s 
@@ -253,8 +278,8 @@ select s.id,
        s.moneda_construccion, 
        s.factor_terreno, 
        s.factor_construccion, 
-       s.avaluo_vigente,
-       s.avaluo_simulado,
+       -- s.avaluo_vigente,
+       -- s.avaluo_simulado,
        t.avaluo1,
        t.tasa1;
 

@@ -14,7 +14,7 @@ drop table if exists av30_param_construccion.piso_comuna cascade;
 
 -- create tables
 
-create table calidad (
+create table av30_param_construccion.calidad (
     id_proceso mediumint not null default -1,
     cod_clase varchar(5) not null,
     calidad decimal(2,0) not null,
@@ -24,7 +24,7 @@ create table calidad (
     primary key (id_proceso, cod_clase, calidad)
 );
 
-create table calidad_linea (
+create table av30_param_construccion.calidad_linea (
     id_proceso mediumint not null default -1,
     cod_comuna varchar(5),
     manzana varchar(5),
@@ -41,9 +41,9 @@ create table calidad_linea (
     unique (id_proceso, _cod_comuna, _manzana, _rol, _num_linea)
 );
 
-alter table calidad_linea add index idx_calin_lin(id_proceso, rol, num_linea);
+alter table av30_param_construccion.calidad_linea add index idx_calin_lin(id_proceso, rol, num_linea);
 
-create table clase (
+create table av30_param_construccion.clase (
     id_proceso mediumint not null default -1,
     cod_clase varchar(5) not null,
     tipo varchar(1) not null check (tipo in ('C','S')) comment 'C (construccion), S (suelo)',
@@ -53,16 +53,16 @@ create table clase (
     primary key (id_proceso, cod_clase)
 );
 
-alter table clase add index idx_clas_sim(id_proceso);
+alter table av30_param_construccion.clase add index idx_clas_sim(id_proceso);
 
-create table comuna_grupo_comunas (
+create table av30_param_construccion.comuna_grupo_comunas (
     id_proceso mediumint not null default -1,
     cod_comuna varchar(5) not null,
     cod_grupo_comunas varchar(5) not null,
     primary key (id_proceso, cod_comuna)
 );
 
-create table factor_comercial (
+create table av30_param_construccion.factor_comercial (
     id_proceso mediumint not null default -1,
     cod_comuna varchar(5),
     manzana varchar(5),
@@ -80,7 +80,7 @@ create table factor_comercial (
     unique (id_proceso, _cod_comuna, _manzana, _rol, _num_linea)
 );
 
-alter table factor_comercial add index idx_fcomrc_lin(id_proceso, rol, num_linea);
+alter table av30_param_construccion.factor_comercial add index idx_fcomrc_lin(id_proceso, rol, num_linea);
 
 create table av30_param_construccion.factor_construccion (
     id_proceso mediumint not null default -1,
@@ -90,14 +90,14 @@ create table av30_param_construccion.factor_construccion (
     primary key (id_proceso, codigo)
 );
 
-create table grupo_comunas (
+create table av30_param_construccion.grupo_comunas (
     id_proceso mediumint not null default -1,
     cod_grupo_comunas varchar(5) not null,
     factor decimal(5,2) not null,
     primary key (id_proceso, cod_grupo_comunas)
 );
 
-create table cambio_clase_calidad (
+create table av30_param_construccion.cambio_clase_calidad (
     eac_origen varchar(10) not null,
     cod_clase_origen varchar(5) not null,
     calidad_origen decimal(2,0) not null,
@@ -107,9 +107,9 @@ create table cambio_clase_calidad (
     primary key (eac_origen, cod_clase_origen, calidad_origen, id_proceso)
 );
 
-alter table cambio_clase_calidad add index idx_cmclca_sim(id_proceso);
+alter table av30_param_construccion.cambio_clase_calidad add index idx_cmclca_sim(id_proceso);
 
-create table piso_comuna (
+create table av30_param_construccion.piso_comuna (
     id_proceso mediumint not null default -1,
     cod_comuna varchar(5) not null,
     piso decimal(3,0) not null,

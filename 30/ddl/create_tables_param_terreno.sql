@@ -12,7 +12,7 @@ drop table if exists av30_param_terreno.frente cascade;
 
 -- create tables
 
-create table area_homogenea (
+create table av30_param_terreno.area_homogenea (
     id_proceso mediumint not null default -1,
     cod_comuna varchar(5) not null,
     cod_ah varchar(6) not null,
@@ -24,7 +24,7 @@ create table area_homogenea (
     primary key (id_proceso, cod_comuna, cod_ah)
 );
 
-create table datos_linea (
+create table av30_param_terreno.datos_linea (
     id_proceso mediumint not null default -1,
     cod_comuna varchar(5),
     manzana varchar(5),
@@ -45,21 +45,21 @@ create table datos_linea (
     unique (id_proceso, _cod_comuna, _manzana, _rol, _num_linea)
 );
 
-alter table datos_linea add index idx_datlit_man(id_proceso, _cod_comuna, _manzana);
+alter table av30_param_terreno.datos_linea add index idx_datlit_man(id_proceso, _cod_comuna, _manzana);
 
-alter table datos_linea add index idx_datlit_rol(id_proceso, rol);
-alter table datos_linea add index idx_datlit_sim(id_proceso);
-alter table datos_linea add index idx_datlit_aho(id_proceso, cod_comuna, cod_ah);
+alter table av30_param_terreno.datos_linea add index idx_datlit_rol(id_proceso, rol);
+alter table av30_param_terreno.datos_linea add index idx_datlit_sim(id_proceso);
+alter table av30_param_terreno.datos_linea add index idx_datlit_aho(id_proceso, cod_comuna, cod_ah);
 
 -- se alimenta de archivo BRSNECOEF
-create table factor_ah (
+create table av30_param_terreno.factor_ah (
     id_proceso mediumint not null default -1,
     cod_ah varchar(6) not null,
     factor decimal(5,2) not null,
     primary key (id_proceso, cod_ah)
 );
 
-create table factor_altura (
+create table av30_param_terreno.factor_altura (
     id_proceso mediumint not null default -1,
     cod_comuna varchar(5) not null,
     cod_ah varchar(6) not null,
@@ -69,7 +69,7 @@ create table factor_altura (
     primary key (id_proceso, cod_comuna, cod_ah, piso_desde)
 );
 
-create table factor_frente_fondo (
+create table av30_param_terreno.factor_frente_fondo (
     id_proceso mediumint not null default -1,
     cuociente_desde decimal(8,3) not null,
     cuociente_hasta decimal(8,3),
@@ -77,7 +77,7 @@ create table factor_frente_fondo (
     primary key (id_proceso, cuociente_desde)
 );
 
-create table factor_superficie (
+create table av30_param_terreno.factor_superficie (
     id_proceso mediumint not null default -1,
     cod_comuna varchar(5) not null,
     cod_ah varchar(6) not null,
@@ -87,7 +87,7 @@ create table factor_superficie (
     primary key (id_proceso, cod_comuna, cod_ah, superficie_desde)
 );
 
-create table frente (
+create table av30_param_terreno.frente (
     id_proceso mediumint not null default -1,
     rol varchar(15) not null,
     num_linea decimal(4,0) not null,
