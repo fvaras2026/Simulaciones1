@@ -7,4 +7,4 @@ select
     id_proceso,
     cod_comuna,
     cod_grupo_comunal
-  from avaluo30._comuna_grupo_comunal;
+  from avaluo20.comuna_grupo_comunal;

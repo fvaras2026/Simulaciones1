@@ -13,4 +13,4 @@ select
     depreciacion,
     max_depreciacion,
     descripcion
-  from avaluo30._clase;
+  from avaluo20.clase;

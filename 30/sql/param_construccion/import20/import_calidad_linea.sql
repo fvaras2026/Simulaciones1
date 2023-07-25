@@ -13,4 +13,4 @@ select
     rol,
     num_linea,
     calidad
-  from avaluo30._calidad_linea;
+  from avaluo20.calidad_linea;

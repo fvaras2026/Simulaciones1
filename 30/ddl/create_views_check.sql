@@ -6,7 +6,7 @@ drop view if exists avaluo30.v_check_sim0 cascade;
 drop view if exists avaluo30.v_check_sim0_construccion cascade;
 drop view if exists avaluo30.v_check_sim0_suelo cascade;
 
-create view v_check_23 as
+create view avaluo30.v_check_23 as
 select a2.id idp2,
        a31.id idp3,
        a2.cnt cnt2,
@@ -54,7 +54,7 @@ select count(*) cnt, sum(c.total) c2
         on c.id_proceso = s.id
        and c.cuota = 2) a32;
 
-create view v_check_sim0_construccion as
+create view avaluo30.v_check_sim0_construccion as
 select round(a.avaluo / l.avaluo, 5) d,
        -- l.cod_condicion,
        count(*)
@@ -75,7 +75,7 @@ select round(a.avaluo / l.avaluo, 5) d,
  -- order by 3 desc;
  order by 2 desc;
 
-create view v_check_sim0_suelo as
+create view avaluo30.v_check_sim0_suelo as
 select round(a.avaluo / l.avaluo, 4) d,
        count(*)
   from avaluo30.v_ultima_simulacion s

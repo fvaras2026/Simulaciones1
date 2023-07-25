@@ -7,4 +7,4 @@ select
     id_proceso,
     cod_grupo_comunal,
     factor
-  from avaluo30._grupo_comunal;
+  from avaluo20.grupo_comunal;

@@ -3,7 +3,7 @@ insert into av30_param_construccion.calidad(
     cod_clase,
     calidad,
     valor_uf,
-    valor_pesos,
+    -- valor_pesos,
     descripcion)
  
 select 
@@ -11,6 +11,6 @@ select
     cod_clase,
     calidad,
     valor_uf,
-    valor_pesos,
+    -- valor_pesos,
     descripcion
-  from avaluo30._calidad;
+  from avaluo20.calidad;

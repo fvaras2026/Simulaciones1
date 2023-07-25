@@ -1,7 +1,7 @@
 truncate table avaluo30.clase_definicion;
 
-load data infile 'import/general/clase_definicion.csv'
-into table avaluo30.clase_definicion
+load data infile 'import/general/clases.csv'
+into table av30_general.clase_definicion
 character set utf8
 fields terminated by ';' optionally enclosed by '"'
 lines terminated by '\n'

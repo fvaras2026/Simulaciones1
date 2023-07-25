@@ -147,7 +147,7 @@ create table av30_stage.predio (
     peac_ind_copropiedad varchar(5),
     peac_rnur_numero decimal(10,0),
     peac_ultima_linea_tierra decimal(4,0),
-    peac_ultima_linea_cons decimal(4,0),
+    peac_ultima_linea_cons varchar(10),
     peac_tipo_exencion varchar(5),
     peac_agno_calculo_exencion decimal(4,0),
     peac_sem_calculo_exencion varchar(1),
