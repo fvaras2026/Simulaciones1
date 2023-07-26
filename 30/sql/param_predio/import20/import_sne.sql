@@ -5,4 +5,4 @@ insert into av30_param_predio.sne(
 select 
     id_proceso,
     rol
-  from avaluo30._sne;
+  from avaluo20.brtmpnosne;
