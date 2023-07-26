@@ -5,4 +5,4 @@ insert into av30_param_giro.sin_sobretasa(
 select 
     id_proceso,
     rol
-  from avaluo30._sin_sobretasa;
+  from avaluo20.brsimsobretasa;

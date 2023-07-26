@@ -11,4 +11,4 @@ select
     contribucion_neta,
     contribucion_adicional,
     contribucion_sobretasa
-  from avaluo30._beneficio_adulto_mayor;
+  from avaluo20.beneficio_adulto_mayor;
