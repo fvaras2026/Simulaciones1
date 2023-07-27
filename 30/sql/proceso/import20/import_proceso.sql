@@ -42,21 +42,25 @@ select
     descripcion,
     fecha_proceso,
     cuota_base_minima,
-    factor_terreno,
-    factor_construccion,
+    factor_linea_terreno,
+    factor_linea_construccion,
     piso_ref,
     ano_depreciacion,
     avaluo_total_anterior,
     avaluo_total,
-    exencion_plenos_derechos,
-    tipo_moneda_construccion,
-    tipo_moneda_terreno,
+    avaluo_no_agricola_exencion_total,
+    moneda_construccion,
+    '',
     semestre_uf,
     semestre_uf,
-    moneda_simulacion,
-    monto_uf,
+    moneda,
+    uf,
     usa_datos_catastro,
     calcula_factor_frente_fondo,
     -- calcula_cuota_comparacion,
     calcula_contribuciones
-  from avaluo30._proceso;
+  from avaluo20.proceso;
+
+update av30_proceso.proceso
+   set tipo_moneda_terreno = '$'
+ where id_proceso = -1;

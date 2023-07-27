@@ -14,7 +14,7 @@ drop table if exists av30_proceso.eac cascade;
 
 create table av30_proceso.tipo_serie (
     codigo varchar(1) not null check (codigo in ('A','N')) comment 'A (agricola), N (no agricola)',
-    detalle varchar(10) not null,
+    detalle varchar(10) not null, -- completa (opcionalmente) la llave: SNE, etc.
     nombre varchar(100),
     num_cuotas mediumint not null, -- # cuotas semestrales
     procesa_suelo decimal(1,0) not null,

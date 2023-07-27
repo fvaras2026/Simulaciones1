@@ -9,4 +9,4 @@ select
     eac_base,
     factor_avaluo_global,
     procesar
-  from avaluo30._eac_base;
+  from avaluo20.eac_base;
