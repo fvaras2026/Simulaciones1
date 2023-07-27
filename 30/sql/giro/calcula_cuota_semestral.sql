@@ -141,7 +141,8 @@ begin
            -- contribucion neta calculada
            case when cb.es_futuro = 1
                 then round(sag.cuota_semestral / 2) * 2
-                else round(least(sag.cuota_semestral, round(cb.cuota_base * 1.25)) / 2) * 2
+                -- else round(least(sag.cuota_semestral, round(cb.cuota_base * 1.25)) / 2) * 2
+                else round(least(sag.cuota_semestral, round(cb.cuota_base * (1 + e.max_incremento_cuota_1))) / 2) * 2
            end,
            
            -- contribucion adicional calculada
@@ -227,7 +228,8 @@ begin
                c.ano_eac,
                c.cuota + 1,
                c.sin_alza_gradual,
-               round(least(round(c.neta_calc * 1.1), c.sin_alza_gradual) / 2) * 2, 
+               -- round(least(round(c.neta_calc * 1.1), c.sin_alza_gradual) / 2) * 2, 
+               round(least(round(c.neta_calc * (1 + e.max_incremento_cuota_n)), c.sin_alza_gradual) / 2) * 2, 
                c.adicional_calc,
                c.sobretasa_calc
           from av30_proceso.proceso s

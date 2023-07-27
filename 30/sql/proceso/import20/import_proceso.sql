@@ -63,4 +63,4 @@ select
 
 update av30_proceso.proceso
    set tipo_moneda_terreno = '$'
- where id_proceso = -1;
+ where id = -1;

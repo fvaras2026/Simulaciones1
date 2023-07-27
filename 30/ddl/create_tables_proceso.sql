@@ -32,6 +32,8 @@ create table av30_proceso.eac (
     descripcion varchar(100),
     moneda decimal(5,0) /* not null */,  -- semestre moneda: 20231, ...
     procesa_solo_sne decimal(1,0) not null default 0,
+    max_incremento_cuota_1 decimal(3,2),
+    max_incremento_cuota_n decimal(3,2),
     primary key (eac)
 );
 
