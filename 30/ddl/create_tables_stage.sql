@@ -241,3 +241,51 @@ create table av30_stage.predio_ext (
 );
 
 alter table av30_stage.predio_ext add index idx_stgprx_rol(rol);
+
+----
+
+create table av30_stage.predio_sim (
+    rol varchar(15),
+    avaluo_terreno decimal(20,0),
+    avaluo_construccion decimal(20,0),
+    avaluo decimal(20,0),
+    avaluo_exento decimal(20,0),
+    primary key(rol)
+);
+
+create table av30_stage.linea_sim (
+    rol varchar(15),
+    tipo varchar(5) not null,
+    num_linea decimal(4,0) not null,
+    superficie decimal(11,2),
+    cod_exencion varchar(5),
+    ano_construccion decimal(4,0),
+    cod_clase varchar(5),
+    calidad decimal(2,0),
+    numero_piso decimal(3,0),
+    cod_condicion varchar(5),
+    sector varchar(3),
+    cod_suelo varchar(5),
+    frente decimal(8,2),
+    fondo decimal(9,0),
+    cod_excepcion varchar(5),
+    -- factores terreno
+    factor_altura decimal(5,2),
+    factor_corrector_terreno decimal(5,2),
+    factor_excepcion decimal(5,2),
+    factor_frente_fondo decimal(5,2),
+    factor_guia_terreno decimal(5,2),
+    factor_superficie decimal(5,2),
+    -- factores suelo
+    factor_rebaja_camino decimal(5,2),
+    -- factores construccion
+    factor_comuna decimal(5,2),
+    factor_condicion decimal(5,2),
+    factor_corrector_comercial decimal(6,2),
+    factor_depreciacion decimal(6,3),
+    factor_guia_comercial decimal(6,2),
+    factor_otros decimal(6,2),
+    avaluo decimal(20,0),
+    primary key (rol, tipo, num_linea)
+);
+
