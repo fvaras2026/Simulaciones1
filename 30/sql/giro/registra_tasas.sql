@@ -1,12 +1,11 @@
-use avaluo30;
-
 delimiter ;
-drop procedure if exists registra_tasas;
+
+drop procedure if exists avaluo30.registra_tasas;
 
 delimiter //
 create 
 -- definer = jnavarro 
-procedure registra_tasas(
+procedure avaluo30.registra_tasas(
     p_id_proceso int
 ) modifies sql data
 proc_label:

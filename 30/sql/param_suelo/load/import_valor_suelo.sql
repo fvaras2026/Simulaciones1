@@ -11,11 +11,12 @@ lines terminated by '\n'
 ignore 1 rows
 (
     @cod_comuna,
-    sector, -- TODO: eliminar ceros por la izquierda!
+    @sector,
     @clase,
     valor
 )
 set cod_comuna = lpad(@cod_comuna, 5, '0'),
+    sector = cast(cast(@sector as unsigned) as char),
     clase = trim(@clase)
 ;
 commit;
