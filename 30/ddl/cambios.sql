@@ -108,4 +108,11 @@ update av30_proceso.proceso s
 update av30_param_suelo.valor_suelo
    set valor = 2 * valor
  where id_proceso = -1;
- 
+
+-- faltaba este valr 
+insert into av30_param_construccion.calidad(
+       id_proceso,
+       cod_clase,
+       calidad,
+       valor_pesos)
+values (-1, 'SC', 0, 31746);
