@@ -5,7 +5,7 @@ delete
 load data infile 'import/param/suelo/rebaja_camino.csv'
 into table av30_param_suelo.rebaja_camino
 character set utf8
-fields terminated by ';'
+fields terminated by ','
 lines terminated by '\n'
 ignore 1 rows
 (

@@ -66,12 +66,8 @@ begin
            'RECAM',
            round(1 - rca.porcentaje_deduccion / 100, 2)
       from av30_proceso.proceso s
-      -- join av30_simulacion.linea lin
-      --       on lin.id_proceso = s.id
-      --      and lin.tipo_terreno = 1
       join av30_catastro.predio p
             on p.id_proceso = s.id_catastro
-      --      and pre.rol = lin.rol
            and p.cod_comuna = p_cod_comuna 
       join av30_param_suelo.tipo_camino_map tcm
             on tcm.codigo1 = p.tipo_camino
@@ -94,17 +90,11 @@ begin
            factor_calc)
     select s.id,
            p.rol,
-           -- lin.tipo,
-           -- lin.num_linea,
            'RECAM',
            round(1 - rca.porcentaje_deduccion / 100, 2)
       from av30_proceso.proceso s
-      -- join av30_simulacion.linea lin
-      --       on lin.id_proceso = s.id
-      --      and lin.tipo_terreno = 1
       join av30_catastro.predio p
             on p.id_proceso = s.id_catastro
-      --      and p.rol = lin.rol
            and p.cod_comuna = p_cod_comuna 
       join av30_param_suelo.tipo_camino_map tcm
             on tcm.codigo1 = p.tipo_camino
