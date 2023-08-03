@@ -64,8 +64,8 @@ begin
            a.avaluo,
            t.cod_comuna,
            t.cod_destino,
-           t.tasa,
-           case when t.avaluo_hasta is null then a.avaluo else least(a.avaluo, t.avaluo_hasta) end as avaluo_exento
+           0 as tasa,
+           case when t.avaluo1 is null then a.avaluo else least(a.avaluo, t.avaluo1) end
       from av30_proceso.proceso s
       join av30_catastro.predio p
             on p.id_proceso = s.id_catastro
@@ -73,15 +73,14 @@ begin
       join av30_simulacion.predio_avaluo a
             on a.id_proceso = s.id
            and a.rol = p.rol
-      join av30_param_giro.tasa t
+      join av30_param_giro.tasas t
             on t.id_proceso = s.id
            and (t.cod_destino = p.cod_destino
                 -- alternativas adicionales en destino habitacional
-                or (t.cod_destino = 'H' and p.otro like '%H%' and a.avaluo <= t.avaluo_hasta /* exencion_habitacional */) 
+                or (t.cod_destino = 'H' and p.otro like '%H%' and a.avaluo <= t.avaluo1) 
                )
-           and (t.cod_comuna is null or t.cod_comuna = p.cod_comuna)
-           and t.tasa = 0           -- se esta calculando exencion
-           and t.avaluo_desde = 0   -- solo valido para primer tramo
+           and t.cod_comuna = p.cod_comuna
+           and t.avaluo1 > 0 -- se esta calculando exencion
            -- condicion adicional para destino habitacional: tipo no es bien comun ni parte
            and (t.cod_destino <> 'H' or p.tipo not in ('BC', 'PA'))
      where s.id = p_id_proceso;
