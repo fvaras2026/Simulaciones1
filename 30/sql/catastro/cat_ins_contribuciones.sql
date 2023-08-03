@@ -67,6 +67,47 @@ begin
 
     call inicia_reinicia_tarea(p_id_proceso, p_cod_comuna, 'cat_ins_contribuciones');
 
+/*
+    -- calculo de cuota sag (punto de partida)
+    insert into av30_simulacion.cuota_sag(
+           id_proceso,
+           rol,
+           parte1,
+           parte2,
+           tasa1,
+           tasa2)
+    select s.id,
+           p.rol,
+           -- si piso_avaluo_tasa2 is null -> parte1 = max(0, avaluo_total - max(avaluo_exento, piso_avaluo_tasa1))
+           greatest(0,
+                    least(g.avaluo, coalesce(g.piso_avaluo_tasa2, g.avaluo))
+                    - greatest(coalesce(g.avaluo_exento, 0), coalesce(g.piso_avaluo_tasa1, 0))),
+           -- si piso_avaluo_tasa2 is null -> parte2 = max(0, avaluo_total - avaluo_total) = 0
+           greatest(0,
+                    g.avaluo
+                    - greatest(coalesce(g.avaluo_exento, 0), coalesce(g.piso_avaluo_tasa2, g.avaluo))),
+           g.tasa1,
+           g.tasa2
+      from av30_proceso.proceso s
+      join av30_simulacion.predio p
+            on p.id_proceso = s.id_avaluo
+           and p.cod_comuna = p_cod_comuna 
+      join av30_simulacion.cuota_base g
+            on g.id_proceso = s.id
+           and g.rol = p.rol
+     where s.id = p_id_proceso;
+
+    -- columna calculada en tabla cuota_sag
+    cuota_semestral decimal(20,0) as (
+        -- 0.01 porque las tasas son porcentuales
+        round(0.01 * (coalesce(tasa1 * parte1, 0) + coalesce(tasa2 * parte2, 0)))
+        -- 0.5 para pasar de anual a semestral
+        * 0.5),
+
+*/
+
+/*
+    -- codigo anterior, generico pero incompleto, basado en tabla tasa
     insert into av30_catastro.giro(
            id_proceso,
            rol,
@@ -107,6 +148,48 @@ begin
            and (t.avaluo_hasta is null or t.avaluo_hasta > p.avaluo_exento)
      where s.id = p_id_proceso
      group by 1, 2, 3, 4;
+*/
+    -- codigo no generico, basado en tabla tasas
+    insert into av30_catastro.giro(
+           id_proceso,
+           rol,
+           avaluo,
+           avaluo_exento,
+           cuota_sin_alza_gradual
+           )
+    select p.id_proceso,
+           p.rol,
+           p.avaluo,
+           coalesce(p.avaluo_exento, 0),
+           -- calculamos la cuota sin alza gradual,
+           -- dado que al parecer no se encuentra en el DW
+           round((
+           -- si avaluo2 is null -> parte1 = max(0, avaluo - max(avaluo_exento, avaluo1))
+           t.tasa1 *
+           greatest(0,
+                    least(p.avaluo, coalesce(t.avaluo2, p.avaluo))
+                    - greatest(coalesce(p.avaluo_exento, 0), coalesce(t.avaluo1, 0)))
+           + 
+           -- si avaluo2 is null -> parte2 = max(0, avaluo - avaluo) = 0
+           t.tasa2 *
+           greatest(0,
+                    p.avaluo
+                    - greatest(coalesce(p.avaluo_exento, 0), coalesce(t.avaluo2, p.avaluo)))
+           )
+           * 0.01 -- tasas son porcentajes (en calculo SAG en simulacion, 
+                  -- hay un round luego de esto)
+           * 0.5) -- cuota semestral
+      from av30_proceso.proceso s
+      join av30_catastro.predio p
+            on p.id_proceso = s.id
+           and p.tipo in ('RI', 'RP')
+           and p.cod_comuna = p_cod_comuna
+      join av30_proceso.tasas t
+            on t.eac = s.eac
+           and t.cod_comuna = p.cod_comuna
+           and t.cod_destino = p.cod_destino
+           and t.tasa1 > 0
+     where s.id = p_id_proceso;
 
     insert into av30_catastro.cuota (
            id_proceso,

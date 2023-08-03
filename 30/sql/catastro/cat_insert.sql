@@ -32,6 +32,7 @@ procedure cat_insert_param(
 modifies sql data
 begin
     declare l_tiempo datetime(3);
+    declare l_eac varchar(5);
     declare l_cod_comuna varchar(5);
     declare l_done int default false;
     declare l_cur_comuna cursor for
@@ -69,6 +70,13 @@ begin
 
     call inicia_reinicia_tarea_en_tiempo(p_id_proceso, '0', 'cat_insert', l_tiempo);
     
+    select eac
+      into l_eac
+      from av30_proceso.proceso
+     where id = p_id_proceso;
+
+    call registra_tasas_eac(l_eac);
+
     -- call insert_parametros(p_id_proceso);
     start transaction;
     call insert_parametros_1(p_id_proceso, p_id_parametros);
