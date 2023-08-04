@@ -95,8 +95,8 @@ create table av30_proceso.proceso (
     factor_construccion decimal(5,2) not null,
     piso_ref decimal(3,0) not null,
     ano_depreciacion decimal(4,0),
-    avaluo_total_anterior decimal(20,0),
-    avaluo_total decimal(20,0),
+    avaluo_vigente decimal(20,0),
+    avaluo_simulado decimal(20,0),
     beneficio_casa_patronal decimal(20,0),
     exencion_plenos_derechos decimal(20,0), -- monto para exencion total (plenos derechos), ley 17.235
     tipo_moneda_construccion varchar(2) not null, -- '$', 'UF'
@@ -116,7 +116,7 @@ create table av30_proceso.proceso (
 
     -- columnas calculadas
     nombre varchar(110) as (concat(lpad(cast(cast(simulacion as decimal) as char(10)), 2, '0'), ' - ', descripcion)),
-    variacion_avaluo decimal(5,3) as (case when avaluo_total_anterior = 0 then 0 else avaluo_total / avaluo_total_anterior end),
+    variacion_avaluo decimal(5,3) as (case when avaluo_vigente = 0 then 0 else avaluo_simulado / avaluo_vigente end),
 
     primary key (id),
     unique (eac, simulacion)

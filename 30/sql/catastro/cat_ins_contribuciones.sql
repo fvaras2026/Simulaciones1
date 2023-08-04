@@ -132,7 +132,7 @@ begin
                     - greatest(coalesce(p.avaluo_exento, 0), coalesce(t.avaluo1, 0)))
            + 
            -- si avaluo2 is null -> parte2 = max(0, avaluo - avaluo) = 0
-           t.tasa2 *
+           coalesce(t.tasa2, 0) *
            greatest(0,
                     p.avaluo
                     - greatest(coalesce(p.avaluo_exento, 0), coalesce(t.avaluo2, p.avaluo)))
