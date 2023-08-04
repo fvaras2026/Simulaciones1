@@ -16,6 +16,11 @@ create table av30_simulacion.cuota_base (
     rol varchar(15) not null,        -- rol cnp
     es_futuro decimal(1,0) not null,
 
+    avaluo_anterior_moneda_eac decimal(20,0),
+    avaluo_exento_anterior_moneda_eac decimal(20,0),
+    avaluo_moneda_eac decimal(20,0) not null,
+    avaluo_exento_moneda_eac decimal(20,0) not null,
+
     avaluo_anterior decimal(20,0),
     avaluo_exento_anterior decimal(20,0),
     cuota_comparacion decimal(20,0),

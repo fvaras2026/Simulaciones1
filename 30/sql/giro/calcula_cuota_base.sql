@@ -102,6 +102,11 @@ begin
            rol,
            es_futuro,
 
+           avaluo_anterior_moneda_eac,
+           avaluo_exento_anterior_moneda_eac,
+           avaluo_moneda_eac,
+           avaluo_exento_moneda_eac,
+
            avaluo_anterior,
            avaluo_exento_anterior,
            cuota_comparacion,
@@ -118,6 +123,11 @@ begin
            p.rol,
            -- en EAC 13, predios con vigencia 2020 no son futuros, por eso la condicion
            case when (e.ano <= p.ano_vigencia_desde and s.es_simulacion0 = 0) or e.ano < p.ano_vigencia_desde then 1 else 0 end,
+
+           round(p.avaluo                      * coalesce(cmvd.factor_actualizacion, 1)),
+           round(coalesce(p.avaluo_exento, 0)  * coalesce(cmvd.factor_actualizacion, 1)),
+           a.avaluo,
+           coalesce(ae.avaluo_exento, 0),
 
            round(p.avaluo                      * coalesce(cmvd.factor_actualizacion, 1)) * coalesce(cmdg.factor_actualizacion, 1),
            round(coalesce(p.avaluo_exento, 0)  * coalesce(cmvd.factor_actualizacion, 1)) * coalesce(cmdg.factor_actualizacion, 1),
