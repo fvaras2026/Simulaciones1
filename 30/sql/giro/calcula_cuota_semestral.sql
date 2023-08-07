@@ -185,12 +185,12 @@ begin
       from av30_proceso.proceso s
       join av30_proceso.eac e
             on e.eac = s.eac
-      join av30_simulacion.predio p
-            on p.id_proceso = s.id_avaluo
       join av30_catastro.predio pc
             on pc.id_proceso = s.id_catastro
-           and pc.rol = p.rol 
            and pc.cod_comuna = p_cod_comuna
+      join av30_simulacion.predio p
+            on p.id_proceso = s.id_avaluo
+           and p.rol = pc.rol 
       join av30_simulacion.cuota_base cb
             on cb.id_proceso = s.id
            and cb.rol = p.rol 
