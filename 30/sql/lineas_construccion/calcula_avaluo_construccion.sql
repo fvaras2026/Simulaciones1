@@ -161,7 +161,8 @@ begin
            lic.superficie,
 
            -- avaluo
-           lco.valor_unitario,
+           lco.valor_unitario * coalesce(s.factor_construccion, 1),
+
            coalesce(cam.factor_actualizacion, 1)     -- ajuste hacia adelante
            / coalesce(camd.factor_actualizacion, 1), -- ajuste hacia atras
 
