@@ -232,7 +232,6 @@ select s.id,
        sum(e.avaluo_exento) avaluo_exento_sim,
        sum(c1.total) cuota1,
        sum(c8.total) cuota8
-       
   from av30_proceso.proceso s
   join av30_proceso.eac
         on eac.eac = s.eac
@@ -247,7 +246,7 @@ select s.id,
   join av30_simulacion.predio_avaluo a
         on a.id_proceso = s.id_avaluo
        and a.rol = p.rol 
-  join av30_simulacion.cuota_base cb
+  left join av30_simulacion.cuota_base cb
         on cb.id_proceso = s.id
        and cb.rol = p.rol 
   left join av30_simulacion.predio_avaluo_exento e
@@ -267,8 +266,7 @@ select s.id,
  where ((s.eac = '13' and s.simulacion = 0) or
         (s.eac = '16' and s.simulacion >= 0))
    -- filtro temporal
-   -- and s.simulacion = 1
-       
+   -- and s.simulacion = 1       
  group by s.id,
        s.simulacion, 
        s.eac,
@@ -295,11 +293,6 @@ select s.simulacion,
        s.descripcion,
        s.m_eac,
        s.m_sim, 
-       count(c.id_proceso) num_val_construccion,
-       case count(c.id_proceso) when 71 then 'RAV 2022' 
-                                when 72 then 'RAV 2018' 
-                                else         '-' 
-	   end rav,
        s.m_constr, 
        s.f_terr, 
        s.f_constr, 
@@ -324,41 +317,8 @@ select s.simulacion,
        s.avaluo_sim,
        s.avaluo_exento_sim,
        s.cuota1,
-       s.cuota2
-  from avaluo30.sim_prueba s
+       s.cuota8
+  from avaluo30.v_simulaciones_prueba_base s
   join av30_proceso.proceso p
         on p.id = s.id
-  left join av30_param_construccion.calidad c
-        on c.id_proceso = p.id_avaluo
- group by s.simulacion, 
-       s.eac,
-       case when s.simulacion in (5, 6) then 'RAV 2022' else 'RAV 2018' end,
-       s.m_eac,
-       s.m_sim, 
-       s.f_terr, 
-       s.f_constr, 
-       s.count_nof,
-       s.m_constr, 
-       s.avaluo_terreno_vig_nof,
-       s.avaluo_construccion_vig_nof,
-       s.avaluo_vig_nof,
-       s.avaluo_exento_vig_nof,
-       s.avaluo_terreno_sim_nof,
-       s.avaluo_construccion_sim_nof,
-       s.avaluo_sim_nof,
-       s.avaluo_exento_sim_nof,
-       s.monto_exencion,
-       s.tasa,
-       s.descripcion,
-       s.cnt,
-       s.avaluo_terreno_vig,
-       s.avaluo_construccion_vig,
-       s.avaluo_vig,
-       s.avaluo_exento_vig,
-       s.avaluo_terreno_sim,
-       s.avaluo_construccion_sim,
-       s.avaluo_sim,
-       s.avaluo_exento_sim,
-       s.cuota1,
-       s.cuota2
  order by s.eac, s.simulacion;
