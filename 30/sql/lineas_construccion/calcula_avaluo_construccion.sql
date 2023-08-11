@@ -166,7 +166,7 @@ begin
            coalesce(cam.factor_actualizacion, 1)     -- ajuste hacia adelante
            / coalesce(camd.factor_actualizacion, 1), -- ajuste hacia atras
 
-           lco.valor_unitario
+           round(lco.valor_unitario * coalesce(s.factor_construccion, 1))
                * lic.superficie 
                * coalesce(lco.factor_comuna, 1)
                * coalesce(lco.factor_condicion, 1)
