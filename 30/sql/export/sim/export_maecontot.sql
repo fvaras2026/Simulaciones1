@@ -53,31 +53,26 @@ select 'comuna_actual',
        'comuna_cnp',
        'manzana_cnp',
        'predio_cnp'
-
  union all
-
 select *
   from (
 select p.cod_comuna,
        p.manzana,
        p.num_predio,
-       
-       case when cs1.es_futuro = 1 then 0 else cb.avaluo_anterior end as avaluo_vig,
-       case when cs1.es_futuro = 1 then 0 else cb.avaluo_exento_anterior end as avaluo_exento_vig,
-       case when cs1.es_futuro = 1 then 0 else cb.avaluo_anterior - cb.avaluo_exento_anterior end as avaluo_afecto_vig,
+       case when cs1.es_futuro = 1 then 0 else coalesce(cb.avaluo_anterior, 0) end as avaluo_vig,
+       case when cs1.es_futuro = 1 then 0 else coalesce(cb.avaluo_exento_anterior, 0) end as avaluo_exento_vig,
+       case when cs1.es_futuro = 1 then 0 else coalesce(cb.avaluo_anterior, 0) - coalesce(cb.avaluo_exento_anterior, 0) end as avaluo_afecto_vig,
        -- esta columna es el avaluo afecto vigente ajustado, pero todo esta ajustado, asi que no tiene sentido
        -- (es igual a la columna anterior)
-       case when cs1.es_futuro = 1 then 0 else cb.avaluo_anterior - cb.avaluo_exento_anterior end as avaluo_afecto_vig_ajust,
-       case when cs1.es_futuro = 1 then 0 else cb.avaluo end as avaluo_sim,
-       case when cs1.es_futuro = 1 then 0 else cb.avaluo_exento end as avaluo_exento_sim,
-       case when cs1.es_futuro = 1 then 0 else cb.avaluo - cb.avaluo_exento end as avaluo_afecto_sim,
-
+       case when cs1.es_futuro = 1 then 0 else coalesce(cb.avaluo_anterior, 0) - coalesce(cb.avaluo_exento_anterior, 0) end as avaluo_afecto_vig_ajust,
+       case when cs1.es_futuro = 1 then 0 else coalesce(cb.avaluo, 0) end as avaluo_sim,
+       case when cs1.es_futuro = 1 then 0 else coalesce(cb.avaluo_exento, 0) end as avaluo_exento_sim,
+       case when cs1.es_futuro = 1 then 0 else coalesce(cb.avaluo, 0) - coalesce(cb.avaluo_exento, 0) end as avaluo_afecto_sim,
        -- TODO: revisar, falta IPC, supongo que deberia agregarse!
        case when cs1.es_futuro = 1 then 0 else coalesce(c.neta, 0) end as cuota_neta_vig,
        case when cs1.es_futuro = 1 then 0 else coalesce(c.adicional, 0) end as cuota_adicional_vig,
        case when cs1.es_futuro = 1 then 0 else coalesce(c.sobretasa, 0) end as cuota_sobretasa_vig,
        0 as sobretasa0275_vig,
-
        -- TODO: datos de giro de la simulacion, deberian estar actualizados en la base de datos
        case when cs1.es_futuro = 1 then 0 else coalesce(cb.cuota_comparacion, 0) end as cuota_comparacion,
        coalesce(cb.cuota_base, 0) as cuota_base,
@@ -105,12 +100,11 @@ select p.cod_comuna,
        case when cs1.es_futuro = 1 then 0 else coalesce(cs2.concepto, 0) end as concepto2,
        coalesce(p.cod_destino, ' ') destino,
        coalesce(ps.cod_ubicacion, p.cod_ubicacion, ' ') ubicacion,
-       coalesce(p.ano_exencion, ' ') ano_exencion,
+       coalesce(pef.ano_exencion, ' ') ano_exencion,
        lpad(cast(cast(s.simulacion as unsigned) as char), 2, '0') simulacion,
        case when coalesce(p.es_sne, 0) = 1 then 'S' else 'N' end es_sne,
        case when coalesce(pse.afecto_coef_comercial, 0) = 1 then 'S' else 'N' end afecto_coef_comercial,
        case when dfl.codigo is null then 'N' else 'S' end es_dfl2,
-       
        case when (p.ano_vigencia_desde >= eac.ano and s.es_simulacion0 = 0) or p.ano_vigencia_desde > eac.ano then 'S' else 'N' end as vigencia_futura,
        coalesce(pse.cod_ah, ' ') area_homogenea,
        case when p.tiene_bien_comun = 1 then 'S' else 'N' end tiene_bien_comun,
@@ -138,13 +132,13 @@ select p.cod_comuna,
   join av30_simulacion.predio ps -- predio simulacion
         on ps.id_proceso = s.id_avaluo
        and ps.rol = p.rol
-  join av30_simulacion.cuota_base cb -- simulacion
+  left join av30_simulacion.cuota_base cb -- simulacion
         on cb.id_proceso = s.id
        and cb.rol = p.rol
-  join av30_simulacion.cuota_sag sag -- contribuciones simulacion
+  left join av30_simulacion.cuota_sag sag -- contribuciones simulacion
         on sag.id_proceso = s.id
        and sag.rol = p.rol
-  join av30_simulacion.cuota_semestral cs1 -- contribuciones simulacion
+  left join av30_simulacion.cuota_semestral cs1 -- contribuciones simulacion
         on cs1.id_proceso = s.id
        and cs1.rol = p.rol
        and cs1.cuota = 1
@@ -159,6 +153,9 @@ select p.cod_comuna,
         on cs2.id_proceso = s.id
        and cs2.rol = p.rol
        and cs2.cuota = 2
+  left join av30_simulacion.predio_exencion_factor pef 
+        on pef.id_proceso = s.id
+       and pef.rol = p.rol 
   left join av30_catastro.predio_exencion pe1
         on pe1.id_proceso = s.id_catastro
        and pe1.rol = p.rol
@@ -179,17 +176,14 @@ select p.cod_comuna,
         on ipc2.moneda1 = eac.moneda
        and ipc2.moneda2 = s.moneda_simulacion
   left join av30_general.exencion dfl
-        on dfl.codigo = p.cod_exencion
+        on dfl.codigo = pef.cod_exencion
        and dfl.exencion_dfl2 = 1
-       and p.ano_exencion >= eac.ano 
+       and pef.ano_exencion >= eac.ano 
  order by
        p.cod_comuna,
        p.manzana,
        p.num_predio
        ) t
-
   into outfile 'export/sim/brmaecontot.csv' 
-
 fields terminated by '|' 
- lines terminated by '\n'
-;
+ lines terminated by '\n';
