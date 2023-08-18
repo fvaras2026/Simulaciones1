@@ -27,7 +27,6 @@ select 'id_proceso',
        'cod_excepcion',
        'excepcion',
        'factor_excepcion',
-
        'factor_frente_fondo',
        'factor_superficie',
        'factor_ah',
@@ -35,7 +34,6 @@ select 'id_proceso',
        'factor_corrector_terreno',
        'factor_rebaja_camino',
        'valor_unitario_terreno',
-
        'manzana',
        'num_predio',
        'cod_destino',
@@ -62,7 +60,6 @@ select 'id_proceso',
        -- 'avaluo_exento_factor_anterior',
        -- 'avaluo_exento_partes_anterior',
        -- 'avaluo_exento_destino_anterior',
-
        'avaluo_terreno',
        'avaluo_construccion_patronal',
        'avaluo_construccion_no_patronal',
@@ -92,11 +89,8 @@ select 'id_proceso',
        'cuota_sin_benef_alza_gradual',
        'cuota1',
        'cuota2',
-
        'ipc_hasta_eac'
-
  union all
-
 select s.id,
        cast(s.simulacion as signed) as simulacion,
        p.rol_actual,
@@ -121,7 +115,6 @@ select s.id,
        coalesce(pse.cod_excepcion, ''),
        coalesce(concat(pse.cod_excepcion, ' - ', coalesce(cex.nombre, ' ')), '') as excepcion,
        coalesce(pse.factor_excepcion, ''),
-
        coalesce(pse.factor_frente_fondo, ''),
        coalesce(pse.factor_superficie, ''),
        coalesce(pse.factor_ah, ''),
@@ -130,7 +123,6 @@ select s.id,
        -- coalesce(pse.factor_rebaja_camino, ''),
        coalesce(frc.factor, ''), -- factor rebaja camino (aun no cargamos av30_simulacion_ext.predio)
        coalesce(pse.valor_unitario_terreno, ''),
-
        coalesce(p.manzana, ''),
        coalesce(p.num_predio, ''),
        coalesce(p.cod_destino, ''),
@@ -142,11 +134,9 @@ select s.id,
        coalesce(p.ano_vigencia_hasta, ''),
        case when p.ano_vigencia_desde <= eac.ano then 0 else 1 end vigencia_futura,
        coalesce(p.piso_maximo, ''),
-
        coalesce(ef.cod_exencion, ''),
        coalesce(ef.ano_exencion, ''),
        coalesce(ef.factor_exencion, ''),
-
        coalesce(case when tc0.eac is not null then tc0.tasa1
                      when td0.eac is not null then td0.tasa1
                      else                          t0.tasa1
@@ -157,7 +147,6 @@ select s.id,
                 end, ''),
        coalesce(t.tasa1, ''),
        coalesce(t.tasa2, ''),
-
        case when p.ano_vigencia_desde <= eac.ano then coalesce(p.avaluo_terreno, 0) else 0 end,
        case when p.ano_vigencia_desde <= eac.ano then coalesce(p.avaluo_construccion, 0) else 0 end,
        case when p.ano_vigencia_desde <= eac.ano then coalesce(p.avaluo, 0) else 0 end,
@@ -166,7 +155,6 @@ select s.id,
        -- case when p.ano_vigencia_desde <= eac.ano then coalesce(p.avaluo_exento_factor, 0) else 0 end,
        -- case when p.ano_vigencia_desde <= eac.ano then coalesce(p.avaluo_exento_partes, 0) else 0 end,
        -- case when p.ano_vigencia_desde <= eac.ano then coalesce(p.avaluo_exento_destino, 0) else 0 end,
-
        coalesce(a.avaluo_terreno, ''),
        coalesce(al.avaluo_construccion_patronal, ''),
        coalesce(al.avaluo_construccion_no_patronal, ''),
@@ -188,7 +176,6 @@ select s.id,
        coalesce(e.avaluo_exento_partes, ''),
        coalesce(e.avaluo_exento_destino, ''),
        coalesce(e.avaluo_exento, ''),
-
        -- coalesce(p.hay_reavaluo, ''),
        -- coalesce(p.hay_sobretasa, ''),
        coalesce(c01.total),
@@ -197,9 +184,7 @@ select s.id,
        coalesce(sag.cuota_semestral, ''),
        coalesce(cs1.total, ''),
        coalesce(cs2.total, ''),
-
        coalesce(ipc.factor_actualizacion, 1) as ipc_hasta_eac
-
   from avaluo30.v_proceso_export s
   join av30_proceso.eac 
         on eac.eac = s.eac
@@ -217,7 +202,6 @@ select s.id,
         on eac_base.id_proceso = ps.id_proceso
        and eac_base.eac_base = p.eac_base
        and eac_base.procesar = 1
-
   join av30_simulacion.predio_avaluo a
         on a.id_proceso = ps.id_proceso
        and a.rol = p.rol
@@ -230,7 +214,6 @@ select s.id,
   left join av30_simulacion.predio_exencion_factor ef
         on ef.id_proceso = ps.id_proceso
        and ef.rol = p.rol
-
   left join av30_general.comuna cmn
         on cmn.codigo = p.cod_comuna
   left join av30_general.direccion_regional dre
@@ -245,7 +228,6 @@ select s.id,
        and pse.rol = p.rol
   left join av30_general.caso_excepcional cex
         on cex.codigo = pe.cod_excepcion
-
   left join av30_catastro.bien_comun bc1
         on bc1.id_proceso = ps.id_proceso
        and bc1.rol_predio = p.rol
@@ -257,7 +239,6 @@ select s.id,
         on bc1p.id_proceso = ps.id_proceso
        and bc1p.rol_predio = p.rol
        and bc1p.rol_bien_comun < bc1.rol_bien_comun
-
   left join av30_catastro.bien_comun bc2
         on bc2.id_proceso = ps.id_proceso
        and bc2.rol_predio = p.rol
@@ -271,7 +252,6 @@ select s.id,
        and bc2p.rol_predio = p.rol
        and bc2p.rol_bien_comun <> bc1.rol_bien_comun
        and bc2p.rol_bien_comun < bc2.rol_bien_comun
-
   left join av30_proceso.tasas tc0
         on tc0.eac = s.eac
        and tc0.cod_comuna = p.cod_comuna
@@ -284,16 +264,13 @@ select s.id,
         on t0.eac = s.eac
        and t0.cod_comuna is null
        and t0.cod_destino is null
-
   left join av30_param_giro.tasas t
         on t.id_proceso = s.id 
        and t.cod_comuna = p.cod_comuna
        and t.cod_destino = p.cod_destino
-
   left join av30_general.cambio_moneda ipc -- cambio moneda desde eac base a eac
         on ipc.moneda1 = eab.moneda
        and ipc.moneda2 = eac.moneda
-
   left join av30_simulacion.cuota_base cbs
         on cbs.id_proceso = s.id
        and cbs.rol = p.rol
@@ -315,17 +292,14 @@ select s.id,
        and c01.rol = p.rol
        and c01.num_cuota = 1
        and coalesce(cs1.es_futuro, 0) = 0
-
   left join av30_simulacion.predio_factor frc
         on frc.id_proceso = s.id_avaluo
        and frc.rol = p.rol
        and frc.cod_factor = 'RECAM'
-
  where bc1p.rol_bien_comun is null
    and bc2p.rol_bien_comun is null
-
  -- order by 1, 3, 5)
-
+  -- into outfile 'E:/Reavaluo_SNE_2023/REAV_AGRICOLA_2024/sas/predios.csv' 
   into outfile 'export/sas/predios.csv' 
 fields optionally enclosed by '"' 
        terminated by ';' 

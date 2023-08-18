@@ -15,7 +15,6 @@ select 'id_proceso',
        'direccion_regional',
        'orden_direccion_regional',
        'cod_ah',
-
        'manzana',
        'destino',
        'cod_ubicacion',
@@ -26,28 +25,13 @@ select 'id_proceso',
        'piso_maximo',
        'factor_exencion',
        'cod_exencion',
-
        'tipo_avaluo',    -- 'C' (construccion), 'E' (exento), 'G' (global), 'T' (terreno)
        'avaluo',         -- construccion, exento, global, terreno
        'avaluo_construccion_patronal',
        'avaluo_construccion_no_patronal',
        'factor_avaluo_global',
-       
-       -- 'avaluo_terreno',
-       -- 'avaluo_construccion_patronal',
-       -- 'avaluo_construccion_no_patronal',       
-       -- 'avaluo_construccion',
-       -- 'avaluo_global',
-       -- 'factor_avaluo_global',
-       -- 'avaluo_partes',
-       -- 'avaluo_bienes_comunes',
-       -- 'avaluo_total',
-       -- 'avaluo_exento',
-
        'ipc_hasta_eac'
-
  union all
-
 -- vigente, construccion
 select s.id,
        cast(s.simulacion as signed) as simulacion,
@@ -60,39 +44,23 @@ select s.id,
        cmn.nombre as comuna,
        dre.nombre as direccion_regional,
        dre.orden as orden_direccion_regional,
-       coalesce(pe.cod_ah, '') cod_ah,       
-
+       coalesce(pe.cod_ah, '') cod_ah,
        coalesce(p.manzana, ''),
        coalesce(dep.nombre, '') destino,
        coalesce(p.cod_ubicacion, '') ubicacion,
        coalesce(p.superficie, ''),
        coalesce(p.ano_vigencia_desde, ''),
        coalesce(p.ano_vigencia_hasta, ''),
-       case when p.ano_vigencia_desde <= eac.ano then 0 else 1 end vigencia_futura,
+       0 as vigencia_futura,
        coalesce(p.piso_maximo, ''),
-
-       -- coalesce(p.factor_exencion, ''),
-       -- coalesce(p.cod_exencion, ''),
        '' as factor_exencion,
        '' as cod_exencion,
-
        'C' as tipo_avaluo,
-       case when p.ano_vigencia_desde <= eac.ano then coalesce(p.avaluo_construccion, 0) else 0 end as avaluo,
+       p.avaluo_construccion as avaluo,
        0 as avaluo_construccion_patronal,
        0 as avaluo_construccion_no_patronal,
        0 as factor_avaluo_global,
-
-       /*
-       case when p.ano_vigencia_desde <= eac.ano then coalesce(p.avaluo_terreno, 0) else 0 end,       
-       case when p.ano_vigencia_desde <= eac.ano then coalesce(p.avaluo_construccion, 0) else 0 end,
-       case when p.ano_vigencia_desde <= eac.ano then coalesce(p.avaluo_global, 0) else 0 end,
-       case when p.ano_vigencia_desde <= eac.ano then coalesce(eac_base.factor_avaluo_global, 0) else 0 end,
-       case when p.ano_vigencia_desde <= eac.ano then coalesce(p.avaluo, 0) else 0 end,
-       case when p.ano_vigencia_desde <= eac.ano then coalesce(p.avaluo_exento, 0) else 0 end,
-       */
-
        coalesce(ipc.factor_actualizacion, 1) as ipc_hasta_eac
-
   from avaluo30.v_proceso_export s
   join av30_proceso.eac 
         on eac.eac = s.eac
@@ -120,18 +88,16 @@ select s.id,
   left join av30_catastro_ext.predio pe -- predio catastro, data adicional
         on pe.id_proceso = s.id_catastro
        and pe.rol = p.rol
-  
   -- join con p.cod_excepcion, para evitar los null de p.cod_excepcion
   -- (la informacion solo es usada en filtros, asi que no hay problema)
   left join av30_general.caso_excepcional cex 
         on cex.codigo = pe.cod_excepcion
-
   left join av30_general.cambio_moneda ipc -- cambio moneda desde eac vigente a eac simulacion
         on ipc.moneda1 = eab.moneda
        and ipc.moneda2 = eac.moneda
-
+ where p.ano_vigencia_desde <= eac.ano 
+   and p.avaluo_construccion > 0
  union all
-
 -- vigente, terreno
 select s.id,
        cast(s.simulacion as signed) as simulacion,
@@ -144,30 +110,23 @@ select s.id,
        cmn.nombre as comuna,
        dre.nombre as direccion_regional,
        dre.orden as orden_direccion_regional,
-       coalesce(pe.cod_ah, '') cod_ah,       
-
+       coalesce(pe.cod_ah, '') cod_ah,
        coalesce(p.manzana, ''),
        coalesce(dep.nombre, '') destino,
        coalesce(p.cod_ubicacion, '') ubicacion,
        coalesce(p.superficie, ''),
        coalesce(p.ano_vigencia_desde, ''),
        coalesce(p.ano_vigencia_hasta, ''),
-       case when p.ano_vigencia_desde <= eac.ano then 0 else 1 end vigencia_futura,
+       0 as vigencia_futura,
        coalesce(p.piso_maximo, ''),
-
-       -- coalesce(p.factor_exencion, ''),
-       -- coalesce(p.cod_exencion, ''),
        '' as factor_exencion,
        '' as cod_exencion,
-
        'T' as tipo_avaluo,
-       case when p.ano_vigencia_desde <= eac.ano then coalesce(p.avaluo_terreno, 0) else 0 end as avaluo,
+       p.avaluo_terreno as avaluo,
        0 as avaluo_construccion_patronal,
        0 as avaluo_construccion_no_patronal,
        0 as factor_avaluo_global,
-
        coalesce(ipc.factor_actualizacion, 1) as ipc_hasta_eac
-
   from avaluo30.v_proceso_export s
   join av30_proceso.eac 
         on eac.eac = s.eac
@@ -195,18 +154,16 @@ select s.id,
   left join av30_catastro_ext.predio pe -- predio catastro, data adicional
         on pe.id_proceso = s.id_catastro
        and pe.rol = p.rol
-  
   -- join con p.cod_excepcion, para evitar los null de p.cod_excepcion
   -- (la informacion solo es usada en filtros, asi que no hay problema)
   left join av30_general.caso_excepcional cex 
         on cex.codigo = pe.cod_excepcion
-
   left join av30_general.cambio_moneda ipc -- cambio moneda desde eac vigente a eac simulacion
         on ipc.moneda1 = eab.moneda
        and ipc.moneda2 = eac.moneda
-
+ where p.ano_vigencia_desde <= eac.ano 
+   and p.avaluo_terreno > 0
  union all
-
 -- vigente, global
 select s.id,
        cast(s.simulacion as signed) as simulacion,
@@ -219,30 +176,23 @@ select s.id,
        cmn.nombre as comuna,
        dre.nombre as direccion_regional,
        dre.orden as orden_direccion_regional,
-       coalesce(pe.cod_ah, '') cod_ah,       
-
+       coalesce(pe.cod_ah, '') cod_ah,
        coalesce(p.manzana, ''),
        coalesce(dep.nombre, '') destino,
        coalesce(p.cod_ubicacion, '') ubicacion,
        coalesce(p.superficie, ''),
        coalesce(p.ano_vigencia_desde, ''),
        coalesce(p.ano_vigencia_hasta, ''),
-       case when p.ano_vigencia_desde <= eac.ano then 0 else 1 end vigencia_futura,
+       0 as vigencia_futura,
        coalesce(p.piso_maximo, ''),
-
-       -- coalesce(p.factor_exencion, ''),
-       -- coalesce(p.cod_exencion, ''),
        '' as factor_exencion,
        '' as cod_exencion,
-
        'G' as tipo_avaluo,
-       case when p.ano_vigencia_desde <= eac.ano then coalesce(p.avaluo_global, 0) else 0 end as avaluo,
+       p.avaluo_global as avaluo,
        0 as avaluo_construccion_patronal,
        0 as avaluo_construccion_no_patronal,
-       case when p.ano_vigencia_desde <= eac.ano then coalesce(eac_base.factor_avaluo_global, 0) else 0 end as factor_avaluo_global,
-
+       coalesce(eac_base.factor_avaluo_global, 0) as factor_avaluo_global,
        coalesce(ipc.factor_actualizacion, 1) as ipc_hasta_eac
-
   from avaluo30.v_proceso_export s
   join av30_proceso.eac 
         on eac.eac = s.eac
@@ -270,18 +220,16 @@ select s.id,
   left join av30_catastro_ext.predio pe -- predio catastro, data adicional
         on pe.id_proceso = s.id_catastro
        and pe.rol = p.rol
-  
   -- join con p.cod_excepcion, para evitar los null de p.cod_excepcion
   -- (la informacion solo es usada en filtros, asi que no hay problema)
   left join av30_general.caso_excepcional cex 
         on cex.codigo = pe.cod_excepcion
-
   left join av30_general.cambio_moneda ipc -- cambio moneda desde eac vigente a eac simulacion
         on ipc.moneda1 = eab.moneda
        and ipc.moneda2 = eac.moneda
-
+ where p.ano_vigencia_desde <= eac.ano 
+   and p.avaluo_global > 0
  union all
-
 -- vigente, exento
 select s.id,
        cast(s.simulacion as signed) as simulacion,
@@ -294,30 +242,25 @@ select s.id,
        cmn.nombre as comuna,
        dre.nombre as direccion_regional,
        dre.orden as orden_direccion_regional,
-       coalesce(pe.cod_ah, '') cod_ah,       
-
+       coalesce(pe.cod_ah, '') cod_ah,
        coalesce(p.manzana, ''),
        coalesce(dep.nombre, '') destino,
        coalesce(p.cod_ubicacion, '') ubicacion,
        coalesce(p.superficie, ''),
        coalesce(p.ano_vigencia_desde, ''),
        coalesce(p.ano_vigencia_hasta, ''),
-       case when p.ano_vigencia_desde <= eac.ano then 0 else 1 end vigencia_futura,
+       0 as vigencia_futura,
        coalesce(p.piso_maximo, ''),
-
        -- coalesce(p.factor_exencion, ''),
        -- coalesce(p.cod_exencion, ''),
        '' as factor_exencion,
        '' as cod_exencion,
-
        'E' as tipo_avaluo,
-       case when p.ano_vigencia_desde <= eac.ano then coalesce(p.avaluo_exento, 0) else 0 end as avaluo,
+       p.avaluo_exento as avaluo,
        0 as avaluo_construccion_patronal,
        0 as avaluo_construccion_no_patronal,
        0 as factor_avaluo_global,
-
        coalesce(ipc.factor_actualizacion, 1) as ipc_hasta_eac
-
   from avaluo30.v_proceso_export s
   join av30_proceso.eac 
         on eac.eac = s.eac
@@ -345,18 +288,16 @@ select s.id,
   left join av30_catastro_ext.predio pe -- predio catastro, data adicional
         on pe.id_proceso = s.id_catastro
        and pe.rol = p.rol
-  
   -- join con p.cod_excepcion, para evitar los null de p.cod_excepcion
   -- (la informacion solo es usada en filtros, asi que no hay problema)
   left join av30_general.caso_excepcional cex 
         on cex.codigo = pe.cod_excepcion
-
   left join av30_general.cambio_moneda ipc -- cambio moneda desde eac vigente a eac simulacion
         on ipc.moneda1 = eab.moneda
        and ipc.moneda2 = eac.moneda
-
+ where p.ano_vigencia_desde <= eac.ano 
+   and p.avaluo_exento > 0
  union all
-
 -- simulado, construccion
 select s.id,
        cast(s.simulacion as signed) as simulacion,
@@ -370,7 +311,6 @@ select s.id,
        dre.nombre as direccion_regional,
        dre.orden as orden_direccion_regional,
        coalesce(pse.cod_ah, '') cod_ah,
-
        coalesce(p.manzana, ''),
        coalesce(d.nombre, '') destino,
        coalesce(ps.cod_ubicacion, '') ubicacion,
@@ -379,31 +319,14 @@ select s.id,
        coalesce(p.ano_vigencia_hasta, ''),
        case when p.ano_vigencia_desde <= eac.ano then 0 else 1 end vigencia_futura,
        coalesce(p.piso_maximo, ''),
-
        coalesce(ef.factor_exencion, ''),
        coalesce(ef.cod_exencion, ''),
-
        'C' as tipo_avaluo,
-       coalesce(a.avaluo_construccion, ''),
+       a.avaluo_construccion as avaluo,
        coalesce(al.avaluo_construccion_patronal, ''),
        coalesce(al.avaluo_construccion_no_patronal, ''),
        0 as factor_avaluo_global,
-
-       /*
-       coalesce(a.avaluo_terreno, ''),
-       coalesce(al.avaluo_construccion_patronal, ''),
-       coalesce(al.avaluo_construccion_no_patronal, ''),
-       coalesce(a.avaluo_construccion, ''),
-       coalesce(a.avaluo_global, ''),
-       coalesce(a.factor_avaluo_global, ''),
-       coalesce(a.avaluo_partes, ''),
-       coalesce(a.avaluo_bienes_comunes, ''),
-       coalesce(a.avaluo, ''),
-       coalesce(e.avaluo_exento, ''),
-       */
-
        coalesce(ipc.factor_actualizacion, 1) as ipc_hasta_eac
-
   from avaluo30.v_proceso_export s
   join av30_proceso.eac 
         on eac.eac = s.eac
@@ -421,7 +344,6 @@ select s.id,
         on eac_base.id_proceso = ps.id_proceso
        and eac_base.eac_base = p.eac_base
        and eac_base.procesar = 1
-
   join av30_simulacion.predio_avaluo a
         on a.id_proceso = ps.id_proceso
        and a.rol = p.rol
@@ -448,13 +370,11 @@ select s.id,
        and pse.rol = p.rol
   left join av30_general.caso_excepcional cex
         on cex.codigo = pe.cod_excepcion
-
   left join av30_general.cambio_moneda ipc -- cambio moneda desde eac base a eac
         on ipc.moneda1 = eab.moneda
        and ipc.moneda2 = eac.moneda
-
+ where a.avaluo_construccion > 0
  union all
-
 -- simulado, terreno
 select s.id,
        cast(s.simulacion as signed) as simulacion,
@@ -468,7 +388,6 @@ select s.id,
        dre.nombre as direccion_regional,
        dre.orden as orden_direccion_regional,
        coalesce(pse.cod_ah, '') cod_ah,
-
        coalesce(p.manzana, ''),
        coalesce(d.nombre, '') destino,
        coalesce(ps.cod_ubicacion, '') ubicacion,
@@ -477,18 +396,14 @@ select s.id,
        coalesce(p.ano_vigencia_hasta, ''),
        case when p.ano_vigencia_desde <= eac.ano then 0 else 1 end vigencia_futura,
        coalesce(p.piso_maximo, ''),
-
        coalesce(ef.factor_exencion, ''),
        coalesce(ef.cod_exencion, ''),
-
        'T' as tipo_avaluo,
-       coalesce(a.avaluo_terreno, ''),
+       a.avaluo_terreno as avaluo,
        0 as avaluo_construccion_patronal,
        0 as avaluo_construccion_no_patronal,
        0 as factor_avaluo_global,
-
        coalesce(ipc.factor_actualizacion, 1) as ipc_hasta_eac
-
   from avaluo30.v_proceso_export s
   join av30_proceso.eac 
         on eac.eac = s.eac
@@ -506,7 +421,6 @@ select s.id,
         on eac_base.id_proceso = ps.id_proceso
        and eac_base.eac_base = p.eac_base
        and eac_base.procesar = 1
-
   join av30_simulacion.predio_avaluo a
         on a.id_proceso = ps.id_proceso
        and a.rol = p.rol
@@ -533,13 +447,11 @@ select s.id,
        and pse.rol = p.rol
   left join av30_general.caso_excepcional cex
         on cex.codigo = pe.cod_excepcion
-
   left join av30_general.cambio_moneda ipc -- cambio moneda desde eac base a eac
         on ipc.moneda1 = eab.moneda
        and ipc.moneda2 = eac.moneda
-
+ where a.avaluo_terreno > 0
  union all
-
 -- simulado, global
 select s.id,
        cast(s.simulacion as signed) as simulacion,
@@ -553,7 +465,6 @@ select s.id,
        dre.nombre as direccion_regional,
        dre.orden as orden_direccion_regional,
        coalesce(pse.cod_ah, '') cod_ah,
-
        coalesce(p.manzana, ''),
        coalesce(d.nombre, '') destino,
        coalesce(ps.cod_ubicacion, '') ubicacion,
@@ -562,18 +473,14 @@ select s.id,
        coalesce(p.ano_vigencia_hasta, ''),
        case when p.ano_vigencia_desde <= eac.ano then 0 else 1 end vigencia_futura,
        coalesce(p.piso_maximo, ''),
-
        coalesce(ef.factor_exencion, ''),
        coalesce(ef.cod_exencion, ''),
-
        'G' as tipo_avaluo,
-       coalesce(a.avaluo_global, ''),
+       a.avaluo_global as avaluo,
        0 as avaluo_construccion_patronal,
        0 as avaluo_construccion_no_patronal,
        coalesce(a.factor_avaluo_global, ''),
-
        coalesce(ipc.factor_actualizacion, 1) as ipc_hasta_eac
-
   from avaluo30.v_proceso_export s
   join av30_proceso.eac 
         on eac.eac = s.eac
@@ -591,7 +498,6 @@ select s.id,
         on eac_base.id_proceso = ps.id_proceso
        and eac_base.eac_base = p.eac_base
        and eac_base.procesar = 1
-
   join av30_simulacion.predio_avaluo a
         on a.id_proceso = ps.id_proceso
        and a.rol = p.rol
@@ -618,13 +524,11 @@ select s.id,
        and pse.rol = p.rol
   left join av30_general.caso_excepcional cex
         on cex.codigo = pe.cod_excepcion
-
   left join av30_general.cambio_moneda ipc -- cambio moneda desde eac base a eac
         on ipc.moneda1 = eab.moneda
        and ipc.moneda2 = eac.moneda
-
+ where a.avaluo_global > 0
  union all
-
 -- simulado, exento
 select s.id,
        cast(s.simulacion as signed) as simulacion,
@@ -638,7 +542,6 @@ select s.id,
        dre.nombre as direccion_regional,
        dre.orden as orden_direccion_regional,
        coalesce(pse.cod_ah, '') cod_ah,
-
        coalesce(p.manzana, ''),
        coalesce(d.nombre, '') destino,
        coalesce(ps.cod_ubicacion, '') ubicacion,
@@ -647,18 +550,14 @@ select s.id,
        coalesce(p.ano_vigencia_hasta, ''),
        case when p.ano_vigencia_desde <= eac.ano then 0 else 1 end vigencia_futura,
        coalesce(p.piso_maximo, ''),
-
        coalesce(ef.factor_exencion, ''),
        coalesce(ef.cod_exencion, ''),
-
        'E' as tipo_avaluo,
-       coalesce(e.avaluo_exento, ''),
+       e.avaluo_exento as avaluo,
        0 as avaluo_construccion_patronal,
        0 as avaluo_construccion_no_patronal,
        0 as factor_avaluo_global,
-
        coalesce(ipc.factor_actualizacion, 1) as ipc_hasta_eac
-
   from avaluo30.v_proceso_export s
   join av30_proceso.eac 
         on eac.eac = s.eac
@@ -676,7 +575,6 @@ select s.id,
         on eac_base.id_proceso = ps.id_proceso
        and eac_base.eac_base = p.eac_base
        and eac_base.procesar = 1
-
   join av30_simulacion.predio_avaluo a
         on a.id_proceso = ps.id_proceso
        and a.rol = p.rol
@@ -703,13 +601,12 @@ select s.id,
        and pse.rol = p.rol
   left join av30_general.caso_excepcional cex
         on cex.codigo = pe.cod_excepcion
-
   left join av30_general.cambio_moneda ipc -- cambio moneda desde eac base a eac
         on ipc.moneda1 = eab.moneda
        and ipc.moneda2 = eac.moneda
-
+ where e.avaluo_exento > 0
  -- order by 1, 3, 5)
-
+  -- into outfile 'E:/Reavaluo_SNE_2023/REAV_AGRICOLA_2024/sas/predios_vig_sim.csv' 
   into outfile 'export/sas/predios_vig_sim.csv' 
 fields optionally enclosed by '"' 
        terminated by ';' 

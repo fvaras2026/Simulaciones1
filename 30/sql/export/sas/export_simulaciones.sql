@@ -1,5 +1,3 @@
-use avaluo30;
-
 select 'id_simulacion',
        'simulacion',
        'eac',
@@ -14,9 +12,7 @@ select 'id_simulacion',
        'moneda_simulacion',
        'ipc_eac_simulacion',
        'activo'
-
  union all
-
 select *
   from (
 select p.id as id_simulacion,
@@ -33,7 +29,6 @@ select p.id as id_simulacion,
        p.moneda_simulacion,
        p.ipc_eac_simulacion,
        1 as activo
-
   from avaluo30.v_proceso_export s
   join avaluo30.v_proceso_param p
         on p.id = s.id
@@ -41,7 +36,7 @@ select p.id as id_simulacion,
         on ipc_const.moneda1 = s.moneda_construccion
        and ipc_const.moneda2 = s.moneda_simulacion
  order by p.nombre) t
-
+  -- into outfile 'E:/Reavaluo_SNE_2023/REAV_AGRICOLA_2024/sas/simulaciones.csv' 
   into outfile 'export/sas/simulaciones.csv' 
 fields optionally enclosed by '"' 
 terminated by ';' 

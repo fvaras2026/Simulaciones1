@@ -116,6 +116,8 @@ begin
            and t.detalle = coalesce(e.detalle, '')
      where s.id = p_id_proceso;
     
+    call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_semestral 1');
+
     insert into av30_simulacion.cuota_semestral(
            id_proceso,
            rol,
@@ -210,8 +212,11 @@ begin
 
      where s.id = p_id_proceso;
 
+    call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_semestral 1');
+
     set l_cuota = 2;
     while l_cuota <= l_num_cuotas do
+        call inicia_tarea(p_id_proceso, p_cod_comuna, concat('calcula_cuota_semestral ', l_cuota));
         insert into av30_simulacion.cuota_semestral (
                id_proceso,
                rol,
@@ -243,6 +248,7 @@ begin
                and c.rol = p.rol
                and c.cuota = l_cuota - 1
          where s.id = p_id_proceso;
+        call cierra_tarea(p_id_proceso, p_cod_comuna, concat('calcula_cuota_semestral ', l_cuota));
 
         set l_cuota = l_cuota + 1;
     end while;

@@ -9,6 +9,7 @@ select 'id_proceso',
        'num_linea',
        'ano_construccion',
        'comuna',
+       'sector',
        'direccion_regional',
        'cod_ah_anterior',
        'cod_ah',
@@ -43,7 +44,6 @@ select 'id_proceso',
        'cod_condicion_anterior',
        'factor_condicion_anterior',
        -- 'factor_terreno_utilizado_anterior',
-
        -- 'factor_frente_fondo',
        'factor_superficie',
        'cod_excepcion',
@@ -63,15 +63,11 @@ select 'id_proceso',
        'factor_rebaja_camino',
        'factor_exencion',
        -- 'factor_terreno_utilizado',
-
        'avaluo_anterior',
        'valor_unitario',
        'avaluo',
-
        'ipc_hasta_eac'
-
  union all
- 
 select s.id,
        s.simulacion,
        p.rol_actual as rol,
@@ -79,11 +75,11 @@ select s.id,
        p.tipo,
        case when p.ano_vigencia_desde < eac.ano then 0 else 1 end vigencia_futura,
        coalesce(p.tiene_bien_comun, ''),
-
        l.tipo,
        l.num_linea,
        l.ano_construccion,
        cmn.nombre as comuna,
+       l.sector,
        dre.nombre as direccion_regional,
        coalesce(l.cod_ah, '') cod_ah_anterior,
        coalesce(ls.cod_ah, '') cod_ah,
@@ -101,7 +97,6 @@ select s.id,
        -- coalesce(l.frente, '') frente_anterior,
        -- coalesce(ls.frente, '') frente,
        -- coalesce(l.fondo, ''),
-               
        -- factores lineas terreno anterior
        -- coalesce(lic.factor_frente_fondo, ''),
        coalesce(l.factor_superficie, ''),
@@ -112,7 +107,6 @@ select s.id,
        coalesce(l.factor_comuna, ''),
        coalesce(l.factor_guia_terreno, ''),
        coalesce(l.factor_corrector_terreno, ''),
-
        -- factores lineas construccion anterior
        coalesce(l.factor_depreciacion, ''),
        coalesce(l.factor_guia_comercial, ''),
@@ -122,7 +116,6 @@ select s.id,
        coalesce(l.cod_condicion, ''),
        coalesce(l.factor_condicion, ''),
        -- coalesce(l.factor_terreno_utilizado, ''),
-
        -- factores lineas terreno
        -- coalesce(lin.factor_frente_fondo, ''),
        coalesce(lt.factor_superficie, ''),
@@ -133,7 +126,6 @@ select s.id,
        coalesce(ls.factor_comuna, ''),
        coalesce(lt.factor_guia_terreno, ''),
        coalesce(lt.factor_corrector_terreno, ''),
-
        -- factores lineas construccion
        coalesce(lc.factor_depreciacion, ''),
        coalesce(lc.factor_guia_comercial, ''),
@@ -145,13 +137,10 @@ select s.id,
        coalesce(frc.factor, ''),
        coalesce(e.factor, ''),
        -- coalesce(lin.factor_terreno_utilizado, ''),
-
        coalesce(l.avaluo, '') as avaluo_anterior,
        coalesce(lc.valor_unitario, lt.valor_unitario, ''),
        coalesce(a.avaluo, ''),
-
        coalesce(ipc.factor_actualizacion, 1) as ipc_hasta_eac
-
   from avaluo30.v_proceso_export s
   join av30_proceso.eac eac 
         on eac.eac = s.eac
@@ -174,7 +163,6 @@ select s.id,
        and a.rol = l.rol 
        and a.tipo = l.tipo 
        and a.num_linea = l.num_linea
-
   -- join avaluo20.eac eas -- eac simulado
   --       on eas.eac = lin.eac_base
   join av30_proceso.eac eab -- eac anterior
@@ -208,7 +196,6 @@ select s.id,
   left join av30_param_construccion.clase cls
         on cls.id_proceso = s.id_avaluo
        and cls.cod_clase = l.cod_clase
-
   left join av30_simulacion.predio_factor frc
         on frc.id_proceso = s.id_avaluo
        and frc.rol = p.rol
@@ -217,7 +204,6 @@ select s.id,
   left join av30_general.exencion e
         on e.codigo = l.cod_exencion
        and (e.exencion_dfl2 = 0 or p.cod_destino = 'H') -- descarta exenciones dfl2 para predios no habitacionales 
-
 /*
   left join avaluo20.cambio_moneda cma -- cambio moneda anterior
         on cma.moneda1 = eaa.moneda
@@ -230,10 +216,8 @@ select s.id,
   left join av30_general.cambio_moneda ipc -- cambio moneda desde eac base a eac
         on ipc.moneda1 = eab.moneda
        and ipc.moneda2 = eac.moneda
-
-
  -- where pre.cod_comuna = '01211' -- Alto Hospicio
-
+  -- into outfile 'E:/Reavaluo_SNE_2023/REAV_AGRICOLA_2024/sas/lineas.csv' 
   into outfile 'export/sas/lineas.csv' 
 fields optionally enclosed by '"' 
        terminated by ';' 
