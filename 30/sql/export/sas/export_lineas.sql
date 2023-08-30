@@ -146,7 +146,8 @@ select s.id,
         on eac.eac = s.eac
   join av30_catastro.predio p
         on p.id_proceso = s.id_catastro
-       -- and pre.ano_vigencia_desde < eac.ano
+       -- and p.ano_vigencia_desde < eac.ano
+       -- and p.cod_comuna = '01101'
   -- join avaluo30.conjunto_predios cp
   --       on cp.id_conjunto = 1
   --      and cp.rol = p.rol
@@ -216,7 +217,6 @@ select s.id,
   left join av30_general.cambio_moneda ipc -- cambio moneda desde eac base a eac
         on ipc.moneda1 = eab.moneda
        and ipc.moneda2 = eac.moneda
- -- where pre.cod_comuna = '01211' -- Alto Hospicio
   -- into outfile 'E:/Reavaluo_SNE_2023/REAV_AGRICOLA_2024/sas/lineas.csv' 
   into outfile 'export/sas/lineas.csv' 
 fields optionally enclosed by '"' 

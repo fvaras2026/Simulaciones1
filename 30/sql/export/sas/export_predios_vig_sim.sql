@@ -66,6 +66,7 @@ select s.id,
         on eac.eac = s.eac
   join av30_catastro.predio p -- predio catastro
         on p.id_proceso = s.id_catastro
+       -- and p.cod_comuna = '01101'
   -- join avaluo30.conjunto_predios cp
   --       on cp.id_conjunto = 1
   --      and cp.rol = p.rol
@@ -132,6 +133,7 @@ select s.id,
         on eac.eac = s.eac
   join av30_catastro.predio p -- predio catastro
         on p.id_proceso = s.id_catastro
+       -- and p.cod_comuna = '01101'
   -- join avaluo30.conjunto_predios cp
   --       on cp.id_conjunto = 1
   --      and cp.rol = p.rol
@@ -198,6 +200,7 @@ select s.id,
         on eac.eac = s.eac
   join av30_catastro.predio p -- predio catastro
         on p.id_proceso = s.id_catastro
+       -- and p.cod_comuna = '01101'
   -- join avaluo30.conjunto_predios cp
   --       on cp.id_conjunto = 1
   --      and cp.rol = p.rol
@@ -266,6 +269,7 @@ select s.id,
         on eac.eac = s.eac
   join av30_catastro.predio p -- predio catastro
         on p.id_proceso = s.id_catastro
+       -- and p.cod_comuna = '01101'
   -- join avaluo30.conjunto_predios cp
   --       on cp.id_conjunto = 1
   --      and cp.rol = p.rol
@@ -332,6 +336,7 @@ select s.id,
         on eac.eac = s.eac
   join av30_catastro.predio p -- predio catastro
         on p.id_proceso = s.id_catastro
+       -- and p.cod_comuna = '01101'
   -- join avaluo30.conjunto_predios cp
   --       on cp.id_conjunto = 1
   --      and cp.rol = p.rol
@@ -409,6 +414,7 @@ select s.id,
         on eac.eac = s.eac
   join av30_catastro.predio p -- predio catastro
         on p.id_proceso = s.id_catastro
+       -- and p.cod_comuna = '01101'
   -- join avaluo30.conjunto_predios cp
   --       on cp.id_conjunto = 1
   --      and cp.rol = p.rol
@@ -486,6 +492,7 @@ select s.id,
         on eac.eac = s.eac
   join av30_catastro.predio p -- predio catastro
         on p.id_proceso = s.id_catastro
+       -- and p.cod_comuna = '01101'
   -- join avaluo30.conjunto_predios cp
   --       on cp.id_conjunto = 1
   --      and cp.rol = p.rol
@@ -563,6 +570,7 @@ select s.id,
         on eac.eac = s.eac
   join av30_catastro.predio p -- predio catastro
         on p.id_proceso = s.id_catastro
+       -- and p.cod_comuna = '01101'
   -- join avaluo30.conjunto_predios cp
   --       on cp.id_conjunto = 1
   --      and cp.rol = p.rol
