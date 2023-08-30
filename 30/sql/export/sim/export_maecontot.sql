@@ -184,6 +184,7 @@ select p.cod_comuna,
        p.manzana,
        p.num_predio
        ) t
+  -- into outfile 'E:/Reavaluo_SNE_2023/REAV_AGRICOLA_2024/brmaecontot.csv' 
   into outfile 'export/sim/brmaecontot.csv' 
 fields terminated by '|' 
  lines terminated by '\n';

@@ -116,6 +116,7 @@ select p.cod_comuna_cnp,
        
  -- where sco.id = 334
 
+  -- into outfile 'E:/Reavaluo_SNE_2023/REAV_AGRICOLA_2024/simlinpre.csv' 
   into outfile 'export/sim/simlinpre.csv' 
 fields terminated by '|' 
  lines terminated by '\n';
