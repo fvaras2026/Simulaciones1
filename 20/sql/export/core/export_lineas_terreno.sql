@@ -22,19 +22,15 @@ select concat(
   join avaluo20.linea lin
         on lin.id_proceso = sav.id
        and lin.tipo_terreno = 1
-
        -- para filtrar por comuna
        -- and lin.cod_comuna = '01101'
-
   left join cambio_moneda cam -- cambio moneda desde eac destino a moneda actual
         on cam.moneda1 = eac.moneda
        and cam.moneda2 = sav.moneda
-
  order by lin.rol,
        lin.num_linea
-
  -- where sco.id = 334
-
+  -- into outfile 'E:/Reavaluo_SNE_2023/BRTMPCARLT.txt' 
   into outfile 'export/BRTMPCARLT.txt' 
 fields terminated by ';' 
  lines terminated by '\n';

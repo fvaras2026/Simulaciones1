@@ -141,6 +141,7 @@ select
 
 ) t
 
+  -- into outfile 'E:/Reavaluo_SNE_2023/REAV_AGRICOLA_2024/sas/BRTMPCARE2.txt' 
   into outfile 'export/BRTMPCARE2.csv' 
 fields terminated by '|' optionally enclosed by '"'
  lines terminated by '\n';
