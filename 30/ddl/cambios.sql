@@ -122,3 +122,47 @@ select id_proceso,
   from av30_param_construccion.calidad
  where id_proceso = -1
    and cod_clase = 'SB';
+
+-- cambios a mano en espera de programacion
+insert into av30_catastro_ext.predio(
+       id_proceso,
+       rol)
+select p.id_proceso,
+       p.rol
+  from avaluo30.v_proceso_export s
+  join av30_catastro.predio p -- predio catastro
+         on p.id_proceso = s.id_catastro;
+
+update av30_catastro_ext.predio pe
+  join (
+select p.id_proceso,
+       p.rol,
+       count(*) cnt
+  from avaluo30.v_proceso_export s
+  join av30_catastro.predio p -- predio catastro
+         on p.id_proceso = s.id_catastro
+  join av30_catastro.linea l
+         on l.id_proceso = s.id_catastro
+        and l.rol = p.rol
+        and l.tipo_construccion = 1
+ group by 1, 2) t
+         on t.id_proceso = pe.id_proceso
+        and t.rol = pe.rol
+   set pe.num_lineas_construccion = cnt;
+
+update av30_catastro_ext.predio pe
+  join (
+select p.id_proceso,
+       p.rol,
+       count(*) cnt
+  from avaluo30.v_proceso_export s
+  join av30_catastro.predio p -- predio catastro
+         on p.id_proceso = s.id_catastro
+  join av30_catastro.linea l
+         on l.id_proceso = s.id_catastro
+        and l.rol = p.rol
+        and l.tipo_terreno = 1
+ group by 1, 2) t
+         on t.id_proceso = pe.id_proceso
+        and t.rol = pe.rol
+   set pe.num_lineas_terreno = cnt;
