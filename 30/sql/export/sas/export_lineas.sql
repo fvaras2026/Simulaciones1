@@ -11,9 +11,11 @@ select 'id_proceso',
        'comuna',
        'sector',
        'direccion_regional',
+       /*
        'cod_ah_anterior',
        'cod_ah',
        'superficie_maxima_ah',
+       */
        'manzana',
        'num_predio',       
        'destino_predio',
@@ -81,9 +83,12 @@ select s.id,
        cmn.nombre as comuna,
        l.sector,
        dre.nombre as direccion_regional,
+       /* ojo, si se agregan estas columnas, se echa a perder valor_unitario en algunos casos,
+          no entiendo por que...
        coalesce(l.cod_ah, '') cod_ah_anterior,
        coalesce(ls.cod_ah, '') cod_ah,
        coalesce(aho.superficie_maxima, ''),
+       */
        p.manzana,
        p.num_predio,
        coalesce(dep.nombre, '') as destino_predio,
@@ -138,8 +143,12 @@ select s.id,
        coalesce(e.factor, ''),
        -- coalesce(lin.factor_terreno_utilizado, ''),
        coalesce(l.avaluo, '') as avaluo_anterior,
-       coalesce(lc.valor_unitario, lt.valor_unitario, ''),
-       coalesce(a.avaluo, ''),
+       -- coalesce(lc.valor_unitario, lt.valor_unitario, ''),
+       case when l.tipo_construccion = 1 then lc.valor_unitario
+            when l.tipo_terreno      = 1 then lt.valor_unitario
+            else ''
+       end as valor_unitario,
+       coalesce(a.avaluo, '') as avaluo,
        coalesce(ipc.factor_actualizacion, 1) as ipc_hasta_eac
   from avaluo30.v_proceso_export s
   join av30_proceso.eac eac 
@@ -219,6 +228,6 @@ select s.id,
        and ipc.moneda2 = eac.moneda
   -- into outfile 'E:/Reavaluo_SNE_2023/REAV_AGRICOLA_2024/sas/lineas.csv' 
   into outfile 'export/sas/lineas.csv' 
-fields optionally enclosed by '"' 
+fields -- optionally enclosed by '"' 
        terminated by ';' 
  lines terminated by '\n';
