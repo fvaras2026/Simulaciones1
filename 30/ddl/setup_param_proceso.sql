@@ -1,5 +1,6 @@
 insert into av30_proceso.tipo_serie(
               codigo, 
+              detalle,
               nombre, 
               num_cuotas, 
               procesa_suelo,
@@ -8,6 +9,7 @@ insert into av30_proceso.tipo_serie(
               incluye_adicional_025)
 values(
               'A', 
+              '',
               'agrícola', 
               8, 
               1,
@@ -17,6 +19,7 @@ values(
 
 insert into av30_proceso.tipo_serie(
               codigo, 
+              detalle,
               nombre, 
               num_cuotas, 
               procesa_suelo,
@@ -25,6 +28,7 @@ insert into av30_proceso.tipo_serie(
               incluye_adicional_025)
 values(
               'N', 
+              '',
               'no agrícola', 
               2, -- confirmar 
               0,

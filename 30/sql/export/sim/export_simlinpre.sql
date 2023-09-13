@@ -34,9 +34,7 @@ select 'comuna_cnp',
        'coef_altura',
        'coef_factor_excepcional',
        'cod_factor_excepcional'
-
  union all
-
 select *
   from (
 select p.cod_comuna_cnp,
@@ -54,7 +52,6 @@ select p.cod_comuna_cnp,
        coalesce(l.ano_construccion, 0) ano_construccion,
        case when l.tipo_construccion = 1 then coalesce(a.superficie, l.superficie, 0) else 0 end superficie_construccion, -- TODO: revisar!
        coalesce(l.numero_piso, 0) pisos,
-       
        coalesce(lc.factor_guia_comercial, 1.00) coef_guia_comercial,
        coalesce(lc.factor_corrector_comercial, 1.00) coef_corrector_comercial,
        coalesce(lc.factor_otros, 1.00) coef_otros,
@@ -63,7 +60,6 @@ select p.cod_comuna_cnp,
        coalesce(l.cod_condicion, ' ') condicion_especial,
        ' ' estado_conservacion, -- TODO: revisar!
        case when l.tipo_terreno = 1 then coalesce(a.superficie, l.superficie, 0.00) else 0.00 end superficie_terreno, -- TODO: revisar!
-       
        'S' tipo_linea_terreno, -- TODO: revisar!
        0 cod_sector_comunal, -- TODO: revisar!
        0 cod_exencion, -- TODO: revisar!
@@ -80,7 +76,6 @@ select p.cod_comuna_cnp,
        coalesce(lt.factor_altura, 1.00) coef_altura,
        coalesce(lt.factor_excepcion, 1.00) coef_excepcion,
        coalesce(l.cod_excepcion, ' ') cod_excepcion
-
   from avaluo30.v_ultima_simulacion s
   join av30_catastro.predio p
         on p.id_proceso = s.id_catastro
@@ -105,7 +100,6 @@ select p.cod_comuna_cnp,
         on lt.id_proceso = s.id_avaluo
        and lt.rol = p.rol
        and lt.num_linea = l.num_linea
-
  order by
        p.cod_comuna_cnp,
        p.manzana_cnp,
@@ -113,9 +107,6 @@ select p.cod_comuna_cnp,
        l.tipo,
        l.num_linea
        ) t
-       
- -- where sco.id = 334
-
   -- into outfile 'E:/Reavaluo_SNE_2023/REAV_AGRICOLA_2024/simlinpre.csv' 
   into outfile 'export/sim/simlinpre.csv' 
 fields terminated by '|' 

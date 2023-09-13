@@ -93,3 +93,30 @@ select round(a.avaluo / l.avaluo, 4) d,
        and l.num_linea = a.num_linea
  group by 1
  order by 2 desc;
+
+-- revisiones en simulacion 0:
+-- en terreno, solo una diferencia, producto de diferencia en lineas
+select p.rol,
+       p.avaluo_terreno,
+       a.avaluo_terreno
+   from av30_proceso.proceso s
+   join av30_catastro.predio p
+         on p.id_proceso = s.id_catastro
+   join av30_simulacion.predio_avaluo a 
+         on a.id_proceso = s.id 
+        and a.rol = p.rol 
+  where s.id = 21
+    and a.avaluo_terreno <> p.avaluo_terreno;
+-- en construccion, 3 casos con diferencias grandes, producto de diferencia en lineas,
+-- y casos con diferencias de $9, $12, $19, $22, producto de error de calculo en informatica
+select a.avaluo_construccion - p.avaluo_construccion dif,
+       count(*)
+  from av30_proceso.proceso s
+  join av30_catastro.predio p
+         on p.id_proceso = s.id_catastro
+  join av30_simulacion.predio_avaluo a 
+         on a.id_proceso = s.id 
+        and a.rol = p.rol 
+ where s.id = 21
+ group by 1
+ order by 1;

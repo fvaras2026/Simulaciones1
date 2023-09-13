@@ -289,3 +289,10 @@ create table av30_stage.linea_sim (
     primary key (rol, tipo, num_linea)
 );
 
+create table av30_stage.valor_suelo (
+    cod_comuna varchar(5) not null,
+    sector varchar(3) not null,
+    clase_suelo varchar(5) not null,
+    valor decimal(15,4) not null,
+    primary key (cod_comuna, sector, clase_suelo)
+);

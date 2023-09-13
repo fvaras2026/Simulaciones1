@@ -15,4 +15,4 @@ select
     hasta_avaluo,
     tasa,
     descripcion
-  from avaluo30._proceso_tasa;
+  from avaluo20.proceso_tasa;

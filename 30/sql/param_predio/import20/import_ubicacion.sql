@@ -7,4 +7,4 @@ select
     id_proceso,
     rol,
     cod_ubicacion
-  from avaluo30._ubicacion;
+  from avaluo20.ubicacion;

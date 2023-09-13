@@ -69,6 +69,9 @@ create table eac_operacion (
 );
 */
 
+alter table av30_proceso.proceso
+    add variacion_avaluo decimal(5,3) as (case when avaluo_vigente = 0 then 0 else avaluo_simulado / avaluo_vigente end);
+
 create table av30_proceso.proceso (
     id mediumint not null auto_increment,
 

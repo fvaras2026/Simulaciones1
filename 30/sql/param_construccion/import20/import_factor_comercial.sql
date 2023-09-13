@@ -15,4 +15,4 @@ select
     num_linea,
     factor_guia,
     factor_corrector
-  from avaluo30._factor_comercial;
+  from avaluo20.factor_comercial;
