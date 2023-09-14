@@ -300,6 +300,6 @@ select s.id,
  -- order by 1, 3, 5)
   -- into outfile 'E:/Reavaluo_SNE_2023/REAV_AGRICOLA_2024/sas/predios.csv' 
   into outfile 'export/sas/predios.csv' 
-fields optionally enclosed by '"' 
+fields -- optionally enclosed by '"' 
        terminated by ';' 
  lines terminated by '\n';
