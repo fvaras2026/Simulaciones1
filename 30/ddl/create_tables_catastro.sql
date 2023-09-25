@@ -134,11 +134,11 @@ create table av30_catastro.predio (
     tiene_bien_comun decimal(1),
     cod_destino varchar(5) not null,
     cod_ubicacion varchar(5) check (cod_ubicacion is null or cod_ubicacion in ('E','R','U')) comment 'R (rural), U (urbana), E (extension urbana)',
-    superficie decimal(10,0) not null,
-    superficie_terreno decimal(10,0), -- suma de superficie de lineas de terreno, deberia coincidir con superficie
-    superficie_construccion decimal(10,0), -- suma de superficie de lineas de construccion
-    superficie_partes decimal(10,0), -- suma de superficie de partes (en predios compuestos)
-    volumen_construccion decimal(10,0), -- suma de volumen de lineas de construccion
+    superficie decimal(12,2) not null,
+    superficie_terreno decimal(12,2), -- suma de superficie de lineas de terreno, deberia coincidir con superficie
+    superficie_construccion decimal(12,2), -- suma de superficie de lineas de construccion
+    superficie_partes decimal(12,2), -- suma de superficie de partes (en predios compuestos)
+    volumen_construccion decimal(12,2), -- suma de volumen de lineas de construccion
     ano_vigencia_desde decimal(4,0),
     ano_vigencia_hasta decimal(4,0),
     piso_maximo decimal(3,0),
@@ -193,7 +193,7 @@ alter table av30_catastro.predio
     add rol_actual varchar(15) as (concat(cod_comuna, manzana, num_predio)),
     add rut_propietario_num varchar(20) as (left(rut_propietario, length(rut_propietario) - 2)),
     add rut_propietario_dv varchar(1) as (case when trim(rut_propietario) = '-' then ' ' else right(rut_propietario, 1) end),
-    add superficie_agregada decimal(10,0) as (coalesce(superficie_partes, superficie_terreno, superficie)),
+    add superficie_agregada decimal(12,2) as (coalesce(superficie_partes, superficie_terreno, superficie)),
     add es_sne decimal(1,0) as (case when tipo_sne in ('PA', 'PL', 'SNE') then 1 else 0 end)
 ;
 

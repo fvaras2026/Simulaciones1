@@ -27,10 +27,6 @@ select 'id_proceso',
        'calidad',
        'superficie',
        'numero_piso',
-       -- 'frente_anterior',
-       -- 'frente',
-       -- 'fondo',
-       -- 'factor_frente_fondo_anterior',
        /*
        'factor_superficie_anterior',
        'cod_excepcion_anterior',
@@ -105,11 +101,6 @@ select s.id,
        coalesce(l.calidad, ''),
        coalesce(a.superficie, l.superficie, ''),
        coalesce(l.numero_piso, ''),
-       -- coalesce(l.frente, '') frente_anterior,
-       -- coalesce(ls.frente, '') frente,
-       -- coalesce(l.fondo, ''),
-       -- factores lineas terreno anterior
-       -- coalesce(lic.factor_frente_fondo, ''),
        /*
        coalesce(l.factor_superficie, ''),
        coalesce(cec.codigo, ''), -- l.cod_excepcion
@@ -154,8 +145,8 @@ select s.id,
        -- coalesce(lin.factor_terreno_utilizado, ''),
        coalesce(l.avaluo, '') as avaluo_anterior,
        -- coalesce(lc.valor_unitario, lt.valor_unitario, ''),
-       case when l.tipo_construccion = 1 then lc.valor_unitario
-            when l.tipo_terreno      = 1 then lt.valor_unitario
+       case when l.tipo_construccion = 1 then round(lc.valor_unitario * s.factor_construccion)
+            when l.tipo_terreno      = 1 then round(lt.valor_unitario * s.factor_terreno)
             else ''
        end as valor_unitario,
        coalesce(a.avaluo, '') as avaluo,
