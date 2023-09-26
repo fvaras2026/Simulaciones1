@@ -55,6 +55,8 @@ begin
     set l_tiempo = current_time(3);
     
     if p_id_proceso is null then
+        -- inserta registro simulacion en tabla proceso,
+        -- y parametros asociados, en tablas de parametros
         call reav_insert(get_id_catastro(), p_id_proceso_base, p_id_parametros, 0 /* test */, p_simulacion, p_id_proceso);
     end if;
     
