@@ -8,6 +8,7 @@ create table av30_catastro_ext.predio (
     rol varchar(15) not null,        -- rol cnp
 
     -- datos para SAS
+    sector varchar(3),
     num_lineas_terreno int,
     num_lineas_construccion int,
     num_bienes_comunes int,

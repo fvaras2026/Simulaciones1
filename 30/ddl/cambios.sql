@@ -179,3 +179,6 @@ alter table av30_catastro.predio
 
 alter table av30_catastro.predio
     add superficie_agregada decimal(12,2) as (coalesce(superficie_partes, superficie_terreno, superficie));
+
+alter table av30_catastro_ext.predio 
+    add sector varchar(3);

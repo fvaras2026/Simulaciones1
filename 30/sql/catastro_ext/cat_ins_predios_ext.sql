@@ -139,6 +139,24 @@ begin
 
     -- TODO: registrar av30_catastro_ext.predio.num_partes!
     
+    update av30_catastro_ext.predio pe
+      join (select p.id_proceso,
+                   p.rol,
+                   min(l.sector) sector
+              from av30_catastro.predio p
+              join av30_catastro.linea l
+                    on l.id_proceso = p.id_proceso 
+                   and l.rol = p.rol
+                   and l.tipo_terreno = 1
+             where p.id_proceso = p_id_proceso
+               and p.cod_comuna = p_cod_comuna_cnp
+             group by p.id_proceso,
+                   p.rol) p
+            on p.id_proceso = pe.id_proceso 
+           and p.rol = pe.rol
+       set pe.sector = p.sector
+     where pe.id_proceso = p_id_proceso;
+
     call cierra_tarea(p_id_proceso, p_cod_comuna_cnp, 'cat_ins_predios_ext');
 end;
 //

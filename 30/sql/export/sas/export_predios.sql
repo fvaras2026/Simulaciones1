@@ -107,7 +107,7 @@ select s.id,
        coalesce(pe.num_lineas_construccion, ''),
        p.cod_comuna,
        cmn.nombre as comuna,
-       p.sector,
+       pe.sector,
        cmn.cod_direccion_regional,
        dre.nombre as direccion_regional,
        coalesce(p.anulacion_sobretasa, ''),
@@ -189,76 +189,15 @@ select s.id,
        coalesce(cs1.total, ''),
        coalesce(cs2.total, ''),
        coalesce(ipc.factor_actualizacion, 1) as ipc_hasta_eac
-  from (
-select s.id,
-       p.id_proceso,
-       p.rol,
-       p.rol_actual,
-       p.rol_padre,
-       p.cod_comuna,
-       p.manzana,
-       p.num_predio,
-       p.eac_base,
-       p.tipo,
-       p.tipo_sne,
-       p.tipo_camino,
-       p.distancia_a_camino,
-       p.cod_destino,
-       p.anulacion_sobretasa,
-       p.tipo_abandono,
-       p.fin_periodo,
-       p.cod_ubicacion,
-       p.superficie,
-       p.ano_vigencia_desde,
-       p.ano_vigencia_hasta,
-       p.piso_maximo,
-       p.avaluo_terreno,
-       p.avaluo_construccion,
-       p.avaluo,
-       p.avaluo_exento,
-       min(l.sector) sector
   from avaluo30.v_proceso_export s
+  join av30_proceso.eac 
+        on eac.eac = s.eac
   join av30_catastro.predio p -- predio catastro
         on p.id_proceso = s.id_catastro
        -- and p.cod_comuna = '01101'
   -- join avaluo30.conjunto_predios cp
   --       on cp.id_conjunto = 1
   --      and cp.rol = p.rol
-  left join av30_catastro.linea l
-        on l.id_proceso = s.id_catastro
-       and l.rol = p.rol 
-       and l.tipo_terreno = 1
- group by s.id,
-       p.id_proceso,
-       p.rol,
-       p.rol_actual,
-       p.rol_padre,
-       p.cod_comuna,
-       p.manzana,
-       p.num_predio,
-       p.eac_base,
-       p.tipo,
-       p.tipo_sne,
-       p.tipo_camino,
-       p.distancia_a_camino,
-       p.cod_destino,
-       p.anulacion_sobretasa,
-       p.tipo_abandono,
-       p.fin_periodo,
-       p.cod_ubicacion,
-       p.superficie,
-       p.ano_vigencia_desde,
-       p.ano_vigencia_hasta,
-       p.piso_maximo,
-       p.avaluo_terreno,
-       p.avaluo_construccion,
-       p.avaluo,
-       p.avaluo_exento
-) p
-  join av30_proceso.proceso s
-        on s.id = p.id
-  join av30_proceso.eac 
-        on eac.eac = s.eac
   join av30_simulacion.predio ps
         on ps.id_proceso = s.id_avaluo
        and ps.rol = p.rol
