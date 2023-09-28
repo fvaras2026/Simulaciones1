@@ -169,10 +169,10 @@ select p.id_proceso,
 
 alter table av30_catastro.predio 
     change superficie superficie decimal(12,2) not null,
-    change superficie_terreno superficie_terreno decimal(12,2) not null,
-    change superficie_construccion superficie_construccion decimal(12,2) not null,
-    change superficie_partes superficie_partes decimal(12,2) not null,
-    change volumen_construccion volumen_construccion decimal(12,2) not null;
+    change superficie_terreno superficie_terreno decimal(12,2),
+    change superficie_construccion superficie_construccion decimal(12,2),
+    change superficie_partes superficie_partes decimal(12,2),
+    change volumen_construccion volumen_construccion decimal(12,2);
 
 alter table av30_catastro.predio
     drop column superficie_agregada;

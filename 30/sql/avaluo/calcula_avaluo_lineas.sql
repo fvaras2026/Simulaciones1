@@ -105,7 +105,7 @@ begin
            p.rol,
            p.tipo,
            coalesce(sum(case when l.tipo_terreno = 1 then a.avaluo else 0 end), 0) av_terreno,
-           coalesce(sum(case when l.tipo_construccion = 1 and l.cod_destino = 'P' then a.avaluo else 0 end), 0) av_const_pat,
+           coalesce(sum(case when l.tipo_construccion = 1 and coalesce(l.cod_destino, '-') = 'P' then a.avaluo else 0 end), 0) av_const_pat,
            coalesce(sum(case when l.tipo_construccion = 1 and coalesce(l.cod_destino, '-') <> 'P' then a.avaluo else 0 end), 0) av_const_no_pat
       from av30_proceso.proceso s
       join av30_catastro.predio p
