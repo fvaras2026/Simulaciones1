@@ -2,7 +2,7 @@ select concat(
            base.rol_predio,
            substr(b1.rol_bien_comun, 6, 10),
            lpad(cast(round(b1.factor_prorrateo * 1000000) as char), 7, '0'),
-           coalesce(substr(b2.rol_bien_comun, 6, 10), '          '),
+           lpad(coalesce(substr(b2.rol_bien_comun, 6, 10), '0'), 10, '0'),
            lpad(cast(round(coalesce(b2.factor_prorrateo, 0) * 1000000) as char), 7, '0')
        ) data
   from (
@@ -15,14 +15,12 @@ select bc.id_proceso,
         on sav.id = coalesce(sco.id_proceso_avaluo, sco.id)
   join avaluo20.bien_comun bc
         on bc.id_proceso = sav.id
-
   -- para filtrar por comuna
   -- join avaluo20.predio p
   --       on p.id_proceso = bc.id_proceso
   --      and p.rol = bc.rol_predio 
   --      and p.tiene_bien_comun = 1
   --      and p.cod_comuna = '01101'
-
  group by bc.id_proceso,
        bc.rol_predio) base
   join avaluo20.bien_comun b1
@@ -34,11 +32,9 @@ select bc.id_proceso,
        and b2.rol_predio = base.rol_predio
        and b2.rol_bien_comun = base.bc2
        and base.bc2 > base.bc1
-
  -- where sco.id = 334
-
  order by 1
-
+  -- into outfile 'E:/Reavaluo_SNE_2023/REAV_AGRICOLA_2024/core/BRTMPCARBC.txt' 
   into outfile 'export/BRTMPCARBC.txt' 
 fields terminated by ';' 
  lines terminated by '\n';
