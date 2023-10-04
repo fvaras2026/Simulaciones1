@@ -12,12 +12,12 @@ procedure set_valores_constr_sim(
 )
 modifies sql data
 begin
-    -- eliminamos valores de suelo
+    -- eliminamos valores de construccion
     delete 
       from av30_param_construccion.calidad 
      where id_proceso = -1;
 
-    -- copiamos valores de suelo desde simulacion indicada
+    -- copiamos valores de construccion desde simulacion indicada
     insert into av30_param_construccion.calidad(
            id_proceso,
            cod_clase,
