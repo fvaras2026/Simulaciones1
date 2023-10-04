@@ -24,7 +24,7 @@ select s.id,
        l.sector,
        coalesce(l.cod_clase, '') as clase,
        coalesce(a.superficie, l.superficie, '') as superficie,
-       round(lt.valor_unitario * s.factor_construccion) as valor_unitario,
+       round(lt.valor_unitario * s.factor_terreno) as valor_unitario,
        coalesce(a.avaluo, '') as avaluo,
        coalesce(ipc.factor_actualizacion, 1) as ipc_hasta_eac
   from av30_proceso.proceso s
