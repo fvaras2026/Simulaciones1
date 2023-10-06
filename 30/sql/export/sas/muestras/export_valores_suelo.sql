@@ -1,5 +1,5 @@
 select 'id_simulacion',
-       'comuna',
+       'cod_comuna',
        'sector', 
        'clase',
        'valor_unitario'
