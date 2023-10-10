@@ -1,5 +1,7 @@
 select 'id_simulacion',
        'cod_comuna',
+       'comuna',
+       'direccion_regional',
        'sector', 
        'clase',
        'valor_unitario'
@@ -8,10 +10,16 @@ select *
   from (
 select v.id_proceso,
        v.cod_comuna,
+       c.nombre comuna,
+       dr.nombre direccion_regional,
        v.sector,
        v.clase,
        v.valor
   from av30_param_suelo.valor_suelo v
+  join av30_general.comuna c
+        on c.codigo = v.cod_comuna
+  join av30_general.direccion_regional dr
+        on dr.codigo = c.cod_direccion_regional
  where v.id_proceso = 46 -- valores vigentes, moneda 2023/2
  order by v.id_proceso,
        v.cod_comuna,
