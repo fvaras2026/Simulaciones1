@@ -27,10 +27,8 @@ select cnt.rol,
   join avaluo20.contribucion cnt
         on cnt.id_proceso = sav.id
        and cnt.cuota1 > 0
-
        -- para filtrar por comuna
        -- and cnt.cod_comuna = '01101'
-
  union
 select cnt.rol,
        '011' as correl,
@@ -49,14 +47,11 @@ select cnt.rol,
   join avaluo20.contribucion cnt
         on cnt.id_proceso = sav.id
        and cnt.cuota2 > 0
-
        -- para filtrar por comuna
        -- and cnt.cod_comuna = '01101'
-
   join avaluo20.predio pre
         on pre.id_proceso = sav.id
        and pre.rol = cnt.rol
-
        -- para filtrar por comuna
        -- and cnt.cod_comuna = '01101'
 /*
@@ -69,21 +64,16 @@ tipo carta:
                 when cnt.es_afecto = 1 and cnt.alza_gradual1_aplica = 1      then '05' -- afecto, con alza gradual
                 else                                                              '04' -- afecto, sin alza gradual
            end
-
 para tipos de carta 4 y 6, solo se despliega linea correspondiente a cuotas 1 y 2
 */
-
  where cnt.es_afecto is null 
     or eac.ano is null 
     or pre.ano_vigencia_desde is null
     or cnt.es_afecto = 0                                                   -- cartas 1, 2 y 3
     or (pre.ano_vigencia_desde < eac.ano and cnt.alza_gradual1_aplica = 1) -- carta 5
        ) t
-
  order by 1
-
  -- where sco.id = 334
-
   into outfile 'export/BRTMPCARCO.txt' 
 fields terminated by ';' 
  lines terminated by '\n';

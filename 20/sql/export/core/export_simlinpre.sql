@@ -53,14 +53,11 @@ select concat(
   join avaluo20.linea lin
         on lin.id_proceso = pre.id_proceso
        and lin.rol = pre.rol
-
  -- where sco.id = 334
  -- where lin.tipo_construccion = 1
-
  order by 1
-       
- -- limit 10
- 
+ -- limit 10 
+  -- into outfile 'E:/Reavaluo_SNE_2023/simlinpre.txt' 
   into outfile 'export/simlinpre.txt' 
 fields terminated by '|' 
  lines terminated by '\n';

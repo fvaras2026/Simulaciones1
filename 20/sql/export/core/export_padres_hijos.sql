@@ -25,15 +25,12 @@ select pre.rol_padre,
   join avaluo20.predio pre
         on pre.id_proceso = sav.id
        and pre.tipo = 'PA'
-
        -- para filtrar por comuna
        -- and pre.cod_comuna = '01101'
-
-  left join cambio_moneda cam -- cambio moneda desde eac destino a moneda actual
+  left join avaluo20.cambio_moneda cam -- cambio moneda desde eac destino a moneda actual
         on cam.moneda1 = eac.moneda
        and cam.moneda2 = sav.moneda
-
-  left join predio p0 -- predios hijos anteriores
+  left join avaluo20.predio p0 -- predios hijos anteriores
         on p0.id_proceso = pre.id_proceso
        and p0.tipo = 'PA'
        and p0.rol_padre = pre.rol_padre
@@ -48,9 +45,8 @@ select pre.rol_padre,
        round(coalesce(cam.factor_actualizacion, 1) * pre.avaluo_exento)
  order by pre.rol_padre,
        pre.rol) data
-
  -- where sco.id = 334
-
+  -- into outfile 'E:/Reavaluo_SNE_2023/BRTMPCARLT.txt' 
   into outfile 'export/BRTMPCARPH.txt' 
 fields terminated by ';' 
  lines terminated by '\n';

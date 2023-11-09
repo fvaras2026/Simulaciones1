@@ -24,7 +24,7 @@ select concat(
        and lin.tipo_terreno = 1
        -- para filtrar por comuna
        -- and lin.cod_comuna = '01101'
-  left join cambio_moneda cam -- cambio moneda desde eac destino a moneda actual
+  left join avaluo20.cambio_moneda cam -- cambio moneda desde eac destino a moneda actual
         on cam.moneda1 = eac.moneda
        and cam.moneda2 = sav.moneda
  order by lin.rol,

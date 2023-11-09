@@ -31,25 +31,20 @@ select pre.cod_comuna,
   join avaluo20.predio pre
         on pre.id_proceso = sav.id
        -- and pre.ano_vigencia_desde < eac.ano
-
        -- para filtrar por comuna
        -- and pre.cod_comuna = '01101'
-
   join avaluo20.predio prc -- predio anterior (catastro)
         on prc.id_proceso = sco.id_catastro
        and prc.rol = pre.rol
   join avaluo20.contribucion cnt -- contribuciones simulacion
         on cnt.id_proceso = sco.id
        and cnt.rol = pre.rol
-
-  left join cambio_moneda cam -- cambio moneda desde eac destino a moneda actual
+  left join avaluo20.cambio_moneda cam -- cambio moneda desde eac destino a moneda actual
         on cam.moneda1 = eac.moneda
        and cam.moneda2 = sav.moneda
-
  -- where sco.id = 334
-
  order by 1, 2, 3
-
+  -- into outfile 'E:/Reavaluo_SNE_2023/REA_ROLCOBRO.txt' 
   into outfile 'export/REA_ROLCOBRO.txt' 
 fields terminated by '|' 
  lines terminated by '\n';

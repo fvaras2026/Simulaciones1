@@ -31,11 +31,9 @@ select concat(
   left join avaluo20.comuna_grupo_comunal cgc
         on cgc.id_proceso = pre.id_proceso
        and cgc.cod_comuna = pre.cod_comuna
-
  -- where sco.id = 334
- 
  order by pre.rol
-
+  -- into outfile 'E:/Reavaluo_SNE_2023/simpreeac.txt' 
   into outfile 'export/simpreeac.txt'
 fields terminated by '|' 
  lines terminated by '\n';
