@@ -1,0 +1,68 @@
+delete 
+  from av30_param_predio.sne
+ where id_proceso = -1;
+
+load data infile 'E:/Reavaluo_SNE_2023/REAV_AGRICOLA_2024/data/muestras.csv'
+-- load data infile 'import/param/muestras.csv'
+into table av30_muestras.muestra_stg
+character set utf8
+fields terminated by '|'
+lines terminated by '\n'
+(
+    id,
+    eac,
+    tipo,
+    estado,
+    @MUE_INICIO_VIGENCIA,
+    @MUE_FIN_VIGENCIA,
+    @MUE_ULTIMA_MODIF,
+    serie,
+    valor_unitario,
+    @MUE_VALOR_UNIT_RECAL,
+    @MUE_EXISTE_BC,
+    comuna,
+    manzana,
+    predio,
+    ah,
+    @MUE_ULT_EAC_APLIC,
+    ano,
+    @MUE_ROL_BC_VIGENTE,
+    @MUE_SECTOR,
+    @MUE_FACTOR_PRORRATEO,
+    @MUE_FACTOR_PRORRATEO_RECALC,
+    @MUE_SUP_INDIVIDUAL,
+    @MUE_SUMA_PRORRATEO,
+    @MUE_SUP_BC,
+    @MUE_COEF_GUIA_MANTENEDOR,
+    @MUE_COEF_GUIA_CATASTRO,
+    @MUE_CANT_LINEAS_TERRENO,
+    @MUE_COEF_CORRECTOR_SUPERFICIE,
+    @MUE_COEF_CORRECTOR_ALTURA,
+    @MUE_AJUSTE_EXCEPCIONAL,
+    @MUE_FACTOR_AJUSTE_EXCEPCIONAL,
+    @MUE_COEF_AJUSTE_DIST_TCAMINO,
+    @MUE_RANGO_MIN_SUP,
+    @MUE_RANGO_MAX_SUP,
+    @MUE_AJUSTE_IMP_COMUNAL,
+    @MUE_MONTO_TOTAL_MUESTRA_UF,
+    @MUE_NUMERO_PISOS,
+    @MUE_REL_MONTO_TOTAL_MUESTRA,
+    @MUE_VALOR_UNIT_TERRENO_HOMO,
+    @MUE_PROMEDIO_MUESTRAS,
+    @MUE_COEF_CORRECTOR_FTE_FONDO,
+    @MUE_VALOR_UNIT_TERRENO_HOMOREC,
+    @MUE_VALOR_TOTAL_HOMOLOG,
+    @MUE_NIVEL_DENSINFICACION,
+    @MUE_SUP_IND_PRO_CALCULADA,
+    @MUE_SUP_IND_PRO,
+    @MUE_ESTADO_PROP,
+    @MUE_JUSTIFICACION_ESTADO,
+    @MUE_IND_PRINCIPAL,
+    fecha,
+    @MUE_CANT_LINEAS_TERRENO_PREDIO,
+    @MUE_AVALUO_CONST_UV_CAT,
+    @MUE_SUPERFICIE_UV_CAT,
+    @MUE_AVALUO_CONST_UV_RECAL,
+    @MUE_SUPERFICIE_UV_RECAL
+);
+commit;

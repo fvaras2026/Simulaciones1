@@ -1,19 +1,27 @@
 delete 
-  from avaluo30.area_homogenea
+  from av30_param_terreno.area_homogenea
  where id_proceso = -1;
 
-load data infile 'import/param/area_homogenea.csv'
-into table avaluo30.area_homogenea
+load data infile 'E:/Reavaluo_SNE_2023/REAV_AGRICOLA_2024/data/ah.csv'
+-- load data infile 'import/param/area_homogenea.csv'
+into table av30_param_terreno.area_homogenea
 character set utf8
 fields terminated by ';'
 lines terminated by '\n'
 ignore 1 rows
 (
-    cod_comuna,
+    @llave,
+    @eac,
+    valor_uf, 
+    @cod_comuna,
     cod_ah,
-    nombre_ah,
-    factor,
-    superficie_maxima,
-    valor_pesos
-);
+    @valor,
+    @rango_min,
+    @rango_max,
+    @rango_superficie,
+    @uf,
+    @fecha_uf
+)
+set cod_comuna = lpad(@cod_comuna, 5, '0'),
+    superficie_maxima = cast(replace(@rango_max, '.', '') as decimal(12,2));
 commit;
