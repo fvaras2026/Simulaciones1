@@ -824,6 +824,7 @@ alter table predio add index idx_predio_padre(id_proceso, rol_padre);
 alter table predio add index idx_predio_rolact(id_proceso, rol_actual);
 alter table predio add index idx_predio_cmncnp(id_proceso, cod_comuna_cnp);
 alter table predio add index idx_predio_tipcmn(id_proceso, tipo, cod_comuna_cnp);
+alter table predio add index idx_predio_ah(id_proceso, cod_ah);
 -- tal vez se pueda eliminar idx_predio_cmncnp, no me queda claro que se este usando
 
 -- predios a considerar en la prueba

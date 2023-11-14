@@ -28,7 +28,7 @@ create table av30_param_terreno.datos_linea (
     id_proceso mediumint not null default -1,
     cod_comuna varchar(5),
     manzana varchar(5),
-    rol varchar(15),
+    rol varchar(15), -- rol actual (no cnp)
     num_linea decimal(4,0),
 
     cod_ah varchar(6),

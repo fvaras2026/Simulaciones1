@@ -1,6 +1,5 @@
-delete 
-  from av30_param_predio.sne
- where id_proceso = -1;
+truncate table av30_muestras.muestra
+truncate table av30_muestras.muestra_stg
 
 load data infile 'E:/Reavaluo_SNE_2023/REAV_AGRICOLA_2024/data/muestras.csv'
 -- load data infile 'import/param/muestras.csv'
@@ -20,10 +19,10 @@ lines terminated by '\n'
     valor_unitario,
     @MUE_VALOR_UNIT_RECAL,
     @MUE_EXISTE_BC,
-    comuna,
+    cod_comuna,
     manzana,
     predio,
-    ah,
+    cod_ah,
     @MUE_ULT_EAC_APLIC,
     ano,
     @MUE_ROL_BC_VIGENTE,
@@ -65,4 +64,38 @@ lines terminated by '\n'
     @MUE_AVALUO_CONST_UV_RECAL,
     @MUE_SUPERFICIE_UV_RECAL
 );
-commit;
+
+/*
+insert into av30_muestras.muestra (
+    id,
+    eac,
+    tipo,
+    serie,
+    cod_comuna,
+    cod_ah,
+    manzana,
+    predio,
+    ano,
+    fecha,
+    valor_unitario
+)
+*/
+create table av30_muestras.muestra as
+select id,
+       case eac
+           when '16' then '14-15'
+           when '17' then '15.2'
+           when '19' then '15.3'
+       end eac,
+       tipo,
+       serie,
+       lpad(cod_comuna, 5, '0') cod_comuna,
+       cod_ah,
+       lpad(manzana, 5, '0') manzana,
+       lpad(predio, 5, '0') predio,
+       cast(ano as decimal(4)) ano,
+       cast(fecha as date) fecha,
+       valor_unitario
+  from av30_muestras.muestra_stg
+ where estado = 'A'
+   and eac in ('16', '17', '19');

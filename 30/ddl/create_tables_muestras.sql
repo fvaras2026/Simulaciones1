@@ -10,13 +10,13 @@ create table av30_muestras.muestra_stg (
     tipo varchar(20) not null,
     estado varchar(5) not null,
     serie varchar(20) not null,
-    comuna varchar(5) not null,
-    ah varchar(6) not null,
+    cod_comuna varchar(5) not null,
+    cod_ah varchar(6) not null,
     manzana varchar(5) not null,
     predio varchar(5) not null,
     ano varchar(4) not null,
     fecha varchar(20) not null,
-    valor_unitario decimal(20,6) not null
+    valor_unitario decimal(25,10) not null
     /*
     MUE_MUESTRA_ID,
     EACE_CODIGO,
@@ -75,3 +75,22 @@ create table av30_muestras.muestra_stg (
     MUE_SUPERFICIE_UV_RECAL
     */
     );
+
+create table av30_muestras.muestra (
+    id varchar(20) not null,
+    eac varchar(5) not null,
+    tipo varchar(20) not null,
+    serie varchar(20) not null,
+    cod_comuna varchar(5) not null,
+    cod_ah varchar(6) not null,
+    manzana varchar(5) not null,
+    predio varchar(5) not null,
+    rol varchar(15) as (concat(cod_comuna, manzana, predio)),
+    ano varchar(4) not null,
+    fecha varchar(20) not null,
+    valor_unitario decimal(20,6) not null
+    -- primary key (id)
+);
+
+alter table av30_muestras.muestra add index idx_mst_cmn(cod_comuna);
+alter table av30_muestras.muestra add index idx_mst_rol(rol);
