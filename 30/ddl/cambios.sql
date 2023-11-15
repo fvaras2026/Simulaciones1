@@ -182,3 +182,38 @@ alter table av30_catastro.predio
 
 alter table av30_catastro_ext.predio 
     add sector varchar(3);
+
+-- 14/11/2023:
+
+-- actualizacion a mano de av30_catastro.giro.cuota_sin_alza_gradual
+-- (no se por que no se actualizo desde procesamiento de cat_ins_contribuciones,
+--  hay que revisar la secuencia de las operaciones)
+    update av30_proceso.proceso s
+      join av30_catastro.predio p
+            on p.id_proceso = s.id
+           and p.tipo in ('RI', 'RP')
+           -- and p.cod_comuna = '01101'
+      join av30_proceso.tasas t
+            on t.eac = s.eac
+           and t.cod_comuna = p.cod_comuna
+           and t.cod_destino = p.cod_destino
+           and t.tasa1 > 0
+      join av30_catastro.giro g
+            on g.id_proceso = s.id
+           and g.rol = p.rol
+       set g.cuota_sin_alza_gradual = 
+           round((
+           t.tasa1 *
+           greatest(0,
+                    least(p.avaluo, coalesce(t.avaluo2, p.avaluo))
+                    - greatest(coalesce(p.avaluo_exento, 0), coalesce(t.avaluo1, 0)))
+           + 
+           coalesce(t.tasa2, 0) *
+           greatest(0,
+                    p.avaluo
+                    - greatest(coalesce(p.avaluo_exento, 0), coalesce(t.avaluo2, p.avaluo)))
+           )
+           * 0.01 -- tasas son porcentajes (en calculo SAG en simulacion, 
+                  -- hay un round luego de esto)
+           * 0.5) -- cuota semestral       
+     where s.id = 74;

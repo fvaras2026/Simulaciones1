@@ -29,7 +29,7 @@ select distinct
        m.id as id_muestra,
        m.tipo as tipo_muestra,
        case when sne.rol is not null then 1 else 0 end as sne,
-       cast(m.fecha as date) as fecha_muestra,
+       m.fecha as fecha_muestra,
        m.valor_unitario as valor_muestra
   from av30_muestras.area_homogenea ah
   join av30_param_terreno.datos_linea dl 

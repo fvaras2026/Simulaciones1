@@ -14,13 +14,16 @@ ignore 1 rows
     @eac,
     valor_uf, 
     @cod_comuna,
+    @dr,
+    @comuna,
     cod_ah,
     @valor,
     @rango_min,
     @rango_max,
     @rango_superficie,
     @uf,
-    @fecha_uf
+    @fecha_uf,
+    @dummy
 )
 set cod_comuna = lpad(@cod_comuna, 5, '0'),
     superficie_maxima = cast(replace(@rango_max, '.', '') as decimal(12,2));

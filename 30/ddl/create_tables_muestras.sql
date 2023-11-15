@@ -76,6 +76,8 @@ create table av30_muestras.muestra_stg (
     */
     );
 
+alter table av30_muestras.muestra_stg add index idx_mss_ah(cod_comuna, cod_ah);
+
 create table av30_muestras.muestra (
     id varchar(20) not null,
     eac varchar(5) not null,
@@ -87,9 +89,9 @@ create table av30_muestras.muestra (
     predio varchar(5) not null,
     rol varchar(15) as (concat(cod_comuna, manzana, predio)),
     ano varchar(4) not null,
-    fecha varchar(20) not null,
-    valor_unitario decimal(20,6) not null
-    -- primary key (id)
+    fecha date not null,
+    valor_unitario decimal(20,6) not null,
+    primary key (id)
 );
 
 alter table av30_muestras.muestra add index idx_mst_cmn(cod_comuna);
