@@ -29,11 +29,11 @@ Total predios:                                        |{b}|{b}|{b3}|
 023|Contribución neta promedio (14/19)                |{impacto.contrib_neta1_avg_vigente}|{impacto.contrib_neta_1_avg}|{b3}|
 # 024|Contribución total promedio (18/19)               |{impacto.cuota2_avg_vigente}|{impacto.cuota_1_avg}|{b3}|
 024|Contribución total promedio (18/19)               |{impacto.cuota1_avg_vigente}|{impacto.cuota_1_avg}|{b3}|
-025|# predios con alza gradual 2023-1                 |{b}|{impacto.cnt_con_alza_gradual_1}|{b3}|
-026|# predios con alza gradual 2023-2                 |{b}|{impacto.cnt_con_alza_gradual_2}|{b3}|
-027|Pérdida por alza gradual 2023-1                   |{b}|{impacto.perdida_por_ag1}|{b3}|
-028|Pérdida por alza gradual 2023-2                   |{b}|{impacto.perdida_por_ag2}|{b3}|
-029|Monto pérdida total por alza gradual 2023         |{b}|{impacto.perdida_por_ag}|{b3}|
+025|# predios con alza gradual 2024-1                 |{b}|{impacto.cnt_con_alza_gradual_1}|{b3}|
+026|# predios con alza gradual 2024-2                 |{b}|{impacto.cnt_con_alza_gradual_2}|{b3}|
+027|Pérdida por alza gradual 2024-1                   |{b}|{impacto.perdida_por_ag1}|{b3}|
+028|Pérdida por alza gradual 2024-2                   |{b}|{impacto.perdida_por_ag2}|{b3}|
+029|Monto pérdida total por alza gradual 2024         |{b}|{impacto.perdida_por_ag}|{b3}|
 030|# predios mantiene contribución neta              |{b}|{impacto.cnt_mantiene_contrib_neta}|{b3}|
 031|# predios sube contribución neta                  |{b}|{impacto.cnt_sube_contrib_neta}|{b3}|
 032|# predios sube contribución neta sin alza gradual |{b}|{impacto.cnt_sube_contrib_neta_sag}|{b3}|
@@ -62,10 +62,10 @@ Predios exento a afecto:                              |{b}|{b}|{b3}|
 050|# predios con sobretasa 100%                      |{impacto_ea.cnt_con_sobretasa_vigente}|{impacto_ea.cnt_con_sobretasa}|{b3}|
 051|Contribución neta promedio                        |{impacto_ea.contrib_neta2_avg_vigente}|{impacto_ea.contrib_neta_1_avg}|{b3}|
 052|Contribución total promedio                       |{impacto_ea.cuota2_avg_vigente}|{impacto_ea.cuota_1_avg}|{b3}|
-053|# predios con alza gradual al 2023-1              |{b}|{impacto_ea.cnt_con_alza_gradual_1}|{b3}|
-054|# predios con alza gradual al 2023-2              |{b}|{impacto_ea.cnt_con_alza_gradual_2}|{b3}|
-055|Pérdida por alza gradual al 2023-1                |{b}|{impacto_ea.perdida_por_ag1}|{b3}|
-056|Pérdida por alza gradual al 2023-2                |{b}|{impacto_ea.perdida_por_ag2}|{b3}|
+053|# predios con alza gradual al 2024-1              |{b}|{impacto_ea.cnt_con_alza_gradual_1}|{b3}|
+054|# predios con alza gradual al 2024-2              |{b}|{impacto_ea.cnt_con_alza_gradual_2}|{b3}|
+055|Pérdida por alza gradual al 2024-1                |{b}|{impacto_ea.perdida_por_ag1}|{b3}|
+056|Pérdida por alza gradual al 2024-2                |{b}|{impacto_ea.perdida_por_ag2}|{b3}|
 057|Pérdida total por alza gradual                    |{b}|{impacto_ea.perdida_por_ag}|{b3}|
                                                       |{b}|{b}|{b3}|
 Predios afecto a exento:                              |{b}|{b}|{b3}|
@@ -87,10 +87,10 @@ Predios afecto a afecto:                              |{b}|{b}|{b3}|
 071|# predios con sobretasa 100%                      |{impacto_aa.cnt_con_sobretasa_vigente}|{impacto_aa.cnt_con_sobretasa}|{b3}|
 072|Contribución neta promedio (64/69)                |{impacto_aa.contrib_neta2_avg_vigente}|{impacto_aa.contrib_neta_1_avg}|{b3}|
 073|Contribución total promedio (68/69)               |{impacto_aa.cuota2_avg_vigente}|{impacto_aa.cuota_1_avg}|{b3}|
-074|# predios con alza gradual al 2023-1              |{b}|{impacto_aa.cnt_con_alza_gradual_1}|{b3}|
-075|# predios con alza gradual al 2023-2              |{b}|{impacto_aa.cnt_con_alza_gradual_2}|{b3}|
-076|Pérdida por alza gradual al 2023-1                |{b}|{impacto_aa.perdida_por_ag1}|{b3}|
-077|Pérdida por alza gradual al 2023-2                |{b}|{impacto_aa.perdida_por_ag2}|{b3}|
+074|# predios con alza gradual al 2024-1              |{b}|{impacto_aa.cnt_con_alza_gradual_1}|{b3}|
+075|# predios con alza gradual al 2024-2              |{b}|{impacto_aa.cnt_con_alza_gradual_2}|{b3}|
+076|Pérdida por alza gradual al 2024-1                |{b}|{impacto_aa.perdida_por_ag1}|{b3}|
+077|Pérdida por alza gradual al 2024-2                |{b}|{impacto_aa.perdida_por_ag2}|{b3}|
 078|# predios mantiene contribución neta              |{b}|{impacto_aa.cnt_mantiene_contrib_neta}|{b3}|
 079|# predios sube contribución neta                  |{b}|{impacto_aa.cnt_sube_contrib_neta}|{b3}|
 080|# predios sube contribución neta sin alza gradual |{b}|{impacto_aa.cnt_sube_contrib_neta_sag}|{b3}|

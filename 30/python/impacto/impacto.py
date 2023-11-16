@@ -4,15 +4,17 @@ import sys
 from sqlalchemy import MetaData, Table, create_engine
 
 username = "root"
-password = ""
+password = "sdav2020"
+server = "10.21.1.80"
 dbname = "av30_simulacion"
-db_uri = f"mysql://{username}:{password}@127.0.0.1/{dbname}"
+db_uri = f"mysql://{username}:{password}@{server}/{dbname}"
 
 engine = create_engine(db_uri, pool_size=20, max_overflow=0)
     
 metadata_obj = MetaData()
 
 tablas = {}
+keys   = {}
 result = {}
 
 def agrega_tabla(apodo, nombre):
@@ -22,7 +24,9 @@ def procesa_tablas():
     with engine.connect() as connection:
         for t in tablas.items():
             stmt = Table(t[1], metadata_obj, autoload_with=engine).select()
-            result[t[0]] = connection.execute(stmt).all()
+            exstmt = connection.execute(stmt)
+            keys[t[0]]   = list(exstmt.keys())
+            result[t[0]] = exstmt.all()
 
 def procesa(plantilla):
     procesa_tablas()
@@ -51,7 +55,8 @@ def procesa(plantilla):
                     if len(partes) == 2:
                         tabla = partes[0]
                         columna = partes[1]
-                        r = result[tabla][0][columna]
+                        icolumna = keys[tabla].index(columna)
+                        r = result[tabla][0][icolumna]
                         p += str(r).replace('.', ',').rjust(21, ' ')
                 i0 = i1 + len(e)
             p += s[i0:]

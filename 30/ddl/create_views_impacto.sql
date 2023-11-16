@@ -53,7 +53,6 @@ select s.id,
        sum(a.avaluo_terreno)      av_terreno,              -- fila 13, reavaluo
        sum(p.avaluo_construccion) av_construccion_vigente, -- fila 14, vigente
        sum(a.avaluo_construccion) av_construccion,         -- fila 14, reavaluo
-
        sum(round(coalesce(cam.factor_actualizacion, 1) * p.avaluo))              av_total_vigente_ajust,        -- avaluo vigente ajustado
        sum(round(coalesce(cam.factor_actualizacion, 1) * a.avaluo))              av_total_ajust,                -- reavaluo ajustado
        sum(round(coalesce(cam.factor_actualizacion, 1) * p.avaluo_terreno))      av_terreno_vigente_ajust,      -- avaluo terreno vigente ajustado
@@ -61,7 +60,6 @@ select s.id,
        sum(round(coalesce(cam.factor_actualizacion, 1) * p.avaluo_construccion)) av_construccion_vigente_ajust, -- avaluo construccion vigente ajustado
        sum(round(coalesce(cam.factor_actualizacion, 1) * a.avaluo_construccion)) av_construccion_ajust,         -- reavaluo construccion ajustado
        sum(case when p.avaluo = a.avaluo then 1 else 0 end)                      cnt_mantiene_avaluo,           -- avaluo vigente ajustado
-
        sum(c1.neta) contrib_neta1_vigente,
        avg(c1.neta) contrib_neta1_avg_vigente,
        sum(c2.neta) contrib_neta2_vigente,
@@ -73,7 +71,6 @@ select s.id,
        sum(c2.total) cuota2_vigente,
        avg(c2.total) cuota2_avg_vigente,
        sum(p.superficie) superficie_vigente,
-
        sum(round(coalesce(cam.factor_actualizacion, 1) * c1.neta)) contrib_neta1_vigente_ajust,
        avg(round(coalesce(cam.factor_actualizacion, 1) * c1.neta)) contrib_neta1_avg_vigente_ajust,
        sum(round(coalesce(cam.factor_actualizacion, 1) * c2.neta)) contrib_neta2_vigente_ajust,
@@ -84,7 +81,6 @@ select s.id,
        avg(round(coalesce(cam.factor_actualizacion, 1) * c1.total)) cuota1_avg_vigente_ajust,
        sum(round(coalesce(cam.factor_actualizacion, 1) * c2.total)) cuota2_vigente_ajust,
        avg(round(coalesce(cam.factor_actualizacion, 1) * c2.total)) cuota2_avg_vigente_ajust,
-
        sum(cb.cuota_comparacion) cuota_comparacion,
        sum(sag.cuota_semestral) contrib_neta_sag,
        sum(cs1.neta) contrib_neta_1,
@@ -102,7 +98,6 @@ select s.id,
        avg(cs1.total) cuota_1_avg,
        sum(cs2.total) cuota_2,
        sum(p.superficie_agregada) superficie,
-
        sum(case when cs1.concepto = '2' then 1 else 0 end) as cnt_sag,
        sum(case when c2.neta = cs1.neta then 1 else 0 end) as cnt_mantiene_contrib_neta,
        sum(case when c2.neta = cs1.neta and cs1.concepto <> '2' then 1 else 0 end) as cnt_mantiene_contrib_neta_sag,
@@ -119,7 +114,7 @@ select s.id,
         on eac.eac = s.eac
   join av30_catastro.predio p
         on p.id_proceso = s.id_catastro
-       and p0.ano_vigencia_desde < eac.ano -- vigente (no futuro)
+       and p.ano_vigencia_desde < eac.ano -- vigente (no futuro)
        and p.tipo not in ('PA', 'BC') 
   join av30_simulacion.predio_avaluo a
         on a.id_proceso = s.id_avaluo
@@ -186,7 +181,6 @@ select id,
        av_construccion_vigente_ajust, -- avaluo construccion vigente ajustado
        av_construccion_ajust,         -- reavaluo construccion ajustado
        cnt_mantiene_avaluo,
-       
        contrib_neta1_vigente,
        round(contrib_neta1_avg_vigente) as contrib_neta1_avg_vigente,
        contrib_neta2_vigente,
@@ -197,7 +191,6 @@ select id,
        round(cuota1_avg_vigente) as cuota1_avg_vigente,
        cuota2_vigente,
        round(cuota2_avg_vigente) as cuota2_avg_vigente,
-
        -- pierde sentido desde que datos de contribuciones ya estan ajustados
        contrib_neta1_vigente_ajust,
        round(contrib_neta1_avg_vigente_ajust) as contrib_neta1_avg_vigente_ajust,
@@ -209,7 +202,6 @@ select id,
        round(cuota1_avg_vigente_ajust) as cuota1_avg_vigente_ajust,
        cuota2_vigente_ajust,
        round(cuota2_avg_vigente_ajust) as cuota2_avg_vigente_ajust,
-
        cuota_comparacion,
        contrib_neta_sag,
        contrib_neta_1,
@@ -227,7 +219,6 @@ select id,
        cuota_1,
        round(cuota_1_avg) as cuota_1_avg,
        cuota_2,
-
        cnt_sag,
        cnt_mantiene_contrib_neta,
        cnt_mantiene_contrib_neta_sag,
@@ -239,10 +230,8 @@ select id,
        monto_sube_contrib_neta_sag,
        monto_baja_contrib_neta,
        monto_baja_contrib_neta_sag,
-       
        cuota1_vigente / superficie_vigente as contribucion_superficie_vigente,
        cuota_1 / superficie as contribucion_superficie
-
   from av30_simulacion.v_impacto_base_nac;
 
 -- 2. exento a exento
