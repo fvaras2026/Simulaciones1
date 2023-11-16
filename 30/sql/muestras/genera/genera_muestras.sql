@@ -12,7 +12,7 @@ select ah.id_proceso,
   join av30_param_predio.sne sne
         on sne.id_proceso = ah.id_proceso 
        and sne.rol = d.rol 
- where ah.id_proceso = 9
+ where ah.id_proceso = 74
  group by 1, 2, 3;
 
 alter table av30_muestras.area_homogenea
@@ -41,7 +41,7 @@ select distinct
   left join av30_param_predio.sne sne
         on sne.id_proceso = ah.id_proceso
        and sne.rol = dl.rol 
- where ah.id_proceso = 9;
+ where ah.id_proceso = 74;
 
 alter table av30_muestras.ah_muestra
   add index idx_ahm_aho(cod_comuna, cod_ah);

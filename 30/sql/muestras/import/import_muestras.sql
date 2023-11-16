@@ -65,7 +65,6 @@ lines terminated by '\n'
     @MUE_SUPERFICIE_UV_RECAL
 );
 
-/*
 insert into av30_muestras.muestra (
     id,
     eac,
@@ -79,14 +78,8 @@ insert into av30_muestras.muestra (
     fecha,
     valor_unitario
 )
-*/
-create table av30_muestras.muestra as
 select id,
-       case eac
-           when '16' then '14-15'
-           when '17' then '15.2'
-           when '19' then '15.3'
-       end eac,
+       eac,
        tipo,
        serie,
        lpad(cod_comuna, 5, '0') cod_comuna,
@@ -98,4 +91,5 @@ select id,
        valor_unitario
   from av30_muestras.muestra_stg
  where estado = 'A'
-   and eac in ('16', '17', '19');
+   and eac = '19'
+   and tipo = '1';
