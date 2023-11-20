@@ -47,19 +47,13 @@ select s.id,
        sum(case when cs1.sobretasa > 0 then 1 else 0 end) cnt_con_sobretasa,
        sum(case when cs1.concepto = 2 then 1 else 0 end)  cnt_con_alza_gradual_1,
        sum(case when cs2.concepto = 2 then 1 else 0 end)  cnt_con_alza_gradual_2,
-       sum(p.avaluo)              av_total_vigente,        -- fila 12, vigente
-       sum(a.avaluo)              av_total,                -- fila 12, reavaluo, con error 0.00000015% en prueba
-       sum(p.avaluo_terreno)      av_terreno_vigente,      -- fila 13, vigente
-       sum(a.avaluo_terreno)      av_terreno,              -- fila 13, reavaluo
-       sum(p.avaluo_construccion) av_construccion_vigente, -- fila 14, vigente
-       sum(a.avaluo_construccion) av_construccion,         -- fila 14, reavaluo
-       sum(round(coalesce(cam.factor_actualizacion, 1) * p.avaluo))              av_total_vigente_ajust,        -- avaluo vigente ajustado
-       sum(round(coalesce(cam.factor_actualizacion, 1) * a.avaluo))              av_total_ajust,                -- reavaluo ajustado
-       sum(round(coalesce(cam.factor_actualizacion, 1) * p.avaluo_terreno))      av_terreno_vigente_ajust,      -- avaluo terreno vigente ajustado
-       sum(round(coalesce(cam.factor_actualizacion, 1) * a.avaluo_terreno))      av_terreno_ajust,              -- reavaluo terreno ajustado
-       sum(round(coalesce(cam.factor_actualizacion, 1) * p.avaluo_construccion)) av_construccion_vigente_ajust, -- avaluo construccion vigente ajustado
-       sum(round(coalesce(cam.factor_actualizacion, 1) * a.avaluo_construccion)) av_construccion_ajust,         -- reavaluo construccion ajustado
-       sum(case when p.avaluo = a.avaluo then 1 else 0 end)                      cnt_mantiene_avaluo,           -- avaluo vigente ajustado
+       sum(round(coalesce(ipc_sim.factor_actualizacion, 1) * round(coalesce(ipc_cat.factor_actualizacion, 1) * p.avaluo)))              av_total_vigente,        -- fila 12, total vigente
+       sum(round(coalesce(ipc_sim.factor_actualizacion, 1) * a.avaluo))                                                                 av_total,                -- fila 12, total simulacion
+       sum(round(coalesce(ipc_sim.factor_actualizacion, 1) * round(coalesce(ipc_cat.factor_actualizacion, 1) * p.avaluo_terreno)))      av_terreno_vigente,      -- fila 13, terreno vigente
+       sum(round(coalesce(ipc_sim.factor_actualizacion, 1) * a.avaluo_terreno))                                                         av_terreno,              -- fila 13, terreno simulacion
+       sum(round(coalesce(ipc_sim.factor_actualizacion, 1) * round(coalesce(ipc_cat.factor_actualizacion, 1) * p.avaluo_construccion))) av_construccion_vigente, -- fila 14, construccion vigente
+       sum(round(coalesce(ipc_sim.factor_actualizacion, 1) * a.avaluo_construccion))                                                    av_construccion,         -- fila 14, construccion simulacion
+       sum(case when p.avaluo = a.avaluo then 1 else 0 end) cnt_mantiene_avaluo,
        sum(c1.neta) contrib_neta1_vigente,
        avg(c1.neta) contrib_neta1_avg_vigente,
        sum(c2.neta) contrib_neta2_vigente,
@@ -71,16 +65,6 @@ select s.id,
        sum(c2.total) cuota2_vigente,
        avg(c2.total) cuota2_avg_vigente,
        sum(p.superficie) superficie_vigente,
-       sum(round(coalesce(cam.factor_actualizacion, 1) * c1.neta)) contrib_neta1_vigente_ajust,
-       avg(round(coalesce(cam.factor_actualizacion, 1) * c1.neta)) contrib_neta1_avg_vigente_ajust,
-       sum(round(coalesce(cam.factor_actualizacion, 1) * c2.neta)) contrib_neta2_vigente_ajust,
-       avg(round(coalesce(cam.factor_actualizacion, 1) * c2.neta)) contrib_neta2_avg_vigente_ajust,
-       sum(round(coalesce(cam.factor_actualizacion, 1) * c1.adicional)) cuota_adicional_vigente_ajust,
-       sum(round(coalesce(cam.factor_actualizacion, 1) * c1.sobretasa)) cuota_sobretasa_vigente_ajust,
-       sum(round(coalesce(cam.factor_actualizacion, 1) * c1.total)) cuota1_vigente_ajust,
-       avg(round(coalesce(cam.factor_actualizacion, 1) * c1.total)) cuota1_avg_vigente_ajust,
-       sum(round(coalesce(cam.factor_actualizacion, 1) * c2.total)) cuota2_vigente_ajust,
-       avg(round(coalesce(cam.factor_actualizacion, 1) * c2.total)) cuota2_avg_vigente_ajust,
        sum(cb.cuota_comparacion) cuota_comparacion,
        sum(sag.cuota_semestral) contrib_neta_sag,
        sum(cs1.neta) contrib_neta_1,
@@ -116,6 +100,8 @@ select s.id,
         on p.id_proceso = s.id_catastro
        and p.ano_vigencia_desde < eac.ano -- vigente (no futuro)
        and p.tipo not in ('PA', 'BC') 
+  join av30_proceso.eac eab -- eac base (origen)
+        on eab.eac = p.eac_base
   join av30_simulacion.predio_avaluo a
         on a.id_proceso = s.id_avaluo
        and a.rol = p.rol
@@ -143,9 +129,12 @@ select s.id,
        and c2.rol = p.rol
        -- TODO: el 2 debe salir de configuracion, ultima cuota catastro
        and c2.num_cuota = 2
-  left join av30_general.cambio_moneda cam
-        on cam.moneda1 = eac.moneda
-       and cam.moneda2 = s.moneda_simulacion
+  left join av30_general.cambio_moneda ipc_cat -- cambio moneda desde eac base a eac
+        on ipc_cat.moneda1 = eab.moneda
+       and ipc_cat.moneda2 = eac.moneda
+  left join av30_general.cambio_moneda ipc_sim
+        on ipc_sim.moneda1 = eac.moneda
+       and ipc_sim.moneda2 = s.moneda_simulacion
  group by s.id,
        s.simulacion,
        eac.eac;
@@ -174,12 +163,6 @@ select id,
        av_terreno,                    -- fila 13, reavaluo
        av_construccion_vigente,       -- fila 14, vigente
        av_construccion,               -- fila 14, reavaluo
-       av_total_vigente_ajust,        -- avaluo vigente ajustado
-       av_total_ajust,                -- reavaluo ajustado
-       av_terreno_vigente_ajust,      -- avaluo terreno vigente ajustado
-       av_terreno_ajust,              -- reavaluo terreno ajustado
-       av_construccion_vigente_ajust, -- avaluo construccion vigente ajustado
-       av_construccion_ajust,         -- reavaluo construccion ajustado
        cnt_mantiene_avaluo,
        contrib_neta1_vigente,
        round(contrib_neta1_avg_vigente) as contrib_neta1_avg_vigente,
@@ -192,16 +175,6 @@ select id,
        cuota2_vigente,
        round(cuota2_avg_vigente) as cuota2_avg_vigente,
        -- pierde sentido desde que datos de contribuciones ya estan ajustados
-       contrib_neta1_vigente_ajust,
-       round(contrib_neta1_avg_vigente_ajust) as contrib_neta1_avg_vigente_ajust,
-       contrib_neta2_vigente_ajust,
-       round(contrib_neta2_avg_vigente_ajust) as contrib_neta2_avg_vigente_ajust,
-       cuota_adicional_vigente_ajust,
-       cuota_sobretasa_vigente_ajust,
-       cuota1_vigente_ajust,
-       round(cuota1_avg_vigente_ajust) as cuota1_avg_vigente_ajust,
-       cuota2_vigente_ajust,
-       round(cuota2_avg_vigente_ajust) as cuota2_avg_vigente_ajust,
        cuota_comparacion,
        contrib_neta_sag,
        contrib_neta_1,

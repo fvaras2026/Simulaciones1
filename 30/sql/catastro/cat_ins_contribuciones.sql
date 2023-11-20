@@ -149,7 +149,7 @@ begin
             on t.eac = s.eac
            and t.cod_comuna = p.cod_comuna
            and t.cod_destino = p.cod_destino
-           and t.tasa1 > 0
+           -- and t.tasa1 > 0
      where s.id = p_id_proceso;
 
     insert into av30_catastro.cuota (

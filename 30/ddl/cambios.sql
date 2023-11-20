@@ -217,3 +217,43 @@ alter table av30_catastro_ext.predio
                   -- hay un round luego de esto)
            * 0.5) -- cuota semestral       
      where s.id = 74;
+
+-- 17/11/2023:
+
+    insert into av30_catastro.giro(
+           id_proceso,
+           rol,
+           avaluo,
+           avaluo_exento,
+           cuota_sin_alza_gradual,
+           nuevo
+           )
+    select p.id_proceso,
+           p.rol,
+           p.avaluo,
+           coalesce(p.avaluo_exento, 0),
+           round((
+           t.tasa1 *
+           greatest(0,
+                    least(p.avaluo, coalesce(t.avaluo2, p.avaluo))
+                    - greatest(coalesce(p.avaluo_exento, 0), coalesce(t.avaluo1, 0)))
+           + 
+           coalesce(t.tasa2, 0) *
+           greatest(0,
+                    p.avaluo
+                    - greatest(coalesce(p.avaluo_exento, 0), coalesce(t.avaluo2, p.avaluo)))
+           )
+           * 0.01 -- tasas son porcentajes (en calculo SAG en simulacion, 
+                  -- hay un round luego de esto)
+           * 0.5),-- cuota semestral
+           '1'    -- nuevo
+      from av30_proceso.proceso s
+      join av30_catastro.predio p
+            on p.id_proceso = s.id
+           and p.tipo in ('RI', 'RP')
+      join av30_proceso.tasas t
+            on t.eac = s.eac
+           and t.cod_comuna = p.cod_comuna
+           and t.cod_destino = p.cod_destino
+           and t.tasa1 = 0
+     where s.id = 74;
