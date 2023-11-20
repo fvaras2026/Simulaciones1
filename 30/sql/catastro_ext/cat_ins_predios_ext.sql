@@ -69,6 +69,7 @@ begin
            rol,
            num_lineas_terreno,
            num_lineas_construccion,
+           sector,
            cod_excepcion,
            factor_ah,
            factor_altura,
@@ -85,6 +86,7 @@ begin
            p.rol,
            t.cnt,
            c.cnt,
+           t.sector,
            t.cod_excepcion,
            t.factor_ah,
            t.factor_altura,
@@ -109,7 +111,8 @@ begin
                   max(lt.factor_frente_fondo) factor_frente_fondo,
                   max(lt.factor_guia_terreno) factor_guia_terreno,
                   max(lt.factor_rebaja_camino) factor_rebaja_camino,
-                  max(lt.factor_superficie) factor_superficie
+                  max(lt.factor_superficie) factor_superficie,
+                  min(lt.sector) sector
              from av30_catastro.predio pt
              join av30_catastro.linea lt
                    on lt.id_proceso = pt.id_proceso
