@@ -39,11 +39,11 @@ select s.id,
        eac.eac,
        count(*) cnt,
        -- al parecer cuota_anterior no esta cargado...
-       sum(case when c2.total > 0 then 1 else 0 end)      cnt_afectos_vigente,
+       sum(case when c1.total > 0 then 1 else 0 end)      cnt_afectos_vigente,
        sum(case when cs1.total > 0 then 1 else 0 end)     cnt_afectos,
-       sum(case when c2.total = 0 then 1 else 0 end)      cnt_exentos_vigente,
+       sum(case when c1.total = 0 then 1 else 0 end)      cnt_exentos_vigente,
        sum(case when cs1.total = 0 then 1 else 0 end)     cnt_exentos,
-       sum(case when c2.sobretasa > 0 then 1 else 0 end)  cnt_con_sobretasa_vigente,
+       sum(case when c1.sobretasa > 0 then 1 else 0 end)  cnt_con_sobretasa_vigente,
        sum(case when cs1.sobretasa > 0 then 1 else 0 end) cnt_con_sobretasa,
        sum(case when cs1.concepto = 2 then 1 else 0 end)  cnt_con_alza_gradual_1,
        sum(case when cs2.concepto = 2 then 1 else 0 end)  cnt_con_alza_gradual_2,
@@ -82,6 +82,7 @@ select s.id,
        avg(cs1.total) cuota_1_avg,
        sum(cs2.total) cuota_2,
        sum(p.superficie_agregada) superficie,
+       /*
        sum(case when cs1.concepto = '2' then 1 else 0 end) as cnt_sag,
        sum(case when c2.neta = cs1.neta then 1 else 0 end) as cnt_mantiene_contrib_neta,
        sum(case when c2.neta = cs1.neta and cs1.concepto <> '2' then 1 else 0 end) as cnt_mantiene_contrib_neta_sag,
@@ -93,6 +94,18 @@ select s.id,
        sum(case when c2.neta < cs1.neta and cs1.concepto <> '2' then cs1.neta - c2.neta else 0 end) as monto_sube_contrib_neta_sag,
        sum(case when c2.neta > cs1.neta then c2.neta - cs1.neta else 0 end) as monto_baja_contrib_neta,
        sum(case when c2.neta > cs1.neta and cs1.concepto <> '2' then c2.neta - cs1.neta else 0 end) as monto_baja_contrib_neta_sag
+       */
+       sum(case when cs1.concepto = '2' then 1 else 0 end) as cnt_sag,
+       sum(case when c1.neta = cs1.neta then 1 else 0 end) as cnt_mantiene_contrib_neta,
+       sum(case when c1.neta = cs1.neta and cs1.concepto <> '2' then 1 else 0 end) as cnt_mantiene_contrib_neta_sag,
+       sum(case when c1.neta < cs1.neta then 1 else 0 end) as cnt_sube_contrib_neta,
+       sum(case when c1.neta < cs1.neta and cs1.concepto <> '2' then 1 else 0 end) as cnt_sube_contrib_neta_sag,
+       sum(case when c1.neta > cs1.neta then 1 else 0 end) as cnt_baja_contrib_neta,
+       sum(case when c1.neta > cs1.neta and cs1.concepto <> '2' then 1 else 0 end) as cnt_baja_contrib_neta_sag,
+       sum(case when c1.neta < cs1.neta then cs1.neta - c1.neta else 0 end) as monto_sube_contrib_neta,
+       sum(case when c1.neta < cs1.neta and cs1.concepto <> '2' then cs1.neta - c1.neta else 0 end) as monto_sube_contrib_neta_sag,
+       sum(case when c1.neta > cs1.neta then c1.neta - cs1.neta else 0 end) as monto_baja_contrib_neta,
+       sum(case when c1.neta > cs1.neta and cs1.concepto <> '2' then c1.neta - cs1.neta else 0 end) as monto_baja_contrib_neta_sag
   from avaluo30.v_ultima_simulacion s
   join av30_proceso.eac
         on eac.eac = s.eac
