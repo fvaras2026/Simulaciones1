@@ -257,3 +257,16 @@ alter table av30_catastro_ext.predio
            and t.cod_destino = p.cod_destino
            and t.tasa1 = 0
      where s.id = 74;
+
+-- 21/11/2023:
+
+-- set valores vigentes para clase 8 (alternativa: call update_valores_suelo_sim(46, '8'))
+    update av30_param_suelo.valor_suelo d -- destino
+      join av30_param_suelo.valor_suelo o -- origen
+            on o.id_proceso = 46
+           and o.cod_comuna = d.cod_comuna
+           and o.sector = d.sector
+           and o.clase = d.clase
+       set d.valor = o.valor
+     where d.id_proceso = -1
+       and d.clase = '8';
