@@ -9,9 +9,7 @@ select 'eac',
        'rol_cnp_bc',
        'pos',
        'factor_prorrateo'
-
  union all
-
 select *
   from (
 select s.eac,
@@ -40,9 +38,8 @@ select s.eac,
        p.rol,
        pb.rol
        ) t
-       
  -- where sco.id = 334
-
-  into outfile 'export/sim/maebcm.csv' 
+  into outfile 'E:/Reavaluo_SNE_2023/REAV_AGRICOLA_2024/sim/maebcm.csv' 
+  -- into outfile 'export/sim/maebcm.csv' 
 fields terminated by '|' 
  lines terminated by '\n';

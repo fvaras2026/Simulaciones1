@@ -95,6 +95,37 @@ select count(*)                                       -- 1.014
  where v.id_proceso = 46
    and s.cod_comuna is null;
  
+-- 4. diferencias con param 80
+select a.*
+  from av30_param_suelo.valor_suelo a
+  left join av30_param_suelo.valor_suelo d
+        on d.id_proceso = -1
+       and d.cod_comuna = a.cod_comuna 
+       and d.sector = a.sector 
+       and d.clase = a.clase 
+ where a.id_proceso = 80
+   and d.id_proceso is null
+ order by a.cod_comuna,
+       a.sector,
+       a.clase;
+
+-- 5. 15 valores especiales, presentes en param 80
+insert into av30_param_suelo.valor_suelo(id_proceso, cod_comuna, sector, clase, valor) values(-1, '12103', '1', '20', 3603);
+insert into av30_param_suelo.valor_suelo(id_proceso, cod_comuna, sector, clase, valor) values(-1, '12103', '1', '21', 3603);
+insert into av30_param_suelo.valor_suelo(id_proceso, cod_comuna, sector, clase, valor) values(-1, '12202', '1', '20', 3603);
+insert into av30_param_suelo.valor_suelo(id_proceso, cod_comuna, sector, clase, valor) values(-1, '12202', '1', '21', 3603);
+insert into av30_param_suelo.valor_suelo(id_proceso, cod_comuna, sector, clase, valor) values(-1, '12204', '1', '20', 3603);
+insert into av30_param_suelo.valor_suelo(id_proceso, cod_comuna, sector, clase, valor) values(-1, '12204', '1', '21', 3603);
+insert into av30_param_suelo.valor_suelo(id_proceso, cod_comuna, sector, clase, valor) values(-1, '12206', '1', '20', 3603);
+insert into av30_param_suelo.valor_suelo(id_proceso, cod_comuna, sector, clase, valor) values(-1, '12206', '1', '21', 3603);
+insert into av30_param_suelo.valor_suelo(id_proceso, cod_comuna, sector, clase, valor) values(-1, '12301', '1', '20', 3603);
+insert into av30_param_suelo.valor_suelo(id_proceso, cod_comuna, sector, clase, valor) values(-1, '12302', '1', '20', 3603);
+insert into av30_param_suelo.valor_suelo(id_proceso, cod_comuna, sector, clase, valor) values(-1, '12302', '1', '21', 3603);
+insert into av30_param_suelo.valor_suelo(id_proceso, cod_comuna, sector, clase, valor) values(-1, '12304', '1', '20', 3603);
+insert into av30_param_suelo.valor_suelo(id_proceso, cod_comuna, sector, clase, valor) values(-1, '12304', '1', '21', 3603);
+insert into av30_param_suelo.valor_suelo(id_proceso, cod_comuna, sector, clase, valor) values(-1, '12401', '1', '20', 3603);
+insert into av30_param_suelo.valor_suelo(id_proceso, cod_comuna, sector, clase, valor) values(-1, '12401', '1', '21', 3603);
+
 /*
 -- modifica valores existentes
 update av30_stage.valor_suelo s

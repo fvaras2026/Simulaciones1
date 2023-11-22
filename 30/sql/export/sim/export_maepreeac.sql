@@ -39,9 +39,7 @@ select 'comuna_cnp',
        'piso_maximo',
        'marca_declaracion_municipal'
        -- 'superficie'
-
  union all
-
 select *
   from (
 select p.cod_comuna_cnp,
@@ -86,7 +84,6 @@ select p.cod_comuna_cnp,
        round(coalesce(pe2.factor_exencion * 100, 0), 2) factor_exencion2,
        coalesce(p.piso_maximo, 0) piso,
        '---' marca_municipal
-       
   from avaluo30.v_ultima_simulacion s
   join av30_catastro.predio p
         on p.id_proceso = s.id_catastro
@@ -109,9 +106,8 @@ select p.cod_comuna_cnp,
        p.manzana_cnp,
        p.num_predio_cnp
        ) t
-
  -- where sco.id = 334
-
-  into outfile 'export/sim/maepreeac.csv' 
+  into outfile 'E:/Reavaluo_SNE_2023/REAV_AGRICOLA_2024/sim/maepreeac.csv' 
+  -- into outfile 'export/sim/maepreeac.csv' 
 fields terminated by '|' 
  lines terminated by '\n';

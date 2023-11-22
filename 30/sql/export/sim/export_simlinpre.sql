@@ -107,7 +107,7 @@ select p.cod_comuna_cnp,
        l.tipo,
        l.num_linea
        ) t
-  -- into outfile 'E:/Reavaluo_SNE_2023/REAV_AGRICOLA_2024/simlinpre.csv' 
-  into outfile 'export/sim/simlinpre.csv' 
+  into outfile 'E:/Reavaluo_SNE_2023/REAV_AGRICOLA_2024/sim/simlinpre.csv' 
+  -- into outfile 'export/sim/simlinpre.csv' 
 fields terminated by '|' 
  lines terminated by '\n';

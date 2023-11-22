@@ -125,7 +125,7 @@ select p.cod_comuna_cnp,
        p.num_predio_cnp
        ) t
  -- where sco.id = 334
-  -- into outfile 'E:/Reavaluo_SNE_2023/REAV_AGRICOLA_2024/simpreeac.csv' 
-  into outfile 'export/sim/simpreeac.csv' 
+  into outfile 'E:/Reavaluo_SNE_2023/REAV_AGRICOLA_2024/sim/simpreeac.csv' 
+  -- into outfile 'export/sim/simpreeac.csv' 
 fields terminated by '|' 
  lines terminated by '\n';

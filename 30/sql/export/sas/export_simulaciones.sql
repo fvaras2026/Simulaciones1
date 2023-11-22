@@ -13,7 +13,10 @@ select 'id_simulacion',
        'moneda_eac',
        'moneda_simulacion',
        'ipc_eac_simulacion',
-       'activo'
+       'activo',
+       'num_predios',
+       'avaluo_vigente',
+       'avaluo_simulacion'
  union all
 select *
   from (
@@ -32,14 +35,44 @@ select p.id as id_simulacion,
        p.moneda_eac,
        p.moneda_simulacion,
        p.ipc_eac_simulacion,
-       1 as activo
+       1 as activo,
+       t.num_predios,
+       t.avaluo_vigente,
+       t.avaluo_simulacion
   from avaluo30.v_proceso_export s
   join avaluo30.v_proceso_param p
         on p.id = s.id
   left join av30_general.cambio_moneda ipc_const
         on ipc_const.moneda1 = s.moneda_construccion
        and ipc_const.moneda2 = s.moneda_simulacion
- order by p.simulacion) t
+  join (select p.id as id_simulacion,
+               count(*) num_predios,
+               sum(round(coalesce(ipc_sim.factor_actualizacion, 1) * round(coalesce(ipc_cat.factor_actualizacion, 1) * p.avaluo))) avaluo_vigente,
+               sum(round(coalesce(ipc_sim.factor_actualizacion, 1) * a.avaluo)) avaluo_simulacion
+          from avaluo30.v_proceso_export s
+          join avaluo30.v_proceso_param p
+                on p.id = s.id
+          join av30_proceso.eac
+                on eac.eac = s.eac
+          join av30_catastro.predio p
+                on p.id_proceso = s.id_catastro
+               and p.ano_vigencia_desde < eac.ano -- vigente (no futuro)
+               and p.tipo not in ('PA', 'BC') 
+          join av30_proceso.eac eab -- eac base (origen)
+                on eab.eac = p.eac_base
+          join av30_simulacion.predio_avaluo a
+                on a.id_proceso = s.id_avaluo
+               and a.rol = p.rol
+          left join av30_general.cambio_moneda ipc_cat -- cambio moneda desde eac base a eac
+                on ipc_cat.moneda1 = eab.moneda
+               and ipc_cat.moneda2 = eac.moneda
+          left join av30_general.cambio_moneda ipc_sim
+                on ipc_sim.moneda1 = eac.moneda
+               and ipc_sim.moneda2 = s.moneda_simulacion
+        group by 1) t
+        on t.id_simulacion = s.id
+ order by p.simulacion
+ ) x
   -- into outfile 'E:/Reavaluo_SNE_2023/REAV_AGRICOLA_2024/sas/simulaciones.csv' 
   into outfile 'export/sas/simulaciones.csv' 
 fields optionally enclosed by '"' 
