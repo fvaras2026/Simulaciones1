@@ -1,6 +1,7 @@
 truncate table av30_stage.linea;
 
-load data infile 'import/catastro/BBRR_MAESTRO_LINEAS.csv'
+-- load data infile 'import/catastro/BBRR_MAESTRO_LINEAS.csv'
+load data infile 'E:/REAV_SNE_2024/PLANOS_CATASTRO_BBRR/BBRR_MAESTRO_LINEAS.csv'
 into table av30_stage.linea
 character set latin1
 fields terminated by '|' optionally enclosed by '"'

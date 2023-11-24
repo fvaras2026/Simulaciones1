@@ -1,7 +1,11 @@
 truncate table av30_stage.predio;
 
-load data infile 'import/catastro/BBRR_PREDIO_EAC.csv'
--- load data infile 'E:/Reavaluo_SNE_2023/PLANOS_CATASTRO_BBRR/BBRR_PREDIO_EAC.csv'
+-- 24/11/2023:
+-- tuve que eliminar caracteres '\' del archivo BBRR_PREDIO_EAC.csv
+-- para poder cargarlo
+
+-- load data infile 'import/catastro/BBRR_PREDIO_EAC.csv'
+load data infile 'E:/REAV_SNE_2024/PLANOS_CATASTRO_BBRR/BBRR_PREDIO_EAC.csv'
 into table av30_stage.predio
 character set latin1
 fields terminated by '|' optionally enclosed by '"'
