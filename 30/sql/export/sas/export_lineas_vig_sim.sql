@@ -327,8 +327,8 @@ select s.id,
        and ipc.moneda2 = eac.moneda
  where a.avaluo > 0
   -- order by 1, 3, 5)
-  -- into outfile 'E:/Reavaluo_SNE_2023/REAV_AGRICOLA_2024/sas/lineas_vig_sim.csv' 
-  into outfile 'export/sas/lineas_vig_sim.csv' 
+  into outfile 'E:/Reavaluo_SNE_2023/REAV_AGRICOLA_2024/sas/lineas_vig_sim.csv' 
+  -- into outfile 'export/sas/lineas_vig_sim.csv' 
 fields -- optionally enclosed by '"' 
        terminated by ';' 
  lines terminated by '\n';

@@ -614,8 +614,8 @@ select s.id,
        and ipc.moneda2 = eac.moneda
  where e.avaluo_exento > 0
  -- order by 1, 3, 5)
-  -- into outfile 'E:/Reavaluo_SNE_2023/REAV_AGRICOLA_2024/sas/predios_vig_sim.csv' 
-  into outfile 'export/sas/predios_vig_sim.csv' 
+  into outfile 'E:/Reavaluo_SNE_2023/REAV_AGRICOLA_2024/sas/predios_vig_sim.csv' 
+  -- into outfile 'export/sas/predios_vig_sim.csv' 
 fields -- optionally enclosed by '"' 
        terminated by ';' 
  lines terminated by '\n';

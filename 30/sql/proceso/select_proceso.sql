@@ -7,16 +7,29 @@ drop function if exists avaluo30.get_id_catastro_prueba;
 
 delimiter //
 
-create function get_id_catastro() returns int deterministic
+-- obtiene el catastro que le corresponde a la simulacion indicada
+create function get_id_catastro(
+) returns int deterministic
 begin
     declare l_id_proceso int;
-    
-    select max(p.id)
-      into l_id_proceso
-      from av30_proceso.proceso p
-      join avaluo30.eac_operacion e
-            on e.eac = p.eac
-     where p.tipo = 'catastro';
+
+    -- obtenemos el id del catastro de simulacion maxima,
+    -- correspondiente al EAC en operacion
+    select c.id
+      from avaluo30.eac_operacion o
+      join av30_proceso.eac eac_s
+            on eac_s.eac = o.eac
+      join av30_proceso.proceso c
+            on c.tipo = 'catastro'
+      join av30_proceso.eac eac_c
+            on eac_c.serie = eac_s.serie
+           and coalesce(eac_c.detalle, '') = coalesce(eac_s.detalle)
+           -- se comenta la linea siguiente,
+           -- para soportar EACs diferentes, compatibles
+           -- (misma serie, mismo detalle)
+           -- and eac_c.eac = c.eac
+     order by c.simulacion desc
+     limit 1;
 
     return l_id_proceso;
 end;
@@ -34,6 +47,7 @@ begin
 end;
 //
 
+-- obtiene el catastro asociado a la simulacion indicada
 create function get_id_catastro_simulacion(
     p_simulacion int
 ) returns int deterministic

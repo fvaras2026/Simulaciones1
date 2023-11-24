@@ -227,8 +227,8 @@ select s.id,
   left join av30_general.cambio_moneda ipc -- cambio moneda desde eac base a eac
         on ipc.moneda1 = eab.moneda
        and ipc.moneda2 = eac.moneda
-  -- into outfile 'E:/Reavaluo_SNE_2023/REAV_AGRICOLA_2024/sas/lineas.csv' 
-  into outfile 'export/sas/lineas.csv' 
+  into outfile 'E:/Reavaluo_SNE_2023/REAV_AGRICOLA_2024/sas/lineas.csv' 
+  -- into outfile 'export/sas/lineas.csv' 
 fields -- optionally enclosed by '"' 
        terminated by ';' 
  lines terminated by '\n';
