@@ -96,3 +96,4 @@ create table av30_muestras.muestra (
 
 alter table av30_muestras.muestra add index idx_mst_cmn(cod_comuna);
 alter table av30_muestras.muestra add index idx_mst_rol(rol);
+alter table av30_muestras.muestra add index idx_mst_aho(cod_comuna, cod_ah);

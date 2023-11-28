@@ -270,3 +270,88 @@ alter table av30_catastro_ext.predio
        set d.valor = o.valor
      where d.id_proceso = -1
        and d.clase = '8';
+
+-- para revisar resultado
+select o.cod_comuna,
+       o.sector,
+       o.clase,
+       o.valor,
+       d.valor
+      from av30_param_suelo.valor_suelo d -- destino
+      join av30_param_suelo.valor_suelo o -- origen
+            on o.id_proceso = 46
+           and o.cod_comuna = d.cod_comuna
+           and o.sector = d.sector
+           and o.clase = d.clase
+     where d.id_proceso = -1
+       and d.clase = '8'
+     order by 1, 2, 3;
+
+-- set valor(clase 29) = valor(clase 28), para region Punta Arenas
+update av30_param_suelo.valor_suelo d -- destino
+  join av30_param_suelo.valor_suelo o -- origen
+        on o.id_proceso = -1
+       and o.cod_comuna = d.cod_comuna
+       and o.sector = d.sector
+       and o.clase = '28'
+  join av30_general.comuna c 
+        on c.codigo = d.cod_comuna 
+  join av30_general.direccion_regional dr 
+        on dr.codigo = c.cod_direccion_regional 
+       and dr.nombre = 'PUNTA ARENAS'
+   set d.valor = o.valor
+ where d.id_proceso = -1
+   and d.clase = '29';
+
+-- para revisar resultado
+select o.cod_comuna,
+       o.sector,
+       o.clase,
+       o.valor,
+       d.valor
+  from av30_param_suelo.valor_suelo d -- destino
+  join av30_param_suelo.valor_suelo o -- origen
+        on o.id_proceso = -1
+       and o.cod_comuna = d.cod_comuna
+       and o.sector = d.sector
+       and o.clase = '28'
+  join av30_general.comuna c 
+        on c.codigo = d.cod_comuna 
+  join av30_general.direccion_regional dr 
+        on dr.codigo = c.cod_direccion_regional 
+       and dr.nombre = 'PUNTA ARENAS'
+ where d.id_proceso = -1
+   and d.clase = '29'
+ order by 1, 2, 3;
+
+-- set valor(sector 2) = valor(sector 1), para comunas 12101 (Puerto Natales) y 12202 (Río Verde)
+update av30_param_suelo.valor_suelo d -- destino
+  join av30_param_suelo.valor_suelo o -- origen
+        on o.id_proceso = -1
+       and o.cod_comuna = d.cod_comuna
+       and o.sector = '1'
+       and o.clase = d.clase
+       and o.valor <> d.valor
+   set d.valor = o.valor
+ where d.id_proceso = -1
+   and d.cod_comuna in ('12101', '12202')
+   and d.sector <> '1';
+
+-- para revisar resultado
+select o.cod_comuna,
+       o.clase,
+       o.sector,
+       o.valor,
+       d.sector,
+       d.valor
+  from av30_param_suelo.valor_suelo d -- destino
+  join av30_param_suelo.valor_suelo o -- origen
+        on o.id_proceso = -1
+       and o.cod_comuna = d.cod_comuna
+       and o.sector = '1'
+       and o.clase = d.clase
+       and o.valor <> d.valor
+ where d.id_proceso = -1
+   and d.cod_comuna in ('12101', '12202')
+   and d.sector <> '1'
+ order by 1, 2, 3;

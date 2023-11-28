@@ -69,9 +69,6 @@ create table eac_operacion (
 );
 */
 
-alter table av30_proceso.proceso
-    add variacion_avaluo decimal(5,3) as (case when avaluo_vigente = 0 then 0 else avaluo_simulado / avaluo_vigente end);
-
 create table av30_proceso.proceso (
     id mediumint not null auto_increment,
 
@@ -118,7 +115,7 @@ create table av30_proceso.proceso (
     -- calcula_cuota_comparacion decimal(1,0) not null default 1,
 
     -- columnas calculadas
-    nombre varchar(110) as (concat(lpad(cast(cast(simulacion as decimal) as char(10)), 2, '0'), ' - ', descripcion)),
+    nombre varchar(210) as (concat(lpad(cast(cast(simulacion as decimal) as char(10)), 2, '0'), ' - ', descripcion)),
     variacion_avaluo decimal(5,3) as (case when avaluo_vigente = 0 then 0 else avaluo_simulado / avaluo_vigente end),
 
     primary key (id),

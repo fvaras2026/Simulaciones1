@@ -18,6 +18,7 @@ select ah.id_proceso,
 alter table av30_muestras.area_homogenea
   add primary key(id_proceso, cod_comuna, cod_ah);
 
+/*
 create table av30_muestras.ah_muestra as
 select distinct
        ah.cod_comuna,
@@ -41,6 +42,29 @@ select distinct
   left join av30_param_predio.sne sne
         on sne.id_proceso = ah.id_proceso
        and sne.rol = dl.rol 
+ where ah.id_proceso = 74;
+*/
+
+create table av30_muestras.ah_muestra as
+select distinct
+       ah.cod_comuna,
+       ah.cod_ah,
+       ah.num_sne,
+       ah.valor_uf as valor_actual,
+       m.manzana,
+       m.predio,
+       m.id as id_muestra,
+       m.tipo as tipo_muestra,
+       case when sne.rol is not null then 1 else 0 end as sne,
+       m.fecha as fecha_muestra,
+       m.valor_unitario as valor_muestra
+  from av30_muestras.area_homogenea ah
+  join av30_muestras.muestra m 
+        on m.cod_comuna = ah.cod_comuna 
+       and m.cod_ah = ah.cod_ah 
+  left join av30_param_predio.sne sne
+        on sne.id_proceso = ah.id_proceso
+       and sne.rol = m.rol 
  where ah.id_proceso = 74;
 
 alter table av30_muestras.ah_muestra
@@ -69,9 +93,10 @@ select dr.codigo as cod_dr,
   left join av30_muestras.ah_muestra m 
         on m.cod_comuna = ah.cod_comuna 
        and m.cod_ah = ah.cod_ah
- where id_proceso = 9;
+ where ah.id_proceso = 74;
 
-select count(*) from av30_muestras.area_homogenea;  --     8.774
-select count(*) from av30_muestras.ah_muestra;      -- 1.208.603 (confirmar que las muestras que no estan es pq las AH no tienen SNE...)
-select count(*) from av30_muestras.muestra;         --   786.908 
-select count(*) from av30_muestras.muestra_sas;     --   787.435
+select count(*) from av30_muestras.area_homogenea;  --      8.774
+select count(*) from av30_muestras.ah_muestra;      --    698.113
+select count(*) from av30_muestras.muestra;         --    893.717
+select count(*) from av30_muestras.muestra_sas;     --    699.645
+select count(*) from av30_muestras.muestra_stg;     -- 14.895.511
