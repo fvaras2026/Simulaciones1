@@ -1,11 +1,38 @@
 use av30_stage;
 
 -- drop tables
+drop table if exists av30_stage.bien_comun cascade;
 drop table if exists av30_stage.giro cascade;
 drop table if exists av30_stage.linea cascade;
+drop table if exists av30_stage.linea_sim cascade;
 drop table if exists av30_stage.predio cascade;
+drop table if exists av30_stage.predio_ext cascade;
+drop table if exists av30_stage.predio_sim cascade;
+drop table if exists av30_stage.valor_suelo cascade;
 
 -- create tables
+
+create table av30_stage.bien_comun (
+    eac varchar(10),
+    cmn_cnp varchar(5),
+    comuna varchar(5) as (lpad(cmn_cnp, 5, '0')),
+    mnz_cnp varchar(5),
+    manzana varchar(5) as (lpad(mnz_cnp, 5, '0')),
+    prd_cnp varchar(5),
+    predio varchar(5) as (lpad(prd_cnp, 5, '0')),
+    rol varchar(15) as (concat(comuna, manzana, predio)),
+    cmn_bc_cnp varchar(5),
+    comuna_bc varchar(5) as (lpad(cmn_bc_cnp, 5, '0')),
+    mnz_bc_cnp varchar(5),
+    manzana_bc varchar(5) as (lpad(mnz_bc_cnp, 5, '0')),
+    prd_bc_cnp varchar(5),
+    predio_bc varchar(5) as (lpad(prd_bc_cnp, 5, '0')),
+    rol_bc varchar(15) as (concat(comuna_bc, manzana_bc, predio_bc)),
+    factor_prorrateo decimal(8,6),
+    pos varchar(1),
+    fecha_carga_dw datetime,
+    periodo mediumint
+);
 
 create table av30_stage.giro (
     comuna_actual varchar(5),
