@@ -225,7 +225,7 @@ create table av30_stage.predio_ext (
     pnb_predio_actual varchar(5),
     pnb_ultimo_eac_aplicado varchar(5),
     pnb_pago_contribucion varchar(5),
-    pnb_perm_edif_num decimal(10,0),
+    pnb_perm_edif_num varchar(10),
     pnb_perm_edif_fecha varchar(10),
     pnb_recep_num varchar(10),
     pnb_recep_fecha varchar(10),

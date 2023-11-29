@@ -355,3 +355,81 @@ select o.cod_comuna,
    and d.cod_comuna in ('12101', '12202')
    and d.sector <> '1'
  order by 1, 2, 3;
+
+-- 29/11/2023:
+
+create table sne_otros as
+select s.rol
+  from av30_param_predio.sne s
+  left join av30_param_terreno.datos_linea l
+        on l.id_proceso = s.id_proceso 
+       and l.rol = s.rol 
+ where s.id_proceso = 9
+   and l.rol is null;
+
+alter table sne_otros add column cod_comuna varchar(5);
+alter table sne_otros add column cod_ah varchar(6);
+
+update sne_otros set cod_comuna = substr(rol, 1, 5);
+
+update sne_otros o
+  join av30_muestras.muestra m
+        on m.rol = o.rol
+   set o.cod_ah = m.cod_ah
+ where o.cod_ah is null; 
+
+alter table sne_otros add index idx_otr_rol(rol);
+
+select 'rol',
+       'comuna',
+       'area_homogenea'
+ union all
+select *
+  from (
+select s.rol,
+       substring(s.rol, 1, 5) comuna,
+       coalesce(l.cod_ah, o.cod_ah, '') cod_ah
+  from av30_param_predio.sne s
+  left join av30_param_terreno.datos_linea l
+        on l.id_proceso = s.id_proceso 
+       and l.rol = s.rol 
+  left join sne_otros o
+        on o.rol = s.rol
+       and o.cod_ah is not null 
+ where s.id_proceso = 9
+ order by 1) t
+  into outfile 'E:/REAV_SNE_2024/salidas/sne.csv' 
+fields terminated by ';' 
+ lines terminated by '\n';
+
+select 'rol',
+       'cod_dr',
+       'dr',
+       'cod_comuna',
+       'comuna',
+       'area_homogenea'
+ union all
+select *
+  from (
+select s.rol,
+       dr.codigo cod_dt,
+       dr.nombre dr,
+       substring(s.rol, 1, 5) cod_comuna,
+       c.nombre comuna,
+       coalesce(l.cod_ah, o.cod_ah, '') cod_ah
+  from av30_param_predio.sne s
+  join av30_general.comuna c
+        on c.codigo = substring(s.rol, 1, 5)
+  join av30_general.direccion_regional dr 
+        on dr.codigo = c.cod_direccion_regional 
+  left join av30_param_terreno.datos_linea l
+        on l.id_proceso = s.id_proceso 
+       and l.rol = s.rol 
+  left join sne_otros o
+        on o.rol = s.rol
+       and o.cod_ah is not null 
+ where s.id_proceso = 9
+ order by 1) t
+  into outfile 'E:/REAV_SNE_2024/salidas/sne_muestras.csv' 
+fields terminated by ';' 
+ lines terminated by '\n';
