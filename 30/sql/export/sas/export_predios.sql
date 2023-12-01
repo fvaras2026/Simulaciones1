@@ -91,6 +91,12 @@ select 'id_proceso',
        'cuota_sin_benef_alza_gradual',
        'cuota1',
        'cuota2',
+       'cuota3',
+       'cuota4',
+       'cuota5',
+       'cuota6',
+       'cuota7',
+       'cuota8',
        'ipc_hasta_eac'
  union all
 select s.id,
@@ -188,6 +194,12 @@ select s.id,
        coalesce(sag.cuota_semestral, ''),
        coalesce(cs1.total, ''),
        coalesce(cs2.total, ''),
+       coalesce(cs3.total, ''),
+       coalesce(cs4.total, ''),
+       coalesce(cs5.total, ''),
+       coalesce(cs6.total, ''),
+       coalesce(cs7.total, ''),
+       coalesce(cs8.total, ''),
        coalesce(ipc.factor_actualizacion, 1) as ipc_hasta_eac
   from avaluo30.v_proceso_export s
   join av30_proceso.eac 
@@ -296,6 +308,36 @@ select s.id,
        and cs2.rol = p.rol
        and cs2.cuota = 2
        and coalesce(cs2.es_futuro, 0) = 0
+  left join av30_simulacion.cuota_semestral cs3
+        on cs3.id_proceso = s.id
+       and cs3.rol = p.rol
+       and cs3.cuota = 3
+       and coalesce(cs3.es_futuro, 0) = 0
+  left join av30_simulacion.cuota_semestral cs4
+        on cs4.id_proceso = s.id
+       and cs4.rol = p.rol
+       and cs4.cuota = 4
+       and coalesce(cs4.es_futuro, 0) = 0
+  left join av30_simulacion.cuota_semestral cs5
+        on cs5.id_proceso = s.id
+       and cs5.rol = p.rol
+       and cs5.cuota = 5
+       and coalesce(cs5.es_futuro, 0) = 0
+  left join av30_simulacion.cuota_semestral cs6
+        on cs6.id_proceso = s.id
+       and cs6.rol = p.rol
+       and cs6.cuota = 6
+       and coalesce(cs6.es_futuro, 0) = 0
+  left join av30_simulacion.cuota_semestral cs7
+        on cs7.id_proceso = s.id
+       and cs7.rol = p.rol
+       and cs7.cuota = 7
+       and coalesce(cs7.es_futuro, 0) = 0
+  left join av30_simulacion.cuota_semestral cs8
+        on cs8.id_proceso = s.id
+       and cs8.rol = p.rol
+       and cs8.cuota = 8
+       and coalesce(cs8.es_futuro, 0) = 0
   left join av30_catastro.cuota c01
         on c01.id_proceso = s.id_catastro
        and c01.rol = p.rol

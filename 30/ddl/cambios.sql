@@ -433,3 +433,8 @@ select s.rol,
   into outfile 'E:/REAV_SNE_2024/salidas/sne_muestras.csv' 
 fields terminated by ';' 
  lines terminated by '\n';
+
+-- 01/12/2023:
+
+-- eliminacion de predio de catastro
+delete from av30_catastro.predio where id_proceso = 74 and rol = '121010101400022';
