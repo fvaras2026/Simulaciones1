@@ -124,17 +124,17 @@ begin
            -- en EAC 13, predios con vigencia 2020 no son futuros, por eso la condicion
            case when (e.ano <= p.ano_vigencia_desde and s.es_simulacion0 = 0) or e.ano < p.ano_vigencia_desde then 1 else 0 end,
 
+           -- avaluo vigente y simulado, moneda eac destino
            round(p.avaluo                      * coalesce(cmvd.factor_actualizacion, 1)),
            round(coalesce(p.avaluo_exento, 0)  * coalesce(cmvd.factor_actualizacion, 1)),
            a.avaluo,
            coalesce(ae.avaluo_exento, 0),
 
+           -- avaluo vigente y cuota comparacion, moneda simulacion (giro)
            round(p.avaluo                      * coalesce(cmvd.factor_actualizacion, 1)) * coalesce(cmdg.factor_actualizacion, 1),
            round(coalesce(p.avaluo_exento, 0)  * coalesce(cmvd.factor_actualizacion, 1)) * coalesce(cmdg.factor_actualizacion, 1),
-           -- c.cuota_sin_alza_gradual * coalesce(cmgg.factor_actualizacion, 1),
-           c.cuota_sin_alza_gradual * coalesce(cmdg.factor_actualizacion, 1),
-           -- greatest(c.cuota_sin_alza_gradual * coalesce(cmgg.factor_actualizacion, 1), 
-           greatest(c.cuota_sin_alza_gradual * coalesce(cmdg.factor_actualizacion, 1), 
+           round(c.cuota_sin_alza_gradual      * coalesce(cmvd.factor_actualizacion, 1)) * coalesce(cmdg.factor_actualizacion, 1),
+           greatest(round(c.cuota_sin_alza_gradual * coalesce(cmvd.factor_actualizacion, 1)) * coalesce(cmdg.factor_actualizacion, 1),
                     s.cuota_base_minima * coalesce(cmdg.factor_actualizacion, 1)),
            
            a.avaluo                      * coalesce(cmdg.factor_actualizacion, 1),
@@ -176,9 +176,6 @@ begin
       left join av30_general.cambio_moneda cmdg -- cambio moneda desde eac destino a moneda giro
             on cmdg.moneda1 = e.moneda
            and cmdg.moneda2 = s.moneda_simulacion
-      left join av30_general.cambio_moneda cmgg -- cambio moneda desde giro catastro a moneda giro
-            on cmgg.moneda1 = sc.moneda_simulacion
-           and cmgg.moneda2 = s.moneda_simulacion
 
      where s.id = p_id_proceso;
     

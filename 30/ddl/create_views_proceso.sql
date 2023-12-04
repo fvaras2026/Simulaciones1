@@ -353,7 +353,9 @@ select s.id,
        sum(a.avaluo_construccion) avaluo_construccion_sim,
        sum(a.avaluo) avaluo_sim,
        sum(e.avaluo_exento) avaluo_exento_sim,
+       sum(cb.cuota_comparacion) cuota_comparacion,
        sum(c1.total) cuota1,
+       sum(c2.total) cuota2,
        sum(c8.total) cuota8
   from avaluo30.v_ultima_simulacion s
   join av30_proceso.eac
@@ -379,6 +381,10 @@ select s.id,
         on c1.id_proceso = s.id
        and c1.rol = p.rol
        and c1.cuota = 1
+  left join av30_simulacion.cuota_semestral c2
+        on c2.id_proceso = s.id
+       and c2.rol = p.rol
+       and c2.cuota = 2
   left join av30_simulacion.cuota_semestral c8
         on c8.id_proceso = s.id
        and c8.rol = p.rol
@@ -429,7 +435,9 @@ select s.simulacion,
        s.avaluo_construccion_sim,
        s.avaluo_sim,
        s.avaluo_exento_sim,
+       s.cuota_comparacion,
        s.cuota1,
+       s.cuota2,
        s.cuota8
   from avaluo30.v_ultima_simulacion_resumen_base s
   join av30_proceso.proceso p

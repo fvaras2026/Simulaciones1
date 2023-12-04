@@ -1,9 +1,10 @@
 use avaluo30;
 
 delimiter ;
+drop procedure if exists avaluo30.calcula_giro;
 drop procedure if exists avaluo30.giro;
-drop procedure if exists avaluo30.main_giro;
 drop procedure if exists avaluo30.insert_proceso_giro;
+drop procedure if exists avaluo30.main_giro;
 
 delimiter //
 
@@ -29,9 +30,7 @@ begin
     declare l_id_proceso_giro int;
     
     call insert_proceso_giro(p_id_proceso, p_moneda, p_tasa, l_id_proceso_giro);
-    call calcula_cuota_base_pais(l_id_proceso_giro);
-    call calcula_cuota_sag_pais(l_id_proceso_giro);
-    call calcula_cuota_semestral_pais(l_id_proceso_giro);
+    call calcula_giro(l_id_proceso_giro);
 end;
 //
 
@@ -136,6 +135,19 @@ begin
 
     call registra_tasas(p_id_proceso_giro);
 
+end;
+//
+
+create 
+-- definer = jnavarro 
+procedure calcula_giro(
+    p_id_proceso int
+)
+modifies sql data
+begin
+    call calcula_cuota_base_pais(p_id_proceso);
+    call calcula_cuota_sag_pais(p_id_proceso);
+    call calcula_cuota_semestral_pais(p_id_proceso);
 end;
 //
 
