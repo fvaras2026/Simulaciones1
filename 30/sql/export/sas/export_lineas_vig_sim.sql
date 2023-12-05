@@ -79,7 +79,7 @@ select s.id,
   join av30_proceso.eac eab -- eac base (origen)
         on eab.eac = p.eac_base
   join av30_proceso.eac_base
-        on eac_base.id_proceso = s.id
+        on eac_base.id_proceso = s.id_avaluo
        and eac_base.eac_base = p.eac_base
        and eac_base.procesar = 1
   left join av30_general.comuna cmn
@@ -147,7 +147,7 @@ select s.id,
   join av30_proceso.eac eab -- eac base (origen)
         on eab.eac = p.eac_base
   join av30_proceso.eac_base
-        on eac_base.id_proceso = s.id
+        on eac_base.id_proceso = s.id_avaluo
        and eac_base.eac_base = p.eac_base
        and eac_base.procesar = 1
   left join av30_general.comuna cmn
@@ -218,7 +218,7 @@ select s.id,
   join av30_proceso.eac eab -- eac base (origen)
         on eab.eac = p.eac_base
   join av30_proceso.eac_base
-        on eac_base.id_proceso = ps.id_proceso
+        on eac_base.id_proceso = s.id_avaluo
        and eac_base.eac_base = p.eac_base
        and eac_base.procesar = 1
   join av30_simulacion.linea_avaluo a
@@ -297,7 +297,7 @@ select s.id,
   join av30_proceso.eac eab -- eac base (origen)
         on eab.eac = p.eac_base
   join av30_proceso.eac_base
-        on eac_base.id_proceso = ps.id_proceso
+        on eac_base.id_proceso = s.id_avaluo
        and eac_base.eac_base = p.eac_base
        and eac_base.procesar = 1
   join av30_simulacion.linea_avaluo a

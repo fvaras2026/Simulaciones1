@@ -16,7 +16,10 @@ select 'id_simulacion',
        'activo',
        'num_predios',
        'avaluo_vigente',
-       'avaluo_simulacion'
+       'avaluo_simulacion',
+       'cuota_comparacion',
+       'cuota_1',
+       'cuota_2'
  union all
 select *
   from (
@@ -38,7 +41,10 @@ select p.id as id_simulacion,
        1 as activo,
        t.num_predios,
        t.avaluo_vigente,
-       t.avaluo_simulacion
+       t.avaluo_simulacion,
+       t.cuota_comparacion,
+       t.cuota_1,
+       t.cuota_2
   from avaluo30.v_proceso_export s
   join avaluo30.v_proceso_param p
         on p.id = s.id
@@ -48,7 +54,10 @@ select p.id as id_simulacion,
   join (select p.id as id_simulacion,
                count(*) num_predios,
                sum(round(coalesce(ipc_sim.factor_actualizacion, 1) * round(coalesce(ipc_cat.factor_actualizacion, 1) * p.avaluo))) avaluo_vigente,
-               sum(round(coalesce(ipc_sim.factor_actualizacion, 1) * a.avaluo)) avaluo_simulacion
+               sum(round(coalesce(ipc_sim.factor_actualizacion, 1) * a.avaluo)) avaluo_simulacion,
+               sum(case when coalesce(cs1.es_futuro, 0) = 0 then cbs.cuota_comparacion else 0 end) cuota_comparacion,
+               sum(case when coalesce(cs1.es_futuro, 0) = 0 then cs1.total else 0 end) cuota_1,
+               sum(case when coalesce(cs2.es_futuro, 0) = 0 then cs2.total else 0 end) cuota_2
           from avaluo30.v_proceso_export s
           join avaluo30.v_proceso_param p
                 on p.id = s.id
@@ -63,6 +72,19 @@ select p.id as id_simulacion,
           join av30_simulacion.predio_avaluo a
                 on a.id_proceso = s.id_avaluo
                and a.rol = p.rol
+          left join av30_simulacion.cuota_base cbs
+                on cbs.id_proceso = s.id
+               and cbs.rol = p.rol
+          left join av30_simulacion.cuota_semestral cs1
+                on cs1.id_proceso = s.id
+               and cs1.rol = p.rol
+               and cs1.cuota = 1
+               and coalesce(cs1.es_futuro, 0) = 0
+          left join av30_simulacion.cuota_semestral cs2
+                on cs2.id_proceso = s.id
+               and cs2.rol = p.rol
+               and cs2.cuota = 2
+               and coalesce(cs2.es_futuro, 0) = 0
           left join av30_general.cambio_moneda ipc_cat -- cambio moneda desde eac base a eac
                 on ipc_cat.moneda1 = eab.moneda
                and ipc_cat.moneda2 = eac.moneda

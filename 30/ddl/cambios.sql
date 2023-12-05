@@ -438,3 +438,23 @@ fields terminated by ';'
 
 -- eliminacion de predio de catastro
 delete from av30_catastro.predio where id_proceso = 74 and rol = '121010101400022';
+
+-- 05/12/2023:
+
+-- uso de parametros de suelo de simulacion 29 (id 90):
+delete from av30_param_suelo.valor_suelo
+ where id_proceso = -1;
+insert into av30_param_suelo.valor_suelo(
+       id_proceso,
+       cod_comuna,
+       sector,
+       clase,
+       valor
+)
+select -1 id_proceso,
+       cod_comuna,
+       sector,
+       clase,
+       valor
+  from av30_param_suelo.valor_suelo
+ where id_proceso = 90;

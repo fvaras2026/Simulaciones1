@@ -353,10 +353,10 @@ select s.id,
        sum(a.avaluo_construccion) avaluo_construccion_sim,
        sum(a.avaluo) avaluo_sim,
        sum(e.avaluo_exento) avaluo_exento_sim,
-       sum(cb.cuota_comparacion) cuota_comparacion,
-       sum(c1.total) cuota1,
-       sum(c2.total) cuota2,
-       sum(c8.total) cuota8
+       sum(case when cb.es_futuro = 0 then cb.cuota_comparacion else 0 end) cuota_comparacion,
+       sum(case when cb.es_futuro = 0 then c1.total else 0 end) cuota1,
+       sum(case when cb.es_futuro = 0 then c2.total else 0 end) cuota2,
+       sum(case when cb.es_futuro = 0 then c8.total else 0 end) cuota8
   from avaluo30.v_ultima_simulacion s
   join av30_proceso.eac
         on eac.eac = s.eac
