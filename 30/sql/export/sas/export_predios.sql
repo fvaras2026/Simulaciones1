@@ -58,6 +58,7 @@ select 'id_proceso',
        'avaluo_construccion_anterior',
        'avaluo_total_anterior',
        'avaluo_exento_anterior',
+       'ipc_avaluo_exento_anterior',
        -- 'avaluo_exento_comuna_anterior',
        -- 'avaluo_exento_factor_anterior',
        -- 'avaluo_exento_partes_anterior',
@@ -161,6 +162,7 @@ select s.id,
        case when p.ano_vigencia_desde <= eac.ano then coalesce(p.avaluo_construccion, 0) else 0 end,
        case when p.ano_vigencia_desde <= eac.ano then coalesce(p.avaluo, 0) else 0 end,
        case when p.ano_vigencia_desde <= eac.ano then coalesce(p.avaluo_exento, 0) else 0 end,
+       case when p.moneda_avaluo_exento_dw = eac.moneda then 1.0 else coalesce(ipc_av_ex_vigente.factor_actualizacion, '') end as ipc_avaluo_exento_anterior,
        -- case when p.ano_vigencia_desde <= eac.ano then coalesce(p.avaluo_exento_comuna, 0) else 0 end,
        -- case when p.ano_vigencia_desde <= eac.ano then coalesce(p.avaluo_exento_factor, 0) else 0 end,
        -- case when p.ano_vigencia_desde <= eac.ano then coalesce(p.avaluo_exento_partes, 0) else 0 end,
@@ -206,6 +208,14 @@ select s.id,
         on eac.eac = s.eac
   join av30_catastro.predio p -- predio catastro
         on p.id_proceso = s.id_catastro
+      /* and p.rol in('011010343000720',
+                    '011010343000725',
+                    '072020037300117',
+                    '072020037300118',
+                    '072020037300119',
+                    '072020037300120',
+                    '164010450500115'
+                   ) */
        -- and p.cod_comuna = '01101'
   -- join avaluo30.conjunto_predios cp
   --       on cp.id_conjunto = 1
@@ -347,6 +357,9 @@ select s.id,
         on frc.id_proceso = s.id_avaluo
        and frc.rol = p.rol
        and frc.cod_factor = 'RECAM'
+  left join av30_general.cambio_moneda ipc_av_ex_vigente
+        on ipc_av_ex_vigente.moneda1 = p.moneda_avaluo_exento_dw
+       and ipc_av_ex_vigente.moneda2 = eac.moneda
  where bc1p.rol_bien_comun is null
    and bc2p.rol_bien_comun is null
  -- order by 1, 3, 5)
