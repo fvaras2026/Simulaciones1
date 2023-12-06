@@ -490,3 +490,28 @@ ignore 1 rows
 set cod_comuna = lpad(@cod_comuna, 5, '0'),
     sector = cast(cast(@sector as unsigned) as char),
     clase = trim(@clase);
+
+-- actualizacion parametros
+update av30_param_suelo.valor_suelo p
+  join av30_stage.valor_suelo s
+        on s.cod_comuna = p.cod_comuna 
+       and s.sector = p.sector 
+       and s.clase = p.clase
+   set p.valor = round(s.valor1 * 36028.1)
+ where p.id_proceso = -1;
+
+-- comparacion diferencias con simulacion base
+select p.cod_comuna,
+       p.sector,
+       p.clase,
+       s.valor valor_bak,
+       p.valor
+  from av30_param_suelo.valor_suelo p
+  join av30_param_suelo.valor_suelo s
+        on s.id_proceso = 90
+       and s.cod_comuna = p.cod_comuna
+       and s.sector = p.sector
+       and s.clase = p.clase
+       and s.valor <> p.valor
+ where p.id_proceso = -1
+ order by 1, 2, 3;
