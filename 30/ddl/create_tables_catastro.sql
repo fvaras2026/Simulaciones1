@@ -219,3 +219,23 @@ create table av30_catastro.predio_exencion (
 );
 
 alter table av30_catastro.predio_exencion add index idx_pex(id_proceso, rol);
+
+-- datos de catastro llevados a moneda EAC de procesamiento
+-- (ojo, lo que esta cargado en tabla giro viene desde el DW, (tal vez no, eso es solo para cuota?)
+--  revisar situacion en casos con avaluo exento en diferentes monedas)
+create table av30_catastro.predio_avaluo_ajust (
+    id_proceso mediumint not null,
+    rol varchar(15) not null, -- rol cnp
+    avaluo_terreno decimal(20,0) not null,
+    avaluo_construccion decimal(20,0) not null,
+    avaluo decimal(20,0),
+    avaluo_exento decimal(20,0),
+    primary key (id_proceso, rol)
+);
+
+create table av30_catastro.cuota_sag (
+    id_proceso mediumint not null,
+    rol varchar(15) not null, -- rol cnp
+    cuota_sin_alza_gradual decimal(20,0),
+    primary key (id_proceso, rol)
+);

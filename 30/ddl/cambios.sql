@@ -515,3 +515,82 @@ select p.cod_comuna,
        and s.valor <> p.valor
  where p.id_proceso = -1
  order by 1, 2, 3;
+
+-- 07/12/2023:
+
+insert into av30_catastro.predio_avaluo_ajust (
+       id_proceso,
+       rol,
+       avaluo_terreno,
+       avaluo_construccion,
+       avaluo,
+       avaluo_exento)
+select s.id,
+       p.rol,
+       round(coalesce(ipc.factor_actualizacion, 1) * p.avaluo_terreno),
+       round(coalesce(ipc.factor_actualizacion, 1) * p.avaluo_construccion),
+       round(coalesce(ipc.factor_actualizacion, 1) * p.avaluo),
+       round(coalesce(case when p.moneda_avaluo_exento_dw = eac.moneda then 1.0 else ipc_av_ex_vigente.factor_actualizacion end, ipc.factor_actualizacion, 1) * p.avaluo_exento_dw)
+  from av30_proceso.proceso s
+  join av30_proceso.eac eac
+        on eac.eac = s.eac
+  join av30_catastro.predio p -- predio catastro
+        on p.id_proceso = s.id
+  join av30_proceso.eac eab -- eac base (origen)
+        on eab.eac = p.eac_base
+  join av30_proceso.eac_base
+        on eac_base.id_proceso = s.id
+       and eac_base.eac_base = p.eac_base
+       and eac_base.procesar = 1
+  left join av30_general.cambio_moneda ipc -- cambio moneda desde eac base a eac
+        on ipc.moneda1 = eab.moneda
+       and ipc.moneda2 = eac.moneda
+  left join av30_general.cambio_moneda ipc_av_ex_vigente
+        on ipc_av_ex_vigente.moneda1 = p.moneda_avaluo_exento_dw
+       and ipc_av_ex_vigente.moneda2 = eac.moneda
+ where s.id = 74;
+
+insert into av30_catastro.cuota_sag(
+    id_proceso,
+    rol,
+    cuota_sin_alza_gradual
+)
+select a.id_proceso,
+       a.rol,
+       round((
+           t.tasa1 *
+           greatest(0,
+                    least(a.avaluo, coalesce(t.avaluo2, a.avaluo))
+                    - greatest(coalesce(a.avaluo_exento, 0), coalesce(t.avaluo1, 0)))
+           + 
+           coalesce(t.tasa2, 0) *
+           greatest(0,
+                    a.avaluo
+                    - greatest(coalesce(a.avaluo_exento, 0), coalesce(t.avaluo2, a.avaluo)))
+           )
+           * 0.01 -- tasas son porcentajes (en calculo SAG en simulacion, 
+                  -- hay un round luego de esto)
+           * 0.5)
+  from av30_proceso.proceso s
+  join av30_catastro.predio p
+        on p.id_proceso = s.id
+       and p.tipo in ('RI', 'RP')
+  join av30_catastro.predio_avaluo_ajust a
+        on a.id_proceso = s.id
+       and a.rol = p.rol
+  join av30_proceso.tasas t
+        on t.eac = s.eac
+       and t.cod_comuna = p.cod_comuna
+       and t.cod_destino = p.cod_destino
+       and t.tasa1 = 0
+ where s.id = 74
+   and t.tasa1 *
+       greatest(0,
+                least(a.avaluo, coalesce(t.avaluo2, a.avaluo))
+                - greatest(coalesce(a.avaluo_exento, 0), coalesce(t.avaluo1, 0)))
+       + 
+       coalesce(t.tasa2, 0) *
+       greatest(0,
+                a.avaluo
+                - greatest(coalesce(a.avaluo_exento, 0), coalesce(t.avaluo2, a.avaluo)))
+       > 0;

@@ -125,20 +125,20 @@ begin
            case when (e.ano <= p.ano_vigencia_desde and s.es_simulacion0 = 0) or e.ano < p.ano_vigencia_desde then 1 else 0 end,
 
            -- avaluo vigente y simulado, moneda eac destino
-           round(p.avaluo                      * coalesce(cmvd.factor_actualizacion, 1)),
-           round(coalesce(p.avaluo_exento, 0)  * coalesce(cmvd.factor_actualizacion, 1)),
+           v.avaluo,
+           coalesce(v.avaluo_exento, 0),
            a.avaluo,
            coalesce(ae.avaluo_exento, 0),
 
            -- avaluo vigente y cuota comparacion, moneda simulacion (giro)
-           round(p.avaluo                      * coalesce(cmvd.factor_actualizacion, 1)) * coalesce(cmdg.factor_actualizacion, 1),
-           round(coalesce(p.avaluo_exento, 0)  * coalesce(cmvd.factor_actualizacion, 1)) * coalesce(cmdg.factor_actualizacion, 1),
-           round(c.cuota_sin_alza_gradual      * coalesce(cmvd.factor_actualizacion, 1)) * coalesce(cmdg.factor_actualizacion, 1),
-           greatest(round(c.cuota_sin_alza_gradual * coalesce(cmvd.factor_actualizacion, 1)) * coalesce(cmdg.factor_actualizacion, 1),
-                    s.cuota_base_minima * coalesce(cmdg.factor_actualizacion, 1)),
+           v.avaluo                          * coalesce(cmdg.factor_actualizacion, 1),
+           coalesce(v.avaluo_exento, 0)      * coalesce(cmdg.factor_actualizacion, 1),
+           coalesce(c.cuota_sin_alza_gradual, 0)          * coalesce(cmdg.factor_actualizacion, 1),
+           greatest(coalesce(c.cuota_sin_alza_gradual, 0) * coalesce(cmdg.factor_actualizacion, 1),
+                    s.cuota_base_minima      * coalesce(cmdg.factor_actualizacion, 1)),
            
-           a.avaluo                      * coalesce(cmdg.factor_actualizacion, 1),
-           coalesce(ae.avaluo_exento, 0) * coalesce(cmdg.factor_actualizacion, 1),
+           a.avaluo                          * coalesce(cmdg.factor_actualizacion, 1),
+           coalesce(ae.avaluo_exento, 0)     * coalesce(cmdg.factor_actualizacion, 1),
 
            t.avaluo1,
            t.tasa1,
@@ -152,9 +152,9 @@ begin
             on p.id_proceso = s.id_catastro
            and p.cod_comuna = p_cod_comuna
            and p.tipo not in ('BC', 'PA')
-      join av30_catastro.giro c
-            on c.id_proceso = s.id_catastro
-           and c.rol = p.rol
+      join av30_catastro.predio_avaluo_ajust v
+            on v.id_proceso = s.id_catastro
+           and v.rol = p.rol
       join av30_simulacion.predio_avaluo a
             on a.id_proceso = s.id_avaluo
            and a.rol = p.rol
@@ -166,13 +166,12 @@ begin
             on t.id_proceso = s.id
            and t.cod_comuna = p.cod_comuna
            and t.cod_destino = p.cod_destino
+      left join av30_catastro.cuota_sag c
+            on c.id_proceso = s.id_catastro
+           and c.rol = p.rol
       left join av30_simulacion.predio_avaluo_exento ae
             on ae.id_proceso = s.id_avaluo
            and ae.rol = p.rol
-
-      left join av30_general.cambio_moneda cmvd -- cambio moneda desde eac vigente a eac destino
-            on cmvd.moneda1 = eb.moneda
-           and cmvd.moneda2 = e.moneda
       left join av30_general.cambio_moneda cmdg -- cambio moneda desde eac destino a moneda giro
             on cmdg.moneda1 = e.moneda
            and cmdg.moneda2 = s.moneda_simulacion
