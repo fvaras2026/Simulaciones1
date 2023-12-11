@@ -518,6 +518,14 @@ select p.cod_comuna,
 
 -- 07/12/2023:
 
+-- modificaciones manuales a catastro (id 101) (TODO: automatizar!)
+
+update av30_catastro.predio 
+   set avaluo_exento = avaluo_exento_dw 
+ where id_proceso = 101 
+   and coalesce(avaluo_exento_dw, 0) <> coalesce(avaluo_exento, 0)
+   and avaluo_exento is null;
+
 insert into av30_catastro.predio_avaluo_ajust (
        id_proceso,
        rol,
@@ -548,7 +556,7 @@ select s.id,
   left join av30_general.cambio_moneda ipc_av_ex_vigente
         on ipc_av_ex_vigente.moneda1 = p.moneda_avaluo_exento_dw
        and ipc_av_ex_vigente.moneda2 = eac.moneda
- where s.id = 74;
+ where s.id = 101;
 
 insert into av30_catastro.cuota_sag(
     id_proceso,
@@ -582,8 +590,7 @@ select a.id_proceso,
         on t.eac = s.eac
        and t.cod_comuna = p.cod_comuna
        and t.cod_destino = p.cod_destino
-       and t.tasa1 = 0
- where s.id = 74
+ where s.id = 101
    and t.tasa1 *
        greatest(0,
                 least(a.avaluo, coalesce(t.avaluo2, a.avaluo))
