@@ -51,9 +51,9 @@ select p.cod_comuna_cnp,
        coalesce(p.ano_vigencia_hasta * 10 + 1, 0) vigencia_hasta,
        coalesce(p.cod_ubicacion, ' ') ubicacion,
        coalesce(p.avaluo, 0) avaluo_total,
-       coalesce(p.avaluo_exento, 0) avaluo_exento,
-       -- TODO: registrat tipo avaluo exento catastro, si es que tiene sentido
-       0 as tipo_avaluo_exento,
+       coalesce(p.avaluo_exento_dw, 0) avaluo_exento,
+       -- TODO: registra tipo avaluo exento catastro, si es que tiene sentido
+       case when p.moneda_avaluo_exento_dw is null then '' else 'M' end as tipo_avaluo_exento,
        coalesce(p.avaluo_terreno, 0) avaluo_terreno,
        coalesce(p.avaluo_construccion, 0) avaluo_construccion,
        coalesce(lpad(pe1.cod_exencion, 3, '0'), ' ') exencion1,

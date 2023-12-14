@@ -114,3 +114,5 @@ create table av30_simulacion.cuota_semestral (
 
     primary key (id_proceso, rol, cuota)
 );
+
+alter table av30_simulacion.cuota_semestral add index idx_cuo_tot(id_proceso, total);

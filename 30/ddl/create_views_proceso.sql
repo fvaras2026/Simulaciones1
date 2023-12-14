@@ -177,7 +177,7 @@ create view avaluo30.v_tarea as
 select * 
   from avaluo30.tarea 
  order by id desc 
- limit 5;
+ limit 10;
 
 create view avaluo30.v_simulaciones_varias as
 select s.simulacion,

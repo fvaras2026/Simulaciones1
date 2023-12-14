@@ -601,3 +601,40 @@ select a.id_proceso,
                 a.avaluo
                 - greatest(coalesce(a.avaluo_exento, 0), coalesce(t.avaluo2, a.avaluo)))
        > 0;
+
+-- 14/12/2023:
+
+-- set valor(clase 29) = valor(clase 28), para region Punta Arenas
+update av30_param_suelo.valor_suelo d -- destino
+  join av30_param_suelo.valor_suelo o -- origen
+        on o.id_proceso = -1
+       and o.cod_comuna = d.cod_comuna
+       and o.sector = d.sector
+       and o.clase = '7'
+  join av30_general.comuna c 
+        on c.codigo = d.cod_comuna 
+  join av30_general.direccion_regional dr 
+        on dr.codigo = c.cod_direccion_regional 
+   set d.valor = round(o.valor * 0.1)
+ where d.id_proceso = -1
+   and d.clase = '8';
+
+-- para revisar resultado
+select o.cod_comuna,
+       o.sector,
+       o.clase,
+       o.valor valor7,
+       d.valor valor8
+  from av30_param_suelo.valor_suelo d -- destino
+  join av30_param_suelo.valor_suelo o -- origen
+        on o.id_proceso = -1
+       and o.cod_comuna = d.cod_comuna
+       and o.sector = d.sector
+       and o.clase = '7'
+  join av30_general.comuna c 
+        on c.codigo = d.cod_comuna 
+  join av30_general.direccion_regional dr 
+        on dr.codigo = c.cod_direccion_regional 
+ where d.id_proceso = -1
+   and d.clase = '8'
+ order by 1, 2, 3;

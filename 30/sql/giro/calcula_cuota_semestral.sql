@@ -214,6 +214,14 @@ begin
 
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_semestral 1');
 
+    call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_semestral 1, elimina valor 0');
+
+    delete from av30_simulacion.cuota_semestral
+     where id_proceso = p_id_proceso
+       and total = 0;
+
+    call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_semestral 1, elimina valor 0');
+
     set l_cuota = 2;
     while l_cuota <= l_num_cuotas do
         call inicia_tarea(p_id_proceso, p_cod_comuna, concat('calcula_cuota_semestral ', l_cuota));

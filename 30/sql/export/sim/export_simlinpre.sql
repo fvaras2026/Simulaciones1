@@ -61,8 +61,8 @@ select p.cod_comuna_cnp,
        ' ' estado_conservacion, -- TODO: revisar!
        case when l.tipo_terreno = 1 then coalesce(a.superficie, l.superficie, 0.00) else 0.00 end superficie_terreno, -- TODO: revisar!
        'S' tipo_linea_terreno, -- TODO: revisar!
-       0 cod_sector_comunal, -- TODO: revisar!
-       0 cod_exencion, -- TODO: revisar!
+       l.sector,
+       l.cod_exencion, -- TODO: revisar!
        ' ' cod_suelo_agricola, -- TODO: revisar!
        coalesce(lt.factor_guia_terreno, 1.00) coef_guia_terreno,
        coalesce(lt.factor_corrector_terreno, 1.00) coef_corrector_terreno,

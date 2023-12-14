@@ -125,7 +125,7 @@ select s.id,
   join av30_simulacion.cuota_sag sag
         on sag.id_proceso = s.id
        and sag.rol = p.rol
-  join av30_simulacion.cuota_semestral cs1
+  left join av30_simulacion.cuota_semestral cs1
         on cs1.id_proceso = s.id
        and cs1.rol = p.rol
        and cs1.cuota = 1

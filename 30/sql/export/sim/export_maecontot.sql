@@ -4,7 +4,7 @@ select 'comuna_actual',
        'pre_avl_total',
        'pre_avl_exento',
        'pre_avl_afecto',
-       'pre_avl_exento_ajustado',
+       'pre_avl_exento_ajustado', -- igual a pre_avl_exento, a menos que la exencion venza el anho de la simulacion
        'reav_avl_total',
        'reav_avl_exento',
        'reav_avl_afecto',
@@ -62,9 +62,9 @@ select p.cod_comuna,
        case when cs1.es_futuro = 1 then 0 else coalesce(cb.avaluo_anterior, 0) end as avaluo_vig,
        case when cs1.es_futuro = 1 then 0 else coalesce(cb.avaluo_exento_anterior, 0) end as avaluo_exento_vig,
        case when cs1.es_futuro = 1 then 0 else coalesce(cb.avaluo_anterior, 0) - coalesce(cb.avaluo_exento_anterior, 0) end as avaluo_afecto_vig,
-       -- esta columna es el avaluo afecto vigente ajustado, pero todo esta ajustado, asi que no tiene sentido
-       -- (es igual a la columna anterior)
-       case when cs1.es_futuro = 1 then 0 else coalesce(cb.avaluo_anterior, 0) - coalesce(cb.avaluo_exento_anterior, 0) end as avaluo_afecto_vig_ajust,
+       -- esta columna es el avaluo exento ajustado, evalua si la exencion sigye siendo valida para esta simulacion, 
+       -- de lo contrario la descarta y usa la de destino, u otra mejor si hubiese
+       case when cs1.es_futuro = 1 then 0 else coalesce(cb.avaluo_exento_anterior, 0) end as avaluo_afecto_vig_ajust,
        case when cs1.es_futuro = 1 then 0 else coalesce(cb.avaluo, 0) end as avaluo_sim,
        case when cs1.es_futuro = 1 then 0 else coalesce(cb.avaluo_exento, 0) end as avaluo_exento_sim,
        case when cs1.es_futuro = 1 then 0 else coalesce(cb.avaluo, 0) - coalesce(cb.avaluo_exento, 0) end as avaluo_afecto_sim,
@@ -145,9 +145,11 @@ select p.cod_comuna,
   left join av30_catastro_ext.predio pe -- predio catastro
         on pe.id_proceso = s.id_catastro
        and pe.rol = p.rol
+  left join av30_general.rol_cambio_comuna rcc 
+        on rcc.rol_cnp = p.rol
   left join av30_catastro.cuota c -- cuota
         on c.id_proceso = s.id_catastro
-       and c.rol = p.rol
+       and c.rol = coalesce(rcc.rol_actual, p.rol)
        and c.num_cuota = 1 -- Ojo, deberia ser 2, deberia generalizarse
   left join av30_simulacion.cuota_semestral cs2 -- contribuciones simulacion
         on cs2.id_proceso = s.id

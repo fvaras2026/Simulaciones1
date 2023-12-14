@@ -11,8 +11,8 @@ lines terminated by '\n'
 set
  cod_comuna  = substr(@linea, 1, 5),
  sector      = substr(@linea, 6, 2),
- clase_suelo = trim(substr(@linea, 8, 2)),
- valor       = round(convert(substr(@linea, 10, 9), decimal(9)) / 10000.0 * 36028.1) -- UF = $ 36028,1
+ clase       = trim(substr(@linea, 8, 2)),
+ valor1      = round(convert(substr(@linea, 10, 9), decimal(9)) / 10000.0 * 36028.1) -- UF = $ 36028,1
 ;
 
 -- se eliminan parametros actuales
