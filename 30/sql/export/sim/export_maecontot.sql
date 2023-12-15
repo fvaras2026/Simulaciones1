@@ -59,45 +59,45 @@ select *
 select p.cod_comuna,
        p.manzana,
        p.num_predio,
-       case when cs1.es_futuro = 1 then 0 else coalesce(cb.avaluo_anterior, 0) end as avaluo_vig,
-       case when cs1.es_futuro = 1 then 0 else coalesce(cb.avaluo_exento_anterior, 0) end as avaluo_exento_vig,
-       case when cs1.es_futuro = 1 then 0 else coalesce(cb.avaluo_anterior, 0) - coalesce(cb.avaluo_exento_anterior, 0) end as avaluo_afecto_vig,
+       case when p.ano_vigencia_desde >= eac.ano then 0 else coalesce(cb.avaluo_anterior, 0) end as avaluo_vig,
+       case when p.ano_vigencia_desde >= eac.ano then 0 else coalesce(cb.avaluo_exento_anterior, 0) end as avaluo_exento_vig,
+       case when p.ano_vigencia_desde >= eac.ano then 0 else coalesce(cb.avaluo_anterior, 0) - coalesce(cb.avaluo_exento_anterior, 0) end as avaluo_afecto_vig,
        -- esta columna es el avaluo exento ajustado, evalua si la exencion sigye siendo valida para esta simulacion, 
        -- de lo contrario la descarta y usa la de destino, u otra mejor si hubiese
-       case when cs1.es_futuro = 1 then 0 else coalesce(cb.avaluo_exento_anterior, 0) end as avaluo_afecto_vig_ajust,
-       case when cs1.es_futuro = 1 then 0 else coalesce(cb.avaluo, 0) end as avaluo_sim,
-       case when cs1.es_futuro = 1 then 0 else coalesce(cb.avaluo_exento, 0) end as avaluo_exento_sim,
-       case when cs1.es_futuro = 1 then 0 else coalesce(cb.avaluo, 0) - coalesce(cb.avaluo_exento, 0) end as avaluo_afecto_sim,
+       case when p.ano_vigencia_desde >= eac.ano then 0 else coalesce(cb.avaluo_exento_anterior, 0) end as avaluo_afecto_vig_ajust,
+       case when p.ano_vigencia_desde >= eac.ano then 0 else coalesce(cb.avaluo, 0) end as avaluo_sim,
+       case when p.ano_vigencia_desde >= eac.ano then 0 else coalesce(cb.avaluo_exento, 0) end as avaluo_exento_sim,
+       case when p.ano_vigencia_desde >= eac.ano then 0 else coalesce(cb.avaluo, 0) - coalesce(cb.avaluo_exento, 0) end as avaluo_afecto_sim,
        -- TODO: revisar, falta IPC, supongo que deberia agregarse!
-       case when cs1.es_futuro = 1 then 0 else coalesce(c.neta, 0) end as cuota_neta_vig,
-       case when cs1.es_futuro = 1 then 0 else coalesce(c.adicional, 0) end as cuota_adicional_vig,
-       case when cs1.es_futuro = 1 then 0 else coalesce(c.sobretasa, 0) end as cuota_sobretasa_vig,
+       case when p.ano_vigencia_desde >= eac.ano then 0 else coalesce(c.neta, 0) end as cuota_neta_vig,
+       case when p.ano_vigencia_desde >= eac.ano then 0 else coalesce(c.adicional, 0) end as cuota_adicional_vig,
+       case when p.ano_vigencia_desde >= eac.ano then 0 else coalesce(c.sobretasa, 0) end as cuota_sobretasa_vig,
        0 as sobretasa0275_vig,
        -- TODO: datos de giro de la simulacion, deberian estar actualizados en la base de datos
-       case when cs1.es_futuro = 1 then 0 else coalesce(cb.cuota_comparacion, 0) end as cuota_comparacion,
+       case when p.ano_vigencia_desde >= eac.ano then 0 else coalesce(cb.cuota_comparacion, 0) end as cuota_comparacion,
        coalesce(cb.cuota_base, 0) as cuota_base,
        case when cs1.bam_aplica = 1 then 3 else 1 end ind_cuota_base, -- falta caso 2 (ficticia)
-       case when cs1.es_futuro = 1 
+       case when p.ano_vigencia_desde >= eac.ano 
            then 0 
            else round(round(coalesce(c.total, 0) * coalesce(ipc1.factor_actualizacion, 1))
                            * coalesce(ipc2.factor_actualizacion, 1)) 
        end as cuota_vig,
-       case when cs2.es_futuro = 1 
+       case when p.ano_vigencia_desde >= eac.ano
            then '0' 
            else '1' -- TODO: recuperar concepto!
        end as concepto_vig,
-       case when cs1.es_futuro = 1 then 0 else coalesce(cs1.neta, 0) end as neta1,
-       case when cs1.es_futuro = 1 then 0 else coalesce(cs1.adicional, 0) end as adicional1,
-       case when cs1.es_futuro = 1 then 0 else coalesce(cs1.sobretasa, 0) end as sobretasa1,
-       case when cs1.es_futuro = 1 then 0 else coalesce(sag.cuota_semestral, 0) end as sin_alza_gradual1,
-       case when cs1.es_futuro = 1 then 0 else coalesce(cs1.total, 0) end as cuota1,
-       case when cs1.es_futuro = 1 then 0 else coalesce(cs1.concepto, 0) end as concepto1,
-       case when cs1.es_futuro = 1 then 0 else coalesce(cs2.neta, 0) end as neta2,
-       case when cs1.es_futuro = 1 then 0 else coalesce(cs2.adicional, 0) end as adicional2,
-       case when cs1.es_futuro = 1 then 0 else coalesce(cs2.sobretasa, 0) end as sobretasa2,
-       case when cs1.es_futuro = 1 then 0 else coalesce(sag.cuota_semestral, 0) end as sin_alza_gradual2,
-       case when cs1.es_futuro = 1 then 0 else coalesce(cs2.total, 0) end as cuota2,
-       case when cs1.es_futuro = 1 then 0 else coalesce(cs2.concepto, 0) end as concepto2,
+       case when p.ano_vigencia_desde >= eac.ano then 0 else coalesce(cs1.neta, 0) end as neta1,
+       case when p.ano_vigencia_desde >= eac.ano then 0 else coalesce(cs1.adicional, 0) end as adicional1,
+       case when p.ano_vigencia_desde >= eac.ano then 0 else coalesce(cs1.sobretasa, 0) end as sobretasa1,
+       case when p.ano_vigencia_desde >= eac.ano then 0 else coalesce(sag.cuota_semestral, 0) end as sin_alza_gradual1,
+       case when p.ano_vigencia_desde >= eac.ano then 0 else coalesce(cs1.total, 0) end as cuota1,
+       case when p.ano_vigencia_desde >= eac.ano then 0 else coalesce(cs1.concepto, 0) end as concepto1,
+       case when p.ano_vigencia_desde >= eac.ano then 0 else coalesce(cs2.neta, 0) end as neta2,
+       case when p.ano_vigencia_desde >= eac.ano then 0 else coalesce(cs2.adicional, 0) end as adicional2,
+       case when p.ano_vigencia_desde >= eac.ano then 0 else coalesce(cs2.sobretasa, 0) end as sobretasa2,
+       case when p.ano_vigencia_desde >= eac.ano then 0 else coalesce(sag.cuota_semestral, 0) end as sin_alza_gradual2,
+       case when p.ano_vigencia_desde >= eac.ano then 0 else coalesce(cs2.total, 0) end as cuota2,
+       case when p.ano_vigencia_desde >= eac.ano then 0 else coalesce(cs2.concepto, 0) end as concepto2,
        coalesce(p.cod_destino, ' ') destino,
        coalesce(ps.cod_ubicacion, p.cod_ubicacion, ' ') ubicacion,
        coalesce(pef.ano_exencion, ' ') ano_exencion,
