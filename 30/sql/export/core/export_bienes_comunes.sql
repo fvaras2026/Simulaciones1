@@ -32,6 +32,6 @@ select bc.id_proceso,
        and base.bc2 > base.bc1
  -- where sco.id = 334
  order by 1
-  into outfile 'E:/Reavaluo_SNE_2023/REAV_SNE_2024/core/BRTMPCARBC.txt' 
+  into outfile 'E:/REAV_SNE_2024/core/BRTMPCARBC.txt' 
 fields terminated by ';' 
  lines terminated by '\n';
