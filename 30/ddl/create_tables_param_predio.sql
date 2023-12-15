@@ -29,6 +29,12 @@ create table av30_param_predio.exencion_predio (
 create table av30_param_predio.sne (
     id_proceso mediumint not null default -1,
     rol varchar(15) not null,
+    ubicacion varchar(1),
+    cambio_ubicacion varchar(50),
+    aplica_reavaluo varchar(2),
+    aplica_sobretasa varchar(2),
+    avaluo decimal(20,0),
+    sobretasa decimal(20,0),
     primary key (id_proceso, rol)
 );
 
