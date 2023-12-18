@@ -610,31 +610,163 @@ update av30_param_suelo.valor_suelo d -- destino
         on o.id_proceso = -1
        and o.cod_comuna = d.cod_comuna
        and o.sector = d.sector
-       and o.clase = '7'
+       and o.clase = '28'
   join av30_general.comuna c 
         on c.codigo = d.cod_comuna 
   join av30_general.direccion_regional dr 
         on dr.codigo = c.cod_direccion_regional 
-   set d.valor = round(o.valor * 0.1)
+       and dr.nombre = 'PUNTA ARENAS'
+   set d.valor = o.valor
  where d.id_proceso = -1
-   and d.clase = '8';
+   and d.clase = '29';
 
 -- para revisar resultado
 select o.cod_comuna,
        o.sector,
        o.clase,
-       o.valor valor7,
-       d.valor valor8
+       o.valor,
+       d.valor
   from av30_param_suelo.valor_suelo d -- destino
   join av30_param_suelo.valor_suelo o -- origen
         on o.id_proceso = -1
        and o.cod_comuna = d.cod_comuna
        and o.sector = d.sector
-       and o.clase = '7'
+       and o.clase = '28'
   join av30_general.comuna c 
         on c.codigo = d.cod_comuna 
   join av30_general.direccion_regional dr 
         on dr.codigo = c.cod_direccion_regional 
+       and dr.nombre = 'PUNTA ARENAS'
  where d.id_proceso = -1
-   and d.clase = '8'
+   and d.clase = '29'
  order by 1, 2, 3;
+
+-- 18/12/2023:
+alter table av30_simulacion.predio_exencion_destino drop primary key;
+alter table av30_simulacion.predio_exencion_destino add primary key(id_proceso, rol, cod_destino);
+
+update av30_param_predio.sne s 
+  join av30_param_predio.sne p
+        on p.id_proceso = -1
+       and p.rol = s.rol 
+   set s.aplica_reavaluo = p.aplica_reavaluo,
+       s.aplica_sobretasa = p.aplica_sobretasa 
+ where s.id_proceso = 119
+   and s.aplica_reavaluo is null 
+   and s.aplica_sobretasa is null;
+
+    insert into av30_simulacion.cuota_semestral(
+           id_proceso,
+           rol,
+           es_futuro,
+           ano_eac,
+           cuota,
+           sin_alza_gradual,
+           neta_calc,
+           adicional_calc,
+           sobretasa_calc,
+           neta_bam,
+           adicional_bam,
+           sobretasa_bam)
+    select s.id,
+           p.rol,
+           cb.es_futuro,
+           e.ano,
+           1,
+           -- cuota sin alza gradual
+           sag.cuota_semestral,
+           -- contribucion neta calculada
+           case when cb.es_futuro = 1
+                then round(sag.cuota_semestral / 2) * 2
+                -- else round(least(sag.cuota_semestral, round(cb.cuota_base * 1.25)) / 2) * 2
+                else round(least(sag.cuota_semestral, round(cb.cuota_base * (1 + e.max_incremento_cuota_1))) / 2) * 2
+           end,
+           -- contribucion adicional calculada
+           -- case when l_incluye_adicional_025 = 0
+           --     then 0
+           --     else
+                   round(
+                       round(
+                           round(
+                               0.00025            -- factor contribucion adicional
+                               * greatest(0, cb.avaluo - greatest(cb.avaluo_exento, coalesce(cb.piso_avaluo_tasa2, 0))))
+                           / 2)                   -- obtiene cuota semestral
+                       / 2) * 2,                  -- redondea a par superior
+           --    end,
+           -- sobretasa calculada
+           case when sne.id_proceso is not null
+                 and n.id_proceso is null
+                 and coalesce(p.cod_ubicacion, pc.cod_ubicacion) = 'U'
+                 and not ((coalesce(pc.anulacion_sobretasa, '_') like '%T%' or
+                           coalesce(pc.anulacion_sobretasa, '_') like '%U%'
+                          ) 
+                          and (p.tipo = 'BC' or coalesce(pc.tiene_bien_comun, 0) = 1)
+                         ) 
+                 and not ((coalesce(pc.tipo_abandono, '_') like '%F%' or
+                           coalesce(pc.tipo_abandono, '_') like '%S%'
+                          ) 
+                          and (coalesce(pc.fin_periodo, 0) = 0 or pc.fin_periodo >= e.ano * 10 + 1) -- TODO: confirmar, flexibilizar el semestre!!
+                         )
+                 and sne.aplica_sobretasa = 'SI'
+               then round(sag.cuota_semestral / 2) * 2
+               else 0
+           end,
+           -- beneficio adulto mayor
+           bam.contribucion_neta,
+           bam.contribucion_adicional,
+           bam.contribucion_sobretasa
+      from av30_proceso.proceso s
+      join av30_proceso.eac e
+            on e.eac = s.eac
+      join av30_catastro.predio pc
+            on pc.id_proceso = s.id_catastro
+      join av30_simulacion.predio p
+            on p.id_proceso = s.id_avaluo
+           and p.rol = pc.rol 
+      join av30_simulacion.cuota_base cb
+            on cb.id_proceso = s.id
+           and cb.rol = p.rol 
+      join av30_simulacion.cuota_sag sag
+            on sag.id_proceso = s.id
+           and sag.rol = p.rol 
+      left join av30_param_giro.beneficio_adulto_mayor bam
+            on bam.id_proceso = p.id_proceso
+           and bam.rol = pc.rol_actual
+      left join av30_param_predio.sne
+            on sne.id_proceso = p.id_proceso
+           and sne.rol = p.rol 
+      left join av30_param_giro.sin_sobretasa n
+            on n.id_proceso = p.id_proceso
+           and n.rol = pc.rol_actual
+     where s.id = 119;
+
+        insert into av30_simulacion.cuota_semestral (
+               id_proceso,
+               rol,
+               es_futuro,
+               ano_eac,
+               cuota,
+               sin_alza_gradual,
+               neta_calc,
+               adicional_calc,
+               sobretasa_calc)
+        select c.id_proceso,
+               c.rol,
+               c.es_futuro,
+               c.ano_eac,
+               c.cuota + 1,
+               c.sin_alza_gradual,
+               -- round(least(round(c.neta_calc * 1.1), c.sin_alza_gradual) / 2) * 2, 
+               round(least(round(c.neta_calc * (1 + e.max_incremento_cuota_n)), c.sin_alza_gradual) / 2) * 2, 
+               c.adicional_calc,
+               c.sobretasa_calc
+          from av30_proceso.proceso s
+          join av30_proceso.eac e
+                on e.eac = s.eac
+          join av30_catastro.predio p
+                on p.id_proceso = s.id_catastro
+          join av30_simulacion.cuota_semestral c
+                on c.id_proceso = s.id
+               and c.rol = p.rol
+               and c.cuota = 1
+         where s.id = 119;

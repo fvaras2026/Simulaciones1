@@ -12,9 +12,9 @@ select 'id_proceso',
        'comuna',
        'sector',
        'direccion_regional',
-       /*
        'cod_ah_anterior',
        'cod_ah',
+       /*
        'superficie_maxima_ah',
        */
        'manzana',
@@ -85,11 +85,11 @@ select s.id,
        cmn.nombre as comuna,
        l.sector,
        dre.nombre as direccion_regional,
-       /* ojo, si se agregan estas columnas, se echa a perder valor_unitario en algunos casos,
-          no entiendo por que...
+       /* ojo, si se agregan las 3 columnas siguientes, se echa a perder valor_unitario en algunos casos,
+          no entiendo por que... */
        coalesce(l.cod_ah, '') cod_ah_anterior,
        coalesce(ls.cod_ah, '') cod_ah,
-       coalesce(aho.superficie_maxima, ''),
+       /* coalesce(aho.superficie_maxima, ''),
        */
        p.manzana,
        p.num_predio,

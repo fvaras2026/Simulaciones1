@@ -73,17 +73,26 @@ select -1,
        cod_ah,
        1,
        superficie_maxima,
-       valor
+       round(valor * 36028.1)
   from av30_stage.area_homogenea
  where vers = 'A';
 
+insert into av30_param_terreno.area_homogenea(
+       id_proceso,
+       cod_comuna,
+       cod_ah,
+       nombre_ah,
+       factor,
+       superficie_maxima,
+       valor_pesos
+)
 select -1,
        v.cod_comuna,
        v.cod_ah,
        v.cod_ah,
        1,
        v.superficie_maxima,
-       v.valor
+       round(v.valor * 36028.1)
   from av30_stage.area_homogenea v
   left join av30_stage.area_homogenea a
         on a.vers = 'A'

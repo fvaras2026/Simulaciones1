@@ -30,8 +30,8 @@ insert into av30_param_suelo.valor_suelo(
 select -1,
        cod_comuna,
        convert(sector, decimal(2)),
-       clase_suelo,
-       valor 
+       clase,
+       valor1 
   from av30_stage.valor_suelo
  union
 select -1,
@@ -43,7 +43,7 @@ select -1,
   left join av30_stage.valor_suelo s 
         on s.cod_comuna = v.cod_comuna
        and convert(s.sector, decimal(2)) = v.sector
-       and s.clase_suelo = v.clase
+       and s.clase = v.clase
  where v.id_proceso = 46     -- 3.953
    and s.cod_comuna is null; -- 1.014
 
