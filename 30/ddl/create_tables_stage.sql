@@ -336,11 +336,12 @@ create table av30_stage.datos_predio (
 );
 
 create table av30_stage.valor_suelo (
+    vers varchar(1) not null, 
     cod_comuna varchar(5) not null,
     sector varchar(3) not null,
     clase varchar(5) not null,
     valor1 decimal(15,4) not null,
     valor2 decimal(15,4),
     valor3 decimal(15,4),
-    primary key (cod_comuna, sector, clase)
+    primary key (vers, cod_comuna, sector, clase)
 );

@@ -46,7 +46,10 @@ begin
            l.rol,
            l.tipo,
            l.num_linea,
-           coalesce(dlt_lin.cod_ah, dlt_pre.cod_ah),
+           case when s.usa_datos_catastro = 1 
+                then l.cod_ah 
+                else coalesce(dlt_lin.cod_ah, dlt_pre.cod_ah)
+           end cod_ah,
            coalesce(f.frente, l.frente),
            coalesce(dlt_lin.cod_excepcion, dlt_pre.cod_excepcion),
            fal_aho.factor,

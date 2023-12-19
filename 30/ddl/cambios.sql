@@ -770,3 +770,107 @@ update av30_param_predio.sne s
                and c.rol = p.rol
                and c.cuota = 1
          where s.id = 119;
+
+-- 19/12/2023:
+
+delete from av30_param_terreno.area_homogenea
+ where id_proceso = -1;
+
+-- copiamos valorse area homogenea desde avaluo SNE anterior
+-- (la columna valor_uf contiene el valor en $,
+--  se uso UF=1, semestre_UF=0)
+insert into av30_param_terreno.area_homogenea(
+       id_proceso,
+       cod_comuna,
+       cod_ah,
+       nombre_ah,
+       factor,
+       superficie_maxima,
+       valor_pesos
+)
+select -1,
+       cod_comuna,
+       cod_ah,
+       cod_ah,
+       factor,
+       superficie_maxima,
+       valor_uf 
+  from avaluo20.area_homogenea
+ where area_homogenea.id_proceso = 6;
+
+-- simulacion 0
+update eac_operacion set eac = '15';
+update av30_proceso.proceso 
+   set eac = '15',
+       es_simulacion0 = 1,
+       ano_depreciacion = 2022,
+       factor_terreno = 1,
+       moneda_terreno = 20221,
+       moneda_construccion = 20221,
+       moneda_simulacion = 20221
+ where id = -1;
+
+-- establecemos catastro en uso como de EAC '15' (por ahora no tengo otra solucion)
+update av30_proceso.proceso 
+   set eac = '15'
+ where id = 88;
+
+-- agricola: load de valores suelo propuestos clase 8
+load data infile 'E:/Reavaluo_SNE_2023/REAV_AGRICOLA_2024/data/propuesta_clase_8_DIC_18_v2.csv'
+into table av30_stage.valor_suelo
+character set utf8
+fields terminated by ';'
+lines terminated by '\n'
+ignore 1 rows
+(
+    @dr,
+    @comuna,
+    @cod_comuna,
+    @sector,
+    @clase,
+    valor1
+)
+set vers = '2',
+    cod_comuna = lpad(@cod_comuna, 5, '0'),
+    sector = cast(cast(@sector as unsigned) as char),
+    clase = trim(@clase);
+
+-- reponemos EAC 16, agricola
+update eac_operacion set eac = '16';
+update av30_proceso.proceso 
+   set eac = '16',
+       es_simulacion0 = 0,
+       ano_depreciacion = null,
+       factor_terreno = 0.5,
+       factor_construccion = 0.5,
+       moneda_terreno = 20232,
+       moneda_construccion = 20221,
+       moneda_simulacion = 20232,
+       calcula_contribuciones = 1
+ where id = -1;
+
+-- tasa = 1
+update av30_param_giro.tasa
+   set cod_comuna = 'SNE',
+       cod_destino = 'SNE'
+ where id_proceso = -1
+   and cod_comuna is null
+   and cod_destino is null;
+update av30_param_giro.tasa
+   set cod_comuna = null,
+       cod_destino = null
+ where id_proceso = -1
+   and cod_comuna = 'AGR'
+   and cod_destino = 'AGR';
+update av30_param_giro.tasa
+   set tasa = 1
+ where id_proceso = -1
+   and cod_comuna is null
+   and cod_destino is null 
+   and avaluo_desde > 0;
+
+update av30_proceso.proceso 
+   set simulacion = 48,
+       descripcion = 'sim 48, catastro 07/12/2023, terr 18/12/2023 (clase 29 -> 28, clase suelo 8 -> propuesta 2) * 0.5 , constr 2022/1 * 0.5, tasa 1.0%'
+ where id = 128
+   and simulacion = 65;
