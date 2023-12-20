@@ -56,7 +56,7 @@ begin
                 else coalesce(dlt_lin.cod_excepcion, dlt_pre.cod_excepcion)
            end cod_excepcion,
            case when s.usa_datos_catastro = 1 
-                then l.factor_ah
+                then l.factor_altura
                 else fal_aho.factor
            end factor_ah,
            case when s.usa_datos_catastro = 1 
