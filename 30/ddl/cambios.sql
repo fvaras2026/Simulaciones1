@@ -803,12 +803,43 @@ update eac_operacion set eac = '15';
 update av30_proceso.proceso 
    set eac = '15',
        es_simulacion0 = 1,
-       ano_depreciacion = 2022,
+       usa_datos_catastro = 1,
+       ano_depreciacion = 2023,
        factor_terreno = 1,
+       factor_construccion = 1,
        moneda_terreno = 20221,
        moneda_construccion = 20221,
-       moneda_simulacion = 20221
+       moneda_simulacion = 20221,
+       calcula_contribuciones = 1
  where id = -1;
+
+-- simulacion normal
+update av30_proceso.proceso 
+   set eac = '15',
+       es_simulacion0 = 0,
+       usa_datos_catastro = 0,
+       ano_depreciacion = null,
+       factor_terreno = 1,
+       factor_construccion = 1,
+       moneda_terreno = 20221,
+       moneda_construccion = 20221,
+       moneda_simulacion = 20221,
+       calcula_contribuciones = 1
+ where id = -1;
+
+-- tasa
+update av30_param_giro.tasa
+   set cod_comuna = 'AGR',
+       cod_destino = 'AGR'
+ where id_proceso = -1
+   and cod_comuna is null
+   and cod_destino is null;
+update av30_param_giro.tasa
+   set cod_comuna = null,
+       cod_destino = null
+ where id_proceso = -1
+   and cod_comuna = 'SNE'
+   and cod_destino = 'SNE';
 
 -- establecemos catastro en uso como de EAC '15' (por ahora no tengo otra solucion)
 update av30_proceso.proceso 
@@ -840,6 +871,7 @@ update eac_operacion set eac = '16';
 update av30_proceso.proceso 
    set eac = '16',
        es_simulacion0 = 0,
+       usa_datos_catastro = 0,
        ano_depreciacion = null,
        factor_terreno = 0.5,
        factor_construccion = 0.5,
@@ -874,3 +906,8 @@ update av30_proceso.proceso
        descripcion = 'sim 48, catastro 07/12/2023, terr 18/12/2023 (clase 29 -> 28, clase suelo 8 -> propuesta 2) * 0.5 , constr 2022/1 * 0.5, tasa 1.0%'
  where id = 128
    and simulacion = 65;
+
+update av30_param_terreno.datos_linea dl 
+   set factor_excepcion = null
+ where id_proceso = -1
+   and factor_excepcion = 0;
