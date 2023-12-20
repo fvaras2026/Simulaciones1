@@ -202,7 +202,7 @@ select s.id,
        coalesce(cs6.total, ''),
        coalesce(cs7.total, ''),
        coalesce(cs8.total, ''),
-       coalesce(ipc.factor_actualizacion, 1) as ipc_hasta_eac
+       coalesce(ipc.factor_actualizacion, 1.0) as ipc_hasta_eac
   from avaluo30.v_proceso_export s
   join av30_proceso.eac 
         on eac.eac = s.eac
