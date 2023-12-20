@@ -345,3 +345,7 @@ create table av30_stage.valor_suelo (
     valor3 decimal(15,4),
     primary key (vers, cod_comuna, sector, clase)
 );
+
+create table av30_stage.predios_a_eliminar (
+    rol varchar(15) not null
+);
