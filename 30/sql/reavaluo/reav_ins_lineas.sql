@@ -51,14 +51,38 @@ begin
                 else coalesce(dlt_lin.cod_ah, dlt_pre.cod_ah)
            end cod_ah,
            coalesce(f.frente, l.frente),
-           coalesce(dlt_lin.cod_excepcion, dlt_pre.cod_excepcion),
-           fal_aho.factor,
-           coalesce(dlt_lin.factor_excepcion, dlt_pre.factor_excepcion),
-           coalesce(dlt_lin.factor_guia_terreno, dlt_pre.factor_guia_terreno),
-           coalesce(fco_lin.factor_guia, fco_pre.factor_guia, fco_man.factor_guia, fco_com.factor_guia),
-           coalesce(fco_lin.factor_corrector, fco_pre.factor_corrector, fco_man.factor_corrector, fco_com.factor_corrector),
-           gco.factor,
-           coc.factor
+           case when s.usa_datos_catastro = 1 
+                then l.cod_excepcion
+                else coalesce(dlt_lin.cod_excepcion, dlt_pre.cod_excepcion)
+           end cod_excepcion,
+           case when s.usa_datos_catastro = 1 
+                then l.factor_ah
+                else fal_aho.factor
+           end factor_ah,
+           case when s.usa_datos_catastro = 1 
+                then l.factor_excepcion
+                else coalesce(dlt_lin.factor_excepcion, dlt_pre.factor_excepcion)
+           end factor_excepcion,
+           case when s.usa_datos_catastro = 1 
+                then l.factor_guia_terreno
+                else coalesce(dlt_lin.factor_guia_terreno, dlt_pre.factor_guia_terreno)
+           end factor_guia_terreno,
+           case when s.usa_datos_catastro = 1 
+                then l.factor_guia_comercial
+                else coalesce(fco_lin.factor_guia, fco_pre.factor_guia, fco_man.factor_guia, fco_com.factor_guia)
+           end factor_guia_comercial,
+           case when s.usa_datos_catastro = 1 
+                then l.factor_corrector_comercial
+                else coalesce(fco_lin.factor_corrector, fco_pre.factor_corrector, fco_man.factor_corrector, fco_com.factor_corrector)
+           end factor_corrector_comercial,
+           case when s.usa_datos_catastro = 1 
+                then l.factor_comuna
+                else gco.factor
+           end factor_comuna,
+           case when s.usa_datos_catastro = 1 
+                then l.factor_condicion
+                else coc.factor
+           end factor_condicion
 
       from av30_proceso.proceso s
       join av30_simulacion.predio p
