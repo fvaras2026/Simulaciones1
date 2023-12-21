@@ -821,9 +821,9 @@ update av30_proceso.proceso
        ano_depreciacion = null,
        factor_terreno = 1,
        factor_construccion = 1,
-       moneda_terreno = 20221,
+       moneda_terreno = 20232,
        moneda_construccion = 20221,
-       moneda_simulacion = 20221,
+       moneda_simulacion = 20232,
        calcula_contribuciones = 1
  where id = -1;
 
@@ -911,3 +911,234 @@ update av30_param_terreno.datos_linea dl
    set factor_excepcion = null
  where id_proceso = -1
    and factor_excepcion = 0;
+
+-- 20/12/2023
+
+update av30_proceso.proceso
+   set es_simulacion0 = 0,
+       descripcion = 'catastro SNE 20 diciembre 2023',
+       ano_depreciacion = null,
+       moneda_terreno = 20232,
+       moneda_simulacion = 20232,
+       usa_datos_catastro = 0
+ where id = 163;
+
+create table tmp_padres as
+select distinct rol_padre
+  from av30_catastro.predio
+ where id_proceso = 163
+   and rol_padre is not null;
+
+update av30_catastro.predio p
+   set tipo = 'RP'
+ where id_proceso = 163
+   and rol in (
+select rol_padre
+  from tmp_padres);
+
+insert into av30_catastro.predio_avaluo_ajust (
+       id_proceso,
+       rol,
+       avaluo_terreno,
+       avaluo_construccion,
+       avaluo,
+       avaluo_exento)
+select s.id,
+       p.rol,
+       round(coalesce(ipc.factor_actualizacion, 1) * p.avaluo_terreno),
+       round(coalesce(ipc.factor_actualizacion, 1) * p.avaluo_construccion),
+       round(coalesce(ipc.factor_actualizacion, 1) * p.avaluo),
+       round(coalesce(case when p.moneda_avaluo_exento_dw = eac.moneda then 1.0 else ipc_av_ex_vigente.factor_actualizacion end, ipc.factor_actualizacion, 1) * p.avaluo_exento_dw)
+  from av30_proceso.proceso s
+  join av30_proceso.eac eac
+        on eac.eac = s.eac
+  join av30_catastro.predio p -- predio catastro
+        on p.id_proceso = s.id
+  join av30_proceso.eac eab -- eac base (origen)
+        on eab.eac = p.eac_base
+  join av30_proceso.eac_base
+        on eac_base.id_proceso = s.id
+       and eac_base.eac_base = p.eac_base
+       and eac_base.procesar = 1
+  left join av30_general.cambio_moneda ipc -- cambio moneda desde eac base a eac
+        on ipc.moneda1 = eab.moneda
+       and ipc.moneda2 = eac.moneda
+  left join av30_general.cambio_moneda ipc_av_ex_vigente
+        on ipc_av_ex_vigente.moneda1 = p.moneda_avaluo_exento_dw
+       and ipc_av_ex_vigente.moneda2 = eac.moneda
+ where s.id = 163;
+ 
+insert into av30_catastro.cuota_sag(
+    id_proceso,
+    rol,
+    cuota_sin_alza_gradual
+)
+select a.id_proceso,
+       a.rol,
+       round((
+           t.tasa1 *
+           greatest(0,
+                    least(a.avaluo, coalesce(t.avaluo2, a.avaluo))
+                    - greatest(coalesce(a.avaluo_exento, 0), coalesce(t.avaluo1, 0)))
+           + 
+           coalesce(t.tasa2, 0) *
+           greatest(0,
+                    a.avaluo
+                    - greatest(coalesce(a.avaluo_exento, 0), coalesce(t.avaluo2, a.avaluo)))
+           )
+           * 0.01 -- tasas son porcentajes (en calculo SAG en simulacion, 
+                  -- hay un round luego de esto)
+           * 0.5)
+  from av30_proceso.proceso s
+  join av30_catastro.predio p
+        on p.id_proceso = s.id
+       and p.tipo in ('RI', 'RP')
+  join av30_catastro.predio_avaluo_ajust a
+        on a.id_proceso = s.id
+       and a.rol = p.rol
+  join av30_proceso.tasas t
+        on t.eac = s.eac
+       and t.cod_comuna = p.cod_comuna
+       and t.cod_destino = p.cod_destino
+ where s.id = 163
+   and t.tasa1 *
+       greatest(0,
+                least(a.avaluo, coalesce(t.avaluo2, a.avaluo))
+                - greatest(coalesce(a.avaluo_exento, 0), coalesce(t.avaluo1, 0)))
+       + 
+       coalesce(t.tasa2, 0) *
+       greatest(0,
+                a.avaluo
+                - greatest(coalesce(a.avaluo_exento, 0), coalesce(t.avaluo2, a.avaluo)))
+       > 0;
+
+delete from av30_param_terreno.area_homogenea 
+ where id_proceso = -1;
+ 
+insert into av30_param_terreno.area_homogenea(
+       id_proceso,
+       cod_comuna,
+       cod_ah,
+       nombre_ah,
+       factor,
+       superficie_maxima,
+       valor_pesos
+)
+select -1,
+       v.cod_comuna,
+       v.cod_ah,
+       v.cod_ah,
+       1,
+       v.superficie_maxima,
+       round(v.valor * 36028.1)
+  from av30_stage.area_homogenea v
+  left join av30_stage.area_homogenea a
+        on a.vers = '2'
+       and a.cod_comuna = v.cod_comuna
+       and a.cod_ah = v.cod_ah
+ where v.vers = 'V'
+   and a.vers is null;
+
+insert into av30_param_terreno.area_homogenea(
+       id_proceso,
+       cod_comuna,
+       cod_ah,
+       nombre_ah,
+       factor,
+       superficie_maxima,
+       valor_pesos
+)
+select -1,
+       v.cod_comuna,
+       v.cod_ah,
+       v.cod_ah,
+       1,
+       v.superficie_maxima,
+       round(v.valor * 36028.1 * 0.6)
+  from av30_stage.area_homogenea v
+ where v.vers = '2';
+
+-- 21/12/2023
+
+-- nueva simulacion SNE 2024
+delete from av30_param_terreno.area_homogenea 
+ where id_proceso = -1;
+insert into av30_param_terreno.area_homogenea(
+       id_proceso,
+       cod_comuna,
+       cod_ah,
+       nombre_ah,
+       factor,
+       superficie_maxima,
+       valor_pesos
+)
+select -1,
+       v.cod_comuna,
+       v.cod_ah,
+       v.cod_ah,
+       v.factor,
+       v.superficie_maxima,
+       v.valor_pesos
+  from av30_param_terreno.area_homogenea v
+  left join av30_stage.area_homogenea a
+        on a.vers = '2'
+       and a.cod_comuna = v.cod_comuna
+       and a.cod_ah = v.cod_ah
+ where v.id_proceso = 159
+   and a.vers is null;
+insert into av30_param_terreno.area_homogenea(
+       id_proceso,
+       cod_comuna,
+       cod_ah,
+       nombre_ah,
+       factor,
+       superficie_maxima,
+       valor_pesos
+)
+select -1,
+       v.cod_comuna,
+       v.cod_ah,
+       v.cod_ah,
+       1,
+       v.superficie_maxima,
+       round(v.valor * 36028.1 * 0.6)
+  from av30_stage.area_homogenea v
+ where v.vers = '2';
+
+-- simulaciones AGR 65, 66
+load data infile 'E:/Reavaluo_SNE_2023/REAV_AGRICOLA_2024/data/CLASE_8_SIM_65.csv'
+into table av30_stage.valor_suelo
+character set utf8
+fields terminated by ';'
+lines terminated by '\n'
+ignore 1 rows
+(
+    @dr,
+    @comuna,
+    @cod_comuna,
+    @sector,
+    @clase,
+    valor1
+)
+set vers = '65',
+    cod_comuna = lpad(@cod_comuna, 5, '0'),
+    sector = cast(cast(@sector as unsigned) as char),
+    clase = trim(@clase);
+load data infile 'E:/Reavaluo_SNE_2023/REAV_AGRICOLA_2024/data/CLASE_8_SIM_66.csv'
+into table av30_stage.valor_suelo
+character set utf8
+fields terminated by ';'
+lines terminated by '\n'
+ignore 1 rows
+(
+    @dr,
+    @comuna,
+    @cod_comuna,
+    @sector,
+    @clase,
+    valor1
+)
+set vers = '66',
+    cod_comuna = lpad(@cod_comuna, 5, '0'),
+    sector = cast(cast(@sector as unsigned) as char),
+    clase = trim(@clase);

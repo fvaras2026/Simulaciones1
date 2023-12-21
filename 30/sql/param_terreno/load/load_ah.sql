@@ -140,7 +140,7 @@ select -1,
        v.cod_ah,
        1,
        v.superficie_maxima,
-       round(v.valor * 36028.1)
+       round(v.valor * 36028.1 * 0.6)
   from av30_stage.area_homogenea v
   left join av30_param_terreno.area_homogenea a
         on a.id_proceso = -1

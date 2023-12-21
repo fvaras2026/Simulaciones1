@@ -13,6 +13,5 @@ select cod_comuna,
  where id_proceso = -1
  order by cod_comuna, cod_ah) t
   into outfile 'E:/REAV_SNE_2024/salidas/ah.csv' 
-  -- into outfile 'export/sim/brmaecontot.csv' 
 fields terminated by ';' 
  lines terminated by '\n';

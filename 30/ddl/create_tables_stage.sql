@@ -336,7 +336,7 @@ create table av30_stage.datos_predio (
 );
 
 create table av30_stage.valor_suelo (
-    vers varchar(1) not null, 
+    vers varchar(2) not null, 
     cod_comuna varchar(5) not null,
     sector varchar(3) not null,
     clase varchar(5) not null,
