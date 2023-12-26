@@ -1,57 +1,24 @@
-select concat(
-           rol,
-           correl,
-           orden_rol,
-           glosa,
-           cast(ano as char),
-           lpad(cast(coalesce(neta, 0) as char), 13, '0'),
-           lpad(cast(coalesce(sobretasa_bfiscal, 0) as char), 13, '0'),
-           lpad(cast(coalesce(sobretasa, 0) as char), 13, '0'),
-           lpad(cast(cuota as char), 13, '0')
-       ) data
-  from (
 select cnt.rol,
-       '010' as correl,
-       '1' as orden_rol,
-       '1 Y 2' as glosa,
+       case when cnt.cuota = 1 then '010' else '011' end as correl,
+       cast(cnt.cuota as char) as orden_rol,
+       case when cnt.cuota = 1 then '1 y 2' else '3 y 4' end as glosa,
        eac.ano,
-       round(cnt.cuota_neta1 / 2.0) as neta,
-       round(cnt.cuota_adicional1 / 2.0) as sobretasa_bfiscal,
-       round(cnt.cuota_sobretasa1 / 2.0) as sobretasa,
-       round(cnt.cuota1 / 2.0) as cuota
-  from avaluo20.v_ultima_simulacion sco
-  join avaluo20.proceso sav -- proceso avaluo
-        on sav.id = coalesce(sco.id_proceso_avaluo, sco.id)
-  join avaluo20.eac 
+       lpad(cast(coalesce(round(cnt.neta      / 2.0), 0) as char), 13, '0') as neta,
+       lpad(cast(coalesce(round(cnt.adicional / 2.0), 0) as char), 13, '0') as sobretasa_bfiscal,
+       lpad(cast(coalesce(round(cnt.sobretasa / 2.0), 0) as char), 13, '0') as sobretasa,
+       lpad(cast(round(cnt.total              / 2.0)     as char), 13, '0') as cuota
+  from avaluo30.v_ultima_simulacion sco
+  join av30_proceso.proceso sav -- proceso avaluo
+        on sav.id = coalesce(sco.id_avaluo, sco.id)
+  join av30_proceso.eac 
         on eac.eac = sav.eac
-  join avaluo20.contribucion cnt
+  join av30_catastro.predio prc
+        on prc.id_proceso = sav.id_catastro
+  left join av30_simulacion.cuota_semestral cnt
         on cnt.id_proceso = sav.id
-       and cnt.cuota1 > 0
-       -- para filtrar por comuna
-       -- and cnt.cod_comuna = '01101'
- union
-select cnt.rol,
-       '011' as correl,
-       '2' as orden_rol,
-       '3 Y 4' as glosa,
-       eac.ano as ano,
-       round(cnt.cuota_neta2 / 2.0) as neta,
-       round(cnt.cuota_adicional2 / 2.0) as sobretasa_bfiscal,
-       round(cnt.cuota_sobretasa2 / 2.0) as sobretasa,
-       round(cnt.cuota2 / 2.0) as cuota
-  from avaluo20.v_ultima_simulacion sco
-  join avaluo20.proceso sav -- proceso avaluo
-        on sav.id = coalesce(sco.id_proceso_avaluo, sco.id)
-  join avaluo20.eac 
-        on eac.eac = sav.eac
-  join avaluo20.contribucion cnt
-        on cnt.id_proceso = sav.id
-       and cnt.cuota2 > 0
-       -- para filtrar por comuna
-       -- and cnt.cod_comuna = '01101'
-  join avaluo20.predio pre
-        on pre.id_proceso = sav.id
-       and pre.rol = cnt.rol
+       and cnt.rol = prc.rol
+       and cnt.cuota in (1, 2)
+       and cnt.total > 0
        -- para filtrar por comuna
        -- and cnt.cod_comuna = '01101'
 /*
@@ -66,14 +33,12 @@ tipo carta:
            end
 para tipos de carta 4 y 6, solo se despliega linea correspondiente a cuotas 1 y 2
 */
- where cnt.es_afecto is null 
-    or eac.ano is null 
-    or pre.ano_vigencia_desde is null
-    or cnt.es_afecto = 0                                                   -- cartas 1, 2 y 3
-    or (pre.ano_vigencia_desde < eac.ano and cnt.alza_gradual1_aplica = 1) -- carta 5
-       ) t
+ where eac.ano is null 
+    or prc.ano_vigencia_desde is null
+    or cnt.total > 0                                                       -- cartas 1, 2 y 3 (afectos)
+    or (prc.ano_vigencia_desde <= eac.ano and cnt.alza_gradual_aplica = 1) -- carta 5
  order by 1
  -- where sco.id = 334
-  into outfile 'export/BRTMPCARCO.txt' 
+  into outfile 'E:/REAV_SNE_2024/core/BRTMPCARCO.txt' 
 fields terminated by ';' 
  lines terminated by '\n';

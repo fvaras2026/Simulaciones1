@@ -9,44 +9,49 @@ select concat(
            lpad(cast(avaluo_exento as char), 15, '0')
        ) data
   from (
-select pre.rol_padre,
+select prc.rol_padre,
        lpad(cast((count(p0.rol) + 100) as char), 3, '0') correl,
-       substr(pre.rol, 6, 5) manzana_hijo,
-       substr(pre.rol, 11, 5) predio_hijo,
-       round(coalesce(cam.factor_actualizacion, 1) * pre.avaluo_terreno)      avaluo_terreno,
-       round(coalesce(cam.factor_actualizacion, 1) * pre.avaluo_construccion) avaluo_construccion,
-       round(coalesce(cam.factor_actualizacion, 1) * pre.avaluo_total)        avaluo_total,
-       round(coalesce(cam.factor_actualizacion, 1) * pre.avaluo_exento)       avaluo_exento
-  from avaluo20.v_ultima_simulacion sco
-  join avaluo20.proceso sav -- proceso avaluo
-        on sav.id = coalesce(sco.id_proceso_avaluo, sco.id)
-  join avaluo20.eac 
+       substr(prc.rol, 6, 5) manzana_hijo,
+       substr(prc.rol, 11, 5) predio_hijo,
+       round(coalesce(cam.factor_actualizacion, 1) * ava.avaluo_terreno)      avaluo_terreno,
+       round(coalesce(cam.factor_actualizacion, 1) * ava.avaluo_construccion) avaluo_construccion,
+       round(coalesce(cam.factor_actualizacion, 1) * ava.avaluo)              avaluo_total,
+       round(coalesce(cam.factor_actualizacion, 1) * ave.avaluo_exento)       avaluo_exento
+  from avaluo30.v_ultima_simulacion sco
+  join av30_proceso.proceso sav -- proceso avaluo
+        on sav.id = coalesce(sco.id_avaluo, sco.id)
+  join av30_proceso.eac 
         on eac.eac = sav.eac
-  join avaluo20.predio pre
-        on pre.id_proceso = sav.id
-       and pre.tipo = 'PA'
+  join av30_catastro.predio prc
+        on prc.id_proceso = sav.id_catastro
+       and prc.tipo = 'PA'
        -- para filtrar por comuna
-       -- and pre.cod_comuna = '01101'
-  left join avaluo20.cambio_moneda cam -- cambio moneda desde eac destino a moneda actual
-        on cam.moneda1 = eac.moneda
-       and cam.moneda2 = sav.moneda
-  left join avaluo20.predio p0 -- predios hijos anteriores
-        on p0.id_proceso = pre.id_proceso
+       -- and prx.cod_comuna = '01101'
+  join av30_simulacion.predio_avaluo ava
+        on ava.id_proceso = sav.id_avaluo
+       and ava.rol = prc.rol
+  left join av30_simulacion.predio_avaluo_exento ave
+        on ave.id_proceso = sav.id_avaluo
+       and ave.rol = prc.rol
+  left join av30_catastro.predio p0 -- predios hijos anteriores
+        on p0.id_proceso = sav.id_catastro
        and p0.tipo = 'PA'
-       and p0.rol_padre = pre.rol_padre
-       and p0.rol < pre.rol
- group by pre.rol_padre,
-       pre.rol,
-       substr(pre.rol, 6, 5),
-       substr(pre.rol, 11, 5),
-       round(coalesce(cam.factor_actualizacion, 1) * pre.avaluo_terreno),
-       round(coalesce(cam.factor_actualizacion, 1) * pre.avaluo_construccion),
-       round(coalesce(cam.factor_actualizacion, 1) * pre.avaluo_total),
-       round(coalesce(cam.factor_actualizacion, 1) * pre.avaluo_exento)
- order by pre.rol_padre,
-       pre.rol) data
+       and p0.rol_padre = prc.rol_padre
+       and p0.rol < prc.rol
+  left join av30_general.cambio_moneda cam -- cambio moneda desde eac destino a moneda actual
+        on cam.moneda1 = eac.moneda
+       and cam.moneda2 = sav.moneda_simulacion
+ group by prc.rol_padre,
+       prc.rol,
+       substr(prc.rol, 6, 5),
+       substr(prc.rol, 11, 5),
+       round(coalesce(cam.factor_actualizacion, 1) * ava.avaluo_terreno),
+       round(coalesce(cam.factor_actualizacion, 1) * ava.avaluo_construccion),
+       round(coalesce(cam.factor_actualizacion, 1) * ava.avaluo),
+       round(coalesce(cam.factor_actualizacion, 1) * ave.avaluo_exento)
+ order by prc.rol_padre,
+       prc.rol) data
  -- where sco.id = 334
-  -- into outfile 'E:/Reavaluo_SNE_2023/BRTMPCARLT.txt' 
-  into outfile 'export/BRTMPCARPH.txt' 
+  into outfile 'E:/REAV_SNE_2024/core/BRTMPCARPH.txt' 
 fields terminated by ';' 
  lines terminated by '\n';

@@ -112,6 +112,10 @@ create table av30_simulacion.cuota_semestral (
              else                              '1' -- sin beneficio
         end),
 
+    alza_gradual_aplica decimal(1,0) as (
+        case when concepto = '2' then 1 else 0 end
+    ),
+
     primary key (id_proceso, rol, cuota)
 );
 

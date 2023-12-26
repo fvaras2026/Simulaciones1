@@ -11,37 +11,47 @@ select concat(
            cnt.cuota1_concepto
        ) data
 */
-select pre.cod_comuna,
-       pre.manzana,
-       pre.num_predio,
+select prc.cod_comuna,
+       prc.manzana,
+       prc.num_predio
        rpad(substr(coalesce(trim(prc.direccion), ' '), 1, 60), 60, ' ') direccion,
-       coalesce(pre.cod_destino, ' ') destino,
+       coalesce(prc.cod_destino, ' ') destino,
        coalesce(pre.cod_ubicacion, ' ') ubicacion,
-       lpad(cast(round(coalesce(cam.factor_actualizacion, 1) * coalesce(pre.avaluo_total, 0)) as char), 15, '0') avaluo,
-       lpad(cast(round(coalesce(cam.factor_actualizacion, 1) * coalesce(pre.avaluo_exento, 0)) as char), 15, '0') avaluo_exento,
-       lpad(cast(coalesce(round(cnt.cuota1 / 2.0), 0) as char), 15, '0') cuota1,
-       lpad(cast(coalesce(round(cnt.cuota1_sin_alza_gradual / 2.0), 0) as char), 15, '0') sin_alza_gradual,
-       case when cnt.cuota1_concepto = '2' then '1' else '0' end as alza_gradual,
+       lpad(cast(coalesce(ava.avaluo, 0) as char), 15, '0') avaluo,
+       lpad(cast(coalesce(ave.avaluo_exento, 0) as char), 15, '0') avaluo_exento,
+       lpad(cast(coalesce(round(cnt.total / 2.0), 0) as char), 15, '0') cuota1,
+       lpad(cast(coalesce(round(sag.cuota_semestral / 2.0), 0) as char), 15, '0') sin_alza_gradual,
+       cast(cnt.alza_gradual_aplica as char) as alza_gradual,
        '' as dummy -- para agregar un pipe al final
-  from avaluo20.v_ultima_simulacion sco
-  join avaluo20.proceso sav -- proceso avaluo
-        on sav.id = coalesce(sco.id_proceso_avaluo, sco.id)
-  join avaluo20.eac 
+  from avaluo30.v_ultima_simulacion sco
+  join av30_proceso.proceso sav -- proceso avaluo
+        on sav.id = coalesce(sco.id_avaluo, sco.id)
+  join av30_proceso.eac 
         on eac.eac = sav.eac
-  join avaluo20.predio pre
-        on pre.id_proceso = sav.id
-       -- and pre.ano_vigencia_desde < eac.ano
+  join av30_catastro.predio prc
+        on prc.id_proceso = sco.id_catastro
+       -- and prc.ano_vigencia_desde < eac.ano
        -- para filtrar por comuna
        -- and pre.cod_comuna = '01101'
-  join avaluo20.predio prc -- predio anterior (catastro)
-        on prc.id_proceso = sco.id_catastro
-       and prc.rol = pre.rol
-  join avaluo20.contribucion cnt -- contribuciones simulacion
+  join av30_simulacion.predio pre -- predio anterior (catastro)
+        on pre.id_proceso = sav.id
+       and pre.rol = prc.rol
+  join av30_simulacion.cuota_sag sag -- contribuciones simulacion
+        on sag.id_proceso = sco.id
+       and sag.rol = prc.rol
+  join av30_simulacion.cuota_semestral cnt -- contribuciones simulacion
         on cnt.id_proceso = sco.id
-       and cnt.rol = pre.rol
-  left join avaluo20.cambio_moneda cam -- cambio moneda desde eac destino a moneda actual
+       and cnt.rol = prc.rol
+       and cnt.cuota = 1
+  left join av30_simulacion.predio_avaluo ava
+        on ava.id_proceso = sav.id
+       and ava.rol = prc.rol 
+  left join av30_simulacion.predio_avaluo_exento ave
+        on ave.id_proceso = sav.id
+       and ave.rol = prc.rol 
+  left join av30_general.cambio_moneda cam -- cambio moneda desde eac destino a moneda actual
         on cam.moneda1 = eac.moneda
-       and cam.moneda2 = sav.moneda
+       and cam.moneda2 = sav.moneda_simulacion
  -- where sco.id = 334
  order by 1, 2, 3
   -- into outfile 'E:/Reavaluo_SNE_2023/REA_ROLCOBRO.txt' 
