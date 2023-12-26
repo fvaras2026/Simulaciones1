@@ -25,11 +25,11 @@ select s.eac,
        bc.factor_prorrateo
   from avaluo30.v_ultima_simulacion s
   join av30_catastro.bien_comun bc
-        on bc.id_proceso = s.id_avaluo
+        on bc.id_proceso = s.id_catastro
   join av30_catastro.predio p
         on p.id_proceso = bc.id_proceso
        and p.rol = bc.rol_predio 
-       and p.tiene_bien_comun = 1
+       and p.tiene_bien_comun = 1 -- ojo con la condicion, hay que setear tiene_bien_comun!
   join av30_catastro.predio pb
         on pb.id_proceso = bc.id_proceso
        and pb.rol = bc.rol_bien_comun

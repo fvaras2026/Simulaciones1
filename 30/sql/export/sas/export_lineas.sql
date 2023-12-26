@@ -28,7 +28,6 @@ select 'id_proceso',
        'calidad',
        'superficie',
        'numero_piso',
-       /*
        'factor_superficie_anterior',
        'cod_excepcion_anterior',
        'excepcion_anterior',
@@ -37,7 +36,6 @@ select 'id_proceso',
        'factor_comuna_ah_anterior',
        'factor_guia_terreno_anterior',
        'factor_corrector_terreno_anterior',
-       */
        'factor_depreciacion_anterior',
        'factor_guia_comercial_anterior',
        'factor_corrector_comercial_anterior',
@@ -47,7 +45,6 @@ select 'id_proceso',
        'factor_condicion_anterior',
        -- 'factor_terreno_utilizado_anterior',
        -- 'factor_frente_fondo',
-       /*
        'factor_superficie',
        'cod_excepcion',
        'excepcion',
@@ -56,7 +53,6 @@ select 'id_proceso',
        'factor_comuna_ah',
        'factor_guia_terreno',
        'factor_corrector_terreno',
-       */
        'factor_depreciacion',
        'factor_guia_comercial',
        'factor_corrector_comercial',
@@ -103,7 +99,6 @@ select s.id,
        coalesce(l.calidad, ''),
        coalesce(a.superficie, l.superficie, ''),
        coalesce(l.numero_piso, ''),
-       /*
        coalesce(l.factor_superficie, ''),
        coalesce(cec.codigo, ''), -- l.cod_excepcion
        coalesce(concat(cec.codigo, ' - ', coalesce(cec.nombre, ' ')), '') as excepcion_anterior,
@@ -112,7 +107,6 @@ select s.id,
        coalesce(l.factor_comuna, ''),
        coalesce(l.factor_guia_terreno, ''),
        coalesce(l.factor_corrector_terreno, ''),
-       */
        -- factores lineas construccion anterior
        coalesce(l.factor_depreciacion, ''),
        coalesce(l.factor_guia_comercial, ''),
@@ -124,7 +118,6 @@ select s.id,
        -- coalesce(l.factor_terreno_utilizado, ''),
        -- factores lineas terreno
        -- coalesce(lin.factor_frente_fondo, ''),
-       /*
        coalesce(lt.factor_superficie, ''),
        coalesce(ls.cod_excepcion, ''),
        coalesce(concat(ls.cod_excepcion, ' - ', coalesce(cex.nombre, ' ')), '') as excepcion,
@@ -133,7 +126,6 @@ select s.id,
        coalesce(ls.factor_comuna, ''),
        coalesce(lt.factor_guia_terreno, ''),
        coalesce(lt.factor_corrector_terreno, ''),
-       */
        -- factores lineas construccion
        coalesce(lc.factor_depreciacion, ''),
        coalesce(lc.factor_guia_comercial, ''),
@@ -152,7 +144,7 @@ select s.id,
             else ''
        end as valor_unitario,
        coalesce(a.avaluo, '') as avaluo,
-       coalesce(ipc.factor_actualizacion, 1) as ipc_hasta_eac
+       coalesce(ipc.factor_actualizacion, 1.0) as ipc_hasta_eac
   from avaluo30.v_proceso_export s
   join av30_proceso.eac eac 
         on eac.eac = s.eac
@@ -194,10 +186,10 @@ select s.id,
         on cmn.codigo = p.cod_comuna
   left join av30_general.direccion_regional dre
         on dre.codigo = cmn.cod_direccion_regional
-  -- left join av30_general.caso_excepcional cec
-  --       on cec.codigo = case when l.cod_excepcion = '00' then ' ' else l.cod_excepcion end
-  -- left join av30_general.caso_excepcional cex 
-  --       on cex.codigo = ls.cod_excepcion  
+  left join av30_general.caso_excepcional cec
+        on cec.codigo = case when l.cod_excepcion = '00' then ' ' else l.cod_excepcion end
+  left join av30_general.caso_excepcional cex 
+        on cex.codigo = ls.cod_excepcion  
   -- left join av30_param_terreno.area_homogenea aho -- deberia ser el area homogenea del catastro!
   --       on aho.id_proceso = s.id_avaluo
   --      and aho.cod_comuna = p.cod_comuna 

@@ -821,7 +821,7 @@ update av30_proceso.proceso
        ano_depreciacion = null,
        factor_terreno = 1,
        factor_construccion = 1,
-       moneda_terreno = 20232,
+       moneda_terreno = 20232, -- REVISAR!!!
        moneda_construccion = 20221,
        moneda_simulacion = 20232,
        calcula_contribuciones = 1
@@ -1105,40 +1105,8 @@ select -1,
   from av30_stage.area_homogenea v
  where v.vers = '2';
 
--- simulaciones AGR 65, 66
-load data infile 'E:/Reavaluo_SNE_2023/REAV_AGRICOLA_2024/data/CLASE_8_SIM_65.csv'
-into table av30_stage.valor_suelo
-character set utf8
-fields terminated by ';'
-lines terminated by '\n'
-ignore 1 rows
-(
-    @dr,
-    @comuna,
-    @cod_comuna,
-    @sector,
-    @clase,
-    valor1
-)
-set vers = '65',
-    cod_comuna = lpad(@cod_comuna, 5, '0'),
-    sector = cast(cast(@sector as unsigned) as char),
-    clase = trim(@clase);
-load data infile 'E:/Reavaluo_SNE_2023/REAV_AGRICOLA_2024/data/CLASE_8_SIM_66.csv'
-into table av30_stage.valor_suelo
-character set utf8
-fields terminated by ';'
-lines terminated by '\n'
-ignore 1 rows
-(
-    @dr,
-    @comuna,
-    @cod_comuna,
-    @sector,
-    @clase,
-    valor1
-)
-set vers = '66',
-    cod_comuna = lpad(@cod_comuna, 5, '0'),
-    sector = cast(cast(@sector as unsigned) as char),
-    clase = trim(@clase);
+-- correccion catastro
+update av30_catastro.linea
+   set factor_excepcion = null
+ where id_proceso = 163
+   and factor_excepcion = 0;
