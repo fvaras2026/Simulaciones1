@@ -75,10 +75,11 @@ begin
                 then l.factor_corrector_comercial
                 else coalesce(fco_lin.factor_corrector, fco_pre.factor_corrector, fco_man.factor_corrector, fco_com.factor_corrector)
            end factor_corrector_comercial,
-           case when s.usa_datos_catastro = 1 
-                then l.factor_comuna
-                else gco.factor
-           end factor_comuna,
+           -- case when s.usa_datos_catastro = 1 
+           --      then l.factor_comuna
+           --      else gco.factor
+           -- end factor_comuna,
+           gco.factor, -- lo tomamos desde parametros, al parecer el dato no esta en el DW
            case when s.usa_datos_catastro = 1 
                 then l.factor_condicion
                 else coc.factor
