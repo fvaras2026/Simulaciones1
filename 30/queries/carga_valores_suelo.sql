@@ -53,6 +53,27 @@ set vers = '66',
     sector = cast(cast(@sector as unsigned) as char),
     clase = trim(@clase);
 
+-- sim 69
+load data infile 'E:/Reavaluo_SNE_2023/REAV_AGRICOLA_2024/data/CLASE_8_SIM_69.csv'
+into table av30_stage.valor_suelo
+character set utf8
+fields terminated by ';'
+lines terminated by '\n'
+ignore 1 rows
+(
+    @dr,
+    @comuna,
+    @cod_comuna,
+    @sector,
+    @comuna_sector,
+    @clase,
+    valor1
+)
+set vers = '69',
+    cod_comuna = lpad(@cod_comuna, 5, '0'),
+    sector = cast(cast(@sector as unsigned) as char),
+    clase = trim(@clase);
+
 -- carga de valores iniciales
 delete from av30_param_suelo.valor_suelo where id_proceso = -1;
 insert into av30_param_suelo.valor_suelo(

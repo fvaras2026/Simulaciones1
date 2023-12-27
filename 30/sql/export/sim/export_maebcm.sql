@@ -29,7 +29,7 @@ select s.eac,
   join av30_catastro.predio p
         on p.id_proceso = bc.id_proceso
        and p.rol = bc.rol_predio 
-       and p.tiene_bien_comun = 1 -- ojo con la condicion, hay que setear tiene_bien_comun!
+       and p.tiene_bien_comun = 1
   join av30_catastro.predio pb
         on pb.id_proceso = bc.id_proceso
        and pb.rol = bc.rol_bien_comun
