@@ -67,23 +67,26 @@ begin
                 then l.factor_guia_terreno
                 else coalesce(dlt_lin.factor_guia_terreno, dlt_pre.factor_guia_terreno)
            end factor_guia_terreno,
-           case when s.usa_datos_catastro = 1 
-                then l.factor_guia_comercial
-                else coalesce(fco_lin.factor_guia, fco_pre.factor_guia, fco_man.factor_guia, fco_com.factor_guia)
-           end factor_guia_comercial,
-           case when s.usa_datos_catastro = 1 
-                then l.factor_corrector_comercial
-                else coalesce(fco_lin.factor_corrector, fco_pre.factor_corrector, fco_man.factor_corrector, fco_com.factor_corrector)
-           end factor_corrector_comercial,
+           -- case when s.usa_datos_catastro = 1 
+           --      then l.factor_guia_comercial
+           --      else coalesce(fco_lin.factor_guia, fco_pre.factor_guia, fco_man.factor_guia, fco_com.factor_guia)
+           -- end factor_guia_comercial,
+           coalesce(fco_lin.factor_guia, fco_pre.factor_guia, fco_man.factor_guia, fco_com.factor_guia),
+           -- case when s.usa_datos_catastro = 1 
+           --      then l.factor_corrector_comercial
+           --      else coalesce(fco_lin.factor_corrector, fco_pre.factor_corrector, fco_man.factor_corrector, fco_com.factor_corrector)
+           -- end factor_corrector_comercial,
+           coalesce(fco_lin.factor_corrector, fco_pre.factor_corrector, fco_man.factor_corrector, fco_com.factor_corrector),
            -- case when s.usa_datos_catastro = 1 
            --      then l.factor_comuna
            --      else gco.factor
            -- end factor_comuna,
            gco.factor, -- lo tomamos desde parametros, al parecer el dato no esta en el DW
-           case when s.usa_datos_catastro = 1 
-                then l.factor_condicion
-                else coc.factor
-           end factor_condicion
+           -- case when s.usa_datos_catastro = 1 
+           --      then l.factor_condicion
+           --      else coc.factor
+           -- end factor_condicion
+           coc.factor  -- lo tomamos desde parametros, al parecer el dato no esta en el DW
 
       from av30_proceso.proceso s
       join av30_simulacion.predio p
