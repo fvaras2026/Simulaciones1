@@ -87,6 +87,16 @@ begin
        -- si el reavaluo es solo de SNE, solo copiamos predios
        -- que se encuentren en brtmpnosne.txt
        and (e.procesa_solo_sne = 0 or p.rol = sne.rol)
+
+       /* parametrizar!
+       -- para pruebas
+       and p.rol in (
+           '061010066000109',
+           '101010320300062',
+           '042010045300093',
+           '011010005700039',
+           '012010028390025'
+       ) */
        ;
 
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'reav_ins_predios, insert 1');
@@ -132,6 +142,16 @@ begin
        -- si el reavaluo es solo de SNE, solo copiamos predios
        -- que se encuentren en brtmpnosne.txt  
        and (e.procesa_solo_sne = 0 or p.rol_padre = sne.rol)
+
+       /* parametrizar!
+       -- para pruebas
+       and p.rol in (
+           '061010066000109',
+           '101010320300062',
+           '042010045300093',
+           '011010005700039',
+           '012010028390025'
+       ) */
        ;
 
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'reav_ins_predios, insert 2');

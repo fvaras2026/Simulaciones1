@@ -91,6 +91,17 @@ begin
       from av30_proceso.proceso s
       join av30_simulacion.predio p
             on p.id_proceso = s.id
+
+           /* parametrizar!
+           -- para pruebas
+           and p.rol in (
+               '061010066000109',
+               '101010320300062',
+               '042010045300093',
+               '011010005700039',
+               '012010028390025'
+           ) */
+
       join av30_catastro.predio pc
             on pc.id_proceso = s.id_catastro
            and pc.rol = p.rol
