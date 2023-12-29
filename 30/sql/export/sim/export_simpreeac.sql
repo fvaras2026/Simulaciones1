@@ -95,7 +95,7 @@ select p.cod_comuna_cnp,
   join av30_simulacion.predio ps
         on ps.id_proceso = s.id_avaluo
        and ps.rol = p.rol
-  join av30_simulacion.predio_avaluo a
+  left join av30_simulacion.predio_avaluo a
         on a.id_proceso = s.id_avaluo
        and a.rol = p.rol
   left join av30_catastro_ext.predio pe

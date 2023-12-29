@@ -87,7 +87,7 @@ select p.cod_comuna_cnp,
        and ls.rol = p.rol
        and ls.tipo = l.tipo
        and ls.num_linea = l.num_linea
-  join av30_simulacion.linea_avaluo a
+  left join av30_simulacion.linea_avaluo a
         on a.id_proceso = s.id_avaluo
        and a.rol = p.rol
        and a.tipo = l.tipo
