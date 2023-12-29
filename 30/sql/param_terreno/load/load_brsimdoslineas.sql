@@ -1,5 +1,3 @@
-use avaluo30;
-
 delete 
   from avaluo30.datos_linea_terreno
  where id_proceso = -1
@@ -22,5 +20,28 @@ set
  cod_excepcion = substr(@linea, 35, 2)
 ;
 
-insert into log(texto) values('load_brsimdoslineas.sql: load into datos_linea_terreno realizado');
-commit;
+load data infile 'E:/REAV_SNE_2024/param/dos_lineas_SNE2024_20231228.csv'
+into table av30_param_terreno.datos_linea
+character set utf8
+fields terminated by ';'
+lines terminated by '\n'
+ignore 1 rows
+(@comuna,
+ @manzana,
+ @predio,
+ num_linea,
+ cod_ah,
+ factor_excepcion,
+ cod_excepcion
+)
+set 
+ id_proceso = -1,
+ cod_comuna = lpad(@comuna, 5, '0'),
+ manzana = lpad(@manzana, 5, '0'),
+ rol = concat(lpad(@comuna, 5, '0'), lpad(@manzana, 5, '0'), lpad(@predio, 5, '0'))
+ ;
+
+update av30_param_terreno.datos_linea dl 
+   set factor_excepcion = null
+ where id_proceso = -1
+   and factor_excepcion = 0;

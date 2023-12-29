@@ -1,6 +1,6 @@
 truncate table av30_stage.datos_predio;
 
-load data infile 'E:/Reavaluo_SNE_2023/REAV_AGRICOLA_2024/data/BRSIMPRD.txt' 
+load data infile 'E:/Reavaluo_SNE_2023/RAV_SNE_2024/MANTENEDOR_20231227/BRSIMPRD.txt' 
 -- load data infile 'import/PLANOS_USUARIO/BRSIMPLAPRED.txt' 
 into table av30_stage.datos_predio
 character set utf8
@@ -20,7 +20,6 @@ delete
    and rol is not null
    and num_linea is null;
 
--- TODO: revisar cambios de comuna!
 insert into av30_param_terreno.datos_linea(
        rol,
        cod_ah,
@@ -28,12 +27,14 @@ insert into av30_param_terreno.datos_linea(
        factor_excepcion,
        factor_guia_terreno
 )
-select p.rol,
-       p.cod_ah,
-       p.cod_excepcion,
-       p.factor_excepcion,
-       p.factor_guia_terreno
-  from av30_stage.datos_predio p
-  join av30_param_predio.sne s
-        on s.id_proceso = -1
-       and s.rol = p.rol;
+select d.rol,
+       d.cod_ah,
+       d.cod_excepcion,
+       d.factor_excepcion,
+       d.factor_guia_terreno
+  from av30_stage.datos_predio d
+  left join av30_general.rol_cambio_comuna rcc 
+        on rcc.rol_actual = d.rol
+  join av30_catastro.predio p 
+        on p.id_proceso = 163
+       and p.rol = coalesce(rcc.rol_cnp, d.rol);

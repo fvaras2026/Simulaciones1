@@ -8,8 +8,6 @@ create table av30_stage.area_homogenea (
     primary key (vers, cod_comuna, cod_ah)
 );
 
-truncate table av30_stage.area_homogenea;
-
 load data infile 'E:/REAV_SNE_2024/param/ah_vigente.csv'
 -- load data infile 'import/PLANOS_USUARIO/ah_vigente.csv' 
 into table av30_stage.area_homogenea
@@ -148,3 +146,56 @@ select -1,
        and a.cod_ah = v.cod_ah
  where v.vers = '2'
    and a.id_proceso is null;
+
+----
+-- 27/12:
+
+load data infile 'E:/REAV_SNE_2024/param/ah.csv'
+into table av30_stage.area_homogenea
+character set utf8
+fields terminated by ';' optionally enclosed by '"'
+lines terminated by '\n'
+ignore 1 rows
+(@llave,
+ @eac,
+ @sepna2023,
+ @sepna2024,
+ @cod_comuna,
+ @dr,
+ @comuna,
+ cod_ah,
+ valor,
+ @superficie_minima,
+ @superficie_maxima,
+ @dummy1,
+ @dummy2,
+ @dummy3,
+ @dummy4
+)
+set 
+ cod_comuna = lpad(@cod_comuna, 5, '0'),
+ superficie_minima = cast(trim(replace(@superficie_minima, '.', '')) as unsigned),
+ superficie_maxima = cast(trim(replace(@superficie_maxima, '.', '')) as unsigned)
+ ;
+
+delete 
+  from av30_param_terreno.area_homogenea
+ where id_proceso = -1;
+
+insert into av30_param_terreno.area_homogenea(
+       id_proceso,
+       cod_comuna,
+       cod_ah,
+       nombre_ah,
+       factor,
+       superficie_maxima,
+       valor_pesos
+)
+select -1,
+       cod_comuna,
+       cod_ah,
+       cod_ah,
+       1,
+       superficie_maxima,
+       valor
+  from av30_stage.area_homogenea;
