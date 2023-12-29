@@ -75,7 +75,7 @@ select p.cod_comuna_cnp,
        coalesce(lt.factor_frente_fondo, 1.00) coef_frente_fondo,
        coalesce(lt.factor_altura, 1.00) coef_altura,
        coalesce(lt.factor_excepcion, 1.00) coef_excepcion,
-       coalesce(l.cod_excepcion, ' ') cod_excepcion
+       coalesce(ls.cod_excepcion, ' ') cod_excepcion
   from avaluo30.v_ultima_simulacion s
   join av30_catastro.predio p
         on p.id_proceso = s.id_catastro
