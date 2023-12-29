@@ -1110,3 +1110,9 @@ update av30_catastro.linea
    set factor_excepcion = null
  where id_proceso = 163
    and factor_excepcion = 0;
+
+-- 29/12/2023
+update av30_catastro.predio p 
+   set p.tipo = 'BC'
+ where p.id_proceso = 163
+   and p.rol = '052010046390001';

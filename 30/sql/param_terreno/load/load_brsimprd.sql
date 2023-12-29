@@ -38,3 +38,83 @@ select d.rol,
   join av30_catastro.predio p 
         on p.id_proceso = 163
        and p.rol = coalesce(rcc.rol_cnp, d.rol);
+
+update av30_param_terreno.datos_linea dl 
+   set factor_excepcion = null
+ where id_proceso = -1
+   and factor_excepcion = 0;
+
+-- actualizacion de av30_param_terreno.datos_linea
+-- obtencion de diferencias con stage
+select l.rol,
+       l.cod_ah,
+       d.cod_ah,
+       l.cod_excepcion,
+       d.cod_excepcion,
+       l.factor_excepcion,
+       d.factor_excepcion,
+       l.factor_guia_terreno,
+       d.factor_guia_terreno 
+  from av30_param_terreno.datos_linea l
+  join av30_catastro.predio p 
+        on p.id_proceso = 163
+       and p.rol = l.rol
+  join av30_stage.datos_predio d
+        on l.rol = d.rol
+       and (coalesce(l.cod_ah, '-') <> coalesce(d.cod_ah, '-') or
+            coalesce(l.cod_excepcion, '-') <> coalesce(d.cod_excepcion, '-') or
+            coalesce(l.factor_excepcion, -1) <> coalesce(d.factor_excepcion, -1) or
+            coalesce(l.factor_guia_terreno, -1) <> coalesce(d.factor_guia_terreno, -1) 
+       )
+ where l.id_proceso = -1
+   and l.num_linea is null;
+
+-- visualizacion de las diferencias, para poder verificar el cambio luego de que se realiza
+select l.rol,
+       l.cod_ah,
+       d.cod_ah,
+       l.cod_excepcion,
+       d.cod_excepcion,
+       l.factor_excepcion,
+       d.factor_excepcion,
+       l.factor_guia_terreno,
+       d.factor_guia_terreno 
+  from av30_param_terreno.datos_linea l
+  join av30_catastro.predio p 
+        on p.id_proceso = 163
+       and p.rol = l.rol
+  join av30_stage.datos_predio d
+        on l.rol = d.rol
+ where l.id_proceso = -1
+   and l.rol in (
+             '103010213200055',
+             '103010720000025',
+             '103010720000026',
+             '103010720000027',
+             '103010754600041',
+             '141090116500048',
+             '141090119500122',
+             '141090119500602',
+             '141090119500603'
+   )
+   and l.num_linea is null
+ order by l.rol;
+  
+-- modificacion de datos
+update av30_param_terreno.datos_linea l
+  join av30_catastro.predio p 
+        on p.id_proceso = 163
+       and p.rol = l.rol
+  join av30_stage.datos_predio d
+        on l.rol = d.rol
+       and (coalesce(l.cod_ah, '-') <> coalesce(d.cod_ah, '-') or
+            coalesce(l.cod_excepcion, '-') <> coalesce(d.cod_excepcion, '-') or
+            coalesce(l.factor_excepcion, -1) <> coalesce(d.factor_excepcion, -1) or
+            coalesce(l.factor_guia_terreno, -1) <> coalesce(d.factor_guia_terreno, -1) 
+       )
+   set l.cod_ah = d.cod_ah,
+       l.cod_excepcion = d.cod_excepcion,
+       l.factor_excepcion = d.factor_excepcion,
+       l.factor_guia_terreno = d.factor_guia_terreno 
+ where l.id_proceso = -1
+   and l.num_linea is null;
