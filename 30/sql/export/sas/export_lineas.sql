@@ -155,6 +155,8 @@ select s.id,
   -- join avaluo30.conjunto_predios cp
   --       on cp.id_conjunto = 1
   --      and cp.rol = p.rol
+  join av30_proceso.eac eab -- eac anterior
+        on eab.eac = p.eac_base
   join av30_catastro.linea l
         on l.id_proceso = s.id_catastro 
        and l.rol = p.rol
@@ -163,15 +165,13 @@ select s.id,
        and ls.rol = l.rol 
        and ls.tipo = l.tipo 
        and ls.num_linea = l.num_linea
-  join av30_simulacion.linea_avaluo a 
+  left join av30_simulacion.linea_avaluo a 
         on a.id_proceso = s.id_avaluo
        and a.rol = l.rol 
        and a.tipo = l.tipo 
        and a.num_linea = l.num_linea
   -- join avaluo20.eac eas -- eac simulado
   --       on eas.eac = lin.eac_base
-  join av30_proceso.eac eab -- eac anterior
-        on eab.eac = p.eac_base
   left join av30_simulacion.linea_construccion lc
         on l.tipo_construccion = 1 
        and lc.id_proceso = s.id_avaluo
