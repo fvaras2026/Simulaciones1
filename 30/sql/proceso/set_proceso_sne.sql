@@ -13,14 +13,14 @@ begin
 
     update av30_proceso.proceso 
        set eac = '15',
-           es_simulacion0 = 1,
-           usa_datos_catastro = 1,
-           ano_depreciacion = 2023,
+           es_simulacion0 = 0,
+           usa_datos_catastro = 0,
+           ano_depreciacion = null,
            factor_terreno = 1,
            factor_construccion = 1,
            moneda_terreno = 20221,
            moneda_construccion = 20221,
-           moneda_simulacion = 20221,
+           moneda_simulacion = 20232,
            calcula_contribuciones = 1
      where id = -1;
 
@@ -37,6 +37,10 @@ begin
      where id_proceso = -1
        and cod_comuna = 'SNE'
        and cod_destino = 'SNE';
+
+    update av30_param_construccion.grupo_comunas
+       set factor = 1.1 - cast(cod_grupo_comunas as decimal(1,0)) / 10.0
+     where id_proceso = -1;
 end;
 //
 
