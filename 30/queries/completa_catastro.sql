@@ -143,3 +143,9 @@ select a.id_proceso,
                 a.avaluo
                 - greatest(coalesce(a.avaluo_exento, 0), coalesce(t.avaluo2, a.avaluo)))
        > 0;
+
+-- correcciones catastro
+update av30_catastro.predio p 
+   set p.tipo = 'BC'
+ where p.id_proceso = 163
+   and p.rol = '052010046390001';
