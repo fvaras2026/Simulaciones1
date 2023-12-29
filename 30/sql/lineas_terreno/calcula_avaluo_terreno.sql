@@ -83,9 +83,13 @@ begin
            lin.factor_guia_terreno,
            fsu.factor as factor_superficie,
 
-           case when s.tipo_moneda_terreno = 'UF' then aho.valor_uf * s.monto_uf else aho.valor_pesos end
+           -- solo soportamos montos en $
+           -- case when s.tipo_moneda_terreno = 'UF' then aho.valor_uf * s.monto_uf else aho.valor_pesos end
+           aho.valor_pesos
                * coalesce(aho.factor, 1)
                * coalesce(s.factor_terreno, 1)
+               * coalesce(cam.factor_actualizacion, 1)   -- ajuste hacia adelante
+               / coalesce(camd.factor_actualizacion, 1)  -- ajuste hacia atras
              as valor_unitario
 
       from av30_proceso.proceso s
@@ -119,6 +123,13 @@ begin
            and fsu.tipo = lin.tipo
            and fsu.num_linea = lin.num_linea
            and fsu.cod_factor = 'SUPER'
+      -- actualizacion valor a moneda EAC
+      left join av30_general.cambio_moneda cam
+            on cam.moneda1 = s.moneda_terreno
+           and cam.moneda2 = e.moneda
+      left join av30_general.cambio_moneda camd -- ajuste hacia atras
+            on camd.moneda1 = e.moneda
+           and camd.moneda2 = s.moneda_terreno
      where s.id = p_id_proceso;
 
     insert into av30_simulacion.linea_avaluo(
@@ -146,7 +157,8 @@ begin
            / coalesce(camd.factor_actualizacion, 1), -- ajuste hacia atras
            round(
                lit.valor_unitario
-               * case when s.tipo_moneda_terreno = 'UF' then s.monto_uf else 1 end
+               -- solo soportamos montos en $
+               -- * case when s.tipo_moneda_terreno = 'UF' then s.monto_uf else 1 end
                * lic.superficie 
                * coalesce(lit.factor_guia_terreno, 1)
                * coalesce(lit.factor_corrector_terreno, 1)
@@ -176,7 +188,7 @@ begin
            and aho.cod_comuna = pre.cod_comuna 
            and aho.cod_ah = lin.cod_ah
 
-            -- actualizacion valor UF a moneda EAC
+      -- actualizacion valor a moneda EAC
       left join av30_general.cambio_moneda cam
             on cam.moneda1 = s.moneda_terreno
            and cam.moneda2 = e.moneda
