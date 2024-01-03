@@ -109,7 +109,7 @@ begin
            round(fsu.suma / pre.superficie_agregada, 2)
       from av30_proceso.proceso s
       join av30_simulacion.linea lin
-            on lin.id_proceso = s.id
+            on lin.id_proceso = s.id_avaluo
            and lin.tipo_terreno = 1
       join av30_catastro.predio pre
             on pre.id_proceso = s.id_catastro
@@ -122,14 +122,14 @@ begin
                    sum(f.factor * (least(coalesce(f.superficie_hasta, p.superficie_agregada), p.superficie_agregada) - f.superficie_desde + 1)) suma
               from av30_proceso.proceso s
               join av30_simulacion.linea l
-                    on l.id_proceso = s.id
+                    on l.id_proceso = s.id_avaluo
                    and l.tipo_terreno = 1
               join av30_catastro.predio p
                     on p.id_proceso = s.id_catastro
                    and p.cod_comuna = p_cod_comuna 
                    and p.rol = l.rol
               join av30_param_terreno.factor_superficie f
-                    on f.id_proceso = s.id
+                    on f.id_proceso = s.id_avaluo
                    and f.cod_comuna = p.cod_comuna
                    and f.cod_ah = l.cod_ah
                    and f.superficie_desde <= p.superficie_agregada
@@ -195,7 +195,7 @@ begin
       into l_factor
       from av30_proceso.proceso s
       join av30_simulacion.linea lin
-            on lin.id_proceso = s.id
+            on lin.id_proceso = s.id_avaluo
            and lin.rol = p_rol
            and lin.tipo_terreno = 1
            and lin.num_linea = p_num_linea
@@ -209,7 +209,7 @@ begin
                    sum(f.factor * (least(coalesce(f.superficie_hasta, p.superficie_agregada), p.superficie_agregada) - f.superficie_desde + 1)) suma
               from av30_proceso.proceso s
               join av30_simulacion.linea l
-                    on l.id_proceso = s.id
+                    on l.id_proceso = s.id_avaluo
                    and l.rol = p_rol
                    and l.tipo_terreno = 1
                    and l.num_linea = p_num_linea
@@ -217,7 +217,7 @@ begin
                     on p.id_proceso = s.id_catastro
                    and p.rol = l.rol
               join av30_param_terreno.factor_superficie f
-                    on f.id_proceso = s.id
+                    on f.id_proceso = s.id_avaluo
                    and f.cod_comuna = p.cod_comuna
                    and f.cod_ah = l.cod_ah
                    and f.superficie_desde <= p.superficie_agregada

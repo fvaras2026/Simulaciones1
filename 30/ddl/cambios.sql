@@ -1116,3 +1116,38 @@ update av30_catastro.predio p
    set p.tipo = 'BC'
  where p.id_proceso = 163
    and p.rol = '052010046390001';
+
+-- 03/01/2024
+
+-- corrige ubicacion
+update av30_simulacion.predio ps
+  join v_ultima_simulacion s
+        on s.id_avaluo = ps.id_proceso 
+  join av30_catastro.predio p 
+        on p.id_proceso = s.id_catastro 
+       and p.rol = ps.rol
+  left join av30_param_predio.sne sne
+        on sne.id_proceso = s.id_avaluo 
+       and sne.rol = p.rol
+   set ps.cod_ubicacion = coalesce(sne.cambio_ubicacion, p.cod_ubicacion)
+ where ps.cod_ubicacion <> coalesce(sne.cambio_ubicacion, p.cod_ubicacion);
+
+-- corrige superficie_partes -> superficie agregada
+update av30_catastro.predio p 
+  join v_ultima_simulacion s
+        on p.id_proceso = s.id_catastro 
+   set p.superficie_partes = p.superficie
+ where p.tipo = 'RI'
+   and p.superficie <> p.superficie_agregada;
+
+-- corrige superficie
+update av30_catastro.predio p
+   set p.superficie_terreno = p.superficie_terreno / 10000.0,
+       p.superficie = p.superficie / 10000.0
+ where p.id_proceso = 184
+   and p.rol in ('043030027000551', '063020031200013');
+update av30_catastro.linea l
+   set l.superficie = l.superficie / 10000.0
+ where l.id_proceso = 184
+   and l.rol in ('043030027000551', '063020031200013')
+   and l.tipo_terreno = 1;

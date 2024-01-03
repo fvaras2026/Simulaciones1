@@ -149,3 +149,13 @@ update av30_catastro.predio p
    set p.tipo = 'BC'
  where p.id_proceso = 163
    and p.rol = '052010046390001';
+update av30_catastro.predio p
+   set p.superficie_terreno = p.superficie_terreno / 10000.0,
+       p.superficie = p.superficie / 10000.0
+ where p.id_proceso = 184
+   and p.rol in ('043030027000551', '063020031200013');
+update av30_catastro.linea l
+   set l.superficie = l.superficie / 10000.0
+ where l.id_proceso = 184
+   and l.rol in ('043030027000551', '063020031200013')
+   and l.tipo_terreno = 1;
