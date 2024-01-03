@@ -173,6 +173,7 @@ ignore 1 rows
  @dummy4
 )
 set 
+ vers = 'N',  -- nuevo
  cod_comuna = lpad(@cod_comuna, 5, '0'),
  superficie_minima = cast(trim(replace(@superficie_minima, '.', '')) as unsigned),
  superficie_maxima = cast(trim(replace(@superficie_maxima, '.', '')) as unsigned)
