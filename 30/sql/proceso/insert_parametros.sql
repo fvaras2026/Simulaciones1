@@ -72,9 +72,13 @@ begin
 
     insert into av30_param_predio.sne(
            id_proceso,
-           rol)
+           rol,
+           aplica_reavaluo,
+           aplica_sobretasa)
     select p_id_proceso,
-           b.rol
+           b.rol,
+           b.aplica_reavaluo,
+           b.aplica_sobretasa
       from av30_param_predio.sne b
      -- JCN, 04/11: por ahora cargamos brtmpnosne desde nuevos parametros!
      -- where b.id_proceso = p_id_parametros;

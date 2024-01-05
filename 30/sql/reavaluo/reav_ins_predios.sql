@@ -87,7 +87,8 @@ begin
        -- si el reavaluo es solo de SNE, solo copiamos predios
        -- que se encuentren en brtmpnosne.txt
        and (e.procesa_solo_sne = 0 or p.rol = sne.rol)
-
+       -- si esta en la lista sne, debe indicar reavaluo
+       and (sne.rol is null or sne.aplica_reavaluo = '1')
        /* parametrizar!
        -- para pruebas
        and p.rol in (
@@ -142,6 +143,8 @@ begin
        -- si el reavaluo es solo de SNE, solo copiamos predios
        -- que se encuentren en brtmpnosne.txt  
        and (e.procesa_solo_sne = 0 or p.rol_padre = sne.rol)
+       -- si esta en la lista sne, debe indicar reavaluo
+       and (sne.rol is null or sne.aplica_reavaluo = '1')
 
        /* parametrizar!
        -- para pruebas
