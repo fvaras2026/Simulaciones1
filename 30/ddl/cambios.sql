@@ -1151,3 +1151,111 @@ update av30_catastro.linea l
  where l.id_proceso = 184
    and l.rol in ('043030027000551', '063020031200013')
    and l.tipo_terreno = 1;
+
+-- carga datos mantenedor
+load data infile 'E:/REAV_SNE_2024/MANTENEDOR_AH/20240103/BRSIMPRD.txt' 
+into table av30_stage.datos_predio
+character set utf8
+fields terminated by '|'
+lines terminated by '\n'
+(@linea)
+set 
+ rol = substr(@linea, 1, 15),
+ cod_ah = substr(@linea, 16, 6),
+ factor_guia_terreno = convert(substr(@linea, 22, 4), decimal(4)) / 100.0,
+ factor_excepcion = convert(substr(@linea, 26, 4), decimal(4)) / 100.0,
+ cod_excepcion = substr(@linea, 30, 2);
+delete 
+  from av30_param_terreno.datos_linea
+ where id_proceso = -1
+   and rol is not null
+   and num_linea is null;
+insert into av30_param_terreno.datos_linea(
+       rol,
+       cod_ah,
+       cod_excepcion,
+       factor_excepcion,
+       factor_guia_terreno
+)
+select d.rol,
+       d.cod_ah,
+       d.cod_excepcion,
+       d.factor_excepcion,
+       d.factor_guia_terreno
+  from av30_stage.datos_predio d
+  left join av30_general.rol_cambio_comuna rcc 
+        on rcc.rol_actual = d.rol
+  join av30_catastro.predio p 
+        on p.id_proceso = 163
+       and p.rol = coalesce(rcc.rol_cnp, d.rol);
+update av30_param_terreno.datos_linea dl 
+   set factor_excepcion = null
+ where id_proceso = -1
+   and factor_excepcion = 0;
+
+-- cambio de tasa
+update av30_param_giro.tasa
+   set tasa = 1.241
+ where id_proceso = -1
+   and cod_comuna is null 
+   and cod_destino is null
+   and avaluo_hasta is null;
+
+-- recarga de giro
+load data infile 'E:/REAV_SNE_2024/PLANOS_CATASTRO_BBRR/BBRR_GIRO_SEMESTRAL.csv'
+into table av30_stage.giro
+character set latin1
+fields terminated by '|' optionally enclosed by '"'
+lines terminated by '\n'
+ignore 1 rows
+(
+    comuna_actual,
+    manzana_actual,
+    predio_actual,
+    @neta_sem,
+    @adicional_sem,
+    @sobretasa_sem,
+    @sobret_0275_sem,
+    @aseo_sem
+)
+set neta_sem = nullif(@neta_sem, ''),
+    adicional_sem = nullif(@adicional_sem, ''),
+    sobretasa_sem = nullif(@sobretasa_sem, ''),
+    sobret_0275_sem = nullif(@sobret_0275_sem, ''),
+    aseo_sem = nullif(@aseo_sem, '');
+delete from av30_catastro.cuota where id_proceso = 163;
+    insert into av30_catastro.cuota (
+           id_proceso,
+           rol,
+           num_cuota,
+           neta,
+           sobretasa,
+           adicional,
+           total)
+    select 163,
+           rol,
+           1,
+           neta_sem,
+           sobretasa_sem,
+           adicional_sem,
+           coalesce(neta_sem, 0) + coalesce(sobretasa_sem, 0) + coalesce(adicional_sem, 0)
+      from av30_stage.giro;
+
+-- 04/01/2023
+
+-- estandarizacion de datos
+update av30_param_predio.sne
+   set aplica_reavaluo = case when aplica_reavaluo = 'SI' then '1' else '0' end,
+       aplica_sobretasa = case when aplica_sobretasa = 'SI' then '1' else '0' end
+ where id_proceso = -1;
+
+-- predios sin sobretasa
+update av30_param_giro.sin_sobretasa 
+   set id_proceso = -2
+ where id_proceso = -1; 
+insert into av30_param_giro.sin_sobretasa(id_proceso, rol)
+select -1,
+       rol
+  from av30_param_predio.sne
+ where id_proceso = -1
+   and aplica_sobretasa = '0';
