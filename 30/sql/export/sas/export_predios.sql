@@ -86,6 +86,9 @@ select 'id_proceso',
        'avaluo_exento',
        -- 'hay_reavaluo',
        -- 'hay_sobretasa',
+       'cuota_neta_anterior',
+       'cuota_sobretasa_anterior',
+       'cuota_adicional_anterior',
        'cuota_anterior',
        'cuota_comparacion',
        'cuota_base',
@@ -178,12 +181,12 @@ select s.id,
        coalesce(a.factor_avaluo_global, ''),
        coalesce(a.avaluo_partes, ''),
        coalesce(a.avaluo_bienes_comunes, ''),
-       '' as bc1_rol,
-       0 as bc1_factor_prorrateo,
-       0 as bc1_avaluo,
-       '' as bc2_rol,
-       0 as bc2_factor_prorrateo,
-       0 as bc2_avaluo,
+       coalesce(bc1.rol_bien_comun, '') as bc1_rol,
+       coalesce(bc1.factor_prorrateo, 0) as bc1_factor_prorrateo,
+       coalesce(round(bc1.factor_prorrateo * b1a.avaluo), 0) as bc1_avaluo,
+       coalesce(bc2.rol_bien_comun, '') as bc2_rol,
+       coalesce(bc2.factor_prorrateo, 0) as bc2_factor_prorrateo,
+       coalesce(round(bc2.factor_prorrateo * b2a.avaluo), 0) as bc2_avaluo,
        coalesce(a.avaluo, ''),
        coalesce(e.avaluo_exento_comuna, ''),
        coalesce(e.avaluo_exento_factor, ''),
@@ -193,7 +196,10 @@ select s.id,
        coalesce(e.avaluo_exento, ''),
        -- coalesce(p.hay_reavaluo, ''),
        -- coalesce(p.hay_sobretasa, ''),
-       coalesce(case when coalesce(cs1.es_futuro, 0) = 0 then c01.total else 0 end),
+       coalesce(case when coalesce(cs1.es_futuro, 0) = 0 then c01.neta else 0 end, ''),
+       coalesce(case when coalesce(cs1.es_futuro, 0) = 0 then c01.sobretasa else 0 end, ''),
+       coalesce(case when coalesce(cs1.es_futuro, 0) = 0 then c01.adicional else 0 end, ''),
+       coalesce(case when coalesce(cs1.es_futuro, 0) = 0 then c01.total else 0 end, ''),
        coalesce(case when coalesce(cs1.es_futuro, 0) = 0 then cbs.cuota_comparacion else 0 end, ''),
        coalesce(case when coalesce(cs1.es_futuro, 0) = 0 then cbs.cuota_base else 0 end, ''),
        coalesce(case when coalesce(cs1.es_futuro, 0) = 0 then sag.cuota_semestral else 0 end, ''),
@@ -266,26 +272,32 @@ select s.id,
   left join av30_general.caso_excepcional cex
         on cex.codigo = pe.cod_excepcion
   left join av30_catastro.bien_comun bc1
-        on bc1.id_proceso = ps.id_proceso
+        on bc1.id_proceso = s.id_catastro
        and bc1.rol_predio = p.rol
   left join av30_catastro.predio b1
-        on b1.id_proceso = ps.id_proceso
+        on b1.id_proceso = s.id_catastro
        and b1.rol = bc1.rol_bien_comun
        and b1.tipo = 'BC'
+  left join av30_simulacion.predio_avaluo b1a
+        on b1a.id_proceso = s.id_avaluo
+       and b1a.rol = bc1.rol_bien_comun
   left join av30_catastro.bien_comun bc1p
-        on bc1p.id_proceso = ps.id_proceso
+        on bc1p.id_proceso = s.id_catastro
        and bc1p.rol_predio = p.rol
        and bc1p.rol_bien_comun < bc1.rol_bien_comun
   left join av30_catastro.bien_comun bc2
-        on bc2.id_proceso = ps.id_proceso
+        on bc2.id_proceso = s.id_catastro
        and bc2.rol_predio = p.rol
        and bc2.rol_bien_comun > bc1.rol_bien_comun
   left join av30_catastro.predio b2
-        on b2.id_proceso = ps.id_proceso
+        on b2.id_proceso = s.id_catastro
        and b2.rol = bc2.rol_bien_comun
        and b2.tipo = 'BC'
+  left join av30_simulacion.predio_avaluo b2a
+        on b2a.id_proceso = s.id_avaluo
+       and b2a.rol = bc2.rol_bien_comun
   left join av30_catastro.bien_comun bc2p
-        on bc2p.id_proceso = ps.id_proceso
+        on bc2p.id_proceso = s.id_catastro
        and bc2p.rol_predio = p.rol
        and bc2p.rol_bien_comun <> bc1.rol_bien_comun
        and bc2p.rol_bien_comun < bc2.rol_bien_comun
