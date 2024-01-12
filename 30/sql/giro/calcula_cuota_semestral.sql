@@ -161,8 +161,8 @@ begin
                end,
 
            -- sobretasa calculada
-           case when sne.id_proceso is not null
-                 and n.id_proceso is null
+           case when sne.id_proceso is not null -- sobretasa solo para SNE (TODO: confirmar!)
+                 and n.id_proceso is null       -- no excluido de sobretasa
                  and coalesce(p.cod_ubicacion, pc.cod_ubicacion) = 'U'
                  and not ((coalesce(pc.anulacion_sobretasa, '_') like '%T%' or
                            coalesce(pc.anulacion_sobretasa, '_') like '%U%'

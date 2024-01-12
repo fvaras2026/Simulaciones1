@@ -111,6 +111,7 @@ begin
      group by 1, 2, 3, 4;
 */
     -- codigo no generico, basado en tabla tasas
+    -- CONFIRMAR, CREO QUE ESTO SE REEMPLAZO POR TABLA AV30_CATASTRO.CUOTA_SAG!
     insert into av30_catastro.giro(
            id_proceso,
            rol,

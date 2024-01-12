@@ -1,7 +1,7 @@
 truncate table av30_stage.giro;
 
 -- load data infile 'import/catastro/BBRR_GIRO_SEMESTRAL.csv'
-load data infile 'E:/Reavaluo_SNE_2023/PLANOS_CATASTRO_BBRR/BBRR_GIRO_SEMESTRAL.csv'
+load data infile 'E:/REAV_SNE_2024/PLANOS_CATASTRO_BBRR/BBRR_GIRO_SEMESTRAL.csv'
 into table av30_stage.giro
 character set latin1
 fields terminated by '|' optionally enclosed by '"'

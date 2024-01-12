@@ -76,10 +76,12 @@ begin
            aplica_reavaluo,
            aplica_sobretasa)
     select p_id_proceso,
-           b.rol,
+           coalesce(rcc.rol_cnp, b.rol),
            b.aplica_reavaluo,
            b.aplica_sobretasa
       from av30_param_predio.sne b
+      left join av30_general.rol_cambio_comuna rcc 
+            on rcc.rol_actual = b.rol
      -- JCN, 04/11: por ahora cargamos brtmpnosne desde nuevos parametros!
      -- where b.id_proceso = p_id_parametros;
      where b.id_proceso = -1;
