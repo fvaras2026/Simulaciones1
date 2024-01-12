@@ -1,60 +1,37 @@
-/*
+@ -0,0 +1,36 @@
 select concat(
-           pre.rol,
-           rpad(substr(prc.direccion, 1, 60), 60, ' '),
-           coalesce(pre.cod_destino, ' '),
-           coalesce(pre.cod_ubicacion, ' '),
-           lpad(cast(pre.avaluo_total as char), 15, '0'),
-           lpad(cast(pre.avaluo_exento as char), 15, '0'),
-           lpad(cast(cnt.cuota1 as char), 15, '0'),
-           lpad(cast(cnt.cuota_sin_benef_alza_gradual as char), 15, '0'),
-           cnt.cuota1_concepto
+           lin.rol,
+           'T',
+           lpad(cast(lin.num_linea as char), 4, '0'),
+           lpad(coalesce(lin.cod_ah, ' '), 6, ' '),
+           lpad(cast(round(coalesce(lin.frente, 0) * 100) as char), 6, '0'),
+           lpad(cast(round(coalesce(lin.factor_guia_terreno, 1) * 100) as char), 4, '0'),
+           lpad(cast(round(coalesce(lin.factor_corrector_terreno, 1) * 100) as char), 4, '0'),
+           lpad(cast(round(coalesce(lin.superficie, 0) * 100) as char), 12, '0'),
+           lpad(cast(coalesce(lin.fondo, 0) as char), 9, '0'),
+           lpad(cast(round(coalesce(cam.factor_actualizacion, 1) * coalesce(lin.avaluo, 0)) as char), 15, '0'),
+           lpad(cast(round(coalesce(lin.factor_superficie, 1) * 100) as char), 3, '0'),
+           lpad(cast(round(coalesce(lin.factor_frente_fondo, 1) * 100) as char), 3, '0'),
+           lpad(cast(round(coalesce(lin.factor_altura, 1) * 100) as char), 3, '0'),
+           lpad(cast(round(coalesce(lin.factor_excepcion, 1) * 100) as char), 3, '0')
        ) data
-*/
-select prc.cod_comuna,
-       prc.manzana,
-       prc.num_predio,
-       rpad(substr(coalesce(trim(prc.direccion), ' '), 1, 60), 60, ' ') direccion,
-       coalesce(prc.cod_destino, ' ') destino,
-       coalesce(pre.cod_ubicacion, ' ') ubicacion,
-       lpad(cast(coalesce(ava.avaluo, 0) as char), 15, '0') avaluo,
-       lpad(cast(coalesce(ave.avaluo_exento, 0) as char), 15, '0') avaluo_exento,
-       lpad(cast(coalesce(round(cnt.total / 2.0), 0) as char), 15, '0') cuota1,
-       lpad(cast(coalesce(round(sag.cuota_semestral / 2.0), 0) as char), 15, '0') sin_alza_gradual,
-       cast(cnt.alza_gradual_aplica as char) as alza_gradual,
-       '' as dummy -- para agregar un pipe al final
-  from avaluo30.v_ultima_simulacion sco
-  join av30_proceso.proceso sav -- proceso avaluo
-        on sav.id = coalesce(sco.id_avaluo, sco.id)
-  join av30_proceso.eac 
+  from avaluo20.v_ultima_simulacion sco
+  join avaluo20.proceso sav -- proceso avaluo
+        on sav.id = coalesce(sco.id_proceso_avaluo, sco.id)
+  join avaluo20.eac 
         on eac.eac = sav.eac
-  join av30_catastro.predio prc
-        on prc.id_proceso = sco.id_catastro
-       -- and prc.ano_vigencia_desde < eac.ano
+  join avaluo20.linea lin
+        on lin.id_proceso = sav.id
+       and lin.tipo_terreno = 1
        -- para filtrar por comuna
-       -- and pre.cod_comuna = '01101'
-  join av30_simulacion.predio pre -- predio anterior (catastro)
-        on pre.id_proceso = sav.id
-       and pre.rol = prc.rol
-  join av30_simulacion.cuota_sag sag -- contribuciones simulacion
-        on sag.id_proceso = sco.id
-       and sag.rol = prc.rol
-  join av30_simulacion.cuota_semestral cnt -- contribuciones simulacion
-        on cnt.id_proceso = sco.id
-       and cnt.rol = prc.rol
-       and cnt.cuota = 1
-  left join av30_simulacion.predio_avaluo ava
-        on ava.id_proceso = sav.id
-       and ava.rol = prc.rol 
-  left join av30_simulacion.predio_avaluo_exento ave
-        on ave.id_proceso = sav.id
-       and ave.rol = prc.rol 
-  left join av30_general.cambio_moneda cam -- cambio moneda desde eac destino a moneda actual
+       -- and lin.cod_comuna = '01101'
+  left join avaluo20.cambio_moneda cam -- cambio moneda desde eac destino a moneda actual
         on cam.moneda1 = eac.moneda
-       and cam.moneda2 = sav.moneda_simulacion
+       and cam.moneda2 = sav.moneda
+ order by lin.rol,
+       lin.num_linea
  -- where sco.id = 334
- order by 1, 2, 3
-  -- into outfile 'E:/Reavaluo_SNE_2023/REA_ROLCOBRO.txt' 
-  into outfile 'E:/REAV_SNE_2024/core/REA_ROLCOBRO.txt' 
-fields terminated by '|' 
+  -- into outfile 'E:/Reavaluo_SNE_2023/BRTMPCARLT.txt' 
+  into outfile 'export/BRTMPCARLT.txt' 
+fields terminated by ';' 
  lines terminated by '\n';
