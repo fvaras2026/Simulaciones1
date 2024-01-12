@@ -139,10 +139,10 @@ select c.nombre comuna,
        p.manzana,
        p.num_predio,
        coalesce(l0.num_linea, ''),
-       l0.cod_excepcion,
-       l0.factor_excepcion,
-       l1.cod_excepcion cod_excepcion_nuevo,
-       l1.factor_excepcion factor_excepcion_nuevo
+       coalesce(l0.cod_excepcion, ''),
+       coalesce(l0.factor_excepcion, ''),
+       coalesce(l1.cod_excepcion, '') cod_excepcion_nuevo,
+       coalesce(l1.factor_excepcion, '') factor_excepcion_nuevo
   from av30_proceso.proceso s0
   join av30_proceso.proceso s1
         on s1.id = 207

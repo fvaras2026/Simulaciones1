@@ -1259,3 +1259,112 @@ select -1,
   from av30_param_predio.sne
  where id_proceso = -1
    and aplica_sobretasa = '0';
+
+-- 05/01/2024
+
+-- cambios de ubicacion
+insert into av30_param_predio.ubicacion(
+       id_proceso,
+       rol,
+       cod_ubicacion
+       )
+select -1, 
+       sne.rol,
+       sne.cambio_ubicacion 
+  from v_ultima_simulacion s
+  join av30_catastro.predio p
+        on p.id_proceso = s.id_catastro 
+  join av30_param_predio.sne sne
+        on sne.id_proceso = -1
+       and sne.rol = p.rol
+ where p.id_proceso = 163
+   and sne.cambio_ubicacion is not null;
+
+-- cuota SAG vigente -> par
+update av30_catastro.cuota_sag s
+  join av30_general.comuna c 
+        on c.codigo = substr(s.rol, 1, 5)
+   set s.cuota_sin_alza_gradual = s.cuota_sin_alza_gradual + 1
+ where s.id_proceso = 163
+   and s.cuota_sin_alza_gradual <> round(s.cuota_sin_alza_gradual / 2) * 2;
+
+-- 08/01/2024:
+
+-- export lista de predios
+select sne.rol
+  from av30_param_predio.sne sne
+  left join av30_stage.predios_a_eliminar e
+        on e.rol = sne.rol
+ where sne.id_proceso = -1         -- 147.872
+   and sne.aplica_reavaluo = 1     -- 140.966
+   and e.rol is null               -- 140.563
+ order by sne.rol
+  into outfile 'E:/REAV_SNE_2024/salidas/predios.csv' 
+fields terminated by ';' 
+ lines terminated by '\n';
+
+-- 09/01/2024:
+
+-- se eliminan 31 predios
+load data infile 'E:/REAV_SNE_2024/param/31-rolesAG_Extraccion_post_declaracion_SNE_2024.csv'
+into table av30_stage.predios_a_eliminar
+fields terminated by '|'
+lines terminated by '\n'
+(@linea)
+set fecha = '2024-01-09',
+    rol = lpad(@linea, 15, '0');
+
+-- 10/01/2024:
+
+-- nuevo mantenedor
+load data infile 'E:/REAV_SNE_2024/MANTENEDOR_AH/20240110/BRSIMPRD.txt' 
+into table av30_stage.datos_predio
+character set utf8
+fields terminated by '|'
+lines terminated by '\n'
+(@linea)
+set 
+ vers = '01/10',
+ rol = substr(@linea, 1, 15),
+ cod_ah = substr(@linea, 16, 6),
+ factor_guia_terreno = convert(substr(@linea, 22, 4), decimal(4)) / 100.0,
+ factor_excepcion = convert(substr(@linea, 26, 4), decimal(4)) / 100.0,
+ cod_excepcion = substr(@linea, 30, 2);
+
+-- limpieza datos_linea
+delete 
+  from av30_param_terreno.datos_linea
+ where id_proceso = -1
+   and rol is not null
+   and num_linea is null;
+
+-- nuevos datos_linea -- PENDIENTE, ESPERAR NUEVO CATASTRO!!!
+insert into av30_param_terreno.datos_linea(
+       rol,
+       cod_ah,
+       cod_excepcion,
+       factor_excepcion,
+       factor_guia_terreno
+)
+select d.rol,
+       d.cod_ah,
+       d.cod_excepcion,
+       d.factor_excepcion,
+       d.factor_guia_terreno
+  from av30_stage.datos_predio d
+  left join av30_general.rol_cambio_comuna rcc 
+        on rcc.rol_actual = d.rol
+  join av30_catastro.predio p 
+        on p.id_proceso = 212
+       and p.rol = coalesce(rcc.rol_cnp, d.rol)
+ where d.vers = '01/10';
+
+-- 11/01/2024
+
+update av30_catastro.predio_avaluo_ajust
+   set id_proceso = -212
+ where id_proceso = 212;
+
+update av30_catastro.cuota_sag
+   set id_proceso = -212
+ where id_proceso = 212;

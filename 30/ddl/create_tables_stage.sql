@@ -34,6 +34,7 @@ create table av30_stage.bien_comun (
     periodo mediumint
 );
 
+-- TODO: PASAR A CNP!!!
 create table av30_stage.giro (
     comuna_actual varchar(5),
     manzana_actual varchar(5),
@@ -327,12 +328,13 @@ create table av30_stage.area_homogenea (
 );
 
 create table av30_stage.datos_predio (
-    rol varchar(15), -- rol actual (no cnp)
+    vers varchar(5) not null default '-',
+    rol varchar(15) not null, -- rol actual (no cnp)
     cod_ah varchar(6),
     cod_excepcion varchar(5),
     factor_excepcion decimal(4,2),
     factor_guia_terreno decimal(4,2),
-    primary key (rol)
+    primary key (vers, rol)
 );
 
 create table av30_stage.valor_suelo (
