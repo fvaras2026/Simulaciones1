@@ -49,11 +49,16 @@ create table av30_simulacion.cuota_sag (
     tasa1 decimal(5,3) not null,
     tasa2 decimal(5,3),
 
+    cuota_semestral_calc decimal(20,0) as (
+        round(
+          (coalesce(tasa1 * parte1, 0) + coalesce(tasa2 * parte2, 0))
+          * 0.01 -- las tasas son porcentuales
+          * 0.5) -- para pasar de anual a semestral
+        ),
+
+    -- cuota_semestral llevada a par
     cuota_semestral decimal(20,0) as (
-        -- 0.01 porque las tasas son porcentuales
-        round(0.01 * (coalesce(tasa1 * parte1, 0) + coalesce(tasa2 * parte2, 0)))
-        -- 0.5 para pasar de anual a semestral
-        * 0.5),
+        round(cuota_semestral_calc / 2.0) * 2),
 
     cuota_anual decimal(20,0) as (
         2 * cuota_semestral),
