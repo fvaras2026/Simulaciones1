@@ -39,7 +39,7 @@ begin
        and cod_destino = 'AGR';
 
     update av30_param_construccion.grupo_comunas
-       set 1.0
+       set factor = 1.0
      where id_proceso = -1;
 end;
 //

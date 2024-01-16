@@ -36,7 +36,7 @@ select c.nombre comuna,
    and l1.id_proceso is null
  order by c.nombre,
        p.rol) t
-  into outfile 'E:/Reavaluo_SNE_2023/REAV_AGRICOLA_2024/sas/datos_linea_antiguos.csv' 
+  into outfile 'E:/Reavaluo_SNE_2023/REAV_AGRICOLA_2024/sas/datos_predio_antiguos.csv' 
 fields terminated by ';' 
  lines terminated by '\n';
 
@@ -78,7 +78,7 @@ select c.nombre comuna,
    and l1.id_proceso is null
  order by c.nombre,
        p.rol) t
-  into outfile 'E:/Reavaluo_SNE_2023/REAV_AGRICOLA_2024/sas/datos_linea_nuevos.csv' 
+  into outfile 'E:/Reavaluo_SNE_2023/REAV_AGRICOLA_2024/sas/datos_predio_nuevos.csv' 
 fields terminated by ';' 
  lines terminated by '\n';
 
@@ -119,7 +119,7 @@ select c.nombre comuna,
  where s0.id = 206
  order by c.nombre,
        p.rol) t
-  into outfile 'E:/Reavaluo_SNE_2023/REAV_AGRICOLA_2024/sas/datos_linea_cambia_ah.csv' 
+  into outfile 'E:/Reavaluo_SNE_2023/REAV_AGRICOLA_2024/sas/datos_predio_cambia_ah.csv' 
 fields terminated by ';' 
  lines terminated by '\n';
 
@@ -164,6 +164,6 @@ select c.nombre comuna,
  where s0.id = 206
  order by c.nombre,
        p.rol) t
-  into outfile 'E:/Reavaluo_SNE_2023/REAV_AGRICOLA_2024/sas/datos_linea_cambia_excepcion.csv' 
+  into outfile 'E:/Reavaluo_SNE_2023/REAV_AGRICOLA_2024/sas/datos_predio_cambia_excepcion.csv' 
 fields terminated by ';' 
  lines terminated by '\n';

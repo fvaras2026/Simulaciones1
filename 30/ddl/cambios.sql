@@ -1368,3 +1368,69 @@ update av30_catastro.predio_avaluo_ajust
 update av30_catastro.cuota_sag
    set id_proceso = -212
  where id_proceso = 212;
+
+-- 12/01/2024
+
+update av30_catastro.predio_avaluo_ajust
+   set id_proceso = -184
+ where id_proceso = 184;
+
+update av30_catastro.cuota_sag
+   set id_proceso = -184
+ where id_proceso = 184;
+
+-- 15/01/2024:
+
+-- param agr (TODO: proc que defina param a partir de proceso,
+--                  otro proc que compare,
+--                  y una vista que indique param)
+update av30_proceso.proceso p
+   set eac = '16',
+       factor_terreno = 0.6,
+       factor_construccion = 0.5,
+       beneficio_casa_patronal = 10633717,
+       moneda_terreno = 20232
+ where id = -1;
+update eac_operacion set eac = '16';
+update av30_param_giro.tasa 
+   set cod_comuna = 'SNE',
+       cod_destino = 'SNE'
+ where id_proceso = -1
+   and cod_comuna is null 
+   and cod_destino is null;
+update av30_param_giro.tasa 
+   set cod_comuna = null,
+       cod_destino = null
+ where id_proceso = -1
+   and cod_comuna = 'AGR' 
+   and cod_destino = 'AGR';
+update av30_param_construccion.grupo_comunas
+   set factor = 1.0
+ where id_proceso = -1;
+
+-- 16/01/2024:
+
+-- param SNE
+update av30_proceso.proceso 
+   set eac = '17',
+       factor_terreno = 1,
+       factor_construccion = 1,
+       beneficio_casa_patronal = 0,
+       moneda_terreno = 20221
+ where id = -1;
+update eac_operacion set eac = '17';
+update av30_param_giro.tasa 
+   set cod_comuna = 'AGR',
+       cod_destino = 'AGR'
+ where id_proceso = -1
+   and cod_comuna is null 
+   and cod_destino is null;
+update av30_param_giro.tasa 
+   set cod_comuna = null,
+       cod_destino = null
+ where id_proceso = -1
+   and cod_comuna = 'SNE' 
+   and cod_destino = 'SNE';
+update av30_param_construccion.grupo_comunas
+   set factor = 1.1 - cast(cod_grupo_comunas as decimal(1,0)) / 10.0
+ where id_proceso = -1;

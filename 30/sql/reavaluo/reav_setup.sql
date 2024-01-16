@@ -109,6 +109,36 @@ begin
     insert into av30_param_construccion.grupo_comunas(cod_grupo_comunas, factor) values('03', 0.8);
     insert into av30_param_construccion.grupo_comunas(cod_grupo_comunas, factor) values('04', 0.7);
 end;
+
+create 
+-- definer = jnavarro
+procedure reav_setup_param(
+    p_id_proceso_param int
+) modifies sql data
+begin
+-- TODO: hacer andar esto, generalizar!
+update av30_proceso.proceso p
+   set eac = '16',
+       factor_terreno = 0.6,
+       factor_construccion = 0.5,
+       beneficio_casa_patronal = 10633717,
+       moneda_terreno = 20232
+ where id = -1;
+update eac_operacion set eac = '16';
+update av30_param_giro.tasa 
+   set cod_comuna = 'SNE',
+       cod_destino = 'SNE'
+ where id_proceso = -1
+   and cod_comuna is null 
+   and cod_destino is null;
+update av30_param_giro.tasa 
+   set cod_comuna = null,
+       cod_destino = null
+ where id_proceso = -1
+   and cod_comuna = 'AGR' 
+   and cod_destino = 'AGR';
+-- av30_param_construccion.grupo_comunas!
+end;
 //
 
 /*
