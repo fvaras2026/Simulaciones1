@@ -153,10 +153,9 @@ begin
                else
                    round(
                        round(
-                           round(
-                               0.00025            -- factor contribucion adicional
-                               * greatest(0, cb.avaluo - greatest(cb.avaluo_exento, coalesce(cb.piso_avaluo_tasa2, 0))))
-                           / 2)                   -- obtiene cuota semestral
+                            0.00025               -- factor contribucion adicional
+                            * greatest(0, cb.avaluo - greatest(cb.avaluo_exento, coalesce(cb.piso_avaluo_tasa2, 0)))
+                            / 2)                  -- obtiene cuota semestral
                        / 2) * 2                   -- redondea a par superior
                end,
 
