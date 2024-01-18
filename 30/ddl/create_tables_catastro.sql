@@ -168,6 +168,9 @@ create table av30_catastro.predio (
     inicio_sobretasa decimal(5,0),
     fin_periodo decimal(5,0),
 
+    eliminado decimal(1),
+    fecha_eliminacion date,
+
     primary key (id_proceso, rol)
 );
 

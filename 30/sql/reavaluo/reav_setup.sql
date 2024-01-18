@@ -112,32 +112,75 @@ end;
 
 create 
 -- definer = jnavarro
-procedure reav_setup_param(
+procedure reav_setup_param_proceso(
     p_id_proceso_param int
 ) modifies sql data
 begin
--- TODO: hacer andar esto, generalizar!
-update av30_proceso.proceso p
-   set eac = '16',
-       factor_terreno = 0.6,
-       factor_construccion = 0.5,
-       beneficio_casa_patronal = 10633717,
-       moneda_terreno = 20232
- where id = -1;
-update eac_operacion set eac = '16';
-update av30_param_giro.tasa 
-   set cod_comuna = 'SNE',
-       cod_destino = 'SNE'
- where id_proceso = -1
-   and cod_comuna is null 
-   and cod_destino is null;
-update av30_param_giro.tasa 
-   set cod_comuna = null,
-       cod_destino = null
- where id_proceso = -1
-   and cod_comuna = 'AGR' 
-   and cod_destino = 'AGR';
--- av30_param_construccion.grupo_comunas!
+    -- parametros proceso
+    update av30_proceso.proceso p
+      join av30_proceso.proceso s on s.id = p_id_proceso_param
+       set p.eac = s.eac,
+           p.es_simulacion0 = s.es_simulacion0,
+           p.usa_datos_catastro = s.usa_datos_catastro,
+           p.calcula_factor_frente_fondo = s.calcula_factor_frente_fondo,
+           p.calcula_factor_rebaja_camino = s.calcula_factor_rebaja_camino,
+           p.calcula_montos_exencion = s.calcula_montos_exencion,
+           p.calcula_contribuciones = s.calcula_contribuciones,
+           p.cuota_base_minima = s.cuota_base_minima,
+           p.piso_ref = s.piso_ref,
+           p.ano_depreciacion = s.ano_depreciacion,
+           p.factor_terreno = s.factor_terreno,
+           p.factor_construccion = s.factor_construccion,
+           p.exencion_plenos_derechos = s.exencion_plenos_derechos,
+           p.beneficio_casa_patronal = s.beneficio_casa_patronal,
+           p.tipo_moneda_terreno = s.tipo_moneda_terreno,
+           p.tipo_moneda_construccion = s.tipo_moneda_construccion,
+           p.moneda_terreno = s.moneda_terreno,
+           p.moneda_construccion = s.moneda_construccion,
+           p.moneda_simulacion = s.moneda_simulacion,
+           p.monto_uf = s.monto_uf
+     where p.id = -1;
+
+    -- eac operacion
+    update eac_operacion e
+      join av30_proceso.proceso s on s.id = p_id_proceso_param
+       set e.eac = s.eac;
+
+    -- tasa
+    delete 
+      from av30_param_giro.tasa
+     where id_proceso = -1;
+    insert into av30_param_giro.tasa(
+           id_proceso,
+           cod_comuna,
+           cod_destino,
+           avaluo_desde,
+           avaluo_hasta,
+           tasa 
+    )
+    select -1,
+           cod_comuna,
+           cod_destino,
+           avaluo_desde,
+           avaluo_hasta,
+           tasa 
+      from av30_param_giro.tasa
+     where id_proceso = p_id_proceso_param;
+
+    -- factor comuna
+    delete
+      from av30_param_construccion.grupo_comunas
+     where id_proceso = -1;
+    insert into av30_param_construccion.grupo_comunas(
+           id_proceso,
+           cod_grupo_comunas,
+           factor
+    )
+    select -1,
+           cod_grupo_comunas,
+           factor
+      from av30_param_construccion.grupo_comunas
+     where id_proceso = p_id_proceso_param;
 end;
 //
 

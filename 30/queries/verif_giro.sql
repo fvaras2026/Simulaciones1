@@ -105,5 +105,19 @@ select c.nombre comuna,
   left join av30_general.cambio_moneda ipc_sim
         on ipc_sim.moneda1 = eac.moneda 
        and ipc_sim.moneda2 = s.moneda_simulacion 
- limit 10;
-  
+ -- where p.eac_base = '15'
+ -- where a.avaluo = 0
+ -- where a.avaluo = e.avaluo_exento
+ -- where cb.cuota_comparacion < cb.cuota_base and sem1.neta > 0 and sem1.concepto = '2'
+ -- where sem1.adicional > 0
+ -- where sem1.sobretasa > 0
+ -- where ss.rol is not null
+ where sne.id_proceso is not null
+   and ss.id_proceso is null
+   and coalesce(ps.cod_ubicacion, p.cod_ubicacion) = 'U'
+   -- and p.anulacion_sobretasa in ('T', 'U') -- condicion anulacion
+   -- and p.tipo_abandono in ('F', 'S')       -- condicion abandono (alternativa a anulacion)
+ -- where sem1.concepto = '2'
+ order by p.rol
+ limit 30;
+ 

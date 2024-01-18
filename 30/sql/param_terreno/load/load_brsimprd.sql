@@ -30,7 +30,7 @@ insert into av30_param_terreno.datos_linea(
 select d.rol,
        d.cod_ah,
        d.cod_excepcion,
-       d.factor_excepcion,
+       case when d.factor_excepcion = 0 then null else d.factor_excepcion end,
        d.factor_guia_terreno
   from av30_stage.datos_predio d
   left join av30_general.rol_cambio_comuna rcc 
@@ -38,11 +38,6 @@ select d.rol,
   join av30_catastro.predio p 
         on p.id_proceso = 163
        and p.rol = coalesce(rcc.rol_cnp, d.rol);
-
-update av30_param_terreno.datos_linea dl 
-   set factor_excepcion = null
- where id_proceso = -1
-   and factor_excepcion = 0;
 
 -- actualizacion de av30_param_terreno.datos_linea
 -- obtencion de diferencias con stage

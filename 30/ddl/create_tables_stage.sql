@@ -349,5 +349,6 @@ create table av30_stage.valor_suelo (
 );
 
 create table av30_stage.predios_a_eliminar (
-    rol varchar(15) not null
+    rol varchar(15) not null,
+    primary key (rol)
 );

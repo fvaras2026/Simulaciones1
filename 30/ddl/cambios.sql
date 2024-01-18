@@ -1349,7 +1349,7 @@ insert into av30_param_terreno.datos_linea(
 select d.rol,
        d.cod_ah,
        d.cod_excepcion,
-       d.factor_excepcion,
+       case when d.factor_excepcion = 0 then null else d.factor_excepcion end,
        d.factor_guia_terreno
   from av30_stage.datos_predio d
   left join av30_general.rol_cambio_comuna rcc 
@@ -1434,3 +1434,30 @@ update av30_param_giro.tasa
 update av30_param_construccion.grupo_comunas
    set factor = 1.1 - cast(cod_grupo_comunas as decimal(1,0)) / 10.0
  where id_proceso = -1;
+
+-- 18/01/2024
+
+-- carga de nomina SNE final (tiene duplicaciones)
+
+alter table av30_stage.datos_predio drop primary key;
+
+load data infile 'E:/REAV_SNE_2024/param/FINAL_REAV_SNE_2024.csv'
+into table av30_stage.datos_predio
+fields terminated by ';'
+lines terminated by '\n'
+(rol, @dummy)
+set vers = 'sne10';
+
+insert into av30_stage.datos_predio(rol, vers)
+select distinct rol, 'sne11'
+  from av30_stage.datos_predio
+ where vers = 'sne10';
+
+delete from av30_stage.datos_predio
+ where vers = 'sne10';
+ 
+update av30_stage.datos_predio
+   set vers = 'sne10'
+ where vers = 'sne11';
+ 
+alter table av30_stage.datos_predio add primary key(rol, vers);
