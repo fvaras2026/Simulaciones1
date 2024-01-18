@@ -12,6 +12,6 @@ select cod_comuna,
   from av30_param_terreno.area_homogenea ah 
  where id_proceso = -1
  order by cod_comuna, cod_ah) t
-  into outfile 'E:/REAV_SNE_2024/salidas/ah.csv' 
+  into outfile 'E:/REAV_SNE_2024/param/valores_terreno.csv' 
 fields terminated by ';' 
  lines terminated by '\n';
