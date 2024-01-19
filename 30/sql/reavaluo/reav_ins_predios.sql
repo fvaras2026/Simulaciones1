@@ -74,6 +74,7 @@ begin
             on e.eac = r.eac
       join av30_catastro.predio p
             on p.id_proceso = r.id_catastro
+           and coalesce(p.eliminado, 0) = 0
            and p.cod_comuna = p_cod_comuna
            and p.tipo <> 'PA'
       left join av30_param_predio.sne
@@ -123,6 +124,7 @@ begin
             on e.eac = r.eac
       join av30_catastro.predio p
             on p.id_proceso = r.id_catastro
+           and coalesce(p.eliminado, 0) = 0
            and p.cod_comuna = p_cod_comuna
            and p.tipo = 'PA'
       left join av30_param_predio.sne
