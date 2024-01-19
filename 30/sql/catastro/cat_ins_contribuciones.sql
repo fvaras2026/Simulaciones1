@@ -112,6 +112,7 @@ begin
 */
     -- codigo no generico, basado en tabla tasas
     -- CONFIRMAR, CREO QUE ESTO SE REEMPLAZO POR TABLA AV30_CATASTRO.CUOTA_SAG!
+    /*
     insert into av30_catastro.giro(
            id_proceso,
            rol,
@@ -152,6 +153,7 @@ begin
            and t.cod_destino = p.cod_destino
            -- and t.tasa1 > 0
      where s.id = p_id_proceso;
+    */
 
     insert into av30_catastro.cuota (
            id_proceso,
@@ -162,14 +164,16 @@ begin
            adicional,
            total)
     select p_id_proceso,
-           rol,
+           coalesce(rcc.rol_cnp, g.rol),
            1,
-           neta_sem,
-           sobretasa_sem,
-           adicional_sem,
-           coalesce(neta_sem, 0) + coalesce(sobretasa_sem, 0) + coalesce(adicional_sem, 0)
-      from av30_stage.giro
-     where comuna = p_cod_comuna;
+           g.neta_sem,
+           g.sobretasa_sem,
+           g.adicional_sem,
+           coalesce(g.neta_sem, 0) + coalesce(g.sobretasa_sem, 0) + coalesce(g.adicional_sem, 0)
+      from av30_stage.giro g
+      left join av30_general.rol_cambio_comuna rcc 
+            on rcc.rol_actual = g.rol
+     where g.comuna = p_cod_comuna;
 
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'cat_ins_contribuciones');
 end;
