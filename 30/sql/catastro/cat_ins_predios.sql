@@ -118,8 +118,10 @@ begin
            coalesce(rcc.num_predio_actual, p.predio),
            -- case when p.de_rol_cnp_padre != '000000000000000' then p.de_rol_cnp_padre else null end,
            p.peac_eacs_codigo,
-           case when p.peac_bc_tipo_coprop in ('A', 'B') then 'BC' -- revisar!
-                when p.peac_ind_padre_hijo = 'S' then 'RP'         -- revisar!
+           
+           case when p.peac_ind_copropiedad = 'B' then 'BC' -- revisar!
+                when p.peac_ind_padre_hijo  = 'P' then 'RP' -- revisar!
+                when p.peac_ind_padre_hijo  = 'H' then 'PA' -- revisar!
                 else 'RI' 
            end,
            pe.pnb_direccion_predial,
@@ -129,7 +131,7 @@ begin
            pe.pnb_comu_codigo_postal,
            p.peac_tica_codigo,
            p.peac_distancia_a_camino,
-           case when p.peac_ind_copropiedad = 'S' then 1           -- revisar!
+           case when p.peac_ind_copropiedad = 'C' then 1    -- revisar!
                 else null 
            end,
            p.peac_dest_codigo,
