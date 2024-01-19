@@ -1461,3 +1461,50 @@ update av30_stage.datos_predio
  where vers = 'sne11';
  
 alter table av30_stage.datos_predio add primary key(rol, vers);
+
+-- carga de datos de mantenedor, casos especiales (no estan todavia en catastro)
+
+insert into av30_param_terreno.datos_linea(
+       rol,
+       cod_ah,
+       cod_excepcion,
+       factor_excepcion,
+       factor_guia_terreno
+)
+select d.rol,
+       d.cod_ah,
+       d.cod_excepcion,
+       case when d.factor_excepcion = 0 then null else d.factor_excepcion end,
+       d.factor_guia_terreno
+  from av30_stage.datos_predio d
+ where d.vers = '01/18'
+   and d.rol in (
+           '033010013490037',
+           '053070025390667',
+           '084010153370001',
+           '084010153370002',
+           '084070004790008',
+           '092160011990336',
+           '142010018270001',
+           '146010200470003',
+           '146010200470004',
+           '164010620070006'
+       );
+
+-- 19/01/2024
+
+-- correccion monto exencion actual en tasa agricola
+  update av30_param_giro.tasa
+     set avaluo_hasta = 24222145
+   where id_proceso = -1
+     and cod_comuna is null 
+     and cod_destino is null 
+     and avaluo_desde = 0
+     and avaluo_hasta > 0;
+  update av30_param_giro.tasa
+     set avaluo_desde = 24222145
+   where id_proceso = -1
+     and cod_comuna is null 
+     and cod_destino is null 
+     and avaluo_desde > 0
+     and avaluo_hasta is null;

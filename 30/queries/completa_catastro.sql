@@ -1,11 +1,13 @@
 -- correccion en av30_stage.giro, rol pasa a ser CNP
 -- (pendiente corregir de mejor forma, los nombres de las columnas dicen 'actual')
+/* ya se corrigio en cat_ins_contribuciones, como corresponde
 update av30_stage.giro g
   join av30_general.rol_cambio_comuna rcc 
         on rcc.rol_actual = g.rol
    set g.comuna_actual = substr(rcc.rol_cnp, 1, 5),
        g.manzana_actual = substr(rcc.rol_cnp, 6, 5),
        g.predio_actual = substr(rcc.rol_cnp, 11, 5);
+*/
 
 delete from av30_catastro.giro where id_proceso = 212;
 delete from av30_catastro.cuota where id_proceso = 212;

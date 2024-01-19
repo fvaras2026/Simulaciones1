@@ -5,6 +5,7 @@ use avaluo30;
 delimiter ;
 drop procedure if exists avaluo30.reav_setup13;
 drop procedure if exists avaluo30.reav_setup15;
+drop procedure if exists avaluo30.reav_setup_param_proceso;
 
 delimiter //
 
@@ -109,6 +110,7 @@ begin
     insert into av30_param_construccion.grupo_comunas(cod_grupo_comunas, factor) values('03', 0.8);
     insert into av30_param_construccion.grupo_comunas(cod_grupo_comunas, factor) values('04', 0.7);
 end;
+//
 
 create 
 -- definer = jnavarro
@@ -166,6 +168,22 @@ begin
            tasa 
       from av30_param_giro.tasa
      where id_proceso = p_id_proceso_param;
+
+    -- correccion de monto exencion, TODO: generalizar!
+    update av30_param_giro.tasa
+       set avaluo_hasta = 24222145
+     where id_proceso = -1
+       and cod_comuna is null 
+       and cod_destino is null 
+       and avaluo_desde = 0
+       and avaluo_hasta > 0;
+    update av30_param_giro.tasa
+       set avaluo_desde = 24222145
+     where id_proceso = -1
+       and cod_comuna is null 
+       and cod_destino is null 
+       and avaluo_desde > 0
+       and avaluo_hasta is null;
 
     -- factor comuna
     delete
