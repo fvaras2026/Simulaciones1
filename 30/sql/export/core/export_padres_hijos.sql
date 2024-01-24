@@ -13,10 +13,10 @@ select prc.rol_padre,
        lpad(cast((count(p0.rol) + 100) as char), 3, '0') correl,
        substr(prc.rol, 6, 5) manzana_hijo,
        substr(prc.rol, 11, 5) predio_hijo,
-       round(coalesce(cam.factor_actualizacion, 1) * ava.avaluo_terreno)      avaluo_terreno,
-       round(coalesce(cam.factor_actualizacion, 1) * ava.avaluo_construccion) avaluo_construccion,
-       round(coalesce(cam.factor_actualizacion, 1) * ava.avaluo)              avaluo_total,
-       round(coalesce(cam.factor_actualizacion, 1) * ave.avaluo_exento)       avaluo_exento
+       round(coalesce(cam.factor_actualizacion, 1) * coalesce(ava.avaluo_terreno, 0))      avaluo_terreno,
+       round(coalesce(cam.factor_actualizacion, 1) * coalesce(ava.avaluo_construccion, 0)) avaluo_construccion,
+       round(coalesce(cam.factor_actualizacion, 1) * coalesce(ava.avaluo, 0))              avaluo_total,
+       round(coalesce(cam.factor_actualizacion, 1) * coalesce(ave.avaluo_exento, 0))       avaluo_exento
   from avaluo30.v_ultima_simulacion sco
   join av30_proceso.proceso sav -- proceso avaluo
         on sav.id = coalesce(sco.id_avaluo, sco.id)

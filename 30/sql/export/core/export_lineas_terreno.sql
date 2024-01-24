@@ -1,4 +1,3 @@
-@ -0,0 +1,36 @@
 select concat(
            lin.rol,
            'T',
@@ -31,7 +30,7 @@ select concat(
  order by lin.rol,
        lin.num_linea
  -- where sco.id = 334
-  -- into outfile 'E:/Reavaluo_SNE_2023/BRTMPCARLT.txt' 
-  into outfile 'export/BRTMPCARLT.txt' 
+  -- into outfile 'export/BRTMPCARLT.txt' 
+  into outfile 'E:/REAV_SNE_2024/core/BRTMPCARLT.txt' 
 fields terminated by ';' 
  lines terminated by '\n';
