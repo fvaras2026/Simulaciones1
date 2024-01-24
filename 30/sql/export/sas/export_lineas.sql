@@ -138,11 +138,7 @@ select s.id,
        coalesce(e.factor, ''),
        -- coalesce(lin.factor_terreno_utilizado, ''),
        coalesce(l.avaluo, '') as avaluo_anterior,
-       -- coalesce(lc.valor_unitario, lt.valor_unitario, ''),
-       case when l.tipo_construccion = 1 then round(lc.valor_unitario * s.factor_construccion)
-            when l.tipo_terreno      = 1 then round(lt.valor_unitario * s.factor_terreno)
-            else ''
-       end as valor_unitario,
+       coalesce(a.valor_unitario, '') as valor_unitario,
        coalesce(a.avaluo, '') as avaluo,
        coalesce(ipc.factor_actualizacion, 1.0) as ipc_hasta_eac
   from avaluo30.v_proceso_export s

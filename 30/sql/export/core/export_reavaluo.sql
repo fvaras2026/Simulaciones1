@@ -13,7 +13,7 @@ select concat(
 */
 select prc.cod_comuna,
        prc.manzana,
-       prc.num_predio
+       prc.num_predio,
        rpad(substr(coalesce(trim(prc.direccion), ' '), 1, 60), 60, ' ') direccion,
        coalesce(prc.cod_destino, ' ') destino,
        coalesce(pre.cod_ubicacion, ' ') ubicacion,
@@ -55,6 +55,6 @@ select prc.cod_comuna,
  -- where sco.id = 334
  order by 1, 2, 3
   -- into outfile 'E:/Reavaluo_SNE_2023/REA_ROLCOBRO.txt' 
-  into outfile 'export/REA_ROLCOBRO.txt' 
+  into outfile 'E:/REAV_SNE_2024/core/REA_ROLCOBRO.txt' 
 fields terminated by '|' 
  lines terminated by '\n';
