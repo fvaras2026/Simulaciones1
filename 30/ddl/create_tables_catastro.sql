@@ -56,12 +56,14 @@ create table av30_catastro.linea (
     -- datos linea construccion    
     ano_construccion decimal(4,0),
     cod_clase varchar(5),     -- usado tambien por lineas de suelo
+    cod_clase_bak varchar(5), -- respaldo antes de modificacion
     calidad decimal(2,0),
     numero_piso decimal(3,0), -- parece no estar usandose
     cod_condicion varchar(5),
 
     -- datos linea suelo
     sector varchar(3),
+    sector_bak varchar(3),   -- sector antes de modificacion
     -- cod_clase varchar(5), -- definido para linea construcion
 
     -- datos linea terreno
@@ -125,7 +127,6 @@ create table av30_catastro.predio (
     cod_comuna_postal varchar(5),
     cod_postal varchar(5),
     rut_propietario varchar(20),
-    distancia_camino mediumint,
     eac_base varchar(10) not null,
     tipo varchar(5) not null, -- tipo in ('BC','PA','PL','RI','RP')) comment 'BC (bien comun), RI (rol individual, sin subdivision), RP (rol padre: rol con subdivision logica), PA (parte de una subdivision logica), PL (pozo lastrero)',
     tipo_sne varchar(5),

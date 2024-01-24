@@ -13,6 +13,7 @@ drop table if exists av30_param_suelo.valor_suelo cascade;
 create table av30_param_suelo.tipo_camino (
     codigo varchar(5) not null,
     nombre varchar(100) not null,
+    nombre2 varchar(100) not null,
     primary key (codigo)
 );
 

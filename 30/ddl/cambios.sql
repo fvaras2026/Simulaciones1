@@ -1508,3 +1508,31 @@ select d.rol,
      and cod_destino is null 
      and avaluo_desde > 0
      and avaluo_hasta is null;
+
+-- 23/01/2024
+
+update av30_catastro.linea l 
+   set l.cod_clase_bak = l.cod_clase,
+       l.cod_clase = '28'
+ where l.id_proceso  = 227
+   and l.tipo_terreno = 1
+   and l.cod_clase = '29';
+
+-- falta equivalente a update anterior, para sector 2 -> 1
+
+insert into av30_catastro.cuota (
+       id_proceso,
+       rol,
+       num_cuota,
+       neta,
+       sobretasa,
+       adicional,
+       total)
+select 227,
+       rol,
+       1,
+       round(1.018 * neta_sem),
+       round(1.018 * sobretasa_sem),
+       round(1.018 * adicional_sem),
+       round(1.018 * (coalesce(neta_sem, 0) + coalesce(sobretasa_sem, 0) + coalesce(adicional_sem, 0)))
+  from av30_stage.giro;

@@ -109,7 +109,7 @@ begin
            and pre.cod_comuna = p_cod_comuna 
       join av30_param_terreno.area_homogenea aho
             on aho.id_proceso = s.id
-           and aho.cod_comuna = p_cod_comuna 
+           and aho.cod_comuna = pre.cod_comuna 
            and aho.cod_ah = lin.cod_ah
       left join av30_simulacion.linea_factor fff
             on fff.id_proceso = s.id
@@ -183,10 +183,6 @@ begin
             on lit.id_proceso = s.id
            and lit.rol = lin.rol
            and lit.num_linea = lin.num_linea
-      join av30_param_terreno.area_homogenea aho
-            on aho.id_proceso = s.id
-           and aho.cod_comuna = pre.cod_comuna 
-           and aho.cod_ah = lin.cod_ah
 
       -- actualizacion valor a moneda EAC
       left join av30_general.cambio_moneda cam

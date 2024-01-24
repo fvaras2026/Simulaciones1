@@ -90,14 +90,12 @@ begin
        and (e.procesa_solo_sne = 0 or p.rol = sne.rol)
        -- si esta en la lista sne, debe indicar reavaluo
        and (sne.rol is null or sne.aplica_reavaluo = '1')
-       /* parametrizar!
+
+       /*
        -- para pruebas
        and p.rol in (
-           '061010066000109',
-           '101010320300062',
-           '042010045300093',
-           '011010005700039',
-           '012010028390025'
+           '082060702000003',
+           '082060702000004'
        ) */
        ;
 
@@ -148,14 +146,11 @@ begin
        -- si esta en la lista sne, debe indicar reavaluo
        and (sne.rol is null or sne.aplica_reavaluo = '1')
 
-       /* parametrizar!
+       /*
        -- para pruebas
        and p.rol in (
-           '061010066000109',
-           '101010320300062',
-           '042010045300093',
-           '011010005700039',
-           '012010028390025'
+           '082060702000003',
+           '082060702000004'
        ) */
        ;
 

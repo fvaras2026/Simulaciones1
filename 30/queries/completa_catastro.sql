@@ -12,6 +12,7 @@ update av30_stage.giro g
 delete from av30_catastro.giro where id_proceso = 212;
 delete from av30_catastro.cuota where id_proceso = 212;
 
+-- TODO generalizar IPC en giro!
 insert into av30_catastro.cuota (
        id_proceso,
        rol,
@@ -23,10 +24,10 @@ insert into av30_catastro.cuota (
 select 212,
        rol,
        1,
-       neta_sem,
-       sobretasa_sem,
-       adicional_sem,
-       coalesce(neta_sem, 0) + coalesce(sobretasa_sem, 0) + coalesce(adicional_sem, 0)
+       round(1.018 * neta_sem),
+       round(1.018 * sobretasa_sem),
+       round(1.018 * adicional_sem),
+       round(1.018 * (coalesce(neta_sem, 0) + coalesce(sobretasa_sem, 0) + coalesce(adicional_sem, 0)))
   from av30_stage.giro;
 
 -- se copian BC de catastro anterior, no venian...

@@ -160,12 +160,14 @@ begin
            lin.num_linea,
            lic.superficie,
 
-           -- avaluo
+           -- valor unitario
            lco.valor_unitario * coalesce(s.factor_construccion, 1),
 
+           -- IPC
            coalesce(cam.factor_actualizacion, 1)     -- ajuste hacia adelante
            / coalesce(camd.factor_actualizacion, 1), -- ajuste hacia atras
 
+           -- avaluo
            round(lco.valor_unitario * coalesce(s.factor_construccion, 1))
                * lic.superficie 
                * coalesce(lco.factor_comuna, 1)

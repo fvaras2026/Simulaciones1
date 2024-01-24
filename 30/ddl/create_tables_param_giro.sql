@@ -33,7 +33,8 @@ create table av30_param_giro.tasa
     avaluo_desde decimal(20,0) not null,
     avaluo_hasta decimal(20,0),
     tasa decimal(5,3) not null,
-    descripcion varchar(100),
+    avaluo_desde_anterior decimal(20,0),
+    avaluo_hasta_anterior decimal(20,0),
     unique (id_proceso, cod_comuna, cod_destino, avaluo_desde)
 );
 
