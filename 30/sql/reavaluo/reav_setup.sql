@@ -163,27 +163,11 @@ begin
     select -1,
            cod_comuna,
            cod_destino,
-           avaluo_desde,
-           avaluo_hasta,
+           avaluo_desde_anterior,
+           avaluo_hasta_anterior,
            tasa 
       from av30_param_giro.tasa
      where id_proceso = p_id_proceso_param;
-
-    -- correccion de monto exencion, TODO: generalizar!
-    update av30_param_giro.tasa
-       set avaluo_hasta = 24222145
-     where id_proceso = -1
-       and cod_comuna is null 
-       and cod_destino is null 
-       and avaluo_desde = 0
-       and avaluo_hasta > 0;
-    update av30_param_giro.tasa
-       set avaluo_desde = 24222145
-     where id_proceso = -1
-       and cod_comuna is null 
-       and cod_destino is null 
-       and avaluo_desde > 0
-       and avaluo_hasta is null;
 
     -- factor comuna
     delete
@@ -199,6 +183,23 @@ begin
            factor
       from av30_param_construccion.grupo_comunas
      where id_proceso = p_id_proceso_param;
+
+    -- valores de construccion
+    delete 
+      from av30_param_construccion.calidad
+     where id_proceso = -1;
+    insert into av30_param_construccion.calidad(
+           id_proceso,
+           cod_clase,
+           calidad,
+           valor_pesos)
+    select -1,
+           cod_clase,
+           calidad,
+           valor_pesos
+      from av30_param_construccion.calidad
+     where id_proceso = p_id_proceso_param;
+
 end;
 //
 
