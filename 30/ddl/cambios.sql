@@ -1536,3 +1536,29 @@ select 227,
        round(1.018 * adicional_sem),
        round(1.018 * (coalesce(neta_sem, 0) + coalesce(sobretasa_sem, 0) + coalesce(adicional_sem, 0)))
   from av30_stage.giro;
+
+-- 24/01/2024
+
+load data infile 'E:/REAV_SNE_2024/param/SNE_TERRENO_20241.csv'
+into table av30_stage.area_homogenea
+character set utf8
+fields terminated by ';' optionally enclosed by '"'
+lines terminated by '\n'
+ignore 1 rows
+(@eac,
+ @sepna,
+ @cod_comuna,
+ cod_ah,
+ @valor0,
+ @superficie_minima,
+ @superficie_maxima,
+ @valor1,
+ @valor,
+ @valor2
+)
+set 
+ vers = 'F',  -- final
+ cod_comuna = lpad(@cod_comuna, 5, '0'),
+ superficie_minima = cast(trim(replace(@superficie_minima, '.', '')) as unsigned),
+ superficie_maxima = cast(trim(replace(@superficie_maxima, '.', '')) as unsigned),
+ valor = cast(trim(@valor) as unsigned);
