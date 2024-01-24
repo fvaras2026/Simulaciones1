@@ -23,9 +23,9 @@ select concat(
                 else                                                              '04' -- afecto, sin alza gradual
            end,                  -- num carta
            lpad(cast(coalesce(round(sag.cuota_semestral / 2.0), 0) as char), 13, '0'),
-           lpad(' ', 25, ' '),   -- tipo camino, TODO: generalizar! (por ahora, blanco para SNE)
-           '000',                -- distancia camino, TODO: generalizar! (por ahora, 0 para SNE)
-           '0100'                -- ajuste, TODO: obtener ajuste de distancia
+           rpad(case when eac.serie = 'A' then coalesce(tc.nombre2, ' ') else ' ' end, 25, ' '),                             -- tipo camino
+           lpad(cast(case when eac.serie = 'A' then coalesce(round(prc.distancia_a_camino), 0) else 0 end as char), 3, '0'), -- distancia a camino
+           lpad(cast(round(case when eac.serie = 'A' then coalesce(fc.factor, 1) else 1 end * 100) as char), 4, '0')         -- factor distancia a camino
        ) data
   from avaluo30.v_ultima_simulacion sco
   join av30_proceso.proceso sav -- proceso avaluo
@@ -51,6 +51,12 @@ select concat(
        and cnt.cuota = 1
   left join av30_general.destino dst
         on dst.codigo = prc.cod_destino
+  left join av30_param_suelo.tipo_camino tc 
+        on tc.codigo = prc.tipo_camino 
+  left join av30_simulacion.predio_factor fc
+        on fc.id_proceso = sco.id_avaluo
+       and fc.rol = pre.rol 
+       and fc.cod_factor = 'RECAM'
   left join av30_catastro.cuota can
         on can.id_proceso = sco.id_catastro
        and can.rol = prc.rol
@@ -84,9 +90,9 @@ select concat(
            lpad(cast(round(coalesce(cam.factor_actualizacion, 1) * coalesce(ava.avaluo, 0)) as char), 15, '0'),
            '07',                 -- num carta
            lpad('0', 13, '0'),
-           lpad(' ', 25, ' '),   -- tipo camino, TODO: generalizar! (por ahora, blanco para SNE)
-           '000',                -- distancia camino, TODO: generalizar! (por ahora, 0 para SNE)
-           '0100'                -- ajuste, TODO: obtener ajuste de distancia
+           rpad(case when eac.serie = 'A' then coalesce(tc.nombre2, ' ') else ' ' end, 25, ' '),                             -- tipo camino
+           lpad(cast(case when eac.serie = 'A' then coalesce(round(prc.distancia_a_camino), 0) else 0 end as char), 3, '0'), -- distancia a camino
+           lpad(cast(round(case when eac.serie = 'A' then coalesce(fc.factor, 1) else 1 end * 100) as char), 4, '0')         -- factor distancia a camino
        ) data
   from avaluo30.v_ultima_simulacion sco
   join av30_proceso.proceso sav -- proceso avaluo
@@ -107,6 +113,12 @@ select concat(
         on cmn.codigo = par.cod_comuna
   left join av30_general.destino dst
         on dst.codigo = par.cod_destino
+  left join av30_param_suelo.tipo_camino tc 
+        on tc.codigo = prc.tipo_camino 
+  left join av30_simulacion.predio_factor fc
+        on fc.id_proceso = sco.id_avaluo
+       and fc.rol = prc.rol 
+       and fc.cod_factor = 'RECAM'
   left join av30_general.cambio_moneda cam -- cambio moneda desde eac destino a moneda actual
         on cam.moneda1 = eac.moneda
        and cam.moneda2 = sav.moneda_simulacion
@@ -129,9 +141,9 @@ select concat(
            lpad(cast(round(coalesce(cam.factor_actualizacion, 1) * coalesce(ava.avaluo, 0)) as char), 15, '0'),
            '07',                 -- num carta
            lpad('0', 13, '0'),
-           lpad(' ', 25, ' '),   -- tipo camino, TODO: generalizar! (por ahora, blanco para SNE)
-           '000',                -- distancia camino, TODO: generalizar! (por ahora, 0 para SNE)
-           '0100'                -- ajuste, TODO: obtener ajuste de distancia
+           rpad(case when eac.serie = 'A' then coalesce(tc.nombre2, ' ') else ' ' end, 25, ' '),                             -- tipo camino
+           lpad(cast(case when eac.serie = 'A' then coalesce(round(prc.distancia_a_camino), 0) else 0 end as char), 3, '0'), -- distancia a camino
+           lpad(cast(round(case when eac.serie = 'A' then coalesce(fc.factor, 1) else 1 end * 100) as char), 4, '0')         -- factor distancia a camino
        ) data
   from avaluo30.v_ultima_simulacion sco
   join av30_proceso.proceso sav -- proceso avaluo
@@ -148,6 +160,12 @@ select concat(
         on cmn.codigo = prc.cod_comuna
   left join av30_general.destino dst
         on dst.codigo = prc.cod_destino
+  left join av30_param_suelo.tipo_camino tc 
+        on tc.codigo = prc.tipo_camino 
+  left join av30_simulacion.predio_factor fc
+        on fc.id_proceso = sco.id_avaluo
+       and fc.rol = prc.rol 
+       and fc.cod_factor = 'RECAM'
   left join av30_general.cambio_moneda cam -- cambio moneda desde eac destino a moneda actual
         on cam.moneda1 = eac.moneda
        and cam.moneda2 = sav.moneda_simulacion

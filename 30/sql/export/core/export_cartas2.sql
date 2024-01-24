@@ -6,17 +6,17 @@ select concat(
            lpad(cast(round(coalesce(cam.factor_actualizacion, 1) * coalesce(ava.avaluo_bienes_comunes, 0)) as char), 15, '0'),
            lpad(cast(round(coalesce(cam.factor_actualizacion, 1) * coalesce(ave.avaluo_exento, 0)) as char), 15, '0'),
            lpad(cast(round(coalesce(cam.factor_actualizacion, 1) * (coalesce(ava.avaluo, 0) - coalesce(ave.avaluo_exento, 0))) as char), 15, '0'),
-           lpad(cast((100 * coalesce(prc.superficie_terreno, 0)) as char), 12, '0'),
-           lpad(cast((100 * coalesce(prc.superficie_construccion, 0)) as char), 12, '0'),
-           lpad(cast((100 * coalesce(prc.volumen_construccion, 0)) as char), 12, '0'),
-           rpad(substr(prc.direccion, 1, 40), 40, ' '),
+           lpad(cast(round(100 * coalesce(prc.superficie_terreno, 0)) as char), 12, '0'),
+           lpad(cast(round(100 * coalesce(prc.superficie_construccion, 0)) as char), 12, '0'),
+           lpad(cast(round(100 * coalesce(prc.volumen_construccion, 0)) as char), 12, '0'),
+           rpad(substr(coalesce(prc.direccion, ' '), 1, 40), 40, ' '),
            lpad(cast(round(coalesce(cam.factor_actualizacion, 1) *
                            -- case when pre.es_futuro = 0 then prc.avaluo else 0 end) as char), 15, '0'),
                            case when prc.ano_vigencia_desde <= eac.ano then prc.avaluo else 0 end) as char), 15, '0'),
            lpad(cast(coalesce(round(can.total / 2.0), 0) as char), 13, '0'), -- TODO: confirmar y generalizar!
-           case when prc.tipo_sne = 'PA' then '2' -- propiedad abandonada
-                when prc.tipo_sne = 'PL' then '3' -- pozo lastrero
-                else                          '1' -- SNE
+           case when coalesce(prc.tipo_sne, '_') = 'PA' then '2' -- propiedad abandonada
+                when coalesce(prc.tipo_sne, '_') = 'PL' then '3' -- pozo lastrero
+                else                                         '1' -- SNE
            end 
        ) data
   from avaluo30.v_ultima_simulacion sco
@@ -63,17 +63,17 @@ select concat(
            lpad(cast(round(coalesce(cam.factor_actualizacion, 1) * coalesce(ava.avaluo_bienes_comunes, 0)) as char), 15, '0'),
            lpad(cast(round(coalesce(cam.factor_actualizacion, 1) * coalesce(ave.avaluo_exento, 0)) as char), 15, '0'),
            lpad(cast(round(coalesce(cam.factor_actualizacion, 1) * (coalesce(ava.avaluo, 0) - coalesce(ave.avaluo_exento, 0))) as char), 15, '0'),
-           lpad(cast((100 * coalesce(par.superficie_terreno, 0)) as char), 12, '0'),
-           lpad(cast((100 * coalesce(par.superficie_construccion, 0)) as char), 12, '0'),
-           lpad(cast((100 * coalesce(par.volumen_construccion, 0)) as char), 12, '0'),
-           rpad(substr(prc.direccion, 1, 40), 40, ' '),
+           lpad(cast(round(100 * coalesce(par.superficie_terreno, 0)) as char), 12, '0'),
+           lpad(cast(round(100 * coalesce(par.superficie_construccion, 0)) as char), 12, '0'),
+           lpad(cast(round(100 * coalesce(par.volumen_construccion, 0)) as char), 12, '0'),
+           rpad(substr(coalesce(prc.direccion, ' '), 1, 40), 40, ' '),
            lpad(cast(round(coalesce(cam.factor_actualizacion, 1) *
                            -- case when pre.es_futuro = 0 then par.avaluo else 0 end) as char), 15, '0'),
                            case when par.ano_vigencia_desde <= eac.ano then par.avaluo else 0 end) as char), 15, '0'),
            lpad('0', 13, '0'), -- cuota 2 vigente
-           case when par.tipo_sne = 'PA' then '2' -- propiedad abandonada
-                when par.tipo_sne = 'PL' then '3' -- pozo lastrero
-                else                          '1' -- SNE
+           case when coalesce(prc.tipo_sne, '_') = 'PA' then '2' -- propiedad abandonada
+                when coalesce(prc.tipo_sne, '_') = 'PL' then '3' -- pozo lastrero
+                else                                         '1' -- SNE
            end 
        ) data
   from avaluo30.v_ultima_simulacion sco
@@ -110,14 +110,14 @@ select concat(
            lpad('0', 15, '0'), -- avaluo bienes comunes
            lpad(cast(round(coalesce(cam.factor_actualizacion, 1) * coalesce(ave.avaluo_exento, 0)) as char), 15, '0'),
            lpad(cast(round(coalesce(cam.factor_actualizacion, 1) * (coalesce(ava.avaluo, 0) - coalesce(ave.avaluo_exento, 0))) as char), 15, '0'),
-           lpad(cast((100 * coalesce(prc.superficie_terreno, 0)) as char), 12, '0'),
-           lpad(cast((100 * coalesce(prc.superficie_construccion, 0)) as char), 12, '0'),
-           lpad(cast((100 * coalesce(prc.volumen_construccion, 0)) as char), 12, '0'),
+           lpad(cast(round(100 * coalesce(prc.superficie_terreno, 0)) as char), 12, '0'),
+           lpad(cast(round(100 * coalesce(prc.superficie_construccion, 0)) as char), 12, '0'),
+           lpad(cast(round(100 * coalesce(prc.volumen_construccion, 0)) as char), 12, '0'),
            rpad(substr(coalesce(prc.direccion, ' '), 1, 40), 40, ' '),
            lpad(cast(round(coalesce(cam.factor_actualizacion, 1) * coalesce(prc.avaluo, 0)) as char), 15, '0'),
            lpad('0', 13, '0'), -- cuota 2 vigente
-           case when coalesce(prc.tipo_sne, ' ') = 'PA' then '2' -- propiedad abandonada
-                when coalesce(prc.tipo_sne, ' ') = 'PL' then '3' -- pozo lastrero
+           case when coalesce(prc.tipo_sne, '_') = 'PA' then '2' -- propiedad abandonada
+                when coalesce(prc.tipo_sne, '_') = 'PL' then '3' -- pozo lastrero
                 else                                         '1' -- SNE
            end 
        ) data

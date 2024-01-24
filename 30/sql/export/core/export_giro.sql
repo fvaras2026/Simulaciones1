@@ -1,12 +1,14 @@
-select cnt.rol,
-       case when cnt.cuota = 1 then '010' else '011' end as correl,
-       cast(cnt.cuota as char) as orden_rol,
-       case when cnt.cuota = 1 then '1 y 2' else '3 y 4' end as glosa,
-       eac.ano,
-       lpad(cast(coalesce(round(cnt.neta      / 2.0), 0) as char), 13, '0') as neta,
-       lpad(cast(coalesce(round(cnt.adicional / 2.0), 0) as char), 13, '0') as sobretasa_bfiscal,
-       lpad(cast(coalesce(round(cnt.sobretasa / 2.0), 0) as char), 13, '0') as sobretasa,
-       lpad(cast(round(cnt.total              / 2.0)     as char), 13, '0') as cuota
+select concat(
+         cnt.rol,
+         case when cnt.cuota = 1 then '010' else '011' end,     -- correl
+         cast(cnt.cuota as char),                               -- orden_rol
+         case when cnt.cuota = 1 then '1 Y 2' else '3 Y 4' end, -- glosa
+         eac.ano,
+         lpad(cast(coalesce(round(cnt.neta      / 2.0), 0) as char), 13, '0'), -- neta
+         lpad(cast(coalesce(round(cnt.adicional / 2.0), 0) as char), 13, '0'), -- sobretasa bfiscal
+         lpad(cast(coalesce(round(cnt.sobretasa / 2.0), 0) as char), 13, '0'), -- sobretasa
+         lpad(cast(round(cnt.total              / 2.0)     as char), 13, '0')  -- cuota
+       )
   from avaluo30.v_ultima_simulacion sco
   join av30_proceso.proceso sav -- proceso avaluo
         on sav.id = coalesce(sco.id_avaluo, sco.id)
