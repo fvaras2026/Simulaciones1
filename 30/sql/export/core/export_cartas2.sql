@@ -1,4 +1,4 @@
--- parte 1: predios independientes, predios padres (join contribucion)
+-- parte 1: predios independientes, predios padres
 select concat(
            prc.rol,
            lpad(cast(round(coalesce(cam.factor_actualizacion, 1) * coalesce(ava.avaluo_partes_terreno, ava.avaluo_terreno, 0)) as char), 15, '0'),
@@ -27,6 +27,7 @@ select concat(
         on eac.eac = sav.eac
   join av30_catastro.predio prc -- predio anterior (catastro)
         on prc.id_proceso = sco.id_catastro
+       and prc.tipo in ('RI', 'RP') 
        -- and prc.ano_vigencia_desde < eac.ano
        -- para filtrar por comuna
        -- and prc.cod_comuna = '01101'
@@ -96,7 +97,7 @@ select concat(
   join av30_simulacion.predio_avaluo ava
         on ava.id_proceso = sav.id
        and ava.rol = prc.rol
-  join av30_simulacion.predio_avaluo_exento ave
+  left join av30_simulacion.predio_avaluo_exento ave
         on ave.id_proceso = sav.id
        and ave.rol = prc.rol
   join avaluo20.comuna cmn
@@ -154,5 +155,5 @@ select concat(
        and cam.moneda2 = sav.moneda_simulacion
  order by 1
   into outfile 'E:/REAV_SNE_2024/core/BRTMPCARE2.txt' 
-fields terminated by ';' 
+fields terminated by '|' 
  lines terminated by '\n';
