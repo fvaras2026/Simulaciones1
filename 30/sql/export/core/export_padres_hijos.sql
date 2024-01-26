@@ -53,5 +53,5 @@ select prc.rol_padre,
        prc.rol) data
  -- where sco.id = 334
   into outfile 'E:/REAV_SNE_2024/core/BRTMPCARPH.txt' 
-fields terminated by ';' 
+fields terminated by '|' 
  lines terminated by '\n';

@@ -2,7 +2,7 @@ select concat(
          cnt.rol,
          case when cnt.cuota = 1 then '010' else '011' end,     -- correl
          cast(cnt.cuota as char),                               -- orden_rol
-         case when cnt.cuota = 1 then '1 Y 2' else '3 Y 4' end, -- glosa
+         case when cnt.cuota = 1 then '1 Y 2' else '3 Y 4' end, -- glosa (TODO: generalizar para casos con mas cuotas)
          eac.ano,
          lpad(cast(coalesce(round(cnt.neta      / 2.0), 0) as char), 13, '0'), -- neta
          lpad(cast(coalesce(round(cnt.adicional / 2.0), 0) as char), 13, '0'), -- sobretasa bfiscal
@@ -19,8 +19,7 @@ select concat(
   left join av30_simulacion.cuota_semestral cnt
         on cnt.id_proceso = sav.id
        and cnt.rol = prc.rol
-       and cnt.cuota in (1, 2)
-       and cnt.total > 0
+       and cnt.cuota in (1, 2) -- revisar si hay tope, en procesos con mas de 2 cuota semestrales
        -- para filtrar por comuna
        -- and cnt.cod_comuna = '01101'
 /*
@@ -35,12 +34,11 @@ tipo carta:
            end
 para tipos de carta 4 y 6, solo se despliega linea correspondiente a cuotas 1 y 2
 */
- where eac.ano is null 
-    or prc.ano_vigencia_desde is null
-    or cnt.total > 0                                                       -- cartas 1, 2 y 3 (afectos)
-    or (prc.ano_vigencia_desde <= eac.ano and cnt.alza_gradual_aplica = 1) -- carta 5
+ where cnt.cuota = 1
+    or (coalesce(prc.ano_vigencia_desde, 0) <= coalesce(eac.ano, 3000) and 
+        cnt.alza_gradual_aplica = 1) -- cuotas 2 en adelante, solo se exportan cuando hay alza gradual
  order by 1
  -- where sco.id = 334
   into outfile 'E:/REAV_SNE_2024/core/BRTMPCARCO.txt' 
-fields terminated by ';' 
+fields terminated by '|' 
  lines terminated by '\n';

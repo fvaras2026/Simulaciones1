@@ -33,5 +33,5 @@ select bc.id_proceso,
  -- where sco.id = 334
  order by 1
   into outfile 'E:/REAV_SNE_2024/core/BRTMPCARBC.txt' 
-fields terminated by ';' 
+fields terminated by '|' 
  lines terminated by '\n';

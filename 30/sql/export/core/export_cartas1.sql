@@ -71,6 +71,7 @@ select concat(
  -- where pre.ano_vigencia_desde < eac.ano -- no futuro
  --    or cnt.es_afecto = 0                -- exento
  --    or cnt.tiene_sobretasa              -- con sobretasa
+/* 
  union all
 -- parte 2: predios hijos
 select concat(
@@ -169,8 +170,9 @@ select concat(
   left join av30_general.cambio_moneda cam -- cambio moneda desde eac destino a moneda actual
         on cam.moneda1 = eac.moneda
        and cam.moneda2 = sav.moneda_simulacion
+*/
   order by 1
   into outfile 'E:/REAV_SNE_2024/core/BRTMPCARE1.txt' 
   -- into outfile 'export/BRTMPCARE1.txt' 
-fields terminated by ';' 
+fields terminated by '|' 
  lines terminated by '\n';

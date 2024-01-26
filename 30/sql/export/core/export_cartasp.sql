@@ -234,5 +234,5 @@ select concat(
  --    or cnt.tiene_sobretasa              -- con sobretasa
  order by prc.rol_actual
   into outfile 'E:/REAV_SNE_2024/core/cartas_print.txt' 
-fields terminated by ';' 
+fields terminated by '|' 
  lines terminated by '\n';

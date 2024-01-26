@@ -32,5 +32,5 @@ select concat(
  -- where sco.id = 334
   -- into outfile 'export/BRTMPCARLT.txt' 
   into outfile 'E:/REAV_SNE_2024/core/BRTMPCARLT.txt' 
-fields terminated by ';' 
+fields terminated by '|' 
  lines terminated by '\n';

@@ -48,5 +48,5 @@ select concat(
  -- where sco.id = 334
   -- into outfile 'E:/Reavaluo_SNE_2023/BRTMPCARLC.txt' 
   into outfile 'E:/REAV_SNE_2024/core/BRTMPCARLC.txt' 
-fields terminated by ';' 
+fields terminated by '|' 
  lines terminated by '\n';
