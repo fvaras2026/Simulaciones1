@@ -1,63 +1,66 @@
 select concat(
-           pre.rol,
-           coalesce(pre.eac_base, '  '),
-           case when lin.tipo_terreno = 1 then 'T'
-                when lin.tipo_construccion = 1 then 'C'
+           p.rol,
+           eac.eac_negocio,
+           case when l.tipo_terreno = 1 then 'T'
+                when l.tipo_construccion = 1 then 'C'
                 else ' '
            end,
-           lpad(lin.num_linea, 4, '0'),
-           lpad(coalesce(lin.avaluo, 0), 15, 0),
-           case when lin.tipo_construccion = 1 
-               then lpad(cast(round(coalesce(lin.factor_depreciacion, 1) * 1000) as char), 4, '0')
-               else '0000'
+           lpad(l.num_linea, 4, '0'),
+           lpad(coalesce(a.avaluo, 0), 15, 0),
+           lpad(cast(case when l.tipo_construccion = 1 then round(coalesce(lc.factor_depreciacion, 1) * 1000) else 0 end as char), 4, '0'),
+           case when eac.serie = 'A' 
+               then concat(
+                        lpad(coalesce(l.sector, '0'), 2, '0'),
+                        rpad(case when l.tipo_terreno = 1 then coalesce(l.cod_clase, ' ') else ' ' end, 3, ' ')
+                    )
+               else ''
            end,
-           case when lin.tipo_terreno = 1 
-               then lpad(cast(round(coalesce(lin.factor_guia_terreno, 1) * 100) as char), 4, '0')
-               else '0000'
-           end,
-           case when lin.tipo_terreno = 1 
-               then lpad(cast(round(coalesce(lin.factor_corrector_terreno, 1) * 100) as char), 4, '0')
-               else '0000'
-           end,
-           coalesce(lin.cod_ah, '000000'),
-           case when lin.tipo_terreno = 1 
-               then lpad(cast(round(coalesce(lin.factor_superficie, 1) * 100) as char), 3, '0')
-               else '000'
-           end, 
-           case when lin.tipo_terreno = 1 
-               then lpad(cast(round(coalesce(lin.factor_frente_fondo, 1) * 100) as char), 3, '0')
-               else '000'
-           end, 
-           case when lin.tipo_terreno = 1 
-               then lpad(cast(round(coalesce(lin.factor_altura, 1) * 100) as char), 3, '0')
-               else '000'
-           end, 
-           case when lin.tipo_terreno = 1 
-               then lpad(cast(round(coalesce(lin.factor_excepcion, 1) * 100) as char), 3, '0')
-               else '000'
-           end, 
-           case when lin.tipo_terreno = 1 
-               then lpad(coalesce(lin.cod_excepcion, '0'), 2, '0')
-               else '00'
-           end,
-           case when lin.tipo_terreno = 1 
-               then lpad(cast(round(coalesce(lin.frente, 0) * 100) as char), 6, '0')
-               else '000000'
+           case when eac.serie = 'N'
+               then concat(
+                        lpad(cast(case when l.tipo_terreno = 1 then round(coalesce(lt.factor_guia_terreno, 1) * 100) else 0 end as char), 4, '0'),
+                        lpad(cast(case when l.tipo_terreno = 1 then round(coalesce(lt.factor_corrector_terreno, 1) * 100) else 0 end as char), 4, '0'),
+                        lpad(coalesce(ls.cod_ah, ' '), 6, ' '),
+                        lpad(cast(case when l.tipo_terreno = 1 then round(coalesce(lt.factor_superficie, 1) * 100) else 0 end as char), 3, '0'),
+                        case when l.tipo_terreno = 1 then '100' else '000' end, -- factor frente fondo
+                        lpad(cast(case when l.tipo_terreno = 1 then round(coalesce(lt.factor_altura, 1) * 100) else 0 end as char), 3, '0'),
+                        lpad(cast(case when l.tipo_terreno = 1 then round(coalesce(lt.factor_excepcion, 1) * 100) else 0 end as char), 3, '0'),
+                        lpad(coalesce(ls.cod_excepcion, '0'), 2, '0'),
+                        lpad(cast(case when l.tipo_terreno = 1 then round(coalesce(l.frente, 0) * 100) else 0 end as char), 6, '0')
+                    )
+               else ''
            end
-       ) 
-  from avaluo20.v_ultima_simulacion sco
-  join avaluo20.proceso s -- proceso avaluo
-        on s.id = coalesce(sco.id_proceso_avaluo, sco.id)
-  join avaluo20.predio pre
-        on pre.id_proceso = s.id
-  join avaluo20.linea lin
-        on lin.id_proceso = pre.id_proceso
-       and lin.rol = pre.rol
- -- where sco.id = 334
- -- where lin.tipo_construccion = 1
+       )
+  from avaluo30.v_ultima_simulacion s
+  join av30_proceso.eac eac 
+        on eac.eac = s.eac
+  join av30_catastro.predio p
+        on p.id_proceso = s.id_catastro 
+  join av30_catastro.linea l
+        on l.id_proceso = s.id_catastro 
+       and l.rol = p.rol
+  join av30_simulacion.linea ls
+        on ls.id_proceso = s.id_avaluo 
+       and ls.rol = p.rol
+       and ls.tipo = l.tipo
+       and ls.num_linea = l.num_linea
+  join av30_simulacion.linea_avaluo a
+        on a.id_proceso = s.id_avaluo 
+       and a.rol = p.rol
+       and a.tipo = l.tipo 
+       and a.num_linea = l.num_linea
+  left join av30_simulacion.linea_construccion lc 
+        on l.tipo_construccion = 1
+       and lc.id_proceso = s.id_avaluo 
+       and lc.rol = p.rol
+       and lc.num_linea = l.num_linea
+  left join av30_simulacion.linea_terreno lt
+        on l.tipo_terreno = 1
+       and lt.id_proceso = s.id_avaluo 
+       and lt.rol = p.rol
+       and lt.num_linea = l.num_linea
  order by 1
  -- limit 10 
   -- into outfile 'E:/Reavaluo_SNE_2023/simlinpre.txt' 
-  into outfile 'export/simlinpre.txt' 
+  into outfile 'E:/Reavaluo_SNE_2023/REAV_AGRICOLA_2024/sim/simlinpre.txt' 
 fields terminated by '|' 
  lines terminated by '\n';
