@@ -113,3 +113,28 @@ create table av30_general.tipo_camino (
     nombre varchar(100) not null,
     primary key (codigo)
 );
+
+create table av30_general.tipo_carta (
+    serie varchar(1) not null,
+    es_futuro decimal(1,0) not null,
+    es_afecto_simulacion decimal(1,0) not null,
+    es_afecto_vigente decimal(1,0),
+    alza_gradual_simulacion decimal(1,0),
+    tipo_carta varchar(2) not null,
+    unique (serie, es_futuro, es_afecto_vigente, es_afecto_simulacion, alza_gradual_simulacion)
+);
+
+insert into av30_general.tipo_carta(serie, es_futuro, es_afecto_vigente, es_afecto_simulacion,                          tipo_carta) values('N', 0, 0, 0,    '01');
+insert into av30_general.tipo_carta(serie, es_futuro, es_afecto_vigente, es_afecto_simulacion,                          tipo_carta) values('N', 0, 1, 0,    '02');
+insert into av30_general.tipo_carta(serie, es_futuro,                    es_afecto_simulacion,                          tipo_carta) values('N', 1,    0,    '03');
+insert into av30_general.tipo_carta(serie, es_futuro,                    es_afecto_simulacion, alza_gradual_simulacion, tipo_carta) values('N', 0,    1, 0, '04');
+insert into av30_general.tipo_carta(serie, es_futuro,                    es_afecto_simulacion, alza_gradual_simulacion, tipo_carta) values('N', 0,    1, 1, '05');
+insert into av30_general.tipo_carta(serie, es_futuro,                    es_afecto_simulacion,                          tipo_carta) values('N', 1,    1,    '06');
+
+insert into av30_general.tipo_carta(serie, es_futuro,                    es_afecto_simulacion,                          tipo_carta) values('A', 0,    0,    '01');
+insert into av30_general.tipo_carta(serie, es_futuro, es_afecto_vigente, es_afecto_simulacion, alza_gradual_simulacion, tipo_carta) values('A', 0, 0, 1, 0, '02');
+insert into av30_general.tipo_carta(serie, es_futuro, es_afecto_vigente, es_afecto_simulacion, alza_gradual_simulacion, tipo_carta) values('A', 0, 0, 1, 1, '03');
+insert into av30_general.tipo_carta(serie, es_futuro, es_afecto_vigente, es_afecto_simulacion, alza_gradual_simulacion, tipo_carta) values('A', 0, 1, 1, 0, '04');
+insert into av30_general.tipo_carta(serie, es_futuro, es_afecto_vigente, es_afecto_simulacion, alza_gradual_simulacion, tipo_carta) values('A', 0, 1, 1, 1, '05');
+insert into av30_general.tipo_carta(serie, es_futuro,                    es_afecto_simulacion,                          tipo_carta) values('A', 1,    0,    '06');
+insert into av30_general.tipo_carta(serie, es_futuro,                    es_afecto_simulacion,                          tipo_carta) values('A', 1,    1,    '07');

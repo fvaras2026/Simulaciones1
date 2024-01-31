@@ -125,3 +125,10 @@ create table av30_simulacion.cuota_semestral (
 );
 
 alter table av30_simulacion.cuota_semestral add index idx_cuo_tot(id_proceso, total);
+
+create table av30_simulacion.carta(
+    id_proceso mediumint not null,
+    rol varchar(15) not null,
+    tipo_carta varchar(2) not null,
+    primary key (id_proceso, rol)
+);
