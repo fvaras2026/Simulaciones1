@@ -376,3 +376,45 @@ update av30_catastro.linea l
  where l.id_proceso = 184
    and l.rol in ('043030027000551', '063020031200013')
    and l.tipo_terreno = 1;
+
+-- 30/01/2024:
+
+-- correccion catastro agricola
+
+update av30_catastro.linea
+   set sector = '1'
+ where id_proceso = 227
+   and rol in (-- '071080063300079',
+               '073100026200029',
+               -- '084090264100037',
+               '103030115300291'
+               '103040125600219',
+               '103040125600220',
+               '104040017200338',
+               '104060121500130')
+   and tipo_terreno = 1
+   and num_linea = 1;
+
+update av30_catastro.linea
+   set cod_clase = '6'
+ where id_proceso = 227
+   and rol in ('073100026200029',
+               '103030115300291')
+   and tipo_terreno = 1
+   and num_linea = 1;
+
+update av30_catastro.linea
+   set cod_clase = '3'
+ where id_proceso = 227
+   and rol in ('103040125600219',
+               '103040125600220')
+   and tipo_terreno = 1
+   and num_linea = 1;
+
+update av30_catastro.linea
+   set cod_clase = '4'
+ where id_proceso = 227
+   and rol in ('104040017200338',
+               '104060121500130')
+   and tipo_terreno = 1
+   and num_linea = 1;
