@@ -65,9 +65,9 @@ select p.cod_comuna,
        -- esta columna es el avaluo exento ajustado, evalua si la exencion sigye siendo valida para esta simulacion, 
        -- de lo contrario la descarta y usa la de destino, u otra mejor si hubiese
        case when p.ano_vigencia_desde >= eac.ano then 0 else coalesce(cb.avaluo_exento_anterior, 0) end as avaluo_afecto_vig_ajust,
-       case when p.ano_vigencia_desde >= eac.ano then 0 else coalesce(cb.avaluo, 0) end as avaluo_sim,
-       case when p.ano_vigencia_desde >= eac.ano then 0 else coalesce(cb.avaluo_exento, 0) end as avaluo_exento_sim,
-       case when p.ano_vigencia_desde >= eac.ano then 0 else coalesce(cb.avaluo, 0) - coalesce(cb.avaluo_exento, 0) end as avaluo_afecto_sim,
+       coalesce(cb.avaluo, 0) as avaluo_sim,
+       coalesce(cb.avaluo_exento, 0) as avaluo_exento_sim,
+       coalesce(cb.avaluo, 0) - coalesce(cb.avaluo_exento, 0) as avaluo_afecto_sim,
        -- TODO: revisar, falta IPC, supongo que deberia agregarse!
        case when p.ano_vigencia_desde >= eac.ano then 0 else coalesce(c.neta, 0) end as cuota_neta_vig,
        case when p.ano_vigencia_desde >= eac.ano then 0 else coalesce(c.adicional, 0) end as cuota_adicional_vig,
@@ -86,18 +86,18 @@ select p.cod_comuna,
            then '0' 
            else '1' -- TODO: recuperar concepto!
        end as concepto_vig,
-       case when p.ano_vigencia_desde >= eac.ano then 0 else coalesce(cs1.neta, 0) end as neta1,
-       case when p.ano_vigencia_desde >= eac.ano then 0 else coalesce(cs1.adicional, 0) end as adicional1,
-       case when p.ano_vigencia_desde >= eac.ano then 0 else coalesce(cs1.sobretasa, 0) end as sobretasa1,
-       case when p.ano_vigencia_desde >= eac.ano then 0 else coalesce(sag.cuota_semestral, 0) end as sin_alza_gradual1,
-       case when p.ano_vigencia_desde >= eac.ano then 0 else coalesce(cs1.total, 0) end as cuota1,
-       case when p.ano_vigencia_desde >= eac.ano then 0 else coalesce(cs1.concepto, 0) end as concepto1,
-       case when p.ano_vigencia_desde >= eac.ano then 0 else coalesce(cs2.neta, 0) end as neta2,
-       case when p.ano_vigencia_desde >= eac.ano then 0 else coalesce(cs2.adicional, 0) end as adicional2,
-       case when p.ano_vigencia_desde >= eac.ano then 0 else coalesce(cs2.sobretasa, 0) end as sobretasa2,
-       case when p.ano_vigencia_desde >= eac.ano then 0 else coalesce(sag.cuota_semestral, 0) end as sin_alza_gradual2,
-       case when p.ano_vigencia_desde >= eac.ano then 0 else coalesce(cs2.total, 0) end as cuota2,
-       case when p.ano_vigencia_desde >= eac.ano then 0 else coalesce(cs2.concepto, 0) end as concepto2,
+       coalesce(cs1.neta, 0) as neta1,
+       coalesce(cs1.adicional, 0) as adicional1,
+       coalesce(cs1.sobretasa, 0) as sobretasa1,
+       coalesce(sag.cuota_semestral, 0) as sin_alza_gradual1,
+       coalesce(cs1.total, 0) as cuota1,
+       coalesce(cs1.concepto, 0) as concepto1,
+       coalesce(cs2.neta, 0) as neta2,
+       coalesce(cs2.adicional, 0) as adicional2,
+       coalesce(cs2.sobretasa, 0) as sobretasa2,
+       coalesce(sag.cuota_semestral, 0) as sin_alza_gradual2,
+       coalesce(cs2.total, 0) as cuota2,
+       coalesce(cs2.concepto, 0) as concepto2,
        coalesce(p.cod_destino, ' ') destino,
        coalesce(ps.cod_ubicacion, p.cod_ubicacion, ' ') ubicacion,
        coalesce(pef.ano_exencion, ' ') ano_exencion,
@@ -109,7 +109,7 @@ select p.cod_comuna,
        coalesce(pse.cod_ah, ' ') area_homogenea,
        case when p.tiene_bien_comun = 1 then 'S' else 'N' end tiene_bien_comun,
        case when p.tipo = 'RP' then 'S' else 'N' end es_padre,       
-       ' ' as tipo_carta,
+       coalesce(car.tipo_carta, '') tipo_carta,
        p.eac_base eac_origen,
        coalesce(pe.cod_ah, '') area_homogenea_vig,
        coalesce(cs1.total, 0) as contrib_con_bam,
@@ -145,6 +145,9 @@ select p.cod_comuna,
   left join av30_catastro_ext.predio pe -- predio catastro
         on pe.id_proceso = s.id_catastro
        and pe.rol = p.rol
+  left join av30_simulacion.carta car
+        on car.id_proceso = s.id
+       and car.rol = p.rol
   left join av30_general.rol_cambio_comuna rcc 
         on rcc.rol_cnp = p.rol
   left join av30_catastro.cuota c -- cuota
