@@ -243,3 +243,9 @@ create table av30_catastro.cuota_sag (
     cuota_sin_alza_gradual decimal(20,0),
     primary key (id_proceso, rol)
 );
+
+create table av30_catastro.direccion (
+    rol varchar(15) not null, -- rol cnp
+    direccion varchar(100),
+    primary key (rol)
+);
