@@ -1,35 +1,32 @@
 select concat(
-         prc.rol,
-         case when coalesce(cnt.cuota, 1) = 1 then '010' else '011' end,     -- correl
-         cast(coalesce(cnt.cuota, 1) as char),                               -- orden_rol
-         case when coalesce(cnt.cuota, 1) = 1 then '1 Y 2' else '3 Y 4' end, -- glosa (TODO: generalizar para casos con mas cuotas)
-         eac.ano,
-         lpad(cast(coalesce(round(cnt.neta      / 2.0), 0) as char), 13, '0'), -- neta
-         lpad(cast(coalesce(round(cnt.adicional / 2.0), 0) as char), 13, '0'), -- sobretasa bfiscal
-         lpad(cast(coalesce(round(cnt.sobretasa / 2.0), 0) as char), 13, '0'), -- sobretasa
-         lpad(cast(coalesce(round(cnt.total     / 2.0), 0) as char), 13, '0')  -- cuota
+         p.rol,
+         lpad(cast(coalesce(cs.cuota, 1) + 9 as char), 3, '0'),                   -- correl
+         cast(coalesce(cs.cuota, 1) as char),                                     -- orden_rol
+         case when coalesce(cs.cuota, 1) mod 2 = 1 then '1 Y 2' else '3 Y 4' end, -- glosa
+         eac.ano + floor((coalesce(cs.cuota, 1) - 1) / 2),                        -- ano cuota
+         lpad(cast(coalesce(round(cs.neta      / 2.0), 0) as char), 13, '0'),     -- neta
+         lpad(cast(coalesce(round(cs.adicional / 2.0), 0) as char), 13, '0'),     -- sobretasa bfiscal
+         lpad(cast(coalesce(round(cs.sobretasa / 2.0), 0) as char), 13, '0'),     -- sobretasa
+         lpad(cast(coalesce(round(cs.total     / 2.0), 0) as char), 13, '0')      -- cuota
        )
-  from avaluo30.v_ultima_simulacion sco
-  join av30_proceso.proceso sav -- proceso avaluo
-        on sav.id = coalesce(sco.id_avaluo, sco.id)
+  from avaluo30.v_ultima_simulacion s
   join av30_proceso.eac 
-        on eac.eac = sav.eac
-  join av30_catastro.predio prc
-        on prc.id_proceso = sav.id_catastro
-  left join av30_simulacion.cuota_semestral cnt
-        on cnt.id_proceso = sav.id
-       and cnt.rol = prc.rol
-       and cnt.cuota in (1, 2) -- revisar si hay tope, en procesos con mas de 2 cuota semestrales
+        on eac.eac = s.eac
+  join av30_catastro.predio p
+        on p.id_proceso = s.id_catastro
+  left join av30_simulacion.cuota_semestral cs1 -- cuota 1, para tomar de aca la indicacion de alza gradual
+        on cs1.id_proceso = s.id
+       and cs1.rol = p.rol
+       and cs1.cuota = 1
+  left join av30_simulacion.cuota_semestral cs
+        on cs.id_proceso = s.id
+       and cs.rol = p.rol
+       and (cs.cuota = 1 or
+            (coalesce(p.ano_vigencia_desde, 0) <= coalesce(eac.ano, 3000) and cs1.alza_gradual_aplica = 1) -- cuotas 2 en adelante, solo se exportan cuando hay alza gradual
+           ) 
        -- para filtrar por comuna
-       -- and cnt.cod_comuna = '01101'
-  left join av30_simulacion.cuota_semestral cn0 -- cuota 1, para tomar de aca la indicacion de alza gradual
-        on cn0.id_proceso = sav.id
-       and cn0.rol = prc.rol
-       and cn0.cuota = 1
- where coalesce(cnt.cuota, 1) = 1
-    or (coalesce(prc.ano_vigencia_desde, 0) <= coalesce(eac.ano, 3000) and 
-        cn0.alza_gradual_aplica = 1) -- cuotas 2 en adelante, solo se exportan cuando hay alza gradual
- order by 1
+       -- and cs.cod_comuna = '01101'
+ order by p.rol, cs.cuota
  -- where sco.id = 334
   into outfile 'E:/REAV_SNE_2024/core/BRTMPCARCO.txt' 
 fields terminated by '|' 
