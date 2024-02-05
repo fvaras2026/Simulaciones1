@@ -9,12 +9,13 @@ select concat(
            lpad(cast(round(100 * coalesce(prc.superficie_terreno, 0)) as char), 12, '0'),
            lpad(cast(round(100 * coalesce(prc.superficie_construccion, 0)) as char), 12, '0'),
            lpad(cast(round(100 * coalesce(prc.volumen_construccion, 0)) as char), 12, '0'),
-           rpad(substr(coalesce(prc.direccion, ' '), 1, 40), 40, ' '),
+           rpad(substr(coalesce(dir.direccion, prc.direccion, ' '), 1, 40), 40, ' '),
            lpad(cast(round(coalesce(cam.factor_actualizacion, 1) *
                            -- case when pre.es_futuro = 0 then prc.avaluo else 0 end) as char), 15, '0'),
                            case when prc.ano_vigencia_desde <= eac.ano then prc.avaluo else 0 end) as char), 15, '0'),
            lpad(cast(coalesce(round(can.total / 2.0), 0) as char), 13, '0'), -- TODO: confirmar y generalizar!
-           case when sne.rol is not null and coalesce(prc.tipo_sne, '_') = 'PA' then '2' -- propiedad abandonada
+           case when cs1.rol is not null and cs1.bam_aplica = 1                 then '4' -- BAM
+                when sne.rol is not null and coalesce(prc.tipo_sne, '_') = 'PA' then '2' -- propiedad abandonada
                 when sne.rol is not null and coalesce(prc.tipo_sne, '_') = 'PL' then '3' -- pozo lastrero
                 when sne.rol is not null                                        then '1' -- SNE
                 else                                                                 '0' -- no SNE
@@ -39,6 +40,8 @@ select concat(
        and ava.rol = prc.rol
   join av30_general.comuna cmn
         on cmn.codigo = prc.cod_comuna
+  left join av30_catastro.direccion dir
+        on dir.rol = prc.rol
   left join av30_general.destino dst
         on dst.codigo = prc.cod_destino
   left join av30_param_predio.sne sne
@@ -48,6 +51,10 @@ select concat(
         on can.id_proceso = sco.id_catastro
        and can.rol = prc.rol
        and can.num_cuota = 1 -- o 2 pq archivo corresponde a cuota 2? confirmar!
+  left join av30_simulacion.cuota_semestral cs1
+        on cs1.id_proceso = sco.id
+       and cs1.rol = prc.rol
+       and cs1.cuota = 1
   left join av30_simulacion.predio_avaluo_exento ave
         on ave.id_proceso = sav.id
        and ave.rol = prc.rol
@@ -71,7 +78,7 @@ select concat(
            lpad(cast(round(100 * coalesce(par.superficie_terreno, 0)) as char), 12, '0'),
            lpad(cast(round(100 * coalesce(par.superficie_construccion, 0)) as char), 12, '0'),
            lpad(cast(round(100 * coalesce(par.volumen_construccion, 0)) as char), 12, '0'),
-           rpad(substr(coalesce(prc.direccion, ' '), 1, 40), 40, ' '),
+           rpad(substr(coalesce(dir.direccion, prc.direccion, ' '), 1, 40), 40, ' '),
            lpad(cast(round(coalesce(cam.factor_actualizacion, 1) *
                            -- case when pre.es_futuro = 0 then par.avaluo else 0 end) as char), 15, '0'),
                            case when par.ano_vigencia_desde <= eac.ano then par.avaluo else 0 end) as char), 15, '0'),
@@ -97,6 +104,8 @@ select concat(
   join av30_simulacion.predio_avaluo ava
         on ava.id_proceso = sav.id
        and ava.rol = prc.rol
+  left join av30_catastro.direccion dir
+        on dir.rol = prc.rol
   left join av30_simulacion.predio_avaluo_exento ave
         on ave.id_proceso = sav.id
        and ave.rol = prc.rol
@@ -122,7 +131,7 @@ select concat(
            lpad(cast(round(100 * coalesce(prc.superficie_terreno, 0)) as char), 12, '0'),
            lpad(cast(round(100 * coalesce(prc.superficie_construccion, 0)) as char), 12, '0'),
            lpad(cast(round(100 * coalesce(prc.volumen_construccion, 0)) as char), 12, '0'),
-           rpad(substr(coalesce(prc.direccion, ' '), 1, 40), 40, ' '),
+           rpad(substr(coalesce(dir.direccion, prc.direccion, ' '), 1, 40), 40, ' '),
            lpad(cast(round(coalesce(cam.factor_actualizacion, 1) * coalesce(prc.avaluo, 0)) as char), 15, '0'),
            lpad('0', 13, '0'), -- cuota 2 vigente
            case when sne.rol is not null and coalesce(prc.tipo_sne, '_') = 'PA' then '2' -- propiedad abandonada
@@ -144,6 +153,8 @@ select concat(
        and ava.rol = prc.rol
   join av30_general.comuna cmn
         on cmn.codigo = prc.cod_comuna
+  left join av30_catastro.direccion dir
+        on dir.rol = prc.rol
   left join av30_param_predio.sne sne
         on sne.id_proceso = sav.id
        and sne.rol = prc.rol
