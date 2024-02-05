@@ -1,34 +1,45 @@
 select concat(
-           lin.rol,
+           l.rol,
            'T',
-           lpad(cast(lin.num_linea as char), 4, '0'),
-           lpad(coalesce(lin.cod_ah, ' '), 6, ' '),
-           lpad(cast(round(coalesce(lin.frente, 0) * 100) as char), 6, '0'),
-           lpad(cast(round(coalesce(lin.factor_guia_terreno, 1) * 100) as char), 4, '0'),
-           lpad(cast(round(coalesce(lin.factor_corrector_terreno, 1) * 100) as char), 4, '0'),
-           lpad(cast(round(coalesce(lin.superficie, 0) * 100) as char), 12, '0'),
-           lpad(cast(coalesce(lin.fondo, 0) as char), 9, '0'),
-           lpad(cast(round(coalesce(cam.factor_actualizacion, 1) * coalesce(lin.avaluo, 0)) as char), 15, '0'),
-           lpad(cast(round(coalesce(lin.factor_superficie, 1) * 100) as char), 3, '0'),
-           lpad(cast(round(coalesce(lin.factor_frente_fondo, 1) * 100) as char), 3, '0'),
-           lpad(cast(round(coalesce(lin.factor_altura, 1) * 100) as char), 3, '0'),
-           lpad(cast(round(coalesce(lin.factor_excepcion, 1) * 100) as char), 3, '0')
+           lpad(cast(l.num_linea as char), 4, '0'),
+           lpad(coalesce(ls.cod_ah, ' '), 6, ' '),
+           lpad(cast(round(coalesce(ls.frente, l.frente, 0) * 100) as char), 6, '0'),
+           lpad(cast(round(coalesce(t.factor_guia_terreno, 1) * 100) as char), 4, '0'),
+           lpad(cast(round(coalesce(t.factor_corrector_terreno, 1) * 100) as char), 4, '0'),
+           lpad(cast(round(coalesce(l.superficie, 0) * 100) as char), 12, '0'),
+           lpad(cast(coalesce(l.fondo, 0) as char), 9, '0'),
+           lpad(cast(round(coalesce(ipc.factor_actualizacion, 1) * coalesce(a.avaluo, 0)) as char), 15, '0'),
+           lpad(cast(round(coalesce(t.factor_superficie, 1) * 100) as char), 3, '0'),
+           lpad(cast(round(coalesce(t.factor_frente_fondo, 1) * 100) as char), 3, '0'),
+           lpad(cast(round(coalesce(t.factor_altura, 1) * 100) as char), 3, '0'),
+           lpad(cast(round(coalesce(t.factor_excepcion, 1) * 100) as char), 3, '0')
        ) data
-  from avaluo20.v_ultima_simulacion sco
-  join avaluo20.proceso sav -- proceso avaluo
-        on sav.id = coalesce(sco.id_proceso_avaluo, sco.id)
-  join avaluo20.eac 
-        on eac.eac = sav.eac
-  join avaluo20.linea lin
-        on lin.id_proceso = sav.id
-       and lin.tipo_terreno = 1
+  from avaluo30.v_ultima_simulacion s
+  join av30_proceso.eac 
+        on eac.eac = s.eac
+  join av30_catastro.linea l
+        on l.id_proceso = s.id_catastro
+       and l.tipo_terreno = 1
        -- para filtrar por comuna
        -- and lin.cod_comuna = '01101'
-  left join avaluo20.cambio_moneda cam -- cambio moneda desde eac destino a moneda actual
-        on cam.moneda1 = eac.moneda
-       and cam.moneda2 = sav.moneda
- order by lin.rol,
-       lin.num_linea
+  join av30_simulacion.linea ls
+        on ls.id_proceso = s.id_avaluo
+       and ls.rol = l.rol 
+       and ls.tipo = l.tipo
+       and ls.num_linea = l.num_linea
+  join av30_simulacion.linea_terreno t
+        on t.id_proceso = s.id_avaluo
+       and t.rol = l.rol 
+       and t.num_linea = l.num_linea
+  join av30_simulacion.linea_avaluo a
+        on a.id_proceso = s.id_avaluo
+       and a.rol = l.rol 
+       and a.tipo = l.tipo
+       and a.num_linea = l.num_linea
+  left join av30_general.cambio_moneda ipc -- cambio moneda desde eac destino a moneda actual
+        on ipc.moneda1 = eac.moneda
+       and ipc.moneda2 = s.moneda_simulacion
+ order by l.rol, l.num_linea
  -- where sco.id = 334
   -- into outfile 'export/BRTMPCARLT.txt' 
   into outfile 'E:/REAV_SNE_2024/core/BRTMPCARLT.txt' 
