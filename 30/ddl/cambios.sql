@@ -1562,3 +1562,49 @@ set
  superficie_minima = cast(trim(replace(@superficie_minima, '.', '')) as unsigned),
  superficie_maxima = cast(trim(replace(@superficie_maxima, '.', '')) as unsigned),
  valor = cast(trim(@valor) as unsigned);
+
+-- 01/02/2024
+
+insert into av30_catastro.direccion (rol, direccion) values('061090015300154', 'PC ALTO MANZANO 3 LT- 49');
+insert into av30_catastro.direccion (rol, direccion) values('061090015300155', 'PC ALTO MANZANO 3 LT- 50');
+insert into av30_catastro.direccion (rol, direccion) values('061090015300156', 'PC ALTO MANZANO 3 LT- 51');
+insert into av30_catastro.direccion (rol, direccion) values('061090015300157', 'PC ALTO MANZANO 3 LT- 52');
+insert into av30_catastro.direccion (rol, direccion) values('061090015300158', 'PC ALTO MANZANO 3 LT- 53');
+
+update av30_param_giro.tasa 
+   set avaluo_hasta = 45138468
+ where id_proceso = -1
+   and cod_comuna is null 
+   and cod_destino is null 
+   and tasa = 0;
+
+update av30_param_giro.tasa 
+   set avaluo_desde = 45138468
+ where id_proceso = -1
+   and cod_comuna is null 
+   and cod_destino is null 
+   and tasa > 0;
+
+-- 02/02/2024
+
+-- por error eliminé la tabla completa, perdí la historia de BAM!!!! (NUNCA MAS!!!!)
+truncate table av30_param_giro.beneficio_adulto_mayor;
+
+insert into av30_param_giro.beneficio_adulto_mayor (
+       id_proceso,
+       rol,
+       contribucion_neta,
+       contribucion_adicional,
+       contribucion_sobretasa
+)
+values(-1,
+       '131670344900018',
+       42524,
+       0,
+       0
+);
+
+-- se eliminan 4 predios hijos
+delete from av30_catastro.predio 
+ where id_proceso = 245
+   and rol in ('084011153570007', '084011153570008', '146010270670001', '146010270670002');

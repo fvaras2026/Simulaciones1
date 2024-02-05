@@ -16,7 +16,7 @@ select concat(
            lpad(cast(coalesce(a.avaluo_construccion, 0) as char), 15, '0'),
            s.moneda_simulacion,
            case when eac.serie = 'A' 
-               then lpad(cast(least(coalesce(s.beneficio_casa_patronal, 0), coalesce(al.avaluo_construccion_patronal , 0)) as char), 8, '0')
+               then lpad(cast(least(coalesce(s.beneficio_casa_patronal, 0), coalesce(al.avaluo_construccion_patronal, 0)) as char), 8, '0')
                else ''
            end,
            case when eac.serie = 'N'
