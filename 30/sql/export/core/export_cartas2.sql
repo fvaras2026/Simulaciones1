@@ -19,7 +19,7 @@ select concat(
            lpad(cast(round(coalesce(cam.factor_actualizacion, 1) *
                            -- case when pre.es_futuro = 0 then prc.avaluo else 0 end) as char), 15, '0'),
                            case when prc.ano_vigencia_desde <= eac.ano then prc.avaluo else 0 end) as char), 15, '0'),
-           lpad(cast(coalesce(round(can.total / 2.0), 0) as char), 13, '0'), -- TODO: confirmar y generalizar!
+           lpad(cast(round(greatest(coalesce(can.total, 0), 0) / 2.0) as char), 13, '0'), -- TODO: confirmar y generalizar!
            case when cs1.rol is not null and cs1.bam_aplica = 1                 then '4' -- BAM
                 when sne.rol is not null and coalesce(prc.tipo_sne, '_') = 'PA' then '2' -- propiedad abandonada
                 when sne.rol is not null and coalesce(prc.tipo_sne, '_') = 'PL' then '3' -- pozo lastrero

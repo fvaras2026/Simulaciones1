@@ -249,3 +249,9 @@ create table av30_catastro.direccion (
     direccion varchar(100),
     primary key (rol)
 );
+
+create table av30_catastro.propietario (
+    rol varchar(15) not null, -- rol cnp
+    propietario varchar(100),
+    primary key (rol)
+);

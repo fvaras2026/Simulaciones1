@@ -5,9 +5,9 @@ select concat(
            prc.manzana,
            prc.num_predio,
            rpad(substr(cmn.nombre, 1, 40), 40, ' '),
-           case when trim(coalesce(prc.propietario, '')) = '' or trim(prc.propietario) like '---%---'
+           case when pro.propietario is null and (trim(coalesce(prc.propietario, '')) = '' or trim(prc.propietario) like '---%---')
                then rpad('NO REGISTRADO', 40, ' ')
-               else rpad(substr(coalesce(prc.propietario, ' '), 1, 40), 40, ' ')
+               else rpad(substr(coalesce(pro.propietario, prc.propietario, ' '), 1, 40), 40, ' ')
            end,
            rpad(coalesce(prc.cod_destino, ' '), 2, ' '),
            rpad(substr(coalesce(dst.nombre, ' '), 1, 25), 25, ' '),
@@ -42,6 +42,8 @@ select concat(
        and car.rol = prc.rol
   join av30_general.comuna cmn
         on cmn.codigo = pre.cod_comuna
+  left join av30_catastro.propietario pro
+        on pro.rol = prc.rol
   left join av30_general.destino dst
         on dst.codigo = prc.cod_destino
   left join av30_param_suelo.tipo_camino tcm 

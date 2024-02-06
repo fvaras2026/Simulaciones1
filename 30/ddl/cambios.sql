@@ -1608,3 +1608,12 @@ values(-1,
 delete from av30_catastro.predio 
  where id_proceso = 245
    and rol in ('084011153570007', '084011153570008', '146010270670001', '146010270670002');
+
+-- 06/02/2024:
+
+insert into av30_catastro.propietario (rol, propietario) values('072030008100281', 'ZUNIGA MUNOZ JUANA MARIA Y OTROS');
+insert into av30_catastro.propietario (rol, propietario) values('081090133000004', 'MUNOZ HERRERA VERONICA DEL CARMEN');
+insert into av30_catastro.propietario (rol, propietario) values('081120011700190', 'ZUNIGA PAZ ARNOLDO DAVID');
+insert into av30_catastro.propietario (rol, propietario) values('083060011400155', 'MUNOZ AGUAYO ELIDIA DEL CARMEN');
+insert into av30_catastro.propietario (rol, propietario) values('092120044500108', 'COMUNIDAD INDIGENA NEWEN ANT');
+insert into av30_catastro.propietario (rol, propietario) values('103020015800729', 'INVERSIONES LATITUD 42 SUR SPA');
