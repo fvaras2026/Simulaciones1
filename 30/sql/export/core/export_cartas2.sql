@@ -1,9 +1,15 @@
 -- parte 1: predios independientes, predios padres
 select concat(
            prc.rol,
-           lpad(cast(round(coalesce(cam.factor_actualizacion, 1) * coalesce(ava.avaluo_partes_terreno, ava.avaluo_terreno, 0)) as char), 15, '0'),
-           lpad(cast(round(coalesce(cam.factor_actualizacion, 1) * coalesce(ava.avaluo_partes_construccion, ava.avaluo_construccion, 0)) as char), 15, '0'),
-           lpad(cast(round(coalesce(cam.factor_actualizacion, 1) * coalesce(ava.avaluo_bienes_comunes, 0)) as char), 15, '0'),
+           lpad(cast(round(coalesce(cam.factor_actualizacion, 1) * coalesce(ava.avaluo_terreno, 0)) as char), 15, '0'),
+           -- lpad(cast(round(coalesce(cam.factor_actualizacion, 1) * coalesce(ava.avaluo_construccion, 0)) as char), 15, '0'),
+           lpad(cast(round(coalesce(cam.factor_actualizacion, 1) * (coalesce(avl.avaluo_construccion_patronal, 0) + coalesce(avl.avaluo_construccion_no_patronal, 0))) as char), 15, '0'),
+           lpad(cast(round(coalesce(cam.factor_actualizacion, 1) * 
+                           case when eac.serie = 'A'
+                               then least(coalesce(avl.avaluo_construccion_patronal, 0), coalesce(sco.beneficio_casa_patronal, 0))
+                               else coalesce(ava.avaluo_bienes_comunes, 0)
+                           end
+                          ) as char), 15, '0'),
            lpad(cast(round(coalesce(cam.factor_actualizacion, 1) * coalesce(ave.avaluo_exento, 0)) as char), 15, '0'),
            lpad(cast(round(coalesce(cam.factor_actualizacion, 1) * (coalesce(ava.avaluo, 0) - coalesce(ave.avaluo_exento, 0))) as char), 15, '0'),
            lpad(cast(round(100 * coalesce(prc.superficie_terreno, 0)) as char), 12, '0'),
@@ -38,6 +44,9 @@ select concat(
   join av30_simulacion.predio_avaluo ava
         on ava.id_proceso = sav.id
        and ava.rol = prc.rol
+  join av30_simulacion.predio_avaluo_lineas avl
+        on avl.id_proceso = sav.id
+       and avl.rol = prc.rol
   join av30_general.comuna cmn
         on cmn.codigo = prc.cod_comuna
   left join av30_catastro.direccion dir

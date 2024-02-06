@@ -26,6 +26,7 @@ create table av30_proceso.tipo_serie (
 
 create table av30_proceso.eac (
     eac varchar(10) not null,
+    eac_negocio varchar(10) not null,
     serie varchar(1) not null check (serie in ('A','N')) comment 'A (agricola), N (no agricola)',
     detalle varchar(10),
     ano decimal(4,0) not null,
