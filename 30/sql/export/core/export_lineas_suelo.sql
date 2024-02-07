@@ -2,12 +2,12 @@ select concat(
        p.rol,
        'S',
        lpad(cast(l.num_linea as char), 4, '0'),
-       rpad(coalesce(l.cod_clase, ''), 25, ' '),
+       rpad(coalesce(cs.nombre, l.cod_clase, ''), 25, ' '),
        lpad(coalesce(l.sector, ''), 2, '0'),
        lpad(coalesce(l.cod_exencion, ''), 3, '0'),
        rpad(coalesce(ex.nombre, ''), 25, ' '),
-       lpad(round(coalesce(ex.factor, 0) * 100), 3, '0'),
-       lpad(cast(round(l.superficie * 100) as char),  10, '0')
+       lpad(round(coalesce(ex.factor, 0) * 100), 5, '0'),
+       lpad(cast(round(l.superficie * 100) as char),  12, '0')
        )
   from avaluo30.v_ultima_simulacion s
   join av30_proceso.eac  eac
@@ -21,6 +21,8 @@ select concat(
         on l.id_proceso = s.id_catastro 
        and l.rol = p.rol
        and l.tipo_terreno = 1
+  left join av30_param_suelo.clase_suelo cs
+        on cs.codigo = l.cod_clase
   left join av30_general.exencion ex 
         on ex.codigo = l.cod_exencion 
   left join av30_general.cambio_moneda cam -- cambio moneda desde eac destino a moneda actual

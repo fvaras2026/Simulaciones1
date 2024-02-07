@@ -1617,3 +1617,51 @@ insert into av30_catastro.propietario (rol, propietario) values('081120011700190
 insert into av30_catastro.propietario (rol, propietario) values('083060011400155', 'MUNOZ AGUAYO ELIDIA DEL CARMEN');
 insert into av30_catastro.propietario (rol, propietario) values('092120044500108', 'COMUNIDAD INDIGENA NEWEN ANT');
 insert into av30_catastro.propietario (rol, propietario) values('103020015800729', 'INVERSIONES LATITUD 42 SUR SPA');
+
+-- 07/02/2024:
+
+insert into av30_proceso.param_proceso(
+       nombre,
+       eac,
+       es_simulacion0,
+       piso_ref,
+       beneficio_casa_patronal,
+       moneda_beneficio_casa_patronal,
+       cuota_base_minima,
+       moneda_cuota_base_minima,
+       moneda_simulacion
+)
+select 'AGR',
+       eac,
+       es_simulacion0,
+       piso_ref,
+       beneficio_casa_patronal,
+       20241,
+       cuota_base_minima,
+       20241,
+       moneda_simulacion
+  from av30_proceso.proceso p 
+ where id = -1;
+
+insert into av30_param_suelo.clase_suelo(codigo, nombre) values('1R', 'PRIMERA DE RIEGO');
+insert into av30_param_suelo.clase_suelo(codigo, nombre) values('2R', 'SEGUNDA DE RIEGO');
+insert into av30_param_suelo.clase_suelo(codigo, nombre) values('3R', 'TERCERA DE RIEGO');
+insert into av30_param_suelo.clase_suelo(codigo, nombre) values('4R', 'CUARTA DE RIEGO');
+insert into av30_param_suelo.clase_suelo(codigo, nombre) values('1',  'PRIMERA DE SECANO');
+insert into av30_param_suelo.clase_suelo(codigo, nombre) values('2',  'SEGUNDA DE SECANO');
+insert into av30_param_suelo.clase_suelo(codigo, nombre) values('3',  'TERCERA DE SECANO');
+insert into av30_param_suelo.clase_suelo(codigo, nombre) values('4',  'CUARTA DE SECANO');
+insert into av30_param_suelo.clase_suelo(codigo, nombre) values('5',  'QUINTA DE SECANO');
+insert into av30_param_suelo.clase_suelo(codigo, nombre) values('6',  'SEXTA DE SECANO');
+insert into av30_param_suelo.clase_suelo(codigo, nombre) values('7',  'SEPTIMA DE SECANO');
+insert into av30_param_suelo.clase_suelo(codigo, nombre) values('8',  'OCTAVA DE SECANO');
+insert into av30_param_suelo.clase_suelo(codigo, nombre) values('20', 'CLASE AGRICOLA 20');
+insert into av30_param_suelo.clase_suelo(codigo, nombre) values('21', 'CLASE AGRICOLA 21');
+insert into av30_param_suelo.clase_suelo(codigo, nombre) values('22', 'CLASE AGRICOLA 22');
+insert into av30_param_suelo.clase_suelo(codigo, nombre) values('23', 'CLASE GANADERA 23');
+insert into av30_param_suelo.clase_suelo(codigo, nombre) values('24', 'CLASE GANADERA 24');
+insert into av30_param_suelo.clase_suelo(codigo, nombre) values('25', 'CLASE GANADERA 25');
+insert into av30_param_suelo.clase_suelo(codigo, nombre) values('26', 'CLASE GANADERA 26');
+insert into av30_param_suelo.clase_suelo(codigo, nombre) values('27', 'CLASE GANADERA 27');
+insert into av30_param_suelo.clase_suelo(codigo, nombre) values('28', 'CLASE GANADERA 28');
+insert into av30_param_suelo.clase_suelo(codigo, nombre) values('29', 'CLASE GANADERA 29');

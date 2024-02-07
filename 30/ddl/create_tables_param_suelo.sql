@@ -23,6 +23,12 @@ create table av30_param_suelo.tipo_camino_map (
     primary key (codigo1)
 );
 
+create table av30_param_suelo.clase_suelo (
+    codigo varchar(5) not null,
+    nombre varchar(100) not null,
+    primary key (codigo)
+);
+
 create table av30_param_suelo.comuna_grupo_comunas (
     id_proceso mediumint not null default -1,
     cod_comuna varchar(5) not null,
