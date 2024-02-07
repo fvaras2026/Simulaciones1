@@ -122,7 +122,7 @@ begin
     select s.id,
            p.rol,
            -- en EAC 13, predios con vigencia 2020 no son futuros, por eso la condicion
-           case when (e.ano <= p.ano_vigencia_desde and s.es_simulacion0 = 0) or e.ano < p.ano_vigencia_desde then 1 else 0 end,
+           case when (e.ano <= p.ano_vigencia_desde and (s.es_simulacion0 = 0 or coalesce(pp.es_simulacion0, 0) = 0)) or e.ano < p.ano_vigencia_desde then 1 else 0 end,
 
            -- avaluo vigente y simulado, moneda eac destino
            v.avaluo,
@@ -166,6 +166,8 @@ begin
             on t.id_proceso = s.id
            and t.cod_comuna = p.cod_comuna
            and t.cod_destino = p.cod_destino
+      left join av30_proceso.param_proceso pp
+            on pp.id = s.id_param_proceso
       left join av30_catastro.cuota_sag c
             on c.id_proceso = s.id_catastro
            and c.rol = p.rol

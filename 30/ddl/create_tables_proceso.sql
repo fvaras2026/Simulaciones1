@@ -70,7 +70,82 @@ create table eac_operacion (
 );
 */
 
+create table av30_proceso.param_proceso (
+    id mediumint not null auto_increment,
+
+    nombre varchar(100),
+
+    eac varchar(10) not null,
+  
+    es_simulacion0 decimal(1,0) not null default 0,
+
+    factor_terreno decimal(5,2) not null default 1,
+    factor_construccion decimal(5,2) not null default 1,
+
+    piso_ref decimal(3,0) not null,
+    
+    ano_depreciacion decimal(4,0),
+
+    moneda_simulacion decimal(5,0) not null,      -- semestre de la moneda a utilizar: 20231, ...
+    
+    beneficio_casa_patronal decimal(20,0),
+    moneda_beneficio_casa_patronal decimal(5,0),  -- si null, -> moneda simulacion
+
+    monto_exencion decimal(20,0),                 -- si null, se calcula monto de exencion con regla de crecimiento proporcional con avaluo
+    moneda_monto_exencion decimal(5,0),           -- si null, -> moneda simulacion
+
+    exencion_plenos_derechos decimal(20,0),
+    moneda_exencion_plenos_derechos decimal(5,0), -- si null, -> moneda simulacion
+
+    cuota_base_minima decimal(8,2) not null,
+    moneda_cuota_base_minima decimal(5,0),        -- si null, -> moneda simulacion
+
+    usa_datos_catastro decimal(1,0) not null default 0,
+    calcula_factor_frente_fondo decimal(1,0) not null default 0,
+    calcula_factor_rebaja_camino decimal(1,0) not null default 1, -- esto deberia depender de la serie, no de parametro, revisar
+    calcula_contribuciones decimal(1,0) not null default 1,
+
+    primary key (id)
+);
+
 create table av30_proceso.proceso (
+    id mediumint not null auto_increment,
+
+    eac varchar(10) not null,
+
+    -- simulacion informatica, o identificador logico interno si es de avaluaciones
+    simulacion decimal(5,1) not null default -1,
+
+    id_param_proceso mediumint not null,
+
+    -- id simulacion catastro asociado
+    id_catastro mediumint not null,
+
+    -- id simulacion avaluo, en caso que se trate de una simulacion de tasas de contribuciones
+    id_avaluo mediumint not null,
+
+    tipo varchar(20) not null,
+    es_final decimal(1,0) not null,
+    descripcion varchar(100) not null,
+    fecha_proceso datetime not null,
+
+    -- TODO: debe pasar a estructura de valores de terreno/construccion
+    moneda_construccion decimal(5,0), -- semestre moneda utilizada: el programa debe actualizar montos, si difiere de eac.moneda
+    moneda_terreno decimal(5,0), -- semestre moneda utilizada: el programa debe actualizar montos, si difiere de eac.moneda
+    
+    -- resultados proceso
+    avaluo_vigente decimal(20,0),
+    avaluo_simulado decimal(20,0),
+    ipc_eac_base decimal(10,6),
+
+    -- columnas calculadas
+    variacion_avaluo_no_futuro decimal(10,4) as (case when avaluo_vigente = 0 then 0 else avaluo_simulado / avaluo_vigente end),
+
+    primary key (id),
+    unique (eac, simulacion)
+);
+
+create table av30_proceso.proceso_bak (
     id mediumint not null auto_increment,
 
     -- simulacion informatica, o identificador logico interno si es de avaluaciones
