@@ -161,14 +161,14 @@ begin
            lic.superficie,
 
            -- valor unitario
-           lco.valor_unitario * coalesce(s.factor_construccion, 1),
+           lco.valor_unitario * coalesce(pp.factor_construccion, s.factor_construccion, 1),
 
            -- IPC
            coalesce(cam.factor_actualizacion, 1)     -- ajuste hacia adelante
            / coalesce(camd.factor_actualizacion, 1), -- ajuste hacia atras
 
            -- avaluo
-           round(lco.valor_unitario * coalesce(s.factor_construccion, 1))
+           round(lco.valor_unitario * coalesce(pp.factor_construccion, s.factor_construccion, 1))
                * lic.superficie 
                * coalesce(lco.factor_comuna, 1)
                * coalesce(lco.factor_condicion, 1)
@@ -178,6 +178,8 @@ begin
                * coalesce(lco.factor_otros, 1)
 
       from av30_proceso.proceso s
+      left join av30_proceso.param_proceso pp
+            on pp.id = s.id_param_proceso
       join av30_proceso.eac e
             on e.eac = s.eac  
       join av30_simulacion.linea lin

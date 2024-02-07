@@ -137,7 +137,7 @@ begin
            -- / coalesce(camd.factor_actualizacion, 1),
            
            -- version nueva
-           lsl.valor_unitario * coalesce(s.factor_terreno, 1),
+           lsl.valor_unitario * coalesce(pp.factor_terreno, s.factor_terreno, 1),
 
            -- factor actualizacion
            coalesce(cam.factor_actualizacion, 1)     -- ajuste hacia adelante
@@ -154,10 +154,12 @@ begin
            -- avaluo (version actual)
            round(
                round(lsl.valor_unitario              -- round para reproducir logica de informatica
-                     * coalesce(s.factor_terreno, 1)))
+                     * coalesce(pp.factor_terreno, s.factor_terreno, 1)))
            * lic.superficie
 
       from av30_proceso.proceso s
+      left join av30_proceso.param_proceso pp
+            on pp.id = s.id_param_proceso
       join av30_proceso.eac e
             on e.eac = s.eac  
       join av30_simulacion.linea lin

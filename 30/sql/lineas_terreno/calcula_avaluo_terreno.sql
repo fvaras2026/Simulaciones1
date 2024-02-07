@@ -87,12 +87,14 @@ begin
            -- case when s.tipo_moneda_terreno = 'UF' then aho.valor_uf * s.monto_uf else aho.valor_pesos end
            aho.valor_pesos
                * coalesce(aho.factor, 1)
-               * coalesce(s.factor_terreno, 1)
+               * coalesce(pp.factor_terreno, s.factor_terreno, 1)
                * coalesce(cam.factor_actualizacion, 1)   -- ajuste hacia adelante
                / coalesce(camd.factor_actualizacion, 1)  -- ajuste hacia atras
              as valor_unitario
 
       from av30_proceso.proceso s
+      left join av30_proceso.param_proceso pp
+            on pp.id = s.id_param_proceso
       join av30_proceso.eac e
             on e.eac = s.eac  
       join av30_simulacion.linea lin
