@@ -21,7 +21,6 @@ begin
     declare l_id_catastro int;
     declare l_procesa_roles_particulares int;
     declare l_procesa_solo_setup int;
-    declare l_usa_datos_catastro int;
     declare l_cod_comuna varchar(5);
     declare l_tipo varchar(20);
     declare l_done int default false;
@@ -72,11 +71,6 @@ begin
     -- insert parametros (global)
     call insert_parametros_1(p_id_proceso, p_id_parametros);
     commit;
-
-    select usa_datos_catastro
-      into l_usa_datos_catastro
-      from av30_proceso.proceso
-     where id = p_id_proceso;
 
     select count(*)
       into l_procesa_roles_particulares
@@ -139,7 +133,7 @@ begin
         call inicia_tarea(p_id_proceso, l_cod_comuna, 'reav_insert, insert lineas comuna');
 
         -- insert datos desde catastro
-        call reav_ins_lineas(p_id_proceso, l_cod_comuna, l_usa_datos_catastro);
+        call reav_ins_lineas(p_id_proceso, l_cod_comuna);
 
         call cierra_tarea(p_id_proceso, l_cod_comuna, 'reav_insert, insert lineas comuna');
         commit;

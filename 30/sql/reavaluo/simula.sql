@@ -1,0 +1,161 @@
+use avaluo30;
+
+-- reav_main: inserta y calcula simulacion reavaluo
+
+delimiter ;
+drop procedure if exists avaluo30.simula;
+
+delimiter //
+create 
+-- definer = jnavarro
+procedure simula(
+    p_nombre_parametros varchar(100)
+) modifies sql data
+begin
+    declare l_id_catastro int;
+    declare l_id_proceso int;
+    declare l_cod_comuna varchar(5);
+    declare l_done int default false;
+    declare l_cur_comuna cursor for
+     select codigo
+       from av30_general.comuna
+      order by 1;
+    declare continue handler for not found set l_done = true;
+
+    select max(c.id)
+      into l_id_catastro
+      from av30_proceso.proceso c
+      join av30_proceso.param_proceso pp 
+            on pp.nombre = p_nombre_parametros
+           and c.eac = pp.eac 
+     where c.tipo = 'catastro';
+
+    if l_id_catastro is null then
+        signal sqlstate '45000' 
+           set message_text = 'no se encuentra catastro';
+    end if;
+
+    set autocommit = 0;
+
+    insert into av30_proceso.proceso(
+           eac,
+           simulacion,
+           id_param_proceso,
+           id_catastro,
+           id_avaluo,
+           tipo,
+           es_final,
+           descripcion,
+           fecha_proceso,
+           -- por ahora...
+           moneda_construccion,
+           moneda_terreno
+    )
+    select pp.eac,
+           coalesce(max(s.simulacion), 0) + 1,
+           pp.id,
+           l_id_catastro,
+           -1, -- id_avaluo, se restablece luego con el id generado
+           'simulacion',
+           0,  -- es_final
+           '', -- descripcion
+           sysdate(),
+           -- por ahora
+           p.moneda_construccion,
+           p.moneda_terreno
+      from av30_proceso.param_proceso pp 
+      join av30_proceso.proceso s
+            on s.tipo = 'simulacion'
+           and s.eac = pp.eac
+      -- por ahora...
+      join av30_proceso.proceso p
+            on p.id = -1
+     where pp.nombre = p_nombre_parametros
+     group by pp.id,
+           p.moneda_construccion,
+           p.moneda_terreno;
+
+    -- id_avaluo <- id_proceso (al calcular solo giro, esto puede modificarse, posteriormente)
+    set l_id_proceso = last_insert_id();
+    update av30_proceso.proceso
+       set id_avaluo = id
+     where id = l_id_proceso
+       and id_avaluo = -1;
+
+    start transaction;
+    call inicia_tarea(l_id_proceso, '0', 'simula');
+    commit;
+
+    -- por ahora, insert parametros (global)
+    start transaction;
+    call insert_parametros_1(l_id_proceso, -1);
+    commit;
+
+    open l_cur_comuna;
+    predios_loop: loop
+        fetch l_cur_comuna into l_cod_comuna;
+        if l_done then
+            leave predios_loop;
+        end if;
+
+        if not comuna_por_procesar(l_cod_comuna) then
+            iterate predios_loop;
+        end if;
+
+        if tarea_cerrada(l_id_proceso, l_cod_comuna, 'simula, insert predios comuna') then
+            iterate predios_loop;
+        end if;
+
+        start transaction;
+        call inicia_tarea(l_id_proceso, l_cod_comuna, 'simula, insert predios comuna');
+
+        -- insert datos desde catastro
+        call reav_ins_predios(l_id_proceso, l_cod_comuna);
+        call cierra_tarea(l_id_proceso, l_cod_comuna, 'simula, insert predios comuna');
+        commit;
+    end loop;
+    close l_cur_comuna;
+    set l_done := false;
+
+    -- por ahora, insert parametros (global)
+    call insert_parametros_2(l_id_proceso, -1);
+    commit;
+
+    -- ciclo por comuna
+    open l_cur_comuna;
+    comuna_loop: loop
+        fetch l_cur_comuna into l_cod_comuna;
+        if l_done then
+            leave comuna_loop;
+        end if;
+
+        if not comuna_por_procesar(l_cod_comuna) then
+            iterate comuna_loop;
+        end if;
+
+        if tarea_cerrada(l_id_proceso, l_cod_comuna, 'simula, insert lineas comuna') then
+            iterate comuna_loop;
+        end if;
+
+        start transaction;
+        call inicia_tarea(l_id_proceso, l_cod_comuna, 'simula, insert lineas comuna');
+
+        -- insert datos desde catastro
+        call reav_ins_lineas(l_id_proceso, l_cod_comuna);
+
+        call cierra_tarea(l_id_proceso, l_cod_comuna, 'simula, insert lineas comuna');
+        commit;
+    end loop;
+    close l_cur_comuna;
+
+    start transaction;
+    call reav_procesa(l_id_proceso);
+    commit;
+
+    start transaction;
+    call cierra_tarea(l_id_proceso, '0', 'simula');
+    commit;
+end;
+//
+
+delimiter ;

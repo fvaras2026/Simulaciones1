@@ -57,27 +57,29 @@ begin
            rol,
            avaluo)
     select s.id,
-           pp.rol,
+           p.rol,
            sum(truncate(c.factor_prorrateo *
                         (coalesce(b.avaluo_terreno, 0)
                          + coalesce(b.avaluo_construccion_no_patronal, 0)
                          + greatest(coalesce(b.avaluo_construccion_patronal, 0)
-                                    - coalesce(s.beneficio_casa_patronal, 0)
+                                    - coalesce(pp.beneficio_casa_patronal, s.beneficio_casa_patronal, 0)
                                       * coalesce(cam.factor_actualizacion, 1)   -- ajuste hacia adelante
                                       / coalesce(camd.factor_actualizacion, 1), -- ajuste hacia atras
                                     0)),
                         0))
       from av30_proceso.proceso s
+      left join av30_proceso.param_proceso pp
+            on pp.id = s.id_param_proceso
       join av30_proceso.eac e
             on e.eac = s.eac  
-      join av30_catastro.predio pp
-            on pp.id_proceso = s.id_catastro
-           and pp.cod_comuna = p_cod_comuna
-           and pp.tiene_bien_comun = 1
-           and pp.tipo != 'BC' -- para evitar errores en catastro (un bien comun no tiene bienes comunes)
+      join av30_catastro.predio p
+            on p.id_proceso = s.id_catastro
+           and p.cod_comuna = p_cod_comuna
+           and p.tiene_bien_comun = 1
+           and p.tipo != 'BC' -- para evitar errores en catastro (un bien comun no tiene bienes comunes)
       join av30_catastro.bien_comun c
             on c.id_proceso = s.id_catastro
-           and c.rol_predio = pp.rol 
+           and c.rol_predio = p.rol 
       join av30_simulacion.predio_avaluo_lineas b
             on b.id_proceso = s.id
            and b.rol = c.rol_bien_comun
@@ -85,15 +87,15 @@ begin
 
       -- actualizacion valor UF a moneda EAC
       left join av30_general.cambio_moneda cam
-            on cam.moneda1 = s.moneda_construccion
+            on cam.moneda1 = case when pp.beneficio_casa_patronal is not null then pp.moneda_beneficio_casa_patronal else s.moneda_construccion end
            and cam.moneda2 = e.moneda
       left join av30_general.cambio_moneda camd -- ajuste hacia atras
             on camd.moneda1 = e.moneda
-           and camd.moneda2 = s.moneda_construccion
+           and camd.moneda2 = case when pp.beneficio_casa_patronal is not null then pp.moneda_beneficio_casa_patronal else s.moneda_construccion end
 
      where s.id = p_id_proceso
      group by s.id,
-           pp.rol;
+           p.rol;
 
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_avaluo_bc');
 end;

@@ -33,6 +33,7 @@ select p.id as id_simulacion,
        coalesce(p.tasa2, '') as tasa2,
        p.ajuste_terreno,
        p.ajuste_construccion,
+       -- TODO: revisar actualizacion beneficio casa patronal!
        round(p.beneficio_casa_patronal * coalesce(ipc_const.factor_actualizacion, 1)) as beneficio_casa_patronal,
        p.ano_eac,
        p.moneda_eac,

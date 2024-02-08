@@ -6,7 +6,8 @@ select concat(
            lpad(cast(round(coalesce(cam.factor_actualizacion, 1) * (coalesce(avl.avaluo_construccion_patronal, 0) + coalesce(avl.avaluo_construccion_no_patronal, 0))) as char), 15, '0'),
            lpad(cast(round(coalesce(cam.factor_actualizacion, 1) * 
                            case when eac.serie = 'A'
-                               then least(coalesce(avl.avaluo_construccion_patronal, 0), coalesce(sco.beneficio_casa_patronal, 0))
+                               -- TODO: revisar, tal vez falte actualizar beneficio_casa_patronal por IPC!
+                               then least(coalesce(avl.avaluo_construccion_patronal, 0), coalesce(pp.beneficio_casa_patronal, sco.beneficio_casa_patronal, 0))
                                else coalesce(ava.avaluo_bienes_comunes, 0)
                            end
                           ) as char), 15, '0'),
@@ -28,6 +29,8 @@ select concat(
            end 
        ) data
   from avaluo30.v_ultima_simulacion sco
+  left join av30_proceso.param_proceso pp
+        on pp.id = sco.id_param_proceso
   join av30_proceso.proceso sav -- proceso avaluo
         on sav.id = coalesce(sco.id_avaluo, sco.id)
   join av30_proceso.eac 

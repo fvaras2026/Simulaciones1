@@ -1624,7 +1624,6 @@ insert into av30_proceso.param_proceso(
        nombre,
        eac,
        es_simulacion0,
-       piso_ref,
        beneficio_casa_patronal,
        moneda_beneficio_casa_patronal,
        cuota_base_minima,
@@ -1634,7 +1633,6 @@ insert into av30_proceso.param_proceso(
 select 'AGR',
        eac,
        es_simulacion0,
-       piso_ref,
        beneficio_casa_patronal,
        20241,
        cuota_base_minima,
@@ -1665,3 +1663,23 @@ insert into av30_param_suelo.clase_suelo(codigo, nombre) values('26', 'CLASE GAN
 insert into av30_param_suelo.clase_suelo(codigo, nombre) values('27', 'CLASE GANADERA 27');
 insert into av30_param_suelo.clase_suelo(codigo, nombre) values('28', 'CLASE GANADERA 28');
 insert into av30_param_suelo.clase_suelo(codigo, nombre) values('29', 'CLASE GANADERA 29');
+
+-- 08/02/2024
+
+insert into av30_proceso.param_proceso(
+       nombre,
+       eac,
+       es_simulacion0,
+       cuota_base_minima,
+       moneda_cuota_base_minima,
+       moneda_simulacion
+)
+select 'SNE',
+       eac,
+       es_simulacion0,
+       cuota_base_minima,
+       20241,
+       moneda_simulacion
+  from av30_proceso.proceso p 
+ where id = -1;
+

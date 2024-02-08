@@ -15,10 +15,8 @@ proc_label:
 begin
     declare l_procesa_suelo int;
     declare l_procesa_terreno int;
-    declare l_usa_datos_catastro int;
     declare l_usa_parametros_terreno int;
     declare l_calcula_factor_frente_fondo int;
-    declare l_calcula_factor_rebaja_camino int;
     declare l_calcula_montos_exencion int;
     declare l_calcula_contribuciones int;
     declare l_ano_depreciacion int;
@@ -46,21 +44,28 @@ begin
     
     select ts.procesa_suelo,
            ts.procesa_terreno,
-           s.usa_datos_catastro,
-           s.calcula_factor_frente_fondo,
-           s.calcula_factor_rebaja_camino,
-           s.calcula_montos_exencion,
-           s.calcula_contribuciones,
-           s.ano_depreciacion
+           coalesce(pp.calcula_factor_frente_fondo, s.calcula_factor_frente_fondo),
+           case when pp.id is not null 
+               then case when pp.monto_exencion is null then 1 else 0 end
+               else s.calcula_montos_exencion 
+           end,
+           case when pp.id is not null 
+               then pp.calcula_contribuciones
+               else s.calcula_contribuciones
+           end,
+           case when pp.id is not null 
+               then pp.ano_depreciacion
+               else s.ano_depreciacion
+           end
       into l_procesa_suelo,
            l_procesa_terreno,
-           l_usa_datos_catastro,
            l_calcula_factor_frente_fondo,
-           l_calcula_factor_rebaja_camino,
            l_calcula_montos_exencion,
            l_calcula_contribuciones,
            l_ano_depreciacion
       from av30_proceso.proceso s
+      left join av30_proceso.param_proceso pp
+            on pp.id = s.id_param_proceso
       join av30_proceso.eac e
             on e.eac = s.eac
       join av30_proceso.tipo_serie ts
@@ -95,10 +100,8 @@ begin
 
         -- calcula factores de suelo
         if l_procesa_suelo = 1 then
-            if l_calcula_factor_rebaja_camino = 1 then
-                call calcula_factor_rebaja_camino(p_id_proceso, l_cod_comuna);
-            end if;
-            call calcula_avaluo_suelo(            p_id_proceso, l_cod_comuna);
+            call calcula_factor_rebaja_camino(p_id_proceso, l_cod_comuna);
+            call calcula_avaluo_suelo(        p_id_proceso, l_cod_comuna);
         end if;
 
         -- calcula factores de terreno

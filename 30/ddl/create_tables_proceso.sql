@@ -82,27 +82,24 @@ create table av30_proceso.param_proceso (
     factor_terreno decimal(5,2) not null default 1,
     factor_construccion decimal(5,2) not null default 1,
 
-    piso_ref decimal(3,0) not null,
-    
     ano_depreciacion decimal(4,0),
 
     moneda_simulacion decimal(5,0) not null,      -- semestre de la moneda a utilizar: 20231, ...
     
     beneficio_casa_patronal decimal(20,0),
-    moneda_beneficio_casa_patronal decimal(5,0),  -- si null, -> moneda simulacion
+    moneda_beneficio_casa_patronal decimal(5,0),  -- si null, -> moneda EAC
 
     monto_exencion decimal(20,0),                 -- si null, se calcula monto de exencion con regla de crecimiento proporcional con avaluo
-    moneda_monto_exencion decimal(5,0),           -- si null, -> moneda simulacion
+    moneda_monto_exencion decimal(5,0),           -- si null, -> moneda EAC
 
     exencion_plenos_derechos decimal(20,0),
-    moneda_exencion_plenos_derechos decimal(5,0), -- si null, -> moneda simulacion
+    moneda_exencion_plenos_derechos decimal(5,0), -- si null, -> moneda EAC
 
     cuota_base_minima decimal(8,2) not null,
     moneda_cuota_base_minima decimal(5,0),        -- si null, -> moneda simulacion
 
     usa_datos_catastro decimal(1,0) not null default 0,
     calcula_factor_frente_fondo decimal(1,0) not null default 0,
-    calcula_factor_rebaja_camino decimal(1,0) not null default 1, -- esto deberia depender de la serie, no de parametro, revisar
     calcula_contribuciones decimal(1,0) not null default 1,
 
     primary key (id)

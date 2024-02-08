@@ -63,6 +63,8 @@ begin
            a.avaluo,
            a.avaluo
       from av30_proceso.proceso s
+      left join av30_proceso.param_proceso pp
+            on pp.id = s.id_param_proceso
       join av30_catastro.predio p
             on p.id_proceso = s.id_catastro
            and p.cod_comuna = p_cod_comuna
@@ -70,7 +72,8 @@ begin
       join av30_simulacion.predio_avaluo a
             on a.id_proceso = s.id
            and a.rol = p.rol
-           and a.avaluo <= s.exencion_plenos_derechos
+           -- TODO: ver si habria que actualizar exencion_plenos_derechos con IPC
+           and a.avaluo <= coalesce(pp.exencion_plenos_derechos, s.exencion_plenos_derechos)
      where s.id = p_id_proceso;
 
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_exencion_plena');   

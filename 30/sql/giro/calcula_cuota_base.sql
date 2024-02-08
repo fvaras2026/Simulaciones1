@@ -135,7 +135,7 @@ begin
            coalesce(v.avaluo_exento, 0)      * coalesce(cmdg.factor_actualizacion, 1),
            coalesce(c.cuota_sin_alza_gradual, 0)          * coalesce(cmdg.factor_actualizacion, 1),
            greatest(coalesce(c.cuota_sin_alza_gradual, 0) * coalesce(cmdg.factor_actualizacion, 1),
-                    s.cuota_base_minima      * coalesce(cmdg.factor_actualizacion, 1)),
+                    coalesce(pp.cuota_base_minima, s.cuota_base_minima) * coalesce(ipc_cbm.factor_actualizacion, cmdg.factor_actualizacion, 1)),
            
            a.avaluo                          * coalesce(cmdg.factor_actualizacion, 1),
            coalesce(ae.avaluo_exento, 0)     * coalesce(cmdg.factor_actualizacion, 1),
@@ -146,6 +146,8 @@ begin
            t.tasa2
 
       from av30_proceso.proceso s
+      left join av30_proceso.param_proceso pp
+            on pp.id = s.id_param_proceso
       join av30_proceso.proceso sc
             on sc.id = s.id_catastro
       join av30_catastro.predio p
@@ -166,8 +168,6 @@ begin
             on t.id_proceso = s.id
            and t.cod_comuna = p.cod_comuna
            and t.cod_destino = p.cod_destino
-      left join av30_proceso.param_proceso pp
-            on pp.id = s.id_param_proceso
       left join av30_catastro.cuota_sag c
             on c.id_proceso = s.id_catastro
            and c.rol = p.rol
@@ -176,7 +176,10 @@ begin
            and ae.rol = p.rol
       left join av30_general.cambio_moneda cmdg -- cambio moneda desde eac destino a moneda giro
             on cmdg.moneda1 = e.moneda
-           and cmdg.moneda2 = s.moneda_simulacion
+           and cmdg.moneda2 = coalesce(pp.moneda_simulacion, s.moneda_simulacion)
+      left join av30_general.cambio_moneda ipc_cbm -- cambio moneda desde moneda cuota base minima a moneda giro
+            on cmdg.moneda1 = pp.moneda_cuota_base_minima
+           and cmdg.moneda2 = coalesce(pp.moneda_simulacion, s.moneda_simulacion)
 
      where s.id = p_id_proceso;
     

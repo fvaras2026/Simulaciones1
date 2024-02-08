@@ -108,12 +108,14 @@ select s.id,
        t.tasa2,
        s.factor_terreno ajuste_terreno,
        s.factor_construccion ajuste_construccion,
-       s.beneficio_casa_patronal,
+       coalesce(pp.beneficio_casa_patronal, s.beneficio_casa_patronal) beneficio_casa_patronal,
        e.ano ano_eac,
        coalesce(c.moneda1_nombre, av30_general.nombre_moneda(e.moneda)) moneda_eac,
        coalesce(c.moneda2_nombre, av30_general.nombre_moneda(s.moneda_simulacion)) moneda_simulacion,
        coalesce(c.factor_actualizacion, 1.000000) ipc_eac_simulacion
   from av30_proceso.proceso s
+  left join av30_proceso.param_proceso pp
+        on pp.id = s.id_param_proceso
   join av30_proceso.eac e
         on e.eac = s.eac
   join av30_param_giro.tasas t

@@ -10,8 +10,7 @@ create
 -- definer = jnavarro 
 procedure reav_ins_lineas(
     p_id_proceso int,
-    p_cod_comuna varchar(5),
-    p_usa_datos_catastro int
+    p_cod_comuna varchar(5)
 )
 modifies sql data
 proc_label:
@@ -46,24 +45,24 @@ begin
            l.rol,
            l.tipo,
            l.num_linea,
-           case when s.usa_datos_catastro = 1 
+           case when coalesce(pp.usa_datos_catastro, s.usa_datos_catastro) = 1 
                 then l.cod_ah 
                 else coalesce(dlt_lin.cod_ah, dlt_pre.cod_ah)
            end cod_ah,
            coalesce(f.frente, l.frente),
-           case when s.usa_datos_catastro = 1 
+           case when coalesce(pp.usa_datos_catastro, s.usa_datos_catastro) = 1 
                 then l.cod_excepcion
                 else coalesce(dlt_lin.cod_excepcion, dlt_pre.cod_excepcion)
            end cod_excepcion,
-           case when s.usa_datos_catastro = 1 
+           case when coalesce(pp.usa_datos_catastro, s.usa_datos_catastro) = 1 
                 then l.factor_altura
                 else fal_aho.factor
            end factor_ah,
-           case when s.usa_datos_catastro = 1 
+           case when coalesce(pp.usa_datos_catastro, s.usa_datos_catastro) = 1 
                 then l.factor_excepcion
                 else coalesce(dlt_lin.factor_excepcion, dlt_pre.factor_excepcion)
            end factor_excepcion,
-           case when s.usa_datos_catastro = 1 
+           case when coalesce(pp.usa_datos_catastro, s.usa_datos_catastro) = 1 
                 then l.factor_guia_terreno
                 else coalesce(dlt_lin.factor_guia_terreno, dlt_pre.factor_guia_terreno)
            end factor_guia_terreno,
@@ -89,6 +88,8 @@ begin
            coc.factor  -- lo tomamos desde parametros, al parecer el dato no esta en el DW
 
       from av30_proceso.proceso s
+      left join av30_proceso.param_proceso pp
+            on pp.id = s.id_param_proceso
       join av30_simulacion.predio p
             on p.id_proceso = s.id
 

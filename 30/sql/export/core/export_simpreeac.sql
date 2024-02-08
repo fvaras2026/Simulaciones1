@@ -16,7 +16,8 @@ select concat(
            lpad(cast(coalesce(a.avaluo_construccion, 0) as char), 15, '0'),
            s.moneda_simulacion,
            case when eac.serie = 'A' 
-               then lpad(cast(least(coalesce(s.beneficio_casa_patronal, 0), coalesce(al.avaluo_construccion_patronal, 0)) as char), 8, '0')
+               -- TODO: revisar, tal vez falte actualizar beneficio_casa_patronal por IPC
+               then lpad(cast(least(coalesce(pp.beneficio_casa_patronal, s.beneficio_casa_patronal, 0), coalesce(al.avaluo_construccion_patronal, 0)) as char), 8, '0')
                else ''
            end,
            case when eac.serie = 'N'
@@ -29,6 +30,8 @@ select concat(
            end
        )
   from avaluo30.v_ultima_simulacion s
+  left join av30_proceso.param_proceso pp
+        on pp.id = s.id_param_proceso
   join av30_proceso.eac eac 
         on eac.eac = s.eac
   left join av30_param_giro.tasa t
