@@ -106,8 +106,8 @@ select s.id,
        t.tasa1,
        t.avaluo2,
        t.tasa2,
-       s.factor_terreno ajuste_terreno,
-       s.factor_construccion ajuste_construccion,
+       coalesce(pp.factor_terreno, s.factor_terreno) ajuste_terreno,
+       coalesce(pp.factor_construccion, s.factor_construccion) ajuste_construccion,
        coalesce(pp.beneficio_casa_patronal, s.beneficio_casa_patronal) beneficio_casa_patronal,
        e.ano ano_eac,
        coalesce(c.moneda1_nombre, av30_general.nombre_moneda(e.moneda)) moneda_eac,
@@ -124,7 +124,7 @@ select s.id,
        and t.cod_destino = 'P'    -- destino cualquiera
   left join av30_general.cambio_moneda c
         on c.moneda1 = e.moneda
-       and c.moneda2 = s.moneda_simulacion
+       and c.moneda2 = case when pp.id is null then s.moneda_simulacion else pp.moneda_simulacion end
  order by s.id;
  
 create view avaluo30.v_check as

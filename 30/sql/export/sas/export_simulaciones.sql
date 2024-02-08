@@ -34,7 +34,7 @@ select p.id as id_simulacion,
        p.ajuste_terreno,
        p.ajuste_construccion,
        -- TODO: revisar actualizacion beneficio casa patronal!
-       round(p.beneficio_casa_patronal * coalesce(ipc_const.factor_actualizacion, 1)) as beneficio_casa_patronal,
+       round(p.beneficio_casa_patronal * coalesce(ipc_benef_c_p.factor_actualizacion, 1)) as beneficio_casa_patronal,
        p.ano_eac,
        p.moneda_eac,
        p.moneda_simulacion,
@@ -49,9 +49,11 @@ select p.id as id_simulacion,
   from avaluo30.v_proceso_export s
   join avaluo30.v_proceso_param p
         on p.id = s.id
-  left join av30_general.cambio_moneda ipc_const
-        on ipc_const.moneda1 = s.moneda_construccion
-       and ipc_const.moneda2 = s.moneda_simulacion
+  left join av30_proceso.param_proceso pp
+        on pp.id = s.id_param_proceso
+  left join av30_general.cambio_moneda ipc_benef_c_p
+        on ipc_benef_c_p.moneda1 = case when pp.id is null then s.moneda_construccion else pp.moneda_beneficio_casa_patronal end
+       and ipc_benef_c_p.moneda2 = case when pp.id is null then s.moneda_simulacion else pp.moneda_simulacion end
   join (select p.id as id_simulacion,
                count(*) num_predios,
                sum(round(coalesce(ipc_sim.factor_actualizacion, 1) * round(coalesce(ipc_cat.factor_actualizacion, 1) * p.avaluo))) avaluo_vigente,
@@ -91,7 +93,7 @@ select p.id as id_simulacion,
                and ipc_cat.moneda2 = eac.moneda
           left join av30_general.cambio_moneda ipc_sim
                 on ipc_sim.moneda1 = eac.moneda
-               and ipc_sim.moneda2 = s.moneda_simulacion
+               and ipc_sim.moneda2 = coalesce(p.moneda_simulacion, s.moneda_simulacion)
         group by 1) t
         on t.id_simulacion = s.id
  order by p.simulacion
