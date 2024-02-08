@@ -57,12 +57,13 @@ begin
            rol,
            avaluo,
            avaluo_exento)
-
     select s.id,
            p.rol,
            a.avaluo,
            a.avaluo
       from av30_proceso.proceso s
+      join av30_proceso.eac eac
+            on eac.eac = s.eac
       left join av30_proceso.param_proceso pp
             on pp.id = s.id_param_proceso
       join av30_catastro.predio p
@@ -72,9 +73,15 @@ begin
       join av30_simulacion.predio_avaluo a
             on a.id_proceso = s.id
            and a.rol = p.rol
-           -- TODO: ver si habria que actualizar exencion_plenos_derechos con IPC
-           and a.avaluo <= coalesce(pp.exencion_plenos_derechos, s.exencion_plenos_derechos)
-     where s.id = p_id_proceso;
+      left join av30_general.cambio_moneda inf -- inflacion exencion plenos derechos
+            on inf.moneda1 = pp.moneda_exencion_plenos_derechos
+           and inf.moneda2 = eac.moneda
+      left join av30_general.cambio_moneda def -- deflacion exencion plenos derechos
+            on def.moneda1 = eac.moneda
+           and def.moneda2 = pp.moneda_exencion_plenos_derechos
+     where s.id = p_id_proceso
+       and a.avaluo <= coalesce(pp.exencion_plenos_derechos * coalesce(inf.factor_actualizacion, 1) / coalesce(def.factor_actualizacion, 1), 
+                                s.exencion_plenos_derechos);
 
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_exencion_plena');   
 end;
