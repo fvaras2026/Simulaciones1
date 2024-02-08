@@ -98,7 +98,12 @@ begin
       left join av30_simulacion.predio_exencion_comuna ec
             on ec.id_proceso = s.id
            and ec.rol = p.rol 
-      left join av30_simulacion.predio_exencion_destino ed
+      left join (select id_proceso,
+                        rol,
+                        max(avaluo_exento) avaluo_exento
+                   from av30_simulacion.predio_exencion_destino
+                  where id_proceso = p_id_proceso
+                  group by 1, 2) ed
             on ed.id_proceso = s.id
            and ed.rol = p.rol 
       left join av30_simulacion.predio_exencion_factor ef
