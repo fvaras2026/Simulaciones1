@@ -13,11 +13,15 @@ select concat(
            lpad(cast(coalesce(cast(case when cld.unidad = 'm3' then lin.superficie else 0 end as unsigned), 0) as char), 7, '0'),
            lpad(cast(round(100 * coalesce(lic.factor_condicion, 1)) as char), 5, '0'),
            lpad(cast(round(1000 * coalesce(lic.factor_depreciacion, 1)) as char), 6, '0'),
-           lpad(cast(round(coalesce(cam.factor_actualizacion, 1) * coalesce(ava.avaluo, 0)) as char), 15, '0'),
-           lpad(cast(coalesce(lin.numero_piso, 0) as char), 3, '0'),
-           lpad(cast(round(100 * coalesce(lic.factor_otros, 1)) as char), 4, '0'),
-           lpad(cast(round(100 * coalesce(lic.factor_guia_comercial, 1)) as char), 4, '0'),
-           lpad(cast(round(100 * coalesce(lic.factor_corrector_comercial, 1)) as char), 4, '0')
+           case when eac.serie = 'N'
+               then concat(
+                       lpad(cast(round(coalesce(cam.factor_actualizacion, 1) * coalesce(ava.avaluo, 0)) as char), 15, '0'),
+                       lpad(cast(coalesce(lin.numero_piso, 0) as char), 3, '0'),
+                       lpad(cast(round(100 * coalesce(lic.factor_otros, 1)) as char), 4, '0'),
+                       lpad(cast(round(100 * coalesce(lic.factor_guia_comercial, 1)) as char), 4, '0'),
+                       lpad(cast(round(100 * coalesce(lic.factor_corrector_comercial, 1)) as char), 4, '0'))
+               else ''
+           end 
        ) data
   from avaluo30.v_ultima_simulacion sco
   join av30_proceso.proceso sav -- proceso avaluo
