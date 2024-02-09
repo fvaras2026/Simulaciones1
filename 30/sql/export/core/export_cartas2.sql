@@ -47,7 +47,7 @@ select concat(
   join av30_simulacion.predio_avaluo ava
         on ava.id_proceso = sav.id
        and ava.rol = prc.rol
-  join av30_simulacion.predio_avaluo_lineas avl
+  left join av30_simulacion.predio_avaluo_lineas avl
         on avl.id_proceso = sav.id
        and avl.rol = prc.rol
   join av30_general.comuna cmn
