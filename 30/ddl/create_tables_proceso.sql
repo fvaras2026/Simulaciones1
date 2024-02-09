@@ -100,7 +100,6 @@ create table av30_proceso.param_proceso (
 
     usa_datos_catastro decimal(1,0) not null default 0,
     calcula_factor_frente_fondo decimal(1,0) not null default 0,
-    calcula_contribuciones decimal(1,0) not null default 1,
 
     primary key (id)
 );
@@ -114,6 +113,8 @@ create table av30_proceso.proceso (
     simulacion decimal(5,1) not null default -1,
 
     id_param_proceso mediumint not null,
+
+    tasa decimal(5,3),
 
     -- id simulacion catastro asociado
     id_catastro mediumint not null,

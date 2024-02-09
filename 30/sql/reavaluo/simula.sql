@@ -9,7 +9,8 @@ delimiter //
 create 
 -- definer = jnavarro
 procedure simula(
-    p_nombre_parametros varchar(100)
+    p_nombre_parametros varchar(100),
+    p_tasa decimal(5,3)
 ) modifies sql data
 begin
     declare l_id_catastro int;
@@ -41,6 +42,7 @@ begin
            eac,
            simulacion,
            id_param_proceso,
+           tasa,
            id_catastro,
            id_avaluo,
            tipo,
@@ -54,6 +56,7 @@ begin
     select pp.eac,
            coalesce(max(s.simulacion), 0) + 1,
            pp.id,
+           p_tasa,
            l_id_catastro,
            -1, -- id_avaluo, se restablece luego con el id generado
            'simulacion',
