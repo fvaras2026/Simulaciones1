@@ -331,30 +331,30 @@ select s.id,
        s.eac,
        s.descripcion,
        eac.moneda m_eac,
-       s.moneda_simulacion m_sim, 
+       pp.moneda_simulacion m_sim, 
        s.moneda_construccion m_constr, 
-       s.factor_terreno f_terr, 
-       s.factor_construccion f_constr, 
+       pp.factor_terreno f_terr, 
+       pp.factor_construccion f_constr, 
        sum(case when p.ano_vigencia_desde < eac.ano then 1 else 0 end) count_nof,
-       sum(case when p.ano_vigencia_desde < eac.ano then round(p.avaluo_terreno * coalesce(ipc.factor_actualizacion, 1)) else 0 end) avaluo_terreno_vig_nof,
-       sum(case when p.ano_vigencia_desde < eac.ano then round(p.avaluo_construccion * coalesce(ipc.factor_actualizacion, 1)) else 0 end) avaluo_construccion_vig_nof,
-       sum(case when p.ano_vigencia_desde < eac.ano then j.avaluo else 0 end) avaluo_vig_nof,
-       sum(case when p.ano_vigencia_desde < eac.ano then j.avaluo_exento else 0 end) avaluo_exento_vig_nof,
-       sum(case when p.ano_vigencia_desde < eac.ano then a.avaluo_terreno else 0 end) avaluo_terreno_sim_nof,
-       sum(case when p.ano_vigencia_desde < eac.ano then a.avaluo_construccion else 0 end) avaluo_construccion_sim_nof,
-       sum(case when p.ano_vigencia_desde < eac.ano then a.avaluo else 0 end) avaluo_sim_nof,
-       sum(case when p.ano_vigencia_desde < eac.ano then e.avaluo_exento else 0 end) avaluo_exento_sim_nof,
+       sum(case when p.ano_vigencia_desde < eac.ano then round(round(p.avaluo_terreno * coalesce(ipc_eac.factor_actualizacion, 1) * coalesce(ipc_sim.factor_actualizacion, 1))) else 0 end) avaluo_terreno_vig_nof,
+       sum(case when p.ano_vigencia_desde < eac.ano then round(round(p.avaluo_construccion * coalesce(ipc_eac.factor_actualizacion, 1)) * coalesce(ipc_sim.factor_actualizacion, 1)) else 0 end) avaluo_construccion_vig_nof,
+       sum(case when p.ano_vigencia_desde < eac.ano then round(j.avaluo * coalesce(ipc_sim.factor_actualizacion, 1)) else 0 end) avaluo_vig_nof,
+       sum(case when p.ano_vigencia_desde < eac.ano then round(j.avaluo_exento * coalesce(ipc_sim.factor_actualizacion, 1)) else 0 end) avaluo_exento_vig_nof,
+       sum(case when p.ano_vigencia_desde < eac.ano then round(a.avaluo_terreno * coalesce(ipc_sim.factor_actualizacion, 1)) else 0 end) avaluo_terreno_sim_nof,
+       sum(case when p.ano_vigencia_desde < eac.ano then round(a.avaluo_construccion * coalesce(ipc_sim.factor_actualizacion, 1)) else 0 end) avaluo_construccion_sim_nof,
+       sum(case when p.ano_vigencia_desde < eac.ano then round(a.avaluo * coalesce(ipc_sim.factor_actualizacion, 1)) else 0 end) avaluo_sim_nof,
+       sum(case when p.ano_vigencia_desde < eac.ano then round(e.avaluo_exento * coalesce(ipc_sim.factor_actualizacion, 1)) else 0 end) avaluo_exento_sim_nof,
        t.avaluo1 monto_exencion,
        t.tasa1 tasa,
        count(*) cnt,
-       sum(round(p.avaluo_terreno * coalesce(ipc.factor_actualizacion, 1))) avaluo_terreno_vig,
-       sum(round(p.avaluo_construccion * coalesce(ipc.factor_actualizacion, 1))) avaluo_construccion_vig,
-       sum(j.avaluo) avaluo_vig,
-       sum(j.avaluo_exento) avaluo_exento_vig,
-       sum(a.avaluo_terreno) avaluo_terreno_sim,
-       sum(a.avaluo_construccion) avaluo_construccion_sim,
-       sum(a.avaluo) avaluo_sim,
-       sum(e.avaluo_exento) avaluo_exento_sim,
+       sum(round(round(p.avaluo_terreno * coalesce(ipc_eac.factor_actualizacion, 1)) * coalesce(ipc_sim.factor_actualizacion, 1))) avaluo_terreno_vig,
+       sum(round(round(p.avaluo_construccion * coalesce(ipc_eac.factor_actualizacion, 1)) * coalesce(ipc_sim.factor_actualizacion, 1))) avaluo_construccion_vig,
+       sum(round(j.avaluo * coalesce(ipc_sim.factor_actualizacion, 1))) avaluo_vig,
+       sum(round(j.avaluo_exento * coalesce(ipc_sim.factor_actualizacion, 1))) avaluo_exento_vig,
+       sum(round(a.avaluo_terreno * coalesce(ipc_sim.factor_actualizacion, 1))) avaluo_terreno_sim,
+       sum(round(a.avaluo_construccion * coalesce(ipc_sim.factor_actualizacion, 1))) avaluo_construccion_sim,
+       sum(round(a.avaluo * coalesce(ipc_sim.factor_actualizacion, 1))) avaluo_sim,
+       sum(round(e.avaluo_exento * coalesce(ipc_sim.factor_actualizacion, 1))) avaluo_exento_sim,
        sum(case when g.cuota_sin_alza_gradual > 0 then 1 else 0 end) cnt_afectos_vigente,
        sum(case when c1.total > 0 then 1 else 0 end) cnt_afectos_simulacion,
        sum(case when p.ano_vigencia_desde < eac.ano then cb.cuota_comparacion else 0 end) cuota_comparacion,
@@ -363,6 +363,8 @@ select s.id,
        sum(case when p.ano_vigencia_desde < eac.ano then c8.neta else 0 end) cuota8,
        sum(case when c1.concepto = '2' then 1 else 0 end) cnt_alza_gradual
   from avaluo30.v_ultima_simulacion s
+  left join av30_proceso.param_proceso pp 
+        on pp.id = s.id_param_proceso
   join av30_proceso.eac
         on eac.eac = s.eac
   join av30_param_giro.tasas t
@@ -400,9 +402,12 @@ select s.id,
         on c8.id_proceso = s.id
        and c8.rol = p.rol
        and c8.cuota = 8
-  left join av30_general.cambio_moneda ipc -- cambio moneda desde eac base a eac
-        on ipc.moneda1 = eab.moneda
-       and ipc.moneda2 = eac.moneda
+  left join av30_general.cambio_moneda ipc_eac -- cambio moneda desde eac base a eac
+        on ipc_eac.moneda1 = eab.moneda
+       and ipc_eac.moneda2 = eac.moneda
+  left join av30_general.cambio_moneda ipc_sim
+        on ipc_sim.moneda1 = eac.moneda
+       and ipc_sim.moneda2 = pp.moneda_simulacion 
  group by s.id,
        s.simulacion, 
        s.eac,
