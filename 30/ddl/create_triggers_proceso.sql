@@ -1,22 +1,15 @@
 drop procedure if exists av30_proceso.check_param_proceso_no_usado;
 drop trigger   if exists av30_proceso.before_param_proceso_delete;
 drop trigger   if exists av30_proceso.before_param_proceso_update;
+drop trigger   if exists av30_proceso.before_proceso_update;
 
 delimiter //
 
 create procedure av30_proceso.check_param_proceso_no_usado(p_id_param_proceso int) 
     begin
-        declare l_found int;
-
-        select distinct 1 
-          into l_found
-          from av30_proceso.proceso s
-         where s.id_param_proceso = p_id_param_proceso;
-
-        -- TODO: mejorar la indicacion de error!
-        if l_found is not null then
+        if exists(select 1 from av30_proceso.proceso s where s.id_param_proceso = p_id_param_proceso) then
             signal sqlstate '45000' 
-               set message_text = 'parametros proceso usados, no modificable';
+               set message_text = 'av30_proceso.param_proceso inmutable!';
         end if;
     end;
 //
@@ -28,5 +21,20 @@ create trigger av30_proceso.before_param_proceso_delete before delete on av30_pr
 create trigger av30_proceso.before_param_proceso_update before update on av30_proceso.param_proceso
     for each row call av30_proceso.check_param_proceso_no_usado(old.id);
 //
+
+create trigger av30_proceso.before_proceso_update before update on av30_proceso.proceso
+    for each row
+    begin
+        if old.id <> -1 and not(
+           old.eac <=> new.eac and
+           old.id_param_proceso <=> new.id_param_proceso and
+           old.tasa <=> new.tasa and
+           old.id_catastro <=> new.id_catastro and
+           old.id_avaluo <=> new.id_avaluo and
+           old.tipo <=> new.tipo) then
+               signal sqlstate '45000' 
+                  set message_text = 'proceso no modificable';
+        end if;
+    end;
 
 delimiter ;

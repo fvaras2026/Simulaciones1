@@ -50,7 +50,7 @@ begin
                else s.calcula_montos_exencion 
            end,
            case when pp.id is not null 
-               then pp.calcula_contribuciones
+               then case when coalesce(s.tasa, 0) > 0 then 1 else 0 end
                else s.calcula_contribuciones
            end,
            case when pp.id is not null 
@@ -153,11 +153,25 @@ begin
     close l_cur_comuna;
 
     -- calculo de montos exento y de cambio de tasa
+    start transaction;
     if l_calcula_montos_exencion = 1 then
-        start transaction;
         call calcula_montos_exencion(p_id_proceso);
-        commit;
+    else
+        update av30_proceso.proceso s
+          join av30_proceso.eac eac
+                on eac.eac = s.eac
+          join av30_proceso.param_proceso pp
+                on pp.id = s.id_param_proceso
+          left join av30_general.cambio_moneda inf
+                on inf.moneda1 = pp.moneda_monto_exencion
+               and inf.moneda2 = eac.moneda
+          left join av30_general.cambio_moneda def
+                on def.moneda1 = eac.moneda
+               and def.moneda2 = pp.moneda_monto_exencion
+           set s.monto_exencion_base = pp.monto_exencion * coalesce(inf.factor_actualizacion, 1) / coalesce(def.factor_actualizacion, 1)
+         where s.id = p_id_proceso;
     end if;
+    commit;
 
     -- se registran las tasas por comuna y destino
     -- (debe hacerse despues del calculo de montos de exencion,

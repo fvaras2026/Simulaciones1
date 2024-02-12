@@ -42,6 +42,7 @@ begin
            eac,
            simulacion,
            id_param_proceso,
+           id_param_tasas,
            tasa,
            id_catastro,
            id_avaluo,
@@ -56,6 +57,7 @@ begin
     select pp.eac,
            coalesce(max(s.simulacion), 0) + 1,
            pp.id,
+           t.id,
            p_tasa,
            l_id_catastro,
            -1, -- id_avaluo, se restablece luego con el id generado
@@ -70,6 +72,9 @@ begin
       join av30_proceso.proceso s
             on s.tipo = 'simulacion'
            and s.eac = pp.eac
+      join av30_param_giro.param_tasas t
+            on t.eac = s.eac 
+           and t.activo = 1
       -- por ahora...
       join av30_proceso.proceso p
             on p.id = -1

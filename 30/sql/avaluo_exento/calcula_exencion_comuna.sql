@@ -65,8 +65,8 @@ begin
            a.avaluo,
            t.cod_comuna,
            t.cod_destino,
-           t.tasa,
-           a.avaluo * (100.0 - t.tasa) / 100.0 as avaluo_exento
+           t.tasa_ref,
+           a.avaluo * (100.0 - t.tasa_ref) / 100.0 as avaluo_exento -- = a.avaluo, dado que t.tasa_ref = 0 por condicion en el conjunto
       from av30_proceso.proceso s
       join av30_catastro.predio p
             on p.id_proceso = s.id_catastro
@@ -74,11 +74,11 @@ begin
       join av30_simulacion.predio_avaluo a
             on a.id_proceso = s.id
            and a.rol = p.rol
-      join av30_param_giro.tasa t
-            on t.id_proceso = s.id
+      join av30_param_giro.param_tramo_tasa t
+            on t.id_param_tasas = s.id_param_tasas
            and t.cod_comuna = p.cod_comuna
            and (t.cod_destino is null or t.cod_destino = p.cod_destino)
-           and t.tasa = 0           -- se esta calculando exencion
+           and t.tasa_ref = 0       -- se esta calculando exencion
            and t.avaluo_desde = 0   -- solo valido para primer tramo
            and (t.avaluo_hasta is null or t.avaluo_hasta > a.avaluo)
      where s.id = p_id_proceso;

@@ -64,29 +64,24 @@ begin
 
     call cierra_tarea(p_id_proceso, '0', 'calcula_montos_exencion, select sum(av30_catastro.predio.avaluo)');
 
-    call inicia_tarea(p_id_proceso, '0', 'calcula_montos_exencion, update proceso[avaluo_vigente,avaluo_simulado]');
+    call inicia_tarea(p_id_proceso, '0', 'calcula_montos_exencion, update proceso[monto_exencion,ipc,avaluo_vigente,avaluo_simulado]');
 
-    update av30_proceso.proceso p
-      join av30_proceso.eac e on e.eac = p.eac
-       set p.avaluo_vigente = l_avaluo_vigente,
-           p.avaluo_simulado = l_avaluo_simulado,
-           p.ipc_eac_base = l_ipc
-     where p.id = p_id_proceso;
+    update av30_proceso.proceso s
+      join av30_param_giro.param_tasas pt 
+            on pt.eac = s.eac 
+           and pt.activo = 1
+      join av30_param_giro.param_tramo_tasa t
+            on t.id_param_tasas = pt.id
+           and t.cod_comuna is null
+           and t.cod_destino is null
+           and t.tasa_ref = 0
+       set s.monto_exencion_base = t.avaluo_hasta,
+           s.ipc_eac_base = l_ipc,
+           s.avaluo_vigente = l_avaluo_vigente,
+           s.avaluo_simulado = l_avaluo_simulado
+     where s.id = p_id_proceso;
 
-    call cierra_tarea(p_id_proceso, '0', 'calcula_montos_exencion, update proceso[avaluo_vigente,avaluo_simulado]');
-
-    call inicia_tarea(p_id_proceso, '0', 'calcula_montos_exencion, update av30_param_giro.tasa[avaluo_desde,avaluo_hasta]');
-
-    set l_variacion_avaluo := l_avaluo_simulado / l_avaluo_vigente;
-
-    update av30_param_giro.tasa t
-       set t.avaluo_desde_anterior = t.avaluo_desde,
-           t.avaluo_hasta_anterior = t.avaluo_hasta,
-           t.avaluo_desde = round(round(t.avaluo_desde * l_ipc) * l_variacion_avaluo),
-           t.avaluo_hasta = round(round(t.avaluo_hasta * l_ipc) * l_variacion_avaluo)
-     where t.id_proceso = p_id_proceso;
-        
-    call cierra_tarea(p_id_proceso, '0', 'calcula_montos_exencion, update av30_param_giro.tasa[avaluo_desde,avaluo_hasta]');
+    call cierra_tarea(p_id_proceso, '0', 'calcula_montos_exencion, update proceso[monto_exencion,ipc,avaluo_vigente,avaluo_simulado]');
 
     call cierra_tarea(p_id_proceso, '0', 'calcula_montos_exencion');
 end;

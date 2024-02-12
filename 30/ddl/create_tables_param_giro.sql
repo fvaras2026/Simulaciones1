@@ -25,6 +25,7 @@ create table av30_param_giro.sin_sobretasa (
     primary key (id_proceso, rol)
 );
 
+/*
 create table av30_param_giro.tasa
 (
     id_proceso mediumint not null default -1,
@@ -36,6 +37,32 @@ create table av30_param_giro.tasa
     avaluo_desde_anterior decimal(20,0),
     avaluo_hasta_anterior decimal(20,0),
     unique (id_proceso, cod_comuna, cod_destino, avaluo_desde)
+);
+*/
+
+create table av30_param_giro.param_tasas
+(
+    id mediumint not null auto_increment,
+    eac varchar(10) not null,
+    moneda_montos decimal(5,0) not null,
+    activo decimal(1,0) not null default 1,
+    descripcion varchar(100),
+    primary key(id)
+);
+
+create table av30_param_giro.param_tramo_tasa
+(
+    id_param_tasas mediumint not null,
+    cod_comuna varchar(5),
+    cod_destino varchar(5),
+    avaluo_desde decimal(20,0) not null,
+    avaluo_hasta decimal(20,0),
+    tasa_ref decimal(5,3),
+    param_avaluo_desde_reemplazo varchar(20), -- param avaluo que reemplaza a avaluo_desde al generar av30_param_giro.tasas: 'monto_exencion', 'monto_tasa_baja'
+    param_avaluo_hasta_reemplazo varchar(20), -- param avaluo que reemplaza a avaluo_hasta al generar av30_param_giro.tasas: 'monto_exencion', 'monto_tasa_baka'
+    param_tasa_reemplazo varchar(20),         -- param tasa que reemplaza a tasa al generar av30_param_giro.tasas: 'tasa', 'tasa_baja'
+    foreign key fk_tramos_tasas(id_param_tasas) references av30_param_giro.param_tasas(id),
+    unique (id_param_tasas, cod_comuna, cod_destino, avaluo_desde)
 );
 
 -- tabla desnormalizada, asume 3 rangos (y 2 tasas, min y max):

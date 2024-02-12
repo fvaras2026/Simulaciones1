@@ -88,27 +88,6 @@ begin
 
     call cierra_tarea(p_id_proceso, '0', 'insert_parametros_1, insert sne');
 
-    call inicia_tarea(p_id_proceso, '0', 'insert_parametros_1, insert tasa');
-
-    insert into av30_param_giro.tasa(
-           id_proceso,
-           cod_comuna,
-           cod_destino,
-           avaluo_desde,
-           avaluo_hasta,
-           tasa)
-    select p_id_proceso,
-           cod_comuna,
-           cod_destino,
-           avaluo_desde,
-           avaluo_hasta,
-           tasa
-      from av30_param_giro.tasa
-     -- where id_proceso = p_id_parametros;
-     where id_proceso = -1;
-
-    call cierra_tarea(p_id_proceso, '0', 'insert_parametros_1, insert tasa');
-
     call inicia_tarea(p_id_proceso, '0', 'insert_parametros_1, insert ubicacion');
 
     insert into av30_param_predio.ubicacion(

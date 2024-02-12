@@ -92,6 +92,9 @@ create table av30_proceso.param_proceso (
     monto_exencion decimal(20,0),                 -- si null, se calcula monto de exencion con regla de crecimiento proporcional con avaluo
     moneda_monto_exencion decimal(5,0),           -- si null, -> moneda EAC
 
+    monto_tasa_baja decimal(20,0),                -- si null, se calcula monto de tasa baja con regla de crecimiento proporcional con avaluo (TODO: revisar!)
+    moneda_monto_tasa_baja decimal(5,0),          -- si null, -> moneda EAC
+
     exencion_plenos_derechos decimal(20,0),
     moneda_exencion_plenos_derechos decimal(5,0), -- si null, -> moneda EAC
 
@@ -113,8 +116,10 @@ create table av30_proceso.proceso (
     simulacion decimal(5,1) not null default -1,
 
     id_param_proceso mediumint not null,
+    id_param_tasas mediumint not null,
 
     tasa decimal(5,3),
+    tasa_baja decimal(5,3),
 
     -- id simulacion catastro asociado
     id_catastro mediumint not null,
@@ -126,6 +131,7 @@ create table av30_proceso.proceso (
     es_final decimal(1,0) not null,
     descripcion varchar(100) not null,
     fecha_proceso datetime not null,
+    finalizado decimal(1,0),
 
     -- TODO: debe pasar a estructura de valores de terreno/construccion
     moneda_construccion decimal(5,0), -- semestre moneda utilizada: el programa debe actualizar montos, si difiere de eac.moneda
@@ -134,10 +140,20 @@ create table av30_proceso.proceso (
     -- resultados proceso
     avaluo_vigente decimal(20,0),
     avaluo_simulado decimal(20,0),
+    monto_exencion_base decimal(20,0),
+    monto_exencion_ext decimal(20,0),
+    monto_tasa_baja_base decimal(20,0),
+    monto_tasa_baja_ext decimal(20,0),
     ipc_eac_base decimal(10,6),
 
     -- columnas calculadas
     variacion_avaluo_no_futuro decimal(10,4) as (case when avaluo_vigente = 0 then 0 else avaluo_simulado / avaluo_vigente end),
+    monto_exencion_con_ipc decimal(20,0) as (monto_exencion_base * ipc_eac_base),
+    monto_exencion_con_variacion decimal(20,0) as (monto_exencion_con_ipc * variacion_avaluo_no_futuro),
+    monto_exencion decimal(20,0) as (coalesce(monto_exencion_ext, monto_exencion_con_variacion)),
+    monto_tasa_baja_con_ipc decimal(20,0) as (monto_tasa_baja_base * ipc_eac_base),
+    monto_tasa_baja_con_variacion decimal(20,0) as (monto_tasa_baja_con_ipc * variacion_avaluo_no_futuro),
+    monto_tasa_baja decimal(20,0) as (coalesce(monto_tasa_baja_ext, monto_tasa_baja_con_variacion)),
 
     primary key (id),
     unique (eac, simulacion)
