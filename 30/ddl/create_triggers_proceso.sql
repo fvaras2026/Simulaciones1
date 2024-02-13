@@ -5,11 +5,13 @@ drop trigger   if exists av30_proceso.before_proceso_update;
 
 delimiter //
 
+-- tabla param_proceso
+
 create procedure av30_proceso.check_param_proceso_no_usado(p_id_param_proceso int) 
     begin
         if exists(select 1 from av30_proceso.proceso s where s.id_param_proceso = p_id_param_proceso) then
             signal sqlstate '45000' 
-               set message_text = 'av30_proceso.param_proceso inmutable!';
+               set message_text = 'av30_proceso.param_proceso usado en simulaciones, no modificable!';
         end if;
     end;
 //
@@ -22,10 +24,13 @@ create trigger av30_proceso.before_param_proceso_update before update on av30_pr
     for each row call av30_proceso.check_param_proceso_no_usado(old.id);
 //
 
+-- tabla proceso
+
 create trigger av30_proceso.before_proceso_update before update on av30_proceso.proceso
     for each row
     begin
         if old.id <> -1 and not(
+           old.id = new.id and 
            old.eac <=> new.eac and
            old.id_param_proceso <=> new.id_param_proceso and
            old.tasa <=> new.tasa and
@@ -33,7 +38,7 @@ create trigger av30_proceso.before_proceso_update before update on av30_proceso.
            old.id_avaluo <=> new.id_avaluo and
            old.tipo <=> new.tipo) then
                signal sqlstate '45000' 
-                  set message_text = 'proceso no modificable';
+                  set message_text = 'av30_proceso.proceso usado en simulaciones, no modificable!';
         end if;
     end;
 

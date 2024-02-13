@@ -25,21 +25,6 @@ create table av30_param_giro.sin_sobretasa (
     primary key (id_proceso, rol)
 );
 
-/*
-create table av30_param_giro.tasa
-(
-    id_proceso mediumint not null default -1,
-    cod_comuna varchar(5),
-    cod_destino varchar(5),
-    avaluo_desde decimal(20,0) not null,
-    avaluo_hasta decimal(20,0),
-    tasa decimal(5,3) not null,
-    avaluo_desde_anterior decimal(20,0),
-    avaluo_hasta_anterior decimal(20,0),
-    unique (id_proceso, cod_comuna, cod_destino, avaluo_desde)
-);
-*/
-
 create table av30_param_giro.param_tasas
 (
     id mediumint not null auto_increment,
