@@ -160,6 +160,7 @@ begin
            and fco_com._rol = '_' -- rol is null
            and fco_com._num_linea = -1 -- num_linea is null
 
+      /*
       left join av30_param_construccion.comuna_grupo_comunas cgc
             on l.tipo_construccion = 1
            and cgc.id_proceso = s.id
@@ -167,6 +168,15 @@ begin
       left join av30_param_construccion.grupo_comunas gco
             on l.tipo_construccion = 1
            and gco.id_proceso = s.id
+           and gco.cod_grupo_comunas = cgc.cod_grupo_comunas
+      */
+      left join av30_param_construccion.factor_construccion_comuna_en_grupo cgc
+            on l.tipo_construccion = 1
+           and cgc.id_factor_construccion_comuna = s.id_param_f_constr_comuna
+           and cgc.cod_comuna = pc.cod_comuna
+      left join av30_param_construccion.factor_construccion_grupo_comunas gco
+            on l.tipo_construccion = 1
+           and gco.id_factor_construccion_comuna = s.id_param_f_constr_comuna
            and gco.cod_grupo_comunas = cgc.cod_grupo_comunas
 
       left join av30_general.condicion_construccion coc

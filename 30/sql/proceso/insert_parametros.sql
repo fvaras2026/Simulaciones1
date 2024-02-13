@@ -158,6 +158,7 @@ begin
     
     -- parametros construccion
 
+    /*
     call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2, insert grupo_comunas');
 
     insert into av30_param_construccion.grupo_comunas(
@@ -173,7 +174,7 @@ begin
     call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert grupo_comunas');
 
     commit;
-
+    
     call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2, insert comuna_grupo_comunas');
 
     insert into av30_param_construccion.comuna_grupo_comunas(
@@ -189,6 +190,7 @@ begin
     call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert comuna_grupo_comunas');
 
     commit;
+    */
 
     call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2, insert clase');
 

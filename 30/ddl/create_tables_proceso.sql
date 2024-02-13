@@ -121,6 +121,8 @@ create table av30_proceso.proceso (
     tasa decimal(5,3),
     tasa_baja decimal(5,3),
 
+    id_param_f_constr_comuna mediumint, -- factor construccion por comuna
+
     -- id simulacion catastro asociado
     id_catastro mediumint not null,
 

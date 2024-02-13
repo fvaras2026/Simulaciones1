@@ -55,12 +55,14 @@ create table av30_param_construccion.clase (
 
 alter table av30_param_construccion.clase add index idx_clas_sim(id_proceso);
 
+/*
 create table av30_param_construccion.comuna_grupo_comunas (
     id_proceso mediumint not null default -1,
     cod_comuna varchar(5) not null,
     cod_grupo_comunas varchar(5) not null,
     primary key (id_proceso, cod_comuna)
 );
+*/
 
 create table av30_param_construccion.factor_comercial (
     id_proceso mediumint not null default -1,
@@ -90,12 +92,36 @@ create table av30_param_construccion.factor_construccion (
     primary key (id_proceso, codigo)
 );
 
+create table av30_param_construccion.factor_construccion_comuna (
+    id mediumint not null auto_increment,
+    eac varchar(10) not null,
+    activo decimal(1,0) not null default 1,
+    descripcion varchar(100),
+    primary key (id)
+);
+
+create table av30_param_construccion.factor_construccion_grupo_comunas (
+    id_factor_construccion_comuna mediumint not null,
+    cod_grupo_comunas varchar(5) not null,
+    factor decimal(5,2) not null,
+    primary key (id_factor_construccion_comuna, cod_grupo_comunas)
+);
+
+create table av30_param_construccion.factor_construccion_comuna_en_grupo (
+    id_factor_construccion_comuna mediumint not null,
+    cod_comuna varchar(5) not null,
+    cod_grupo_comunas varchar(5) not null,
+    primary key (id_factor_construccion_comuna, cod_comuna)
+);
+
+/*
 create table av30_param_construccion.grupo_comunas (
     id_proceso mediumint not null default -1,
     cod_grupo_comunas varchar(5) not null,
     factor decimal(5,2) not null,
     primary key (id_proceso, cod_grupo_comunas)
 );
+*/
 
 create table av30_param_construccion.cambio_clase_calidad (
     eac_origen varchar(10) not null,

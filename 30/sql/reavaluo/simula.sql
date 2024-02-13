@@ -44,6 +44,7 @@ begin
            id_param_proceso,
            id_param_tasas,
            tasa,
+           id_param_f_constr_comuna,
            id_catastro,
            id_avaluo,
            tipo,
@@ -59,6 +60,7 @@ begin
            pp.id,
            t.id,
            p_tasa,
+           fcc.id,
            l_id_catastro,
            -1, -- id_avaluo, se restablece luego con el id generado
            'simulacion',
@@ -75,6 +77,9 @@ begin
       join av30_param_giro.param_tasas t
             on t.eac = s.eac 
            and t.activo = 1
+      left join av30_param_construccion.factor_construccion_comuna fcc
+            on fcc.eac = s.eac 
+           and fcc.activo = 1
       -- por ahora...
       join av30_proceso.proceso p
             on p.id = -1

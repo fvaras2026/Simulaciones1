@@ -1683,3 +1683,24 @@ select 'SNE',
   from av30_proceso.proceso p 
  where id = -1;
 
+-- 13/02/2024:
+
+insert into av30_param_construccion.factor_construccion_grupo_comunas(
+       id_factor_construccion_comuna,
+       cod_grupo_comunas,
+       factor)
+select 1 id_factor,
+       cod_grupo_comunas,
+       factor
+  from av30_param_construccion.grupo_comunas gc 
+ where id_proceso = 274;
+
+insert into av30_param_construccion.factor_construccion_comuna_en_grupo (
+       id_factor_construccion_comuna,
+       cod_comuna,
+       cod_grupo_comunas)
+select 1 id_factor,
+       cod_comuna,
+       cod_grupo_comunas
+  from av30_param_construccion.comuna_grupo_comunas gc 
+ where id_proceso = 274;
