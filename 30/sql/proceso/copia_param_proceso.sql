@@ -25,13 +25,14 @@ begin
            moneda_beneficio_casa_patronal,
            monto_exencion,
            moneda_monto_exencion,
+           monto_tasa_baja,
+           moneda_monto_tasa_baja,
            exencion_plenos_derechos,
            moneda_exencion_plenos_derechos,
            cuota_base_minima,
            moneda_cuota_base_minima,
            usa_datos_catastro,
-           calcula_factor_frente_fondo,
-           calcula_contribuciones
+           calcula_factor_frente_fondo
     )
     select p_nombre_destino,
            eac,
@@ -44,13 +45,14 @@ begin
            moneda_beneficio_casa_patronal,
            monto_exencion,
            moneda_monto_exencion,
+           monto_tasa_baja,
+           moneda_monto_tasa_baja,
            exencion_plenos_derechos,
            moneda_exencion_plenos_derechos,
            cuota_base_minima,
            moneda_cuota_base_minima,
            usa_datos_catastro,
-           calcula_factor_frente_fondo,
-           calcula_contribuciones
+           calcula_factor_frente_fondo
       from av30_proceso.param_proceso
      where nombre = p_nombre_origen;
 end;
