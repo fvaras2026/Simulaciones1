@@ -1704,3 +1704,38 @@ select 1 id_factor,
        cod_grupo_comunas
   from av30_param_construccion.comuna_grupo_comunas gc 
  where id_proceso = 274;
+
+-- 14/02/2024:
+
+insert into av30_param_construccion.valores_construccion (
+       eac,
+       tipo_moneda_montos,
+       moneda_montos,
+       descripcion,
+       activo)
+select s.eac,
+       '$',
+       s.moneda_construccion,
+       case when s.eac = '16'
+            then 'valores reav agrícola, moneda 2024/1, factor 0.5 incorporado'
+            else 'valores reav SNE, moneda 2022/1'
+       end,
+       1
+  from av30_proceso.proceso s
+ where s.id in (253, 275)
+ order by s.eac;
+
+ insert into av30_param_construccion.valor_clase_calidad (
+       id_valores_construccion,
+       cod_clase,
+       calidad,
+       valor)
+select case when s.eac = '16' then 1 else 2 end id,
+       c.cod_clase,
+       c.calidad,
+       c.valor_pesos
+  from av30_proceso.proceso s
+  join av30_param_construccion.calidad c
+        on c.id_proceso = s.id
+ where s.id in (253, 275)
+ order by 1, 2, 3;

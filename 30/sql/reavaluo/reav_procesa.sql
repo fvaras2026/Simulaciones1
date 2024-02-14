@@ -168,7 +168,7 @@ begin
           left join av30_general.cambio_moneda def
                 on def.moneda1 = eac.moneda
                and def.moneda2 = pp.moneda_monto_exencion
-           set s.monto_exencion_base = pp.monto_exencion * coalesce(inf.factor_actualizacion, 1) / coalesce(def.factor_actualizacion, 1)
+           set s.monto_exencion_ext = pp.monto_exencion * coalesce(inf.factor_actualizacion, 1) / coalesce(def.factor_actualizacion, 1)
          where s.id = p_id_proceso;
     end if;
     commit;

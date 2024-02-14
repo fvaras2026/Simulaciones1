@@ -24,7 +24,7 @@ begin
            cod_destino,
            avaluo1,
            tasa1)
-    select p_id_proceso,
+    select s.id,
            c.codigo cod_comuna,
            d.codigo cod_destino,
            t.avaluo_desde,
@@ -47,7 +47,7 @@ begin
            tasa1,
            avaluo2,
            tasa2)
-    select p_id_proceso,
+    select s.id,
            c.codigo cod_comuna,
            d.codigo cod_destino,
            case when t1.param_avaluo_desde_reemplazo is null then t1.avaluo_desde
@@ -95,7 +95,7 @@ begin
            cod_destino,
            avaluo1,
            tasa1)
-    select p_id_proceso,
+    select s.id,
            c.codigo cod_comuna,
            d.codigo cod_destino,
            case when t.param_avaluo_desde_reemplazo is null then t.avaluo_desde
@@ -116,7 +116,7 @@ begin
            and t.cod_comuna is null
            and t.tasa_ref > 0
       left join av30_param_giro.tasas ts
-            on ts.id_proceso = p_id_proceso
+            on ts.id_proceso = s.id
            and ts.cod_comuna = c.codigo
            and ts.cod_destino = d.codigo
      where ts.cod_comuna is null;

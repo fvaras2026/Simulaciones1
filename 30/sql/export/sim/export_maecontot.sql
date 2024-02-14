@@ -77,10 +77,10 @@ select p.cod_comuna,
        case when p.ano_vigencia_desde >= eac.ano then 0 else coalesce(cb.cuota_comparacion, 0) end as cuota_comparacion,
        coalesce(cb.cuota_base, 0) as cuota_base,
        case when cs1.bam_aplica = 1 then 3 else 1 end ind_cuota_base, -- falta caso 2 (ficticia)
-       case when p.ano_vigencia_desde >= eac.ano 
-           then 0 
-           else round(round(coalesce(c.total, 0) * coalesce(ipc1.factor_actualizacion, 1))
-                           * coalesce(ipc2.factor_actualizacion, 1)) 
+       case when p.ano_vigencia_desde >= eac.ano
+              or round(round(coalesce(c.total, 0) * coalesce(ipc1.factor_actualizacion, 1)) * coalesce(ipc2.factor_actualizacion, 1)) <= 2734
+            then 0 
+            else round(round(coalesce(c.total, 0) * coalesce(ipc1.factor_actualizacion, 1)) * coalesce(ipc2.factor_actualizacion, 1))
        end as cuota_vig,
        case when p.ano_vigencia_desde >= eac.ano
            then '0' 

@@ -214,6 +214,7 @@ begin
 
     commit;
 
+    /*
     call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2, insert calidad');
 
     insert into av30_param_construccion.calidad(
@@ -235,6 +236,7 @@ begin
     call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert calidad');
 
     commit;
+    */
 
     call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2, insert cambio_clase_calidad');
 

@@ -45,6 +45,7 @@ begin
            id_param_tasas,
            tasa,
            id_param_f_constr_comuna,
+           id_param_valores_construccion,
            id_catastro,
            id_avaluo,
            tipo,
@@ -52,7 +53,7 @@ begin
            descripcion,
            fecha_proceso,
            -- por ahora...
-           moneda_construccion,
+           -- moneda_construccion,
            moneda_terreno
     )
     select pp.eac,
@@ -61,6 +62,7 @@ begin
            t.id,
            p_tasa,
            fcc.id,
+           vco.id,
            l_id_catastro,
            -1, -- id_avaluo, se restablece luego con el id generado
            'simulacion',
@@ -68,8 +70,8 @@ begin
            '', -- descripcion
            sysdate(),
            -- por ahora
-           p.moneda_construccion,
-           p.moneda_terreno
+           -- pp.moneda_construccion,
+           case when s.eac = '16' then 20241 else 20221 end -- cuando se estructuren los valores de terreno esto desaparecera
       from av30_proceso.param_proceso pp 
       join av30_proceso.proceso s
             on s.tipo = 'simulacion'
@@ -77,16 +79,19 @@ begin
       join av30_param_giro.param_tasas t
             on t.eac = s.eac 
            and t.activo = 1
+      join av30_param_construccion.valores_construccion vco
+            on vco.eac = s.eac 
+           and vco.activo = 1
       left join av30_param_construccion.factor_construccion_comuna fcc
             on fcc.eac = s.eac 
            and fcc.activo = 1
-      -- por ahora...
-      join av30_proceso.proceso p
-            on p.id = -1
      where pp.nombre = p_nombre_parametros
-     group by pp.id,
-           p.moneda_construccion,
-           p.moneda_terreno;
+     group by pp.eac,
+           pp.id,
+           t.id,
+           fcc.id,
+           vco.id,
+           case when s.eac = '16' then 20241 else 20221 end;
 
     -- id_avaluo <- id_proceso (al calcular solo giro, esto puede modificarse, posteriormente)
     set l_id_proceso = last_insert_id();

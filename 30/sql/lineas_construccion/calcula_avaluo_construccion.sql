@@ -97,8 +97,15 @@ begin
            --   / coalesce(camd.factor_actualizacion, 1))  -- ajuste hacia atras
            -- as valor_unitario
 
+           /*
            round(
                case when s.tipo_moneda_construccion = 'UF' then cal.valor_uf * s.monto_uf else cal.valor_pesos end
+             * coalesce(cam.factor_actualizacion, 1)    -- ajuste hacia adelante
+             / coalesce(camd.factor_actualizacion, 1))  -- ajuste hacia atras
+           as valor_unitario
+           */
+           round(
+               vcc.valor -- TODO: reincorporar soporte de UF, si se justifica hacia adelante
              * coalesce(cam.factor_actualizacion, 1)    -- ajuste hacia adelante
              / coalesce(camd.factor_actualizacion, 1))  -- ajuste hacia atras
            as valor_unitario
@@ -118,12 +125,18 @@ begin
             on pre.id_proceso = s.id_catastro
            and pre.rol = lin.rol
            and pre.cod_comuna = p_cod_comuna 
-
+      /*
       join av30_param_construccion.calidad cal
             on cal.id_proceso = s.id
            and cal.cod_clase = lic.cod_clase
            and cal.calidad = lic.calidad
-
+      */
+      join av30_param_construccion.valores_construccion vco
+            on vco.id = s.id_param_valores_construccion
+      join av30_param_construccion.valor_clase_calidad vcc
+            on vcc.id_valores_construccion = s.id_param_valores_construccion
+           and vcc.cod_clase = lic.cod_clase
+           and vcc.calidad = lic.calidad
       left join av30_simulacion.linea_factor fde
             on fde.id_proceso = s.id
            and fde.rol = lin.rol
@@ -133,11 +146,13 @@ begin
 
       -- actualizacion valor UF a moneda EAC
       left join av30_general.cambio_moneda cam
-            on cam.moneda1 = s.moneda_construccion
+            -- on cam.moneda1 = s.moneda_construccion
+            on cam.moneda1 = vco.moneda_montos
            and cam.moneda2 = e.moneda
       left join av30_general.cambio_moneda camd -- ajuste hacia atras
             on camd.moneda1 = e.moneda
-           and camd.moneda2 = s.moneda_construccion
+           -- and camd.moneda2 = s.moneda_construccion
+           and camd.moneda2 = vco.moneda_montos
 
      where s.id = p_id_proceso;
 
@@ -161,14 +176,16 @@ begin
            lic.superficie,
 
            -- valor unitario
-           lco.valor_unitario * coalesce(pp.factor_construccion, s.factor_construccion, 1),
+           -- lco.valor_unitario * coalesce(s.factor_construccion, 1),
+           lco.valor_unitario * coalesce(pp.factor_construccion, 1),
 
            -- IPC
            coalesce(cam.factor_actualizacion, 1)     -- ajuste hacia adelante
            / coalesce(camd.factor_actualizacion, 1), -- ajuste hacia atras
 
            -- avaluo
-           round(lco.valor_unitario * coalesce(pp.factor_construccion, s.factor_construccion, 1))
+           -- round(lco.valor_unitario * coalesce(s.factor_construccion, 1))
+           round(lco.valor_unitario * coalesce(pp.factor_construccion, 1))
                * lic.superficie 
                * coalesce(lco.factor_comuna, 1)
                * coalesce(lco.factor_condicion, 1)
@@ -182,6 +199,8 @@ begin
             on pp.id = s.id_param_proceso
       join av30_proceso.eac e
             on e.eac = s.eac  
+      join av30_param_construccion.valores_construccion vco
+            on vco.id = s.id_param_valores_construccion
       join av30_simulacion.linea lin
             on lin.id_proceso = s.id
            and lin.tipo_construccion = 1
@@ -201,11 +220,13 @@ begin
 
             -- actualizacion valor UF a moneda EAC
       left join av30_general.cambio_moneda cam
-            on cam.moneda1 = s.moneda_construccion
+            -- on cam.moneda1 = s.moneda_construccion
+            on cam.moneda1 = vco.moneda_montos
            and cam.moneda2 = e.moneda
       left join av30_general.cambio_moneda camd -- ajuste hacia atras
             on camd.moneda1 = e.moneda
-           and camd.moneda2 = s.moneda_construccion
+           -- and camd.moneda2 = s.moneda_construccion
+           and camd.moneda2 = vco.moneda_montos
 
      where s.id = p_id_proceso;
 

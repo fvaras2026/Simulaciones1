@@ -14,16 +14,6 @@ drop table if exists av30_param_construccion.piso_comuna cascade;
 
 -- create tables
 
-create table av30_param_construccion.calidad (
-    id_proceso mediumint not null default -1,
-    cod_clase varchar(5) not null,
-    calidad decimal(2,0) not null,
-    valor_uf decimal(10,4),
-    valor_pesos decimal(20,0),
-    descripcion varchar(100),
-    primary key (id_proceso, cod_clase, calidad)
-);
-
 create table av30_param_construccion.calidad_linea (
     id_proceso mediumint not null default -1,
     cod_comuna varchar(5),
@@ -107,6 +97,7 @@ create table av30_param_construccion.factor_construccion_grupo_comunas (
     id_factor_construccion_comuna mediumint not null,
     cod_grupo_comunas varchar(5) not null,
     factor decimal(5,2) not null,
+    foreign key fk_fcgc_fcco(id_factor_construccion_comuna) references av30_param_construccion.factor_construccion_comuna(id),
     primary key (id_factor_construccion_comuna, cod_grupo_comunas)
 );
 
@@ -115,6 +106,7 @@ create table av30_param_construccion.factor_construccion_comuna_en_grupo (
     id_factor_construccion_comuna mediumint not null,
     cod_comuna varchar(5) not null,
     cod_grupo_comunas varchar(5) not null,
+    foreign key fk_fccg_fcco(id_factor_construccion_comuna) references av30_param_construccion.factor_construccion_comuna(id),
     primary key (id_factor_construccion_comuna, cod_comuna)
 );
 
@@ -146,6 +138,38 @@ create table av30_param_construccion.piso_comuna (
     primary key (id_proceso, cod_comuna)
 );
 
+/*
+create table av30_param_construccion.calidad (
+    id_proceso mediumint not null default -1,
+    cod_clase varchar(5) not null,
+    calidad decimal(2,0) not null,
+    valor_uf decimal(10,4),
+    valor_pesos decimal(20,0),
+    descripcion varchar(100),
+    primary key (id_proceso, cod_clase, calidad)
+);
+*/
+
+-- estructura de valores de construccion asociados a clase y calidad
+create table av30_param_construccion.valores_construccion (
+    id mediumint not null auto_increment,
+    eac varchar(10) not null,
+    tipo_moneda_montos varchar(5), -- '$', 'UF', o algun otro, por ahora soportamos '$'
+    moneda_montos decimal(5,0),    -- semestre moneda, en caso que tipo moneda sea '$'
+    activo decimal(1,0) not null default 1,
+    descripcion varchar(100),
+    primary key (id)
+);
+
+-- estructura de valores de construccion asociados a clase y calidad: valores por clase y calidad
+create table av30_param_construccion.valor_clase_calidad (
+    id_valores_construccion mediumint not null,
+    cod_clase varchar(5) not null,
+    calidad decimal(2,0) not null,
+    valor decimal(20,4) not null,
+    foreign key fk_vcca_vaco(id_valores_construccion) references av30_param_construccion.valores_construccion(id),
+    primary key (id_valores_construccion, cod_clase, calidad)
+);
 
 /*
 -- create foreign keys
