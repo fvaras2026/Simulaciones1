@@ -84,14 +84,16 @@ create table av30_param_construccion.factor_comercial (
 
 alter table av30_param_construccion.factor_comercial add index idx_fcomrc_lin(id_proceso, rol, num_linea);
 
+-- factor asociado a clase de construccion
 create table av30_param_construccion.factor_construccion (
     id_proceso mediumint not null default -1,
-    codigo varchar(5),
+    codigo varchar(5), -- clase de construccion, deberia llamarse cod_clase
     nombre varchar(100),
     factor decimal(5,2),
     primary key (id_proceso, codigo)
 );
 
+-- estructura de factores de construccion asociados a grupos de comunas
 create table av30_param_construccion.factor_construccion_comuna (
     id mediumint not null auto_increment,
     eac varchar(10) not null,
@@ -100,6 +102,7 @@ create table av30_param_construccion.factor_construccion_comuna (
     primary key (id)
 );
 
+-- estructura de factores de construccion asociados a grupos de comunas: factor por grupo
 create table av30_param_construccion.factor_construccion_grupo_comunas (
     id_factor_construccion_comuna mediumint not null,
     cod_grupo_comunas varchar(5) not null,
@@ -107,6 +110,7 @@ create table av30_param_construccion.factor_construccion_grupo_comunas (
     primary key (id_factor_construccion_comuna, cod_grupo_comunas)
 );
 
+-- estructura de factores de construccion asociados a grupos de comunas: comunas en grupos
 create table av30_param_construccion.factor_construccion_comuna_en_grupo (
     id_factor_construccion_comuna mediumint not null,
     cod_comuna varchar(5) not null,
