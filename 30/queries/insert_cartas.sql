@@ -26,6 +26,6 @@ select s.id,
         on t.serie = eac.serie
        and t.es_futuro            = case when p.ano_vigencia_desde >= eac.ano then 1 else 0 end
        -- TODO: parametrizar 2734, que corresponde a $ 2000 en moneda 2018/1
-       and t.es_afecto_simulacion = case when coalesce(c.total, 0) > 2734     then 1 else 0 end
+       and t.es_afecto_simulacion = case when coalesce(c.total, 0) > 0 then 1 else 0 end
        and (t.es_afecto_vigente       is null or (coalesce(t.es_afecto_vigente,       0) = case when coalesce(c0.total, 0) > 2734 then 1 else 0 end))
        and (t.alza_gradual_simulacion is null or (coalesce(t.alza_gradual_simulacion, 0) = case when c.alza_gradual_aplica = 1    then 1 else 0 end));
