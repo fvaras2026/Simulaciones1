@@ -394,6 +394,7 @@ begin
     -- parametros terreno
 
     if l_procesa_terreno = 1 then
+        /*
         call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2, insert area_homogenea');
 
         insert into av30_param_terreno.area_homogenea(
@@ -418,6 +419,7 @@ begin
 
         call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert area_homogenea');
         commit;
+        */
 
         call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2, insert datos_linea');
 

@@ -45,6 +45,7 @@ begin
            id_param_tasas,
            tasa,
            id_param_f_constr_comuna,
+           id_param_valores_terreno,
            id_param_valores_construccion,
            id_catastro,
            id_avaluo,
@@ -62,6 +63,7 @@ begin
            t.id,
            p_tasa,
            fcc.id,
+           vte.id,
            vco.id,
            l_id_catastro,
            -1, -- id_avaluo, se restablece luego con el id generado
@@ -82,6 +84,9 @@ begin
       join av30_param_construccion.valores_construccion vco
             on vco.eac = s.eac 
            and vco.activo = 1
+      left join av30_param_terreno.valores_terreno vte
+            on vte.eac = s.eac 
+           and vte.activo = 1
       left join av30_param_construccion.factor_construccion_comuna fcc
             on fcc.eac = s.eac 
            and fcc.activo = 1

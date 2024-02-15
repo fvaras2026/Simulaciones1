@@ -122,6 +122,7 @@ create table av30_proceso.proceso (
     tasa_baja decimal(5,3),
 
     id_param_f_constr_comuna mediumint,      -- factor construccion por comuna
+    id_param_valores_terreno mediumint,      -- valores de terreno por comuna y area homogenea
     id_param_valores_construccion mediumint, -- valores de construccion por clase y calidad
 
     -- id simulacion catastro asociado

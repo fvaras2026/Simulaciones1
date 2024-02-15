@@ -71,7 +71,8 @@ begin
            lin.rol,
            lin.num_linea,
 
-           aho.factor as factor_ah,
+           -- aho.factor as factor_ah,
+           1 as factor_ah, -- pendiente reponer factores AH
            lin.factor_altura,
            case when coalesce(lin.factor_excepcion, 1) > 1 
                 then coalesce(lin.factor_altura, 1) * coalesce(lin.factor_excepcion, 1)
@@ -85,8 +86,9 @@ begin
 
            -- solo soportamos montos en $
            -- case when s.tipo_moneda_terreno = 'UF' then aho.valor_uf * s.monto_uf else aho.valor_pesos end
-           aho.valor_pesos
-               * coalesce(aho.factor, 1)
+           -- aho.valor_pesos
+           vah.valor
+               -- * coalesce(aho.factor, 1) -- pendiente reponer factor AH
                * coalesce(pp.factor_terreno, s.factor_terreno, 1)
                * coalesce(cam.factor_actualizacion, 1)   -- ajuste hacia adelante
                / coalesce(camd.factor_actualizacion, 1)  -- ajuste hacia atras
@@ -109,10 +111,18 @@ begin
             on pre.id_proceso = s.id_catastro
            and pre.rol = lin.rol
            and pre.cod_comuna = p_cod_comuna 
+      /*
       join av30_param_terreno.area_homogenea aho
             on aho.id_proceso = s.id
            and aho.cod_comuna = pre.cod_comuna 
            and aho.cod_ah = lin.cod_ah
+      */
+      join av30_param_terreno.valores_terreno vte
+            on vte.id = s.id_param_valores_terreno
+      join av30_param_terreno.valor_area_homogenea vah
+            on vah.id_valores_terreno = s.id_param_valores_terreno
+           and vah.cod_comuna = pre.cod_comuna
+           and vah.cod_ah = lin.cod_ah
       left join av30_simulacion.linea_factor fff
             on fff.id_proceso = s.id
            and fff.rol = lin.rol
@@ -127,11 +137,13 @@ begin
            and fsu.cod_factor = 'SUPER'
       -- actualizacion valor a moneda EAC
       left join av30_general.cambio_moneda cam
-            on cam.moneda1 = s.moneda_terreno
+            -- on cam.moneda1 = s.moneda_terreno
+            on cam.moneda1 = vte.moneda_montos
            and cam.moneda2 = e.moneda
       left join av30_general.cambio_moneda camd -- ajuste hacia atras
             on camd.moneda1 = e.moneda
-           and camd.moneda2 = s.moneda_terreno
+           -- and camd.moneda2 = s.moneda_terreno
+           and camd.moneda2 = vte.moneda_montos
      where s.id = p_id_proceso;
 
     insert into av30_simulacion.linea_avaluo(
@@ -187,12 +199,16 @@ begin
            and lit.num_linea = lin.num_linea
 
       -- actualizacion valor a moneda EAC
+      join av30_param_terreno.valores_terreno vte
+            on vte.id = s.id_param_valores_terreno
       left join av30_general.cambio_moneda cam
-            on cam.moneda1 = s.moneda_terreno
+            -- on cam.moneda1 = s.moneda_terreno
+            on cam.moneda1 = vte.moneda_montos
            and cam.moneda2 = e.moneda
       left join av30_general.cambio_moneda camd -- ajuste hacia atras
             on camd.moneda1 = e.moneda
-           and camd.moneda2 = s.moneda_terreno
+           -- and camd.moneda2 = s.moneda_terreno
+           and camd.moneda2 = vte.moneda_montos
            
      where s.id = p_id_proceso;
 

@@ -12,18 +12,6 @@ drop table if exists av30_param_terreno.frente cascade;
 
 -- create tables
 
-create table av30_param_terreno.area_homogenea (
-    id_proceso mediumint not null default -1,
-    cod_comuna varchar(5) not null,
-    cod_ah varchar(6) not null,
-    nombre_ah varchar(100) not null,
-    factor decimal(8,2) not null,
-    superficie_maxima decimal(12,2) not null,
-    valor_pesos decimal(15,0),
-    valor_uf decimal(15,4),
-    primary key (id_proceso, cod_comuna, cod_ah)
-);
-
 create table av30_param_terreno.datos_linea (
     id_proceso mediumint not null default -1,
     cod_comuna varchar(5),
@@ -93,6 +81,41 @@ create table av30_param_terreno.frente (
     num_linea decimal(4,0) not null,
     frente decimal(8,2) not null,
     primary key (id_proceso, rol)
+);
+
+/*
+create table av30_param_terreno.area_homogenea (
+    id_proceso mediumint not null default -1,
+    cod_comuna varchar(5) not null,
+    cod_ah varchar(6) not null,
+    nombre_ah varchar(100) not null,
+    factor decimal(8,2) not null,
+    superficie_maxima decimal(12,2) not null,
+    valor_pesos decimal(15,0),
+    valor_uf decimal(15,4),
+    primary key (id_proceso, cod_comuna, cod_ah)
+);
+*/
+
+-- estructura de valores de terreno asociados a comuna y area homogenea
+create table av30_param_terreno.valores_terreno (
+    id mediumint not null auto_increment,
+    eac varchar(10) not null,
+    tipo_moneda_montos varchar(5), -- '$', 'UF', o algun otro, por ahora soportamos '$'
+    moneda_montos decimal(5,0),    -- semestre moneda, en caso que tipo moneda sea '$'
+    activo decimal(1,0) not null default 1,
+    descripcion varchar(100),
+    primary key (id)
+);
+
+-- estructura de valores de construccion asociados a clase y calidad: valores por clase y calidad
+create table av30_param_terreno.valor_area_homogenea (
+    id_valores_terreno mediumint not null,
+    cod_comuna varchar(5) not null,
+    cod_ah varchar(6) not null,
+    valor decimal(20,4) not null,
+    foreign key fk_vaho_vate(id_valores_terreno) references av30_param_terreno.valores_terreno(id),
+    primary key (id_valores_terreno, cod_comuna, cod_ah)
 );
 
 /* por ahora parece no estar usandose...

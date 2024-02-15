@@ -1725,7 +1725,7 @@ select s.eac,
  where s.id in (253, 275)
  order by s.eac;
 
- insert into av30_param_construccion.valor_clase_calidad (
+insert into av30_param_construccion.valor_clase_calidad (
        id_valores_construccion,
        cod_clase,
        calidad,
@@ -1739,3 +1739,32 @@ select case when s.eac = '16' then 1 else 2 end id,
         on c.id_proceso = s.id
  where s.id in (253, 275)
  order by 1, 2, 3;
+
+-- 15/02/2024
+
+insert into av30_param_terreno.valores_terreno(
+       eac,
+       tipo_moneda_montos,
+       moneda_montos,
+       descripcion,
+       activo)
+select s.eac,
+       '$',
+       s.moneda_terreno,
+       'valores reav SNE 2024, moneda 2022/1',
+       1
+  from av30_proceso.proceso s
+ where s.id = 276;
+
+insert into av30_param_terreno.valor_area_homogenea(
+       id_valores_terreno,
+       cod_comuna,
+       cod_ah,
+       valor
+)
+select 1,
+       cod_comuna,
+       cod_ah,
+       valor_pesos 
+  from av30_param_terreno.area_homogenea
+ where id_proceso = 276;
