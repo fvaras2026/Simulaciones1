@@ -93,3 +93,31 @@ select id,
  where estado = 'A'
    and eac = '19'
    and tipo = '1';
+
+
+-- COMUNA_CNP;MANZANA_CNP;PREDIO_CNP;COMUNA_ACTUAL;MANZANA_ACTUAL;PREDIO_ACTUAL;EAC;DESTINO
+-- 3202;1;1;3202;1;1;14;H
+
+load data infile 'E:/Reavaluo_SNE_2023/REAV_AGRICOLA_2024/data/ROLES_EAC_DESTINO.csv'
+into table av30_muestras.destinos_predios
+character set utf8
+fields terminated by ';'
+lines terminated by '\n'
+ignore 1 rows
+(
+    @comuna_cnp,
+    @manzana_cnp,
+    @predio_cnp,
+    @comuna_actual,
+    @manzana_actual,
+    @predio_actual,
+    eac,
+    cod_destino
+)
+set rol        = concat(lpad(@comuna_cnp, 5, '0'),
+                        lpad(@manzana_cnp, 5, '0'),
+                        lpad(@predio_cnp, 5, '0')),
+    rol_actual = concat(lpad(@comuna_actual, 5, '0'),
+                        lpad(@manzana_actual, 5, '0'),
+                        lpad(@predio_actual, 5, '0'));
+

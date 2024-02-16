@@ -51,6 +51,7 @@ select distinct
        ah.cod_ah,
        ah.num_sne,
        ah.valor_uf as valor_actual,
+       d.cod_destino,
        m.manzana,
        m.predio,
        m.id as id_muestra,
@@ -62,6 +63,8 @@ select distinct
   join av30_muestras.muestra m 
         on m.cod_comuna = ah.cod_comuna 
        and m.cod_ah = ah.cod_ah 
+  left join av30_muestras.destinos_predios d
+        on d.rol_actual = m.rol
   left join av30_param_predio.sne sne
         on sne.id_proceso = ah.id_proceso
        and sne.rol = m.rol 
@@ -80,6 +83,7 @@ select dr.codigo as cod_dr,
        ah.valor_uf as valor_actual,
        m.manzana,
        m.predio,
+       m.cod_destino,
        m.id_muestra,
        m.tipo_muestra,
        m.sne,
