@@ -108,7 +108,7 @@ create table av30_param_terreno.valores_terreno (
     primary key (id)
 );
 
--- estructura de valores de construccion asociados a clase y calidad: valores por clase y calidad
+-- estructura de valores de terreno asociados a comuna y area homogenea: valores por comuna y area homogenea
 create table av30_param_terreno.valor_area_homogenea (
     id_valores_terreno mediumint not null,
     cod_comuna varchar(5) not null,
