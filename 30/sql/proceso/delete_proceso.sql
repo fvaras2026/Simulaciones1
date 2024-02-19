@@ -57,23 +57,17 @@ begin
     delete from av30_param_construccion.factor_comercial where id_proceso = p_id_proceso;
     delete from av30_param_construccion.calidad_linea where id_proceso = p_id_proceso;
     delete from av30_param_construccion.cambio_clase_calidad where id_proceso = p_id_proceso;
-    -- delete from av30_param_construccion.calidad where id_proceso = p_id_proceso;
     delete from av30_param_construccion.clase where id_proceso = p_id_proceso;
-    -- delete from av30_param_construccion.comuna_grupo_comunas where id_proceso = p_id_proceso;
-    -- delete from av30_param_construccion.grupo_comunas where id_proceso = p_id_proceso;
     commit;
     
     delete from av30_param_terreno.factor_superficie where id_proceso = p_id_proceso;
-    -- delete from av30_param_terreno.datos_linea where id_proceso = p_id_proceso;
     delete from av30_param_terreno.factor_frente_fondo where id_proceso = p_id_proceso;
     delete from av30_param_terreno.factor_altura where id_proceso = p_id_proceso;
     delete from av30_param_terreno.frente where id_proceso = p_id_proceso;
-    -- delete from av30_param_terreno.area_homogenea where id_proceso = p_id_proceso;
     commit;
     
     delete from av30_param_suelo.comuna_grupo_comunas where id_proceso = p_id_proceso;
     delete from av30_param_suelo.rebaja_camino where id_proceso = p_id_proceso;
-    delete from av30_param_suelo.valor_suelo where id_proceso = p_id_proceso;
     commit;
     
     delete from av30_param_giro.sin_sobretasa where id_proceso = p_id_proceso;

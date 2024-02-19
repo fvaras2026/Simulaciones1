@@ -1685,8 +1685,8 @@ select 'SNE',
 
 -- 13/02/2024:
 
-insert into av30_param_construccion.factor_construccion_grupo_comunas(
-       id_factor_construccion_comuna,
+insert into av30_param_construccion.factor_construccion_comuna(
+       id_factores_construccion_comuna,
        cod_grupo_comunas,
        factor)
 select 1 id_factor,
@@ -1696,7 +1696,7 @@ select 1 id_factor,
  where id_proceso = 274;
 
 insert into av30_param_construccion.factor_construccion_comuna_en_grupo (
-       id_factor_construccion_comuna,
+       id_factores_construccion_comuna,
        cod_comuna,
        cod_grupo_comunas)
 select 1 id_factor,
@@ -1785,7 +1785,7 @@ select s.eac,
   from av30_proceso.proceso s
  where s.id = 281;
 
-insert into av30_param_suelo.valor_sector_clase (
+insert into av30_param_suelo.valor_suelo (
        id_valores_suelo,
        cod_comuna,
        sector,

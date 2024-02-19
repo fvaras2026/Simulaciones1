@@ -57,7 +57,7 @@ create table av30_param_suelo.valor_suelo (
 );
 */
 
--- estructura de valores de suelo asociados a comuna, sector y clase
+-- estructura de valores de suelo
 create table av30_param_suelo.valores_suelo (
     id mediumint not null auto_increment,
     eac varchar(10) not null,
@@ -68,8 +68,8 @@ create table av30_param_suelo.valores_suelo (
     primary key (id)
 );
 
--- estructura de valores de terreno asociados a comuna, sector y clase: valores por comuna, sector y clase
-create table av30_param_suelo.valor_sector_clase (
+-- valores de suelo asociados a comuna, sector y clase
+create table av30_param_suelo.valor_suelo (
     id_valores_suelo mediumint not null,
     cod_comuna varchar(5) not null,
     sector varchar(3) not null,
