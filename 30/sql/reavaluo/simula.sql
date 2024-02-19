@@ -45,6 +45,8 @@ begin
            id_param_tasas,
            tasa,
            id_param_f_constr_comuna,
+           id_param_datos_terreno_predios,
+           id_param_datos_terreno_lineas,
            id_param_valores_terreno,
            id_param_valores_suelo,
            id_param_valores_construccion,
@@ -64,6 +66,8 @@ begin
            t.id,
            p_tasa,
            fcc.id,
+           dtp.id,
+           dtl.id,
            vte.id,
            vsu.id,
            vco.id,
@@ -86,6 +90,12 @@ begin
       join av30_param_construccion.valores_construccion vco
             on vco.eac = s.eac 
            and vco.activo = 1
+      left join av30_param_terreno.datos_terreno_predios dtp
+            on dtp.eac = s.eac 
+           and dtp.activo = 1
+      left join av30_param_terreno.datos_terreno_lineas dtl
+            on dtl.eac = s.eac 
+           and dtl.activo = 1
       left join av30_param_terreno.valores_terreno vte
             on vte.eac = s.eac 
            and vte.activo = 1

@@ -1799,3 +1799,48 @@ select 1,
        valor 
   from av30_param_suelo.valor_suelo
  where id_proceso = 281;
+
+-- 19/02/2024
+
+insert into av30_param_terreno.datos_terreno_predios(fecha_creacion, eac) values(sysdate(), '17');
+insert into av30_param_terreno.datos_terreno_lineas (fecha_creacion, eac) values(sysdate(), '17');
+
+insert into av30_param_terreno.datos_terreno_predio (
+       id_terreno_predios,
+       rol,
+       cod_ah,
+       cod_excepcion,
+       factor_excepcion,
+       factor_guia_terreno)
+select 1,
+       coalesce(rcc.rol_cnp, d.rol),
+       d.cod_ah,
+       d.cod_excepcion,
+       d.factor_excepcion,
+       d.factor_guia_terreno
+  from av30_param_terreno.datos_linea d
+  left join av30_general.rol_cambio_comuna rcc 
+        on rcc.rol_actual = d.rol
+ where d.id_proceso = 283 
+   and d.num_linea is null;
+
+insert into av30_param_terreno.datos_terreno_linea (
+       id_terreno_lineas,
+       rol,
+       num_linea,
+       cod_ah,
+       cod_excepcion,
+       factor_excepcion,
+       factor_guia_terreno)
+select 1,
+       coalesce(rcc.rol_cnp, d.rol),
+       d.num_linea,
+       d.cod_ah,
+       d.cod_excepcion,
+       d.factor_excepcion,
+       d.factor_guia_terreno
+  from av30_param_terreno.datos_linea d
+  left join av30_general.rol_cambio_comuna rcc 
+        on rcc.rol_actual = d.rol
+ where d.id_proceso = 283 
+   and d.num_linea is not null;

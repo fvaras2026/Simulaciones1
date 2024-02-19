@@ -12,6 +12,7 @@ drop table if exists av30_param_terreno.frente cascade;
 
 -- create tables
 
+/*
 create table av30_param_terreno.datos_linea (
     id_proceso mediumint not null default -1,
     cod_comuna varchar(5),
@@ -38,6 +39,52 @@ alter table av30_param_terreno.datos_linea add index idx_datlit_man(id_proceso, 
 alter table av30_param_terreno.datos_linea add index idx_datlit_rol(id_proceso, rol);
 alter table av30_param_terreno.datos_linea add index idx_datlit_sim(id_proceso);
 alter table av30_param_terreno.datos_linea add index idx_datlit_aho(id_proceso, cod_comuna, cod_ah);
+*/
+
+-- estructura de datos de terreno predios
+create table av30_param_terreno.datos_terreno_predios (
+    id mediumint not null auto_increment,
+    fecha_creacion datetime not null,
+    eac varchar(10) not null,
+    activo decimal(1,0) not null default 1,
+    descripcion varchar(100),
+    primary key (id)
+);
+
+-- estructura de datos de terreno predios, detalle
+create table av30_param_terreno.datos_terreno_predio (
+    id_terreno_predios mediumint not null,
+    rol varchar(15) not null,
+    cod_ah varchar(6),
+    cod_excepcion varchar(5),
+    factor_excepcion decimal(4,2),
+    factor_guia_terreno decimal(4,2),
+    foreign key fk_dtpr_dtps(id_terreno_predios) references av30_param_terreno.datos_terreno_predios(id),
+    primary key (id_terreno_predios, rol)
+);
+
+-- estructura de datos de terreno lineas
+create table av30_param_terreno.datos_terreno_lineas (
+    id mediumint not null auto_increment,
+    fecha_creacion datetime not null,
+    eac varchar(10) not null,
+    activo decimal(1,0) not null default 1,
+    descripcion varchar(100),
+    primary key (id)
+);
+
+-- estructura de datos de terreno lineas, detalle
+create table av30_param_terreno.datos_terreno_linea (
+    id_terreno_lineas mediumint not null,
+    rol varchar(15) not null,
+    num_linea decimal(4,0),
+    cod_ah varchar(6),
+    cod_excepcion varchar(5),
+    factor_excepcion decimal(4,2),
+    factor_guia_terreno decimal(4,2),
+    foreign key fk_dtpr_dtps(id_terreno_lineas) references av30_param_terreno.datos_terreno_lineas(id),
+    primary key (id_terreno_lineas, rol, num_linea)
+);
 
 -- se alimenta de archivo BRSNECOEF
 create table av30_param_terreno.factor_ah (
@@ -82,20 +129,6 @@ create table av30_param_terreno.frente (
     frente decimal(8,2) not null,
     primary key (id_proceso, rol)
 );
-
-/*
-create table av30_param_terreno.area_homogenea (
-    id_proceso mediumint not null default -1,
-    cod_comuna varchar(5) not null,
-    cod_ah varchar(6) not null,
-    nombre_ah varchar(100) not null,
-    factor decimal(8,2) not null,
-    superficie_maxima decimal(12,2) not null,
-    valor_pesos decimal(15,0),
-    valor_uf decimal(15,4),
-    primary key (id_proceso, cod_comuna, cod_ah)
-);
-*/
 
 -- estructura de valores de terreno asociados a comuna y area homogenea
 create table av30_param_terreno.valores_terreno (
