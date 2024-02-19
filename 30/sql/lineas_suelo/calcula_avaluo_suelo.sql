@@ -68,7 +68,7 @@ begin
            -- vsu.valor * coalesce(s.factor_terreno, 1) as valor_unitario
            
            -- version estandarizada
-           vsu.valor 
+           vsc.valor 
                * case when s.tipo_moneda_terreno = 'UF' then s.monto_uf / 2.0 else 1 end
                * coalesce(cam.factor_actualizacion, 1)
                / coalesce(camd.factor_actualizacion, 1)
@@ -89,13 +89,20 @@ begin
            and lic.rol = lin.rol
            and lic.tipo = lin.tipo
            and lic.num_linea = lin.num_linea
-
+      /*
       join av30_param_suelo.valor_suelo vsu
             on vsu.id_proceso = s.id
            and vsu.cod_comuna = pre.cod_comuna
            and vsu.sector = case when lic.sector = '0' then '1' else lic.sector end
            and vsu.clase = lic.cod_clase
-
+      */
+      join av30_param_suelo.valores_suelo vsu
+            on vsu.id = s.id_param_valores_suelo
+      join av30_param_suelo.valor_sector_clase vsc
+            on vsc.id_valores_suelo = s.id_param_valores_suelo
+           and vsc.cod_comuna = pre.cod_comuna
+           and vsc.sector = case when lic.sector = '0' then '1' else lic.sector end
+           and vsc.clase = lic.cod_clase
       left join av30_simulacion.predio_factor frc
             on frc.id_proceso = s.id
            and frc.rol = lin.rol
@@ -103,11 +110,13 @@ begin
 
       -- actualizacion valor UF a moneda EAC
       left join av30_general.cambio_moneda cam
-            on cam.moneda1 = s.moneda_terreno
+            -- on cam.moneda1 = s.moneda_terreno
+            on cam.moneda1 = vsu.moneda_montos
            and cam.moneda2 = e.moneda
       left join av30_general.cambio_moneda camd -- ajuste hacia atras
             on camd.moneda1 = e.moneda
-           and camd.moneda2 = s.moneda_terreno
+           -- and camd.moneda2 = s.moneda_terreno
+           and camd.moneda2 = vsu.moneda_montos
 
      where s.id = p_id_proceso;
 
@@ -160,6 +169,8 @@ begin
       from av30_proceso.proceso s
       left join av30_proceso.param_proceso pp
             on pp.id = s.id_param_proceso
+      join av30_param_suelo.valores_suelo vsu
+            on vsu.id = s.id_param_valores_suelo
       join av30_proceso.eac e
             on e.eac = s.eac  
       join av30_simulacion.linea lin
@@ -181,11 +192,13 @@ begin
 
       -- actualizacion valor UF a moneda EAC
       left join av30_general.cambio_moneda cam
-            on cam.moneda1 = s.moneda_terreno
+            -- on cam.moneda1 = s.moneda_terreno
+            on cam.moneda1 = vsu.moneda_montos
            and cam.moneda2 = e.moneda
       left join av30_general.cambio_moneda camd -- ajuste hacia atras
             on camd.moneda1 = e.moneda
-           and camd.moneda2 = s.moneda_terreno
+           -- and camd.moneda2 = s.moneda_terreno
+           and camd.moneda2 = vsu.moneda_montos
            
      where s.id = p_id_proceso;
 

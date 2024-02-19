@@ -46,16 +46,17 @@ begin
            tasa,
            id_param_f_constr_comuna,
            id_param_valores_terreno,
+           id_param_valores_suelo,
            id_param_valores_construccion,
            id_catastro,
            id_avaluo,
            tipo,
            es_final,
            descripcion,
-           fecha_proceso,
+           fecha_proceso
            -- por ahora...
            -- moneda_construccion,
-           moneda_terreno
+           -- moneda_terreno
     )
     select pp.eac,
            coalesce(max(s.simulacion), 0) + 1,
@@ -64,16 +65,17 @@ begin
            p_tasa,
            fcc.id,
            vte.id,
+           vsu.id,
            vco.id,
            l_id_catastro,
            -1, -- id_avaluo, se restablece luego con el id generado
            'simulacion',
            0,  -- es_final
            '', -- descripcion
-           sysdate(),
+           sysdate()
            -- por ahora
            -- pp.moneda_construccion,
-           case when s.eac = '16' then 20241 else 20221 end -- cuando se estructuren los valores de terreno esto desaparecera
+           -- case when s.eac = '16' then 20241 else 20221 end -- cuando se estructuren los valores de terreno esto desaparecera
       from av30_proceso.param_proceso pp 
       join av30_proceso.proceso s
             on s.tipo = 'simulacion'
@@ -87,6 +89,9 @@ begin
       left join av30_param_terreno.valores_terreno vte
             on vte.eac = s.eac 
            and vte.activo = 1
+      left join av30_param_suelo.valores_suelo vsu
+            on vsu.eac = s.eac 
+           and vsu.activo = 1
       left join av30_param_construccion.factor_construccion_comuna fcc
             on fcc.eac = s.eac 
            and fcc.activo = 1
@@ -96,7 +101,9 @@ begin
            t.id,
            fcc.id,
            vco.id,
-           case when s.eac = '16' then 20241 else 20221 end;
+           vte.id,
+           vsu.id;
+           -- case when s.eac = '16' then 20241 else 20221 end;
 
     -- id_avaluo <- id_proceso (al calcular solo giro, esto puede modificarse, posteriormente)
     set l_id_proceso = last_insert_id();

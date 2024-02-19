@@ -1768,3 +1768,34 @@ select 1,
        valor_pesos 
   from av30_param_terreno.area_homogenea
  where id_proceso = 276;
+
+-- 16/02/2024
+
+insert into av30_param_suelo.valores_suelo(
+       eac,
+       tipo_moneda_montos,
+       moneda_montos,
+       descripcion,
+       activo)
+select s.eac,
+       '$',
+       s.moneda_terreno,
+       'valores reav agrícola 2024, moneda 2024/1',
+       1
+  from av30_proceso.proceso s
+ where s.id = 281;
+
+insert into av30_param_suelo.valor_sector_clase (
+       id_valores_suelo,
+       cod_comuna,
+       sector,
+       clase,
+       valor
+)
+select 1,
+       cod_comuna,
+       sector,
+       clase,
+       valor 
+  from av30_param_suelo.valor_suelo
+ where id_proceso = 281;
