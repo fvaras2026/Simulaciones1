@@ -1725,7 +1725,7 @@ select s.eac,
  where s.id in (253, 275)
  order by s.eac;
 
-insert into av30_param_construccion.valor_clase_calidad (
+insert into av30_param_construccion.valor_construccion (
        id_valores_construccion,
        cod_clase,
        calidad,

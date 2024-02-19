@@ -44,7 +44,7 @@ begin
            id_param_proceso,
            id_param_tasas,
            tasa,
-           id_param_f_constr_comuna,
+           id_param_factores_constr_comuna,
            id_param_datos_terreno_predios,
            id_param_datos_terreno_lineas,
            id_param_valores_terreno,
@@ -102,7 +102,7 @@ begin
       left join av30_param_suelo.valores_suelo vsu
             on vsu.eac = s.eac 
            and vsu.activo = 1
-      left join av30_param_construccion.factor_construccion_comuna fcc
+      left join av30_param_construccion.factores_construccion_comuna fcc
             on fcc.eac = s.eac 
            and fcc.activo = 1
      where pp.nombre = p_nombre_parametros

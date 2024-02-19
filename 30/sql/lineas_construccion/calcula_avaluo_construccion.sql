@@ -133,7 +133,7 @@ begin
       */
       join av30_param_construccion.valores_construccion vco
             on vco.id = s.id_param_valores_construccion
-      join av30_param_construccion.valor_clase_calidad vcc
+      join av30_param_construccion.valor_construccion vcc
             on vcc.id_valores_construccion = s.id_param_valores_construccion
            and vcc.cod_clase = lic.cod_clase
            and vcc.calidad = lic.calidad

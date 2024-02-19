@@ -1,81 +1,81 @@
-drop procedure if exists av30_param_construccion.check_factor_construccion_comuna_no_usado;
+drop procedure if exists av30_param_construccion.check_factores_construccion_comuna_no_usado;
 drop procedure if exists av30_param_construccion.check_valores_construccion_no_usado;
+drop trigger   if exists av30_param_construccion.before_factores_construccion_comuna_delete;
+drop trigger   if exists av30_param_construccion.before_factores_construccion_comuna_update;
 drop trigger   if exists av30_param_construccion.before_factor_construccion_comuna_delete;
+drop trigger   if exists av30_param_construccion.before_factor_construccion_comuna_insert;
 drop trigger   if exists av30_param_construccion.before_factor_construccion_comuna_update;
 drop trigger   if exists av30_param_construccion.before_factor_construccion_comuna_en_grupo_delete;
 drop trigger   if exists av30_param_construccion.before_factor_construccion_comuna_en_grupo_insert;
 drop trigger   if exists av30_param_construccion.before_factor_construccion_comuna_en_grupo_update;
-drop trigger   if exists av30_param_construccion.before_factor_construccion_grupo_comunas_delete;
-drop trigger   if exists av30_param_construccion.before_factor_construccion_grupo_comunas_insert;
-drop trigger   if exists av30_param_construccion.before_factor_construccion_grupo_comunas_update;
 drop trigger   if exists av30_param_construccion.before_valores_construccion_delete;
 drop trigger   if exists av30_param_construccion.before_valores_construccion_update;
-drop trigger   if exists av30_param_construccion.before_valor_clase_calidad_delete;
-drop trigger   if exists av30_param_construccion.before_valor_clase_calidad_insert;
-drop trigger   if exists av30_param_construccion.before_valor_clase_calidad_update;
+drop trigger   if exists av30_param_construccion.before_valor_construccion_delete;
+drop trigger   if exists av30_param_construccion.before_valor_construccion_insert;
+drop trigger   if exists av30_param_construccion.before_valor_construccion_update;
 
 delimiter //
 
 -- tabla factor_construccion_comuna
 
-create procedure av30_param_construccion.check_factor_construccion_comuna_no_usado(p_id_factor_construccion_comuna int) 
+create procedure av30_param_construccion.check_factores_construccion_comuna_no_usado(p_id_factores_construccion_comuna int) 
     begin
-        if exists(select 1 from av30_proceso.proceso s where s.id_param_f_constr_comuna = p_id_factor_construccion_comuna) then
+        if exists(select 1 from av30_proceso.proceso s where s.id_param_factores_constr_comuna = p_id_factores_construccion_comuna) then
             signal sqlstate '45000' 
-               set message_text = 'av30_param_construccion.factor_construccion_comuna usado en simulaciones, no modificable!';
+               set message_text = 'av30_param_construccion.factores_construccion_comuna usado en simulaciones, no modificable!';
         end if;
     end;
 //
 
-create trigger av30_param_construccion.before_factor_construccion_comuna_update 
-before update on av30_param_construccion.factor_construccion_comuna
+create trigger av30_param_construccion.before_factores_construccion_comuna_update 
+before update on av30_param_construccion.factores_construccion_comuna
     for each row
     begin
         if not(old.id = new.id 
            and old.eac = new.eac 
            ) then
-               call av30_param_construccion.check_factor_construccion_comuna_no_usado(old.id);
+               call av30_param_construccion.check_factores_construccion_comuna_no_usado(old.id);
         end if;
     end;
 //
 
+create trigger av30_param_construccion.before_factores_construccion_comuna_delete 
+before delete on av30_param_construccion.factores_construccion_comuna
+    for each row call av30_param_construccion.check_factores_construccion_comuna_no_usado(old.id);
+//
+
+-- tabla factor_construccion_comuna
+
+create trigger av30_param_construccion.before_factor_construccion_comuna_insert 
+before insert on av30_param_construccion.factor_construccion_comuna
+    for each row call av30_param_construccion.check_factores_construccion_comuna_no_usado(new.id_factores_construccion_comuna);
+//
+
+create trigger av30_param_construccion.before_factor_construccion_comuna_update 
+before update on av30_param_construccion.factor_construccion_comuna
+    for each row call av30_param_construccion.check_factores_construccion_comuna_no_usado(old.id_factores_construccion_comuna);
+//
+
 create trigger av30_param_construccion.before_factor_construccion_comuna_delete 
 before delete on av30_param_construccion.factor_construccion_comuna
-    for each row call av30_param_construccion.check_factor_construccion_comuna_no_usado(old.id);
-//
-
--- tabla factor_construccion_grupo_comunas
-
-create trigger av30_param_construccion.before_factor_construccion_grupo_comunas_insert 
-before insert on av30_param_construccion.factor_construccion_grupo_comunas
-    for each row call av30_param_construccion.check_factor_construccion_comuna_no_usado(new.id_factor_construccion_comuna);
-//
-
-create trigger av30_param_construccion.before_factor_construccion_grupo_comunas_update 
-before update on av30_param_construccion.factor_construccion_grupo_comunas
-    for each row call av30_param_construccion.check_factor_construccion_comuna_no_usado(old.id_factor_construccion_comuna);
-//
-
-create trigger av30_param_construccion.before_factor_construccion_grupo_comunas_delete 
-before delete on av30_param_construccion.factor_construccion_grupo_comunas
-    for each row call av30_param_construccion.check_factor_construccion_comuna_no_usado(old.id_factor_construccion_comuna);
+    for each row call av30_param_construccion.check_factores_construccion_comuna_no_usado(old.id_factores_construccion_comuna);
 //
 
 -- tabla factor_construccion_comuna_en_grupo
 
 create trigger av30_param_construccion.before_factor_construccion_comuna_en_grupo_insert 
 before insert on av30_param_construccion.factor_construccion_comuna_en_grupo
-    for each row call av30_param_construccion.check_factor_construccion_comuna_no_usado(new.id_factor_construccion_comuna);
+    for each row call av30_param_construccion.check_factores_construccion_comuna_no_usado(new.id_factores_construccion_comuna);
 //
 
 create trigger av30_param_construccion.before_factor_construccion_comuna_en_grupo_update 
 before update on av30_param_construccion.factor_construccion_comuna_en_grupo
-    for each row call av30_param_construccion.check_factor_construccion_comuna_no_usado(old.id_factor_construccion_comuna);
+    for each row call av30_param_construccion.check_factores_construccion_comuna_no_usado(old.id_factores_construccion_comuna);
 //
 
 create trigger av30_param_construccion.before_factor_construccion_comuna_en_grupo_delete 
 before delete on av30_param_construccion.factor_construccion_comuna_en_grupo
-    for each row call av30_param_construccion.check_factor_construccion_comuna_no_usado(old.id_factor_construccion_comuna);
+    for each row call av30_param_construccion.check_factores_construccion_comuna_no_usado(old.id_factores_construccion_comuna);
 //
 
 -- tabla valores_construccion
@@ -108,20 +108,20 @@ before delete on av30_param_construccion.valores_construccion
     for each row call av30_param_construccion.check_valores_construccion_no_usado(old.id);
 //
 
--- tabla valor_clase_calidad
+-- tabla valor_construccion
 
-create trigger av30_param_construccion.before_valor_clase_calidad_insert 
-before insert on av30_param_construccion.valor_clase_calidad
+create trigger av30_param_construccion.before_valor_construccion_insert 
+before insert on av30_param_construccion.valor_construccion
     for each row call av30_param_construccion.check_valores_construccion_no_usado(new.id_valores_construccion);
 //
 
-create trigger av30_param_construccion.before_valor_clase_calidad_update 
-before update on av30_param_construccion.valor_clase_calidad
+create trigger av30_param_construccion.before_valor_construccion_update 
+before update on av30_param_construccion.valor_construccion
     for each row call av30_param_construccion.check_valores_construccion_no_usado(old.id_valores_construccion);
 //
 
-create trigger av30_param_construccion.before_valor_clase_calidad_delete 
-before delete on av30_param_construccion.valor_clase_calidad
+create trigger av30_param_construccion.before_valor_construccion_delete 
+before delete on av30_param_construccion.valor_construccion
     for each row call av30_param_construccion.check_valores_construccion_no_usado(old.id_valores_construccion);
 //
 

@@ -121,12 +121,12 @@ create table av30_proceso.proceso (
     tasa decimal(5,3),
     tasa_baja decimal(5,3),
 
-    id_param_f_constr_comuna mediumint,       -- factor construccion por comuna
-    id_param_datos_terreno_predios mediumint, -- datos de terreno a nivel de predio
-    id_param_datos_terreno_lineas mediumint,  -- datos de terreno a nivel de predio, linea
-    id_param_valores_terreno mediumint,       -- valores de terreno por comuna y area homogenea (reav no agricola)
-    id_param_valores_suelo mediumint,         -- valores de suelo por comuna, sector y clase (reav agricola)
-    id_param_valores_construccion mediumint,  -- valores de construccion por clase y calidad
+    id_param_factores_constr_comuna mediumint, -- factor construccion por comuna
+    id_param_datos_terreno_predios mediumint,  -- datos de terreno a nivel de predio
+    id_param_datos_terreno_lineas mediumint,   -- datos de terreno a nivel de predio, linea
+    id_param_valores_terreno mediumint,        -- valores de terreno por comuna y area homogenea (reav no agricola)
+    id_param_valores_suelo mediumint,          -- valores de suelo por comuna, sector y clase (reav agricola)
+    id_param_valores_construccion mediumint,   -- valores de construccion por clase y calidad
 
     -- id simulacion catastro asociado
     id_catastro mediumint not null,
