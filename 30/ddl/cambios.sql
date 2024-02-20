@@ -1756,7 +1756,7 @@ select s.eac,
   from av30_proceso.proceso s
  where s.id = 276;
 
-insert into av30_param_terreno.valor_area_homogenea(
+insert into av30_param_terreno.valor_terreno(
        id_valores_terreno,
        cod_comuna,
        cod_ah,
@@ -1844,3 +1844,26 @@ select 1,
         on rcc.rol_actual = d.rol
  where d.id_proceso = 283 
    and d.num_linea is not null;
+
+-- 20/02/2024
+
+insert into av30_param_construccion.factores_depreciacion(fecha_creacion, eac) values(sysdate(), 'varios');
+insert into av30_param_construccion.factores_depreciacion (fecha_creacion, eac, id_ref) values(sysdate(), '16', 2);
+insert into av30_param_construccion.factores_depreciacion (fecha_creacion, eac, id_ref) values(sysdate(), '17', 2);
+
+insert into av30_param_construccion.factor_depreciacion (
+       id_factores_depreciacion,
+       cod_clase,
+       depreciacion,
+       max_depreciacion)
+select 2,
+       cod_clase,
+       depreciacion,
+       max_depreciacion 
+  from av30_param_construccion.clase
+ where id_proceso = 284;
+
+insert into av30_param_construccion.clase_construccion(cod_clase, descripcion)
+select cod_clase, descripcion
+  from av30_param_construccion.clase
+ where id_proceso = 284;

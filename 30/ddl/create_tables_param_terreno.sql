@@ -2,8 +2,11 @@ use av30_param_terreno;
 
 -- drop tables
 
-drop table if exists av30_param_terreno.area_homogenea cascade;
-drop table if exists av30_param_terreno.datos_linea cascade;
+-- drop table if exists av30_param_terreno.area_homogenea cascade;
+drop table if exists av30_param_terreno.datos_terreno_linea cascade;
+drop table if exists av30_param_terreno.datos_terreno_lineas cascade;
+drop table if exists av30_param_terreno.datos_terreno_predio cascade;
+drop table if exists av30_param_terreno.datos_terreno_predios cascade;
 drop table if exists av30_param_terreno.factor_ah cascade;
 drop table if exists av30_param_terreno.factor_altura cascade;
 drop table if exists av30_param_terreno.factor_frente_fondo cascade;
@@ -133,6 +136,7 @@ create table av30_param_terreno.frente (
 -- estructura de valores de terreno asociados a comuna y area homogenea
 create table av30_param_terreno.valores_terreno (
     id mediumint not null auto_increment,
+    fecha_creacion datetime not null,
     eac varchar(10) not null,
     tipo_moneda_montos varchar(5), -- '$', 'UF', o algun otro, por ahora soportamos '$'
     moneda_montos decimal(5,0),    -- semestre moneda, en caso que tipo moneda sea '$'
@@ -142,7 +146,7 @@ create table av30_param_terreno.valores_terreno (
 );
 
 -- estructura de valores de terreno asociados a comuna y area homogenea: valores por comuna y area homogenea
-create table av30_param_terreno.valor_area_homogenea (
+create table av30_param_terreno.valor_terreno (
     id_valores_terreno mediumint not null,
     cod_comuna varchar(5) not null,
     cod_ah varchar(6) not null,

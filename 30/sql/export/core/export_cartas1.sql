@@ -18,7 +18,7 @@ select concat(
            lpad(cast(coalesce(round(sag.cuota_semestral / 2.0), 0) as char), 13, '0'),
            rpad(case when eac.serie = 'A' then coalesce(tcm.nombre2, ' ') else ' ' end, 25, ' '),                            -- tipo camino
            lpad(cast(case when eac.serie = 'A' then coalesce(round(prc.distancia_a_camino), 0) else 0 end as char), 3, '0'), -- distancia a camino
-           lpad(cast(round(case when eac.serie = 'A' then coalesce(fc.factor, 1) else 1 end * 100) as char), 4, '0')         -- factor distancia a camino
+           lpad(cast(round(case when eac.serie = 'A' then 1 - coalesce(fc.factor, 1) else 0 end * 100) as char), 4, '0')     -- % rebaja por distancia a camino
        ) data
   from avaluo30.v_ultima_simulacion sco
   join av30_proceso.proceso sav -- proceso avaluo
@@ -83,7 +83,7 @@ select concat(
            lpad('0', 13, '0'),
            rpad(case when eac.serie = 'A' then coalesce(tc.nombre2, ' ') else ' ' end, 25, ' '),                             -- tipo camino
            lpad(cast(case when eac.serie = 'A' then coalesce(round(prc.distancia_a_camino), 0) else 0 end as char), 3, '0'), -- distancia a camino
-           lpad(cast(round(case when eac.serie = 'A' then coalesce(fc.factor, 1) else 1 end * 100) as char), 4, '0')         -- factor distancia a camino
+           lpad(cast(round(case when eac.serie = 'A' then 1 - coalesce(fc.factor, 1) else 0 end * 100) as char), 4, '0')     -- % rebaja por distancia a camino
        ) data
   from avaluo30.v_ultima_simulacion sco
   join av30_proceso.proceso sav -- proceso avaluo
@@ -134,7 +134,7 @@ select concat(
            lpad('0', 13, '0'),
            rpad(case when eac.serie = 'A' then coalesce(tc.nombre2, ' ') else ' ' end, 25, ' '),                             -- tipo camino
            lpad(cast(case when eac.serie = 'A' then coalesce(round(prc.distancia_a_camino), 0) else 0 end as char), 3, '0'), -- distancia a camino
-           lpad(cast(round(case when eac.serie = 'A' then coalesce(fc.factor, 1) else 1 end * 100) as char), 4, '0')         -- factor distancia a camino
+           lpad(cast(round(case when eac.serie = 'A' then 1 - coalesce(fc.factor, 1) else 0 end * 100) as char), 4, '0')     -- % rebaja por distancia a camino
        ) data
   from avaluo30.v_ultima_simulacion sco
   join av30_proceso.proceso sav -- proceso avaluo

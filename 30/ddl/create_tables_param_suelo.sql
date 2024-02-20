@@ -60,6 +60,7 @@ create table av30_param_suelo.valor_suelo (
 -- estructura de valores de suelo
 create table av30_param_suelo.valores_suelo (
     id mediumint not null auto_increment,
+    fecha_creacion datetime not null,
     eac varchar(10) not null,
     tipo_moneda_montos varchar(5), -- '$', 'UF', o algun otro, por ahora soportamos '$'
     moneda_montos decimal(5,0),    -- semestre moneda, en caso que tipo moneda sea '$'

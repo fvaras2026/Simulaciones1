@@ -1,3 +1,7 @@
+-- TODO: actualizar la carga de datos de predio y lineas:
+--       cargar en stage, y luego copiar hacia param_terreno,
+--       filtrando y normalizando a rol CNP
+
 delete 
   from avaluo30.datos_linea_terreno
  where id_proceso = -1

@@ -5,8 +5,8 @@ drop procedure if exists avaluo30.duplica_proceso;
 drop procedure if exists avaluo30.duplica_proceso_y_parametros;
 drop procedure if exists avaluo30.copia_parametros;
 drop procedure if exists avaluo30.copia_param_const_calidad;
-drop procedure if exists avaluo30.copia_param_const_calidad_linea;
-drop procedure if exists avaluo30.copia_param_const_cambio_clase_calidad;
+-- drop procedure if exists avaluo30.copia_param_const_calidad_linea;
+-- drop procedure if exists avaluo30.copia_param_const_cambio_clase_calidad;
 drop procedure if exists avaluo30.copia_param_const_clase;
 drop procedure if exists avaluo30.copia_param_const_comuna_grupo_comunas;
 drop procedure if exists avaluo30.copia_param_const_factor_comercial;
@@ -127,10 +127,10 @@ procedure copia_parametros(
 )
 modifies sql data
 begin
-    call copia_param_const_calidad(               p_id_proceso_origen, p_id_proceso_destino);
-    call copia_param_const_calidad_linea(         p_id_proceso_origen, p_id_proceso_destino);
-    call copia_param_const_cambio_clase_calidad(  p_id_proceso_origen, p_id_proceso_destino);
-    call copia_param_const_clase(                 p_id_proceso_origen, p_id_proceso_destino);
+    -- call copia_param_const_calidad(               p_id_proceso_origen, p_id_proceso_destino);
+    -- call copia_param_const_calidad_linea(         p_id_proceso_origen, p_id_proceso_destino);
+    -- call copia_param_const_cambio_clase_calidad(  p_id_proceso_origen, p_id_proceso_destino);
+    -- call copia_param_const_clase(                 p_id_proceso_origen, p_id_proceso_destino);
     call copia_param_const_comuna_grupo_comunas(  p_id_proceso_origen, p_id_proceso_destino);
     call copia_param_const_factor_comercial(      p_id_proceso_origen, p_id_proceso_destino);
     call copia_param_const_grupo_comunas(         p_id_proceso_origen, p_id_proceso_destino);
@@ -153,6 +153,7 @@ begin
 end;
 //
 
+/*
 create
 -- definer = jnavarro 
 procedure copia_param_const_calidad(
@@ -256,6 +257,7 @@ begin
      where id_proceso = p_id_proceso_origen;
 end;
 //
+*/
 
 create
 -- definer = jnavarro 

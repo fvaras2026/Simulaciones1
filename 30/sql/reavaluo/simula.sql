@@ -45,6 +45,7 @@ begin
            id_param_tasas,
            tasa,
            id_param_factores_constr_comuna,
+           id_param_factores_depreciacion,
            id_param_datos_terreno_predios,
            id_param_datos_terreno_lineas,
            id_param_valores_terreno,
@@ -66,6 +67,7 @@ begin
            t.id,
            p_tasa,
            fcc.id,
+           coalesce(fdp.id_ref, fdp.id),
            dtp.id,
            dtl.id,
            vte.id,
@@ -87,6 +89,12 @@ begin
       join av30_param_giro.param_tasas t
             on t.eac = s.eac 
            and t.activo = 1
+      left join av30_param_construccion.factores_construccion_comuna fcc
+            on fcc.eac = s.eac 
+           and fcc.activo = 1
+      left join av30_param_construccion.factores_depreciacion fdp
+            on fdp.eac = s.eac 
+           and fdp.activo = 1
       join av30_param_construccion.valores_construccion vco
             on vco.eac = s.eac 
            and vco.activo = 1
@@ -102,9 +110,6 @@ begin
       left join av30_param_suelo.valores_suelo vsu
             on vsu.eac = s.eac 
            and vsu.activo = 1
-      left join av30_param_construccion.factores_construccion_comuna fcc
-            on fcc.eac = s.eac 
-           and fcc.activo = 1
      where pp.nombre = p_nombre_parametros
      group by pp.eac,
            pp.id,

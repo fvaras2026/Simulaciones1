@@ -1,5 +1,4 @@
 drop procedure if exists av30_param_construccion.check_factores_construccion_comuna_no_usado;
-drop procedure if exists av30_param_construccion.check_valores_construccion_no_usado;
 drop trigger   if exists av30_param_construccion.before_factores_construccion_comuna_delete;
 drop trigger   if exists av30_param_construccion.before_factores_construccion_comuna_update;
 drop trigger   if exists av30_param_construccion.before_factor_construccion_comuna_delete;
@@ -8,6 +7,15 @@ drop trigger   if exists av30_param_construccion.before_factor_construccion_comu
 drop trigger   if exists av30_param_construccion.before_factor_construccion_comuna_en_grupo_delete;
 drop trigger   if exists av30_param_construccion.before_factor_construccion_comuna_en_grupo_insert;
 drop trigger   if exists av30_param_construccion.before_factor_construccion_comuna_en_grupo_update;
+
+drop procedure if exists av30_param_construccion.check_factores_depreciacion_no_usado;
+drop trigger   if exists av30_param_construccion.before_factores_depreciacion_delete;
+drop trigger   if exists av30_param_construccion.before_factores_depreciacion_update;
+drop trigger   if exists av30_param_construccion.before_factor_depreciacion_delete;
+drop trigger   if exists av30_param_construccion.before_factor_depreciacion_insert;
+drop trigger   if exists av30_param_construccion.before_factor_depreciacion_update;
+
+drop procedure if exists av30_param_construccion.check_valores_construccion_no_usado;
 drop trigger   if exists av30_param_construccion.before_valores_construccion_delete;
 drop trigger   if exists av30_param_construccion.before_valores_construccion_update;
 drop trigger   if exists av30_param_construccion.before_valor_construccion_delete;
@@ -16,7 +24,7 @@ drop trigger   if exists av30_param_construccion.before_valor_construccion_updat
 
 delimiter //
 
--- tabla factor_construccion_comuna
+-- tabla factores_construccion_comuna
 
 create procedure av30_param_construccion.check_factores_construccion_comuna_no_usado(p_id_factores_construccion_comuna int) 
     begin
@@ -76,6 +84,51 @@ before update on av30_param_construccion.factor_construccion_comuna_en_grupo
 create trigger av30_param_construccion.before_factor_construccion_comuna_en_grupo_delete 
 before delete on av30_param_construccion.factor_construccion_comuna_en_grupo
     for each row call av30_param_construccion.check_factores_construccion_comuna_no_usado(old.id_factores_construccion_comuna);
+//
+
+-- tabla factores_depreciacion
+
+create procedure av30_param_construccion.check_factores_depreciacion_no_usado(p_id_factores_depreciacion int) 
+    begin
+        if exists(select 1 from av30_proceso.proceso s where s.id_param_factores_depreciacion = p_id_factores_depreciacion) then
+            signal sqlstate '45000' 
+               set message_text = 'av30_param_construccion.factores_depreciacion usado en simulaciones, no modificable!';
+        end if;
+    end;
+//
+
+create trigger av30_param_construccion.before_factores_depreciacion_update 
+before update on av30_param_construccion.factores_depreciacion
+    for each row
+    begin
+        if not(old.id = new.id 
+           and old.eac = new.eac 
+           ) then
+               call av30_param_construccion.check_factores_depreciacion_no_usado(old.id);
+        end if;
+    end;
+//
+
+create trigger av30_param_construccion.before_factores_depreciacion_delete 
+before delete on av30_param_construccion.factores_depreciacion
+    for each row call av30_param_construccion.check_factores_depreciacion_no_usado(old.id);
+//
+
+-- tabla factor_depreciacion
+
+create trigger av30_param_construccion.before_factor_depreciacion_insert 
+before insert on av30_param_construccion.factor_depreciacion
+    for each row call av30_param_construccion.check_factores_depreciacion_no_usado(new.id_factores_depreciacion);
+//
+
+create trigger av30_param_construccion.before_factor_depreciacion_update 
+before update on av30_param_construccion.factor_depreciacion
+    for each row call av30_param_construccion.check_factores_depreciacion_no_usado(old.id_factores_depreciacion);
+//
+
+create trigger av30_param_construccion.before_factor_depreciacion_delete 
+before delete on av30_param_construccion.factor_depreciacion
+    for each row call av30_param_construccion.check_factores_depreciacion_no_usado(old.id_factores_depreciacion);
 //
 
 -- tabla valores_construccion

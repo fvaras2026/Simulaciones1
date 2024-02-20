@@ -141,8 +141,8 @@ begin
            lin.tipo,
            lin.num_linea,
            'DEPRE',
-           1 - least(cla.max_depreciacion / 100, 
-                     (coalesce(p_ano_depreciacion, e.ano) - coalesce(lic.ano_construccion, 0)) * cla.depreciacion / 100
+           1 - least(fdp.max_depreciacion / 100, 
+                     (coalesce(p_ano_depreciacion, e.ano) - coalesce(lic.ano_construccion, 0)) * fdp.depreciacion / 100
                     )
       from av30_proceso.proceso s
       join av30_proceso.eac e
@@ -163,10 +163,15 @@ begin
             on pre.id_proceso = s.id_catastro
            and pre.rol = lin.rol
            and pre.cod_comuna = p_cod_comuna 
+      /*
       join av30_param_construccion.clase cla
             on cla.id_proceso = s.id
            and cla.cod_clase = lic.cod_clase
            and not cla.descripcion like 'FALT%'
+      */
+      join av30_param_construccion.factor_depreciacion fdp
+            on fdp.id_factores_depreciacion = s.id_param_factores_depreciacion
+           and fdp.cod_clase = lic.cod_clase
      where s.id = p_id_proceso;
 
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_factor_depreciacion, update linea.factor_depreciacion_calc');
@@ -184,8 +189,8 @@ function avaluo30.factor_depreciacion(
 begin
     declare l_factor decimal(5,2);
 
-   select 1 - least(cla.max_depreciacion / 100, 
-                     (coalesce(s.ano_depreciacion, e.ano) - coalesce(lic.ano_construccion, 0)) * cla.depreciacion / 100
+   select 1 - least(fdp.max_depreciacion / 100, 
+                     (coalesce(s.ano_depreciacion, e.ano) - coalesce(lic.ano_construccion, 0)) * fdp.depreciacion / 100
                     )
       into l_factor
       from av30_proceso.proceso s
@@ -208,10 +213,20 @@ begin
       join av30_catastro.predio pre
             on pre.id_proceso = s.id_catastro
            and pre.rol = lin.rol
+      /*
       join av30_param_construccion.clase cla
             on cla.id_proceso = s.id
            and cla.cod_clase = lic.cod_clase
            and not cla.descripcion like 'FALT%'
+      */
+      -- TODO: clase_construccion deberia ser parametro con estructura de otros parametros,
+      --       puede cambiar de una simulacion a otra, hacer el cambio cuando se requiera
+      join av30_param_construccion.clase_construccion cla
+            on cla.cod_clase = lic.cod_clase
+           and not cla.descripcion like 'FALT%'
+      join av30_param_construccion.factor_depreciacion fdp
+            on fdp.id_factores_depreciacion = s.id_param_factores_depreciacion
+           and fdp.cod_clase = lic.cod_clase
      where s.id = p_id_proceso;
 
     return l_factor;

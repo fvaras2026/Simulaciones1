@@ -190,7 +190,6 @@ begin
     call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert comuna_grupo_comunas');
 
     commit;
-    */
 
     call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2, insert clase');
 
@@ -214,7 +213,6 @@ begin
 
     commit;
 
-    /*
     call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2, insert calidad');
 
     insert into av30_param_construccion.calidad(
@@ -236,8 +234,7 @@ begin
     call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert calidad');
 
     commit;
-    */
-
+    
     call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2, insert cambio_clase_calidad');
 
     insert into av30_param_construccion.cambio_clase_calidad(
@@ -286,6 +283,7 @@ begin
     call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert calidad_linea');
 
     commit;
+*/
 
     call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2, insert factor_comercial');
 
