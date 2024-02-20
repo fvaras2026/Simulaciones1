@@ -47,19 +47,6 @@ begin
     delete from av30_simulacion.predio where id_proceso = p_id_proceso;
     commit;
     
-    -- delete from factor_avaluo_global where id_proceso = p_id_proceso;
-    -- commit;
-    
-    -- delete from sobretasa_predio where id_proceso = p_id_proceso;
-    -- insert into log(id_proceso, texto) values(p_id_proceso, 'delete_simulacion: sobretasa_predio eliminado');
-    -- commit;
-    
-    -- delete from av30_param_construccion.factor_comercial where id_proceso = p_id_proceso;
-    -- delete from av30_param_construccion.calidad_linea where id_proceso = p_id_proceso;
-    -- delete from av30_param_construccion.cambio_clase_calidad where id_proceso = p_id_proceso;
-    -- delete from av30_param_construccion.clase where id_proceso = p_id_proceso;
-    commit;
-    
     delete from av30_param_terreno.factor_superficie where id_proceso = p_id_proceso;
     delete from av30_param_terreno.factor_frente_fondo where id_proceso = p_id_proceso;
     delete from av30_param_terreno.factor_altura where id_proceso = p_id_proceso;
