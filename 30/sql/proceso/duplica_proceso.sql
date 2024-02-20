@@ -4,13 +4,13 @@ delimiter ;
 drop procedure if exists avaluo30.duplica_proceso;
 drop procedure if exists avaluo30.duplica_proceso_y_parametros;
 drop procedure if exists avaluo30.copia_parametros;
-drop procedure if exists avaluo30.copia_param_const_calidad;
+-- drop procedure if exists avaluo30.copia_param_const_calidad;
 -- drop procedure if exists avaluo30.copia_param_const_calidad_linea;
 -- drop procedure if exists avaluo30.copia_param_const_cambio_clase_calidad;
-drop procedure if exists avaluo30.copia_param_const_clase;
-drop procedure if exists avaluo30.copia_param_const_comuna_grupo_comunas;
-drop procedure if exists avaluo30.copia_param_const_factor_comercial;
-drop procedure if exists avaluo30.copia_param_const_grupo_comunas;
+-- drop procedure if exists avaluo30.copia_param_const_clase;
+-- drop procedure if exists avaluo30.copia_param_const_comuna_grupo_comunas;
+-- drop procedure if exists avaluo30.copia_param_const_factor_comercial;
+-- drop procedure if exists avaluo30.copia_param_const_grupo_comunas;
 drop procedure if exists avaluo30.copia_param_giro_beneficio_adulto_mayor;
 drop procedure if exists avaluo30.copia_param_giro_sin_sobretasa;
 drop procedure if exists avaluo30.copia_param_giro_tasa;
@@ -131,9 +131,9 @@ begin
     -- call copia_param_const_calidad_linea(         p_id_proceso_origen, p_id_proceso_destino);
     -- call copia_param_const_cambio_clase_calidad(  p_id_proceso_origen, p_id_proceso_destino);
     -- call copia_param_const_clase(                 p_id_proceso_origen, p_id_proceso_destino);
-    call copia_param_const_comuna_grupo_comunas(  p_id_proceso_origen, p_id_proceso_destino);
-    call copia_param_const_factor_comercial(      p_id_proceso_origen, p_id_proceso_destino);
-    call copia_param_const_grupo_comunas(         p_id_proceso_origen, p_id_proceso_destino);
+    -- call copia_param_const_comuna_grupo_comunas(  p_id_proceso_origen, p_id_proceso_destino);
+    -- call copia_param_const_factor_comercial(      p_id_proceso_origen, p_id_proceso_destino);
+    -- call copia_param_const_grupo_comunas(         p_id_proceso_origen, p_id_proceso_destino);
     call copia_param_giro_beneficio_adulto_mayor( p_id_proceso_origen, p_id_proceso_destino);
     call copia_param_giro_sin_sobretasa(          p_id_proceso_origen, p_id_proceso_destino);
     call copia_param_giro_tasa(                   p_id_proceso_origen, p_id_proceso_destino);
@@ -142,9 +142,9 @@ begin
     call copia_param_predio_ubicacion(            p_id_proceso_origen, p_id_proceso_destino);
     call copia_param_suelo_comuna_grupo_comunas(  p_id_proceso_origen, p_id_proceso_destino);
     call copia_param_suelo_rebaja_camino(         p_id_proceso_origen, p_id_proceso_destino);
-    call copia_param_suelo_valor_suelo(           p_id_proceso_origen, p_id_proceso_destino);
-    call copia_param_terreno_area_homogenea(      p_id_proceso_origen, p_id_proceso_destino);
-    call copia_param_terreno_datos_linea(         p_id_proceso_origen, p_id_proceso_destino);
+    -- call copia_param_suelo_valor_suelo(           p_id_proceso_origen, p_id_proceso_destino);
+    -- call copia_param_terreno_area_homogenea(      p_id_proceso_origen, p_id_proceso_destino);
+    -- call copia_param_terreno_datos_linea(         p_id_proceso_origen, p_id_proceso_destino);
     call copia_param_terreno_factor_altura(       p_id_proceso_origen, p_id_proceso_destino);
     call copia_param_terreno_factor_frente_fondo( p_id_proceso_origen, p_id_proceso_destino);
     call copia_param_terreno_factor_superficie(   p_id_proceso_origen, p_id_proceso_destino);
@@ -257,7 +257,6 @@ begin
      where id_proceso = p_id_proceso_origen;
 end;
 //
-*/
 
 create
 -- definer = jnavarro 
@@ -326,6 +325,7 @@ begin
      where id_proceso = p_id_proceso_origen;
 end;
 //
+*/
 
 create
 -- definer = jnavarro 
@@ -575,6 +575,7 @@ begin
 end;
 //
 
+/*
 create
 -- definer = jnavarro 
 procedure copia_param_terreno_datos_linea(
@@ -606,6 +607,7 @@ begin
      where id_proceso = p_id_proceso_origen;
 end;
 //
+*/
 
 create
 -- definer = jnavarro 

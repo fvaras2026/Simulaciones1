@@ -121,6 +121,7 @@ create table av30_proceso.proceso (
     tasa decimal(5,3),
     tasa_baja decimal(5,3),
 
+    id_param_factores_comercial mediumint,     -- factor comercial, a nivel de predio/linea
     id_param_factores_constr_comuna mediumint, -- factor construccion, por comuna
     id_param_factores_depreciacion mediumint,  -- factor depreciacion, por clase de construccion
     id_param_datos_terreno_predios mediumint,  -- datos de terreno a nivel de predio

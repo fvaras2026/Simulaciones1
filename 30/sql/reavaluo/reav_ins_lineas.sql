@@ -66,16 +66,10 @@ begin
                 then l.factor_guia_terreno
                 else coalesce(dlt_lin.factor_guia_terreno, dlt_pre.factor_guia_terreno)
            end factor_guia_terreno,
-           -- case when s.usa_datos_catastro = 1 
-           --      then l.factor_guia_comercial
-           --      else coalesce(fco_lin.factor_guia, fco_pre.factor_guia, fco_man.factor_guia, fco_com.factor_guia)
-           -- end factor_guia_comercial,
-           coalesce(fco_lin.factor_guia, fco_pre.factor_guia, fco_man.factor_guia, fco_com.factor_guia),
-           -- case when s.usa_datos_catastro = 1 
-           --      then l.factor_corrector_comercial
-           --      else coalesce(fco_lin.factor_corrector, fco_pre.factor_corrector, fco_man.factor_corrector, fco_com.factor_corrector)
-           -- end factor_corrector_comercial,
-           coalesce(fco_lin.factor_corrector, fco_pre.factor_corrector, fco_man.factor_corrector, fco_com.factor_corrector),
+           -- coalesce(fco_lin.factor_guia, fco_pre.factor_guia, fco_man.factor_guia, fco_com.factor_guia),
+           coalesce(fco_lin.factor_guia, fco_pre.factor_guia),
+           -- coalesce(fco_lin.factor_corrector, fco_pre.factor_corrector, fco_man.factor_corrector, fco_com.factor_corrector),
+           coalesce(fco_lin.factor_corrector, fco_pre.factor_corrector),
            -- case when s.usa_datos_catastro = 1 
            --      then l.factor_comuna
            --      else gco.factor
@@ -145,6 +139,7 @@ begin
            and fal_aho.piso_desde <= coalesce(pc.piso_maximo, 0) 
            and (fal_aho.piso_hasta is null or coalesce(pc.piso_maximo, 0) <= fal_aho.piso_hasta)
 
+      /*
       left join av30_param_construccion.factor_comercial fco_lin -- factores comerciales configurados a nivel de linea
             on l.tipo_construccion = 1
            and fco_lin.id_proceso = s.id
@@ -169,6 +164,18 @@ begin
            and fco_com._manzana = '_' -- manzana is null
            and fco_com._rol = '_' -- rol is null
            and fco_com._num_linea = -1 -- num_linea is null
+      */
+      left join av30_param_construccion.factor_comercial_linea fco_lin -- factores comerciales configurados a nivel de linea
+            on l.tipo_construccion = 1
+           and fco_lin.id_factores_comercial = s.id_param_factores_comercial
+           -- and fco_lin.rol = pc.rol_actual
+           and fco_lin.rol = pc.rol
+           and fco_lin.num_linea = l.num_linea
+      left join av30_param_construccion.factor_comercial_predio fco_pre -- factores comerciales configurados a nivel de predio
+            on l.tipo_construccion = 1
+           and fco_pre.id_factores_comercial = s.id_param_factores_comercial
+           -- and fco_pre.rol = pc.rol_actual
+           and fco_pre.rol = pc.rol
 
       /*
       left join av30_param_construccion.comuna_grupo_comunas cgc

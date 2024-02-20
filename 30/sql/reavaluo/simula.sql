@@ -44,6 +44,7 @@ begin
            id_param_proceso,
            id_param_tasas,
            tasa,
+           id_param_factores_comercial,
            id_param_factores_constr_comuna,
            id_param_factores_depreciacion,
            id_param_datos_terreno_predios,
@@ -66,6 +67,7 @@ begin
            pp.id,
            t.id,
            p_tasa,
+           coalesce(fco.id_ref, fco.id),
            fcc.id,
            coalesce(fdp.id_ref, fdp.id),
            dtp.id,
@@ -89,6 +91,9 @@ begin
       join av30_param_giro.param_tasas t
             on t.eac = s.eac 
            and t.activo = 1
+      left join av30_param_construccion.factores_comercial fco
+            on fco.eac = s.eac 
+           and fco.activo = 1
       left join av30_param_construccion.factores_construccion_comuna fcc
             on fcc.eac = s.eac 
            and fcc.activo = 1

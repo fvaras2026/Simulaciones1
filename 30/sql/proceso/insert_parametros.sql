@@ -283,7 +283,6 @@ begin
     call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert calidad_linea');
 
     commit;
-*/
 
     call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2, insert factor_comercial');
 
@@ -314,7 +313,6 @@ begin
 
     commit;
 
-    /*
     call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2, insert piso_comuna');
 
     insert into av30_param_construccion.piso_comuna(

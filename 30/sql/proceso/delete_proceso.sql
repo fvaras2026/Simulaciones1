@@ -54,7 +54,7 @@ begin
     -- insert into log(id_proceso, texto) values(p_id_proceso, 'delete_simulacion: sobretasa_predio eliminado');
     -- commit;
     
-    delete from av30_param_construccion.factor_comercial where id_proceso = p_id_proceso;
+    -- delete from av30_param_construccion.factor_comercial where id_proceso = p_id_proceso;
     -- delete from av30_param_construccion.calidad_linea where id_proceso = p_id_proceso;
     -- delete from av30_param_construccion.cambio_clase_calidad where id_proceso = p_id_proceso;
     -- delete from av30_param_construccion.clase where id_proceso = p_id_proceso;

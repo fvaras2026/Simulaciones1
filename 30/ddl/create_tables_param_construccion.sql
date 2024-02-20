@@ -2,87 +2,55 @@ use av30_param_construccion;
 
 -- drop tables
 
-drop table if exists av30_param_construccion.comuna_grupo_comunas cascade;
--- drop table if exists av30_param_construccion.cambio_clase_calidad cascade;
--- drop table if exists av30_param_construccion.calidad_linea cascade;
 drop table if exists av30_param_construccion.clase_construccion cascade;
 drop table if exists av30_param_construccion.factor_comercial cascade;
-drop table if exists av30_param_construccion.factor_construccion cascade;
+drop table if exists av30_param_construccion.factores_comercial cascade;
+drop table if exists av30_param_construccion.factor_construccion_comuna cascade;
+drop table if exists av30_param_construccion.factor_construccion_comuna_en_grupo cascade;
+drop table if exists av30_param_construccion.factores_construccion_comuna cascade;
 drop table if exists av30_param_construccion.factor_depreciacion cascade;
 drop table if exists av30_param_construccion.factores_depreciacion cascade;
-drop table if exists av30_param_construccion.grupo_comunas cascade;
-drop table if exists av30_param_construccion.piso_comuna cascade;
+drop table if exists av30_param_construccion.valor_construccion cascade;
+drop table if exists av30_param_construccion.valores_construccion cascade;
 
 -- create tables
 
-/*
-create table av30_param_construccion.calidad_linea (
-    id_proceso mediumint not null default -1,
-    cod_comuna varchar(5),
-    manzana varchar(5),
-    rol varchar(15),
-    num_linea decimal(4,0),
-    calidad decimal(2,0) not null,
-
-    -- columnas virtuales para definicion de indice unico
-    _cod_comuna varchar(5) as (coalesce(cod_comuna, '_')),
-    _manzana varchar(5) as (coalesce(manzana, '_')),
-    _rol varchar(15) as (coalesce(rol, '_')),
-    _num_linea decimal(4,0) as (coalesce(num_linea, -1)),
-    
-    unique (id_proceso, _cod_comuna, _manzana, _rol, _num_linea)
-);
-
-alter table av30_param_construccion.calidad_linea add index idx_calin_lin(id_proceso, rol, num_linea);
-*/
-
-/*
-create table av30_param_construccion.clase (
-    id_proceso mediumint not null default -1,
-    cod_clase varchar(5) not null,
-    tipo varchar(1) not null check (tipo in ('C','S')) comment 'C (construccion), S (suelo)',
-    depreciacion decimal(8,4) not null,
-    max_depreciacion decimal(8,4) not null,
-    descripcion varchar(100) not null,
-    primary key (id_proceso, cod_clase)
-);
-
-alter table av30_param_construccion.clase add index idx_clas_sim(id_proceso);
-*/
-
+-- TODO: esta table deberia pasar a la estructura de parametros,
+--       puede cambiar en el tiempo, hacer refactoring cuando se requiera
 create table av30_param_construccion.clase_construccion (
     cod_clase varchar(5) not null,
     descripcion varchar(100) not null,
     primary key (cod_clase)
 );
 
-create table av30_param_construccion.factor_comercial (
-    id_proceso mediumint not null default -1,
-    cod_comuna varchar(5),
-    manzana varchar(5),
-    rol varchar(15),
-    num_linea decimal(4,0),
-    factor_guia decimal(5,2),
-    factor_corrector decimal(5,2),
-
-    -- columnas virtuales para definicion de indice unico
-    _cod_comuna varchar(5) as (coalesce(cod_comuna, '_')),
-    _manzana varchar(5) as (coalesce(manzana, '_')),
-    _rol varchar(15) as (coalesce(rol, '_')),
-    _num_linea decimal(4,0) as (coalesce(num_linea, -1)),
-    
-    unique (id_proceso, _cod_comuna, _manzana, _rol, _num_linea)
+-- estructura de factores comerciales
+create table av30_param_construccion.factores_comercial (
+    id mediumint not null auto_increment,
+    fecha_creacion datetime not null,
+    eac varchar(10) not null,
+    id_ref mediumint,
+    activo decimal(1,0) not null default 1,
+    descripcion varchar(100),
+    primary key (id)
 );
 
-alter table av30_param_construccion.factor_comercial add index idx_fcomrc_lin(id_proceso, rol, num_linea);
+create table av30_param_construccion.factor_comercial_predio (
+    id_factores_comercial mediumint not null,
+    rol varchar(15) not null,
+    factor_guia decimal(5,2),
+    factor_corrector decimal(5,2),
+    foreign key fk_fcpr_fcom(id_factores_comercial) references av30_param_construccion.factores_comercial(id),
+    primary key(id_factores_comercial, rol)
+);
 
--- factor asociado a clase de construccion
-create table av30_param_construccion.factor_construccion (
-    id_proceso mediumint not null default -1,
-    codigo varchar(5), -- clase de construccion, deberia llamarse cod_clase
-    nombre varchar(100),
-    factor decimal(5,2),
-    primary key (id_proceso, codigo)
+create table av30_param_construccion.factor_comercial_linea (
+    id_factores_comercial mediumint not null,
+    rol varchar(15) not null,
+    num_linea decimal(4,0) not null,
+    factor_guia decimal(5,2),
+    factor_corrector decimal(5,2),
+    foreign key fk_fcli_fcom(id_factores_comercial) references av30_param_construccion.factores_comercial(id),
+    primary key(id_factores_comercial, rol, num_linea)
 );
 
 -- estructura de factores de construccion asociados a grupos de comunas
@@ -121,6 +89,7 @@ create table av30_param_construccion.factores_depreciacion (
     id_ref mediumint,
     activo decimal(1,0) not null default 1,
     descripcion varchar(100),
+    foreign key fk_fdps_fdps(id_ref) references av30_param_construccion.factores_depreciacion(id),
     primary key (id)
 );
 
@@ -133,46 +102,6 @@ create table av30_param_construccion.factor_depreciacion (
     foreign key fk_fdep_fdps(id_factores_depreciacion) references av30_param_construccion.factores_depreciacion(id),
     primary key (id_factores_depreciacion, cod_clase)
 );
-
-/*
-create table av30_param_construccion.grupo_comunas (
-    id_proceso mediumint not null default -1,
-    cod_grupo_comunas varchar(5) not null,
-    factor decimal(5,2) not null,
-    primary key (id_proceso, cod_grupo_comunas)
-);
-
-create table av30_param_construccion.cambio_clase_calidad (
-    eac_origen varchar(10) not null,
-    cod_clase_origen varchar(5) not null,
-    calidad_origen decimal(2,0) not null,
-    id_proceso mediumint not null default -1,
-    cod_clase varchar(5) not null,
-    calidad decimal(2,0) not null,
-    primary key (eac_origen, cod_clase_origen, calidad_origen, id_proceso)
-);
-
-alter table av30_param_construccion.cambio_clase_calidad add index idx_cmclca_sim(id_proceso);
-*/
-
-create table av30_param_construccion.piso_comuna (
-    id_proceso mediumint not null default -1,
-    cod_comuna varchar(5) not null,
-    piso decimal(3,0) not null,
-    primary key (id_proceso, cod_comuna)
-);
-
-/*
-create table av30_param_construccion.calidad (
-    id_proceso mediumint not null default -1,
-    cod_clase varchar(5) not null,
-    calidad decimal(2,0) not null,
-    valor_uf decimal(10,4),
-    valor_pesos decimal(20,0),
-    descripcion varchar(100),
-    primary key (id_proceso, cod_clase, calidad)
-);
-*/
 
 -- estructura de valores de construccion asociados a clase y calidad
 create table av30_param_construccion.valores_construccion (
@@ -194,6 +123,92 @@ create table av30_param_construccion.valor_construccion (
     foreign key fk_vcca_vaco(id_valores_construccion) references av30_param_construccion.valores_construccion(id),
     primary key (id_valores_construccion, cod_clase, calidad)
 );
+
+/*
+create table av30_param_construccion.calidad_linea (
+    id_proceso mediumint not null default -1,
+    cod_comuna varchar(5),
+    manzana varchar(5),
+    rol varchar(15),
+    num_linea decimal(4,0),
+    calidad decimal(2,0) not null,
+
+    -- columnas virtuales para definicion de indice unico
+    _cod_comuna varchar(5) as (coalesce(cod_comuna, '_')),
+    _manzana varchar(5) as (coalesce(manzana, '_')),
+    _rol varchar(15) as (coalesce(rol, '_')),
+    _num_linea decimal(4,0) as (coalesce(num_linea, -1)),
+    
+    unique (id_proceso, _cod_comuna, _manzana, _rol, _num_linea)
+);
+
+alter table av30_param_construccion.calidad_linea add index idx_calin_lin(id_proceso, rol, num_linea);
+
+-- factor asociado a clase de construccion
+create table av30_param_construccion.factor_clase_construccion (
+    id_proceso mediumint not null default -1,
+    cod_clase varchar(5),
+    nombre varchar(100),
+    factor decimal(5,2),
+    primary key (id_proceso, codigo)
+);
+
+create table av30_param_construccion.factor_comercial (
+    id_proceso mediumint not null default -1,
+    cod_comuna varchar(5),
+    manzana varchar(5),
+    rol varchar(15),
+    num_linea decimal(4,0),
+    factor_guia decimal(5,2),
+    factor_corrector decimal(5,2),
+
+    -- columnas virtuales para definicion de indice unico
+    _cod_comuna varchar(5) as (coalesce(cod_comuna, '_')),
+    _manzana varchar(5) as (coalesce(manzana, '_')),
+    _rol varchar(15) as (coalesce(rol, '_')),
+    _num_linea decimal(4,0) as (coalesce(num_linea, -1)),
+    
+    unique (id_proceso, _cod_comuna, _manzana, _rol, _num_linea)
+);
+
+alter table av30_param_construccion.factor_comercial add index idx_fcomrc_lin(id_proceso, rol, num_linea);
+
+create table av30_param_construccion.grupo_comunas (
+    id_proceso mediumint not null default -1,
+    cod_grupo_comunas varchar(5) not null,
+    factor decimal(5,2) not null,
+    primary key (id_proceso, cod_grupo_comunas)
+);
+
+create table av30_param_construccion.cambio_clase_calidad (
+    eac_origen varchar(10) not null,
+    cod_clase_origen varchar(5) not null,
+    calidad_origen decimal(2,0) not null,
+    id_proceso mediumint not null default -1,
+    cod_clase varchar(5) not null,
+    calidad decimal(2,0) not null,
+    primary key (eac_origen, cod_clase_origen, calidad_origen, id_proceso)
+);
+
+alter table av30_param_construccion.cambio_clase_calidad add index idx_cmclca_sim(id_proceso);
+
+create table av30_param_construccion.piso_comuna (
+    id_proceso mediumint not null default -1,
+    cod_comuna varchar(5) not null,
+    piso decimal(3,0) not null,
+    primary key (id_proceso, cod_comuna)
+);
+
+create table av30_param_construccion.calidad (
+    id_proceso mediumint not null default -1,
+    cod_clase varchar(5) not null,
+    calidad decimal(2,0) not null,
+    valor_uf decimal(10,4),
+    valor_pesos decimal(20,0),
+    descripcion varchar(100),
+    primary key (id_proceso, cod_clase, calidad)
+);
+*/
 
 /*
 -- create foreign keys
