@@ -23,7 +23,7 @@ drop procedure if exists avaluo30.copia_param_proceso_eac_base;
 -- drop procedure if exists avaluo30.copia_param_suelo_valor_suelo;
 -- drop procedure if exists avaluo30.copia_param_terreno_area_homogenea;
 -- drop procedure if exists avaluo30.copia_param_terreno_datos_linea;
-drop procedure if exists avaluo30.copia_param_terreno_factor_altura;
+-- drop procedure if exists avaluo30.copia_param_terreno_factor_altura;
 drop procedure if exists avaluo30.copia_param_terreno_factor_frente_fondo;
 drop procedure if exists avaluo30.copia_param_terreno_factor_superficie;
 drop procedure if exists avaluo30.copia_param_terreno_frente;
@@ -145,7 +145,7 @@ begin
     -- call copia_param_suelo_valor_suelo(           p_id_proceso_origen, p_id_proceso_destino);
     -- call copia_param_terreno_area_homogenea(      p_id_proceso_origen, p_id_proceso_destino);
     -- call copia_param_terreno_datos_linea(         p_id_proceso_origen, p_id_proceso_destino);
-    call copia_param_terreno_factor_altura(       p_id_proceso_origen, p_id_proceso_destino);
+    -- call copia_param_terreno_factor_altura(       p_id_proceso_origen, p_id_proceso_destino);
     call copia_param_terreno_factor_frente_fondo( p_id_proceso_origen, p_id_proceso_destino);
     call copia_param_terreno_factor_superficie(   p_id_proceso_origen, p_id_proceso_destino);
     call copia_param_terreno_frente(              p_id_proceso_origen, p_id_proceso_destino);
@@ -607,7 +607,6 @@ begin
      where id_proceso = p_id_proceso_origen;
 end;
 //
-*/
 
 create
 -- definer = jnavarro 
@@ -636,6 +635,7 @@ begin
      where id_proceso = p_id_proceso_origen;
 end;
 //
+*/
 
 create
 -- definer = jnavarro 

@@ -1903,3 +1903,32 @@ select 1,
     cod_grupo_comunas
   from av30_param_suelo.comuna_grupo_comunas  
  where id_proceso = 281;
+
+-- 21/02/2024
+
+insert into av30_param_terreno.factores_altura(
+       fecha_creacion,
+       eac,
+       activo)
+select sysdate(),
+       s.eac,
+       1
+  from av30_proceso.proceso s
+ where s.id = 286;
+
+insert into av30_param_terreno.factor_altura (
+       id_factores_altura,
+       cod_comuna,
+       cod_ah,
+       piso_desde,
+       piso_hasta,
+       factor)
+select 1,
+       cod_comuna,
+       cod_ah,
+       piso_desde,
+       piso_hasta,
+       factor
+  from av30_param_terreno.z_factor_altura zfa 
+ where id_proceso = 286;
+ 

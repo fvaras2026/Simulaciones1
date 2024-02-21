@@ -89,7 +89,8 @@ begin
            and pre.rol = lin.rol
            and pre.cod_comuna = p_cod_comuna 
       join av30_param_terreno.factor_altura fal_aho -- factor de altura configurado a nivel de area homogenea
-            on fal_aho.id_proceso = s.id
+            -- on fal_aho.id_proceso = s.id
+            on fal_aho.id_factores_altura = s.id_param_factores_altura
            and fal_aho.cod_comuna = pre.cod_comuna
            and fal_aho.cod_ah = lin.cod_ah
            and fal_aho.piso_desde <= coalesce(pre.piso_maximo, 0) 

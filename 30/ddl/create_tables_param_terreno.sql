@@ -7,7 +7,7 @@ drop table if exists av30_param_terreno.datos_terreno_linea cascade;
 drop table if exists av30_param_terreno.datos_terreno_lineas cascade;
 drop table if exists av30_param_terreno.datos_terreno_predio cascade;
 drop table if exists av30_param_terreno.datos_terreno_predios cascade;
-drop table if exists av30_param_terreno.factor_ah cascade;
+-- drop table if exists av30_param_terreno.factor_ah cascade;
 drop table if exists av30_param_terreno.factor_altura cascade;
 drop table if exists av30_param_terreno.factor_frente_fondo cascade;
 drop table if exists av30_param_terreno.factor_superficie cascade;
@@ -49,8 +49,10 @@ create table av30_param_terreno.datos_terreno_predios (
     id mediumint not null auto_increment,
     fecha_creacion datetime not null,
     eac varchar(10) not null,
+    id_ref mediumint,
     activo decimal(1,0) not null default 1,
     descripcion varchar(100),
+    foreign key fk_dtps_dtps(id_ref) references av30_param_terreno.datos_terreno_predios(id),
     primary key (id)
 );
 
@@ -71,8 +73,10 @@ create table av30_param_terreno.datos_terreno_lineas (
     id mediumint not null auto_increment,
     fecha_creacion datetime not null,
     eac varchar(10) not null,
+    id_ref mediumint,
     activo decimal(1,0) not null default 1,
     descripcion varchar(100),
+    foreign key fk_dtls_dtls(id_ref) references av30_param_terreno.datos_terreno_lineas(id),
     primary key (id)
 );
 
@@ -85,10 +89,11 @@ create table av30_param_terreno.datos_terreno_linea (
     cod_excepcion varchar(5),
     factor_excepcion decimal(4,2),
     factor_guia_terreno decimal(4,2),
-    foreign key fk_dtpr_dtps(id_terreno_lineas) references av30_param_terreno.datos_terreno_lineas(id),
+    foreign key fk_dtln_dtls(id_terreno_lineas) references av30_param_terreno.datos_terreno_lineas(id),
     primary key (id_terreno_lineas, rol, num_linea)
 );
 
+/*
 -- se alimenta de archivo BRSNECOEF
 create table av30_param_terreno.factor_ah (
     id_proceso mediumint not null default -1,
@@ -96,15 +101,30 @@ create table av30_param_terreno.factor_ah (
     factor decimal(5,2) not null,
     primary key (id_proceso, cod_ah)
 );
+*/
 
+-- estructura de factor altura
+create table av30_param_terreno.factores_altura (
+    id mediumint not null auto_increment,
+    fecha_creacion datetime not null,
+    eac varchar(10) not null,
+    id_ref mediumint,
+    activo decimal(1,0) not null default 1,
+    descripcion varchar(100),
+    foreign key fk_fsal_fsal(id_ref) references av30_param_terreno.factores_altura(id),
+    primary key (id)
+);
+
+-- estructura de factor altura, detalle
 create table av30_param_terreno.factor_altura (
-    id_proceso mediumint not null default -1,
+    id_factores_altura mediumint not null,
     cod_comuna varchar(5) not null,
     cod_ah varchar(6) not null,
     piso_desde decimal(3,0) not null,
     piso_hasta decimal(3,0),
     factor decimal(5,2) not null,
-    primary key (id_proceso, cod_comuna, cod_ah, piso_desde)
+    foreign key fk_falt_fsal(id_factores_altura) references av30_param_terreno.factores_altura(id),
+    primary key (id_factores_altura, cod_comuna, cod_ah, piso_desde)
 );
 
 create table av30_param_terreno.factor_frente_fondo (
@@ -138,6 +158,7 @@ create table av30_param_terreno.valores_terreno (
     id mediumint not null auto_increment,
     fecha_creacion datetime not null,
     eac varchar(10) not null,
+    id_ref mediumint,
     tipo_moneda_montos varchar(5), -- '$', 'UF', o algun otro, por ahora soportamos '$'
     moneda_montos decimal(5,0),    -- semestre moneda, en caso que tipo moneda sea '$'
     activo decimal(1,0) not null default 1,

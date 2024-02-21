@@ -49,7 +49,6 @@ begin
     
     delete from av30_param_terreno.factor_superficie where id_proceso = p_id_proceso;
     delete from av30_param_terreno.factor_frente_fondo where id_proceso = p_id_proceso;
-    delete from av30_param_terreno.factor_altura where id_proceso = p_id_proceso;
     delete from av30_param_terreno.frente where id_proceso = p_id_proceso;
     commit;
     

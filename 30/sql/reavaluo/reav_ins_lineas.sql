@@ -133,7 +133,8 @@ begin
            and dlt_lin.num_linea = l.num_linea
 
       left join av30_param_terreno.factor_altura fal_aho -- factor de altura configurado a nivel de area homogenea
-            on fal_aho.id_proceso = s.id
+            -- on fal_aho.id_proceso = s.id
+            on fal_aho.id_factores_altura = s.id_param_factores_altura
            and fal_aho.cod_comuna = pc.cod_comuna
            and fal_aho.cod_ah = coalesce(dlt_lin.cod_ah, dlt_pre.cod_ah)
            and fal_aho.piso_desde <= coalesce(pc.piso_maximo, 0) 
