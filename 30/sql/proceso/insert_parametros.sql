@@ -328,7 +328,6 @@ begin
     call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert piso_comuna');
 
     commit;
-    */
 
     -- parametros suelo
 
@@ -367,7 +366,6 @@ begin
 
         call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert av30_param_suelo.rebaja_camino');
 
-        /*
         call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2, insert av30_param_suelo.valor_suelo');
 
         insert into av30_param_suelo.valor_suelo(
@@ -386,8 +384,8 @@ begin
 
         call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert av30_param_suelo.valor_suelo');
         commit;
-        */
     end if;
+    */
 
     -- parametros terreno
 

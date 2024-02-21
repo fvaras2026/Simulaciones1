@@ -53,10 +53,6 @@ begin
     delete from av30_param_terreno.frente where id_proceso = p_id_proceso;
     commit;
     
-    delete from av30_param_suelo.comuna_grupo_comunas where id_proceso = p_id_proceso;
-    delete from av30_param_suelo.rebaja_camino where id_proceso = p_id_proceso;
-    commit;
-    
     delete from av30_param_giro.sin_sobretasa where id_proceso = p_id_proceso;
 
     delete from av30_param_predio.sne where id_proceso = p_id_proceso;

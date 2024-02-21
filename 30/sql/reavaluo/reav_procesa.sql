@@ -100,8 +100,8 @@ begin
 
         -- calcula factores de suelo
         if l_procesa_suelo = 1 then
-            call calcula_factor_rebaja_camino(p_id_proceso, l_cod_comuna);
-            call calcula_avaluo_suelo(        p_id_proceso, l_cod_comuna);
+            call calcula_factor_distancia_camino(p_id_proceso, l_cod_comuna);
+            call calcula_avaluo_suelo(           p_id_proceso, l_cod_comuna);
         end if;
 
         -- calcula factores de terreno

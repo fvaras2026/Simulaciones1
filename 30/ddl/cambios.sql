@@ -1867,3 +1867,39 @@ insert into av30_param_construccion.clase_construccion(cod_clase, descripcion)
 select cod_clase, descripcion
   from av30_param_construccion.clase
  where id_proceso = 284;
+
+insert into av30_param_suelo.factores_distancia_camino(
+       fecha_creacion,
+       eac,
+       activo)
+select sysdate(),
+       s.eac,
+       1
+  from av30_proceso.proceso s
+ where s.id = 281;
+
+insert into av30_param_suelo.factor_distancia_camino (
+    id_factores_distancia_camino,
+    cod_grupo_comunas,
+    tipo_camino,
+    distancia_desde,
+    distancia_hasta,
+    porcentaje_rebaja)
+select 1,
+    cod_grupo_comunas,
+    tipo_camino,
+    distancia_desde,
+    distancia_hasta,
+    porcentaje_deduccion
+  from av30_param_suelo.rebaja_camino 
+ where id_proceso = 281;
+
+insert into av30_param_suelo.factor_distancia_camino_comuna  (
+    id_factores_distancia_camino,
+    cod_comuna,
+    cod_grupo_comunas)
+select 1,
+    cod_comuna,
+    cod_grupo_comunas
+  from av30_param_suelo.comuna_grupo_comunas  
+ where id_proceso = 281;

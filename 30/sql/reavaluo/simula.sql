@@ -47,11 +47,12 @@ begin
            id_param_factores_comercial,
            id_param_factores_constr_comuna,
            id_param_factores_depreciacion,
+           id_param_valores_construccion,
+           id_param_factores_distancia_camino,
+           id_param_valores_suelo,
            id_param_datos_terreno_predios,
            id_param_datos_terreno_lineas,
            id_param_valores_terreno,
-           id_param_valores_suelo,
-           id_param_valores_construccion,
            id_catastro,
            id_avaluo,
            tipo,
@@ -70,11 +71,12 @@ begin
            coalesce(fco.id_ref, fco.id),
            coalesce(fcc.id_ref, fcc.id),
            coalesce(fdp.id_ref, fdp.id),
+           coalesce(vco.id_ref, vco.id),
+           coalesce(fdc.id_ref, fdc.id),
+           coalesce(vsu.id_ref, vsu.id),
            coalesce(dtp.id_ref, dtp.id),
            coalesce(dtl.id_ref, dtl.id),
            coalesce(vte.id_ref, vte.id),
-           coalesce(vsu.id_ref, vsu.id),
-           coalesce(vco.id_ref, vco.id),
            l_id_catastro,
            -1, -- id_avaluo, se restablece luego con el id generado
            'simulacion',
@@ -103,6 +105,12 @@ begin
       join av30_param_construccion.valores_construccion vco
             on vco.eac = s.eac 
            and vco.activo = 1
+      left join av30_param_suelo.factores_distancia_camino fdc
+            on fdc.eac = s.eac 
+           and fdc.activo = 1
+      left join av30_param_suelo.valores_suelo vsu
+            on vsu.eac = s.eac 
+           and vsu.activo = 1
       left join av30_param_terreno.datos_terreno_predios dtp
             on dtp.eac = s.eac 
            and dtp.activo = 1
@@ -112,9 +120,6 @@ begin
       left join av30_param_terreno.valores_terreno vte
             on vte.eac = s.eac 
            and vte.activo = 1
-      left join av30_param_suelo.valores_suelo vsu
-            on vsu.eac = s.eac 
-           and vsu.activo = 1
      where pp.nombre = p_nombre_parametros
      group by pp.eac,
            pp.id,
