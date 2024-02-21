@@ -212,6 +212,7 @@ begin
             call calcula_cuota_base(     p_id_proceso, l_cod_comuna);
             call calcula_cuota_sag(      p_id_proceso, l_cod_comuna);
             call calcula_cuota_semestral(p_id_proceso, l_cod_comuna);
+            call registra_tipo_carta(    p_id_proceso, l_cod_comuna);
         end if;
 
         -- completa informacion de predios para reportes SAS
