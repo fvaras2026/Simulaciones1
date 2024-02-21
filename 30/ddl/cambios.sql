@@ -1931,4 +1931,29 @@ select 1,
        factor
   from av30_param_terreno.z_factor_altura zfa 
  where id_proceso = 286;
- 
+
+insert into av30_param_terreno.factores_superficie (
+       fecha_creacion,
+       eac,
+       activo)
+select sysdate(),
+       s.eac,
+       1
+  from av30_proceso.proceso s
+ where s.id = 286;
+
+ insert into av30_param_terreno.factor_superficie  (
+       id_factores_superficie,
+       cod_comuna,
+       cod_ah,
+       superficie_desde,
+       superficie_hasta,
+       factor)
+select 1,
+       cod_comuna,
+       cod_ah,
+       superficie_desde,
+       superficie_hasta,
+       factor
+  from av30_param_terreno.z_factor_superficie
+ where id_proceso = 286;

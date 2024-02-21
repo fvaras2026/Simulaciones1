@@ -53,6 +53,7 @@ begin
            id_param_datos_terreno_predios,
            id_param_datos_terreno_lineas,
            id_param_factores_altura,
+           id_param_factores_superficie,
            id_param_valores_terreno,
            id_catastro,
            id_avaluo,
@@ -78,6 +79,7 @@ begin
            coalesce(dtp.id_ref, dtp.id),
            coalesce(dtl.id_ref, dtl.id),
            coalesce(fal.id_ref, fal.id),
+           coalesce(fsu.id_ref, fsu.id),
            coalesce(vte.id_ref, vte.id),
            l_id_catastro,
            -1, -- id_avaluo, se restablece luego con el id generado
@@ -122,6 +124,9 @@ begin
       left join av30_param_terreno.factores_altura fal
             on fal.eac = s.eac 
            and fal.activo = 1
+      left join av30_param_terreno.factores_superficie fsu
+            on fsu.eac = s.eac 
+           and fsu.activo = 1
       left join av30_param_terreno.valores_terreno vte
             on vte.eac = s.eac 
            and vte.activo = 1
