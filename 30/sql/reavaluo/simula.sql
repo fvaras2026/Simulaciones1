@@ -60,6 +60,7 @@ begin
            id_param_valores_construccion,
            -- param giro
            id_param_bam,
+           id_param_sin_sobretasa,
            -- otros
            id_catastro,
            id_avaluo,
@@ -92,6 +93,7 @@ begin
            coalesce(vco.id_ref, vco.id),
            -- param giro
            coalesce(bam.id_ref, bam.id),
+           coalesce(sst.id_ref, sst.id),
            -- otros
            l_id_catastro,
            -1, -- id_avaluo, se restablece luego con el id generado
@@ -143,12 +145,15 @@ begin
             on vco.eac = s.eac 
            and vco.activo = 1
       -- param giro
-      join av30_param_giro.param_tasas t
-            on t.eac = s.eac 
-           and t.activo = 1
       left join av30_param_giro.bam bam
             on bam.eac = s.eac 
            and bam.activo = 1
+      left join av30_param_giro.sin_sobretasa sst
+            on sst.eac = s.eac 
+           and sst.activo = 1
+      join av30_param_giro.param_tasas t
+            on t.eac = s.eac 
+           and t.activo = 1
      where pp.nombre = p_nombre_parametros
      group by pp.eac,
            pp.id,

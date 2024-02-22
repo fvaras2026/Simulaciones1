@@ -53,16 +53,22 @@ create table av30_param_giro.sin_sobretasa (
 );
 */
 
-create table av30_param_giro.sin_sobretasa
-(
+create table av30_param_giro.sin_sobretasa (
     id mediumint not null auto_increment,
     fecha_creacion datetime not null,
     eac varchar(10) not null,
     id_ref mediumint,
     activo decimal(1,0) not null default 1,
     descripcion varchar(100),
-    foreign key fk_pbam_pbam(id_ref) references av30_param_giro.param_bam(id),
+    foreign key fk_ssts_ssts(id_ref) references av30_param_giro.sin_sobretasa(id),
     primary key(id)
+);
+
+create table av30_param_giro.sin_sobretasa_predio (
+    id mediumint not null,
+    rol varchar(15) not null,
+    foreign key fk_sstp_ssts(id) references av30_param_giro.sin_sobretasa(id),
+    primary key (id, rol)
 );
 
 create table av30_param_giro.param_tasas

@@ -562,7 +562,6 @@ begin
     call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert beneficio_adulto_mayor');
 
     commit;
-    */
 
     call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2, insert sin_sobretasa');
 
@@ -582,6 +581,7 @@ begin
     call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert sin_sobretasa');
     
     commit;
+    */
 
     call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2');
     commit;

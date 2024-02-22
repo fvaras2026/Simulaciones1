@@ -1987,3 +1987,34 @@ select 1,
 -- actualizacion catastro agricola
 delete from av30_catastro.cuota where id_proceso = -227;
 update av30_catastro.cuota set id_proceso = -227 where id_proceso = 227;
+
+insert into av30_param_giro.sin_sobretasa (
+       fecha_creacion,
+       eac,
+       descripcion)
+select sysdate(),
+       s.eac,
+       case when s.eac = '16'
+            then 'valores reav agrícola'
+            else 'valores reav SNE'
+       end
+  from av30_proceso.proceso s
+ where s.id in (297, 305)
+ order by s.eac;
+
+insert into av30_param_giro.sin_sobretasa_predio (
+       id,
+       rol)
+select case when s.eac = '16' then 1 else 2 end id,
+       ss.rol
+  from av30_proceso.proceso s
+  join av30_param_giro.z_sin_sobretasa ss
+        on ss.id_proceso = s.id
+ where s.id in (297, 305)
+ order by 1, 2;
+
+-- sin_sobretasa_predio opera con CNP (dato canonico)
+update av30_param_giro.sin_sobretasa_predio s
+  join av30_general.rol_cambio_comuna rcc 
+        on rcc.rol_actual = s.rol
+   set s.rol = rcc.rol_cnp;

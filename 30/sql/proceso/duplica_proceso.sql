@@ -12,8 +12,8 @@ drop procedure if exists avaluo30.copia_parametros;
 -- drop procedure if exists avaluo30.copia_param_const_factor_comercial;
 -- drop procedure if exists avaluo30.copia_param_const_grupo_comunas;
 -- drop procedure if exists avaluo30.copia_param_giro_beneficio_adulto_mayor;
-drop procedure if exists avaluo30.copia_param_giro_sin_sobretasa;
-drop procedure if exists avaluo30.copia_param_giro_tasa;
+-- drop procedure if exists avaluo30.copia_param_giro_sin_sobretasa;
+-- drop procedure if exists avaluo30.copia_param_giro_tasa;
 drop procedure if exists avaluo30.copia_param_predio_dfl2;
 drop procedure if exists avaluo30.copia_param_predio_sne;
 drop procedure if exists avaluo30.copia_param_predio_ubicacion;
@@ -135,8 +135,8 @@ begin
     -- call copia_param_const_factor_comercial(      p_id_proceso_origen, p_id_proceso_destino);
     -- call copia_param_const_grupo_comunas(         p_id_proceso_origen, p_id_proceso_destino);
     -- call copia_param_giro_beneficio_adulto_mayor( p_id_proceso_origen, p_id_proceso_destino);
-    call copia_param_giro_sin_sobretasa(          p_id_proceso_origen, p_id_proceso_destino);
-    call copia_param_giro_tasa(                   p_id_proceso_origen, p_id_proceso_destino);
+    -- call copia_param_giro_sin_sobretasa(          p_id_proceso_origen, p_id_proceso_destino);
+    -- call copia_param_giro_tasa(                   p_id_proceso_origen, p_id_proceso_destino);
     call copia_param_predio_dfl2(                 p_id_proceso_origen, p_id_proceso_destino);
     call copia_param_predio_sne(                  p_id_proceso_origen, p_id_proceso_destino);
     call copia_param_predio_ubicacion(            p_id_proceso_origen, p_id_proceso_destino);
@@ -349,7 +349,6 @@ begin
      where id_proceso = p_id_proceso_origen;
 end;
 //
-*/
 
 create
 -- definer = jnavarro 
@@ -394,6 +393,7 @@ begin
      where id_proceso = p_id_proceso_origen;
 end;
 //
+*/
 
 create
 -- definer = jnavarro 

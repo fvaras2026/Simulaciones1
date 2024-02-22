@@ -121,15 +121,6 @@ create table av30_proceso.proceso (
     tasa decimal(5,3),
     tasa_baja decimal(5,3),
 
-    -- parametros construccion
-    id_param_factores_comercial mediumint,        -- factor comercial, a nivel de predio/linea
-    id_param_factores_constr_comuna mediumint,    -- factor construccion, por comuna
-    id_param_factores_depreciacion mediumint,     -- factor depreciacion, por clase de construccion
-    id_param_valores_construccion mediumint,      -- valores de construccion por clase y calidad
-
-    -- parametros giro
-    id_param_bam mediumint,                       -- predios con beneficio adulto mayor
-
     -- parametros suelo (agricola)
     id_param_factores_distancia_camino mediumint, -- factor distancia camino, por comuna, tipo camino y distancia a camino
     id_param_valores_suelo mediumint,             -- valores de suelo por comuna, sector y clase
@@ -140,6 +131,16 @@ create table av30_proceso.proceso (
     id_param_factores_altura mediumint,           -- factor de altura, por comuna, area homogenea, y tramo de piso
     id_param_factores_superficie mediumint,       -- factor de superficie, por comuna, area homogenea, y tramo de superficie
     id_param_valores_terreno mediumint,           -- valores de terreno por comuna y area homogenea
+
+    -- parametros construccion
+    id_param_factores_comercial mediumint,        -- factor comercial, a nivel de predio/linea
+    id_param_factores_constr_comuna mediumint,    -- factor construccion, por comuna
+    id_param_factores_depreciacion mediumint,     -- factor depreciacion, por clase de construccion
+    id_param_valores_construccion mediumint,      -- valores de construccion por clase y calidad
+
+    -- parametros giro
+    id_param_bam mediumint,                       -- predios con beneficio adulto mayor
+    id_param_sin_sobretasa mediumint,             -- predios sin sobretasa
 
     -- id simulacion catastro asociado
     id_catastro mediumint not null,
