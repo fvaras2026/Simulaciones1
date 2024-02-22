@@ -1,5 +1,5 @@
 -- drop tables
-drop table if exists av30_catastro_ext.predio cascade;
+-- drop table if exists av30_catastro_ext.predio cascade;
 
 -- create tables
 

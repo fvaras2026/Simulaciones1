@@ -1,7 +1,7 @@
 use av30_general;
 
 /* drop tables */
-
+/*
 drop table if exists av30_general.cambio_moneda cascade;
 drop table if exists av30_general.caso_excepcional cascade;
 drop table if exists av30_general.clase_definicion cascade;
@@ -14,7 +14,7 @@ drop table if exists av30_general.rol_cambio_comuna cascade;
 
 -- create functions
 drop function if exists av30_general.nombre_moneda;
-
+*/
 delimiter //
 
 create 

@@ -1,11 +1,12 @@
 use av30_param_predio;
 
 -- drop tables
-
+/*
 drop table if exists av30_param_predio.dfl2 cascade;
 drop table if exists av30_param_predio.exencion_predio cascade;
 drop table if exists av30_param_predio.sne cascade;
 drop table if exists av30_param_predio.ubicacion cascade;
+*/
 
 -- create tables
 

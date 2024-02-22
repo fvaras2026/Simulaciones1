@@ -1,11 +1,13 @@
 use av30_catastro;
 
 -- drop tables
+/*
 drop table if exists av30_catastro.bien_comun cascade;
 drop table if exists av30_catastro.cuota cascade;
 drop table if exists av30_catastro.giro cascade;
 drop table if exists av30_catastro.linea cascade;
 drop table if exists av30_catastro.predio cascade;
+*/
 
 -- create tables
 

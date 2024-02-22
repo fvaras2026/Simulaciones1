@@ -1,10 +1,11 @@
 -- drop tables
-
+/*
 drop table if exists av30_simulacion.linea_avaluo cascade;
 drop table if exists av30_simulacion.linea_construccion cascade;
 drop table if exists av30_simulacion.linea_terreno cascade;
 drop table if exists av30_simulacion.linea_factor cascade;
 drop table if exists av30_simulacion.linea cascade;
+*/
 
 -- create tables
 

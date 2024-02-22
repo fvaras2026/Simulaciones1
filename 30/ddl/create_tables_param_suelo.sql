@@ -1,12 +1,13 @@
 use av30_param_suelo;
 
 -- drop tables
-
+/*
 drop table if exists av30_param_suelo.comuna_grupo_comunas cascade;
 drop table if exists av30_param_suelo.rebaja_camino cascade;
 drop table if exists av30_param_suelo.tipo_camino cascade;
 drop table if exists av30_param_suelo.tipo_camino_map cascade;
 drop table if exists av30_param_suelo.valor_suelo cascade;
+*/
 
 -- create tables
 

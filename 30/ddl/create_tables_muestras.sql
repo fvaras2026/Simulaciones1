@@ -1,6 +1,6 @@
 -- drop tables
 
-drop table if exists av30_muestras.muestra cascade;
+-- drop table if exists av30_muestras.muestra cascade;
 
 -- create tables
 

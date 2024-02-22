@@ -1,7 +1,7 @@
 use av30_param_terreno;
 
 -- drop tables
-
+/*
 -- drop table if exists av30_param_terreno.area_homogenea cascade;
 drop table if exists av30_param_terreno.datos_terreno_linea cascade;
 drop table if exists av30_param_terreno.datos_terreno_lineas cascade;
@@ -14,6 +14,7 @@ drop table if exists av30_param_terreno.factores_altura cascade;
 drop table if exists av30_param_terreno.factor_superficie cascade;
 drop table if exists av30_param_terreno.factores_superficie cascade;
 drop table if exists av30_param_terreno.frente cascade;
+*/
 
 -- create tables
 

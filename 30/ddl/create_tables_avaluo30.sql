@@ -1,8 +1,10 @@
 /* drop tables */
 
+/*
 drop table if exists avaluo30.comuna_proceso cascade;
 drop table if exists avaluo30.eac_operacion cascade;
 drop table if exists avaluo30.rol_proceso cascade;
+*/
 
 /* create tables */
 

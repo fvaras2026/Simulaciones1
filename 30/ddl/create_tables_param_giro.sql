@@ -1,13 +1,14 @@
 use av30_param_giro;
 
 -- drop tables
-
+/*
 drop table if exists av30_param_giro.param_bam_predio cascade;
 drop table if exists av30_param_giro.param_bam cascade;
 drop table if exists av30_param_giro.param_tramo_tasa;
 drop table if exists av30_param_giro.param_tasas;
 drop table if exists av30_param_giro.sin_sobretasa cascade;
 drop table if exists av30_param_giro.tasas cascade;
+*/
 
 -- create tables
 

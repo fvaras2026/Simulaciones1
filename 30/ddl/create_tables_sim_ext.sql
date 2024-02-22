@@ -1,6 +1,6 @@
 -- drop tables
 
-drop table if exists av30_simulacion_ext.predio cascade;
+-- drop table if exists av30_simulacion_ext.predio cascade;
 
 -- create tables
 

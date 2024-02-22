@@ -1,7 +1,7 @@
 use av30_param_construccion;
 
 -- drop tables
-
+/*
 drop table if exists av30_param_construccion.clase_construccion cascade;
 drop table if exists av30_param_construccion.factor_comercial cascade;
 drop table if exists av30_param_construccion.factores_comercial cascade;
@@ -12,6 +12,7 @@ drop table if exists av30_param_construccion.factor_depreciacion cascade;
 drop table if exists av30_param_construccion.factores_depreciacion cascade;
 drop table if exists av30_param_construccion.valor_construccion cascade;
 drop table if exists av30_param_construccion.valores_construccion cascade;
+*/
 
 -- create tables
 

@@ -1,5 +1,5 @@
 /* drop tables */
-drop table if exists avaluo30.diferencia cascade;
+-- drop table if exists avaluo30.diferencia cascade;
 
 create table avaluo30.diferencia(
     id_proceso mediumint not null,

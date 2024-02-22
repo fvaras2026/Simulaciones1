@@ -1,7 +1,7 @@
 use av30_simulacion;
 
 -- drop tables
-
+/*
 drop table if exists av30_simulacion.predio_avaluo_exento cascade;
 drop table if exists av30_simulacion.predio_exencion_comuna cascade;
 drop table if exists av30_simulacion.predio_exencion_destino cascade;
@@ -16,6 +16,7 @@ drop table if exists av30_simulacion.predio cascade;
 
 -- otros
 drop table if exists av30_simulacion.prueba cascade;
+*/
 
 -- create tables
 

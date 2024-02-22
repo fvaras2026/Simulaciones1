@@ -1,7 +1,7 @@
 use av30_proceso;
 
 -- drop tables
-
+/*
 drop table if exists av30_proceso.eac_base cascade;
 drop table if exists av30_proceso.proceso cascade;
 -- drop table if exists av30_proceso.proceso_actual cascade;
@@ -9,6 +9,7 @@ drop table if exists av30_proceso.proceso cascade;
 drop table if exists av30_proceso.tasas cascade;
 drop table if exists av30_proceso.tasa cascade;
 drop table if exists av30_proceso.eac cascade;
+*/
 
 -- create tables
 

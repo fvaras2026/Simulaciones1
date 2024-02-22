@@ -1,5 +1,5 @@
 use av30_stage;
-
+/*
 -- drop tables
 drop table if exists av30_stage.bien_comun cascade;
 drop table if exists av30_stage.giro cascade;
@@ -9,7 +9,7 @@ drop table if exists av30_stage.predio cascade;
 drop table if exists av30_stage.predio_ext cascade;
 drop table if exists av30_stage.predio_sim cascade;
 drop table if exists av30_stage.valor_suelo cascade;
-
+*/
 -- create tables
 
 create table av30_stage.bien_comun (
