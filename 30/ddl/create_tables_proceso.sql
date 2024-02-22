@@ -127,6 +127,9 @@ create table av30_proceso.proceso (
     id_param_factores_depreciacion mediumint,     -- factor depreciacion, por clase de construccion
     id_param_valores_construccion mediumint,      -- valores de construccion por clase y calidad
 
+    -- parametros giro
+    id_param_bam mediumint,                       -- predios con beneficio adulto mayor
+
     -- parametros suelo (agricola)
     id_param_factores_distancia_camino mediumint, -- factor distancia camino, por comuna, tipo camino y distancia a camino
     id_param_valores_suelo mediumint,             -- valores de suelo por comuna, sector y clase

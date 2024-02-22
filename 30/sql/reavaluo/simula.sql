@@ -44,17 +44,23 @@ begin
            id_param_proceso,
            id_param_tasas,
            tasa,
-           id_param_factores_comercial,
-           id_param_factores_constr_comuna,
-           id_param_factores_depreciacion,
-           id_param_valores_construccion,
+           -- param suelo
            id_param_factores_distancia_camino,
            id_param_valores_suelo,
+           -- param terreno
            id_param_datos_terreno_predios,
            id_param_datos_terreno_lineas,
            id_param_factores_altura,
            id_param_factores_superficie,
            id_param_valores_terreno,
+           -- param construccion
+           id_param_factores_comercial,
+           id_param_factores_constr_comuna,
+           id_param_factores_depreciacion,
+           id_param_valores_construccion,
+           -- param giro
+           id_param_bam,
+           -- otros
            id_catastro,
            id_avaluo,
            tipo,
@@ -70,17 +76,23 @@ begin
            pp.id,
            t.id,
            p_tasa,
-           coalesce(fco.id_ref, fco.id),
-           coalesce(fcc.id_ref, fcc.id),
-           coalesce(fdp.id_ref, fdp.id),
-           coalesce(vco.id_ref, vco.id),
+           -- param suelo
            coalesce(fdc.id_ref, fdc.id),
            coalesce(vsu.id_ref, vsu.id),
+           -- param terreno
            coalesce(dtp.id_ref, dtp.id),
            coalesce(dtl.id_ref, dtl.id),
            coalesce(fal.id_ref, fal.id),
            coalesce(fsu.id_ref, fsu.id),
            coalesce(vte.id_ref, vte.id),
+           -- param construccion
+           coalesce(fco.id_ref, fco.id),
+           coalesce(fcc.id_ref, fcc.id),
+           coalesce(fdp.id_ref, fdp.id),
+           coalesce(vco.id_ref, vco.id),
+           -- param giro
+           coalesce(bam.id_ref, bam.id),
+           -- otros
            l_id_catastro,
            -1, -- id_avaluo, se restablece luego con el id generado
            'simulacion',
@@ -94,27 +106,14 @@ begin
       join av30_proceso.proceso s
             on s.tipo = 'simulacion'
            and s.eac = pp.eac
-      join av30_param_giro.param_tasas t
-            on t.eac = s.eac 
-           and t.activo = 1
-      left join av30_param_construccion.factores_comercial fco
-            on fco.eac = s.eac 
-           and fco.activo = 1
-      left join av30_param_construccion.factores_construccion_comuna fcc
-            on fcc.eac = s.eac 
-           and fcc.activo = 1
-      left join av30_param_construccion.factores_depreciacion fdp
-            on fdp.eac = s.eac 
-           and fdp.activo = 1
-      join av30_param_construccion.valores_construccion vco
-            on vco.eac = s.eac 
-           and vco.activo = 1
+      -- param suelo
       left join av30_param_suelo.factores_distancia_camino fdc
             on fdc.eac = s.eac 
            and fdc.activo = 1
       left join av30_param_suelo.valores_suelo vsu
             on vsu.eac = s.eac 
            and vsu.activo = 1
+      -- param terreno
       left join av30_param_terreno.datos_terreno_predios dtp
             on dtp.eac = s.eac 
            and dtp.activo = 1
@@ -130,6 +129,26 @@ begin
       left join av30_param_terreno.valores_terreno vte
             on vte.eac = s.eac 
            and vte.activo = 1
+      -- param construccion
+      left join av30_param_construccion.factores_comercial fco
+            on fco.eac = s.eac 
+           and fco.activo = 1
+      left join av30_param_construccion.factores_construccion_comuna fcc
+            on fcc.eac = s.eac 
+           and fcc.activo = 1
+      left join av30_param_construccion.factores_depreciacion fdp
+            on fdp.eac = s.eac 
+           and fdp.activo = 1
+      join av30_param_construccion.valores_construccion vco
+            on vco.eac = s.eac 
+           and vco.activo = 1
+      -- param giro
+      join av30_param_giro.param_tasas t
+            on t.eac = s.eac 
+           and t.activo = 1
+      left join av30_param_giro.bam bam
+            on bam.eac = s.eac 
+           and bam.activo = 1
      where pp.nombre = p_nombre_parametros
      group by pp.eac,
            pp.id,

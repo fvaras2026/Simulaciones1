@@ -198,10 +198,14 @@ begin
       join av30_simulacion.cuota_sag sag
             on sag.id_proceso = s.id
            and sag.rol = p.rol 
-
+      /*
       left join av30_param_giro.beneficio_adulto_mayor bam
             on bam.id_proceso = p.id_proceso
            and bam.rol = pc.rol_actual
+      */
+      left join av30_param_giro.bam_predio bam
+            on bam.id = s.id_param_bam
+           and bam.rol = pc.rol
       left join av30_param_predio.sne
             on sne.id_proceso = p.id_proceso
            and sne.rol = p.rol 

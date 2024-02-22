@@ -2,13 +2,16 @@ use av30_param_giro;
 
 -- drop tables
 
-drop table if exists av30_param_giro.beneficio_adulto_mayor cascade;
+drop table if exists av30_param_giro.param_bam_predio cascade;
+drop table if exists av30_param_giro.param_bam cascade;
+drop table if exists av30_param_giro.param_tramo_tasa;
+drop table if exists av30_param_giro.param_tasas;
 drop table if exists av30_param_giro.sin_sobretasa cascade;
-drop table if exists av30_param_giro.tasa cascade;
 drop table if exists av30_param_giro.tasas cascade;
 
 -- create tables
 
+/*
 create table av30_param_giro.beneficio_adulto_mayor (
     id_proceso mediumint not null default -1,
     rol varchar(15) not null,
@@ -17,18 +20,57 @@ create table av30_param_giro.beneficio_adulto_mayor (
     contribucion_sobretasa decimal(20,0) not null,
     primary key (id_proceso, rol)
 );
+*/
 
+create table av30_param_giro.bam
+(
+    id mediumint not null auto_increment,
+    fecha_creacion datetime not null,
+    eac varchar(10) not null,
+    id_ref mediumint,
+    activo decimal(1,0) not null default 1,
+    descripcion varchar(100),
+    foreign key fk_bam_bam(id_ref) references av30_param_giro.bam(id),
+    primary key(id)
+);
+
+create table av30_param_giro.bam_predio (
+    id mediumint not null,
+    rol varchar(15) not null,
+    contribucion_neta decimal(20,0) not null,
+    contribucion_adicional decimal(20,0) not null,
+    contribucion_sobretasa decimal(20,0) not null,
+    foreign key fk_bamp_bam(id) references av30_param_giro.bam(id),
+    primary key (id, rol)
+);
+
+/*
 -- predios exentos de sobretasa
 create table av30_param_giro.sin_sobretasa (
     id_proceso mediumint not null default -1,
     rol varchar(15) not null,
     primary key (id_proceso, rol)
 );
+*/
+
+create table av30_param_giro.sin_sobretasa
+(
+    id mediumint not null auto_increment,
+    fecha_creacion datetime not null,
+    eac varchar(10) not null,
+    id_ref mediumint,
+    activo decimal(1,0) not null default 1,
+    descripcion varchar(100),
+    foreign key fk_pbam_pbam(id_ref) references av30_param_giro.param_bam(id),
+    primary key(id)
+);
 
 create table av30_param_giro.param_tasas
 (
     id mediumint not null auto_increment,
+    fecha_creacion datetime not null,
     eac varchar(10) not null,
+    id_ref mediumint,
     moneda_montos decimal(5,0) not null,
     activo decimal(1,0) not null default 1,
     descripcion varchar(100),

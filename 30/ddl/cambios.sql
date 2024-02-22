@@ -729,7 +729,7 @@ update av30_param_predio.sne s
       join av30_simulacion.cuota_sag sag
             on sag.id_proceso = s.id
            and sag.rol = p.rol 
-      left join av30_param_giro.beneficio_adulto_mayor bam
+      left join av30_param_giro.bam bam
             on bam.id_proceso = p.id_proceso
            and bam.rol = pc.rol_actual
       left join av30_param_predio.sne
@@ -1942,7 +1942,7 @@ select sysdate(),
   from av30_proceso.proceso s
  where s.id = 286;
 
- insert into av30_param_terreno.factor_superficie  (
+insert into av30_param_terreno.factor_superficie  (
        id_factores_superficie,
        cod_comuna,
        cod_ah,
@@ -1957,3 +1957,33 @@ select 1,
        factor
   from av30_param_terreno.z_factor_superficie
  where id_proceso = 286;
+
+-- 22/02/2024
+
+insert into av30_param_giro.bam(
+       fecha_creacion,
+       eac,
+       activo)
+select sysdate(),
+       s.eac,
+       1
+  from av30_proceso.proceso s
+ where s.id = 300;
+
+insert into av30_param_giro.bam_predio (
+       id,
+       rol,
+       contribucion_neta,
+       contribucion_adicional,
+       contribucion_sobretasa)
+select 1,
+       rol,
+       contribucion_neta,
+       contribucion_adicional,
+       contribucion_sobretasa
+  from av30_param_giro.beneficio_adulto_mayor
+ where id_proceso = 300;
+
+-- actualizacion catastro agricola
+delete from av30_catastro.cuota where id_proceso = -227;
+update av30_catastro.cuota set id_proceso = -227 where id_proceso = 227;
