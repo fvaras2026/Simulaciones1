@@ -120,7 +120,7 @@ begin
       join av30_param_terreno.valores_terreno vte
             on vte.id = s.id_param_valores_terreno
       join av30_param_terreno.valor_terreno vah
-            on vah.id_valores_terreno = s.id_param_valores_terreno
+            on vah.id = s.id_param_valores_terreno
            and vah.cod_comuna = pre.cod_comuna
            and vah.cod_ah = lin.cod_ah
       left join av30_simulacion.linea_factor fff

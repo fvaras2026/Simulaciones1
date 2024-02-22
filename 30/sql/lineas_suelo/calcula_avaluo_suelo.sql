@@ -99,7 +99,7 @@ begin
       join av30_param_suelo.valores_suelo vsu
             on vsu.id = s.id_param_valores_suelo
       join av30_param_suelo.valor_suelo vsc
-            on vsc.id_valores_suelo = s.id_param_valores_suelo
+            on vsc.id = s.id_param_valores_suelo
            and vsc.cod_comuna = pre.cod_comuna
            and vsc.sector = case when lic.sector = '0' then '1' else lic.sector end
            and vsc.clase = lic.cod_clase

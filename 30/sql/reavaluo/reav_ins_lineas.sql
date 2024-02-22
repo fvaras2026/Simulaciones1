@@ -124,17 +124,17 @@ begin
       */
       left join av30_param_terreno.datos_terreno_predio dlt_pre -- configurado a nivel de predio
             on l.tipo_terreno = 1
-           and dlt_pre.id_terreno_predios = s.id_param_datos_terreno_predios
+           and dlt_pre.id = s.id_param_datos_terreno_predios
            and dlt_pre.rol = pc.rol
       left join av30_param_terreno.datos_terreno_linea dlt_lin -- configurado a nivel de linea
             on l.tipo_terreno = 1
-           and dlt_lin.id_terreno_lineas = s.id_param_datos_terreno_lineas
+           and dlt_lin.id = s.id_param_datos_terreno_lineas
            and dlt_lin.rol = pc.rol
            and dlt_lin.num_linea = l.num_linea
 
       left join av30_param_terreno.factor_altura fal_aho -- factor de altura configurado a nivel de area homogenea
             -- on fal_aho.id_proceso = s.id
-            on fal_aho.id_factores_altura = s.id_param_factores_altura
+            on fal_aho.id = s.id_param_factores_altura
            and fal_aho.cod_comuna = pc.cod_comuna
            and fal_aho.cod_ah = coalesce(dlt_lin.cod_ah, dlt_pre.cod_ah)
            and fal_aho.piso_desde <= coalesce(pc.piso_maximo, 0) 
@@ -168,13 +168,13 @@ begin
       */
       left join av30_param_construccion.factor_comercial_linea fco_lin -- factores comerciales configurados a nivel de linea
             on l.tipo_construccion = 1
-           and fco_lin.id_factores_comercial = s.id_param_factores_comercial
+           and fco_lin.id = s.id_param_factores_comercial
            -- and fco_lin.rol = pc.rol_actual
            and fco_lin.rol = pc.rol
            and fco_lin.num_linea = l.num_linea
       left join av30_param_construccion.factor_comercial_predio fco_pre -- factores comerciales configurados a nivel de predio
             on l.tipo_construccion = 1
-           and fco_pre.id_factores_comercial = s.id_param_factores_comercial
+           and fco_pre.id = s.id_param_factores_comercial
            -- and fco_pre.rol = pc.rol_actual
            and fco_pre.rol = pc.rol
 
@@ -190,11 +190,11 @@ begin
       */
       left join av30_param_construccion.factor_construccion_comuna_en_grupo cgc
             on l.tipo_construccion = 1
-           and cgc.id_factores_construccion_comuna = s.id_param_factores_constr_comuna
+           and cgc.id = s.id_param_factores_constr_comuna
            and cgc.cod_comuna = pc.cod_comuna
       left join av30_param_construccion.factor_construccion_comuna gco
             on l.tipo_construccion = 1
-           and gco.id_factores_construccion_comuna = s.id_param_factores_constr_comuna
+           and gco.id = s.id_param_factores_constr_comuna
            and gco.cod_grupo_comunas = cgc.cod_grupo_comunas
 
       left join av30_general.condicion_construccion coc

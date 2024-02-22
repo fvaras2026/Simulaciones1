@@ -130,7 +130,7 @@ begin
                    and p.rol = l.rol
               join av30_param_terreno.factor_superficie f
                     -- on f.id_proceso = s.id_avaluo
-                    on f.id_factores_superficie = s.id_param_factores_superficie
+                    on f.id = s.id_param_factores_superficie
                    and f.cod_comuna = p.cod_comuna
                    and f.cod_ah = l.cod_ah
                    and f.superficie_desde <= p.superficie_agregada
@@ -219,7 +219,7 @@ begin
                    and p.rol = l.rol
               join av30_param_terreno.factor_superficie f
                     -- on f.id_proceso = s.id_avaluo
-                    on f.id_factores_superficie = s.id_param_factores_superficie
+                    on f.id = s.id_param_factores_superficie
                    and f.cod_comuna = p.cod_comuna
                    and f.cod_ah = l.cod_ah
                    and f.superficie_desde <= p.superficie_agregada

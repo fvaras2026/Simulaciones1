@@ -41,15 +41,15 @@ create trigger av30_param_giro.before_param_tasas_delete before delete on av30_p
 -- tabla param_tramo_tasa
 
 create trigger av30_param_giro.before_param_tramo_tasa_insert before insert on av30_param_giro.param_tramo_tasa
-    for each row call av30_param_giro.check_param_tasas_no_usado(new.id_param_tasas);
+    for each row call av30_param_giro.check_param_tasas_no_usado(new.id);
 //
 
 create trigger av30_param_giro.before_param_tramo_tasa_update before update on av30_param_giro.param_tramo_tasa
-    for each row call av30_param_giro.check_param_tasas_no_usado(old.id_param_tasas);
+    for each row call av30_param_giro.check_param_tasas_no_usado(old.id);
 //
 
 create trigger av30_param_giro.before_param_tramo_tasa_delete before delete on av30_param_giro.param_tramo_tasa
-    for each row call av30_param_giro.check_param_tasas_no_usado(old.id_param_tasas);
+    for each row call av30_param_giro.check_param_tasas_no_usado(old.id);
 //
 
 -- tabla tasas

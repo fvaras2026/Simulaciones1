@@ -75,7 +75,7 @@ begin
             on a.id_proceso = s.id
            and a.rol = p.rol
       join av30_param_giro.param_tramo_tasa t
-            on t.id_param_tasas = s.id_param_tasas
+            on t.id = s.id_param_tasas
            and t.cod_comuna = p.cod_comuna
            and (t.cod_destino is null or t.cod_destino = p.cod_destino)
            and t.tasa_ref = 0       -- se esta calculando exencion

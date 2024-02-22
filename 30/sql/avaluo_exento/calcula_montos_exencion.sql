@@ -71,7 +71,7 @@ begin
             on pt.eac = s.eac 
            and pt.activo = 1
       join av30_param_giro.param_tramo_tasa t
-            on t.id_param_tasas = pt.id
+            on t.id = pt.id
            and t.cod_comuna is null
            and t.cod_destino is null
            and t.tasa_ref = 0

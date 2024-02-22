@@ -35,22 +35,22 @@ create table av30_param_construccion.factores_comercial (
 );
 
 create table av30_param_construccion.factor_comercial_predio (
-    id_factores_comercial mediumint not null,
+    id mediumint not null,
     rol varchar(15) not null,
     factor_guia decimal(5,2),
     factor_corrector decimal(5,2),
-    foreign key fk_fcpr_fcom(id_factores_comercial) references av30_param_construccion.factores_comercial(id),
-    primary key(id_factores_comercial, rol)
+    foreign key fk_fcpr_fcom(id) references av30_param_construccion.factores_comercial(id),
+    primary key(id, rol)
 );
 
 create table av30_param_construccion.factor_comercial_linea (
-    id_factores_comercial mediumint not null,
+    id mediumint not null,
     rol varchar(15) not null,
     num_linea decimal(4,0) not null,
     factor_guia decimal(5,2),
     factor_corrector decimal(5,2),
-    foreign key fk_fcli_fcom(id_factores_comercial) references av30_param_construccion.factores_comercial(id),
-    primary key(id_factores_comercial, rol, num_linea)
+    foreign key fk_fcli_fcom(id) references av30_param_construccion.factores_comercial(id),
+    primary key(id, rol, num_linea)
 );
 
 -- estructura de factores de construccion asociados a grupos de comunas
@@ -65,20 +65,20 @@ create table av30_param_construccion.factores_construccion_comuna (
 
 -- estructura de factores de construccion asociados a grupos de comunas: factor por grupo
 create table av30_param_construccion.factor_construccion_comuna (
-    id_factores_construccion_comuna mediumint not null,
+    id mediumint not null,
     cod_grupo_comunas varchar(5) not null,
     factor decimal(5,2) not null,
-    foreign key fk_fcgc_fcco(id_factores_construccion_comuna) references av30_param_construccion.factores_construccion_comuna(id),
-    primary key (id_factores_construccion_comuna, cod_grupo_comunas)
+    foreign key fk_fcgc_fcco(id) references av30_param_construccion.factores_construccion_comuna(id),
+    primary key (id, cod_grupo_comunas)
 );
 
 -- estructura de factores de construccion asociados a grupos de comunas: comunas en grupos
 create table av30_param_construccion.factor_construccion_comuna_en_grupo (
-    id_factores_construccion_comuna mediumint not null,
+    id mediumint not null,
     cod_comuna varchar(5) not null,
     cod_grupo_comunas varchar(5) not null,
-    foreign key fk_fccg_fcco(id_factores_construccion_comuna) references av30_param_construccion.factores_construccion_comuna(id),
-    primary key (id_factores_construccion_comuna, cod_comuna)
+    foreign key fk_fccg_fcco(id) references av30_param_construccion.factores_construccion_comuna(id),
+    primary key (id, cod_comuna)
 );
 
 -- estructura de factores de depreciacion
@@ -95,12 +95,12 @@ create table av30_param_construccion.factores_depreciacion (
 
 -- estructura de factores de depreciacion: factor por clase de construccion
 create table av30_param_construccion.factor_depreciacion (
-    id_factores_depreciacion mediumint not null,
+    id mediumint not null,
     cod_clase varchar(5) not null,
     depreciacion decimal(8,4) not null,
     max_depreciacion decimal(8,4) not null,
-    foreign key fk_fdep_fdps(id_factores_depreciacion) references av30_param_construccion.factores_depreciacion(id),
-    primary key (id_factores_depreciacion, cod_clase)
+    foreign key fk_fdep_fdps(id) references av30_param_construccion.factores_depreciacion(id),
+    primary key (id, cod_clase)
 );
 
 -- estructura de valores de construccion asociados a clase y calidad
@@ -116,12 +116,12 @@ create table av30_param_construccion.valores_construccion (
 
 -- estructura de valores de construccion asociados a clase y calidad: valores por clase y calidad
 create table av30_param_construccion.valor_construccion (
-    id_valores_construccion mediumint not null,
+    id mediumint not null,
     cod_clase varchar(5) not null,
     calidad decimal(2,0) not null,
     valor decimal(20,4) not null,
-    foreign key fk_vcca_vaco(id_valores_construccion) references av30_param_construccion.valores_construccion(id),
-    primary key (id_valores_construccion, cod_clase, calidad)
+    foreign key fk_vcca_vaco(id) references av30_param_construccion.valores_construccion(id),
+    primary key (id, cod_clase, calidad)
 );
 
 /*
