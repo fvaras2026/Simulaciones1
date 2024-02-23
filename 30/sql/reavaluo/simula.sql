@@ -154,7 +154,7 @@ begin
       left join av30_param_predio.dfl2 dfl
             on dfl.eac = s.eac 
            and dfl.activo = 1
-      left join av30_param_predio.dfl2 sne
+      left join av30_param_predio.sne sne
             on sne.eac = s.eac 
            and sne.activo = 1
       -- param giro
