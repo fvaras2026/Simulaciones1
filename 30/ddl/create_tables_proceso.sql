@@ -139,6 +139,9 @@ create table av30_proceso.proceso (
     id_param_factores_depreciacion mediumint,     -- factor depreciacion, por clase de construccion
     id_param_valores_construccion mediumint,      -- valores de construccion por clase y calidad
 
+    -- parametros predio
+    id_param_dfl2                                 -- predios dfl2
+
     -- parametros giro
     id_param_bam mediumint,                       -- predios con beneficio adulto mayor
     id_param_sin_sobretasa mediumint,             -- predios sin sobretasa

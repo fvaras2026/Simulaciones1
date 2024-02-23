@@ -58,6 +58,8 @@ begin
            id_param_factores_constr_comuna,
            id_param_factores_depreciacion,
            id_param_valores_construccion,
+           -- param predio
+           id_param_dfl2,
            -- param giro
            id_param_bam,
            id_param_sin_sobretasa,
@@ -91,6 +93,8 @@ begin
            coalesce(fcc.id_ref, fcc.id),
            coalesce(fdp.id_ref, fdp.id),
            coalesce(vco.id_ref, vco.id),
+           -- param predio
+           coalesce(dfl.id_ref, dfl.id),
            -- param giro
            coalesce(bam.id_ref, bam.id),
            coalesce(sst.id_ref, sst.id),
@@ -144,6 +148,10 @@ begin
       join av30_param_construccion.valores_construccion vco
             on vco.eac = s.eac 
            and vco.activo = 1
+      -- param predios
+      left join av30_param_predio.dfl2 dfl
+            on dfl.eac = s.eac 
+           and dfl.activo = 1
       -- param giro
       left join av30_param_giro.bam bam
             on bam.eac = s.eac 

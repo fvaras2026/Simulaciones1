@@ -510,7 +510,6 @@ begin
         call cierra_tarea(p_id_proceso, '0', 'insert_parametros_2, insert factor_superficie');
         commit;
     end if;
-    */
 
     -- parametros predios
 
@@ -539,7 +538,6 @@ begin
     
     call inicia_tarea(p_id_proceso, '0', 'insert_parametros_2, insert beneficio_adulto_mayor');
 
-    /*
     insert into av30_param_giro.beneficio_adulto_mayor(
            id_proceso,
            rol,
