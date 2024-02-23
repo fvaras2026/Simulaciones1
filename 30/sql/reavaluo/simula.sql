@@ -61,6 +61,7 @@ begin
            -- param predio
            id_param_dfl2,
            id_param_sne,
+           id_param_ubicacion,
            -- param giro
            id_param_bam,
            id_param_sin_sobretasa,
@@ -97,6 +98,7 @@ begin
            -- param predio
            coalesce(dfl.id_ref, dfl.id),
            coalesce(sne.id_ref, sne.id),
+           coalesce(ubi.id_ref, ubi.id),
            -- param giro
            coalesce(bam.id_ref, bam.id),
            coalesce(sst.id_ref, sst.id),
@@ -157,6 +159,9 @@ begin
       left join av30_param_predio.sne sne
             on sne.eac = s.eac 
            and sne.activo = 1
+      left join av30_param_predio.ubicacion ubi
+            on ubi.eac = s.eac 
+           and ubi.activo = 1
       -- param giro
       left join av30_param_giro.bam bam
             on bam.eac = s.eac 

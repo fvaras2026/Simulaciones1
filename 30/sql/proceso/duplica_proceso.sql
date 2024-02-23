@@ -431,7 +431,6 @@ begin
      where id_proceso = p_id_proceso_origen;
 end;
 //
-*/
 
 create
 -- definer = jnavarro 
@@ -452,6 +451,7 @@ begin
      where p.id_proceso = p_id_proceso_origen;
 end;
 //
+*/
 
 create
 -- definer = jnavarro 

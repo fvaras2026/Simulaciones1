@@ -142,6 +142,7 @@ create table av30_proceso.proceso (
     -- parametros predio
     id_param_dfl2 mediumint,                      -- predios DFL/2
     id_param_sne mediumint,                       -- predios SNE
+    id_param_ubicacion mediumint,                 -- cambios de ubicacion en predios
 
     -- parametros giro
     id_param_bam mediumint,                       -- predios con beneficio adulto mayor

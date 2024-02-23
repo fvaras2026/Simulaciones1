@@ -2047,3 +2047,31 @@ select sne.id,
         on p.id_proceso = s.id_catastro 
        and p.rol = z.rol
  where s.id in (297, 309);
+
+insert into av30_param_predio.ubicacion (
+       fecha_creacion,
+       eac,
+       descripcion)
+select sysdate(),
+       s.eac,
+       case when s.eac = '16'
+            then 'valores reav agrícola'
+            else 'valores reav SNE'
+       end
+  from av30_proceso.proceso s
+ where s.id in (297, 316)
+ order by s.eac;
+
+insert into av30_param_predio.sne_predio(id, rol, cod_ubicacion)
+select u.id,
+       p.rol,
+       z.cod_ubicacion
+  from av30_proceso.proceso s
+  join av30_param_predio.ubicacion u
+        on u.eac = s.eac
+  join av30_param_predio.z_ubicacion z
+        on z.id_proceso = s.id
+  join av30_catastro.predio p
+        on p.id_proceso = s.id_catastro 
+       and p.rol = z.rol
+ where s.id in (297, 316);

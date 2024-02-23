@@ -81,8 +81,9 @@ begin
             -- on sne.id_proceso = r.id
             on sne.id = r.id_param_sne
            and sne.rol = p.rol
-      left join av30_param_predio.ubicacion u
-            on u.id_proceso = r.id
+      left join av30_param_predio.ubicacion_predio u
+            -- on u.id_proceso = r.id
+            on u.id = r.id_param_ubicacion
            and u.rol = p.rol_actual
             
      where r.id = p_id_proceso
@@ -131,8 +132,9 @@ begin
             -- on sne.id_proceso = r.id
             on sne.id = r.id_param_sne
            and sne.rol = p.rol_padre
-      left join av30_param_predio.ubicacion u
-            on u.id_proceso = r.id
+      left join av30_param_predio.ubicacion_predio u
+            -- on u.id_proceso = r.id
+            on u.id = r.id_param_ubicacion
            and u.rol = p.rol_actual
 /*
       -- para cargar el avaluo exento anterior desde stg_contribucion,
