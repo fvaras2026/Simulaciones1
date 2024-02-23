@@ -2018,3 +2018,32 @@ update av30_param_giro.sin_sobretasa_predio s
   join av30_general.rol_cambio_comuna rcc 
         on rcc.rol_actual = s.rol
    set s.rol = rcc.rol_cnp;
+
+-- 23/02/2024
+
+insert into av30_param_predio.sne (
+       fecha_creacion,
+       eac,
+       descripcion)
+select sysdate(),
+       s.eac,
+       case when s.eac = '16'
+            then 'valores reav agrícola'
+            else 'valores reav SNE'
+       end
+  from av30_proceso.proceso s
+ where s.id in (297, 309)
+ order by s.eac;
+
+insert into av30_param_predio.sne_predio(id, rol)
+select sne.id,
+       p.rol
+  from av30_proceso.proceso s
+  join av30_param_predio.sne sne
+        on sne.eac = s.eac
+  join av30_param_predio.z_sne z
+        on z.id_proceso = s.id
+  join av30_catastro.predio p
+        on p.id_proceso = s.id_catastro 
+       and p.rol = z.rol
+ where s.id in (297, 309);

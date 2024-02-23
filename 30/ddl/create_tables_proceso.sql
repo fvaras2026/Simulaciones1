@@ -140,7 +140,8 @@ create table av30_proceso.proceso (
     id_param_valores_construccion mediumint,      -- valores de construccion por clase y calidad
 
     -- parametros predio
-    id_param_dfl2                                 -- predios dfl2
+    id_param_dfl2 mediumint,                      -- predios DFL/2
+    id_param_sne mediumint,                       -- predios SNE
 
     -- parametros giro
     id_param_bam mediumint,                       -- predios con beneficio adulto mayor

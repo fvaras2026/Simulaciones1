@@ -77,8 +77,9 @@ begin
            and coalesce(p.eliminado, 0) = 0
            and p.cod_comuna = p_cod_comuna
            and p.tipo <> 'PA'
-      left join av30_param_predio.sne
-            on sne.id_proceso = r.id
+      left join av30_param_predio.sne_predio sne
+            -- on sne.id_proceso = r.id
+            on sne.id = r.id_param_sne
            and sne.rol = p.rol
       left join av30_param_predio.ubicacion u
             on u.id_proceso = r.id
@@ -88,8 +89,9 @@ begin
        -- si el reavaluo es solo de SNE, solo copiamos predios
        -- que se encuentren en brtmpnosne.txt
        and (e.procesa_solo_sne = 0 or p.rol = sne.rol)
+       -- (esto esta de mas, si no hay que reavaluar, no debe estar en el catastro)
        -- si esta en la lista sne, debe indicar reavaluo
-       and (sne.rol is null or sne.aplica_reavaluo = '1')
+       -- and (sne.rol is null or sne.aplica_reavaluo = '1')
 
        /*
        -- para pruebas
@@ -125,8 +127,9 @@ begin
            and coalesce(p.eliminado, 0) = 0
            and p.cod_comuna = p_cod_comuna
            and p.tipo = 'PA'
-      left join av30_param_predio.sne
-            on sne.id_proceso = r.id
+      left join av30_param_predio.sne_predio sne
+            -- on sne.id_proceso = r.id
+            on sne.id = r.id_param_sne
            and sne.rol = p.rol_padre
       left join av30_param_predio.ubicacion u
             on u.id_proceso = r.id
@@ -143,8 +146,9 @@ begin
        -- si el reavaluo es solo de SNE, solo copiamos predios
        -- que se encuentren en brtmpnosne.txt  
        and (e.procesa_solo_sne = 0 or p.rol_padre = sne.rol)
+       -- (esto esta de mas, si no hay que reavaluar, no debe estar en el catastro)
        -- si esta en la lista sne, debe indicar reavaluo
-       and (sne.rol is null or sne.aplica_reavaluo = '1')
+       -- and (sne.rol is null or sne.aplica_reavaluo = '1')
 
        /*
        -- para pruebas

@@ -32,14 +32,7 @@ create table av30_param_predio.dfl2_predio (
     primary key (id, rol)
 );
 
-create table av30_param_predio.exencion_predio (
-    id_proceso mediumint not null default -1,
-    rol varchar(15) not null,
-    cod_exencion varchar(5) not null,
-    factor_exencion decimal(4,2) not null,
-    primary key (id_proceso, rol, cod_exencion)
-);
-
+/*
 -- sitios no edificados
 create table av30_param_predio.sne (
     id_proceso mediumint not null default -1,
@@ -51,6 +44,26 @@ create table av30_param_predio.sne (
     avaluo decimal(20,0),
     sobretasa decimal(20,0),
     primary key (id_proceso, rol)
+);
+*/
+
+create table av30_param_predio.sne
+(
+    id mediumint not null auto_increment,
+    fecha_creacion datetime not null,
+    eac varchar(10) not null,
+    id_ref mediumint,
+    activo decimal(1,0) not null default 1,
+    descripcion varchar(100),
+    foreign key fk_sne_sne(id_ref) references av30_param_predio.sne(id),
+    primary key(id)
+);
+
+create table av30_param_predio.sne_predio (
+    id mediumint not null,
+    rol varchar(15) not null,
+    foreign key fk_snep_sne(id) references av30_param_predio.sne(id),
+    primary key (id, rol)
 );
 
 create table av30_param_predio.ubicacion (

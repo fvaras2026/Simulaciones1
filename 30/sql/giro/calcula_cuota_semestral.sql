@@ -160,7 +160,7 @@ begin
                end,
 
            -- sobretasa calculada
-           case when sne.id_proceso is not null -- sobretasa solo para SNE (TODO: confirmar!)
+           case when sne.id is not null -- sobretasa solo para SNE (TODO: confirmar!)
                  and n.id is null               -- no excluido de sobretasa
                  and coalesce(p.cod_ubicacion, pc.cod_ubicacion) = 'U'
                  and not ((coalesce(pc.anulacion_sobretasa, '_') like '%T%' or
@@ -206,8 +206,9 @@ begin
       left join av30_param_giro.bam_predio bam
             on bam.id = s.id_param_bam
            and bam.rol = pc.rol
-      left join av30_param_predio.sne
-            on sne.id_proceso = p.id_proceso
+      left join av30_param_predio.sne_predio sne
+            -- on sne.id_proceso = s.id
+            on sne.id = s.id_param_sne
            and sne.rol = p.rol 
       /*
       left join av30_param_giro.sin_sobretasa n

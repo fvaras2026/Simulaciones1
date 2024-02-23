@@ -68,6 +68,7 @@ begin
     
     call cierra_tarea(p_id_proceso, '0', 'insert_parametros_1, insert eac_base');
     
+    /*
     call inicia_tarea(p_id_proceso, '0', 'insert_parametros_1, insert sne');
 
     insert into av30_param_predio.sne(
@@ -87,6 +88,7 @@ begin
      where b.id_proceso = -1;
 
     call cierra_tarea(p_id_proceso, '0', 'insert_parametros_1, insert sne');
+    */
 
     call inicia_tarea(p_id_proceso, '0', 'insert_parametros_1, insert ubicacion');
 
