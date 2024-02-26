@@ -26,7 +26,7 @@ drop procedure if exists avaluo30.copia_parametros;
 -- drop procedure if exists avaluo30.copia_param_terreno_factor_altura;
 -- drop procedure if exists avaluo30.copia_param_terreno_factor_frente_fondo;
 -- drop procedure if exists avaluo30.copia_param_terreno_factor_superficie;
-drop procedure if exists avaluo30.copia_param_terreno_frente;
+-- drop procedure if exists avaluo30.copia_param_terreno_frente;
 
 
 delimiter //
@@ -148,7 +148,7 @@ begin
     -- call copia_param_terreno_factor_altura(       p_id_proceso_origen, p_id_proceso_destino);
     -- call copia_param_terreno_factor_frente_fondo( p_id_proceso_origen, p_id_proceso_destino);
     -- call copia_param_terreno_factor_superficie(   p_id_proceso_origen, p_id_proceso_destino);
-    call copia_param_terreno_frente(              p_id_proceso_origen, p_id_proceso_destino);
+    -- call copia_param_terreno_frente(              p_id_proceso_origen, p_id_proceso_destino);
     -- call copia_param_proceso_eac_base(            p_id_proceso_origen, p_id_proceso_destino);
 end;
 //
@@ -681,7 +681,6 @@ begin
      where id_proceso = p_id_proceso_origen;
 end;
 //
-*/
 
 create
 -- definer = jnavarro 
@@ -704,5 +703,6 @@ begin
      where p.id_proceso = p_id_proceso_origen;
 end;
 //
+*/
 
 delimiter ;

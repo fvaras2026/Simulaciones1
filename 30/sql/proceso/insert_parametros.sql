@@ -102,7 +102,6 @@ begin
      where p.id_proceso = p_id_parametros;
 
     call cierra_tarea(p_id_proceso, '0', 'insert_parametros_1, insert ubicacion');
-    */
 
     if l_procesa_terreno = 1 then
         call inicia_tarea(p_id_proceso, '0', 'insert_parametros_1, insert frente');
@@ -121,6 +120,7 @@ begin
 
         call cierra_tarea(p_id_proceso, '0', 'insert_parametros_1, insert frente');
     end if;
+    */
 
     call cierra_tarea(p_id_proceso, '0', 'insert_parametros_1');
     commit;

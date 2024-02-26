@@ -148,6 +148,7 @@ create table av30_proceso.proceso (
     id_param_datos_terreno_lineas mediumint,      -- datos de terreno a nivel de linea
     id_param_factores_altura mediumint,           -- factor de altura, por comuna, area homogenea, y tramo de piso
     id_param_factores_superficie mediumint,       -- factor de superficie, por comuna, area homogenea, y tramo de superficie
+    id_param_frente mediumint,                    -- frente de terreno
     id_param_valores_terreno mediumint,           -- valores de terreno por comuna y area homogenea
 
     -- parametros construccion
@@ -270,7 +271,7 @@ create table av30_proceso.eac_base (
 */
 
 create table av30_proceso.factor_avaluo_global (
-    id_param mediumint not null default -1,
+    id_param mediumint not null,
     eac_base varchar(10) not null,
     factor_avaluo_global decimal(9,6) not null,
     foreign key fk_favg_prmc(id_param) references av30_proceso.param_compuesto(id),

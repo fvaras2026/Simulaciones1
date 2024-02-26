@@ -174,12 +174,22 @@ create table av30_param_terreno.factor_superficie (
     primary key (id_factores_superficie, cod_comuna, cod_ah, superficie_desde)
 );
 
+/*
 create table av30_param_terreno.frente (
     id_proceso mediumint not null default -1,
     rol varchar(15) not null,
     num_linea decimal(4,0) not null,
     frente decimal(8,2) not null,
     primary key (id_proceso, rol)
+);
+*/
+create table av30_param_terreno.frente (
+    id_param mediumint not null,
+    rol varchar(15) not null,
+    num_linea decimal(4,0) not null,
+    frente decimal(8,2) not null,
+    foreign key fk_frnt_prmc(id_param) references av30_proceso.param_compuesto(id),
+    primary key (id_param, rol)
 );
 
 -- estructura de valores de terreno asociados a comuna y area homogenea

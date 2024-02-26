@@ -47,9 +47,6 @@ begin
     delete from av30_simulacion.predio where id_proceso = p_id_proceso;
     commit;
     
-    delete from av30_param_terreno.frente where id_proceso = p_id_proceso;
-    commit;
-    
     delete from av30_proceso.proceso where id = p_id_proceso;
     commit;
 end;

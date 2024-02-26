@@ -55,6 +55,7 @@ begin
            id_param_datos_terreno_lineas,
            id_param_factores_altura,
            id_param_factores_superficie,
+           id_param_frente,
            id_param_valores_terreno,
            -- param construccion
            id_param_factores_comercial,
@@ -94,6 +95,7 @@ begin
            coalesce(dtl.id_ref, dtl.id),
            coalesce(fal.id_ref, fal.id),
            coalesce(fsu.id_ref, fsu.id),
+           coalesce(frn.id_ref, frn.id),
            coalesce(vte.id_ref, vte.id),
            -- param construccion
            coalesce(fco.id_ref, fco.id),
@@ -146,6 +148,10 @@ begin
       left join av30_param_terreno.factores_superficie fsu
             on fsu.eac = s.eac 
            and fsu.activo = 1
+      left join av30_proceso.param_compuesto frn
+            on frn.nombre = 'frente' 
+           and frn.eac = s.eac 
+           and frn.activo = 1
       left join av30_param_terreno.valores_terreno vte
             on vte.eac = s.eac 
            and vte.activo = 1

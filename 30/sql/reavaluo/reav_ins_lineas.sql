@@ -105,9 +105,16 @@ begin
             on l.id_proceso = s.id_catastro
            and l.rol = p.rol
 
+      /*
       left join av30_param_terreno.frente f
             on f.id_proceso = s.id
            and f.rol = pc.rol_actual
+           and l.tipo_terreno = 1
+           and f.num_linea = l.num_linea
+      */
+      left join av30_param_terreno.frente f
+            on f.id_param = s.id_param_frente
+           and f.rol = pc.rol
            and l.tipo_terreno = 1
            and f.num_linea = l.num_linea
       /*
