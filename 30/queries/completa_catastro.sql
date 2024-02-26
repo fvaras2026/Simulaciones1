@@ -12,6 +12,7 @@ update av30_stage.giro g
 delete from av30_catastro.giro where id_proceso = 212;
 delete from av30_catastro.cuota where id_proceso = 212;
 
+-- TODO: transformar rol en CNP!!!!!!!!!!!!!!!!!!!!!!!
 -- TODO generalizar IPC en giro!
 insert into av30_catastro.cuota (
        id_proceso,

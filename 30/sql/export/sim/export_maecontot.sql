@@ -151,11 +151,12 @@ select p.cod_comuna,
   left join av30_simulacion.carta car
         on car.id_proceso = s.id
        and car.rol = p.rol
-  left join av30_general.rol_cambio_comuna rcc 
-        on rcc.rol_cnp = p.rol
+  -- left join av30_general.rol_cambio_comuna rcc 
+  --       on rcc.rol_cnp = p.rol
   left join av30_catastro.cuota c -- cuota
         on c.id_proceso = s.id_catastro
-       and c.rol = coalesce(rcc.rol_actual, p.rol)
+       -- and c.rol = coalesce(rcc.rol_actual, p.rol)
+       and c.rol = p.rol
        and c.num_cuota = 1 -- Ojo, deberia ser 2, deberia generalizarse
   left join av30_simulacion.cuota_semestral cs2 -- contribuciones simulacion
         on cs2.id_proceso = s.id

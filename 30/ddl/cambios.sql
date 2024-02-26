@@ -2062,7 +2062,7 @@ select sysdate(),
  where s.id in (297, 316)
  order by s.eac;
 
-insert into av30_param_predio.sne_predio(id, rol, cod_ubicacion)
+insert into av30_param_predio.ubicacion_predio(id, rol, cod_ubicacion)
 select u.id,
        p.rol,
        z.cod_ubicacion
@@ -2075,3 +2075,25 @@ select u.id,
         on p.id_proceso = s.id_catastro 
        and p.rol = z.rol
  where s.id in (297, 316);
+
+-- 26/02/2024
+
+load data infile 'E:/Reavaluo_SNE_2023/REAV_AGRICOLA_2024/data/cartas3.csv'
+into table avaluo30.conjunto_predios
+character set utf8
+fields terminated by ';'
+lines terminated by '\n'
+ignore 1 rows
+(
+    comuna_cnp, 
+    manzana_cnp, 
+    predio_cnp,
+    @fila
+);
+
+update conjunto_predios cp
+  join av30_general.rol_cambio_comuna rcc 
+        on rcc.rol_actual = cp.rol
+   set cp.comuna_cnp = rcc.cod_comuna_cnp,
+       cp.manzana_cnp = rcc.manzana_cnp,
+       cp.predio_cnp = rcc.num_predio_cnp; 

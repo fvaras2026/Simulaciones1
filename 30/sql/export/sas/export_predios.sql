@@ -366,11 +366,12 @@ select s.id,
        and cs8.rol = p.rol
        and cs8.cuota = 8
        and coalesce(cs8.es_futuro, 0) = 0
-  left join av30_general.rol_cambio_comuna rcc 
-        on rcc.rol_cnp = p.rol
+  -- left join av30_general.rol_cambio_comuna rcc 
+  --       on rcc.rol_cnp = p.rol
   left join av30_catastro.cuota c01
         on c01.id_proceso = s.id_catastro
-       and c01.rol = coalesce(rcc.rol_actual, p.rol)
+       -- and c01.rol = coalesce(rcc.rol_actual, p.rol)
+       and c01.rol = p.rol
        and c01.num_cuota = 1
        and coalesce(cs1.es_futuro, 0) = 0
   left join av30_simulacion.predio_factor frc

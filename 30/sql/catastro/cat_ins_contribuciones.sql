@@ -154,6 +154,7 @@ begin
            -- and t.tasa1 > 0
      where s.id = p_id_proceso;
     */
+    -- TODO: ver IPC!
     insert into av30_catastro.cuota (
            id_proceso,
            rol,
