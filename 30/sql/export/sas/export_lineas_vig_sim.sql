@@ -78,10 +78,12 @@ select s.id,
        and l.tipo_construccion = 1
   join av30_proceso.eac eab -- eac base (origen)
         on eab.eac = p.eac_base
+  /*
   join av30_proceso.eac_base
         on eac_base.id_proceso = s.id_avaluo
        and eac_base.eac_base = p.eac_base
        and eac_base.procesar = 1
+  */
   left join av30_general.comuna cmn
         on cmn.codigo = p.cod_comuna
   left join av30_general.direccion_regional dre
@@ -146,10 +148,12 @@ select s.id,
        and l.tipo_terreno = 1
   join av30_proceso.eac eab -- eac base (origen)
         on eab.eac = p.eac_base
+  /*
   join av30_proceso.eac_base
         on eac_base.id_proceso = s.id_avaluo
        and eac_base.eac_base = p.eac_base
        and eac_base.procesar = 1
+  */
   left join av30_general.comuna cmn
         on cmn.codigo = p.cod_comuna
   left join av30_general.direccion_regional dre
@@ -217,10 +221,12 @@ select s.id,
        and ps.rol = p.rol
   join av30_proceso.eac eab -- eac base (origen)
         on eab.eac = p.eac_base
+  /*
   join av30_proceso.eac_base
         on eac_base.id_proceso = s.id_avaluo
        and eac_base.eac_base = p.eac_base
        and eac_base.procesar = 1
+  */
   join av30_simulacion.linea_avaluo a
         on a.id_proceso = ps.id_proceso
        and a.rol = p.rol

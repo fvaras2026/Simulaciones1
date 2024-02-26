@@ -1,6 +1,15 @@
 drop procedure if exists av30_proceso.check_param_proceso_no_usado;
 drop trigger   if exists av30_proceso.before_param_proceso_delete;
 drop trigger   if exists av30_proceso.before_param_proceso_update;
+
+drop procedure if exists av30_proceso.check_param_compuesto_no_usado;
+drop trigger   if exists av30_proceso.before_param_compuesto_delete;
+drop trigger   if exists av30_proceso.before_param_compuesto_update;
+
+drop trigger   if exists av30_proceso.before_factor_avaluo_global_delete;
+drop trigger   if exists av30_proceso.before_factor_avaluo_global_insert;
+drop trigger   if exists av30_proceso.before_factor_avaluo_global_update;
+
 drop trigger   if exists av30_proceso.before_proceso_update;
 
 delimiter //
@@ -47,6 +56,55 @@ create trigger av30_proceso.before_param_proceso_update before update on av30_pr
     end;
 //
 
+-- tabla param_compuesto
+
+create procedure av30_proceso.check_param_compuesto_no_usado(p_id_param int) 
+    begin
+        if exists(select 1 
+                    from av30_proceso.proceso s 
+                   where p_id_param in (s.id_param_factor_avaluo_global,
+                                        s.id_param_factores_comercial)) then
+            signal sqlstate '45000' 
+               set message_text = 'av30_proceso.param_compuesto usado en simulaciones, no modificable!';
+        end if;
+    end;
+//
+
+create trigger av30_proceso.before_param_compuesto_update 
+before update on av30_proceso.param_compuesto
+    for each row
+    begin
+        if not(old.id = new.id 
+           and old.nombre = new.nombre
+           and old.eac = new.eac 
+           ) then
+               call av30_proceso.check_param_compuesto_no_usado(old.id);
+        end if;
+    end;
+//
+
+create trigger av30_proceso.before_param_compuesto_delete 
+before delete on av30_proceso.param_compuesto
+    for each row call av30_proceso.check_param_compuesto_no_usado(old.id);
+//
+
+-- tabla eac_base
+
+create trigger av30_proceso.before_factor_avaluo_global_insert 
+before insert on av30_proceso.factor_avaluo_global
+    for each row call av30_proceso.check_eac_base_no_usado(new.id_param);
+//
+
+create trigger av30_proceso.before_factor_avaluo_global_update 
+before update on av30_proceso.factor_avaluo_global
+    for each row call av30_proceso.check_eac_base_no_usado(old.id_param);
+//
+
+create trigger av30_proceso.before_factor_avaluo_global_delete 
+before delete on av30_proceso.factor_avaluo_global
+    for each row call av30_proceso.check_eac_base_no_usado(old.id_param);
+//
+
 -- tabla proceso
 
 create trigger av30_proceso.before_proceso_update before update on av30_proceso.proceso
@@ -58,11 +116,19 @@ create trigger av30_proceso.before_proceso_update before update on av30_proceso.
            old.id_param_proceso <=> new.id_param_proceso and
            old.tasa <=> new.tasa and
            old.id_catastro <=> new.id_catastro and
-           old.id_avaluo <=> new.id_avaluo and
            old.tipo <=> new.tipo) then
                signal sqlstate '45000' 
                   set message_text = 'av30_proceso.proceso usado en simulaciones, no modificable!';
         end if;
+
+        if old.id <> -1 and 
+           not(old.id_avaluo <=> new.id_avaluo) and
+           exists(select 1 from av30_simulacion.predio p where p.id_proceso = new.id_avaluo)
+            then
+               signal sqlstate '45000' 
+                  set message_text = 'av30_proceso.proceso usado en simulaciones, no modificable!';
+        end if;
     end;
+//
 
 delimiter ;

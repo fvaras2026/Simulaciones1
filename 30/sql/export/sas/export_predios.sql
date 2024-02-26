@@ -237,10 +237,12 @@ select s.id,
        and ps.rol = p.rol
   join av30_proceso.eac eab -- eac base (origen)
         on eab.eac = p.eac_base
+  /*
   join av30_proceso.eac_base
         on eac_base.id_proceso = ps.id_proceso
        and eac_base.eac_base = p.eac_base
        and eac_base.procesar = 1
+  */
   join av30_simulacion.predio_avaluo a
         on a.id_proceso = ps.id_proceso
        and a.rol = p.rol

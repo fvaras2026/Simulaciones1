@@ -38,8 +38,6 @@ begin
 
     -- replicacion entradas
 
-    call inicia_tarea(p_id_proceso, '0', 'insert_parametros_1, insert eac_base');
-
     select t.procesa_suelo,
            t.procesa_terreno
       into l_procesa_suelo,
@@ -52,6 +50,9 @@ begin
            and t.detalle = coalesce(e.detalle, '')
      where s.id = p_id_proceso;
     
+    call inicia_tarea(p_id_proceso, '0', 'insert_parametros_1, insert eac_base');
+
+    /*
     insert into av30_proceso.eac_base(
            id_proceso,
            eac_base,
@@ -68,7 +69,6 @@ begin
     
     call cierra_tarea(p_id_proceso, '0', 'insert_parametros_1, insert eac_base');
     
-    /*
     call inicia_tarea(p_id_proceso, '0', 'insert_parametros_1, insert sne');
 
     insert into av30_param_predio.sne(

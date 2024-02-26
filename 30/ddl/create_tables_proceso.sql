@@ -2,7 +2,9 @@ use av30_proceso;
 
 -- drop tables
 /*
-drop table if exists av30_proceso.eac_base cascade;
+drop table if exists av30_proceso.factor_avaluo_global cascade;
+drop table if exists av30_proceso.param_compuesto cascade;
+drop table if exists av30_proceso.param_proceso cascade;
 drop table if exists av30_proceso.proceso cascade;
 -- drop table if exists av30_proceso.proceso_actual cascade;
 -- drop table if exists av30_proceso.eac_operacion cascade;
@@ -108,6 +110,18 @@ create table av30_proceso.param_proceso (
     primary key (id)
 );
 
+create table av30_proceso.param_compuesto (
+    id mediumint not null auto_increment,
+    nombre varchar(50) not null,
+    fecha_creacion datetime not null,
+    eac varchar(10) not null,
+    id_ref mediumint,
+    activo decimal(1,0) not null default 1,
+    descripcion varchar(100),
+    foreign key fk_pcmp_pcmp(id_ref) references av30_proceso.param_compuesto(id),
+    primary key (id)
+);
+
 create table av30_proceso.proceso (
     id mediumint not null auto_increment,
 
@@ -121,6 +135,9 @@ create table av30_proceso.proceso (
 
     tasa decimal(5,3),
     tasa_baja decimal(5,3),
+
+    -- parametros proceso
+    id_param_factores_avaluo_global mediumint,    -- factores avaluo global, por EAC base
 
     -- parametros suelo (agricola)
     id_param_factores_distancia_camino mediumint, -- factor distancia camino, por comuna, tipo camino y distancia a camino
@@ -242,6 +259,7 @@ create table av30_proceso.proceso_bak (
     unique (eac, simulacion)
 );
 
+/*
 create table av30_proceso.eac_base (
     id_proceso mediumint not null default -1,
     eac_base varchar(10) not null,
@@ -249,7 +267,15 @@ create table av30_proceso.eac_base (
     procesar int not null default 1,
     primary key (id_proceso, eac_base)
 );
+*/
 
+create table av30_proceso.factor_avaluo_global (
+    id_param mediumint not null default -1,
+    eac_base varchar(10) not null,
+    factor_avaluo_global decimal(9,6) not null,
+    foreign key fk_favg_prmc(id_param) references av30_proceso.param_compuesto(id),
+    primary key (id_param, eac_base)
+);
 
 /*
 create table proceso_tasa (

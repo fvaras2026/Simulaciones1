@@ -16,8 +16,8 @@ drop procedure if exists avaluo30.copia_parametros;
 -- drop procedure if exists avaluo30.copia_param_giro_tasa;
 -- drop procedure if exists avaluo30.copia_param_predio_dfl2;
 -- drop procedure if exists avaluo30.copia_param_predio_sne;
-drop procedure if exists avaluo30.copia_param_predio_ubicacion;
-drop procedure if exists avaluo30.copia_param_proceso_eac_base;
+-- drop procedure if exists avaluo30.copia_param_predio_ubicacion;
+-- drop procedure if exists avaluo30.copia_param_proceso_eac_base;
 -- drop procedure if exists avaluo30.copia_param_suelo_comuna_grupo_comunas;
 -- drop procedure if exists avaluo30.copia_param_suelo_rebaja_camino;
 -- drop procedure if exists avaluo30.copia_param_suelo_valor_suelo;
@@ -139,7 +139,7 @@ begin
     -- call copia_param_giro_tasa(                   p_id_proceso_origen, p_id_proceso_destino);
     -- call copia_param_predio_dfl2(                 p_id_proceso_origen, p_id_proceso_destino);
     -- call copia_param_predio_sne(                  p_id_proceso_origen, p_id_proceso_destino);
-    call copia_param_predio_ubicacion(            p_id_proceso_origen, p_id_proceso_destino);
+    -- call copia_param_predio_ubicacion(            p_id_proceso_origen, p_id_proceso_destino);
     -- call copia_param_suelo_comuna_grupo_comunas(  p_id_proceso_origen, p_id_proceso_destino);
     -- call copia_param_suelo_rebaja_camino(         p_id_proceso_origen, p_id_proceso_destino);
     -- call copia_param_suelo_valor_suelo(           p_id_proceso_origen, p_id_proceso_destino);
@@ -149,7 +149,7 @@ begin
     -- call copia_param_terreno_factor_frente_fondo( p_id_proceso_origen, p_id_proceso_destino);
     -- call copia_param_terreno_factor_superficie(   p_id_proceso_origen, p_id_proceso_destino);
     call copia_param_terreno_frente(              p_id_proceso_origen, p_id_proceso_destino);
-    call copia_param_proceso_eac_base(            p_id_proceso_origen, p_id_proceso_destino);
+    -- call copia_param_proceso_eac_base(            p_id_proceso_origen, p_id_proceso_destino);
 end;
 //
 
@@ -451,7 +451,6 @@ begin
      where p.id_proceso = p_id_proceso_origen;
 end;
 //
-*/
 
 create
 -- definer = jnavarro 
@@ -475,7 +474,6 @@ begin
 end;
 //
 
-/*
 create
 -- definer = jnavarro 
 procedure copia_param_suelo_comuna_grupo_comunas(

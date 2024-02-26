@@ -78,7 +78,7 @@ begin
            avp.avaluo_construccion,
            avb.avaluo,
            p.avaluo_global,
-           e.factor_avaluo_global,
+           fag.factor_avaluo_global,
 
            coalesce(avl.avaluo_terreno, 0)
            + coalesce(avl.avaluo_construccion_no_patronal, 0)
@@ -87,7 +87,7 @@ begin
                         * coalesce(cam.factor_actualizacion, 1)   -- ajuste hacia adelante
                         / coalesce(camd.factor_actualizacion, 1), -- ajuste hacia atras
                       0)
-           + coalesce(p.avaluo_global, 0) * coalesce(e.factor_avaluo_global, 1)
+           + coalesce(p.avaluo_global, 0) * coalesce(fag.factor_avaluo_global, 1)
            + coalesce(avb.avaluo, 0)
            + coalesce(avp.avaluo, 0)
            
@@ -99,10 +99,15 @@ begin
       join av30_catastro.predio p
             on p.id_proceso = s.id_catastro
            and p.cod_comuna = p_cod_comuna
+      /*
       join av30_proceso.eac_base e 
             on e.id_proceso = s.id
            and e.eac_base = p.eac_base
            and e.procesar = 1
+      */
+      left join av30_proceso.factor_avaluo_global fag
+            on fag.id_param = s.id_param_factor_avaluo_global
+           and fag.eac_base = p.eac_base
       join av30_simulacion.predio ps
             on ps.id_proceso = s.id
            and ps.rol = p.rol

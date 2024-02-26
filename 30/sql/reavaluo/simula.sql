@@ -1,8 +1,9 @@
+delimiter ;
+
 use avaluo30;
 
 -- reav_main: inserta y calcula simulacion reavaluo
 
-delimiter ;
 drop procedure if exists avaluo30.simula;
 
 delimiter //
@@ -44,6 +45,8 @@ begin
            id_param_proceso,
            id_param_tasas,
            tasa,
+           -- param proceso
+           id_param_factor_avaluo_global,
            -- param suelo
            id_param_factores_distancia_camino,
            id_param_valores_suelo,
@@ -81,6 +84,8 @@ begin
            pp.id,
            t.id,
            p_tasa,
+           -- param proceso
+           coalesce(fag.id_ref, fag.id),
            -- param suelo
            coalesce(fdc.id_ref, fdc.id),
            coalesce(vsu.id_ref, vsu.id),
@@ -116,6 +121,11 @@ begin
       join av30_proceso.proceso s
             on s.tipo = 'simulacion'
            and s.eac = pp.eac
+      -- param proceso
+      left join av30_proceso.param_compuesto fag
+            on fag.nombre = 'factor_avaluo_global' 
+           and fag.eac = s.eac 
+           and fag.activo = 1
       -- param suelo
       left join av30_param_suelo.factores_distancia_camino fdc
             on fdc.eac = s.eac 

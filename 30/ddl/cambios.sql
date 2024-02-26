@@ -2097,3 +2097,41 @@ update conjunto_predios cp
    set cp.comuna_cnp = rcc.cod_comuna_cnp,
        cp.manzana_cnp = rcc.manzana_cnp,
        cp.predio_cnp = rcc.num_predio_cnp; 
+
+insert into av30_proceso.param_compuesto (
+       nombre,
+       fecha_creacion,
+       eac)
+select 'factor_avaluo_global',
+       sysdate(),
+       s.eac,
+  from av30_proceso.proceso s
+ where s.id = 297
+ order by s.eac;
+
+insert into av30_proceso.param_compuesto (
+       nombre,
+       fecha_creacion,
+       eac,
+       id_ref)
+select 'factor_avaluo_global',
+       sysdate(),
+       s.eac,
+       1
+  from av30_proceso.proceso s
+ where s.id = 317
+ order by s.eac;
+
+insert into av30_proceso.factor_avaluo_global (
+       id_param,
+       eac_base,
+       factor_avaluo_global)
+select p.id,
+       e.eac_base,
+       e.factor_avaluo_global
+  from av30_proceso.param_compuesto p
+  join av30_proceso.z_eac_base e
+        on e.id_proceso = 297
+ where p.nombre = 'factor_avaluo_global'
+   and p.eac = '16'
+   and p.activo = 1;

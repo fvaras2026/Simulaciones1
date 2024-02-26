@@ -72,10 +72,12 @@ select s.id,
   --      and cp.rol = p.rol
   join av30_proceso.eac eab -- eac base (origen)
         on eab.eac = p.eac_base
+  /*
   join av30_proceso.eac_base
         on eac_base.id_proceso = s.id_avaluo
        and eac_base.eac_base = p.eac_base
        and eac_base.procesar = 1
+  */
   join av30_simulacion.predio_avaluo a
         on a.id_proceso = s.id_avaluo
        -- and p.ano_vigencia_desde < eac.ano
@@ -139,10 +141,12 @@ select s.id,
   --      and cp.rol = p.rol
   join av30_proceso.eac eab -- eac base (origen)
         on eab.eac = p.eac_base
+  /*
   join av30_proceso.eac_base
         on eac_base.id_proceso = s.id_avaluo
        and eac_base.eac_base = p.eac_base
        and eac_base.procesar = 1
+  */
   join av30_simulacion.predio_avaluo a
         on a.id_proceso = s.id_avaluo
        -- and p.ano_vigencia_desde < eac.ano
@@ -193,7 +197,7 @@ select s.id,
        p.avaluo_global as avaluo,
        0 as avaluo_construccion_patronal,
        0 as avaluo_construccion_no_patronal,
-       coalesce(eac_base.factor_avaluo_global, 0) as factor_avaluo_global,
+       coalesce(fag.factor_avaluo_global, 1) as factor_avaluo_global,
        coalesce(ipc.factor_actualizacion, 1) as ipc_hasta_eac
   from avaluo30.v_proceso_export s
   join av30_proceso.eac 
@@ -206,10 +210,15 @@ select s.id,
   --      and cp.rol = p.rol
   join av30_proceso.eac eab -- eac base (origen)
         on eab.eac = p.eac_base
+  /*
   join av30_proceso.eac_base
         on eac_base.id_proceso = s.id_avaluo
        and eac_base.eac_base = p.eac_base
        and eac_base.procesar = 1
+  */
+  left join av30_proceso.factor_avaluo_global fag
+        on fag.id_param = s.id_param_factor_avaluo_global
+       and fag.eac_base = p.eac_base
   join av30_simulacion.predio_avaluo a
         on a.id_proceso = s.id_avaluo
        -- and p.ano_vigencia_desde < eac.ano
@@ -275,10 +284,12 @@ select s.id,
   --      and cp.rol = p.rol
   join av30_proceso.eac eab -- eac base (origen)
         on eab.eac = p.eac_base
+  /*
   join av30_proceso.eac_base
         on eac_base.id_proceso = s.id_avaluo
        and eac_base.eac_base = p.eac_base
        and eac_base.procesar = 1
+  */
   join av30_simulacion.predio_avaluo a
         on a.id_proceso = s.id_avaluo
        -- and p.ano_vigencia_desde < eac.ano
@@ -345,10 +356,12 @@ select s.id,
        and ps.rol = p.rol
   join av30_proceso.eac eab -- eac base (origen)
         on eab.eac = p.eac_base
+  /*
   join av30_proceso.eac_base
         on eac_base.id_proceso = ps.id_proceso
        and eac_base.eac_base = p.eac_base
        and eac_base.procesar = 1
+  */
   join av30_simulacion.predio_avaluo a
         on a.id_proceso = ps.id_proceso
        and a.rol = p.rol
@@ -423,10 +436,12 @@ select s.id,
        and ps.rol = p.rol
   join av30_proceso.eac eab -- eac base (origen)
         on eab.eac = p.eac_base
+  /*
   join av30_proceso.eac_base
         on eac_base.id_proceso = ps.id_proceso
        and eac_base.eac_base = p.eac_base
        and eac_base.procesar = 1
+  */
   join av30_simulacion.predio_avaluo a
         on a.id_proceso = ps.id_proceso
        and a.rol = p.rol
@@ -501,10 +516,12 @@ select s.id,
        and ps.rol = p.rol
   join av30_proceso.eac eab -- eac base (origen)
         on eab.eac = p.eac_base
+  /*
   join av30_proceso.eac_base
         on eac_base.id_proceso = ps.id_proceso
        and eac_base.eac_base = p.eac_base
        and eac_base.procesar = 1
+  */
   join av30_simulacion.predio_avaluo a
         on a.id_proceso = ps.id_proceso
        and a.rol = p.rol
@@ -579,10 +596,12 @@ select s.id,
        and ps.rol = p.rol
   join av30_proceso.eac eab -- eac base (origen)
         on eab.eac = p.eac_base
+  /*
   join av30_proceso.eac_base
         on eac_base.id_proceso = ps.id_proceso
        and eac_base.eac_base = p.eac_base
        and eac_base.procesar = 1
+  */
   join av30_simulacion.predio_avaluo a
         on a.id_proceso = ps.id_proceso
        and a.rol = p.rol
