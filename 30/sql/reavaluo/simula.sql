@@ -209,11 +209,6 @@ begin
     call inicia_tarea(l_id_proceso, '0', 'simula');
     commit;
 
-    -- por ahora, insert parametros (global)
-    start transaction;
-    call insert_parametros_1(l_id_proceso, -1);
-    commit;
-
     open l_cur_comuna;
     predios_loop: loop
         fetch l_cur_comuna into l_cod_comuna;
@@ -239,10 +234,6 @@ begin
     end loop;
     close l_cur_comuna;
     set l_done := false;
-
-    -- por ahora, insert parametros (global)
-    call insert_parametros_2(l_id_proceso, -1);
-    commit;
 
     -- ciclo por comuna
     open l_cur_comuna;
