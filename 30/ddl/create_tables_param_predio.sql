@@ -5,15 +5,16 @@ use av30_param_predio;
 drop table if exists av30_param_predio.dfl2_predio cascade;
 drop table if exists av30_param_predio.dfl2 cascade;
 drop table if exists av30_param_predio.exencion_predio cascade;
+drop table if exists av30_param_predio.sne_predio cascade;
 drop table if exists av30_param_predio.sne cascade;
+drop table if exists av30_param_predio.ubicacion_predio cascade;
 drop table if exists av30_param_predio.ubicacion cascade;
 */
 
 -- create tables
 
 -- se alimenta de archivo BRTMPREBDFL2
-create table av30_param_predio.dfl2
-(
+create table av30_param_predio.dfl2 (
     id mediumint not null auto_increment,
     fecha_creacion datetime not null,
     eac varchar(10) not null,
@@ -47,8 +48,7 @@ create table av30_param_predio.sne (
 );
 */
 
-create table av30_param_predio.sne
-(
+create table av30_param_predio.sne (
     id mediumint not null auto_increment,
     fecha_creacion datetime not null,
     eac varchar(10) not null,
@@ -75,8 +75,7 @@ create table av30_param_predio.ubicacion (
 );
 */
 
-create table av30_param_predio.ubicacion
-(
+create table av30_param_predio.ubicacion (
     id mediumint not null auto_increment,
     fecha_creacion datetime not null,
     eac varchar(10) not null,
@@ -91,6 +90,6 @@ create table av30_param_predio.ubicacion_predio (
     id mediumint not null,
     rol varchar(15) not null,
     cod_ubicacion varchar(5) not null,
-    foreign key fk_snep_sne(id) references av30_param_predio.ubicacion(id),
+    foreign key fk_ubip_ubic(id) references av30_param_predio.ubicacion(id),
     primary key (id, rol)
 );
