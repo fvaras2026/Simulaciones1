@@ -9,7 +9,6 @@ drop table if exists av30_param_construccion.factor_construccion cascade;
 drop table if exists av30_param_construccion.factor_construccion_grupo_comunas cascade;
 drop table if exists av30_param_construccion.factor_depreciacion cascade;
 drop table if exists av30_param_construccion.valor_construccion cascade;
-drop table if exists av30_param_construccion.valores_construccion cascade;
 */
 
 -- create tables
@@ -69,29 +68,18 @@ create table av30_param_construccion.factor_depreciacion (
     cod_clase varchar(5) not null,
     depreciacion decimal(8,4) not null,
     max_depreciacion decimal(8,4) not null,
-    foreign key fk_fdep_fdps(id_param) references av30_proceso.param_compuesto(id),
+    foreign key fk_fdep_prmc(id_param) references av30_proceso.param_compuesto(id),
     primary key (id_param, cod_clase)
-);
-
--- estructura de valores de construccion asociados a clase y calidad
-create table av30_param_construccion.valores_construccion (
-    id mediumint not null auto_increment,
-    eac varchar(10) not null,
-    tipo_moneda_montos varchar(5), -- '$', 'UF', o algun otro, por ahora soportamos '$'
-    moneda_montos decimal(5,0),    -- semestre moneda, en caso que tipo moneda sea '$'
-    activo decimal(1,0) not null default 1,
-    descripcion varchar(100),
-    primary key (id)
 );
 
 -- estructura de valores de construccion asociados a clase y calidad: valores por clase y calidad
 create table av30_param_construccion.valor_construccion (
-    id mediumint not null,
+    id_param mediumint not null,
     cod_clase varchar(5) not null,
     calidad decimal(2,0) not null,
     valor decimal(20,4) not null,
-    foreign key fk_vcca_vaco(id) references av30_param_construccion.valores_construccion(id),
-    primary key (id, cod_clase, calidad)
+    foreign key fk_vaco_prmc(id_param) references av30_proceso.param_compuesto(id),
+    primary key (id_param, cod_clase, calidad)
 );
 
 /*

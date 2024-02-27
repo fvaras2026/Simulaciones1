@@ -16,9 +16,6 @@ drop trigger   if exists av30_param_construccion.before_factor_depreciacion_dele
 drop trigger   if exists av30_param_construccion.before_factor_depreciacion_insert;
 drop trigger   if exists av30_param_construccion.before_factor_depreciacion_update;
 
-drop procedure if exists av30_param_construccion.check_valores_construccion_no_usado;
-drop trigger   if exists av30_param_construccion.before_valores_construccion_delete;
-drop trigger   if exists av30_param_construccion.before_valores_construccion_update;
 drop trigger   if exists av30_param_construccion.before_valor_construccion_delete;
 drop trigger   if exists av30_param_construccion.before_valor_construccion_insert;
 drop trigger   if exists av30_param_construccion.before_valor_construccion_update;
@@ -110,51 +107,21 @@ before delete on av30_param_construccion.factor_depreciacion
     for each row call av30_proceso.check_param_compuesto_no_usado(old.id_param);
 //
 
--- tabla valores_construccion
-
-create procedure av30_param_construccion.check_valores_construccion_no_usado(p_id_valores_construccion int) 
-    begin
-        if exists(select 1 from av30_proceso.proceso s where s.id_param_valores_construccion = p_id_valores_construccion) then
-            signal sqlstate '45000' 
-               set message_text = 'av30_param_construccion.valores_construccion usado en simulaciones, no modificable!';
-        end if;
-    end;
-//
-
-create trigger av30_param_construccion.before_valores_construccion_update 
-before update on av30_param_construccion.valores_construccion
-    for each row
-    begin
-        if not(old.id = new.id 
-           and old.eac = new.eac 
-           and old.tipo_moneda_montos <=> new.tipo_moneda_montos
-           and old.moneda_montos <=> new.moneda_montos
-           ) then
-               call av30_param_construccion.check_valores_construccion_no_usado(old.id);
-        end if;
-    end;
-//
-
-create trigger av30_param_construccion.before_valores_construccion_delete 
-before delete on av30_param_construccion.valores_construccion
-    for each row call av30_param_construccion.check_valores_construccion_no_usado(old.id);
-//
-
 -- tabla valor_construccion
 
 create trigger av30_param_construccion.before_valor_construccion_insert 
 before insert on av30_param_construccion.valor_construccion
-    for each row call av30_param_construccion.check_valores_construccion_no_usado(new.id);
+    for each row call av30_proceso.check_param_compuesto_no_usado(new.id_param);
 //
 
 create trigger av30_param_construccion.before_valor_construccion_update 
 before update on av30_param_construccion.valor_construccion
-    for each row call av30_param_construccion.check_valores_construccion_no_usado(old.id);
+    for each row call av30_proceso.check_param_compuesto_no_usado(old.id_param);
 //
 
 create trigger av30_param_construccion.before_valor_construccion_delete 
 before delete on av30_param_construccion.valor_construccion
-    for each row call av30_param_construccion.check_valores_construccion_no_usado(old.id);
+    for each row call av30_proceso.check_param_compuesto_no_usado(old.id_param);
 //
 
 delimiter ;

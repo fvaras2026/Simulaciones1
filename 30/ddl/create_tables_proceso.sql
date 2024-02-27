@@ -110,6 +110,9 @@ create table av30_proceso.param_compuesto (
     id_ref mediumint,
     activo decimal(1,0) not null default 1,
     descripcion varchar(100),
+    -- informacion particular para ciertos parametros
+    tipo_moneda_montos varchar(5), -- '$', 'UF', o algun otro, por el momento solo soportamos '$'
+    moneda_montos decimal(5,0),    -- semestre moneda, si tipo_moneda_montos = '$'
     foreign key fk_pcmp_pcmp(id_ref) references av30_proceso.param_compuesto(id),
     primary key (id)
 );
@@ -146,8 +149,8 @@ create table av30_proceso.proceso (
     -- parametros construccion
     id_param_factor_comercial mediumint,           -- factor comercial, a nivel de predio/linea
     id_param_factor_construccion mediumint,        -- factor construccion, por comuna
-    id_param_factores_depreciacion mediumint,      -- factor depreciacion, por clase de construccion
-    id_param_valores_construccion mediumint,       -- valores de construccion por clase y calidad
+    id_param_factor_depreciacion mediumint,        -- factor depreciacion, por clase de construccion
+    id_param_valor_construccion mediumint,         -- valores de construccion por clase y calidad
 
     -- parametros predio
     id_param_dfl2 mediumint,                       -- predios DFL/2

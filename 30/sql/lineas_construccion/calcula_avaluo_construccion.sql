@@ -131,10 +131,10 @@ begin
            and cal.cod_clase = lic.cod_clase
            and cal.calidad = lic.calidad
       */
-      join av30_param_construccion.valores_construccion vco
-            on vco.id = s.id_param_valores_construccion
+      join av30_proceso.param_compuesto vco
+            on vco.id = s.id_param_valor_construccion
       join av30_param_construccion.valor_construccion vcc
-            on vcc.id = s.id_param_valores_construccion
+            on vcc.id_param = s.id_param_valor_construccion
            and vcc.cod_clase = lic.cod_clase
            and vcc.calidad = lic.calidad
       left join av30_simulacion.linea_factor fde
@@ -199,8 +199,8 @@ begin
             on pp.id = s.id_param_proceso
       join av30_proceso.eac e
             on e.eac = s.eac  
-      join av30_param_construccion.valores_construccion vco
-            on vco.id = s.id_param_valores_construccion
+      join av30_proceso.param_compuesto vco
+            on vco.id = s.id_param_valor_construccion
       join av30_simulacion.linea lin
             on lin.id_proceso = s.id
            and lin.tipo_construccion = 1
