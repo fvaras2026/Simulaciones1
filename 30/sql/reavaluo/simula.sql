@@ -49,7 +49,7 @@ begin
            id_param_factor_avaluo_global,
            -- param suelo
            id_param_factor_distancia_camino,
-           id_param_valores_suelo,
+           id_param_valor_suelo,
            -- param terreno
            id_param_datos_terreno_predios,
            id_param_datos_terreno_lineas,
@@ -133,8 +133,9 @@ begin
             on fdc.nombre = 'factor_distancia_camino' 
            and fdc.eac = s.eac 
            and fdc.activo = 1
-      left join av30_param_suelo.valores_suelo vsu
-            on vsu.eac = s.eac 
+      left join av30_proceso.param_compuesto vsu
+            on vsu.nombre = 'valor_suelo' 
+           and vsu.eac = s.eac 
            and vsu.activo = 1
       -- param terreno
       left join av30_param_terreno.datos_terreno_predios dtp

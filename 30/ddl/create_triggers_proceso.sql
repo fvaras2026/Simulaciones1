@@ -67,7 +67,8 @@ create procedure av30_proceso.check_param_compuesto_no_usado(p_id_param int)
                                         s.id_param_factor_construccion,
                                         s.id_param_factor_depreciacion,
                                         s.id_param_factor_distancia_camino,
-                                        s.id_param_valor_construccion)) then
+                                        s.id_param_valor_construccion,
+                                        s.id_param_valor_suelo)) then
             signal sqlstate '45000' 
                set message_text = 'av30_proceso.param_compuesto usado en simulaciones, no modificable!';
         end if;

@@ -136,7 +136,7 @@ create table av30_proceso.proceso (
 
     -- parametros suelo (agricola)
     id_param_factor_distancia_camino mediumint,    -- factor distancia camino, por comuna, tipo camino y distancia a camino
-    id_param_valores_suelo mediumint,              -- valores de suelo por comuna, sector y clase
+    id_param_valor_suelo mediumint,                -- valores de suelo por comuna, sector y clase
 
     -- parametros terreno (no agricola)
     id_param_datos_terreno_predios mediumint,      -- datos de terreno a nivel de predio

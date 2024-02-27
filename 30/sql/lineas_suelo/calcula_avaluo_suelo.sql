@@ -96,10 +96,10 @@ begin
            and vsu.sector = case when lic.sector = '0' then '1' else lic.sector end
            and vsu.clase = lic.cod_clase
       */
-      join av30_param_suelo.valores_suelo vsu
-            on vsu.id = s.id_param_valores_suelo
+      join av30_proceso.param_compuesto vsu
+            on vsu.id = s.id_param_valor_suelo
       join av30_param_suelo.valor_suelo vsc
-            on vsc.id = s.id_param_valores_suelo
+            on vsc.id_param = s.id_param_valor_suelo
            and vsc.cod_comuna = pre.cod_comuna
            and vsc.sector = case when lic.sector = '0' then '1' else lic.sector end
            and vsc.clase = lic.cod_clase
@@ -169,8 +169,8 @@ begin
       from av30_proceso.proceso s
       left join av30_proceso.param_proceso pp
             on pp.id = s.id_param_proceso
-      join av30_param_suelo.valores_suelo vsu
-            on vsu.id = s.id_param_valores_suelo
+      join av30_proceso.param_compuesto vsu
+            on vsu.id = s.id_param_valor_suelo
       join av30_proceso.eac e
             on e.eac = s.eac  
       join av30_simulacion.linea lin
