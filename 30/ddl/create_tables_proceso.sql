@@ -132,10 +132,10 @@ create table av30_proceso.proceso (
     tasa_baja decimal(5,3),
 
     -- parametros proceso
-    id_param_factores_avaluo_global mediumint,     -- factores avaluo global, por EAC base
+    id_param_factor_avaluo_global mediumint,       -- factores avaluo global, por EAC base
 
     -- parametros suelo (agricola)
-    id_param_factores_distancia_camino mediumint,  -- factor distancia camino, por comuna, tipo camino y distancia a camino
+    id_param_factor_distancia_camino mediumint,    -- factor distancia camino, por comuna, tipo camino y distancia a camino
     id_param_valores_suelo mediumint,              -- valores de suelo por comuna, sector y clase
 
     -- parametros terreno (no agricola)

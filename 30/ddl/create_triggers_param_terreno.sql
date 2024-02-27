@@ -202,7 +202,7 @@ before delete on av30_param_terreno.factores_superficie
 
 create trigger av30_param_terreno.before_factor_superficie_insert 
 before insert on av30_param_terreno.factor_superficie
-    for each row call av30_param_terreno.check_factores_superficie_no_usado(new.id);
+    for each row call av30_proceso.check_param_compuesto_no_usado(new.id_param);
 //
 
 create trigger av30_param_terreno.before_factor_superficie_update 

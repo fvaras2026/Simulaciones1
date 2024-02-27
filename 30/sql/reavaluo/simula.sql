@@ -48,7 +48,7 @@ begin
            -- param proceso
            id_param_factor_avaluo_global,
            -- param suelo
-           id_param_factores_distancia_camino,
+           id_param_factor_distancia_camino,
            id_param_valores_suelo,
            -- param terreno
            id_param_datos_terreno_predios,
@@ -129,8 +129,9 @@ begin
            and fag.eac = s.eac 
            and fag.activo = 1
       -- param suelo
-      left join av30_param_suelo.factores_distancia_camino fdc
-            on fdc.eac = s.eac 
+      left join av30_proceso.param_compuesto fdc
+            on fdc.nombre = 'factor_distancia_camino' 
+           and fdc.eac = s.eac 
            and fdc.activo = 1
       left join av30_param_suelo.valores_suelo vsu
             on vsu.eac = s.eac 
