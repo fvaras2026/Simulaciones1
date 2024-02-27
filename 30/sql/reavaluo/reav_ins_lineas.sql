@@ -131,11 +131,11 @@ begin
       */
       left join av30_param_terreno.datos_terreno_predio dlt_pre -- configurado a nivel de predio
             on l.tipo_terreno = 1
-           and dlt_pre.id = s.id_param_datos_terreno_predios
+           and dlt_pre.id_param = s.id_param_datos_terreno_predio
            and dlt_pre.rol = pc.rol
       left join av30_param_terreno.datos_terreno_linea dlt_lin -- configurado a nivel de linea
             on l.tipo_terreno = 1
-           and dlt_lin.id = s.id_param_datos_terreno_lineas
+           and dlt_lin.id_param = s.id_param_datos_terreno_linea
            and dlt_lin.rol = pc.rol
            and dlt_lin.num_linea = l.num_linea
 

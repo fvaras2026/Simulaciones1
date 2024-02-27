@@ -51,8 +51,8 @@ begin
            id_param_factor_distancia_camino,
            id_param_valor_suelo,
            -- param terreno
-           id_param_datos_terreno_predios,
-           id_param_datos_terreno_lineas,
+           id_param_datos_terreno_predio,
+           id_param_datos_terreno_linea,
            id_param_factores_altura,
            id_param_factores_superficie,
            id_param_frente,
@@ -138,11 +138,13 @@ begin
            and vsu.eac = s.eac 
            and vsu.activo = 1
       -- param terreno
-      left join av30_param_terreno.datos_terreno_predios dtp
-            on dtp.eac = s.eac 
+      left join av30_proceso.param_compuesto dtp
+            on dtp.nombre = 'datos_terreno_predio' 
+           and dtp.eac = s.eac 
            and dtp.activo = 1
-      left join av30_param_terreno.datos_terreno_lineas dtl
-            on dtl.eac = s.eac 
+      left join av30_proceso.param_compuesto dtl
+            on dtl.nombre = 'datos_terreno_linea' 
+           and dtl.eac = s.eac 
            and dtl.activo = 1
       left join av30_param_terreno.factores_altura fal
             on fal.eac = s.eac 

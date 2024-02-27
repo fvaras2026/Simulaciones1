@@ -62,7 +62,9 @@ create procedure av30_proceso.check_param_compuesto_no_usado(p_id_param int)
     begin
         if exists(select 1 
                     from av30_proceso.proceso s 
-                   where p_id_param in (s.id_param_factor_avaluo_global,
+                   where p_id_param in (s.id_param_datos_terreno_linea,
+                                        s.id_param_datos_terreno_predio,
+                                        s.id_param_factor_avaluo_global,
                                         s.id_param_factor_comercial,
                                         s.id_param_factor_construccion,
                                         s.id_param_factor_depreciacion,
