@@ -58,8 +58,8 @@ begin
            id_param_frente,
            id_param_valores_terreno,
            -- param construccion
-           id_param_factores_comercial,
-           id_param_factores_constr_comuna,
+           id_param_factor_comercial,
+           id_param_factor_construccion,
            id_param_factores_depreciacion,
            id_param_valores_construccion,
            -- param predio
@@ -98,10 +98,10 @@ begin
            coalesce(frn.id_ref, frn.id),
            coalesce(vte.id_ref, vte.id),
            -- param construccion
-           coalesce(fco.id_ref, fco.id),
-           coalesce(fcc.id_ref, fcc.id),
-           coalesce(fdp.id_ref, fdp.id),
-           coalesce(vco.id_ref, vco.id),
+           coalesce(fco.id_ref, fco.id), -- factor comercial
+           coalesce(fcc.id_ref, fcc.id), -- factor construccion
+           coalesce(fdp.id_ref, fdp.id), -- factor depreciacion
+           coalesce(vco.id_ref, vco.id), -- valores construccion
            -- param predio
            coalesce(dfl.id_ref, dfl.id),
            coalesce(sne.id_ref, sne.id),
@@ -156,11 +156,13 @@ begin
             on vte.eac = s.eac 
            and vte.activo = 1
       -- param construccion
-      left join av30_param_construccion.factores_comercial fco
-            on fco.eac = s.eac 
+      left join av30_proceso.param_compuesto fco
+            on fco.nombre = 'factor_comercial' 
+           and fco.eac = s.eac 
            and fco.activo = 1
-      left join av30_param_construccion.factores_construccion_comuna fcc
-            on fcc.eac = s.eac 
+      left join av30_proceso.param_compuesto fcc
+            on fcc.nombre = 'factor_construccion' 
+           and fcc.eac = s.eac 
            and fcc.activo = 1
       left join av30_param_construccion.factores_depreciacion fdp
             on fdp.eac = s.eac 

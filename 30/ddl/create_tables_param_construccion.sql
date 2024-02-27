@@ -5,9 +5,8 @@ use av30_param_construccion;
 drop table if exists av30_param_construccion.clase_construccion cascade;
 drop table if exists av30_param_construccion.factor_comercial cascade;
 drop table if exists av30_param_construccion.factores_comercial cascade;
-drop table if exists av30_param_construccion.factor_construccion_comuna cascade;
-drop table if exists av30_param_construccion.factor_construccion_comuna_en_grupo cascade;
-drop table if exists av30_param_construccion.factores_construccion_comuna cascade;
+drop table if exists av30_param_construccion.factor_construccion cascade;
+drop table if exists av30_param_construccion.factor_construccion_grupo_comunas cascade;
 drop table if exists av30_param_construccion.factor_depreciacion cascade;
 drop table if exists av30_param_construccion.factores_depreciacion cascade;
 drop table if exists av30_param_construccion.valor_construccion cascade;
@@ -24,36 +23,28 @@ create table av30_param_construccion.clase_construccion (
     primary key (cod_clase)
 );
 
--- estructura de factores comerciales
-create table av30_param_construccion.factores_comercial (
-    id mediumint not null auto_increment,
-    fecha_creacion datetime not null,
-    eac varchar(10) not null,
-    id_ref mediumint,
-    activo decimal(1,0) not null default 1,
-    descripcion varchar(100),
-    primary key (id)
-);
-
+-- param compuesto, nombre = 'factor_comercial'
 create table av30_param_construccion.factor_comercial_predio (
-    id mediumint not null,
+    id_param mediumint not null,
     rol varchar(15) not null,
     factor_guia decimal(5,2),
     factor_corrector decimal(5,2),
-    foreign key fk_fcpr_fcom(id) references av30_param_construccion.factores_comercial(id),
-    primary key(id, rol)
+    foreign key fk_fcpr_prmc(id_param) references av30_proceso.param_compuesto(id),
+    primary key(id_param, rol)
 );
 
+-- param compuesto, nombre = 'factor_comercial'
 create table av30_param_construccion.factor_comercial_linea (
-    id mediumint not null,
+    id_param mediumint not null,
     rol varchar(15) not null,
     num_linea decimal(4,0) not null,
     factor_guia decimal(5,2),
     factor_corrector decimal(5,2),
-    foreign key fk_fcli_fcom(id) references av30_param_construccion.factores_comercial(id),
-    primary key(id, rol, num_linea)
+    foreign key fk_fcli_prmc(id_param) references av30_proceso.param_compuesto(id),
+    primary key(id_param, rol, num_linea)
 );
 
+/*
 -- estructura de factores de construccion asociados a grupos de comunas
 create table av30_param_construccion.factores_construccion_comuna (
     id mediumint not null auto_increment,
@@ -63,23 +54,26 @@ create table av30_param_construccion.factores_construccion_comuna (
     descripcion varchar(100),
     primary key (id)
 );
+*/
 
 -- estructura de factores de construccion asociados a grupos de comunas: factor por grupo
-create table av30_param_construccion.factor_construccion_comuna (
-    id mediumint not null,
+-- param compuesto, nombre = 'factor_construccion'
+create table av30_param_construccion.factor_construccion (
+    id_param mediumint not null,
     cod_grupo_comunas varchar(5) not null,
     factor decimal(5,2) not null,
-    foreign key fk_fcgc_fcco(id) references av30_param_construccion.factores_construccion_comuna(id),
-    primary key (id, cod_grupo_comunas)
+    foreign key fk_fccm_prmc(id_param) references av30_proceso.param_compuesto(id),
+    primary key (id_param, cod_grupo_comunas)
 );
 
 -- estructura de factores de construccion asociados a grupos de comunas: comunas en grupos
-create table av30_param_construccion.factor_construccion_comuna_en_grupo (
-    id mediumint not null,
+-- param compuesto, nombre = 'factor_construccion'
+create table av30_param_construccion.factor_construccion_grupo_comunas (
+    id_param mediumint not null,
     cod_comuna varchar(5) not null,
     cod_grupo_comunas varchar(5) not null,
-    foreign key fk_fccg_fcco(id) references av30_param_construccion.factores_construccion_comuna(id),
-    primary key (id, cod_comuna)
+    foreign key fk_fcgc_prmc(id_param) references av30_proceso.param_compuesto(id),
+    primary key (id_param, cod_comuna)
 );
 
 -- estructura de factores de depreciacion

@@ -175,13 +175,13 @@ begin
       */
       left join av30_param_construccion.factor_comercial_linea fco_lin -- factores comerciales configurados a nivel de linea
             on l.tipo_construccion = 1
-           and fco_lin.id = s.id_param_factores_comercial
+           and fco_lin.id_param = s.id_param_factor_comercial
            -- and fco_lin.rol = pc.rol_actual
            and fco_lin.rol = pc.rol
            and fco_lin.num_linea = l.num_linea
       left join av30_param_construccion.factor_comercial_predio fco_pre -- factores comerciales configurados a nivel de predio
             on l.tipo_construccion = 1
-           and fco_pre.id = s.id_param_factores_comercial
+           and fco_pre.id_param = s.id_param_factor_comercial
            -- and fco_pre.rol = pc.rol_actual
            and fco_pre.rol = pc.rol
 
@@ -195,13 +195,13 @@ begin
            and gco.id_proceso = s.id
            and gco.cod_grupo_comunas = cgc.cod_grupo_comunas
       */
-      left join av30_param_construccion.factor_construccion_comuna_en_grupo cgc
+      left join av30_param_construccion.factor_construccion_grupo_comunas cgc
             on l.tipo_construccion = 1
-           and cgc.id = s.id_param_factores_constr_comuna
+           and cgc.id_param = s.id_param_factor_construccion
            and cgc.cod_comuna = pc.cod_comuna
-      left join av30_param_construccion.factor_construccion_comuna gco
+      left join av30_param_construccion.factor_construccion gco
             on l.tipo_construccion = 1
-           and gco.id = s.id_param_factores_constr_comuna
+           and gco.id_param = s.id_param_factor_construccion
            and gco.cod_grupo_comunas = cgc.cod_grupo_comunas
 
       left join av30_general.condicion_construccion coc

@@ -6,11 +6,10 @@ drop table if exists av30_proceso.factor_avaluo_global cascade;
 drop table if exists av30_proceso.param_compuesto cascade;
 drop table if exists av30_proceso.param_proceso cascade;
 drop table if exists av30_proceso.proceso cascade;
--- drop table if exists av30_proceso.proceso_actual cascade;
--- drop table if exists av30_proceso.eac_operacion cascade;
 drop table if exists av30_proceso.tasas cascade;
 drop table if exists av30_proceso.tasa cascade;
 drop table if exists av30_proceso.eac cascade;
+drop table if exists av30_proceso.tipo_serie cascade;
 */
 
 -- create tables
@@ -65,13 +64,6 @@ create table av30_proceso.tasas (
     tasa2 decimal(5,3),
     unique (eac, cod_comuna, cod_destino)
 );
-
-/*
-create table eac_operacion (
-    eac varchar(10) not null,
-    primary key (eac)
-);
-*/
 
 create table av30_proceso.param_proceso (
     id mediumint not null auto_increment,
@@ -137,34 +129,34 @@ create table av30_proceso.proceso (
     tasa_baja decimal(5,3),
 
     -- parametros proceso
-    id_param_factores_avaluo_global mediumint,    -- factores avaluo global, por EAC base
+    id_param_factores_avaluo_global mediumint,     -- factores avaluo global, por EAC base
 
     -- parametros suelo (agricola)
-    id_param_factores_distancia_camino mediumint, -- factor distancia camino, por comuna, tipo camino y distancia a camino
-    id_param_valores_suelo mediumint,             -- valores de suelo por comuna, sector y clase
+    id_param_factores_distancia_camino mediumint,  -- factor distancia camino, por comuna, tipo camino y distancia a camino
+    id_param_valores_suelo mediumint,              -- valores de suelo por comuna, sector y clase
 
     -- parametros terreno (no agricola)
-    id_param_datos_terreno_predios mediumint,     -- datos de terreno a nivel de predio
-    id_param_datos_terreno_lineas mediumint,      -- datos de terreno a nivel de linea
-    id_param_factores_altura mediumint,           -- factor de altura, por comuna, area homogenea, y tramo de piso
-    id_param_factores_superficie mediumint,       -- factor de superficie, por comuna, area homogenea, y tramo de superficie
-    id_param_frente mediumint,                    -- frente de terreno
-    id_param_valores_terreno mediumint,           -- valores de terreno por comuna y area homogenea
+    id_param_datos_terreno_predios mediumint,      -- datos de terreno a nivel de predio
+    id_param_datos_terreno_lineas mediumint,       -- datos de terreno a nivel de linea
+    id_param_factores_altura mediumint,            -- factor de altura, por comuna, area homogenea, y tramo de piso
+    id_param_factores_superficie mediumint,        -- factor de superficie, por comuna, area homogenea, y tramo de superficie
+    id_param_frente mediumint,                     -- frente de terreno
+    id_param_valores_terreno mediumint,            -- valores de terreno por comuna y area homogenea
 
     -- parametros construccion
-    id_param_factores_comercial mediumint,        -- factor comercial, a nivel de predio/linea
-    id_param_factores_constr_comuna mediumint,    -- factor construccion, por comuna
-    id_param_factores_depreciacion mediumint,     -- factor depreciacion, por clase de construccion
-    id_param_valores_construccion mediumint,      -- valores de construccion por clase y calidad
+    id_param_factor_comercial mediumint,           -- factor comercial, a nivel de predio/linea
+    id_param_factor_construccion mediumint,        -- factor construccion, por comuna
+    id_param_factores_depreciacion mediumint,      -- factor depreciacion, por clase de construccion
+    id_param_valores_construccion mediumint,       -- valores de construccion por clase y calidad
 
     -- parametros predio
-    id_param_dfl2 mediumint,                      -- predios DFL/2
-    id_param_sne mediumint,                       -- predios SNE
-    id_param_ubicacion mediumint,                 -- cambios de ubicacion en predios
+    id_param_dfl2 mediumint,                       -- predios DFL/2
+    id_param_sne mediumint,                        -- predios SNE
+    id_param_ubicacion mediumint,                  -- cambios de ubicacion en predios
 
     -- parametros giro
-    id_param_bam mediumint,                       -- predios con beneficio adulto mayor
-    id_param_sin_sobretasa mediumint,             -- predios sin sobretasa
+    id_param_bam mediumint,                        -- predios con beneficio adulto mayor
+    id_param_sin_sobretasa mediumint,              -- predios sin sobretasa
 
     -- id simulacion catastro asociado
     id_catastro mediumint not null,

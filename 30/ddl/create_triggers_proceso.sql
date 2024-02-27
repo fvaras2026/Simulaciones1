@@ -63,7 +63,8 @@ create procedure av30_proceso.check_param_compuesto_no_usado(p_id_param int)
         if exists(select 1 
                     from av30_proceso.proceso s 
                    where p_id_param in (s.id_param_factor_avaluo_global,
-                                        s.id_param_factores_comercial)) then
+                                        s.id_param_factor_comercial,
+                                        s,id_param_factor_construccion)) then
             signal sqlstate '45000' 
                set message_text = 'av30_proceso.param_compuesto usado en simulaciones, no modificable!';
         end if;
@@ -92,17 +93,17 @@ before delete on av30_proceso.param_compuesto
 
 create trigger av30_proceso.before_factor_avaluo_global_insert 
 before insert on av30_proceso.factor_avaluo_global
-    for each row call av30_proceso.check_eac_base_no_usado(new.id_param);
+    for each row call av30_proceso.check_param_compuesto_no_usado(new.id_param);
 //
 
 create trigger av30_proceso.before_factor_avaluo_global_update 
 before update on av30_proceso.factor_avaluo_global
-    for each row call av30_proceso.check_eac_base_no_usado(old.id_param);
+    for each row call av30_proceso.check_param_compuesto_no_usado(old.id_param);
 //
 
 create trigger av30_proceso.before_factor_avaluo_global_delete 
 before delete on av30_proceso.factor_avaluo_global
-    for each row call av30_proceso.check_eac_base_no_usado(old.id_param);
+    for each row call av30_proceso.check_param_compuesto_no_usado(old.id_param);
 //
 
 -- tabla proceso

@@ -2135,3 +2135,38 @@ select p.id,
  where p.nombre = 'factor_avaluo_global'
    and p.eac = '16'
    and p.activo = 1;
+
+-- refactoring
+ALTER TABLE av30_param_construccion.factor_comercial_predio CHANGE id id_param mediumint NOT NULL;
+ALTER TABLE av30_proceso.proceso CHANGE id_param_factores_comercial id_param_factor_comercial mediumint NULL;
+ALTER TABLE av30_param_construccion.factor_construccion_comuna_en_grupo DROP FOREIGN KEY factor_construccion_comuna_en_grupo_ibfk_1;
+
+insert into av30_proceso.param_compuesto(
+       nombre,
+       eac,
+       fecha_creacion,
+       descripcion
+)
+select 'factor_construccion',
+       eac,
+       sysdate(),
+       descripcion
+  from av30_param_construccion.factores_construccion_comuna;
+
+select f.id_param,
+       f.cod_grupo_comunas,
+       pc.id
+  from av30_param_construccion.factor_construccion_comuna f
+  join av30_param_construccion.factores_construccion_comuna p
+        on p.id = f.id_param
+  join av30_proceso.param_compuesto pc
+        on pc.nombre = 'factor_construccion'
+       and pc.eac = p.eac; 
+       
+update av30_param_construccion.factor_construccion_comuna f
+  join av30_param_construccion.factores_construccion_comuna p
+        on p.id = f.id_param
+  join av30_proceso.param_compuesto pc
+        on pc.nombre = 'factor_construccion'
+       and pc.eac = p.eac 
+   set f.id_param = pc.id;
