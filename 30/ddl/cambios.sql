@@ -2170,3 +2170,57 @@ update av30_param_construccion.factor_construccion_comuna f
         on pc.nombre = 'factor_construccion'
        and pc.eac = p.eac 
    set f.id_param = pc.id;
+
+-- 27/02/2024
+
+insert into av30_proceso.param_compuesto(
+       nombre,
+       eac,
+       fecha_creacion,
+       descripcion)
+select 'factor_depreciacion',
+       eac,
+       sysdate(),
+       descripcion
+  from av30_param_construccion.factores_depreciacion 
+ where id_ref is null;
+
+insert into av30_proceso.param_compuesto(
+       nombre,
+       eac,
+       fecha_creacion,
+       id_ref,
+       descripcion)
+ select 'factor_depreciacion',
+       f.eac,
+       sysdate(),
+       pc.id,
+       f.descripcion
+  from av30_param_construccion.factores_depreciacion f 
+  join av30_param_construccion.factores_depreciacion p
+        on p.id = f.id_ref
+  join av30_proceso.param_compuesto pc
+        on pc.nombre = 'factor_depreciacion'
+       and pc.eac = p.eac 
+       and pc.descripcion <=> p.descripcion;
+
+ALTER TABLE av30_param_construccion.factor_depreciacion CHANGE id id_param mediumint NOT NULL;
+ALTER TABLE av30_proceso.proceso CHANGE id_param_factores_depreciacion id_param_factor_depreciacion mediumint NULL;
+ALTER TABLE av30_param_construccion.factor_depreciacion DROP FOREIGN KEY factor_depreciacion_ibfk_1;
+
+select pc.id,
+       f.*
+  from av30_param_construccion.factor_depreciacion f
+  join av30_param_construccion.factores_depreciacion p
+        on p.id = f.id_param
+  join av30_proceso.param_compuesto pc
+        on pc.nombre = 'factor_depreciacion'
+       and pc.eac = p.eac; 
+       
+update av30_param_construccion.factor_construccion_comuna f
+  join av30_param_construccion.factores_construccion_comuna p
+        on p.id = f.id_param
+  join av30_proceso.param_compuesto pc
+        on pc.nombre = 'factor_construccion'
+       and pc.eac = p.eac 
+   set f.id_param = pc.id;

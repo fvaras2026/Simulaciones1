@@ -170,7 +170,7 @@ begin
            and not cla.descripcion like 'FALT%'
       */
       join av30_param_construccion.factor_depreciacion fdp
-            on fdp.id = s.id_param_factores_depreciacion
+            on fdp.id_param = s.id_param_factor_depreciacion
            and fdp.cod_clase = lic.cod_clase
      where s.id = p_id_proceso;
 
@@ -225,7 +225,7 @@ begin
             on cla.cod_clase = lic.cod_clase
            and not cla.descripcion like 'FALT%'
       join av30_param_construccion.factor_depreciacion fdp
-            on fdp.id = s.id_param_factores_depreciacion
+            on fdp.id_param = s.id_param_factor_depreciacion
            and fdp.cod_clase = lic.cod_clase
      where s.id = p_id_proceso;
 

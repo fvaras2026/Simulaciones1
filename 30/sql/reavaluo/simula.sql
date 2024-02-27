@@ -60,7 +60,7 @@ begin
            -- param construccion
            id_param_factor_comercial,
            id_param_factor_construccion,
-           id_param_factores_depreciacion,
+           id_param_factor_depreciacion,
            id_param_valores_construccion,
            -- param predio
            id_param_dfl2,
@@ -164,8 +164,9 @@ begin
             on fcc.nombre = 'factor_construccion' 
            and fcc.eac = s.eac 
            and fcc.activo = 1
-      left join av30_param_construccion.factores_depreciacion fdp
-            on fdp.eac = s.eac 
+      left join av30_proceso.param_compuesto fdp
+            on fdp.nombre = 'factor_depreciacion' 
+           and fdp.eac = s.eac 
            and fdp.activo = 1
       join av30_param_construccion.valores_construccion vco
             on vco.eac = s.eac 

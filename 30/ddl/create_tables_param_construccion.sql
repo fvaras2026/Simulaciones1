@@ -8,7 +8,6 @@ drop table if exists av30_param_construccion.factores_comercial cascade;
 drop table if exists av30_param_construccion.factor_construccion cascade;
 drop table if exists av30_param_construccion.factor_construccion_grupo_comunas cascade;
 drop table if exists av30_param_construccion.factor_depreciacion cascade;
-drop table if exists av30_param_construccion.factores_depreciacion cascade;
 drop table if exists av30_param_construccion.valor_construccion cascade;
 drop table if exists av30_param_construccion.valores_construccion cascade;
 */
@@ -44,18 +43,6 @@ create table av30_param_construccion.factor_comercial_linea (
     primary key(id_param, rol, num_linea)
 );
 
-/*
--- estructura de factores de construccion asociados a grupos de comunas
-create table av30_param_construccion.factores_construccion_comuna (
-    id mediumint not null auto_increment,
-    fecha_creacion datetime not null,
-    eac varchar(10) not null,
-    activo decimal(1,0) not null default 1,
-    descripcion varchar(100),
-    primary key (id)
-);
-*/
-
 -- estructura de factores de construccion asociados a grupos de comunas: factor por grupo
 -- param compuesto, nombre = 'factor_construccion'
 create table av30_param_construccion.factor_construccion (
@@ -76,26 +63,14 @@ create table av30_param_construccion.factor_construccion_grupo_comunas (
     primary key (id_param, cod_comuna)
 );
 
--- estructura de factores de depreciacion
-create table av30_param_construccion.factores_depreciacion (
-    id mediumint not null auto_increment,
-    fecha_creacion datetime not null,
-    eac varchar(10) not null,
-    id_ref mediumint,
-    activo decimal(1,0) not null default 1,
-    descripcion varchar(100),
-    foreign key fk_fdps_fdps(id_ref) references av30_param_construccion.factores_depreciacion(id),
-    primary key (id)
-);
-
 -- estructura de factores de depreciacion: factor por clase de construccion
 create table av30_param_construccion.factor_depreciacion (
-    id mediumint not null,
+    id_param mediumint not null,
     cod_clase varchar(5) not null,
     depreciacion decimal(8,4) not null,
     max_depreciacion decimal(8,4) not null,
-    foreign key fk_fdep_fdps(id) references av30_param_construccion.factores_depreciacion(id),
-    primary key (id, cod_clase)
+    foreign key fk_fdep_fdps(id_param) references av30_proceso.param_compuesto(id),
+    primary key (id_param, cod_clase)
 );
 
 -- estructura de valores de construccion asociados a clase y calidad
