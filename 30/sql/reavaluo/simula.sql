@@ -43,7 +43,6 @@ begin
            eac,
            simulacion,
            id_param_proceso,
-           id_param_tasas,
            tasa,
            -- param proceso
            id_param_factor_avaluo_global,
@@ -67,6 +66,7 @@ begin
            id_param_sne,
            id_param_ubicacion,
            -- param giro
+           id_param_tasa,
            id_param_bam,
            id_param_sin_sobretasa,
            -- otros
@@ -83,7 +83,6 @@ begin
     select pp.eac,
            coalesce(max(s.simulacion), 0) + 1,
            pp.id,
-           t.id,
            p_tasa,
            -- param proceso
            coalesce(fag.id_ref, fag.id),
@@ -107,6 +106,7 @@ begin
            coalesce(sne.id_ref, sne.id),
            coalesce(ubi.id_ref, ubi.id),
            -- param giro
+           coalesce(tas.id_ref, tas.id),
            coalesce(bam.id_ref, bam.id),
            coalesce(sst.id_ref, sst.id),
            -- otros
@@ -196,18 +196,32 @@ begin
       left join av30_param_giro.sin_sobretasa sst
             on sst.eac = s.eac 
            and sst.activo = 1
-      join av30_param_giro.param_tasas t
-            on t.eac = s.eac 
-           and t.activo = 1
+      join av30_proceso.param_compuesto tas
+            on tas.nombre = 'tasa' 
+           and tas.eac = s.eac 
+           and tas.activo = 1
      where pp.nombre = p_nombre_parametros
      group by pp.eac,
            pp.id,
-           t.id,
-           fcc.id,
-           vco.id,
-           vte.id,
-           vsu.id;
-           -- case when s.eac = '16' then 20241 else 20221 end;
+           coalesce(bam.id_ref, bam.id),
+           coalesce(dfl.id_ref, dfl.id),
+           coalesce(dtl.id_ref, dtl.id),
+           coalesce(dtp.id_ref, dtp.id),
+           coalesce(fag.id_ref, fag.id),
+           coalesce(fal.id_ref, fal.id),
+           coalesce(fcc.id_ref, fcc.id),
+           coalesce(fco.id_ref, fco.id),
+           coalesce(fdc.id_ref, fdc.id),
+           coalesce(fdp.id_ref, fdp.id),
+           coalesce(frn.id_ref, frn.id),
+           coalesce(fsu.id_ref, fsu.id),
+           coalesce(sne.id_ref, sne.id),
+           coalesce(sst.id_ref, sst.id),
+           coalesce(tas.id_ref, tas.id),
+           coalesce(ubi.id_ref, ubi.id),
+           coalesce(vco.id_ref, vco.id),
+           coalesce(vsu.id_ref, vsu.id),
+           coalesce(vte.id_ref, vte.id);
 
     -- id_avaluo <- id_proceso (al calcular solo giro, esto puede modificarse, posteriormente)
     set l_id_proceso = last_insert_id();

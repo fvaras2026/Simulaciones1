@@ -12,13 +12,11 @@ drop trigger   if exists av30_param_giro.before_sin_sobretasa_predio_delete;
 drop trigger   if exists av30_param_giro.before_sin_sobretasa_predio_insert;
 drop trigger   if exists av30_param_giro.before_sin_sobretasa_predio_update;
 
-drop procedure if exists av30_param_giro.check_param_tasas_no_usado;
+drop trigger   if exists av30_param_giro.before_tramo_tasa_delete;
+drop trigger   if exists av30_param_giro.before_tramo_tasa_insert;
+drop trigger   if exists av30_param_giro.before_tramo_tasa_update;
+
 drop procedure if exists av30_param_giro.check_tasa_no_usada;
-drop trigger   if exists av30_param_giro.before_param_tasas_delete;
-drop trigger   if exists av30_param_giro.before_param_tasas_update;
-drop trigger   if exists av30_param_giro.before_param_tramo_tasa_delete;
-drop trigger   if exists av30_param_giro.before_param_tramo_tasa_insert;
-drop trigger   if exists av30_param_giro.before_param_tramo_tasa_update;
 drop trigger   if exists av30_param_giro.before_tasas_delete;
 drop trigger   if exists av30_param_giro.before_tasas_insert;
 drop trigger   if exists av30_param_giro.before_tasas_update;
@@ -105,45 +103,18 @@ create trigger av30_param_giro.before_sin_sobretasa_predio_delete before delete 
     for each row call av30_param_giro.check_sin_sobretasa_no_usado(old.id);
 //
 
--- tabla param_tasas
+-- tabla tramo_tasa
 
-create procedure av30_param_giro.check_param_tasas_no_usado(p_id_param_tasas int) 
-    begin
-        if exists(select 1 from av30_proceso.proceso s where s.id_param_tasas = p_id_param_tasas) then
-            signal sqlstate '45000' 
-               set message_text = 'av30_param_giro.param_tasas usado en simulaciones, no modificable!';
-        end if;
-    end;
+create trigger av30_param_giro.before_tramo_tasa_insert before insert on av30_param_giro.tramo_tasa
+    for each row call av30_proceso.check_param_compuesto_no_usado(new.id_param);
 //
 
-create trigger av30_param_giro.before_param_tasas_update before update on av30_param_giro.param_tasas
-    for each row
-    begin
-        if not(old.id = new.id 
-           and old.eac = new.eac 
-           and old.moneda_montos = new.moneda_montos
-           ) then
-               call av30_param_giro.check_param_tasas_no_usado(old.id);
-        end if;
-    end;
+create trigger av30_param_giro.before_tramo_tasa_update before update on av30_param_giro.tramo_tasa
+    for each row call av30_proceso.check_param_compuesto_no_usado(old.id_param);
 //
 
-create trigger av30_param_giro.before_param_tasas_delete before delete on av30_param_giro.param_tasas
-    for each row call av30_param_giro.check_param_tasas_no_usado(old.id);
-//
-
--- tabla param_tramo_tasa
-
-create trigger av30_param_giro.before_param_tramo_tasa_insert before insert on av30_param_giro.param_tramo_tasa
-    for each row call av30_param_giro.check_param_tasas_no_usado(new.id);
-//
-
-create trigger av30_param_giro.before_param_tramo_tasa_update before update on av30_param_giro.param_tramo_tasa
-    for each row call av30_param_giro.check_param_tasas_no_usado(old.id);
-//
-
-create trigger av30_param_giro.before_param_tramo_tasa_delete before delete on av30_param_giro.param_tramo_tasa
-    for each row call av30_param_giro.check_param_tasas_no_usado(old.id);
+create trigger av30_param_giro.before_tramo_tasa_delete before delete on av30_param_giro.tramo_tasa
+    for each row call av30_proceso.check_param_compuesto_no_usado(old.id_param);
 //
 
 -- tabla tasas

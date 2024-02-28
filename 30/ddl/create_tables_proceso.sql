@@ -126,7 +126,6 @@ create table av30_proceso.proceso (
     simulacion decimal(5,1) not null default -1,
 
     id_param_proceso mediumint not null,
-    id_param_tasas mediumint not null,
 
     tasa decimal(5,3),
     tasa_baja decimal(5,3),
@@ -158,6 +157,7 @@ create table av30_proceso.proceso (
     id_param_ubicacion mediumint,                  -- cambios de ubicacion en predios
 
     -- parametros giro
+    id_param_tasa mediumint not null,              -- estructura de tasas por comuna y destino
     id_param_bam mediumint,                        -- predios con beneficio adulto mayor
     id_param_sin_sobretasa mediumint,              -- predios sin sobretasa
 

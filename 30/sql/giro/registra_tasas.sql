@@ -33,8 +33,8 @@ begin
      cross join av30_general.destino d
       join av30_proceso.proceso s
             on s.id = p_id_proceso
-      join av30_param_giro.param_tramo_tasa t
-            on t.id = s.id_param_tasas
+      join av30_param_giro.tramo_tasa t
+            on t.id_param = s.id_param_tasa
            and t.cod_comuna = c.codigo
            and t.cod_destino is null;
 
@@ -70,14 +70,14 @@ begin
      cross join av30_general.destino d
       join av30_proceso.proceso s
             on s.id = p_id_proceso
-      join av30_param_giro.param_tramo_tasa t1
-            on t1.id = s.id_param_tasas
+      join av30_param_giro.tramo_tasa t1
+            on t1.id_param = s.id_param_tasa
            and t1.cod_destino = d.codigo
            and t1.cod_comuna is null
            and t1.tasa_ref > 0
            and (coalesce(t1.cod_destino, '_') <> 'H' or t1.avaluo_hasta is not null) -- TODO: revisar, entender condicion!
-      left join av30_param_giro.param_tramo_tasa t2
-            on t2.id = s.id_param_tasas
+      left join av30_param_giro.tramo_tasa t2
+            on t2.id_param = s.id_param_tasa
            and t2.cod_destino = d.codigo
            and t2.cod_comuna is null
            and t2.tasa_ref > 0
@@ -110,8 +110,8 @@ begin
      cross join av30_general.destino d
       join av30_proceso.proceso s
             on s.id = p_id_proceso
-      join av30_param_giro.param_tramo_tasa t
-            on t.id = s.id_param_tasas
+      join av30_param_giro.tramo_tasa t
+            on t.id_param = s.id_param_tasa
            and t.cod_destino is null
            and t.cod_comuna is null
            and t.tasa_ref > 0
