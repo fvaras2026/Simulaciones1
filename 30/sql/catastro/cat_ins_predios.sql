@@ -180,9 +180,9 @@ begin
             on rcc.cod_comuna_cnp = p.comuna
            and rcc.manzana_cnp = p.manzana
            and rcc.num_predio_cnp = p.predio
-      left join av30_param_predio.sne_predio sne
+      left join av30_param_predio.sne sne
             -- on sne.id_proceso = pr.id
-            on sne.id = pr.id_param_sne
+            on sne.id_param = pr.id_param_sne
            and sne.rol = coalesce(rcc.rol_actual, p.rol)
      where p.comuna = p_cod_comuna_cnp
        -- and (pr.procesa_solo_sne = 0 or p.rol = sne.rol)
@@ -293,9 +293,9 @@ begin
            and e.eac = pr.eac */
       join av30_proceso.eac e
             on e.eac = pr.eac
-      left join av30_param_predio.sne_predio sne
+      left join av30_param_predio.sne sne
             -- on sne.id_proceso = pr.id
-            on sne.id = pr.id_param_sne
+            on sne.id_param = pr.id_param_sne
            and sne.rol = p.rol_padre
       left join av30_stage.predio p0
             on p0.rol = p.rol

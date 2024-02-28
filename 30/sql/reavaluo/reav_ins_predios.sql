@@ -77,13 +77,13 @@ begin
            and coalesce(p.eliminado, 0) = 0
            and p.cod_comuna = p_cod_comuna
            and p.tipo <> 'PA'
-      left join av30_param_predio.sne_predio sne
+      left join av30_param_predio.sne sne
             -- on sne.id_proceso = r.id
-            on sne.id = r.id_param_sne
+            on sne.id_param = r.id_param_sne
            and sne.rol = p.rol
-      left join av30_param_predio.ubicacion_predio u
+      left join av30_param_predio.ubicacion u
             -- on u.id_proceso = r.id
-            on u.id = r.id_param_ubicacion
+            on u.id_param = r.id_param_ubicacion
            and u.rol = p.rol_actual
             
      where r.id = p_id_proceso
@@ -128,13 +128,13 @@ begin
            and coalesce(p.eliminado, 0) = 0
            and p.cod_comuna = p_cod_comuna
            and p.tipo = 'PA'
-      left join av30_param_predio.sne_predio sne
+      left join av30_param_predio.sne sne
             -- on sne.id_proceso = r.id
-            on sne.id = r.id_param_sne
+            on sne.id_param = r.id_param_sne
            and sne.rol = p.rol_padre
-      left join av30_param_predio.ubicacion_predio u
+      left join av30_param_predio.ubicacion u
             -- on u.id_proceso = r.id
-            on u.id = r.id_param_ubicacion
+            on u.id_param = r.id_param_ubicacion
            and u.rol = p.rol_actual
 /*
       -- para cargar el avaluo exento anterior desde stg_contribucion,

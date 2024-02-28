@@ -180,14 +180,17 @@ begin
            and vco.eac = s.eac 
            and vco.activo = 1
       -- param predios
-      left join av30_param_predio.dfl2 dfl
-            on dfl.eac = s.eac 
+      left join av30_proceso.param_compuesto dfl
+            on dfl.nombre = 'dfl2' 
+           and dfl.eac = s.eac 
            and dfl.activo = 1
-      left join av30_param_predio.sne sne
-            on sne.eac = s.eac 
+      left join av30_proceso.param_compuesto sne
+            on sne.nombre = 'sne' 
+           and sne.eac = s.eac 
            and sne.activo = 1
-      left join av30_param_predio.ubicacion ubi
-            on ubi.eac = s.eac 
+      left join av30_proceso.param_compuesto ubi
+            on ubi.nombre = 'ubicacion' 
+           and ubi.eac = s.eac 
            and ubi.activo = 1
       -- param giro
       left join av30_proceso.param_compuesto bam

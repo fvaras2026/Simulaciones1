@@ -56,8 +56,8 @@ select concat(
         on dir.rol = prc.rol
   left join av30_general.destino dst
         on dst.codigo = prc.cod_destino
-  left join av30_param_predio.sne_predio sne
-        on sne.id = sav.id_param_sne
+  left join av30_param_predio.sne sne
+        on sne.id_param = sav.id_param_sne
        and sne.rol = prc.rol
   left join av30_catastro.cuota can
         on can.id_proceso = sco.id_catastro
@@ -125,8 +125,8 @@ select concat(
         on cmn.cod_comuna = prc.cod_comuna
   left join avaluo20.destino dst
         on dst.cod_destino = prc.cod_destino
-  left join av30_param_predio.sne_predio sne
-        on sne.id = sav.id_param_sne
+  left join av30_param_predio.sne sne
+        on sne.id_param = sav.id_param_sne
        and sne.rol = prc.rol
   left join avaluo20.cambio_moneda cam -- cambio moneda desde eac destino a moneda actual
         on cam.moneda1 = eac.moneda
@@ -167,8 +167,8 @@ select concat(
         on cmn.codigo = prc.cod_comuna
   left join av30_catastro.direccion dir
         on dir.rol = prc.rol
-  left join av30_param_predio.sne_predio sne
-        on sne.id = sav.id_param_sne
+  left join av30_param_predio.sne sne
+        on sne.id_param = sav.id_param_sne
        and sne.rol = prc.rol
   left join av30_simulacion.predio_avaluo_exento ave
         on ave.id_proceso = sav.id
