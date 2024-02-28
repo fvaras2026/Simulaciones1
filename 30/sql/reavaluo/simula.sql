@@ -190,11 +190,13 @@ begin
             on ubi.eac = s.eac 
            and ubi.activo = 1
       -- param giro
-      left join av30_param_giro.bam bam
-            on bam.eac = s.eac 
+      left join av30_proceso.param_compuesto bam
+            on bam.nombre = 'bam' 
+           and bam.eac = s.eac 
            and bam.activo = 1
-      left join av30_param_giro.sin_sobretasa sst
-            on sst.eac = s.eac 
+      left join av30_proceso.param_compuesto sst
+            on sst.nombre = 'sin_sobretasa' 
+           and sst.eac = s.eac 
            and sst.activo = 1
       join av30_proceso.param_compuesto tas
             on tas.nombre = 'tasa' 

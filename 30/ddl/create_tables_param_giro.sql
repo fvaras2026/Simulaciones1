@@ -22,26 +22,14 @@ create table av30_param_giro.beneficio_adulto_mayor (
 );
 */
 
-create table av30_param_giro.bam
-(
-    id mediumint not null auto_increment,
-    fecha_creacion datetime not null,
-    eac varchar(10) not null,
-    id_ref mediumint,
-    activo decimal(1,0) not null default 1,
-    descripcion varchar(100),
-    foreign key fk_bam_bam(id_ref) references av30_param_giro.bam(id),
-    primary key(id)
-);
-
 create table av30_param_giro.bam_predio (
-    id mediumint not null,
+    id_param mediumint not null,
     rol varchar(15) not null,
     contribucion_neta decimal(20,0) not null,
     contribucion_adicional decimal(20,0) not null,
     contribucion_sobretasa decimal(20,0) not null,
-    foreign key fk_bamp_bam(id) references av30_param_giro.bam(id),
-    primary key (id, rol)
+    foreign key fk_bam_prmc(id_param) references av30_proceso.param_compuesto(id),
+    primary key (id_param, rol)
 );
 
 /*
@@ -53,22 +41,11 @@ create table av30_param_giro.sin_sobretasa (
 );
 */
 
-create table av30_param_giro.sin_sobretasa (
-    id mediumint not null auto_increment,
-    fecha_creacion datetime not null,
-    eac varchar(10) not null,
-    id_ref mediumint,
-    activo decimal(1,0) not null default 1,
-    descripcion varchar(100),
-    foreign key fk_ssts_ssts(id_ref) references av30_param_giro.sin_sobretasa(id),
-    primary key(id)
-);
-
 create table av30_param_giro.sin_sobretasa_predio (
-    id mediumint not null,
+    id_param mediumint not null,
     rol varchar(15) not null,
-    foreign key fk_sstp_ssts(id) references av30_param_giro.sin_sobretasa(id),
-    primary key (id, rol)
+    foreign key fk_ssts_prmc(id_param) references av30_proceso.param_compuesto(id),
+    primary key (id_param, rol)
 );
 
 create table av30_param_giro.tramo_tasa (
