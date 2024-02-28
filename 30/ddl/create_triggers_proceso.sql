@@ -62,15 +62,23 @@ create procedure av30_proceso.check_param_compuesto_no_usado(p_id_param int)
     begin
         if exists(select 1 
                     from av30_proceso.proceso s 
-                   where p_id_param in (s.id_param_datos_terreno_linea,
-                                        s.id_param_datos_terreno_predio,
+                   where p_id_param in (
+                                        -- param generales
                                         s.id_param_factor_avaluo_global,
+                                        -- param suelo (agricola)
+                                        s.id_param_factor_distancia_camino,
+                                        s.id_param_valor_suelo,
+                                        -- param terreno (no agricola)
+                                        s.id_param_datos_terreno_linea,
+                                        s.id_param_datos_terreno_predio,
+                                        s.id_param_factor_altura,
+                                        s.id_param_factor_superficie,
+                                        -- param construccion
                                         s.id_param_factor_comercial,
                                         s.id_param_factor_construccion,
                                         s.id_param_factor_depreciacion,
-                                        s.id_param_factor_distancia_camino,
-                                        s.id_param_valor_construccion,
-                                        s.id_param_valor_suelo)) then
+                                        s.id_param_valor_construccion
+                                        )) then
             signal sqlstate '45000' 
                set message_text = 'av30_proceso.param_compuesto usado en simulaciones, no modificable!';
         end if;

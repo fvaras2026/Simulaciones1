@@ -53,8 +53,8 @@ begin
            -- param terreno
            id_param_datos_terreno_predio,
            id_param_datos_terreno_linea,
-           id_param_factores_altura,
-           id_param_factores_superficie,
+           id_param_factor_altura,
+           id_param_factor_superficie,
            id_param_frente,
            id_param_valores_terreno,
            -- param construccion
@@ -146,11 +146,13 @@ begin
             on dtl.nombre = 'datos_terreno_linea' 
            and dtl.eac = s.eac 
            and dtl.activo = 1
-      left join av30_param_terreno.factores_altura fal
-            on fal.eac = s.eac 
+      left join av30_proceso.param_compuesto fal
+            on fal.nombre = 'factor_altura' 
+           and fal.eac = s.eac 
            and fal.activo = 1
-      left join av30_param_terreno.factores_superficie fsu
-            on fsu.eac = s.eac 
+      left join av30_proceso.param_compuesto fsu
+            on fsu.nombre = 'factor_superficie' 
+           and fsu.eac = s.eac 
            and fsu.activo = 1
       left join av30_proceso.param_compuesto frn
             on frn.nombre = 'frente' 

@@ -141,8 +141,8 @@ create table av30_proceso.proceso (
     -- parametros terreno (no agricola)
     id_param_datos_terreno_predio mediumint,       -- datos de terreno a nivel de predio
     id_param_datos_terreno_linea mediumint,        -- datos de terreno a nivel de linea
-    id_param_factores_altura mediumint,            -- factor de altura, por comuna, area homogenea, y tramo de piso
-    id_param_factores_superficie mediumint,        -- factor de superficie, por comuna, area homogenea, y tramo de superficie
+    id_param_factor_altura mediumint,              -- factor de altura, por comuna, area homogenea, y tramo de piso
+    id_param_factor_superficie mediumint,          -- factor de superficie, por comuna, area homogenea, y tramo de superficie
     id_param_frente mediumint,                     -- frente de terreno
     id_param_valores_terreno mediumint,            -- valores de terreno por comuna y area homogenea
 

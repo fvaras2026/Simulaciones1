@@ -141,7 +141,7 @@ begin
 
       left join av30_param_terreno.factor_altura fal_aho -- factor de altura configurado a nivel de area homogenea
             -- on fal_aho.id_proceso = s.id
-            on fal_aho.id = s.id_param_factores_altura
+            on fal_aho.id_param = s.id_param_factor_altura
            and fal_aho.cod_comuna = pc.cod_comuna
            and fal_aho.cod_ah = coalesce(dlt_lin.cod_ah, dlt_pre.cod_ah)
            and fal_aho.piso_desde <= coalesce(pc.piso_maximo, 0) 
