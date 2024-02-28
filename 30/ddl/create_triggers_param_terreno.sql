@@ -89,7 +89,6 @@ before delete on av30_param_terreno.factor_superficie
 //
 
 -- tabla valor_terreno
-/*
 create trigger av30_param_terreno.before_valor_terreno_insert 
 before insert on av30_param_terreno.valor_terreno
     for each row call av30_proceso.check_param_compuesto_no_usado(new.id_param);
@@ -104,6 +103,5 @@ create trigger av30_param_terreno.before_valor_terreno_delete
 before delete on av30_param_terreno.valor_terreno
     for each row call av30_proceso.check_param_compuesto_no_usado(old.id_param);
 //
-*/
 
 delimiter ;

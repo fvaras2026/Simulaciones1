@@ -117,10 +117,10 @@ begin
            and aho.cod_comuna = pre.cod_comuna 
            and aho.cod_ah = lin.cod_ah
       */
-      join av30_param_terreno.valores_terreno vte
-            on vte.id = s.id_param_valores_terreno
+      join av30_proceso.param_compuesto vte
+            on vte.id = s.id_param_valor_terreno
       join av30_param_terreno.valor_terreno vah
-            on vah.id = s.id_param_valores_terreno
+            on vah.id_param = s.id_param_valor_terreno
            and vah.cod_comuna = pre.cod_comuna
            and vah.cod_ah = lin.cod_ah
       left join av30_simulacion.linea_factor fff
@@ -199,8 +199,8 @@ begin
            and lit.num_linea = lin.num_linea
 
       -- actualizacion valor a moneda EAC
-      join av30_param_terreno.valores_terreno vte
-            on vte.id = s.id_param_valores_terreno
+      join av30_proceso.param_compuesto vte
+            on vte.id = s.id_param_valor_terreno
       left join av30_general.cambio_moneda cam
             -- on cam.moneda1 = s.moneda_terreno
             on cam.moneda1 = vte.moneda_montos

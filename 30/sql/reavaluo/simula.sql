@@ -56,7 +56,7 @@ begin
            id_param_factor_altura,
            id_param_factor_superficie,
            id_param_frente,
-           id_param_valores_terreno,
+           id_param_valor_terreno,
            -- param construccion
            id_param_factor_comercial,
            id_param_factor_construccion,
@@ -158,8 +158,9 @@ begin
             on frn.nombre = 'frente' 
            and frn.eac = s.eac 
            and frn.activo = 1
-      left join av30_param_terreno.valores_terreno vte
-            on vte.eac = s.eac 
+      left join av30_proceso.param_compuesto vte
+            on vte.nombre = 'valor_terreno' 
+           and vte.eac = s.eac 
            and vte.activo = 1
       -- param construccion
       left join av30_proceso.param_compuesto fco

@@ -144,7 +144,7 @@ create table av30_proceso.proceso (
     id_param_factor_altura mediumint,              -- factor de altura, por comuna, area homogenea, y tramo de piso
     id_param_factor_superficie mediumint,          -- factor de superficie, por comuna, area homogenea, y tramo de superficie
     id_param_frente mediumint,                     -- frente de terreno
-    id_param_valores_terreno mediumint,            -- valores de terreno por comuna y area homogenea
+    id_param_valor_terreno mediumint,              -- valores de terreno por comuna y area homogenea
 
     -- parametros construccion
     id_param_factor_comercial mediumint,           -- factor comercial, a nivel de predio/linea

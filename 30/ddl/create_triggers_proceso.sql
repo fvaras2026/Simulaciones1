@@ -73,6 +73,7 @@ create procedure av30_proceso.check_param_compuesto_no_usado(p_id_param int)
                                         s.id_param_datos_terreno_predio,
                                         s.id_param_factor_altura,
                                         s.id_param_factor_superficie,
+                                        s.id_param_valor_terreno,
                                         -- param construccion
                                         s.id_param_factor_comercial,
                                         s.id_param_factor_construccion,

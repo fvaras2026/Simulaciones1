@@ -129,27 +129,14 @@ create table av30_param_terreno.frente (
     primary key (id_param, rol)
 );
 
--- estructura de valores de terreno asociados a comuna y area homogenea
-create table av30_param_terreno.valores_terreno (
-    id mediumint not null auto_increment,
-    fecha_creacion datetime not null,
-    eac varchar(10) not null,
-    id_ref mediumint,
-    tipo_moneda_montos varchar(5), -- '$', 'UF', o algun otro, por ahora soportamos '$'
-    moneda_montos decimal(5,0),    -- semestre moneda, en caso que tipo moneda sea '$'
-    activo decimal(1,0) not null default 1,
-    descripcion varchar(100),
-    primary key (id)
-);
-
--- estructura de valores de terreno asociados a comuna y area homogenea: valores por comuna y area homogenea
+-- estructura de valores de terreno, por comuna y area homogenea
 create table av30_param_terreno.valor_terreno (
-    id_valores_terreno mediumint not null,
+    id_param mediumint not null,
     cod_comuna varchar(5) not null,
     cod_ah varchar(6) not null,
     valor decimal(20,4) not null,
-    foreign key fk_vaho_vate(id_valores_terreno) references av30_param_terreno.valores_terreno(id),
-    primary key (id_valores_terreno, cod_comuna, cod_ah)
+    foreign key fk_vate_prmc(id_param) references av30_proceso.param_compuesto(id),
+    primary key (id_param, cod_comuna, cod_ah)
 );
 
 /* por ahora parece no estar usandose...
