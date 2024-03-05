@@ -21,6 +21,8 @@ select concat(
            lpad(cast(round(case when eac.serie = 'A' then 1 - coalesce(fc.factor, 1) else 0 end * 100) as char), 4, '0')     -- % rebaja por distancia a camino
        ) data
   from avaluo30.v_ultima_simulacion sco
+  left join av30_proceso.param_proceso pp 
+        on pp.id = sco.id_param_proceso
   join av30_proceso.proceso sav -- proceso avaluo
         on sav.id = coalesce(sco.id_avaluo, sco.id)
   join av30_proceso.eac eac
@@ -57,7 +59,7 @@ select concat(
        and sag.rol = prc.rol
   left join av30_general.cambio_moneda cam -- cambio moneda desde eac destino a moneda actual
         on cam.moneda1 = eac.moneda
-       and cam.moneda2 = sav.moneda_simulacion
+       and cam.moneda2 = coalesce(pp.moneda_simulacion, sav.moneda_simulacion)
  -- where sco.id = 334
  -- where pre.ano_vigencia_desde < eac.ano -- no futuro
  --    or cnt.es_afecto = 0                -- exento
@@ -86,6 +88,8 @@ select concat(
            lpad(cast(round(case when eac.serie = 'A' then 1 - coalesce(fc.factor, 1) else 0 end * 100) as char), 4, '0')     -- % rebaja por distancia a camino
        ) data
   from avaluo30.v_ultima_simulacion sco
+  left join av30_proceso.param_proceso pp 
+        on pp.id = sco.id_param_proceso
   join av30_proceso.proceso sav -- proceso avaluo
         on sav.id = coalesce(sco.id_avaluo, sco.id)
   join av30_proceso.eac 
@@ -112,7 +116,7 @@ select concat(
        and fc.cod_factor = 'RECAM'
   left join av30_general.cambio_moneda cam -- cambio moneda desde eac destino a moneda actual
         on cam.moneda1 = eac.moneda
-       and cam.moneda2 = sav.moneda_simulacion
+       and cam.moneda2 = coalesce(pp.moneda_simulacion, sav.moneda_simulacion)
  union all
 -- parte 3: bienes comunes
 select concat(
@@ -137,6 +141,8 @@ select concat(
            lpad(cast(round(case when eac.serie = 'A' then 1 - coalesce(fc.factor, 1) else 0 end * 100) as char), 4, '0')     -- % rebaja por distancia a camino
        ) data
   from avaluo30.v_ultima_simulacion sco
+  left join av30_proceso.param_proceso pp 
+        on pp.id = sco.id_param_proceso
   join av30_proceso.proceso sav -- proceso avaluo
         on sav.id = coalesce(sco.id_avaluo, sco.id)
   join av30_proceso.eac 
@@ -159,7 +165,7 @@ select concat(
        and fc.cod_factor = 'RECAM'
   left join av30_general.cambio_moneda cam -- cambio moneda desde eac destino a moneda actual
         on cam.moneda1 = eac.moneda
-       and cam.moneda2 = sav.moneda_simulacion
+       and cam.moneda2 = coalesce(pp.moneda_simulacion, sav.moneda_simulacion)
   order by 1
   into outfile 'E:/REAV_SNE_2024/core/BRTMPCARE1.txt' 
   -- into outfile 'export/BRTMPCARE1.txt' 

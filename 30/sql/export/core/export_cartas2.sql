@@ -72,7 +72,7 @@ select concat(
        and ave.rol = prc.rol
   left join av30_general.cambio_moneda cam -- cambio moneda desde eac destino a moneda actual
         on cam.moneda1 = eac.moneda
-       and cam.moneda2 = sav.moneda_simulacion
+       and cam.moneda2 = coalesce(pp.moneda_simulacion, sav.moneda_simulacion)
  -- where pre.rol in ('053030033300036', '053030029900029', '053030096500128')
  -- where sco.id = 334
  -- where pre.ano_vigencia_desde < eac.ano -- no futuro
@@ -102,6 +102,8 @@ select concat(
            end 
        ) data
   from avaluo30.v_ultima_simulacion sco
+  left join av30_proceso.param_proceso pp
+        on pp.id = sco.id_param_proceso
   join av30_proceso.proceso sav -- proceso avaluo
         on sav.id = coalesce(sco.id_avaluo, sco.id)
   join av30_proceso.eac 
@@ -130,7 +132,7 @@ select concat(
        and sne.rol = prc.rol
   left join avaluo20.cambio_moneda cam -- cambio moneda desde eac destino a moneda actual
         on cam.moneda1 = eac.moneda
-       and cam.moneda2 = sav.moneda_simulacion
+       and cam.moneda2 = coalesce(pp.moneda_simulacion, sav.moneda_simulacion)
  union all
 -- parte 3: bienes comunes
 select concat(
@@ -153,6 +155,8 @@ select concat(
            end 
        ) data
   from avaluo30.v_ultima_simulacion sco
+  left join av30_proceso.param_proceso pp
+        on pp.id = sco.id_param_proceso
   join av30_proceso.proceso sav -- proceso avaluo
         on sav.id = coalesce(sco.id_avaluo, sco.id)
   join av30_proceso.eac 
@@ -175,7 +179,7 @@ select concat(
        and ave.rol = prc.rol
   left join av30_general.cambio_moneda cam -- cambio moneda desde eac destino a moneda actual
         on cam.moneda1 = eac.moneda
-       and cam.moneda2 = sav.moneda_simulacion
+       and cam.moneda2 = coalesce(pp.moneda_simulacion, sav.moneda_simulacion)
  order by 1
   into outfile 'E:/REAV_SNE_2024/core/BRTMPCARE2.txt' 
 fields terminated by '|' 

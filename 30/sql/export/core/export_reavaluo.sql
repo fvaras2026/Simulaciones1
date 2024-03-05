@@ -17,16 +17,18 @@ select prc.cod_comuna,
        rpad(substr(coalesce(trim(prc.direccion), ' '), 1, 60), 60, ' ') direccion,
        coalesce(prc.cod_destino, ' ') destino,
        coalesce(pre.cod_ubicacion, ' ') ubicacion,
-       lpad(cast(coalesce(ava.avaluo, 0) as char), 15, '0') avaluo,
-       lpad(cast(coalesce(ave.avaluo_exento, 0) as char), 15, '0') avaluo_exento,
+       lpad(cast(round(coalesce(ipc.factor_actualizacion, 1) * coalesce(ava.avaluo, 0)) as char), 15, '0') avaluo,
+       lpad(cast(round(coalesce(ipc.factor_actualizacion, 1) * coalesce(ave.avaluo_exento, 0)) as char), 15, '0') avaluo_exento,
        lpad(cast(coalesce(round(cnt.total / 2.0), 0) as char), 15, '0') cuota1,
        lpad(cast(coalesce(round(sag.cuota_semestral / 2.0), 0) as char), 15, '0') sin_alza_gradual,
        cast(cnt.alza_gradual_aplica as char) as alza_gradual,
        '' as dummy -- para agregar un pipe al final
   from avaluo30.v_ultima_simulacion sco
+  left join av30_proceso.param_proceso pp
+        on pp.id = sco.id_param_proceso
   join av30_proceso.proceso sav -- proceso avaluo
         on sav.id = coalesce(sco.id_avaluo, sco.id)
-  join av30_proceso.eac 
+  join av30_proceso.eac eac
         on eac.eac = sav.eac
   join av30_catastro.predio prc
         on prc.id_proceso = sco.id_catastro
@@ -49,9 +51,9 @@ select prc.cod_comuna,
   left join av30_simulacion.predio_avaluo_exento ave
         on ave.id_proceso = sav.id
        and ave.rol = prc.rol 
-  left join av30_general.cambio_moneda cam -- cambio moneda desde eac destino a moneda actual
-        on cam.moneda1 = eac.moneda
-       and cam.moneda2 = sav.moneda_simulacion
+  left join av30_general.cambio_moneda ipc -- cambio moneda desde eac destino a moneda actual
+        on ipc.moneda1 = eac.moneda
+       and ipc.moneda2 = coalesce(pp.moneda_simulacion, sav.moneda_simulacion)
  -- where sco.id = 334
  order by 1, 2, 3
   -- into outfile 'E:/Reavaluo_SNE_2023/REA_ROLCOBRO.txt' 

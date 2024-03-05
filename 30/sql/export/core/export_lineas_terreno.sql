@@ -15,6 +15,8 @@ select concat(
            lpad(cast(round(coalesce(t.factor_excepcion, 1) * 100) as char), 3, '0')
        ) data
   from avaluo30.v_ultima_simulacion s
+  left join av30_proceso.param_proceso pp
+        on pp.id = s.id_param_proceso
   join av30_proceso.eac 
         on eac.eac = s.eac
   join av30_catastro.linea l
@@ -38,7 +40,7 @@ select concat(
        and a.num_linea = l.num_linea
   left join av30_general.cambio_moneda ipc -- cambio moneda desde eac destino a moneda actual
         on ipc.moneda1 = eac.moneda
-       and ipc.moneda2 = s.moneda_simulacion
+       and ipc.moneda2 = coalesce(pp.moneda_simulacion, s.moneda_simulacion)
  order by l.rol, l.num_linea
  -- where sco.id = 334
   -- into outfile 'export/BRTMPCARLT.txt' 

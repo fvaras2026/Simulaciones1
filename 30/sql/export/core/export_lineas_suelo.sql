@@ -10,6 +10,8 @@ select concat(
        lpad(cast(round(l.superficie * 100) as char),  12, '0')
        )
   from avaluo30.v_ultima_simulacion s
+  left join av30_proceso.param_proceso pp
+        on pp.id = s.id_param_proceso
   join av30_proceso.eac  eac
         on eac.eac = s.eac
   join av30_catastro.predio p
@@ -27,7 +29,7 @@ select concat(
         on ex.codigo = l.cod_exencion 
   left join av30_general.cambio_moneda cam -- cambio moneda desde eac destino a moneda actual
         on cam.moneda1 = eac.moneda
-       and cam.moneda2 = s.moneda_simulacion
+       and cam.moneda2 = coalesce(pp.moneda_simulacion, s.moneda_simulacion)
  order by 1
   into outfile 'E:/Reavaluo_SNE_2023/REAV_AGRICOLA_2024/core/BRTMPCARLS.txt' 
 fields terminated by '|' 
