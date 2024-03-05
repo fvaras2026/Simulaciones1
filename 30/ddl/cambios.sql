@@ -2217,10 +2217,137 @@ select pc.id,
         on pc.nombre = 'factor_depreciacion'
        and pc.eac = p.eac; 
        
-update av30_param_construccion.factor_construccion_comuna f
-  join av30_param_construccion.factores_construccion_comuna p
+update av30_param_construccion.factor_depreciacion f
+  join av30_param_construccion.factores_depreciacion p
         on p.id = f.id_param
   join av30_proceso.param_compuesto pc
-        on pc.nombre = 'factor_construccion'
+        on pc.nombre = 'factor_depreciacion'
        and pc.eac = p.eac 
    set f.id_param = pc.id;
+
+insert into av30_proceso.param_compuesto(
+       nombre,
+       eac,
+       fecha_creacion,
+       descripcion,
+       tipo_moneda_montos,
+       moneda_montos)
+select 'valor_suelo',
+       eac,
+       sysdate(),
+       descripcion,
+       tipo_moneda_montos,
+       moneda_montos
+  from av30_param_suelo.valores_suelo  
+ where id_ref is null;
+
+-- 05/01/2024
+
+-- determinacion tipo SNE
+
+    update av30_catastro.predio p
+      left join av30_simulacion.predio ps
+            on ps.id_proceso = 353
+           and ps.rol = p.rol
+       set p.tipo_sne = 'SNE'
+     where p.id_proceso = 245
+       and p.tipo not in ('RP', 'PA', 'BC') -- != rol padre, parte, bien comun
+       and coalesce(ps.cod_ubicacion, p.cod_ubicacion) in ('E', 'U')
+       and p.cod_destino != 'H'
+       and coalesce(p.anulacion_sobretasa, '_') not in ('C', 'N')
+       and exists (
+           select 1 
+             from av30_catastro.linea lt
+            where lt.id_proceso = p.id_proceso
+              and lt.rol = p.rol
+              and lt.tipo_terreno = 1)
+       and not exists (
+           select 1 
+             from av30_catastro.linea lc
+            where lc.id_proceso = p.id_proceso
+              and lc.rol = p.rol
+              and lc.tipo_construccion = 1
+              and coalesce(lc.cod_clase, '_') != 'P');
+
+    update av30_catastro.predio p
+      left join av30_simulacion.predio ps
+            on ps.id_proceso = 353
+           and ps.rol = p.rol
+      left join av30_catastro.predio h
+            on h.id_proceso = p.id_proceso
+           and h.tipo = 'PA'
+           and h.rol_padre = p.rol
+           and exists (select 1
+                         from av30_catastro.linea lc
+                        where lc.id_proceso = p.id_proceso
+                          and lc.rol = h.rol
+                          and lc.tipo_construccion = 1
+                          and coalesce(lc.cod_clase, '_') != 'P')
+       set p.tipo_sne = 'SNE'
+     where p.id_proceso = 245
+       and p.tipo = 'RP' -- rol padre
+       and coalesce(ps.cod_ubicacion, p.cod_ubicacion) in ('E', 'U')
+       and p.cod_destino != 'H'
+       and coalesce(p.anulacion_sobretasa, '_') not in ('C', 'N')
+       and h.id_proceso is null;
+
+    update av30_catastro.predio p
+      left join av30_simulacion.predio ps
+            on ps.id_proceso = 353
+           and ps.rol = p.rol
+      join av30_catastro.predio h
+            on h.id_proceso = p.id_proceso
+           and h.tipo = 'PA'
+           and h.rol_padre = p.rol
+           and not exists (select 1
+                             from av30_catastro.linea lt
+                            where lt.id_proceso = p.id_proceso
+                              and lt.rol = h.rol
+                              and lt.tipo_terreno = 1)
+       set p.tipo_sne = null
+     where p.id_proceso = 245
+       and p.tipo = 'RP' -- rol padre
+       and coalesce(ps.cod_ubicacion, p.cod_ubicacion) in ('E', 'U')
+       and p.cod_destino != 'H'
+       and coalesce(p.anulacion_sobretasa, '_') not in ('C', 'N')
+       and p.tipo_sne = 'SNE';
+
+    update av30_catastro.predio p
+      left join av30_simulacion.predio ps
+            on ps.id_proceso = 353
+           and ps.rol = p.rol
+      join av30_proceso.proceso pr
+            on pr.id = p.id_proceso
+      join av30_proceso.eac eac
+            on eac.eac = pr.eac
+       set p.tipo_sne = case when p.tipo_abandono = 'A' then 'PA' else 'PL' end
+     where p.id_proceso = 245
+       and p.tipo in ('RI', 'RP')
+       and coalesce(ps.cod_ubicacion, p.cod_ubicacion) in ('E', 'U')
+       and p.cod_destino != 'H'
+       and coalesce(p.anulacion_sobretasa, '_') not in ('C', 'N')
+       and p.tipo_abandono in ('A', 'P')
+       and (coalesce(p.fin_periodo, 0) = 0 or p.fin_periodo > eac.ano * 10);
+
+    update av30_catastro.predio p
+      join av30_catastro.bien_comun bc
+            on bc.id_proceso = p.id_proceso
+           and bc.rol_predio = p.rol
+      join av30_catastro.predio pbc
+            on pbc.id_proceso = p.id_proceso
+           and pbc.tipo = 'BC' 
+           and pbc.rol = bc.rol_bien_comun
+       set pbc.tipo_sne = p.tipo_sne
+     where p.id_proceso = 245
+       and p.tiene_bien_comun = 1
+       and p.tipo_sne is not null;
+
+    update av30_catastro.predio p
+      join av30_catastro.predio pa
+            on pa.id_proceso = p.id_proceso
+           and pa.tipo = 'PA' 
+           and pa.rol_padre = p.rol
+       set pa.tipo_sne = p.tipo_sne
+     where p.id_proceso = 245
+       and p.tipo = 'RP'
+       and p.tipo_sne is not null;
