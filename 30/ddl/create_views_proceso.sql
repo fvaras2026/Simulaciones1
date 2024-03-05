@@ -40,7 +40,7 @@ create table avaluo30.tarea
 create view avaluo30.v_ultima_simulacion as
 select s.* 
   from av30_proceso.proceso s 
-  join (select max(id_proceso) id_proceso from ultima_simulacion) u
+  join (select max(id_proceso) id_proceso from avaluo30.ultima_simulacion) u
         on (u.id_proceso is null or s.id <= u.id_proceso)
  where binary s.tipo = 'simulacion' 
  order by s.id desc 

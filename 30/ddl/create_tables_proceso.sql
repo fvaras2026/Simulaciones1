@@ -93,6 +93,9 @@ create table av30_proceso.param_proceso (
     exencion_plenos_derechos decimal(20,0),
     moneda_exencion_plenos_derechos decimal(5,0), -- si null, -> moneda EAC
 
+    cuota_vigente_minima decimal(8,2),
+    moneda_cuota_vigente_minima decimal(5,0),     -- si null, -> moneda simulacion
+
     cuota_base_minima decimal(8,2) not null,
     moneda_cuota_base_minima decimal(5,0),        -- si null, -> moneda simulacion
 
@@ -152,6 +155,7 @@ create table av30_proceso.proceso (
     id_param_valor_construccion mediumint,         -- valores de construccion por clase y calidad
 
     -- parametros predio
+    id_param_damnificado mediumint,                -- predios damnificados
     id_param_dfl2 mediumint,                       -- predios DFL/2
     id_param_sne mediumint,                        -- predios SNE
     id_param_ubicacion mediumint,                  -- cambios de ubicacion en predios

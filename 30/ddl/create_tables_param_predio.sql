@@ -40,6 +40,13 @@ create table av30_param_predio.sne (
     primary key (id_param, rol)
 );
 
+create table av30_param_predio.damnificado (
+    id_param mediumint not null,
+    rol varchar(15) not null,
+    foreign key fk_sne_prmc(id_param) references av30_proceso.param_compuesto(id),
+    primary key (id_param, rol)
+);
+
 /*
 create table av30_param_predio.ubicacion (
     id_proceso mediumint not null default -1,

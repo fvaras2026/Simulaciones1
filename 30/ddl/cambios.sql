@@ -2351,3 +2351,31 @@ select 'valor_suelo',
      where p.id_proceso = 245
        and p.tipo = 'RP'
        and p.tipo_sne is not null;
+
+insert into av30_proceso.param_compuesto(
+       nombre,
+       eac,
+       fecha_creacion,
+       descripcion)
+values('damnificado',
+       16,
+       sysdate(),
+       'damnificado por incendios quinta región verano 2024');
+ 
+ insert into av30_proceso.param_compuesto(
+       nombre,
+       eac,
+       fecha_creacion,
+       descripcion)
+values('damnificado',
+       17,
+       sysdate(),
+       'damnificado por incendios quinta región verano 2024');
+ 
+ update av30_proceso.proceso
+   set id_param_damnificado = 33
+  where id = 354;
+
+update av30_proceso.proceso
+   set id_param_damnificado = 34
+  where id = 353;
