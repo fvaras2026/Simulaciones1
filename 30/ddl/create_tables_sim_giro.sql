@@ -108,6 +108,9 @@ create table av30_simulacion.cuota_semestral (
     sobretasa decimal(20,0) as (
         case when bam_aplica = 1 then coalesce(sobretasa_bam, 0) else sobretasa_calc end),
 
+    total_sin_beneficios decimal(20,0) as (
+        sin_alza_gradual + adicional_calc + sobretasa_calc),
+
     total decimal(20,0) as (
         neta + adicional + sobretasa),
 

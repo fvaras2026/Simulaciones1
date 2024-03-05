@@ -49,6 +49,8 @@ create trigger av30_proceso.before_param_proceso_update before update on av30_pr
            and old.moneda_exencion_plenos_derechos <=> new.moneda_exencion_plenos_derechos
            and old.cuota_base_minima <=> new.cuota_base_minima
            and old.moneda_cuota_base_minima <=> new.moneda_cuota_base_minima
+           and old.cuota_vigente_minima <=> new.cuota_vigente_minima
+           and old.moneda_cuota_vigente_minima <=> new.moneda_cuota_vigente_minima
            and old.usa_datos_catastro <=> new.usa_datos_catastro
            and old.calcula_factor_frente_fondo <=> new.calcula_factor_frente_fondo) then
                call av30_proceso.check_param_proceso_no_usado(old.id);
