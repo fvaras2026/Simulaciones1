@@ -20,7 +20,7 @@ select prc.cod_comuna,
        lpad(cast(round(coalesce(ipc.factor_actualizacion, 1) * coalesce(ava.avaluo, 0)) as char), 15, '0') avaluo,
        lpad(cast(round(coalesce(ipc.factor_actualizacion, 1) * coalesce(ave.avaluo_exento, 0)) as char), 15, '0') avaluo_exento,
        lpad(cast(coalesce(round(cnt.total / 2.0), 0) as char), 15, '0') cuota1,
-       lpad(cast(coalesce(round(sag.cuota_semestral / 2.0), 0) as char), 15, '0') sin_alza_gradual,
+       lpad(cast(coalesce(round(cnt.total_sin_beneficios / 2.0), 0) as char), 15, '0') sin_alza_gradual,
        cast(cnt.alza_gradual_aplica as char) as alza_gradual,
        '' as dummy -- para agregar un pipe al final
   from avaluo30.v_ultima_simulacion sco
@@ -38,9 +38,6 @@ select prc.cod_comuna,
   join av30_simulacion.predio pre -- predio anterior (catastro)
         on pre.id_proceso = sav.id
        and pre.rol = prc.rol
-  join av30_simulacion.cuota_sag sag -- contribuciones simulacion
-        on sag.id_proceso = sco.id
-       and sag.rol = prc.rol
   join av30_simulacion.cuota_semestral cnt -- contribuciones simulacion
         on cnt.id_proceso = sco.id
        and cnt.rol = prc.rol
