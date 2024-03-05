@@ -69,9 +69,18 @@ select p.cod_comuna,
        coalesce(cb.avaluo_exento, 0) as avaluo_exento_sim,
        coalesce(cb.avaluo, 0) - coalesce(cb.avaluo_exento, 0) as avaluo_afecto_sim,
        -- TODO: revisar, falta IPC, supongo que deberia agregarse!
-       case when p.ano_vigencia_desde >= eac.ano then 0 else coalesce(c.neta, 0) end as cuota_neta_vig,
-       case when p.ano_vigencia_desde >= eac.ano then 0 else coalesce(c.adicional, 0) end as cuota_adicional_vig,
-       case when p.ano_vigencia_desde >= eac.ano then 0 else coalesce(c.sobretasa, 0) end as cuota_sobretasa_vig,
+       case when p.ano_vigencia_desde >= eac.ano or c.total < pp.cuota_vigente_minima * coalesce(ipc3.factor_actualizacion, 1)
+            then 0 
+            else coalesce(c.neta, 0) 
+       end as cuota_neta_vig,
+       case when p.ano_vigencia_desde >= eac.ano or c.total < pp.cuota_vigente_minima * coalesce(ipc3.factor_actualizacion, 1)
+            then 0 
+            else coalesce(c.adicional, 0) 
+       end as cuota_adicional_vig,
+       case when p.ano_vigencia_desde >= eac.ano or c.total < pp.cuota_vigente_minima * coalesce(ipc3.factor_actualizacion, 1)
+            then 0 
+            else coalesce(c.sobretasa, 0) 
+       end as cuota_sobretasa_vig,
        0 as sobretasa0275_vig,
        -- TODO: datos de giro de la simulacion, deberian estar actualizados en la base de datos
        case when p.ano_vigencia_desde >= eac.ano then 0 else coalesce(cb.cuota_comparacion, 0) end as cuota_comparacion,
@@ -185,6 +194,10 @@ select p.cod_comuna,
         on ipc2.moneda1 = eac.moneda
        -- and ipc2.moneda2 = s.moneda_simulacion
        and ipc2.moneda2 = pp.moneda_simulacion
+  left join av30_general.cambio_moneda ipc3 -- cambio moneda desde eac destino a moneda actual
+        on ipc3.moneda1 = pp.moneda_cuota_vigente_minima
+       -- and ipc2.moneda2 = s.moneda_simulacion
+       and ipc3.moneda2 = pp.moneda_simulacion
   left join av30_general.exencion dfl
         on dfl.codigo = pef.cod_exencion
        and dfl.exencion_dfl2 = 1
