@@ -214,7 +214,7 @@ select s.id,
        coalesce(cs6.total, ''),
        coalesce(cs7.total, ''),
        coalesce(cs8.total, ''),
-       coalesce(ipc.factor_actualizacion, 1.0) as ipc_hasta_eac
+       coalesce(ipc_vigente.factor_actualizacion, 1.0) as ipc_hasta_eac
   from avaluo30.v_proceso_export s
   join av30_proceso.eac 
         on eac.eac = s.eac
@@ -319,9 +319,6 @@ select s.id,
         on t.id_proceso = s.id 
        and t.cod_comuna = p.cod_comuna
        and t.cod_destino = p.cod_destino
-  left join av30_general.cambio_moneda ipc -- cambio moneda desde eac base a eac
-        on ipc.moneda1 = eab.moneda
-       and ipc.moneda2 = eac.moneda
   left join av30_simulacion.cuota_base cbs
         on cbs.id_proceso = s.id
        and cbs.rol = p.rol
@@ -380,6 +377,9 @@ select s.id,
         on frc.id_proceso = s.id_avaluo
        and frc.rol = p.rol
        and frc.cod_factor = 'RECAM'
+  left join av30_general.cambio_moneda ipc_vigente -- cambio moneda desde eac base a eac
+        on ipc_vigente.moneda1 = eab.moneda
+       and ipc_vigente.moneda2 = eac.moneda
   left join av30_general.cambio_moneda ipc_av_ex_vigente
         on ipc_av_ex_vigente.moneda1 = p.moneda_avaluo_exento_dw
        and ipc_av_ex_vigente.moneda2 = eac.moneda
