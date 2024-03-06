@@ -135,7 +135,7 @@ begin
            coalesce(v.avaluo_exento, 0)      * coalesce(cmdg.factor_actualizacion, 1),
            coalesce(c.cuota_sin_alza_gradual, 0)          * coalesce(cmdg.factor_actualizacion, 1),
            greatest(coalesce(c.cuota_sin_alza_gradual, 0) * coalesce(cmdg.factor_actualizacion, 1),
-                    coalesce(pp.cuota_base_minima, s.cuota_base_minima) * coalesce(ipc_cbm.factor_actualizacion, cmdg.factor_actualizacion, 1)),
+                    coalesce(pp.cuota_base_minima, s.cuota_base_minima) * coalesce(ipc_cbm.factor_actualizacion, 1)),
            
            a.avaluo                          * coalesce(cmdg.factor_actualizacion, 1),
            coalesce(ae.avaluo_exento, 0)     * coalesce(cmdg.factor_actualizacion, 1),
