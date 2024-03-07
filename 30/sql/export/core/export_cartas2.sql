@@ -2,11 +2,10 @@ select concat(
            rol,
            lpad(cast(round(ipc_sim * coalesce(avaluo_terreno, 0)) as char), 15, '0'),
            lpad(cast(round(ipc_sim * (coalesce(avaluo_construccion_patronal, 0) + coalesce(avaluo_construccion_no_patronal, 0))) as char), 15, '0'),
-           lpad(cast(round(ipc_sim * 
-                           case when serie = 'A'
-                               -- TODO: revisar, falta manejar IPC beneficio_casa_patronal!
-                               then least(coalesce(avaluo_construccion_patronal, 0), coalesce(beneficio_casa_patronal, 0))
-                               else coalesce(avaluo_bienes_comunes, 0)
+           lpad(cast(round(case when serie = 'A'
+                               then least(ipc_sim * coalesce(avaluo_construccion_patronal, 0), 
+                                          ipc_bcp * coalesce(beneficio_casa_patronal, 0))
+                               else ipc_sim * coalesce(avaluo_bienes_comunes, 0)
                            end
                           ) as char), 15, '0'),
            lpad(cast(round(ipc_sim * coalesce(avaluo_exento, 0)) as char), 15, '0'),
@@ -30,14 +29,14 @@ select concat(
 select prc.rol,
        eac.serie,
        eac.ano as ano_eac,
-       -- TODO: revisar, falta manejar IPC beneficio_casa_patronal!
-       sco.beneficio_casa_patronal,
+       pp.beneficio_casa_patronal,
        coalesce(dir.direccion, prc.direccion) as direccion,
        prc.ano_vigencia_desde,
        prc.superficie_terreno,
        prc.superficie_construccion,
        prc.volumen_construccion,
-       case when sne.rol is not null and coalesce(prc.tipo_sne, '_') = 'PA' then 2 -- propiedad abandonada
+       case when eac.serie = 'A'                                            then 0
+            when sne.rol is not null and coalesce(prc.tipo_sne, '_') = 'PA' then 2 -- propiedad abandonada
             when sne.rol is not null and coalesce(prc.tipo_sne, '_') = 'PL' then 3 -- pozo lastrero
             when sne.rol is not null                                        then 1 -- SNE
             else                                                                 0 -- no SNE
@@ -61,7 +60,8 @@ select prc.rol,
        cs1.bam_aplica,
        case when dmn.id_param is null then 0 else 1 end as damnificado,
        coalesce(ipc_vig.factor_actualizacion, 1) as ipc_vig,
-       coalesce(ipc_sim.factor_actualizacion, 1) as ipc_sim
+       coalesce(ipc_sim.factor_actualizacion, 1) as ipc_sim,
+       coalesce(ipc_bcp.factor_actualizacion, 1) as ipc_bcp
   from avaluo30.v_ultima_simulacion sco
   left join av30_proceso.param_proceso pp
         on pp.id = sco.id_param_proceso
@@ -118,6 +118,9 @@ select prc.rol,
   left join av30_general.cambio_moneda ipc_cvm -- cambio moneda cuota vig minima a moneda actual
         on ipc_cvm.moneda1 = pp.moneda_cuota_vigente_minima
        and ipc_cvm.moneda2 = coalesce(pp.moneda_simulacion, sav.moneda_simulacion)
+  left join av30_general.cambio_moneda ipc_bcp -- cambio moneda beneficio casa patronal a moneda actual
+        on ipc_bcp.moneda1 = pp.moneda_beneficio_casa_patronal
+       and ipc_bcp.moneda2 = coalesce(pp.moneda_simulacion, sav.moneda_simulacion)
  -- where pre.rol in ('053030033300036', '053030029900029', '053030096500128')
  -- where sco.id = 334
  -- where pre.ano_vigencia_desde < eac.ano -- no futuro
@@ -134,7 +137,8 @@ select par.rol,
        par.superficie_terreno,
        par.superficie_construccion,
        par.volumen_construccion,
-       case when sne.rol is not null and coalesce(prc.tipo_sne, '_') = 'PA' then 2 -- propiedad abandonada
+       case when eac.serie = 'A'                                            then 0
+            when sne.rol is not null and coalesce(prc.tipo_sne, '_') = 'PA' then 2 -- propiedad abandonada
             when sne.rol is not null and coalesce(prc.tipo_sne, '_') = 'PL' then 3 -- pozo lastrero
             when sne.rol is not null                                        then 1 -- SNE
             else                                                                 0 -- no SNE
@@ -142,8 +146,8 @@ select par.rol,
        par.avaluo as avaluo_vigente,
        0 as monto_cuota_vigente,
        ava.avaluo_terreno,
-       0 as avaluo_construccion_patronal,                          -- TODO: revisar, tal vez habria que ver construccion patronal!
-       ava.avaluo_construccion as avaluo_construccion_no_patronal, -- TODO: revisar, tal vez habria que ver construccion no patronal!
+       avl.avaluo_construccion_patronal, 
+       avl.avaluo_construccion_no_patronal,
        ava.avaluo_bienes_comunes,
        ava.avaluo, 
        ave.avaluo_exento,
@@ -151,7 +155,8 @@ select par.rol,
        0 as bam_aplica,
        case when dmn.id_param is null then 0 else 1 end as damnificado,
        coalesce(ipc_vig.factor_actualizacion, 1) as ipc_vig,
-       coalesce(ipc_sim.factor_actualizacion, 1) as ipc_sim
+       coalesce(ipc_sim.factor_actualizacion, 1) as ipc_sim,
+       coalesce(ipc_bcp.factor_actualizacion, 1) as ipc_bcp
   from avaluo30.v_ultima_simulacion sco
   left join av30_proceso.param_proceso pp
         on pp.id = sco.id_param_proceso
@@ -171,6 +176,9 @@ select par.rol,
   join av30_simulacion.predio_avaluo ava
         on ava.id_proceso = sav.id
        and ava.rol = prc.rol
+  left join av30_simulacion.predio_avaluo_lineas avl
+        on avl.id_proceso = sav.id
+       and avl.rol = prc.rol
   left join av30_catastro.direccion dir
         on dir.rol = prc.rol
   left join av30_simulacion.predio_avaluo_exento ave
@@ -192,6 +200,9 @@ select par.rol,
   left join av30_general.cambio_moneda ipc_sim -- cambio moneda desde eac destino a moneda actual
         on ipc_sim.moneda1 = eac.moneda
        and ipc_sim.moneda2 = coalesce(pp.moneda_simulacion, sav.moneda_simulacion)
+  left join av30_general.cambio_moneda ipc_bcp -- cambio moneda beneficio casa patronal a moneda actual
+        on ipc_bcp.moneda1 = pp.moneda_beneficio_casa_patronal
+       and ipc_bcp.moneda2 = coalesce(pp.moneda_simulacion, sav.moneda_simulacion)
  union all
 -- parte 3: bienes comunes
 select prc.rol,
@@ -204,7 +215,8 @@ select prc.rol,
        prc.superficie_terreno,
        prc.superficie_construccion,
        prc.volumen_construccion,
-       case when sne.rol is not null and coalesce(prc.tipo_sne, '_') = 'PA' then 2 -- propiedad abandonada
+       case when eac.serie = 'A'                                            then 0
+            when sne.rol is not null and coalesce(prc.tipo_sne, '_') = 'PA' then 2 -- propiedad abandonada
             when sne.rol is not null and coalesce(prc.tipo_sne, '_') = 'PL' then 3 -- pozo lastrero
             when sne.rol is not null                                        then 1 -- SNE
             else                                                                 0 -- no SNE
@@ -221,7 +233,8 @@ select prc.rol,
        0 as bam_aplica,
        case when dmn.id_param is null then 0 else 1 end as damnificado,
        coalesce(ipc_vig.factor_actualizacion, 1) as ipc_vig,
-       coalesce(ipc_sim.factor_actualizacion, 1) as ipc_sim
+       coalesce(ipc_sim.factor_actualizacion, 1) as ipc_sim,
+       0 as ipc_bcp -- beneficio casa patronal no aplica para bienes comunes
   from avaluo30.v_ultima_simulacion sco
   left join av30_proceso.param_proceso pp
         on pp.id = sco.id_param_proceso
