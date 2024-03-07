@@ -194,9 +194,8 @@ select s.id,
         on dep.codigo = p.cod_destino
   left join av30_general.destino del 
         on del.codigo = l.cod_destino
-  left join av30_param_construccion.clase cls
-        on cls.id_proceso = s.id_avaluo
-       and cls.cod_clase = l.cod_clase
+  left join av30_param_construccion.clase_construccion cls
+        on cls.cod_clase = l.cod_clase
   left join av30_simulacion.predio_factor frc
         on frc.id_proceso = s.id_avaluo
        and frc.rol = p.rol
