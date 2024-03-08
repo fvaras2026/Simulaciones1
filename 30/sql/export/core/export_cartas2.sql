@@ -14,14 +14,23 @@ select concat(
            lpad(cast(round(100 * coalesce(superficie_construccion, 0)) as char), 12, '0'),
            lpad(cast(round(100 * coalesce(volumen_construccion, 0)) as char), 12, '0'),
            rpad(substr(coalesce(direccion, ' '), 1, 40), 40, ' '),
-           lpad(cast(round(ipc_vig *
-                           case when ano_vigencia_desde <= ano_eac then avaluo_vigente else 0 end) as char), 15, '0'),
-           lpad(cast(round(coalesce(monto_cuota_vigente, 0) / 2.0) as char), 13, '0'),
-           case when bam_aplica = 1                      then '4'
-                when afecto = 0 or damnificado = 0       then cast(tipo_sne as char)
-                when serie = 'A' and tipo_sne = 0        then '1'
-                when serie = 'N' and tipo_sne in (1,2,3) then cast(tipo_sne + 5 as char)
-                else                                     cast(tipo_sne as char)
+           lpad(cast(case when ano_vigencia_desde < ano_eac 
+                          then round(ipc_vig * avaluo_vigente) 
+                          else 0
+                     end as char), 15, '0'),
+           lpad(cast(case when ano_vigencia_desde < ano_eac 
+                          then round(coalesce(monto_cuota_vigente, 0) / 2.0) 
+                          else 0
+                     end as char), 13, '0'),
+           case when bam_aplica = 1                       then '4'
+                when afecto = 0 
+                  or damnificado = 0
+                  or round(ipc_sim * avaluo) >= 200000000 then cast(tipo_sne as char)
+                when serie = 'A' 
+                 and tipo_sne = 0                         then '1'
+                when serie = 'N' 
+                 and tipo_sne in (1,2,3)                  then cast(tipo_sne + 5 as char)
+                else                                           cast(tipo_sne as char)
            end
        ) data
   from (
@@ -48,8 +57,14 @@ select prc.rol,
             else 0 
        end as monto_cuota_vigente, 
        ava.avaluo_terreno,
-       avl.avaluo_construccion_patronal, 
-       avl.avaluo_construccion_no_patronal,
+       case when prc.tipo = 'RI' then avl.avaluo_construccion_patronal
+            when prc.tipo = 'RP' then 0
+            else                      0
+       end as avaluo_construccion_patronal, 
+       case when prc.tipo = 'RI' then avl.avaluo_construccion_no_patronal
+            when prc.tipo = 'RP' then ava.avaluo_construccion
+            else                      0
+       end as avaluo_construccion_no_patronal, 
        ava.avaluo_bienes_comunes,
        ava.avaluo, 
        ave.avaluo_exento,
@@ -175,10 +190,10 @@ select par.rol,
        and par.rol_padre = prc.rol
   join av30_simulacion.predio_avaluo ava
         on ava.id_proceso = sav.id
-       and ava.rol = prc.rol
+       and ava.rol = par.rol
   left join av30_simulacion.predio_avaluo_lineas avl
         on avl.id_proceso = sav.id
-       and avl.rol = prc.rol
+       and avl.rol = par.rol
   left join av30_catastro.direccion dir
         on dir.rol = prc.rol
   left join av30_simulacion.predio_avaluo_exento ave
