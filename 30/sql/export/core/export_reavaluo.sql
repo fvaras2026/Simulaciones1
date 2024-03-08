@@ -32,6 +32,7 @@ select prc.cod_comuna,
         on eac.eac = sav.eac
   join av30_catastro.predio prc
         on prc.id_proceso = sco.id_catastro
+       and prc.tipo in ('RI', 'RP')
        -- and prc.ano_vigencia_desde < eac.ano
        -- para filtrar por comuna
        -- and pre.cod_comuna = '01101'
