@@ -2379,3 +2379,33 @@ values('damnificado',
 update av30_proceso.proceso
    set id_param_damnificado = 34
   where id = 353;
+
+-- 08/03/2024
+select s.simulacion,
+       p.rol,
+       round(a.avaluo * coalesce(ipc.factor_actualizacion, 1)) avaluo,
+       c.total cuota1
+  from av30_proceso.proceso s
+  join av30_proceso.eac eac 
+        on eac.eac = s.eac
+  join av30_proceso.param_proceso pp 
+        on pp.id = s.id_param_proceso 
+  join av30_param_predio.damnificado d 
+        on d.id_param = s.id_param_damnificado 
+  join av30_catastro.predio p 
+        on p.id_proceso = s.id_catastro 
+       and p.rol = d.rol
+  left join av30_general.cambio_moneda ipc
+        on ipc.moneda1 = eac.moneda 
+       and ipc.moneda2 = pp.moneda_simulacion 
+  join av30_simulacion.predio_avaluo a
+        on a.id_proceso = s.id_avaluo 
+       and a.rol = p.rol
+       and round(a.avaluo * coalesce(ipc.factor_actualizacion, 1)) < 200000000
+  join av30_simulacion.cuota_semestral c
+        on c.id_proceso = s.id 
+       and c.rol = p.rol
+       and c.cuota = 1
+       and c.total >= pp.cuota_vigente_minima 
+ where s.id in (353, 354)
+ order by 1, 2;
