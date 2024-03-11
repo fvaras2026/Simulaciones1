@@ -198,7 +198,7 @@ select par.rol,
         on dir.rol = prc.rol
   left join av30_simulacion.predio_avaluo_exento ave
         on ave.id_proceso = sav.id
-       and ave.rol = prc.rol
+       and ave.rol = par.rol
   join avaluo20.comuna cmn
         on cmn.cod_comuna = prc.cod_comuna
   left join avaluo20.destino dst
