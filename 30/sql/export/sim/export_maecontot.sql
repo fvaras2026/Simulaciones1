@@ -111,10 +111,14 @@ select p.cod_comuna,
        coalesce(ps.cod_ubicacion, p.cod_ubicacion, ' ') ubicacion,
        coalesce(pef.ano_exencion, ' ') ano_exencion,
        lpad(cast(cast(s.simulacion as unsigned) as char), 2, '0') simulacion,
-       case when coalesce(p.es_sne, 0) = 1 then 'S' else 'N' end es_sne,
+       -- case when coalesce(p.es_sne, 0) = 1 then 'S' else 'N' end es_sne,
+       case when p.tipo_sne = 'PA'  then 'A'
+            when p.tipo_sne = 'PL'  then 'P'
+            when p.tipo_sne = 'SNE' then 'S'
+            else                         'N' 
+       end tipo_sne,
        case when coalesce(pse.afecto_coef_comercial, 0) = 1 then 'S' else 'N' end afecto_coef_comercial,
        case when dfl.codigo is null then 'N' else 'S' end es_dfl2,
-       -- case when (p.ano_vigencia_desde > eac.ano and s.es_simulacion0 = 0) or p.ano_vigencia_desde >= eac.ano then 'S' else 'N' end as vigencia_futura,
        case when (p.ano_vigencia_desde > eac.ano and pp.es_simulacion0 = 0) or p.ano_vigencia_desde >= eac.ano then 'S' else 'N' end as vigencia_futura,
        coalesce(pse.cod_ah, ' ') area_homogenea,
        case when p.tiene_bien_comun = 1 then 'S' else 'N' end tiene_bien_comun,
