@@ -14,7 +14,7 @@ select concat(
 select prc.cod_comuna,
        prc.manzana,
        prc.num_predio,
-       rpad(substr(coalesce(trim(prc.direccion), ' '), 1, 60), 60, ' ') direccion,
+       rpad(substr(coalesce(trim(coalesce(dir.direccion, prc.direccion)), ' '), 1, 60), 60, ' ') direccion,
        coalesce(prc.cod_destino, ' ') destino,
        coalesce(pre.cod_ubicacion, ' ') ubicacion,
        lpad(cast(round(coalesce(ipc.factor_actualizacion, 1) * coalesce(ava.avaluo, 0)) as char), 15, '0') avaluo,
@@ -36,6 +36,8 @@ select prc.cod_comuna,
        -- and prc.ano_vigencia_desde < eac.ano
        -- para filtrar por comuna
        -- and pre.cod_comuna = '01101'
+  left join av30_catastro.direccion dir
+        on dir.rol = prc.rol
   join av30_simulacion.predio pre -- predio anterior (catastro)
         on pre.id_proceso = sav.id
        and pre.rol = prc.rol
