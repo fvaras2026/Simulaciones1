@@ -111,7 +111,7 @@ select s.id,
        coalesce(pp.beneficio_casa_patronal, s.beneficio_casa_patronal) beneficio_casa_patronal,
        e.ano ano_eac,
        coalesce(c.moneda1_nombre, av30_general.nombre_moneda(e.moneda)) moneda_eac,
-       coalesce(c.moneda2_nombre, av30_general.nombre_moneda(s.moneda_simulacion)) moneda_simulacion,
+       coalesce(c.moneda2_nombre, av30_general.nombre_moneda(pp.moneda_simulacion)) moneda_simulacion,
        coalesce(c.factor_actualizacion, 1.000000) ipc_eac_simulacion
   from av30_proceso.proceso s
   left join av30_proceso.param_proceso pp
