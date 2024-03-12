@@ -1,7 +1,3 @@
-delete 
-  from av30_param_suelo.valor_suelo
- where id_proceso = -1;
-
 load data infile 'import/param/suelo/suelo.csv'
 -- load data infile 'import/param/suelo/valor_suelo_uf.csv'
 into table av30_param_suelo.valor_suelo

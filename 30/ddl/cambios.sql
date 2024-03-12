@@ -2381,6 +2381,8 @@ update av30_proceso.proceso
   where id = 353;
 
 -- 08/03/2024
+
+-- damnificados
 select s.simulacion,
        p.rol,
        round(a.avaluo * coalesce(ipc.factor_actualizacion, 1)) avaluo,

@@ -130,6 +130,7 @@ begin
            and camd.moneda2 = case when pp.beneficio_casa_patronal is not null then pp.moneda_beneficio_casa_patronal else s.moneda_construccion end
 
      where s.id = p_id_proceso
+     -- TODO: revisar!!! el group by esta malo, es insuficiente!!!
      group by s.id,
            ps.rol;
 
