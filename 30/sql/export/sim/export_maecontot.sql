@@ -87,9 +87,14 @@ select p.cod_comuna,
        coalesce(cb.cuota_base, 0) as cuota_base,
        case when cs1.bam_aplica = 1 then 3 else 1 end ind_cuota_base, -- falta caso 2 (ficticia)
        case when p.ano_vigencia_desde >= eac.ano
-              or round(round(coalesce(c.total, 0) * coalesce(ipc1.factor_actualizacion, 1)) * coalesce(ipc2.factor_actualizacion, 1)) <= 2734
+              -- or round(round(coalesce(c.total, 0) * coalesce(ipc1.factor_actualizacion, 1)) * coalesce(ipc2.factor_actualizacion, 1)) <= 2734
+              -- TODO: multiplicar c.total por IPC entre moneda_giro_vigente y moneda_simulacion
+              -- TODO: reemplazar 2734 por parametro, actualizado por IPC
+              or coalesce(c.total, 0) <= 2734
             then 0 
-            else round(round(coalesce(c.total, 0) * coalesce(ipc1.factor_actualizacion, 1)) * coalesce(ipc2.factor_actualizacion, 1))
+            -- else round(round(coalesce(c.total, 0) * coalesce(ipc1.factor_actualizacion, 1)) * coalesce(ipc2.factor_actualizacion, 1))
+              -- TODO: multiplicar por IPC entre moneda_giro_vigente y moneda_simulacion
+            else c.total
        end as cuota_vig,
        case when p.ano_vigencia_desde >= eac.ano
            then '0' 
