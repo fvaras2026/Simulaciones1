@@ -1,15 +1,15 @@
-select 'codigo_exencion',
-       'factor_exencion',
-       'descripcion'
+select 'codigo',
+       'nombre',
+       'factor'
  union all
 select *
   from (
 select codigo,
-       factor,
-       nombre
+       nombre,
+       factor
   from av30_general.exencion_lineas
- order by 1
+ order by codigo
 ) t
-  into outfile 'E:/REAV_SNE_2024/param/exencion_lineas.csv' 
+  into outfile 'E:/Reavaluo_SNE_2023/REAV_AGRICOLA_2024/param/exencion_lineas.csv' 
 fields terminated by '|' 
  lines terminated by '\n';

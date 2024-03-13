@@ -1,0 +1,14 @@
+serie|es_futuro|es_afecto_vigente|es_afecto_simulacion|alza_gradual_simulacion|tipo_carta
+N|0|0|0||01
+N|0|1|0||02
+N|1||0||03
+N|0||1|0|04
+N|0||1|1|05
+N|1||1||06
+A|0||0||01
+A|0|0|1|0|02
+A|0|0|1|1|03
+A|0|1|1|0|04
+A|0|1|1|1|05
+A|1||0||06
+A|1||1||07

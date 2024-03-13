@@ -1,0 +1,64 @@
+codigo|nombre|factor
+00|Sin causal(no vigente)|1.00
+01|Predio con deficiencia de accesibilidad|0.80
+19|Corrector por superficie NC - Macrolote con superficie terreno desde 500.000 a 1.000.000 m2 y mayor a 50 veces el rango de superficie mayor definido para el AH|0.15
+20|Corrector por superficie NC - Macrolote con superficie terreno mayor a 1.000.000 m2 y mayor a 50 veces el rango de superficie mayor definido para el AH|0.10
+21|Predio afecto a servidumbre de paso (desde 100% - hasta 75% del predio)|0.10
+22|Predio afecto a servidumbre de paso (menos de 75% - hasta 50% del predio)|0.25
+23|Predio afecto a servidumbre de paso  (menos de 50% - hasta 25%del predio)|0.50
+24|Predio afecto a servidumbre de paso (menos de 25% - hasta 10% del predio)|0.75
+25|Nuevas obras de urbanización según art. 12 letra d), Ley 17.235|1.00
+26|Asimilado a predio con deficiencia de accesibilidad|0.80
+27|Asimilado a predio afecto a servidumbre de paso (mas de 75%)|0.10
+28|Asimilado a predio afecto a servidumbre de paso (mas de 50% a 75%)|0.25
+29|Asimilado a predio afecto a servidumbre de paso (mas de 25% a 50%)|0.50
+30|Asimilado a predio afecto a servidumbre de paso (de 10% a 25%)|0.75
+31|Predio equipamiento subterráneo (en BNUP)|0.50
+32|Asimilado a predio con destino principal habitacional, colindante a basural, definido por IPT|0.30
+33|Asimilado a predio con destino principal habitacional, colindante a cementerio|0.80
+34|Asimilado a predio con destino principal habitacional, colindante a cárcel|0.70
+35|Asimilado a predio con destino principal habitacional, colindante a estadio de fútbol y con categoría de equipamiento deportivo a escala mayor|0.80
+36|Asimilado a predio con destino principal habitacional, colindante a propiedad declarada abandonada por Decreto Municipal|0.80
+37|Asimilado a área verde pública definida en el respectivo IPT y que cumple lo indicado en Art. 2.1.30 OGUC|0.50
+38|Asimilado a área verde privada definida en el respectivo IPT y que cumple lo indicado en Art. 2.1.31 OGUC|0.20
+41|Predio con prohibición de edificación establecida en IPT (desde 100% - hasta 75% del predio)|0.10
+42|Predio con prohibición de edificación establecida en IPT (menos de 75% - hasta 50% del predio)|0.25
+43|Predio con prohibición de edificación establecida en IPT (menos de 50% - hasta 25%del predio)|0.50
+44|Predio con prohibición de edificación establecida en IPT (menos de 25% - hasta 10% del predio)|0.75
+45|Predio con relación frente y fondo mayor o igual a 0,2 y mayor a 0,33|0.90
+46|Asimilado a predio con relación frente y fondo mayor o igual a 0,2 y mayor a 0,33|0.90
+47|Predio con relación frente y fondo menor a 0,33|0.80
+48|Asimilado a predio con relación frente y fondo menor a 0,33|0.80
+49|Predio colindante a cuerpo de agua|1.00
+50|Predio con plusvalía por situación geográfica|1.00
+51|Colindante a basural|0.30
+52|Colindante a cementerio (no parque)|0.80
+53|Colindante a cárcel|0.70
+54|Colindante estadio de fútbol|0.80
+55|Colindante a propiedad abandonada permanentemente desatendida|0.80
+56|Asimilado a predio equipamiento subterráneo en bien nacional de uso público|0.50
+57|Asimilado a predio con prohibición de edificar, establecida en el respectivo IPT (mas de 75%)|0.10
+58|Asimilado a predio con prohibición de edificar, establecida en el respectivo IPT (mas de 50% a 75%)|0.25
+59|Asimilado a predio con prohibición de edificar, establecida en el respectivo IPT (mas de 25% a 50%)|0.50
+60|Asimilado a predio con prohibición de edificar, establecida en el respectivo IPT (de 10% a 25%)|0.75
+61|Ajuste por superficie no centralizado - Saldo Predial|0.50
+62|Ajuste por superficie no centralizado- Macrolote sin urbanización (50-100 HA)|0.30
+63|Ajuste por superficie no centralizado- Macrolote sin urbanización (>100 HA)|0.20
+64|Ajuste por superficie no centralizado- Macrolote fiscal (50-100 HA)(no vigente)|0.15
+65|Ajuste por superficie no centralizado- Macrolote fiscal (>100 HA)(no vigente)|0.10
+66|Asimilado a corrector por superficie no centralizado - Saldo predial declarado en Certificado de Informes Previos otorgado por la DOM respectiva|0.50
+67|Asimilado a corrector por superficie no centralizado - Macrolote con superficie de terreno desde 500.000 a 1.000.000 m2|0.30
+68|Asimilado a corrector por superficie no centralizado - Macrolote con superficie de terreno mayor a  1.000.000 m2|0.20
+69|Asimilado a corrector por superficie NC - Macrolote con superficie terreno desde 500.000 a 1.000.000 m2 y mayor a 50 veces el rango de superficie mayor definido para el AH|0.15
+70|Asimilado a corrector por superficie NC - Macrolote con superficie terreno mayor a 1.000.000 m2 y mayor a 50 veces el rango de superficie mayor definido para el AH|0.10
+71|Area verde en IPT Pública|0.50
+72|Area verde en IPT Privada (no aplica en conjunto armónico)|0.20
+73|Concesiones marítimas en sector de playa|0.50
+74|Corrector asimilado a concesión marítima sector playa|0.50
+81|Fallo del Tribunal Tributario y Aduanero Art 149 del C.T.|1.00
+82|Fallo del Tribunal Tributario y Aduanero Art 150 del C.T.|1.00
+83|Fallo del Tribunal Especial de Alzada Art. 149 C.T.|1.00
+84|Fallo Tribunal Especial de Alzada|1.00
+91|Predio afecto a siniestro o catástrofe|1.00
+92|Asimilado a Predio afecto a siniestro o catástrofe|1.00
+99|Sin causal|1.00

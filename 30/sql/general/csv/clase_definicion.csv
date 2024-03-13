@@ -1,0 +1,29 @@
+cod_clase|descripcion|tipo|unidad
+A|acero|COTR|m2
+B|hormigón armado|COTR|m2
+C|albañilería|COTR|m2
+E|madera|COTR|m2
+EA|estanque de acero|OBCO|m3
+EB|estanque de hormigón armado|OBCO|m3
+F|adobe|COTR|m2
+G|perfiles metálicos|COTR|m2
+GA|acero|GALP|m2
+GB|hormigón armado|GALP|m2
+GC|albañilería|GALP|m2
+GE|madera|GALP|m2
+GF|adobe|GALP|m2
+GL|madera laminada|GALP|m2
+K|paneles prefabricados|COTR|m2
+L|madera laminada|COTR|m2
+M|marquesina|OBCO|m2
+OA|acero|OBCI|m2
+OB|hormigón armado|OBCI|m3
+OE|madera|OBCI|m2
+OP|pavimento|OBCI|m2
+P|pavimento|OBCO|m2
+SA|silo de acero|OBCO|m3
+SB|silo de hormigón armado|OBCO|m3
+TA|techumbre de acero|OBCO|m2
+TE|techumbre de madera|OBCO|m2
+TL|techumbre de madera laminada|OBCO|m2
+W|piscina|OBCO|m3
