@@ -1,0 +1,26 @@
+id|nombre|fecha_creacion|eac|id_ref|activo|descripcion|tipo_moneda_montos|moneda_montos
+1|factor_avaluo_global|2024-02-26 11:44:30|16||1|||
+2|factor_avaluo_global|2024-02-26 11:45:37|17|1|1|||
+3|factor_construccion|2024-02-26 18:32:23|17||1|factores reavaluo SNE 2024: (1.0), 0.9, 0.8, 0.7||
+7|factor_depreciacion|2024-02-27 12:33:05|varios||1|||
+8|factor_depreciacion|2024-02-27 12:40:09|16|7|1|||
+9|factor_depreciacion|2024-02-27 12:40:09|17|7|1|||
+11|valor_construccion|2024-02-27 14:14:34|16||1|valores reav agrícola 2024, moneda 2024/1, factor 0.5 incorporado|$|20241
+12|valor_construccion|2024-02-27 14:14:34|17||1|valores reav SNE 2024, moneda 2022/1|$|20221
+15|factor_distancia_camino|2024-02-27 15:09:58|16||1|||
+16|valor_suelo|2024-02-27 16:20:20|16||1|valores reav agrícola 2024, moneda 2024/1|$|20241
+17|datos_terreno_predio|2024-02-27 17:32:21|17||1|||
+18|datos_terreno_linea|2024-02-27 17:32:33|17||1|||
+19|factor_altura|2024-02-28 09:15:52|17||1|||
+20|factor_superficie|2024-02-28 09:16:53|17||1|||
+21|valor_terreno|2024-02-28 09:18:52|17||1|av30_param_terreno.valores_terreno, factor 0.6 incorporado|$|20221
+22|tasa|2024-02-28 10:43:39|16||1|tasas reavalúo agrícola 2024||20241
+23|tasa|2024-02-28 10:43:39|17||1|tasas reavalúo SNE 2024||20221
+25|bam|2024-02-28 12:15:24|17||1|||
+26|sin_sobretasa|2024-02-28 12:15:36|16||1|valores reav agrícola||
+27|sin_sobretasa|2024-02-28 12:15:36|17||1|valores reav SNE||
+29|sne|2024-02-28 13:45:29|16||1|valores reav agrícola||
+30|sne|2024-02-28 13:45:29|17||1|valores reav SNE||
+32|ubicacion|2024-02-28 13:45:43|17||1|valores reav SNE||
+33|damnificado|2024-03-05 18:57:20|16||1|damnificado por incendios quinta región verano 2024||
+34|damnificado|2024-03-05 18:57:28|17||1|damnificado por incendios quinta región verano 2024||
