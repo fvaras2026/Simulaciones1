@@ -2411,3 +2411,28 @@ select s.simulacion,
        and c.total >= pp.cuota_vigente_minima 
  where s.id in (353, 354)
  order by 1, 2;
+
+ -- 12/03/2024
+
+insert into av30_catastro.cuota (
+       id_proceso,
+       rol,
+       num_cuota,
+       neta,
+       sobretasa,
+       adicional,
+       total)
+select 227,
+       rol,
+       1,
+       round(neta_sem),
+       round(sobretasa_sem),
+       round(adicional_sem),
+       round((coalesce(neta_sem, 0) + coalesce(sobretasa_sem, 0) + coalesce(adicional_sem, 0)))
+  from av30_stage.giro;
+
+ update av30_catastro.cuota c
+  join av30_general.rol_cambio_comuna rcc 
+        on rcc.rol_actual = c.rol
+   set c.rol = rcc.rol_cnp
+ where c.id_proceso = 227;

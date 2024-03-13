@@ -189,7 +189,7 @@ function avaluo30.factor_depreciacion(
 begin
     declare l_factor decimal(5,2);
 
-   select 1 - least(fdp.max_depreciacion / 100, 
+    select 1 - least(fdp.max_depreciacion / 100, 
                      (coalesce(s.ano_depreciacion, e.ano) - coalesce(lic.ano_construccion, 0)) * fdp.depreciacion / 100
                     )
       into l_factor
