@@ -12,7 +12,7 @@ select id_param,
        rol,
        num_linea,
        cod_ah,
-       coalesce(cod_excepcion, ''),
+       coalesce(substr(cod_excepcion, 1, 2), ''), -- en algun momento se leyo fin de linea
        coalesce(factor_excepcion, ''),
        coalesce(factor_guia_terreno, '')
   from av30_param_terreno.datos_terreno_linea
