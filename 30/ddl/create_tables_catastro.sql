@@ -11,42 +11,42 @@ drop table if exists av30_catastro.predio cascade;
 
 -- create tables
 
+-- -----------------------------------------------------------------------------
+-- 1. tabla catastro y tablas hijas
+
+create table av30_catastro.catastro (
+    id mediumint not null auto_increment,
+    fecha_catastro datetime not null,
+    fecha_creacion datetime not null,
+    nombre varchar(100),
+    primary key (id)
+);
+
 create table av30_catastro.bien_comun (
-    id_proceso mediumint not null,
+    id_catastro mediumint not null,
     rol_predio varchar(15) not null,
     rol_bien_comun varchar(15) not null,
     factor_prorrateo decimal(8,6) not null,
-    primary key (id_proceso, rol_predio, rol_bien_comun)
+    primary key (id_catastro, rol_predio, rol_bien_comun)
 );
 
-alter table av30_catastro.bien_comun add index idx_biecmn_predio(id_proceso, rol_predio);
+alter table av30_catastro.bien_comun add index idx_biecmn_predio(id_catastro, rol_predio);
 
+/*
 create table av30_catastro.giro (
-    id_proceso mediumint not null,
+    id_catastro mediumint not null,
     rol varchar(15) not null,        -- rol cnp
 
     avaluo decimal(20,0) not null,
     avaluo_exento decimal(20,0) not null,
     cuota_sin_alza_gradual decimal(20,0),
 
-    primary key (id_proceso, rol)
+    primary key (id_catastro, rol)
 );
-
-create table av30_catastro.cuota (
-    id_proceso mediumint not null,
-    rol varchar(15) not null,        -- rol cnp
-    num_cuota mediumint not null,
-
-    neta decimal(20,0),
-    sobretasa decimal(20,0),
-    adicional decimal(20,0),         -- sobretasa adicional, 0.025%
-    total decimal(20,0),
-
-    primary key (id_proceso, rol, num_cuota)
-);
+*/
 
 create table av30_catastro.linea (
-    id_proceso mediumint not null,
+    id_catastro mediumint not null,
     rol varchar(15) not null,        -- rol cnp
     tipo varchar(5) not null comment 'CO (construccion), TA (terreno agricola), TN (terreno no agricola)',
     num_linea decimal(4,0) not null,
@@ -96,7 +96,7 @@ create table av30_catastro.linea (
 
     avaluo decimal(20,0),
     
-    primary key (id_proceso, rol, tipo, num_linea)
+    primary key (id_catastro, rol, tipo, num_linea)
 );
 
 alter table av30_catastro.linea
@@ -114,10 +114,10 @@ alter table av30_catastro.linea
     add fondo decimal(9,0) as (coalesce(fondo_ext, fondo_calc)),
     add cuoc_frente_fondo decimal(8,3) as (case when tipo in ('TA', 'TN') and fondo > 0 then frente / fondo else 0 end);
 
-alter table av30_catastro.linea add index idx_lin_cmncnp(id_proceso, cod_comuna_cnp);
+alter table av30_catastro.linea add index idx_lin_cmncnp(id_catastro, cod_comuna_cnp);
 
 create table av30_catastro.predio (
-    id_proceso mediumint not null,
+    id_catastro mediumint not null,
     rol varchar(15) not null,        -- rol cnp
     cod_comuna varchar(5) not null,  -- comuna actual
     manzana varchar(5) not null,     -- manzana actual
@@ -174,7 +174,7 @@ create table av30_catastro.predio (
     eliminado decimal(1),
     fecha_eliminacion date,
 
-    primary key (id_proceso, rol)
+    primary key (id_catastro, rol)
 );
 
 /*
@@ -203,48 +203,87 @@ alter table av30_catastro.predio
     add es_sne decimal(1,0) as (case when tipo_sne in ('PA', 'PL', 'SNE') then 1 else 0 end)
 ;
 
-alter table av30_catastro.predio add index idx_prd_cmn(id_proceso, cod_comuna);
-alter table av30_catastro.predio add index idx_prd_mnz(id_proceso, cod_comuna, manzana);
-alter table av30_catastro.predio add index idx_prd_padre(id_proceso, rol_padre);
-alter table av30_catastro.predio add index idx_prd_rolact(id_proceso, rol_actual);
-alter table av30_catastro.predio add index idx_prd_cmncnp(id_proceso, cod_comuna_cnp);
-alter table av30_catastro.predio add index idx_prd_tipcmn(id_proceso, tipo, cod_comuna_cnp);
+alter table av30_catastro.predio add index idx_prd_cmn(id_catastro, cod_comuna);
+alter table av30_catastro.predio add index idx_prd_mnz(id_catastro, cod_comuna, manzana);
+alter table av30_catastro.predio add index idx_prd_padre(id_catastro, rol_padre);
+alter table av30_catastro.predio add index idx_prd_rolact(id_catastro, rol_actual);
+alter table av30_catastro.predio add index idx_prd_cmncnp(id_catastro, cod_comuna_cnp);
+alter table av30_catastro.predio add index idx_prd_tipcmn(id_catastro, tipo, cod_comuna_cnp);
 -- tal vez se pueda eliminar idx_prd_cmncnp, no me queda claro que se este usando
 
 -- necesario para queries que van a eac_base, para obtener el IPC (por ej, calcula_cuota_base)
 alter table av30_catastro.predio add index idx_prd_eab(eac_base);
 
 create table av30_catastro.predio_exencion (
-    id_proceso mediumint not null,
+    id_catastro mediumint not null,
     rol varchar(15) not null,        -- rol cnp
     numero mediumint not null,
     cod_exencion varchar(5),
     ano_exencion decimal(4,0),
     factor_exencion decimal(10,6),
-    primary key (id_proceso, rol, numero)
+    primary key (id_catastro, rol, numero)
 );
 
-alter table av30_catastro.predio_exencion add index idx_pex(id_proceso, rol);
+alter table av30_catastro.predio_exencion add index idx_pex(id_catastro, rol);
+
+-- -----------------------------------------------------------------------------
+-- 2. tabla catastro_ajustado y tablas hijas
+
+create table av30_catastro.catastro_ajustado (
+    id mediumint not null auto_increment,
+    id_catastro mediumint not null,
+    fecha_creacion datetime not null,
+    moneda_ajuste decimal(5,0) not null, -- semestre moneda utilizada para ajuste
+    nombre varchar(100),
+    primary key (id)
+);
 
 -- datos de catastro llevados a moneda EAC de procesamiento
 -- (ojo, lo que esta cargado en tabla giro viene desde el DW, (tal vez no, eso es solo para cuota?)
 --  revisar situacion en casos con avaluo exento en diferentes monedas)
-create table av30_catastro.predio_avaluo_ajust (
-    id_proceso mediumint not null,
+-- create table av30_catastro.predio_avaluo_ajust (
+create table av30_catastro.predio_avaluo (
+    id_catastro mediumint not null,
     rol varchar(15) not null, -- rol cnp
     avaluo_terreno decimal(20,0) not null,
     avaluo_construccion decimal(20,0) not null,
     avaluo decimal(20,0),
     avaluo_exento decimal(20,0),
-    primary key (id_proceso, rol)
+    primary key (id_catastro, rol)
 );
 
 create table av30_catastro.cuota_sag (
-    id_proceso mediumint not null,
+    id_catastro mediumint not null,
     rol varchar(15) not null, -- rol cnp
     cuota_sin_alza_gradual decimal(20,0),
-    primary key (id_proceso, rol)
+    primary key (id_catastro, rol)
 );
+
+-- -----------------------------------------------------------------------------
+-- 3. tabla catastro_cuotas y tablas hijas
+
+create table av30_catastro.catastro_cuotas (
+    id mediumint not null auto_increment,
+    id_catastro mediumint not null,
+    fecha_creacion datetime not null,
+    moneda_cuotas decimal(5,0) not null, -- semestre moneda utilizada para cuotas
+    nombre varchar(100),
+    primary key (id)
+);
+
+create table av30_catastro.cuota (
+    id_catastro_cuotas mediumint not null,
+    rol varchar(15) not null,        -- rol cnp
+    num_cuota mediumint not null,
+    neta decimal(20,0),
+    sobretasa decimal(20,0),
+    adicional decimal(20,0),         -- sobretasa adicional, 0.025%
+    total decimal(20,0),
+    primary key (id_catastro, rol, num_cuota)
+);
+
+-- -----------------------------------------------------------------------------
+-- 4. otras tablas, no dependen del catastro
 
 create table av30_catastro.direccion (
     rol varchar(15) not null, -- rol cnp
