@@ -200,7 +200,14 @@ alter table av30_catastro.predio
     add rut_propietario_num varchar(20) as (left(rut_propietario, length(rut_propietario) - 2)),
     add rut_propietario_dv varchar(1) as (case when trim(rut_propietario) = '-' then ' ' else right(rut_propietario, 1) end),
     add superficie_agregada decimal(12,2) as (coalesce(superficie_partes, superficie_terreno, superficie)),
-    add es_sne decimal(1,0) as (case when tipo_sne in ('PA', 'PL', 'SNE') then 1 else 0 end)
+    add es_sne decimal(1,0) as (case when tipo_sne in ('PA', 'PL', 'SNE') then 1 else 0 end),
+    add tipo_sne_carta decimal(1) as (
+        case coalesce(tipo_sne, '_')
+             when 'SNE' then 1
+             when 'PA'  then 2
+             when 'PL'  then 3
+             else            0
+        end)
 ;
 
 alter table av30_catastro.predio add index idx_prd_cmn(id_catastro, cod_comuna);
@@ -242,22 +249,29 @@ create table av30_catastro.catastro_ajustado (
 -- (ojo, lo que esta cargado en tabla giro viene desde el DW, (tal vez no, eso es solo para cuota?)
 --  revisar situacion en casos con avaluo exento en diferentes monedas)
 -- create table av30_catastro.predio_avaluo_ajust (
-create table av30_catastro.predio_avaluo (
-    id_catastro mediumint not null,
+create table av30_catastro.predio_ajustado (
+    id_catastro_ajustado mediumint not null,
     rol varchar(15) not null, -- rol cnp
     avaluo_terreno decimal(20,0) not null,
     avaluo_construccion decimal(20,0) not null,
     avaluo decimal(20,0),
     avaluo_exento decimal(20,0),
+    cuota_sin_alza_gradual decimal(20,0),
     primary key (id_catastro, rol)
 );
 
+/*
+-- esta tabla se integra a predio_ajustado,
+-- el insert que la puebla tiene que usar un select from select,
+-- para calcular los avaluos en el select internos, 
+-- y cuota sin alza gradual en el select externo
 create table av30_catastro.cuota_sag (
-    id_catastro mediumint not null,
+    id_catastro_ajustado mediumint not null,
     rol varchar(15) not null, -- rol cnp
     cuota_sin_alza_gradual decimal(20,0),
     primary key (id_catastro, rol)
 );
+*/
 
 -- -----------------------------------------------------------------------------
 -- 3. tabla catastro_cuotas y tablas hijas

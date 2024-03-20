@@ -64,6 +64,7 @@ begin
            -- param predio
            id_param_dfl2,
            id_param_sne,
+           id_param_tipo_sne_carta,
            id_param_ubicacion,
            -- param giro
            id_param_tasa,
@@ -104,6 +105,7 @@ begin
            -- param predio
            coalesce(dfl.id_ref, dfl.id),
            coalesce(sne.id_ref, sne.id),
+           coalesce(tsc.id_ref, tsc.id),
            coalesce(ubi.id_ref, ubi.id),
            -- param giro
            coalesce(tas.id_ref, tas.id),
@@ -188,6 +190,10 @@ begin
             on sne.nombre = 'sne' 
            and sne.eac = s.eac 
            and sne.activo = 1
+      left join av30_proceso.param_compuesto tsc
+            on tsc.nombre = 'tipo_sne_carta' 
+           and tsc.eac = s.eac 
+           and tsc.activo = 1
       left join av30_proceso.param_compuesto ubi
             on ubi.nombre = 'ubicacion' 
            and ubi.eac = s.eac 

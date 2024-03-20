@@ -158,6 +158,7 @@ create table av30_proceso.proceso (
     id_param_damnificado mediumint,                -- predios damnificados
     id_param_dfl2 mediumint,                       -- predios DFL/2
     id_param_sne mediumint,                        -- predios SNE
+    id_param_tipo_sne_carta mediumint,             -- modificacion tipo SNE carta
     id_param_ubicacion mediumint,                  -- cambios de ubicacion en predios
 
     -- parametros giro
