@@ -4,6 +4,7 @@ select 'id_proceso',
        'rol_cnp',
        'eac_base',
        'tipo_predio',
+       'ano_vigencia_desde',
        'vigencia_futura',
        'tiene_bien_comun',
        'tipo',
@@ -26,6 +27,7 @@ select 'id_proceso',
        'cod_clase',
        'clase',
        'calidad',
+       'superficie_predio',
        'superficie',
        'numero_piso',
        'factor_superficie_anterior',
@@ -66,6 +68,13 @@ select 'id_proceso',
        'avaluo_anterior',
        'valor_unitario',
        'avaluo',
+       -- datos predio
+       'avaluo_predio_anterior',
+       'avaluo_predio',
+       'cuota_anterior',
+       'cuota_comparacion',
+       'cuota_sin_alza_gradual',
+       'cuota1',
        'ipc_hasta_eac'
  union all
 select s.id,
@@ -74,6 +83,7 @@ select s.id,
        p.rol as rol_cnp,
        p.eac_base,
        p.tipo,
+       p.ano_vigencia_desde,
        case when p.ano_vigencia_desde < eac.ano then 0 else 1 end vigencia_futura,
        coalesce(p.tiene_bien_comun, ''),
        l.tipo,
@@ -97,6 +107,7 @@ select s.id,
        coalesce(l.cod_clase, ''),
        coalesce(cls.descripcion, '') as clase,
        coalesce(l.calidad, ''),
+       coalesce(p.superficie, ''),
        coalesce(a.superficie, l.superficie, ''),
        coalesce(l.numero_piso, ''),
        coalesce(l.factor_superficie, ''),
@@ -140,6 +151,13 @@ select s.id,
        coalesce(l.avaluo, '') as avaluo_anterior,
        coalesce(a.valor_unitario, '') as valor_unitario,
        coalesce(a.avaluo, '') as avaluo,
+       -- datos predio
+       case when p.ano_vigencia_desde <= eac.ano then coalesce(p.avaluo, 0) else 0 end as avaluo_predio_anterior,
+       pa.avaluo as avaluo_predio,
+       coalesce(case when coalesce(cs1.es_futuro, 0) = 0 then c01.total else 0 end, '') cuota_anterior,
+       coalesce(case when coalesce(cs1.es_futuro, 0) = 0 then cbs.cuota_comparacion else 0 end, '') cuota_comparacion,
+       coalesce(case when coalesce(cs1.es_futuro, 0) = 0 then sag.cuota_semestral else 0 end, '') cuota_sin_alza_gradual,
+       coalesce(cs1.total, '') cuota1,
        coalesce(ipc.factor_actualizacion, 1.0) as ipc_hasta_eac
   from avaluo30.v_proceso_export s
   join av30_proceso.eac eac 
@@ -161,13 +179,14 @@ select s.id,
        and ls.rol = l.rol 
        and ls.tipo = l.tipo 
        and ls.num_linea = l.num_linea
+  left join av30_simulacion.predio_avaluo pa
+        on pa.id_proceso = s.id_avaluo
+       and pa.rol = l.rol 
   left join av30_simulacion.linea_avaluo a 
         on a.id_proceso = s.id_avaluo
        and a.rol = l.rol 
        and a.tipo = l.tipo 
        and a.num_linea = l.num_linea
-  -- join avaluo20.eac eas -- eac simulado
-  --       on eas.eac = lin.eac_base
   left join av30_simulacion.linea_construccion lc
         on l.tipo_construccion = 1 
        and lc.id_proceso = s.id_avaluo
@@ -178,6 +197,22 @@ select s.id,
        and lt.id_proceso = s.id_avaluo
        and lt.rol = l.rol
        and lt.num_linea = l.num_linea
+  left join av30_simulacion.cuota_base cbs
+        on cbs.id_proceso = s.id
+       and cbs.rol = p.rol
+  left join av30_simulacion.cuota_sag sag
+        on sag.id_proceso = s.id
+       and sag.rol = p.rol
+  left join av30_simulacion.cuota_semestral cs1
+        on cs1.id_proceso = s.id
+       and cs1.rol = p.rol
+       and cs1.cuota = 1
+       and coalesce(cs1.es_futuro, 0) = 0
+  left join av30_catastro.cuota c01
+        on c01.id_proceso = s.id_catastro
+       and c01.rol = p.rol
+       and c01.num_cuota = 1
+       and coalesce(cs1.es_futuro, 0) = 0
   left join av30_general.comuna cmn 
         on cmn.codigo = p.cod_comuna
   left join av30_general.direccion_regional dre
@@ -186,10 +221,6 @@ select s.id,
         on cec.codigo = case when l.cod_excepcion = '00' then ' ' else l.cod_excepcion end
   left join av30_general.caso_excepcional cex 
         on cex.codigo = ls.cod_excepcion  
-  -- left join av30_param_terreno.area_homogenea aho -- deberia ser el area homogenea del catastro!
-  --       on aho.id_proceso = s.id_avaluo
-  --      and aho.cod_comuna = p.cod_comuna 
-  --      and aho.cod_ah = coalesce(ls.cod_ah, l.cod_ah)
   left join av30_general.destino dep 
         on dep.codigo = p.cod_destino
   left join av30_general.destino del 
@@ -204,15 +235,6 @@ select s.id,
   left join av30_general.exencion e
         on e.codigo = l.cod_exencion
        and (e.exencion_dfl2 = 0 or p.cod_destino = 'H') -- descarta exenciones dfl2 para predios no habitacionales 
-/*
-  left join avaluo20.cambio_moneda cma -- cambio moneda anterior
-        on cma.moneda1 = eaa.moneda
-       and cma.moneda2 = pro.moneda
-  left join avaluo20.cambio_moneda cms -- cambio moneda simulado
-        -- on cms.moneda1 = eas.moneda
-        on cms.moneda1 = eac.moneda
-       and cms.moneda2 = pro.moneda
-*/
   left join av30_general.cambio_moneda ipc -- cambio moneda desde eac base a eac
         on ipc.moneda1 = eab.moneda
        and ipc.moneda2 = eac.moneda

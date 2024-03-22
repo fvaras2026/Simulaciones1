@@ -70,6 +70,7 @@ begin
            num_lineas_terreno,
            num_lineas_construccion,
            sector,
+           cod_clase,
            cod_excepcion,
            factor_ah,
            factor_altura,
@@ -87,6 +88,7 @@ begin
            t.cnt,
            c.cnt,
            t.sector,
+           t.cod_clase,
            t.cod_excepcion,
            t.factor_ah,
            t.factor_altura,
@@ -112,7 +114,8 @@ begin
                   max(lt.factor_guia_terreno) factor_guia_terreno,
                   max(lt.factor_rebaja_camino) factor_rebaja_camino,
                   max(lt.factor_superficie) factor_superficie,
-                  min(lt.sector) sector
+                  min(lt.sector) sector,
+                  min(lt.cod_clase) cod_clase
              from av30_catastro.predio pt
              join av30_catastro.linea lt
                    on lt.id_proceso = pt.id_proceso
