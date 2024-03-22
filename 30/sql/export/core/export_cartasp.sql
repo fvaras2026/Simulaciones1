@@ -1,17 +1,17 @@
 select concat(
            lpad(cast(row_number() over (order by prc.rol_actual) as char), 8, '0'),
            coalesce(car.tipo_carta, '00'),
-           case when trim(coalesce(prc.propietario, '')) = '' or trim(coalesce(prc.propietario, '')) like '---%---'
+           case when trim(coalesce(pro.propietario, prc.propietario, '')) = '' or trim(coalesce(pro.propietario, prc.propietario, '')) like '---%---'
                then rpad('NO REGISTRADO', 40, ' ')
-               else rpad(substr(coalesce(prc.propietario, ' '), 1, 40), 40, ' ')
+               else rpad(substr(coalesce(pro.propietario, prc.propietario, ' '), 1, 40), 40, ' ')
            end,
            rpad(substr(case when trim(coalesce(prc.direccion_postal, '')) = '' 
-                            then coalesce(prc.direccion, '') 
+                            then coalesce(dir.direccion, prc.direccion, '') 
                             else prc.direccion_postal end, 1, 50), 50, ' '),           -- direccion postal,
            rpad(substr(coalesce(cmp.nombre, cmn.nombre, ' '), 1, 25), 25, ' '),
            prc.rol_actual,
-           lpad(coalesce(prc.cod_comuna_postal, '0'), 5, '0'),
-           rpad(substr(coalesce(prc.direccion, ' '), 1, 40), 40, ' '), -- TODO: falta concatenar poblacion!
+           lpad(coalesce(cmp.codigo, prc.cod_comuna, '0'), 5, '0'),
+           rpad(substr(coalesce(dir.direccion, prc.direccion, ' '), 1, 40), 40, ' '), -- TODO: falta concatenar poblacion!
            prc.rol_actual,
            rpad(substr(cmn.nombre, 1, 25), 25, ' '),
            rpad(substr(coalesce(dst.nombre, ' '), 1, 32), 32, ' '),
@@ -26,10 +26,10 @@ select concat(
                 else ''
            end,
            case when eac.serie = 'A'
-                then lpad(cast(least(coalesce(cam.factor_actualizacion, 1) * 
-                                     coalesce(avl.avaluo_construccion_patronal, 0), 
-                                     coalesce(ipc_bcp.factor_actualizacion, 1) * 
-                                     coalesce(pp.beneficio_casa_patronal, 0))
+                then lpad(cast(round(least(coalesce(cam.factor_actualizacion, 1) * 
+                                           coalesce(avl.avaluo_construccion_patronal, 0), 
+                                           coalesce(ipc_bcp.factor_actualizacion, 1) * 
+                                           coalesce(pp.beneficio_casa_patronal, 0)))
                                as char), 15, '0')
                 else ''
            end,
@@ -42,138 +42,138 @@ select concat(
            lpad(cast(coalesce(round(sag.cuota_semestral / 2.0), 0) as char), 12, '0'),
            lpad(cast(coalesce(round(cs1.total_sin_beneficios / 2.0), 0) as char), 12, '0'),
            -- periodo 1
-           case when coalesce(cs1.total, 0) > 0 and prc.ano_vigencia_desde < eac.ano
+           case when coalesce(cs1.total, 0) > 0
                 then lpad(cast(round(cs1.neta / 2.0) as char), 12, '0')
                 else lpad('0', 12, '0')
            end, 
-           case when coalesce(cs1.total, 0) > 0 and prc.ano_vigencia_desde < eac.ano
+           case when coalesce(cs1.total, 0) > 0
                 then lpad(cast(round(cs1.adicional / 2.0) as char), 12, '0')
                 else lpad('0', 12, '0')
            end, 
-           case when coalesce(cs1.total, 0) > 0 and prc.ano_vigencia_desde < eac.ano
+           case when coalesce(cs1.total, 0) > 0
                 then lpad(cast(round(cs1.sobretasa / 2.0) as char), 12, '0')
                 else lpad('0', 12, '0')
            end, 
-           case when coalesce(cs1.total, 0) > 0 and prc.ano_vigencia_desde < eac.ano
+           case when coalesce(cs1.total, 0) > 0
                 then lpad(cast(round(cs1.total / 2.0) as char), 12, '0')
                 else lpad('0', 12, '0')
            end, 
            -- periodo 2
-           case when coalesce(cs2.total, 0) > 0 and prc.ano_vigencia_desde < eac.ano and cs1.alza_gradual_aplica = 1
+           case when coalesce(cs2.total, 0) > 0 and cs1.alza_gradual_aplica = 1
                 then lpad(cast(round(cs2.neta / 2.0) as char), 12, '0')
                 else lpad('0', 12, '0')
            end, 
-           case when coalesce(cs2.total, 0) > 0 and prc.ano_vigencia_desde < eac.ano and cs1.alza_gradual_aplica = 1
+           case when coalesce(cs2.total, 0) > 0 and cs1.alza_gradual_aplica = 1
                 then lpad(cast(round(cs2.adicional / 2.0) as char), 12, '0')
                 else lpad('0', 12, '0')
            end, 
-           case when coalesce(cs2.total, 0) > 0 and prc.ano_vigencia_desde < eac.ano and cs1.alza_gradual_aplica = 1
+           case when coalesce(cs2.total, 0) > 0 and cs1.alza_gradual_aplica = 1
                 then lpad(cast(round(cs2.sobretasa / 2.0) as char), 12, '0')
                 else lpad('0', 12, '0')
            end, 
-           case when coalesce(cs2.total, 0) and prc.ano_vigencia_desde < eac.ano and cs1.alza_gradual_aplica = 1
+           case when coalesce(cs2.total, 0) > 0 and cs1.alza_gradual_aplica = 1
                 then lpad(cast(round(cs2.total / 2.0) as char), 12, '0')
                 else lpad('0', 12, '0')
            end, 
            -- periodo 3
-           case when coalesce(cs3.total, 0) > 0 and prc.ano_vigencia_desde < eac.ano and cs1.alza_gradual_aplica = 1
+           case when coalesce(cs3.total, 0) > 0 and cs1.alza_gradual_aplica = 1
                 then lpad(cast(round(cs3.neta / 2.0) as char), 12, '0')
                 else lpad('0', 12, '0')
            end, 
-           case when coalesce(cs3.total, 0) > 0 and prc.ano_vigencia_desde < eac.ano and cs1.alza_gradual_aplica = 1
+           case when coalesce(cs3.total, 0) > 0 and cs1.alza_gradual_aplica = 1
                 then lpad(cast(round(cs3.adicional / 2.0) as char), 12, '0')
                 else lpad('0', 12, '0')
            end, 
-           case when coalesce(cs3.total, 0) > 0 and prc.ano_vigencia_desde < eac.ano and cs1.alza_gradual_aplica = 1
+           case when coalesce(cs3.total, 0) > 0 and cs1.alza_gradual_aplica = 1
                 then lpad(cast(round(cs3.sobretasa / 2.0) as char), 12, '0')
                 else lpad('0', 12, '0')
            end, 
-           case when coalesce(cs3.total, 0) > 0 and prc.ano_vigencia_desde < eac.ano and cs1.alza_gradual_aplica = 1
+           case when coalesce(cs3.total, 0) > 0 and cs1.alza_gradual_aplica = 1
                 then lpad(cast(round(cs3.total / 2.0) as char), 12, '0')
                 else lpad('0', 12, '0')
            end, 
            -- periodo 4
-           case when coalesce(cs4.total, 0) > 0 and prc.ano_vigencia_desde < eac.ano and cs1.alza_gradual_aplica = 1
+           case when coalesce(cs4.total, 0) > 0 and cs1.alza_gradual_aplica = 1
                 then lpad(cast(round(cs4.neta / 2.0) as char), 12, '0')
                 else lpad('0', 12, '0')
            end, 
-           case when coalesce(cs4.total, 0) > 0 and prc.ano_vigencia_desde < eac.ano and cs1.alza_gradual_aplica = 1
+           case when coalesce(cs4.total, 0) > 0 and cs1.alza_gradual_aplica = 1
                 then lpad(cast(round(cs4.adicional / 2.0) as char), 12, '0')
                 else lpad('0', 12, '0')
            end, 
-           case when coalesce(cs4.total, 0) > 0 and prc.ano_vigencia_desde < eac.ano and cs1.alza_gradual_aplica = 1
+           case when coalesce(cs4.total, 0) > 0 and cs1.alza_gradual_aplica = 1
                 then lpad(cast(round(cs4.sobretasa / 2.0) as char), 12, '0')
                 else lpad('0', 12, '0')
            end, 
-           case when coalesce(cs4.total, 0) > 0 and prc.ano_vigencia_desde < eac.ano and cs1.alza_gradual_aplica = 1
+           case when coalesce(cs4.total, 0) > 0 and cs1.alza_gradual_aplica = 1
                 then lpad(cast(round(cs4.total / 2.0) as char), 12, '0')
                 else lpad('0', 12, '0')
            end, 
            -- periodo 5
-           case when coalesce(cs5.total, 0) > 0 and prc.ano_vigencia_desde < eac.ano and cs1.alza_gradual_aplica = 1
+           case when coalesce(cs5.total, 0) > 0 and cs1.alza_gradual_aplica = 1
                 then lpad(cast(round(cs5.neta / 2.0) as char), 12, '0')
                 else lpad('0', 12, '0')
            end, 
-           case when coalesce(cs5.total, 0) > 0 and prc.ano_vigencia_desde < eac.ano and cs1.alza_gradual_aplica = 1
+           case when coalesce(cs5.total, 0) > 0 and cs1.alza_gradual_aplica = 1
                 then lpad(cast(round(cs5.adicional / 2.0) as char), 12, '0')
                 else lpad('0', 12, '0')
            end, 
-           case when coalesce(cs5.total, 0) > 0 and prc.ano_vigencia_desde < eac.ano and cs1.alza_gradual_aplica = 1
+           case when coalesce(cs5.total, 0) > 0 and cs1.alza_gradual_aplica = 1
                 then lpad(cast(round(cs5.sobretasa / 2.0) as char), 12, '0')
                 else lpad('0', 12, '0')
            end, 
-           case when coalesce(cs5.total, 0) > 0 and prc.ano_vigencia_desde < eac.ano and cs1.alza_gradual_aplica = 1
+           case when coalesce(cs5.total, 0) > 0 and cs1.alza_gradual_aplica = 1
                 then lpad(cast(round(cs5.total / 2.0) as char), 12, '0')
                 else lpad('0', 12, '0')
            end, 
            -- periodo 6
-           case when coalesce(cs6.total, 0) > 0 and prc.ano_vigencia_desde < eac.ano and cs1.alza_gradual_aplica = 1
+           case when coalesce(cs6.total, 0) > 0 and cs1.alza_gradual_aplica = 1
                 then lpad(cast(round(cs6.neta / 2.0) as char), 12, '0')
                 else lpad('0', 12, '0')
            end, 
-           case when coalesce(cs6.total, 0) > 0 and prc.ano_vigencia_desde < eac.ano and cs1.alza_gradual_aplica = 1
+           case when coalesce(cs6.total, 0) > 0 and cs1.alza_gradual_aplica = 1
                 then lpad(cast(round(cs6.adicional / 2.0) as char), 12, '0')
                 else lpad('0', 12, '0')
            end, 
-           case when coalesce(cs6.total, 0) > 0 and prc.ano_vigencia_desde < eac.ano and cs1.alza_gradual_aplica = 1
+           case when coalesce(cs6.total, 0) > 0 and cs1.alza_gradual_aplica = 1
                 then lpad(cast(round(cs6.sobretasa / 2.0) as char), 12, '0')
                 else lpad('0', 12, '0')
            end, 
-           case when coalesce(cs6.total, 0) > 0 and prc.ano_vigencia_desde < eac.ano and cs1.alza_gradual_aplica = 1
+           case when coalesce(cs6.total, 0) > 0 and cs1.alza_gradual_aplica = 1
                 then lpad(cast(round(cs6.total / 2.0) as char), 12, '0')
                 else lpad('0', 12, '0')
            end, 
            -- periodo 7
-           case when coalesce(cs7.total, 0) > 0 and prc.ano_vigencia_desde < eac.ano and cs1.alza_gradual_aplica = 1
+           case when coalesce(cs7.total, 0) > 0 and cs1.alza_gradual_aplica = 1
                 then lpad(cast(round(cs7.neta / 2.0) as char), 12, '0')
                 else lpad('0', 12, '0')
            end, 
-           case when coalesce(cs7.total, 0) > 0 and prc.ano_vigencia_desde < eac.ano and cs1.alza_gradual_aplica = 1
+           case when coalesce(cs7.total, 0) > 0 and cs1.alza_gradual_aplica = 1
                 then lpad(cast(round(cs7.adicional / 2.0) as char), 12, '0')
                 else lpad('0', 12, '0')
            end, 
-           case when coalesce(cs7.total, 0) > 0 and prc.ano_vigencia_desde < eac.ano and cs1.alza_gradual_aplica = 1
+           case when coalesce(cs7.total, 0) > 0 and cs1.alza_gradual_aplica = 1
                 then lpad(cast(round(cs7.sobretasa / 2.0) as char), 12, '0')
                 else lpad('0', 12, '0')
            end, 
-           case when coalesce(cs7.total, 0) > 0 and prc.ano_vigencia_desde < eac.ano and cs1.alza_gradual_aplica = 1
+           case when coalesce(cs7.total, 0) > 0 and cs1.alza_gradual_aplica = 1
                 then lpad(cast(round(cs7.total / 2.0) as char), 12, '0')
                 else lpad('0', 12, '0')
            end, 
            -- periodo 8
-           case when coalesce(cs8.total, 0) > 0 and prc.ano_vigencia_desde < eac.ano and cs1.alza_gradual_aplica = 1
+           case when coalesce(cs8.total, 0) > 0 and cs1.alza_gradual_aplica = 1
                 then lpad(cast(round(cs8.neta / 2.0) as char), 12, '0')
                 else lpad('0', 12, '0')
            end, 
-           case when coalesce(cs8.total, 0) > 0 and prc.ano_vigencia_desde < eac.ano and cs1.alza_gradual_aplica = 1
+           case when coalesce(cs8.total, 0) > 0 and cs1.alza_gradual_aplica = 1
                 then lpad(cast(round(cs8.adicional / 2.0) as char), 12, '0')
                 else lpad('0', 12, '0')
            end, 
-           case when coalesce(cs8.total, 0) > 0 and prc.ano_vigencia_desde < eac.ano and cs1.alza_gradual_aplica = 1
+           case when coalesce(cs8.total, 0) > 0 and cs1.alza_gradual_aplica = 1
                 then lpad(cast(round(cs8.sobretasa / 2.0) as char), 12, '0')
                 else lpad('0', 12, '0')
            end, 
-           case when coalesce(cs8.total, 0) > 0 and prc.ano_vigencia_desde < eac.ano and cs1.alza_gradual_aplica = 1
+           case when coalesce(cs8.total, 0) > 0 and cs1.alza_gradual_aplica = 1
                 then lpad(cast(round(cs8.total / 2.0) as char), 12, '0')
                 else lpad('0', 12, '0')
            end, 
@@ -255,6 +255,10 @@ select concat(
   left join av30_param_predio.tipo_sne_carta tsc
         on tsc.id_param = sco.id_param_tipo_sne_carta
        and tsc.rol = pre.rol
+  left join av30_catastro.direccion dir
+        on dir.rol = prc.rol
+  left join av30_catastro.propietario pro
+        on pro.rol = prc.rol
   left join av30_general.cambio_moneda cam -- cambio moneda desde eac destino a moneda actual
         on cam.moneda1 = eac.moneda
        and cam.moneda2 = pp.moneda_simulacion
