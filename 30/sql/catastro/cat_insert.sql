@@ -2,9 +2,118 @@ use avaluo30;
 
 delimiter ;
 drop procedure if exists cat_insert;
-drop procedure if exists cat_insert_param;
 
 delimiter //
+
+-- ej uso: call cat_insert('17', date'2023-12-02', 'catastro SNE 2023/12/02');
+
+create 
+-- definer = jnavarro 
+procedure cat_insert(
+    p_eac varchar(10),
+    p_fecha_catastro datetime,
+    p_nombre varchar(100)
+) modifies sql data
+begin
+    declare l_id_catastro int;
+    declare l_cod_comuna varchar(5);
+    declare l_done int default false;
+    declare l_cur_comuna cursor for
+     select codigo
+       from av30_general.comuna
+      order by codigo;
+    declare continue handler for not found set l_done = true;
+
+    insert into av30_catastro.catastro (
+           fecha_catastro,
+           fecha_creacion,
+           eac,
+           nombre)
+    values(p_fecha_catastro,
+           sysdate(),
+           p_eac,
+           p_nombre);
+
+    set l_id_catastro = last_insert_id();
+
+    start transaction;
+    call inicia_tarea(l_id_catastro, '0', 'cat_insert');
+    commit;
+
+    start transaction;
+    call cat_ins_predios_pais(l_id_catastro);
+    commit;
+
+    open l_cur_comuna;
+    comuna_loop: loop        
+        fetch l_cur_comuna into l_cod_comuna;
+        if l_done then
+            leave comuna_loop;
+        end if;
+
+        if not comuna_por_procesar(l_cod_comuna) then
+            iterate comuna_loop;
+        end if;
+
+        if tarea_cerrada(l_id_catastro, l_cod_comuna, 'cat_insert, insert comuna') then
+            iterate comuna_loop;
+        end if;
+
+        start transaction;
+        call inicia_tarea(l_id_catastro, l_cod_comuna, 'cat_insert, insert comuna');
+
+        call cat_ins_bienes_comunes(l_id_catastro, l_cod_comuna);
+        call cat_ins_lineas(l_id_catastro, l_cod_comuna);
+
+        call cierra_tarea(l_id_catastro, l_cod_comuna, 'cat_insert, insert comuna');
+        commit;
+    end loop;
+    close l_cur_comuna;
+
+    start transaction;
+    -- call cat_corrige_superficie_lineas(l_id_catastro);
+    call completa_superficie_predios(l_id_catastro);
+    commit;
+
+    set l_done := false;
+    open l_cur_comuna;
+    comuna_loop_2: loop
+        fetch l_cur_comuna into l_cod_comuna;
+        if l_done then
+            leave comuna_loop_2;
+        end if;
+
+        if not comuna_por_procesar(l_cod_comuna) then
+            iterate comuna_loop_2;
+        end if;
+
+        if tarea_cerrada(l_id_catastro, l_cod_comuna, 'cat_insert, update comuna') then
+            iterate comuna_loop_2;
+        end if;
+
+        start transaction;
+        call inicia_tarea(l_id_catastro, l_cod_comuna, 'cat_insert, update comuna');
+
+        call registra_superficie_terreno(     l_id_catastro, l_cod_comuna);
+        call registra_superficie_construccion(l_id_catastro, l_cod_comuna);
+        call registra_partes(                 l_id_catastro, l_cod_comuna);
+
+        -- registro de informacion para reportes (no usada en calculos)
+        -- call registra_factores_predios(     l_id_catastro, l_cod_comuna);
+        -- call registra_destino_predio_lineas(l_id_catastro, l_cod_comuna);
+        -- call registra_ah_predios(           l_id_catastro, l_cod_comuna);
+
+        call cierra_tarea(l_id_catastro, l_cod_comuna, 'cat_insert, update comuna');
+        commit;
+    end loop;        
+    close l_cur_comuna;
+
+    start transaction;
+    call cierra_tarea(l_id_catastro, '0', 'cat_insert');
+    commit;
+end;
+
+/*
 create 
 -- definer = jnavarro 
 procedure cat_insert(
@@ -159,6 +268,8 @@ begin
     call cierra_tarea(p_id_proceso, '0', 'cat_insert');
     commit;
 end;
+*/
+
 //
 
 delimiter ;

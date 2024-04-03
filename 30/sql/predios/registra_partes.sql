@@ -8,7 +8,7 @@ delimiter //
 create 
 -- definer = jnavarro 
 procedure registra_partes_pais(
-    p_id_proceso int
+    p_id_catastro int
 )
 modifies sql data
 proc_label:
@@ -21,11 +21,11 @@ begin
       order by 1;
     declare continue handler for not found set l_done = true;
 
-    if tarea_cerrada(p_id_proceso, '0', 'registra_partes_pais') then
+    if tarea_cerrada(p_id_catastro, '0', 'registra_partes_pais') then
         leave proc_label;
     end if;
 
-    call inicia_tarea(p_id_proceso, '0', 'registra_partes_pais');
+    call inicia_tarea(p_id_catastro, '0', 'registra_partes_pais');
 
     open l_cur_comuna;
     read_loop: loop
@@ -38,31 +38,31 @@ begin
             iterate read_loop;
         end if;
 
-        call registra_partes(p_id_proceso, l_cod_comuna);
+        call registra_partes(p_id_catastro, l_cod_comuna);
         commit;
     end loop;
     
     close l_cur_comuna;
 
-    call cierra_tarea(p_id_proceso, '0', 'registra_partes_pais');
+    call cierra_tarea(p_id_catastro, '0', 'registra_partes_pais');
 end;
 //
 
 create 
 -- definer = jnavarro 
 procedure registra_partes(
-    p_id_proceso int,
+    p_id_catastro int,
     p_cod_comuna varchar(5)
 ) modifies sql data
 proc_label:
 begin
-    if tarea_cerrada(p_id_proceso, p_cod_comuna, 'registra_partes') then
+    if tarea_cerrada(p_id_catastro, p_cod_comuna, 'registra_partes') then
         leave proc_label;
     end if;
 
-    call inicia_tarea(p_id_proceso, p_cod_comuna, 'registra_partes');
+    call inicia_tarea(p_id_catastro, p_cod_comuna, 'registra_partes');
 
-    call inicia_tarea(p_id_proceso, p_cod_comuna, 'registra_partes, update superficie_partes (tipo = ''RP'')');
+    call inicia_tarea(p_id_catastro, p_cod_comuna, 'registra_partes, update superficie_partes (tipo = ''RP'')');
 
     -- padre.superficie_partes = sum(parte.superficie)
     update av30_catastro.predio p
@@ -70,32 +70,32 @@ begin
                    count(pa.rol) cnt,
                    sum(pa.superficie) superficie
 			  from av30_catastro.predio pa
-             where pa.id_proceso = p_id_proceso
+             where pa.id_catastro = p_id_catastro
                and pa.cod_comuna = p_cod_comuna
              group by pa.rol_padre) t
             on t.rol = p.rol
 	   set -- p.num_partes = t.cnt,
 	       p.superficie_partes = t.superficie
-     where p.id_proceso = p_id_proceso
+     where p.id_catastro = p_id_catastro
        and p.cod_comuna = p_cod_comuna
        and p.tipo = 'RP';
     
-    call cierra_tarea(p_id_proceso, p_cod_comuna, 'registra_partes, update superficie_partes (tipo = ''RP'')');
+    call cierra_tarea(p_id_catastro, p_cod_comuna, 'registra_partes, update superficie_partes (tipo = ''RP'')');
 
-    call inicia_tarea(p_id_proceso, p_cod_comuna, 'registra_partes, update superficie_partes (tipo = ''PA'')');
+    call inicia_tarea(p_id_catastro, p_cod_comuna, 'registra_partes, update superficie_partes (tipo = ''PA'')');
 
     -- parte.superficie_partes = padre.superficie_partes
     update av30_catastro.predio pa
       join av30_catastro.predio p
-            on p.id_proceso = p_id_proceso
+            on p.id_catastro = p_id_catastro
            and p.cod_comuna = p_cod_comuna
            and p.rol = pa.rol_padre
        set pa.superficie_partes = p.superficie_partes
-     where pa.id_proceso = p_id_proceso
+     where pa.id_catastro = p_id_catastro
        and pa.tipo = 'PA';
     
-    call cierra_tarea(p_id_proceso, p_cod_comuna, 'registra_partes, update superficie_partes (tipo = ''PA'')');
-    call cierra_tarea(p_id_proceso, p_cod_comuna, 'registra_partes');
+    call cierra_tarea(p_id_catastro, p_cod_comuna, 'registra_partes, update superficie_partes (tipo = ''PA'')');
+    call cierra_tarea(p_id_catastro, p_cod_comuna, 'registra_partes');
 end;
 //
 

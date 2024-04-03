@@ -8,7 +8,7 @@ delimiter //
 create 
 -- definer = jnavarro 
 procedure registra_superficie_terreno_pais(
-    p_id_proceso int
+    p_id_catastro int
 )
 modifies sql data
 proc_label:
@@ -21,11 +21,11 @@ begin
       order by codigo;
     declare continue handler for not found set l_done = true;
 
-    if tarea_cerrada(p_id_proceso, '0', 'registra_superficie_terreno_pais') then
+    if tarea_cerrada(p_id_catastro, '0', 'registra_superficie_terreno_pais') then
         leave proc_label;
     end if;
 
-    call inicia_tarea(p_id_proceso, '0', 'registra_superficie_terreno_pais');
+    call inicia_tarea(p_id_catastro, '0', 'registra_superficie_terreno_pais');
 
     open l_cur_comuna;
     read_loop: loop
@@ -38,29 +38,29 @@ begin
             iterate read_loop;
         end if;
 
-        call registra_superficie_terreno(p_id_proceso, l_cod_comuna);
+        call registra_superficie_terreno(p_id_catastro, l_cod_comuna);
         commit;
     end loop;
     
     close l_cur_comuna;
 
-    call cierra_tarea(p_id_proceso, '0', 'registra_superficie_terreno_pais');
+    call cierra_tarea(p_id_catastro, '0', 'registra_superficie_terreno_pais');
 end;
 //
 
 create 
 -- definer = jnavarro 
 procedure registra_superficie_terreno(
-    p_id_proceso int,
+    p_id_catastro int,
     p_cod_comuna varchar(5)
 ) modifies sql data
 proc_label:
 begin
-    if tarea_cerrada(p_id_proceso, p_cod_comuna, 'registra_superficie_terreno') then
+    if tarea_cerrada(p_id_catastro, p_cod_comuna, 'registra_superficie_terreno') then
         leave proc_label;
     end if;
 
-    call inicia_tarea(p_id_proceso, p_cod_comuna, 'registra_superficie_terreno');
+    call inicia_tarea(p_id_catastro, p_cod_comuna, 'registra_superficie_terreno');
 
     -- padre.superficie_partes = sum(parte.superficie)
     update av30_catastro.predio pr
@@ -68,18 +68,18 @@ begin
                    sum(l.superficie) superficie
 			  from av30_catastro.predio p
 			  join av30_catastro.linea l
-			        on l.id_proceso = p.id_proceso
+			        on l.id_catastro = p.id_catastro
 			       and l.rol = p.rol
                    and l.tipo_terreno = 1
-             where p.id_proceso = p_id_proceso
+             where p.id_catastro = p_id_catastro
                and p.cod_comuna = p_cod_comuna
              group by p.rol) t
             on t.rol = pr.rol
 	   set pr.superficie_terreno = t.superficie
-     where pr.id_proceso = p_id_proceso
+     where pr.id_catastro = p_id_catastro
        and pr.cod_comuna = p_cod_comuna;
     
-    call cierra_tarea(p_id_proceso, p_cod_comuna, 'registra_superficie_terreno');
+    call cierra_tarea(p_id_catastro, p_cod_comuna, 'registra_superficie_terreno');
 end;
 //
 

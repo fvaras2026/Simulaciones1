@@ -1,5 +1,7 @@
 use avaluo30;
 
+-- TODO: revisar, esto tal vez no se esta usando...
+
 delimiter ;
 drop procedure if exists avaluo30.registra_sim_predios_ext;
 drop procedure if exists avaluo30.registra_sim_predios_ext_pais;

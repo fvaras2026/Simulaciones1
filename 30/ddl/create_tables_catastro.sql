@@ -18,6 +18,7 @@ create table av30_catastro.catastro (
     id mediumint not null auto_increment,
     fecha_catastro datetime not null,
     fecha_creacion datetime not null,
+    eac varchar(10) not null,
     nombre varchar(100),
     primary key (id)
 );

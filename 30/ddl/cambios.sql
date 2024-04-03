@@ -2436,3 +2436,18 @@ select 227,
         on rcc.rol_actual = c.rol
    set c.rol = rcc.rol_cnp
  where c.id_proceso = 227;
+
+-- 2024/04/03:
+
+insert into av30_catastro.catastro (
+       fecha_catastro,
+       fecha_creacion,
+       eac,
+       nombre)
+select cast('2023-01-23' as date) fecha_catastro,
+       fecha_proceso,
+       eac,
+       descripcion
+  from av30_proceso.proceso p 
+ where tipo = 'catastro'
+   and id = 1;
