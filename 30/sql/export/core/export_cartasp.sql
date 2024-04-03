@@ -20,7 +20,8 @@ select concat(
                 then lpad(cast(round(coalesce(prc.superficie_terreno, 0) * 100) as char), 12, '0')
                 else ''
            end,
-           lpad(cast(round(coalesce(cam.factor_actualizacion, 1) * coalesce(a.avaluo_construccion)) as char), 15, '0'),
+           lpad(cast(round(coalesce(cam.factor_actualizacion, 1) * (coalesce(avl.avaluo_construccion_patronal, 0) + 
+                                                                    coalesce(avl.avaluo_construccion_no_patronal, 0))) as char), 15, '0'),
            case when eac.serie = 'A'
                 then lpad(cast(round(coalesce(prc.superficie_construccion, 0) * 100) as char), 12, '0')
                 else ''
