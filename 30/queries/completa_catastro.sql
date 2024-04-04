@@ -550,6 +550,22 @@ select /* p.rol,
  where y.id_proceso = 245
  limit 20;
 
+-- para chequear que las exenciones se generaron igual que en catastros anteriores:
+select /* p.rol,
+       p.tipo,
+       y.tipo_sne ,
+       p.tipo_sne */
+       count(*)
+  from av30_catastro.y_predio_exencion y
+  join av30_catastro.predio_exencion p
+        on p.id_catastro = 2
+       and p.rol = y.rol
+       and p.numero = y.numero 
+       and p.cod_exencion <=> y.cod_exencion 
+       and p.ano_exencion <=> y.ano_exencion 
+       and p.factor_exencion <=> y.factor_exencion 
+ where y.id_proceso = 245;
+
 -- para chequear que las lineas se generaron igual que en catastros anteriores:
 select /* p.rol,
        p.tipo,
@@ -636,3 +652,59 @@ select count(*)
        and p.factor_superficie <=> y.factor_superficie 
  where y.id_proceso = 245 
  limit 20;
+
+-- para chequear que av30_catastro_ext.cuota_sag se genero igual que predio_avaluo_ajust:
+select /* y.rol,
+       y.avaluo_terreno,
+       cs.avaluo_terreno */
+       count(*) 
+  from av30_proceso.proceso s
+  join av30_catastro.y_predio_avaluo_ajust y
+        on y.id_proceso = s.id_catastro 
+  join av30_catastro.catastro c
+        on c.id = 2
+  join av30_catastro.catastro_cuota_sag ccs 
+        on ccs.id_catastro = c.id
+  join av30_catastro.cuota_sag cs 
+        on cs.id_catastro_cuota_sag = ccs.id
+       and cs.rol = y.rol
+       and cs.avaluo_terreno <=> y.avaluo_terreno 
+       and cs.avaluo_construccion <=> y.avaluo_construccion 
+       and cs.avaluo <=> y.avaluo
+       and cs.avaluo_exento <=> y.avaluo_exento 
+ where s.id = 353
+ limit 20;
+
+-- para chequear que av30_catastro_ext.cuota_sag se genero igual que en catastros anteriores:
+select /* y.rol,
+       y.avaluo_terreno,
+       cs.avaluo_terreno */
+       count(*) 
+  from av30_proceso.proceso s
+  join av30_catastro.y_cuota_sag y
+        on y.id_proceso = s.id_catastro 
+  join av30_catastro.catastro c
+        on c.id = 2
+  join av30_catastro.catastro_cuota_sag ccs 
+        on ccs.id_catastro = c.id
+  join av30_catastro.cuota_sag cs 
+        on cs.id_catastro_cuota_sag = ccs.id
+       and cs.rol = y.rol
+       and cs.cuota_sin_alza_gradual <=> y.cuota_sin_alza_gradual 
+ where s.id = 353
+ limit 20;
+
+-- para chequear que av30_catastro_ext.cuota_sag de BC e hijos tienen cuota 0:
+select count(*), sum(cs.cuota_sin_alza_gradual)
+  from av30_catastro.catastro c
+  join av30_catastro.catastro_cuota_sag ccs 
+        on ccs.id_catastro = c.id
+  join av30_catastro.cuota_sag cs 
+        on cs.id_catastro_cuota_sag = ccs.id
+  join av30_proceso.proceso s
+        on s.id = 353
+  left join av30_catastro.y_cuota_sag y
+        on y.id_proceso = s.id_catastro 
+       and y.rol = cs.rol
+ where c.id = 2
+   and y.rol is null;

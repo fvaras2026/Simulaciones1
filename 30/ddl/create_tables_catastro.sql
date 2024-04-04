@@ -208,8 +208,7 @@ alter table av30_catastro.predio
              when 'PA'  then 2
              when 'PL'  then 3
              else            0
-        end)
-;
+        end);
 
 alter table av30_catastro.predio add index idx_prd_cmn(id_catastro, cod_comuna);
 alter table av30_catastro.predio add index idx_prd_mnz(id_catastro, cod_comuna, manzana);
@@ -235,30 +234,31 @@ create table av30_catastro.predio_exencion (
 alter table av30_catastro.predio_exencion add index idx_pex(id_catastro, rol);
 
 -- -----------------------------------------------------------------------------
--- 2. tabla catastro_ajustado y tablas hijas
+-- 2. cuotas sin alza gradual
 
-create table av30_catastro.catastro_ajustado (
+create table av30_catastro.catastro_cuota_sag (
     id mediumint not null auto_increment,
     id_catastro mediumint not null,
     fecha_creacion datetime not null,
-    moneda_ajuste decimal(5,0) not null, -- semestre moneda utilizada para ajuste
+    moneda decimal(5,0) not null, -- semestre moneda utilizada para ajuste
     nombre varchar(100),
-    primary key (id)
+    primary key (id),
+    unique (id_catastro, moneda_ajuste)
 );
 
 -- datos de catastro llevados a moneda EAC de procesamiento
 -- (ojo, lo que esta cargado en tabla giro viene desde el DW, (tal vez no, eso es solo para cuota?)
 --  revisar situacion en casos con avaluo exento en diferentes monedas)
 -- create table av30_catastro.predio_avaluo_ajust (
-create table av30_catastro.predio_ajustado (
-    id_catastro_ajustado mediumint not null,
+create table av30_catastro.cuota_sag (
+    id_catastro_cuota_sag mediumint not null,
     rol varchar(15) not null, -- rol cnp
     avaluo_terreno decimal(20,0) not null,
     avaluo_construccion decimal(20,0) not null,
-    avaluo decimal(20,0),
+    avaluo decimal(20,0) not null,
     avaluo_exento decimal(20,0),
     cuota_sin_alza_gradual decimal(20,0),
-    primary key (id_catastro, rol)
+    primary key (id_catastro_cuota_sag, rol)
 );
 
 /*
