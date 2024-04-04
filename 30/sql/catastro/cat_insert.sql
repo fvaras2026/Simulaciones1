@@ -5,7 +5,7 @@ drop procedure if exists cat_insert;
 
 delimiter //
 
--- ej uso: call cat_insert('17', date'2023-12-02', 'catastro SNE 2023/12/02');
+-- ej uso: call cat_insert('17', date'2024-01-23', 'catastro SNE 23-ene-2024');
 
 create 
 -- definer = jnavarro 
@@ -112,6 +112,7 @@ begin
     call cierra_tarea(l_id_catastro, '0', 'cat_insert');
     commit;
 end;
+//
 
 /*
 create 
@@ -268,8 +269,7 @@ begin
     call cierra_tarea(p_id_proceso, '0', 'cat_insert');
     commit;
 end;
-*/
-
 //
+*/
 
 delimiter ;
