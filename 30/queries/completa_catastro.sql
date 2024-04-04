@@ -608,3 +608,31 @@ select /* p.rol,
        and b.factor_prorrateo = y.factor_prorrateo 
  where y.id_proceso = 245
  limit 20;
+
+-- 2024/04/04
+
+-- para chequear que av30_catastro_ext.predio se genero igual que en catastros anteriores:
+select count(*)
+  from av30_catastro_ext.y_predio y
+  join av30_catastro_ext.predio p 
+        on p.id_catastro = 2
+       and p.rol = y.rol
+       and p.sector <=> y.sector
+       and p.cod_clase <=> y.cod_clase 
+       and p.num_lineas_terreno <=> y.num_lineas_terreno 
+       and p.num_lineas_construccion <=> y.num_lineas_construccion 
+       and p.num_bienes_comunes <=> y.num_bienes_comunes 
+       and p.num_partes <=> y.num_partes 
+       and p.cod_ah <=> y.cod_ah 
+       and p.cod_excepcion <=> y.cod_excepcion 
+       and p.factor_ah <=> y.factor_ah 
+       and p.factor_altura <=> y.factor_altura 
+       and p.factor_comuna <=> y.factor_comuna 
+       and p.factor_corrector_terreno <=> y.factor_corrector_terreno 
+       and p.factor_excepcion <=> y.factor_excepcion 
+       and p.factor_frente_fondo <=> y.factor_frente_fondo 
+       and p.factor_guia_terreno <=> y.factor_guia_terreno 
+       and p.factor_rebaja_camino <=> y.factor_rebaja_camino 
+       and p.factor_superficie <=> y.factor_superficie 
+ where y.id_proceso = 245 
+ limit 20;

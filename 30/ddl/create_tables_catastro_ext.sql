@@ -4,9 +4,8 @@
 -- create tables
 
 create table av30_catastro_ext.predio (
-    id_proceso mediumint not null,
+    id_catastro mediumint not null,
     rol varchar(15) not null,        -- rol cnp
-
     -- datos para SAS
     sector varchar(3),
     cod_clase varchar(5),
@@ -25,6 +24,5 @@ create table av30_catastro_ext.predio (
     factor_guia_terreno decimal(5,2),
     factor_rebaja_camino decimal(5,2),
     factor_superficie decimal(5,2),
-
-    primary key (id_proceso, rol)
+    primary key (id_catastro, rol)
 );

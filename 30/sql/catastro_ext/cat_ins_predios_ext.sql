@@ -8,7 +8,7 @@ delimiter //
 create 
 -- definer = jnavarro 
 procedure cat_ins_predios_ext_pais(
-    p_id_proceso int
+    p_id_catastro int
 )
 modifies sql data
 proc_label:
@@ -21,11 +21,11 @@ begin
       order by codigo;
     declare continue handler for not found set l_done = true;
 
-    if tarea_cerrada(p_id_proceso, '0', 'cat_ins_predios_ext_pais') then
+    if tarea_cerrada(p_id_catastro, '0', 'cat_ins_predios_ext_pais') then
         leave proc_label;
     end if;
 
-    call inicia_reinicia_tarea(p_id_proceso, '0', 'cat_ins_predios_ext_pais');
+    call inicia_reinicia_tarea(p_id_catastro, '0', 'cat_ins_predios_ext_pais');
 
     open l_cur_comuna;
     read_loop: loop
@@ -38,13 +38,13 @@ begin
             iterate read_loop;
         end if;
 
-        call cat_ins_predios_ext(p_id_proceso, l_cod_comuna);
+        call cat_ins_predios_ext(p_id_catastro, l_cod_comuna);
         commit;
     end loop;
     
     close l_cur_comuna;
 
-    call cierra_tarea(p_id_proceso, '0', 'cat_ins_predios_ext_pais');
+    call cierra_tarea(p_id_catastro, '0', 'cat_ins_predios_ext_pais');
     commit;
 end;
 //
@@ -52,20 +52,20 @@ end;
 create 
 -- definer = jnavarro 
 procedure cat_ins_predios_ext(
-    p_id_proceso int,
+    p_id_catastro int,
     p_cod_comuna_cnp varchar(5)
 )
 modifies sql data
 proc_label:
 begin
-    if tarea_cerrada(p_id_proceso, p_cod_comuna_cnp, 'cat_ins_predios_ext') then
+    if tarea_cerrada(p_id_catastro, p_cod_comuna_cnp, 'cat_ins_predios_ext') then
         leave proc_label;
     end if;
 
-    call inicia_reinicia_tarea(p_id_proceso, p_cod_comuna_cnp, 'cat_ins_predios_ext');
+    call inicia_reinicia_tarea(p_id_catastro, p_cod_comuna_cnp, 'cat_ins_predios_ext');
 
     insert into av30_catastro_ext.predio(
-           id_proceso,
+           id_catastro,
            rol,
            num_lineas_terreno,
            num_lineas_construccion,
@@ -83,7 +83,7 @@ begin
            factor_superficie
            )
 
-    select p.id_proceso,
+    select p.id_catastro,
            p.rol,
            t.cnt,
            c.cnt,
@@ -118,10 +118,10 @@ begin
                   min(lt.cod_clase) cod_clase
              from av30_catastro.predio pt
              join av30_catastro.linea lt
-                   on lt.id_proceso = pt.id_proceso
+                   on lt.id_catastro = pt.id_catastro
                   and lt.rol = pt.rol
                   and lt.tipo_terreno = 1
-            where pt.id_proceso = p_id_proceso
+            where pt.id_catastro = p_id_catastro
               and pt.cod_comuna = p_cod_comuna_cnp
             group by pt.rol) t
             on t.rol = p.rol  
@@ -132,38 +132,38 @@ begin
                   max(lc.factor_comuna) factor_comuna
              from av30_catastro.predio pc
              join av30_catastro.linea lc
-                   on lc.id_proceso = pc.id_proceso
+                   on lc.id_catastro = pc.id_catastro
                   and lc.rol = pc.rol
                   and lc.tipo_construccion = 1
-            where pc.id_proceso = p_id_proceso
+            where pc.id_catastro = p_id_catastro
               and pc.cod_comuna = p_cod_comuna_cnp
             group by pc.rol) c
             on c.rol = p.rol 
 
-     where p.id_proceso = p_id_proceso
+     where p.id_catastro = p_id_catastro
        and p.cod_comuna = p_cod_comuna_cnp;
 
     -- TODO: registrar av30_catastro_ext.predio.num_partes!
     
     update av30_catastro_ext.predio pe
-      join (select p.id_proceso,
+      join (select p.id_catastro,
                    p.rol,
                    min(l.sector) sector
               from av30_catastro.predio p
               join av30_catastro.linea l
-                    on l.id_proceso = p.id_proceso 
+                    on l.id_catastro = p.id_catastro 
                    and l.rol = p.rol
                    and l.tipo_terreno = 1
-             where p.id_proceso = p_id_proceso
+             where p.id_catastro = p_id_catastro
                and p.cod_comuna = p_cod_comuna_cnp
-             group by p.id_proceso,
+             group by p.id_catastro,
                    p.rol) p
-            on p.id_proceso = pe.id_proceso 
+            on p.id_catastro = pe.id_catastro 
            and p.rol = pe.rol
        set pe.sector = p.sector
-     where pe.id_proceso = p_id_proceso;
+     where pe.id_catastro = p_id_catastro;
 
-    call cierra_tarea(p_id_proceso, p_cod_comuna_cnp, 'cat_ins_predios_ext');
+    call cierra_tarea(p_id_catastro, p_cod_comuna_cnp, 'cat_ins_predios_ext');
 end;
 //
 
