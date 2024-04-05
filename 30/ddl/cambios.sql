@@ -2451,3 +2451,37 @@ select cast('2023-01-23' as date) fecha_catastro,
   from av30_proceso.proceso p 
  where tipo = 'catastro'
    and id = 1;
+
+-- 2024/04/05:
+
+select 'comuna',
+       'manzana',
+       'predio',
+       'area_homogenea',
+       'destino',
+       'avaluo_terreno',
+       'superficie'
+union all
+select * from (
+select ps.cod_comuna comuna,
+       ps.manzana,
+       ps.num_predio predio,
+       ps.cod_ah ah,
+       ps.cod_destino destino,
+       ps.avaluo_lineas_terreno avaluo_terreno,
+       ps.superficie
+  from reavaluo.simulacion s 
+  join reavaluo.sim_predio ps
+        on ps.id_simulacion = s.id 
+       and ps.cod_comuna = '09201'
+  join reavaluo.predio_eac p
+        on p.eac = ps.eac_base 
+       and p.rol = ps.rol
+ where s.id = 53
+   and p.ano_vigencia_desde < 2022
+   and ps.cod_ah is not null
+ order by 1, 2, 3
+ ) t
+  into outfile 'E:/Reavaluo_SNE_2023/REAV_AGRICOLA_2024/data/sim97_temuco.csv' 
+fields terminated by ';' 
+ lines terminated by '\n'; 

@@ -34,7 +34,6 @@ create table av30_stage.bien_comun (
     periodo mediumint
 );
 
--- TODO: PASAR A CNP!!!
 create table av30_stage.giro (
     comuna_actual varchar(5),
     manzana_actual varchar(5),
@@ -44,7 +43,6 @@ create table av30_stage.giro (
     sobretasa_sem decimal(20,0),
     sobret_0275_sem decimal(20,0),
     aseo_sem decimal(20,0),
-
     comuna varchar(5) as (lpad(comuna_actual, 5, '0')),
     manzana varchar(5) as (lpad(manzana_actual, 5, '0')),
     predio varchar(5) as (lpad(predio_actual, 5, '0')),

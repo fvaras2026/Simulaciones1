@@ -242,6 +242,7 @@ create table av30_catastro.catastro_cuota_sag (
     fecha_creacion datetime not null,
     moneda decimal(5,0) not null, -- semestre moneda utilizada para ajuste
     nombre varchar(100),
+    activo decimal(1,0) not null,
     primary key (id),
     unique (id_catastro, moneda_ajuste)
 );
@@ -261,40 +262,29 @@ create table av30_catastro.cuota_sag (
     primary key (id_catastro_cuota_sag, rol)
 );
 
-/*
--- esta tabla se integra a predio_ajustado,
--- el insert que la puebla tiene que usar un select from select,
--- para calcular los avaluos en el select internos, 
--- y cuota sin alza gradual en el select externo
-create table av30_catastro.cuota_sag (
-    id_catastro_ajustado mediumint not null,
-    rol varchar(15) not null, -- rol cnp
-    cuota_sin_alza_gradual decimal(20,0),
-    primary key (id_catastro, rol)
-);
-*/
-
 -- -----------------------------------------------------------------------------
 -- 3. tabla catastro_cuotas y tablas hijas
 
-create table av30_catastro.catastro_cuotas (
+create table av30_catastro.catastro_cuota (
     id mediumint not null auto_increment,
     id_catastro mediumint not null,
     fecha_creacion datetime not null,
-    moneda_cuotas decimal(5,0) not null, -- semestre moneda utilizada para cuotas
+    moneda_original decimal(5,0) not null, -- semestre moneda recibida desde DW
+    moneda decimal(5,0) not null,          -- semestre moneda utilizada para cuotas
     nombre varchar(100),
+    activo decimal(1,0) not null,
     primary key (id)
 );
 
 create table av30_catastro.cuota (
-    id_catastro_cuotas mediumint not null,
+    id_catastro_cuota mediumint not null,
     rol varchar(15) not null,        -- rol cnp
     num_cuota mediumint not null,
     neta decimal(20,0),
     sobretasa decimal(20,0),
     adicional decimal(20,0),         -- sobretasa adicional, 0.025%
     total decimal(20,0),
-    primary key (id_catastro, rol, num_cuota)
+    primary key (id_catastro_cuota, rol, num_cuota)
 );
 
 -- -----------------------------------------------------------------------------

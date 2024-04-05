@@ -653,7 +653,7 @@ select count(*)
  where y.id_proceso = 245 
  limit 20;
 
--- para chequear que av30_catastro_ext.cuota_sag se genero igual que predio_avaluo_ajust:
+-- para chequear que av30_catastro.cuota_sag se genero igual que predio_avaluo_ajust:
 select /* y.rol,
        y.avaluo_terreno,
        cs.avaluo_terreno */
@@ -675,7 +675,7 @@ select /* y.rol,
  where s.id = 353
  limit 20;
 
--- para chequear que av30_catastro_ext.cuota_sag se genero igual que en catastros anteriores:
+-- para chequear que av30_catastro.cuota_sag se genero igual que en catastros anteriores:
 select /* y.rol,
        y.avaluo_terreno,
        cs.avaluo_terreno */
@@ -694,7 +694,7 @@ select /* y.rol,
  where s.id = 353
  limit 20;
 
--- para chequear que av30_catastro_ext.cuota_sag de BC e hijos tienen cuota 0:
+-- para chequear que av30_catastro.cuota_sag de BC e hijos tienen cuota 0:
 select count(*), sum(cs.cuota_sin_alza_gradual)
   from av30_catastro.catastro c
   join av30_catastro.catastro_cuota_sag ccs 
@@ -708,3 +708,17 @@ select count(*), sum(cs.cuota_sin_alza_gradual)
        and y.rol = cs.rol
  where c.id = 2
    and y.rol is null;
+
+-- para chequear que av30_catastro.cuota se genero igual que en catastros anteriores:
+select count(*) 
+  from av30_catastro.y_cuota y
+  join av30_catastro.cuota c
+        on c.id_catastro_cuota = 1
+       and c.rol = y.rol 
+       and c.num_cuota = y.num_cuota 
+       and c.neta <=> y.neta
+       and c.sobretasa <=> y.sobretasa 
+       and c.adicional <=> y.adicional 
+       and c.total <=> y.total 
+ where id_proceso = 245
+ limit 20;

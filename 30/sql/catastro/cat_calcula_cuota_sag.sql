@@ -2,6 +2,7 @@ use avaluo30;
 
 delimiter ;
 drop procedure if exists cat_calcula_cuota_sag;
+drop procedure if exists cat_calcula_cuota_sag_base;
 drop procedure if exists cat_calcula_cuota_sag_pais;
 
 delimiter //
@@ -14,13 +15,12 @@ procedure cat_calcula_cuota_sag_pais(
 modifies sql data
 proc_label:
 begin
-    declare l_id_catastro_cuota_sag int;
     declare l_cod_comuna varchar(5);
     declare l_done int default false;
     declare l_cur_comuna cursor for
      select codigo
        from av30_general.comuna
-      order by codigo;
+      order by 1;
     declare continue handler for not found set l_done = true;
 
     if tarea_cerrada(p_id_catastro, '0', 'cat_calcula_cuota_sag_pais') then
@@ -29,15 +29,7 @@ begin
 
     call inicia_reinicia_tarea(p_id_catastro, '0', 'cat_calcula_cuota_sag_pais');
 
-    insert into av30_catastro.catastro_cuota_sag (
-           id_catastro,
-           fecha_creacion,
-           moneda)
-    values(p_id_catastro,
-           sysdate(),
-           p_moneda);
-
-    set l_id_catastro_cuota_sag = last_insert_id();
+    call cat_calcula_cuota_sag_base(p_id_catastro, p_moneda);
 
     open l_cur_comuna;
     read_loop: loop
@@ -50,7 +42,7 @@ begin
             iterate read_loop;
         end if;
 
-        call cat_calcula_cuota_sag(l_id_catastro_cuota_sag, l_cod_comuna);
+        call cat_calcula_cuota_sag(p_id_catastro, l_cod_comuna);
         commit;
     end loop;
     
@@ -63,18 +55,53 @@ end;
 
 create 
 -- definer = jnavarro 
+procedure cat_calcula_cuota_sag_base(
+    p_id_catastro int,
+    p_moneda decimal(5,0)
+)
+modifies sql data
+proc_label:
+begin
+    if tarea_cerrada(p_id_catastro, '0', 'cat_calcula_cuota_sag_base') then
+        leave proc_label;
+    end if;
+
+    call inicia_tarea(p_id_catastro, '0', 'cat_calcula_cuota_sag_base');
+
+    -- el calculo que se esta realizando pasa a ser el activo,
+    -- los anteriores, si hubiera, quedan inactivos
+    update av30_catastro.catastro_cuota_sag
+       set activo = 0
+     where id_catastro = p_id_catastro;
+
+    insert into av30_catastro.catastro_cuota_sag (
+           id_catastro,
+           fecha_creacion,
+           moneda,
+           activo)
+    values(p_id_catastro,
+           sysdate(),
+           p_moneda,
+           1);
+
+    call cierra_tarea(p_id_catastro, '0', 'cat_calcula_cuota_sag_base');
+end;
+//
+
+create 
+-- definer = jnavarro 
 procedure cat_calcula_cuota_sag(
-    p_id_catastro_cuota_sag int,
+    p_id_catastro int,
     p_cod_comuna varchar(5)
 )
 modifies sql data
 proc_label:
 begin
-    if tarea_cerrada(p_id_catastro_cuota_sag, p_cod_comuna, 'cat_calcula_cuota_sag') then
+    if tarea_cerrada(p_id_catastro, p_cod_comuna, 'cat_calcula_cuota_sag') then
         leave proc_label;
     end if;
 
-    call inicia_reinicia_tarea(p_id_catastro_cuota_sag, p_cod_comuna, 'cat_calcula_cuota_sag');
+    call inicia_reinicia_tarea(p_id_catastro, p_cod_comuna, 'cat_calcula_cuota_sag');
 
     insert into av30_catastro.cuota_sag (
            id_catastro_cuota_sag,
@@ -133,13 +160,14 @@ begin
       left join av30_general.cambio_moneda ipc_av_ex_vigente
             on ipc_av_ex_vigente.moneda1 = p.moneda_avaluo_exento_dw
            and ipc_av_ex_vigente.moneda2 = c.moneda
-     where c.id = p_id_catastro_cuota_sag) a
+     where c.id_catastro = p_id_catastro
+       and c.activo = 1) a
       join av30_proceso.tasas t
             on t.eac = a.eac_base
            and t.cod_comuna = a.cod_comuna
            and t.cod_destino = a.cod_destino;
 
-    call cierra_tarea(p_id_catastro_cuota_sag, p_cod_comuna, 'cat_calcula_cuota_sag');
+    call cierra_tarea(p_id_catastro, p_cod_comuna, 'cat_calcula_cuota_sag');
 end;
 //
 
