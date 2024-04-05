@@ -5,17 +5,20 @@ drop procedure if exists cat_insert;
 
 delimiter //
 
--- ej uso: call cat_insert('17', date'2024-01-23', 'catastro SNE 23-ene-2024');
+-- ej uso: call cat_insert('17', date'2024-01-23', 20232, 20241, 'catastro SNE 23-ene-2024');
 
 create 
 -- definer = jnavarro 
 procedure cat_insert(
     p_eac varchar(10),
     p_fecha_catastro datetime,
+    p_moneda_original_giro decimal(5,0),
+    p_moneda_simulacion decimal(5,0),
     p_nombre varchar(100)
 ) modifies sql data
 begin
     declare l_id_catastro int;
+    declare l_moneda_eac decimal(5,0);
     declare l_cod_comuna varchar(5);
     declare l_done int default false;
     declare l_cur_comuna cursor for
@@ -42,6 +45,14 @@ begin
 
     start transaction;
     call cat_ins_predios_pais(l_id_catastro);
+    call cat_ins_contribuciones_base(l_id_catastro, p_moneda_original_giro, p_moneda_simulacion);
+    select e.moneda 
+      into l_moneda_eac
+      from av30_catastro.catastro c
+      join av30_proceso.eac e
+            on e.eac = c.eac
+     where c.id = l_id_catastro;
+    call cat_calcula_cuota_sag_base(l_id_catastro, l_moneda_eac);
     commit;
 
     open l_cur_comuna;
@@ -64,6 +75,7 @@ begin
 
         call cat_ins_bienes_comunes(l_id_catastro, l_cod_comuna);
         call cat_ins_lineas(l_id_catastro, l_cod_comuna);
+        call cat_ins_contribuciones(l_id_catastro, l_cod_comuna); -- rename: giro? cuotas?
 
         call cierra_tarea(l_id_catastro, l_cod_comuna, 'cat_insert, insert comuna');
         commit;
@@ -72,6 +84,7 @@ begin
 
     start transaction;
     -- call cat_corrige_superficie_lineas(l_id_catastro);
+    call cat_correcciones(l_id_catastro);
     call completa_superficie_predios(l_id_catastro);
     commit;
 
@@ -97,6 +110,8 @@ begin
         call registra_superficie_terreno(     l_id_catastro, l_cod_comuna);
         call registra_superficie_construccion(l_id_catastro, l_cod_comuna);
         call registra_partes(                 l_id_catastro, l_cod_comuna);
+        call cat_calcula_cuota_sag(           l_id_catastro, l_cod_comuna);
+        call cat_ins_predios_ext(             l_id_catastro, l_cod_comuna);
 
         -- registro de informacion para reportes (no usada en calculos)
         -- call registra_factores_predios(     l_id_catastro, l_cod_comuna);

@@ -10,7 +10,9 @@ create
 -- definer = jnavarro 
 procedure cat_calcula_cuota_sag_pais(
     p_id_catastro int,
-    p_moneda decimal(5,0)
+    p_moneda decimal(5,0) -- TODO: este parametro debe desaparece, la cuota SAG se calcula en moneda EAC
+                          --       tambien debe eliminarse la tabla av30_catastro.catastro_cuota_sag,
+                          --       y proc cat_calcula_cuota_sag_base
 )
 modifies sql data
 proc_label:

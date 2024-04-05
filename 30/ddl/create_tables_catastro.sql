@@ -240,7 +240,7 @@ create table av30_catastro.catastro_cuota_sag (
     id mediumint not null auto_increment,
     id_catastro mediumint not null,
     fecha_creacion datetime not null,
-    moneda decimal(5,0) not null, -- semestre moneda utilizada para ajuste
+    moneda decimal(5,0) not null, -- moneda de cuotas SAG (parece coincidir con moneda EAC...)
     nombre varchar(100),
     activo decimal(1,0) not null,
     primary key (id),

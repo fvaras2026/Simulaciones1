@@ -1,7 +1,9 @@
 use avaluo30;
 
 delimiter ;
-drop procedure if exists cat_insert;
+drop procedure if exists cat_correcciones;
+drop procedure if exists cat_correcciones_agricola_2024;
+drop procedure if exists cat_correcciones_sne_2024;
 
 delimiter //
 
@@ -61,16 +63,10 @@ begin
 
     -- bien comun que no esta asi en el catastro
     update av30_catastro.predio p 
-       set p.tipo = 'BC'
+       set p.tipo = 'BC',
+           tiene_bien_comun = null
      where p.id_catastro = p_id_catastro
        and p.rol = '052010046390001';
-
-    update av30_catastro.predio
-       set tiene_bien_comun = null
-     where id_catastro = p_id_catastro
-       and rol = '052010046390001'
-       and tipo = 'BC'
-       and tiene_bien_comun = 1;
 
     update av30_catastro.predio p
       join av30_stage.predio s
@@ -87,12 +83,14 @@ begin
      where p.id_catastro = p_id_catastro;
 
     -- correccion catastro (automatizado, revisar)
+    /*
     update av30_catastro.linea
        set factor_excepcion = null
      where id_catastro = p_id_catastro
        and factor_excepcion = 0;
+    */
 
-    -- TODO: refactoring de determinacion tipo SNE
+    -- TODO: refactoring de determinacion tipo SNE, esto es raro...
     update av30_catastro.predio p 
       join av30_catastro.y_predio y
             on y.id_proceso = 245
