@@ -138,13 +138,13 @@ begin
            1,
            
            -- cuota sin alza gradual
-           sag.cuota_semestral,
+           cb.cuota_sag_semestral,
            
            -- contribucion neta calculada
            case when cb.es_futuro = 1
-                then round(sag.cuota_semestral / 2) * 2
+                then round(cb.cuota_sag_semestral / 2) * 2
                 -- else round(least(sag.cuota_semestral, round(cb.cuota_base * 1.25)) / 2) * 2
-                else round(least(sag.cuota_semestral, round(cb.cuota_base * (1 + e.max_incremento_cuota_1))) / 2) * 2
+                else round(least(cb.cuota_sag_semestral, round(cb.cuota_base * (1 + e.max_incremento_cuota_1))) / 2) * 2
            end,
            
            -- contribucion adicional calculada
@@ -174,7 +174,7 @@ begin
                           and (coalesce(pc.fin_periodo, 0) = 0 or pc.fin_periodo >= e.ano * 10 + 1) -- TODO: confirmar, flexibilizar el semestre!!
                          )
                  and l_incluye_sobretasa = 1
-               then round(sag.cuota_semestral / 2) * 2
+               then round(cb.cuota_sag_semestral / 2) * 2
                else 0
            end,
 
@@ -195,26 +195,17 @@ begin
       join av30_simulacion.cuota_base cb
             on cb.id_proceso = s.id
            and cb.rol = p.rol 
+      /*
       join av30_simulacion.cuota_sag sag
             on sag.id_proceso = s.id
            and sag.rol = p.rol 
-      /*
-      left join av30_param_giro.beneficio_adulto_mayor bam
-            on bam.id_proceso = p.id_proceso
-           and bam.rol = pc.rol_actual
       */
       left join av30_param_giro.bam bam
             on bam.id_param = s.id_param_bam
            and bam.rol = pc.rol
       left join av30_param_predio.sne sne
-            -- on sne.id_proceso = s.id
             on sne.id_param = s.id_param_sne
            and sne.rol = p.rol 
-      /*
-      left join av30_param_giro.sin_sobretasa n
-            on n.id_proceso = p.id_proceso
-           and n.rol = pc.rol_actual
-      */
       left join av30_param_giro.sin_sobretasa n
             on n.id_param = s.id_param_sin_sobretasa
            and n.rol = pc.rol

@@ -35,11 +35,29 @@ create table av30_simulacion.cuota_base (
     piso_avaluo_tasa2 decimal(20,0),
     tasa2 decimal(5,3),
 
+    parte1 decimal(20,0) not null,
+    parte2 decimal(20,0),
+
     cuota_base decimal(20,0) as (case when es_futuro = 0 then cuota_base_calc else 0 end),
+
+    cuota_sag_calc decimal(20,0) as (
+        round(
+          (coalesce(tasa1 * parte1, 0) + coalesce(tasa2 * parte2, 0))
+          * 0.01 -- las tasas son porcentuales
+          * 0.5) -- para pasar de anual a semestral
+        ),
+
+    -- cuota_semestral llevada a par
+    cuota_sag_semestral decimal(20,0) as (
+        round(cuota_sag_calc / 2.0) * 2),
+
+    cuota_sag_anual decimal(20,0) as (
+        2 * cuota_sag_semestral),
 
     primary key (id_proceso, rol)
 );
 
+/*
 create table av30_simulacion.cuota_sag (
     id_proceso mediumint not null,
     rol varchar(15) not null,        -- rol cnp
@@ -67,6 +85,7 @@ create table av30_simulacion.cuota_sag (
 
     primary key (id_proceso, rol)
 );
+*/
 
 create table av30_simulacion.cuota_semestral (
     id_proceso mediumint not null,

@@ -93,10 +93,10 @@ create table av30_proceso.param_proceso (
     exencion_plenos_derechos decimal(20,0),
     moneda_exencion_plenos_derechos decimal(5,0), -- si null, -> moneda EAC
 
-    cuota_vigente_minima decimal(8,2),
+    cuota_vigente_minima decimal(8,0),
     moneda_cuota_vigente_minima decimal(5,0),     -- si null, -> moneda simulacion
 
-    cuota_base_minima decimal(8,2) not null,
+    cuota_base_minima decimal(8,0) not null,
     moneda_cuota_base_minima decimal(5,0),        -- si null, -> moneda simulacion
 
     usa_datos_catastro decimal(1,0) not null default 0,
