@@ -83,12 +83,12 @@ begin
            and lin.frente is not null
            -- and lin.frente > 0
       join av30_catastro.linea lic
-            on lic.id_proceso = s.id_catastro
+            on lic.id_catastro = s.id_catastro
            and lic.rol = lin.rol
            and lic.tipo = lin.tipo
            and lic.num_linea = lin.num_linea
       join av30_catastro.predio pre
-            on pre.id_proceso = s.id_catastro
+            on pre.id_catastro = s.id_catastro
            and pre.cod_comuna = p_cod_comuna
            and pre.rol = lin.rol
            and pre.tipo not in ('BC', 'PA', 'RP')
@@ -106,7 +106,7 @@ begin
 
       -- otras lineas de terreno, para verificar que no haya
       left join av30_catastro.linea lin2
-            on lin2.id_proceso = s.id
+            on lin2.id_catastro = s.id_catastro
            and lin2.rol = lin.rol
            and lin2.tipo_terreno = 1
            and lin2.num_linea != lin.num_linea
@@ -142,14 +142,14 @@ begin
       into l_factor
       from av30_proceso.proceso s
       join av30_catastro.linea lin
-            on lin.id_proceso = s.id_catastro
+            on lin.id_catastro = s.id_catastro
            and lin.rol = p_rol
            and lin.tipo_terreno = 1
            and lin.num_linea = p_linea
            and lin.frente is not null
            -- and lin.frente > 0
       join av30_catastro.predio pre
-            on pre.id_proceso = lin.id_proceso
+            on pre.id_catastro = s.id_catastro
            and pre.rol = lin.rol
            and pre.tipo not in ('BC', 'PA', 'RP')
            and pre.tiene_bien_comun is null
@@ -166,7 +166,7 @@ begin
 
       -- otras lineas de terreno, para verificar que no haya
       left join av30_catastro.linea lin2
-            on lin2.id_proceso = lin.id_catastro
+            on lin2.id_catastro = lin.id_catastro
            and lin2.rol = lin.rol
            and lin2.tipo_terreno = 1
            and lin2.num_linea != lin.num_linea

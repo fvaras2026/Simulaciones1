@@ -187,7 +187,7 @@ begin
       join av30_proceso.eac e
             on e.eac = s.eac
       join av30_catastro.predio pc
-            on pc.id_proceso = s.id_catastro
+            on pc.id_catastro = s.id_catastro
            and pc.cod_comuna = p_cod_comuna
       join av30_simulacion.predio p
             on p.id_proceso = s.id_avaluo
@@ -258,7 +258,7 @@ begin
           join av30_proceso.eac e
                 on e.eac = s.eac
           join av30_catastro.predio p
-                on p.id_proceso = s.id_catastro
+                on p.id_catastro = s.id_catastro
                and p.cod_comuna = p_cod_comuna
           join av30_simulacion.cuota_semestral c
                 on c.id_proceso = s.id

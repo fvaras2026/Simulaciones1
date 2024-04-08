@@ -68,7 +68,7 @@ begin
            case when t.avaluo1 is null then a.avaluo else least(a.avaluo, t.avaluo1) end
       from av30_proceso.proceso s
       join av30_catastro.predio p
-            on p.id_proceso = s.id_catastro
+            on p.id_catastro = s.id_catastro
            and p.cod_comuna = p_cod_comuna
       join av30_simulacion.predio_avaluo a
             on a.id_proceso = s.id

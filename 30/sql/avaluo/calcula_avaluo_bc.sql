@@ -73,12 +73,12 @@ begin
       join av30_proceso.eac e
             on e.eac = s.eac  
       join av30_catastro.predio p
-            on p.id_proceso = s.id_catastro
+            on p.id_catastro = s.id_catastro
            and p.cod_comuna = p_cod_comuna
            and p.tiene_bien_comun = 1
            and p.tipo != 'BC' -- para evitar errores en catastro (un bien comun no tiene bienes comunes)
       join av30_catastro.bien_comun c
-            on c.id_proceso = s.id_catastro
+            on c.id_catastro = s.id_catastro
            and c.rol_predio = p.rol 
       join av30_simulacion.predio_avaluo_lineas b
             on b.id_proceso = s.id
@@ -114,15 +114,15 @@ begin
       into l_avaluo
       from av30_proceso.proceso s
       join av30_catastro.predio p
-            on p.id_proceso = coalesce(s.id_catastro, s.id)
+            on p.id_catastro = coalesce(s.id_catastro, s.id)
            and p.rol = p_rol
            and p.tiene_bien_comun = 1
            and p.tipo != 'BC' -- para evitar errores en catastro (un bien comun no tiene bienes comunes)
       join av30_catastro.bien_comun c
-            on c.id_proceso = p.id_proceso
+            on c.id_catastro = p.id_catastro
            and c.rol_predio = p_rol
       join av30_catastro.predio b
-            on b.id_proceso = p.id_proceso
+            on b.id_catastro = p.id_catastro
            and b.rol = c.rol_bien_comun
            and b.tipo = 'BC'
      where s.id = p_id_proceso;

@@ -67,7 +67,7 @@ begin
            round(1 - rca.porcentaje_rebaja / 100, 2)
       from av30_proceso.proceso s
       join av30_catastro.predio p
-            on p.id_proceso = s.id_catastro
+            on p.id_catastro = s.id_catastro
            and p.cod_comuna = p_cod_comuna 
       join av30_param_suelo.tipo_camino_map tcm
             on tcm.codigo1 = p.tipo_camino
@@ -105,7 +105,7 @@ begin
            round(1 - rca.porcentaje_rebaja / 100, 2)
       from av30_proceso.proceso s
       join av30_catastro.predio p
-            on p.id_proceso = s.id_catastro
+            on p.id_catastro = s.id_catastro
            and p.cod_comuna = p_cod_comuna 
       join av30_param_suelo.tipo_camino_map tcm
             on tcm.codigo1 = p.tipo_camino

@@ -68,13 +68,13 @@ begin
       join av30_proceso.eac e
             on e.eac = s.eac
       join av30_catastro.predio p0
-            on p0.id_proceso = s.id_catastro
+            on p0.id_catastro = s.id_catastro
            and p0.cod_comuna = p_cod_comuna
       join av30_simulacion.predio p
             on p.id_proceso = s.id
            and p.rol = p0.rol
       join av30_catastro.predio_exencion pe
-            on pe.id_proceso = s.id_catastro
+            on pe.id_catastro = s.id_catastro
            and pe.rol = p0.rol
       join av30_general.exencion ex
             on ex.codigo = pe.cod_exencion
@@ -98,7 +98,7 @@ begin
            pf.factor_exencion
       from av30_proceso.proceso s
       join av30_catastro.predio p0
-            on p0.id_proceso = s.id_catastro
+            on p0.id_catastro = s.id_catastro
            and p0.cod_comuna = p_cod_comuna
       join av30_simulacion.predio_avaluo p
             on p.id_proceso = s.id

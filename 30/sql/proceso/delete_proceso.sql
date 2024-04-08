@@ -10,14 +10,6 @@ procedure delete_proceso(
     p_id_proceso int
 ) modifies sql data
 begin
-    delete from av30_catastro.cuota where id_proceso = p_id_proceso;
-    delete from av30_catastro.giro where id_proceso = p_id_proceso;
-    delete from av30_catastro.bien_comun where id_proceso = p_id_proceso;
-    delete from av30_catastro.linea where id_proceso = p_id_proceso;
-    delete from av30_catastro.predio_exencion where id_proceso = p_id_proceso;
-    delete from av30_catastro.predio where id_proceso = p_id_proceso;
-    commit;
-    
     delete from av30_simulacion.cuota_semestral where id_proceso = p_id_proceso;
     delete from av30_simulacion.cuota_sag where id_proceso = p_id_proceso;
     delete from av30_simulacion.cuota_base where id_proceso = p_id_proceso;

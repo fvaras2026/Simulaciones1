@@ -63,7 +63,7 @@ begin
       join av30_proceso.eac eac
             on eac.eac = s.eac
       join av30_catastro.predio p
-            on p.id_proceso = s.id_catastro
+            on p.id_catastro = s.id_catastro
            and p.tipo in ('RI', 'RP') 
            and p.cod_comuna = p_cod_comuna
            -- and p.ano_vigencia_desde < eac.ano
@@ -73,8 +73,11 @@ begin
             on c.id_proceso = s.id
            and c.rol = p.rol
            and c.cuota = 1
+      left join av30_catastro.catastro_cuota cc
+            on cc.id_catastro = s.id_catastro
+           and cc.activo = 1 
       left join av30_catastro.cuota c0
-            on c0.id_proceso = s.id_catastro
+            on c0.id_catastro_cuota = cc.id
            and c0.rol = p.rol
            and c0.num_cuota = 1
       join av30_general.tipo_carta t

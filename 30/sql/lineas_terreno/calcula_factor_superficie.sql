@@ -112,7 +112,7 @@ begin
             on lin.id_proceso = s.id_avaluo
            and lin.tipo_terreno = 1
       join av30_catastro.predio pre
-            on pre.id_proceso = s.id_catastro
+            on pre.id_catastro = s.id_catastro
            and pre.cod_comuna = p_cod_comuna 
            and pre.rol = lin.rol
            and pre.tipo != 'BC'
@@ -125,7 +125,7 @@ begin
                     on l.id_proceso = s.id_avaluo
                    and l.tipo_terreno = 1
               join av30_catastro.predio p
-                    on p.id_proceso = s.id_catastro
+                    on p.id_catastro = s.id_catastro
                    and p.cod_comuna = p_cod_comuna 
                    and p.rol = l.rol
               join av30_param_terreno.factor_superficie f
@@ -201,7 +201,7 @@ begin
            and lin.tipo_terreno = 1
            and lin.num_linea = p_num_linea
       join av30_catastro.predio pre
-            on pre.id_proceso = s.id_catastro
+            on pre.id_catastro = s.id_catastro
            and pre.rol = lin.rol
            and pre.tipo != 'BC'
            and pre.tiene_bien_comun is null
@@ -215,7 +215,7 @@ begin
                    and l.tipo_terreno = 1
                    and l.num_linea = p_num_linea
               join av30_catastro.predio p
-                    on p.id_proceso = s.id_catastro
+                    on p.id_catastro = s.id_catastro
                    and p.rol = l.rol
               join av30_param_terreno.factor_superficie f
                     -- on f.id_proceso = s.id_avaluo

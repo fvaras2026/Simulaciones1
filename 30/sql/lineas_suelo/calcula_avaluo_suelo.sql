@@ -78,14 +78,14 @@ begin
       join av30_proceso.eac e
             on e.eac = s.eac  
       join av30_catastro.predio pre
-            on pre.id_proceso = s.id_catastro
+            on pre.id_catastro = s.id_catastro
            and pre.cod_comuna = p_cod_comuna 
       join av30_simulacion.linea lin
             on lin.id_proceso = s.id
            and lin.rol = pre.rol
            and lin.tipo_suelo = 1
       join av30_catastro.linea lic
-            on lic.id_proceso = s.id_catastro
+            on lic.id_catastro = s.id_catastro
            and lic.rol = lin.rol
            and lic.tipo = lin.tipo
            and lic.num_linea = lin.num_linea
@@ -177,12 +177,12 @@ begin
             on lin.id_proceso = s.id
            and lin.tipo_suelo = 1
       join av30_catastro.linea lic
-            on lic.id_proceso = s.id_catastro
+            on lic.id_catastro = s.id_catastro
            and lic.rol = lin.rol
            and lic.tipo = lin.tipo
            and lic.num_linea = lin.num_linea
       join av30_catastro.predio pre
-            on pre.id_proceso = s.id_catastro
+            on pre.id_catastro = s.id_catastro
            and pre.rol = lin.rol
            and pre.cod_comuna = p_cod_comuna 
       join av30_simulacion.linea_terreno lsl

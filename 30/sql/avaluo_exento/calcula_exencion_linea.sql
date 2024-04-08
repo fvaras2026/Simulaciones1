@@ -70,10 +70,10 @@ begin
             on eac.eac = s.eac
            and eac.serie = 'A'    -- exencion a nivel de lineas solo para serie agricola
       join av30_catastro.predio p
-            on p.id_proceso = s.id_catastro
+            on p.id_catastro = s.id_catastro
            and p.cod_comuna = p_cod_comuna
       join av30_catastro.linea l
-            on l.id_proceso = s.id_catastro
+            on l.id_catastro = s.id_catastro
            and l.rol = p.rol
            and l.tipo_terreno = 1 -- exencion solo para lineas de terreno
       join av30_simulacion.linea_avaluo a
@@ -99,7 +99,7 @@ begin
            sum(e.avaluo_exento)
       from av30_proceso.proceso s
       join av30_catastro.predio p
-            on p.id_proceso = s.id_catastro
+            on p.id_catastro = s.id_catastro
            and p.cod_comuna = p_cod_comuna
       join av30_simulacion.predio_exencion_lineas e
             on e.id_proceso = s.id

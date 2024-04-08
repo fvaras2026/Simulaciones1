@@ -722,3 +722,100 @@ select count(*)
        and c.total <=> y.total 
  where id_proceso = 245
  limit 20;
+
+-- comparacion de lineas en catastro
+select id_catastro,
+       count(*),
+       sum(num_linea),
+       sum(superficie),
+       sum(cast(cod_exencion as unsigned)) as cod_exencion,
+       sum(ano_construccion),
+       sum(calidad),
+       sum(numero_piso),
+       sum(cast(cod_condicion as unsigned)) as cod_condicion,
+       sum(cast(sector as unsigned)) as sector,
+       sum(frente),
+       sum(fondo_ext),
+       sum(cast(cod_excepcion as unsigned)) as cod_execpcion,
+       sum(factor_altura),
+       sum(factor_ah),
+       sum(factor_corrector_terreno),
+       sum(factor_excepcion),
+       sum(factor_frente_fondo),
+       sum(factor_guia_terreno),
+       sum(factor_superficie),
+       sum(factor_rebaja_camino),
+       sum(factor_comuna),
+       sum(factor_condicion),
+       sum(factor_corrector_comercial),
+       sum(factor_depreciacion),
+       sum(factor_guia_comercial),
+       sum(factor_otros),
+       sum(avaluo),
+       sum(tipo_construccion),
+       sum(tipo_terreno),
+       sum(fondo),
+       sum(cuoc_frente_fondo)
+  from av30_catastro.linea
+ group by 1
+ order by 1
+ limit 20;
+
+-- comparacion de predios en catastro
+select id_catastro,
+       count(*),
+       sum(cast(rol as unsigned)) rol,
+       sum(cast(rol_padre as unsigned)) rol_padre,
+       sum(cast(eac_base as unsigned)) eac_base,
+       sum(cast(distancia_a_camino as unsigned)) distancia_a_camino,
+       sum(cast(tiene_bien_comun as unsigned)) tiene_bien_comun,
+       sum(superficie),
+       sum(superficie_terreno),
+       sum(superficie_construccion),
+       sum(superficie_partes),
+       sum(volumen_construccion),
+       sum(ano_vigencia_desde),
+       sum(ano_vigencia_hasta),
+       sum(piso_maximo),
+       sum(avaluo_terreno),
+       sum(avaluo_construccion),
+       sum(avaluo_global),
+       sum(avaluo_agroindustrial),
+       sum(avaluo_casa_patronal),
+       sum(avaluo_obras_complementarias),
+       sum(avaluo_redondeo),
+       sum(avaluo),
+       sum(avaluo_exento_dw),
+       sum(moneda_avaluo_exento_dw),
+       sum(avaluo_exento),
+       sum(inicio_sobretasa),
+       sum(fin_periodo),
+       sum(superficie_agregada),
+       sum(es_sne)
+  from av30_catastro.predio
+ group by 1
+ order by 1
+ limit 20;
+
+-- comparacion de av30_catastro_ext.predio
+select id_catastro,
+       count(*),
+       sum(num_lineas_terreno),
+       sum(num_lineas_construccion),
+       sum(num_bienes_comunes),
+       sum(num_partes),
+       sum(cast(cod_excepcion as unsigned)),
+       sum(factor_ah),
+       sum(factor_altura),
+       sum(factor_comuna),
+       sum(factor_corrector_terreno),
+       sum(factor_excepcion),
+       sum(factor_frente_fondo),
+       sum(factor_guia_terreno),
+       sum(factor_rebaja_camino),
+       sum(factor_superficie)
+  from av30_catastro_ext.predio
+ group by 1
+ order by 1
+ limit 20;
+ 

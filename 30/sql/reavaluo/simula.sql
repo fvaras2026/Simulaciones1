@@ -7,6 +7,8 @@ use avaluo30;
 drop procedure if exists avaluo30.simula;
 
 delimiter //
+-- ej: call simula('AGR', 0.4);
+-- ej: call simula('SNE', 1.23);
 create 
 -- definer = jnavarro
 procedure simula(
@@ -26,11 +28,10 @@ begin
 
     select max(c.id)
       into l_id_catastro
-      from av30_proceso.proceso c
+      from av30_catastro.catastro c
       join av30_proceso.param_proceso pp 
             on pp.nombre = p_nombre_parametros
-           and c.eac = pp.eac 
-     where c.tipo = 'catastro';
+           and c.eac = pp.eac;
 
     if l_id_catastro is null then
         signal sqlstate '45000' 
@@ -62,6 +63,7 @@ begin
            id_param_factor_depreciacion,
            id_param_valor_construccion,
            -- param predio
+           id_param_damnificado,
            id_param_dfl2,
            id_param_sne,
            id_param_tipo_sne_carta,
@@ -103,6 +105,7 @@ begin
            coalesce(fdp.id_ref, fdp.id), -- factor depreciacion
            coalesce(vco.id_ref, vco.id), -- valores construccion
            -- param predio
+           coalesce(dam.id_ref, dam.id),
            coalesce(dfl.id_ref, dfl.id),
            coalesce(sne.id_ref, sne.id),
            coalesce(tsc.id_ref, tsc.id),
@@ -182,6 +185,10 @@ begin
            and vco.eac = s.eac 
            and vco.activo = 1
       -- param predios
+      left join av30_proceso.param_compuesto dam
+            on dam.nombre = 'damnificado' 
+           and dam.eac = s.eac 
+           and dam.activo = 1
       left join av30_proceso.param_compuesto dfl
             on dfl.nombre = 'dfl2' 
            and dfl.eac = s.eac 

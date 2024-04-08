@@ -53,6 +53,15 @@ procedure cat_correcciones_sne_2024(
     p_id_catastro int
 ) modifies sql data
 begin
+    -- entender por que se eliminan estos predios...
+    delete
+      from av30_catastro.predio
+     where id_catastro = p_id_catastro
+       and rol in ('084011153570007',
+                   '084011153570008',
+                   '146010270670001',
+                   '146010270670002');
+
     update av30_catastro.predio p
       join av30_stage.predio s
             on s.rol = p.rol

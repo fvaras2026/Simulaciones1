@@ -151,7 +151,7 @@ begin
             on lin.id_proceso = s.id
            and lin.tipo_construccion = 1
       join av30_catastro.linea lic
-            on lic.id_proceso = s.id_catastro
+            on lic.id_catastro = s.id_catastro
            and lic.rol = lin.rol
            and lic.tipo = lin.tipo
            and lic.num_linea = lin.num_linea
@@ -160,7 +160,7 @@ begin
            -- clases P y W (piscinas y pavimento) no se deprecian, segun anexo 3
            and lic.cod_clase not in ('P', 'W')
       join av30_catastro.predio pre
-            on pre.id_proceso = s.id_catastro
+            on pre.id_catastro = s.id_catastro
            and pre.rol = lin.rol
            and pre.cod_comuna = p_cod_comuna 
       /*
@@ -202,7 +202,7 @@ begin
            and lin.tipo_construccion = 1
            and lin.num_linea = p_num_linea
       join av30_catastro.linea lic
-            on lic.id_proceso = s.id_catastro
+            on lic.id_catastro = s.id_catastro
            and lic.rol = lin.rol
            and lic.tipo = lin.tipo
            and lic.num_linea = lin.num_linea
@@ -211,7 +211,7 @@ begin
            -- clases P y W (piscinas y pavimento) no se deprecian, segun anexo 3
            and lic.cod_clase not in ('P', 'W')
       join av30_catastro.predio pre
-            on pre.id_proceso = s.id_catastro
+            on pre.id_catastro = s.id_catastro
            and pre.rol = lin.rol
       /*
       join av30_param_construccion.clase cla
