@@ -9,10 +9,7 @@ delimiter //
 create 
 -- definer = jnavarro 
 procedure cat_calcula_cuota_sag_pais(
-    p_id_catastro int,
-    p_moneda decimal(5,0) -- TODO: este parametro debe desaparece, la cuota SAG se calcula en moneda EAC
-                          --       tambien debe eliminarse la tabla av30_catastro.catastro_cuota_sag,
-                          --       y proc cat_calcula_cuota_sag_base
+    p_id_catastro int
 )
 modifies sql data
 proc_label:
@@ -31,7 +28,7 @@ begin
 
     call inicia_reinicia_tarea(p_id_catastro, '0', 'cat_calcula_cuota_sag_pais');
 
-    call cat_calcula_cuota_sag_base(p_id_catastro, p_moneda);
+    call cat_calcula_cuota_sag_base(p_id_catastro);
 
     open l_cur_comuna;
     read_loop: loop
@@ -58,8 +55,7 @@ end;
 create 
 -- definer = jnavarro 
 procedure cat_calcula_cuota_sag_base(
-    p_id_catastro int,
-    p_moneda decimal(5,0)
+    p_id_catastro int
 )
 modifies sql data
 proc_label:
@@ -81,10 +77,14 @@ begin
            fecha_creacion,
            moneda,
            activo)
-    values(p_id_catastro,
+    select c.id,
            sysdate(),
-           p_moneda,
-           1);
+           e.moneda,
+           1
+      from av30_catastro.catastro c 
+      join av30_proceso.eac e
+            on e.eac = c.eac
+     where c.id = p_id_catastro;
 
     call cierra_tarea(p_id_catastro, '0', 'cat_calcula_cuota_sag_base');
 end;

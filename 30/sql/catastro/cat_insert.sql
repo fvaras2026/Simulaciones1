@@ -18,7 +18,6 @@ procedure cat_insert(
 ) modifies sql data
 begin
     declare l_id_catastro int;
-    declare l_moneda_eac decimal(5,0);
     declare l_cod_comuna varchar(5);
     declare l_done int default false;
     declare l_cur_comuna cursor for
@@ -46,13 +45,7 @@ begin
     start transaction;
     call cat_ins_predios_pais(l_id_catastro);
     call cat_ins_contribuciones_base(l_id_catastro, p_moneda_original_giro, p_moneda_simulacion);
-    select e.moneda 
-      into l_moneda_eac
-      from av30_catastro.catastro c
-      join av30_proceso.eac e
-            on e.eac = c.eac
-     where c.id = l_id_catastro;
-    call cat_calcula_cuota_sag_base(l_id_catastro, l_moneda_eac);
+    call cat_calcula_cuota_sag_base(l_id_catastro);
     commit;
 
     open l_cur_comuna;
