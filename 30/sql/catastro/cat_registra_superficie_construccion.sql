@@ -1,13 +1,13 @@
 use avaluo30;
 
 delimiter ;
-drop procedure if exists registra_superficie_terreno;
-drop procedure if exists registra_superficie_terreno_pais;
+drop procedure if exists avaluo30.cat_registra_superficie_construccion;
+drop procedure if exists avaluo30.cat_registra_superficie_construccion_pais;
 
 delimiter //
 create 
 -- definer = jnavarro 
-procedure registra_superficie_terreno_pais(
+procedure avaluo30.cat_registra_superficie_construccion_pais(
     p_id_catastro int
 )
 modifies sql data
@@ -21,11 +21,11 @@ begin
       order by codigo;
     declare continue handler for not found set l_done = true;
 
-    if tarea_cerrada(p_id_catastro, '0', 'registra_superficie_terreno_pais') then
+    if tarea_cerrada(p_id_catastro, '0', 'cat_registra_superficie_construccion_pais') then
         leave proc_label;
     end if;
 
-    call inicia_tarea(p_id_catastro, '0', 'registra_superficie_terreno_pais');
+    call inicia_tarea(p_id_catastro, '0', 'cat_registra_superficie_construccion_pais');
 
     open l_cur_comuna;
     read_loop: loop
@@ -38,29 +38,29 @@ begin
             iterate read_loop;
         end if;
 
-        call registra_superficie_terreno(p_id_catastro, l_cod_comuna);
+        call cat_registra_superficie_construccion(p_id_catastro, l_cod_comuna);
         commit;
     end loop;
     
     close l_cur_comuna;
 
-    call cierra_tarea(p_id_catastro, '0', 'registra_superficie_terreno_pais');
+    call cierra_tarea(p_id_catastro, '0', 'cat_registra_superficie_construccion_pais');
 end;
 //
 
 create 
 -- definer = jnavarro 
-procedure registra_superficie_terreno(
+procedure avaluo30.cat_registra_superficie_construccion(
     p_id_catastro int,
     p_cod_comuna varchar(5)
 ) modifies sql data
 proc_label:
 begin
-    if tarea_cerrada(p_id_catastro, p_cod_comuna, 'registra_superficie_terreno') then
+    if tarea_cerrada(p_id_catastro, p_cod_comuna, 'cat_registra_superficie_construccion') then
         leave proc_label;
     end if;
 
-    call inicia_tarea(p_id_catastro, p_cod_comuna, 'registra_superficie_terreno');
+    call inicia_tarea(p_id_catastro, p_cod_comuna, 'cat_registra_superficie_construccion');
 
     -- padre.superficie_partes = sum(parte.superficie)
     update av30_catastro.predio pr
@@ -70,16 +70,16 @@ begin
 			  join av30_catastro.linea l
 			        on l.id_catastro = p.id_catastro
 			       and l.rol = p.rol
-                   and l.tipo_terreno = 1
+                   and l.tipo_construccion = 1
              where p.id_catastro = p_id_catastro
                and p.cod_comuna = p_cod_comuna
              group by p.rol) t
             on t.rol = pr.rol
-	   set pr.superficie_terreno = t.superficie
+	   set pr.superficie_construccion = t.superficie
      where pr.id_catastro = p_id_catastro
        and pr.cod_comuna = p_cod_comuna;
     
-    call cierra_tarea(p_id_catastro, p_cod_comuna, 'registra_superficie_terreno');
+    call cierra_tarea(p_id_catastro, p_cod_comuna, 'cat_registra_superficie_construccion');
 end;
 //
 

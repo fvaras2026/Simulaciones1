@@ -100,11 +100,11 @@ begin
         start transaction;
         call inicia_tarea(l_id_catastro, l_cod_comuna, 'cat_insert, update comuna');
 
-        call registra_superficie_terreno(     l_id_catastro, l_cod_comuna);
-        call registra_superficie_construccion(l_id_catastro, l_cod_comuna);
-        call registra_partes(                 l_id_catastro, l_cod_comuna);
-        call cat_calcula_cuota_sag(           l_id_catastro, l_cod_comuna);
-        call cat_ins_predios_ext(             l_id_catastro, l_cod_comuna);
+        call cat_registra_superficie_terreno(     l_id_catastro, l_cod_comuna);
+        call cat_registra_superficie_construccion(l_id_catastro, l_cod_comuna);
+        call cat_registra_partes(                 l_id_catastro, l_cod_comuna);
+        call cat_calcula_cuota_sag(               l_id_catastro, l_cod_comuna);
+        call cat_ins_predios_ext(                 l_id_catastro, l_cod_comuna);
 
         -- registro de informacion para reportes (no usada en calculos)
         -- call registra_factores_predios(     l_id_catastro, l_cod_comuna);
