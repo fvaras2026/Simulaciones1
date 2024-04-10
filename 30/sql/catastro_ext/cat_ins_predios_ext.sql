@@ -144,7 +144,8 @@ begin
        and p.cod_comuna = p_cod_comuna_cnp;
 
     -- TODO: registrar av30_catastro_ext.predio.num_partes!
-    
+
+    /*    
     update av30_catastro_ext.predio pe
       join (select p.id_catastro,
                    p.rol,
@@ -162,6 +163,7 @@ begin
            and p.rol = pe.rol
        set pe.sector = p.sector
      where pe.id_catastro = p_id_catastro;
+    */
 
     call cierra_tarea(p_id_catastro, p_cod_comuna_cnp, 'cat_ins_predios_ext');
 end;

@@ -694,6 +694,32 @@ select /* y.rol,
  where s.id = 353
  limit 20;
 
+-- para chequear av30_catastro.cuota_sag:
+select /* y.rol,
+       y.avaluo_terreno,
+       cs.avaluo_terreno */
+       count(*) 
+  from av30_proceso.proceso s
+  join av30_catastro.y_predio_avaluo_ajust y
+        on y.id_proceso = s.id_catastro 
+  left join av30_catastro.y_cuota_sag yc
+        on yc.id_proceso = s.id_catastro 
+       and yc.rol = y.rol 
+  join av30_catastro.catastro c
+        on c.id = 9
+  join av30_catastro.catastro_cuota_sag ccs 
+        on ccs.id_catastro = c.id
+  join av30_catastro.cuota_sag cs 
+        on cs.id_catastro_cuota_sag = ccs.id
+       and cs.rol = y.rol
+       and cs.avaluo_terreno <=> y.avaluo_terreno 
+       and cs.avaluo_construccion <=> y.avaluo_construccion 
+       and cs.avaluo <=> y.avaluo
+       and cs.avaluo_exento <=> y.avaluo_exento 
+       and coalesce(yc.cuota_sin_alza_gradual, 0) = coalesce(cs.cuota_sin_alza_gradual, 0)
+ where s.id = 354
+ limit 20;
+
 -- para chequear que av30_catastro.cuota_sag de BC e hijos tienen cuota 0:
 select count(*), sum(cs.cuota_sin_alza_gradual)
   from av30_catastro.catastro c
@@ -712,8 +738,10 @@ select count(*), sum(cs.cuota_sin_alza_gradual)
 -- para chequear que av30_catastro.cuota se genero igual que en catastros anteriores:
 select count(*) 
   from av30_catastro.y_cuota y
+  join av30_catastro.catastro_cuota cc
+        on cc.id_catastro = 9
   join av30_catastro.cuota c
-        on c.id_catastro_cuota = 1
+        on c.id_catastro_cuota = cc.id
        and c.rol = y.rol 
        and c.num_cuota = y.num_cuota 
        and c.neta <=> y.neta

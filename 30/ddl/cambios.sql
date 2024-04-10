@@ -2485,3 +2485,166 @@ select ps.cod_comuna comuna,
   into outfile 'E:/Reavaluo_SNE_2023/REAV_AGRICOLA_2024/data/sim97_temuco.csv' 
 fields terminated by ';' 
  lines terminated by '\n'; 
+
+-- 2024/04/09
+
+-- se crea catastro id=8 con registros del archivo BBRR_PREDIO_NACIONAL.csv
+-- que difieren con la sim 79, en catastro id=9 se mantendran los valores de la sim 79,
+-- para tener consistencia con lo oficial
+insert into av30_catastro.predio(
+       id_catastro,
+       rol,
+       cod_comuna,
+       manzana,
+       num_predio,
+       rol_padre,
+       direccion,
+       propietario,
+       direccion_postal,
+       cod_comuna_postal,
+       cod_postal,
+       rut_propietario,
+       eac_base,
+       tipo,
+       tipo_sne,
+       tipo_camino,
+       distancia_a_camino,
+       tiene_bien_comun,
+       cod_destino,
+       cod_ubicacion,
+       superficie,
+       superficie_terreno,
+       superficie_construccion,
+       superficie_partes,
+       volumen_construccion,
+       ano_vigencia_desde,
+       ano_vigencia_hasta,
+       piso_maximo,
+       otro,
+       avaluo_terreno,
+       avaluo_construccion,
+       avaluo_global,
+       avaluo_agroindustrial,
+       avaluo_casa_patronal,
+       avaluo_obras_complementarias,
+       avaluo_redondeo,
+       avaluo,
+       avaluo_exento_dw,
+       moneda_avaluo_exento_dw,
+       avaluo_exento,
+       anulacion_sobretasa,
+       tipo_abandono,
+       inicio_sobretasa,
+       fin_periodo,
+       eliminado,
+       fecha_eliminacion)
+select 8,
+       p.rol,
+       p.cod_comuna,
+       p.manzana,
+       p.num_predio,
+       p.rol_padre,
+       p.direccion,
+       p.propietario,
+       p.direccion_postal,
+       p.cod_comuna_postal,
+       p.cod_postal,
+       p.rut_propietario,
+       p.eac_base,
+       p.tipo,
+       p.tipo_sne,
+       p.tipo_camino,
+       p.distancia_a_camino,
+       p.tiene_bien_comun,
+       p.cod_destino,
+       p.cod_ubicacion,
+       p.superficie,
+       p.superficie_terreno,
+       p.superficie_construccion,
+       p.superficie_partes,
+       p.volumen_construccion,
+       p.ano_vigencia_desde,
+       p.ano_vigencia_hasta,
+       p.piso_maximo,
+       p.otro,
+       p.avaluo_terreno,
+       p.avaluo_construccion,
+       p.avaluo_global,
+       p.avaluo_agroindustrial,
+       p.avaluo_casa_patronal,
+       p.avaluo_obras_complementarias,
+       p.avaluo_redondeo,
+       p.avaluo,
+       p.avaluo_exento_dw,
+       p.moneda_avaluo_exento_dw,
+       p.avaluo_exento,
+       p.anulacion_sobretasa,
+       p.tipo_abandono,
+       p.inicio_sobretasa,
+       p.fin_periodo,
+       p.eliminado,
+       p.fecha_eliminacion
+  from av30_catastro.y_predio y
+  join av30_catastro.predio p
+        on p.id_catastro = 9
+       and p.rol = y.rol
+       and (
+          coalesce(p.direccion, '')           <> coalesce(y.direccion, '')           --  32 dif
+       or coalesce(p.direccion_postal, '')    <> coalesce(y.direccion_postal , '')   -- 744 dif
+       or coalesce(p.cod_comuna_postal, '')   <> coalesce(y.cod_comuna_postal, '')   -- 814 dif
+       or coalesce(p.rut_propietario, '')     <> coalesce(y.rut_propietario, '')     -- 178 dif
+       or coalesce(p.inicio_sobretasa, -1)    <> coalesce(y.inicio_sobretasa, -1)    --   2 dif (0 en lugar de null)
+       or coalesce(p.rut_propietario_num, -1) <> coalesce(y.rut_propietario_num, -1) -- 178 dif
+       or coalesce(p.rut_propietario_dv, '-') <> coalesce(y.rut_propietario_dv, '-') -- 159 dif
+       )
+ where y.id_proceso = 227;
+
+update av30_catastro.predio p
+  join av30_catastro.y_predio y
+        on y.id_proceso = 227
+       and y.rol = p.rol
+       and coalesce(p.direccion, '') <> coalesce(y.direccion, '')
+   set p.direccion = y.direccion
+ where p.id_catastro = 9;
+
+update av30_catastro.predio p
+  join av30_catastro.y_predio y
+        on y.id_proceso = 227
+       and y.rol = p.rol
+       and coalesce(p.direccion_postal, '') <> coalesce(y.direccion_postal, '')
+   set p.direccion_postal = y.direccion_postal
+ where p.id_catastro = 9; 
+
+update av30_catastro.predio p
+  join av30_catastro.y_predio y
+        on y.id_proceso = 227
+       and y.rol = p.rol
+       and coalesce(p.cod_comuna_postal, '') <> coalesce(y.cod_comuna_postal, '')
+   set p.cod_comuna_postal = y.cod_comuna_postal
+ where p.id_catastro = 9;
+
+update av30_catastro.predio p
+  join av30_catastro.y_predio y
+        on y.id_proceso = 227
+       and y.rol = p.rol
+       and coalesce(p.rut_propietario, '') <> coalesce(y.rut_propietario, '')
+   set p.rut_propietario = y.rut_propietario
+ where p.id_catastro = 9;
+
+update av30_catastro.predio p
+  join av30_catastro.y_predio y
+        on y.id_proceso = 227
+       and y.rol = p.rol
+       and coalesce(p.inicio_sobretasa, -1) <> coalesce(y.inicio_sobretasa, -1)
+   set p.inicio_sobretasa = y.inicio_sobretasa
+ where p.id_catastro = 9;
+
+update av30_catastro.predio_exencion p
+  join av30_catastro.y_predio_exencion y
+        on y.id_proceso = 227
+       and y.rol = p.rol
+       and y.numero = p.numero 
+       and y.cod_exencion = p.cod_exencion 
+       and coalesce(p.factor_exencion, -1) <> coalesce(y.factor_exencion, -1)
+   set p.factor_exencion = y.factor_exencion
+ where p.id_catastro = 9;

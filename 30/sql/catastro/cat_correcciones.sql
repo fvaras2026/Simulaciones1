@@ -44,6 +44,89 @@ procedure cat_correcciones_agricola_2024(
     p_id_catastro int
 ) modifies sql data
 begin
+    -- TODO: refactoring de determinacion tipo SNE, esto es raro...
+    update av30_catastro.predio p 
+      join av30_catastro.y_predio y
+            on y.id_proceso = 227
+           and y.rol = p.rol
+       set p.tipo_sne = y.tipo_sne 
+     where p.id_catastro = p_id_catastro;
+
+    update av30_catastro.predio 
+       set avaluo_exento = avaluo_exento_dw 
+     where id_catastro = p_id_catastro
+       and coalesce(avaluo_exento_dw, 0) <> coalesce(avaluo_exento, 0)
+       and avaluo_exento is null;
+
+    update av30_catastro.predio p
+       set p.superficie_terreno = p.superficie_terreno / 10000.0,
+           p.superficie = p.superficie / 10000.0
+     where p.id_catastro = p_id_catastro
+       and p.rol in ('043030027000551', '063020031200013')
+       and p.superficie_terreno > 1000;
+
+    update av30_catastro.linea l
+       set l.superficie = l.superficie / 10000.0
+     where l.id_catastro = p_id_catastro
+       and l.rol in ('043030027000551', '063020031200013')
+       and l.tipo_terreno = 1
+       and l.superficie > 1000;
+
+    update av30_catastro.linea l 
+       set l.cod_clase = '28'
+     where l.id_catastro = p_id_catastro
+       and l.tipo_terreno = 1
+       and l.cod_clase = '29';
+
+    update av30_catastro.linea l 
+       set l.sector = '1'
+     where l.id_catastro = p_id_catastro
+       and l.tipo_terreno = 1
+       and (l.sector = '0' or
+           (l.sector = '2' and l.cod_comuna_cnp in ('12101', '12202')));
+
+    update av30_catastro.linea l 
+       set l.factor_excepcion = null
+     where l.id_catastro = p_id_catastro
+       and l.factor_excepcion = 0;
+
+    update av30_catastro.linea
+       set sector = '1'
+     where id_catastro = p_id_catastro
+       and rol in ('071080063300079',
+                   '073100026200029',
+                   '084090264100037',
+                   '103030115300291'
+                   '103040125600219',
+                   '103040125600220',
+                   '104040017200338',
+                   '104060121500130')
+       and tipo_terreno = 1
+       and num_linea = 1;
+
+    update av30_catastro.linea
+       set cod_clase = '6'
+     where id_catastro = p_id_catastro
+       and rol in ('073100026200029',
+                   '103030115300291')
+       and tipo_terreno = 1
+       and num_linea = 1;
+
+    update av30_catastro.linea
+       set cod_clase = '3'
+     where id_catastro = p_id_catastro
+       and rol in ('103040125600219',
+                   '103040125600220')
+       and tipo_terreno = 1
+       and num_linea = 1;
+
+    update av30_catastro.linea
+       set cod_clase = '4'
+     where id_catastro = p_id_catastro
+       and rol in ('104040017200338',
+                   '104060121500130')
+       and tipo_terreno = 1
+       and num_linea = 1;
 end;
 //
 
