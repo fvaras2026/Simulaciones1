@@ -264,7 +264,7 @@ select s.id,
   from avaluo30.v_proceso_export s
   join av30_proceso.eac 
         on eac.eac = s.eac
-  join av30_catastro.predio p -- predio catastro
+  join av30_catastro.y_predio p -- predio catastro
         on p.id_proceso = s.id_catastro
       /* and p.rol in('011010343000720',
                     '011010343000725',
@@ -311,7 +311,7 @@ select s.id,
         on tcm.codigo1 = p.tipo_camino
   left join av30_param_suelo.tipo_camino tca
         on tca.codigo = tcm.codigo2
-  left join av30_catastro_ext.predio pe -- predio catastro, data adicional
+  left join av30_catastro_ext.y_predio pe -- predio catastro, data adicional
         on pe.id_proceso = s.id_catastro
        and pe.rol = p.rol
   left join av30_simulacion_ext.predio pse -- predio simulacion, data adicional
@@ -319,32 +319,32 @@ select s.id,
        and pse.rol = p.rol
   left join av30_general.caso_excepcional cex
         on cex.codigo = pe.cod_excepcion
-  left join av30_catastro.bien_comun bc1
+  left join av30_catastro.y_bien_comun bc1
         on bc1.id_proceso = s.id_catastro
        and bc1.rol_predio = p.rol
-  left join av30_catastro.predio b1
+  left join av30_catastro.y_predio b1
         on b1.id_proceso = s.id_catastro
        and b1.rol = bc1.rol_bien_comun
        and b1.tipo = 'BC'
   left join av30_simulacion.predio_avaluo b1a
         on b1a.id_proceso = s.id_avaluo
        and b1a.rol = bc1.rol_bien_comun
-  left join av30_catastro.bien_comun bc1p
+  left join av30_catastro.y_bien_comun bc1p
         on bc1p.id_proceso = s.id_catastro
        and bc1p.rol_predio = p.rol
        and bc1p.rol_bien_comun < bc1.rol_bien_comun
-  left join av30_catastro.bien_comun bc2
+  left join av30_catastro.y_bien_comun bc2
         on bc2.id_proceso = s.id_catastro
        and bc2.rol_predio = p.rol
        and bc2.rol_bien_comun > bc1.rol_bien_comun
-  left join av30_catastro.predio b2
+  left join av30_catastro.y_predio b2
         on b2.id_proceso = s.id_catastro
        and b2.rol = bc2.rol_bien_comun
        and b2.tipo = 'BC'
   left join av30_simulacion.predio_avaluo b2a
         on b2a.id_proceso = s.id_avaluo
        and b2a.rol = bc2.rol_bien_comun
-  left join av30_catastro.bien_comun bc2p
+  left join av30_catastro.y_bien_comun bc2p
         on bc2p.id_proceso = s.id_catastro
        and bc2p.rol_predio = p.rol
        and bc2p.rol_bien_comun <> bc1.rol_bien_comun
@@ -368,7 +368,7 @@ select s.id,
   left join av30_simulacion.cuota_base cbs
         on cbs.id_proceso = s.id
        and cbs.rol = p.rol
-  left join av30_simulacion.cuota_sag sag
+  left join av30_simulacion.y_cuota_sag sag
         on sag.id_proceso = s.id
        and sag.rol = p.rol
   left join av30_simulacion.cuota_semestral cs1
@@ -413,7 +413,7 @@ select s.id,
        and coalesce(cs8.es_futuro, 0) = 0
   -- left join av30_general.rol_cambio_comuna rcc 
   --       on rcc.rol_cnp = p.rol
-  left join av30_catastro.cuota c01
+  left join av30_catastro.y_cuota c01
         on c01.id_proceso = s.id_catastro
        -- and c01.rol = coalesce(rcc.rol_actual, p.rol)
        and c01.rol = p.rol

@@ -162,7 +162,7 @@ select s.id,
   from avaluo30.v_proceso_export s
   join av30_proceso.eac eac 
         on eac.eac = s.eac
-  join av30_catastro.predio p
+  join av30_catastro.y_predio p
         on p.id_proceso = s.id_catastro
        -- and p.ano_vigencia_desde < eac.ano
        -- and p.cod_comuna = '01101'
@@ -171,7 +171,7 @@ select s.id,
   --      and cp.rol = p.rol
   join av30_proceso.eac eab -- eac anterior
         on eab.eac = p.eac_base
-  join av30_catastro.linea l
+  join av30_catastro.y_linea l
         on l.id_proceso = s.id_catastro 
        and l.rol = p.rol
   join av30_simulacion.linea ls 
@@ -200,7 +200,7 @@ select s.id,
   left join av30_simulacion.cuota_base cbs
         on cbs.id_proceso = s.id
        and cbs.rol = p.rol
-  left join av30_simulacion.cuota_sag sag
+  left join av30_simulacion.y_cuota_sag sag
         on sag.id_proceso = s.id
        and sag.rol = p.rol
   left join av30_simulacion.cuota_semestral cs1
@@ -208,7 +208,7 @@ select s.id,
        and cs1.rol = p.rol
        and cs1.cuota = 1
        and coalesce(cs1.es_futuro, 0) = 0
-  left join av30_catastro.cuota c01
+  left join av30_catastro.y_cuota c01
         on c01.id_proceso = s.id_catastro
        and c01.rol = p.rol
        and c01.num_cuota = 1

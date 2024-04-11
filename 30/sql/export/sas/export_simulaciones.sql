@@ -66,7 +66,7 @@ select p.id as id_simulacion,
                 on p.id = s.id
           join av30_proceso.eac
                 on eac.eac = s.eac
-          join av30_catastro.predio p
+          join av30_catastro.y_predio p
                 on p.id_proceso = s.id_catastro
                and p.ano_vigencia_desde < eac.ano -- vigente (no futuro)
                and p.tipo not in ('PA', 'BC') 

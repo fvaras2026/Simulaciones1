@@ -64,7 +64,7 @@ select s.id,
   from avaluo30.v_proceso_export s
   join av30_proceso.eac 
         on eac.eac = s.eac
-  join av30_catastro.predio p -- predio catastro
+  join av30_catastro.y_predio p -- predio catastro
         on p.id_proceso = s.id_catastro
        -- and p.cod_comuna = '01101'
   -- join avaluo30.conjunto_predios cp
@@ -88,7 +88,7 @@ select s.id,
         on dre.codigo = cmn.cod_direccion_regional
   left join av30_general.destino dep
         on dep.codigo = p.cod_destino
-  left join av30_catastro_ext.predio pe -- predio catastro, data adicional
+  left join av30_catastro_ext.y_predio pe -- predio catastro, data adicional
         on pe.id_proceso = s.id_catastro
        and pe.rol = p.rol
   -- join con p.cod_excepcion, para evitar los null de p.cod_excepcion
@@ -133,7 +133,7 @@ select s.id,
   from avaluo30.v_proceso_export s
   join av30_proceso.eac 
         on eac.eac = s.eac
-  join av30_catastro.predio p -- predio catastro
+  join av30_catastro.y_predio p -- predio catastro
         on p.id_proceso = s.id_catastro
        -- and p.cod_comuna = '01101'
   -- join avaluo30.conjunto_predios cp
@@ -157,7 +157,7 @@ select s.id,
         on dre.codigo = cmn.cod_direccion_regional
   left join av30_general.destino dep
         on dep.codigo = p.cod_destino
-  left join av30_catastro_ext.predio pe -- predio catastro, data adicional
+  left join av30_catastro_ext.y_predio pe -- predio catastro, data adicional
         on pe.id_proceso = s.id_catastro
        and pe.rol = p.rol
   -- join con p.cod_excepcion, para evitar los null de p.cod_excepcion
@@ -202,7 +202,7 @@ select s.id,
   from avaluo30.v_proceso_export s
   join av30_proceso.eac 
         on eac.eac = s.eac
-  join av30_catastro.predio p -- predio catastro
+  join av30_catastro.y_predio p -- predio catastro
         on p.id_proceso = s.id_catastro
        -- and p.cod_comuna = '01101'
   -- join avaluo30.conjunto_predios cp
@@ -229,7 +229,7 @@ select s.id,
         on dre.codigo = cmn.cod_direccion_regional
   left join av30_general.destino dep
         on dep.codigo = p.cod_destino
-  left join av30_catastro_ext.predio pe -- predio catastro, data adicional
+  left join av30_catastro_ext.y_predio pe -- predio catastro, data adicional
         on pe.id_proceso = s.id_catastro
        and pe.rol = p.rol
   -- join con p.cod_excepcion, para evitar los null de p.cod_excepcion
@@ -276,7 +276,7 @@ select s.id,
   from avaluo30.v_proceso_export s
   join av30_proceso.eac 
         on eac.eac = s.eac
-  join av30_catastro.predio p -- predio catastro
+  join av30_catastro.y_predio p -- predio catastro
         on p.id_proceso = s.id_catastro
        -- and p.cod_comuna = '01101'
   -- join avaluo30.conjunto_predios cp
@@ -300,7 +300,7 @@ select s.id,
         on dre.codigo = cmn.cod_direccion_regional
   left join av30_general.destino dep
         on dep.codigo = p.cod_destino
-  left join av30_catastro_ext.predio pe -- predio catastro, data adicional
+  left join av30_catastro_ext.y_predio pe -- predio catastro, data adicional
         on pe.id_proceso = s.id_catastro
        and pe.rol = p.rol
   -- join con p.cod_excepcion, para evitar los null de p.cod_excepcion
@@ -345,7 +345,7 @@ select s.id,
   from avaluo30.v_proceso_export s
   join av30_proceso.eac 
         on eac.eac = s.eac
-  join av30_catastro.predio p -- predio catastro
+  join av30_catastro.y_predio p -- predio catastro
         on p.id_proceso = s.id_catastro
        -- and p.cod_comuna = '01101'
   -- join avaluo30.conjunto_predios cp
@@ -380,7 +380,7 @@ select s.id,
         on dre.codigo = cmn.cod_direccion_regional
   left join av30_general.destino d
         on d.codigo = p.cod_destino
-  left join av30_catastro_ext.predio pe -- predio catastro, data adicional
+  left join av30_catastro_ext.y_predio pe -- predio catastro, data adicional
         on pe.id_proceso = s.id_catastro
        and pe.rol = p.rol
   left join av30_simulacion_ext.predio pse -- predio simulacion, data adicional
@@ -425,7 +425,7 @@ select s.id,
   from avaluo30.v_proceso_export s
   join av30_proceso.eac 
         on eac.eac = s.eac
-  join av30_catastro.predio p -- predio catastro
+  join av30_catastro.y_predio p -- predio catastro
         on p.id_proceso = s.id_catastro
        -- and p.cod_comuna = '01101'
   -- join avaluo30.conjunto_predios cp
@@ -460,7 +460,7 @@ select s.id,
         on dre.codigo = cmn.cod_direccion_regional
   left join av30_general.destino d
         on d.codigo = p.cod_destino
-  left join av30_catastro_ext.predio pe -- predio catastro, data adicional
+  left join av30_catastro_ext.y_predio pe -- predio catastro, data adicional
         on pe.id_proceso = s.id_catastro
        and pe.rol = p.rol
   left join av30_simulacion_ext.predio pse -- predio simulacion, data adicional
@@ -505,7 +505,7 @@ select s.id,
   from avaluo30.v_proceso_export s
   join av30_proceso.eac 
         on eac.eac = s.eac
-  join av30_catastro.predio p -- predio catastro
+  join av30_catastro.y_predio p -- predio catastro
         on p.id_proceso = s.id_catastro
        -- and p.cod_comuna = '01101'
   -- join avaluo30.conjunto_predios cp
@@ -540,7 +540,7 @@ select s.id,
         on dre.codigo = cmn.cod_direccion_regional
   left join av30_general.destino d
         on d.codigo = p.cod_destino
-  left join av30_catastro_ext.predio pe -- predio catastro, data adicional
+  left join av30_catastro_ext.y_predio pe -- predio catastro, data adicional
         on pe.id_proceso = s.id_catastro
        and pe.rol = p.rol
   left join av30_simulacion_ext.predio pse -- predio simulacion, data adicional
@@ -585,7 +585,7 @@ select s.id,
   from avaluo30.v_proceso_export s
   join av30_proceso.eac 
         on eac.eac = s.eac
-  join av30_catastro.predio p -- predio catastro
+  join av30_catastro.y_predio p -- predio catastro
         on p.id_proceso = s.id_catastro
        -- and p.cod_comuna = '01101'
   -- join avaluo30.conjunto_predios cp
@@ -620,7 +620,7 @@ select s.id,
         on dre.codigo = cmn.cod_direccion_regional
   left join av30_general.destino d
         on d.codigo = p.cod_destino
-  left join av30_catastro_ext.predio pe -- predio catastro, data adicional
+  left join av30_catastro_ext.y_predio pe -- predio catastro, data adicional
         on pe.id_proceso = s.id_catastro
        and pe.rol = p.rol
   left join av30_simulacion_ext.predio pse -- predio simulacion, data adicional
