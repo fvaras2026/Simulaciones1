@@ -23,22 +23,23 @@ select 'id_simulacion',
  union all
 select *
   from (
-select p.id as id_simulacion,
-       p.simulacion,
-       p.eac,
-       p.descripcion as nombre_simulacion,
-       p.avaluo1,
-       p.tasa1,
-       coalesce(p.avaluo2, '') as avaluo2,
-       coalesce(p.tasa2, '') as tasa2,
-       p.ajuste_terreno,
-       p.ajuste_construccion,
+select -- p.id as id_simulacion,
+       354 as id_simulacion,
+       s.simulacion,
+       s.eac,
+       s.descripcion as nombre_simulacion,
+       ta.avaluo1,
+       ta.tasa1,
+       coalesce(ta.avaluo2, '') as avaluo2,
+       coalesce(ta.tasa2, '') as tasa2,
+       pp.factor_terreno as ajuste_terreno,
+       pp.factor_construccion as ajuste_construccion,
        -- TODO: revisar actualizacion beneficio casa patronal!
-       round(p.beneficio_casa_patronal * coalesce(ipc_benef_c_p.factor_actualizacion, 1)) as beneficio_casa_patronal,
-       p.ano_eac,
-       p.moneda_eac,
-       p.moneda_simulacion,
-       p.ipc_eac_simulacion,
+       coalesce(round(pp.beneficio_casa_patronal * coalesce(ipc_benef_c_p.factor_actualizacion, 1)), '') as beneficio_casa_patronal,
+       eac.ano as ano_eac,
+       coalesce(ipc_eac_sim.moneda1_nombre, av30_general.nombre_moneda(eac.moneda)) moneda_eac,
+       coalesce(ipc_eac_sim.moneda2_nombre, av30_general.nombre_moneda(pp.moneda_simulacion)) moneda_simulacion,
+       coalesce(ipc_eac_sim.factor_actualizacion, 1.000000) as ipc_eac_simulacion,
        1 as activo,
        t.num_predios,
        t.avaluo_vigente,
@@ -47,14 +48,21 @@ select p.id as id_simulacion,
        t.cuota_1,
        t.cuota_2
   from avaluo30.v_proceso_export s
-  join avaluo30.v_proceso_param p
-        on p.id = s.id
-  left join av30_proceso.param_proceso pp
+  join av30_proceso.eac eac
+        on eac.eac = s.eac
+  join av30_proceso.param_proceso pp
         on pp.id = s.id_param_proceso
+  join av30_param_giro.tasas ta
+        on ta.id_proceso = s.id 
+       and ta.cod_comuna = '01101' -- comuna cualquiera, no exenta
+       and ta.cod_destino = 'P'    -- destino cualquiera
+  left join av30_general.cambio_moneda ipc_eac_sim
+        on ipc_eac_sim.moneda1 = eac.moneda
+       and ipc_eac_sim.moneda2 = pp.moneda_simulacion
   left join av30_general.cambio_moneda ipc_benef_c_p
-        on ipc_benef_c_p.moneda1 = case when pp.id is null then s.moneda_construccion else pp.moneda_beneficio_casa_patronal end
-       and ipc_benef_c_p.moneda2 = case when pp.id is null then s.moneda_simulacion else pp.moneda_simulacion end
-  join (select p.id as id_simulacion,
+        on ipc_benef_c_p.moneda1 = pp.moneda_beneficio_casa_patronal
+       and ipc_benef_c_p.moneda2 = pp.moneda_simulacion
+  join (select s.id as id_simulacion,
                count(*) num_predios,
                sum(round(coalesce(ipc_sim.factor_actualizacion, 1) * round(coalesce(ipc_cat.factor_actualizacion, 1) * p.avaluo))) avaluo_vigente,
                sum(round(coalesce(ipc_sim.factor_actualizacion, 1) * a.avaluo)) avaluo_simulacion,
@@ -62,12 +70,14 @@ select p.id as id_simulacion,
                sum(case when coalesce(cs1.es_futuro, 0) = 0 then cs1.total else 0 end) cuota_1,
                sum(case when coalesce(cs2.es_futuro, 0) = 0 then cs2.total else 0 end) cuota_2
           from avaluo30.v_proceso_export s
-          join avaluo30.v_proceso_param p
-                on p.id = s.id
-          join av30_proceso.eac
+          -- join avaluo30.v_proceso_param p
+          --       on p.id = s.id
+          join av30_proceso.eac eac
                 on eac.eac = s.eac
-          join av30_catastro.y_predio p
-                on p.id_proceso = s.id_catastro
+          join av30_proceso.param_proceso pp
+                on pp.id = s.id_param_proceso
+          join av30_catastro.predio p
+                on p.id_catastro = s.id_catastro
                and p.ano_vigencia_desde < eac.ano -- vigente (no futuro)
                and p.tipo not in ('PA', 'BC') 
           join av30_proceso.eac eab -- eac base (origen)
@@ -93,10 +103,10 @@ select p.id as id_simulacion,
                and ipc_cat.moneda2 = eac.moneda
           left join av30_general.cambio_moneda ipc_sim
                 on ipc_sim.moneda1 = eac.moneda
-               and ipc_sim.moneda2 = coalesce(p.moneda_simulacion, s.moneda_simulacion)
+               and ipc_sim.moneda2 = pp.moneda_simulacion
         group by 1) t
         on t.id_simulacion = s.id
- order by p.simulacion
+ order by s.simulacion
  ) x
   into outfile 'E:/Reavaluo_SNE_2023/REAV_AGRICOLA_2024/sas/simulaciones.csv' 
   -- into outfile 'export/sas/simulaciones.csv' 

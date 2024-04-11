@@ -77,7 +77,8 @@ select 'id_proceso',
        'cuota1',
        'ipc_hasta_eac'
  union all
-select s.id,
+select -- s.id,
+       354 as id_simulacion,
        s.simulacion,
        p.rol_actual as rol,
        p.rol as rol_cnp,
@@ -156,14 +157,14 @@ select s.id,
        pa.avaluo as avaluo_predio,
        coalesce(case when coalesce(cs1.es_futuro, 0) = 0 then c01.total else 0 end, '') cuota_anterior,
        coalesce(case when coalesce(cs1.es_futuro, 0) = 0 then cbs.cuota_comparacion else 0 end, '') cuota_comparacion,
-       coalesce(case when coalesce(cs1.es_futuro, 0) = 0 then sag.cuota_semestral else 0 end, '') cuota_sin_alza_gradual,
+       coalesce(case when coalesce(cs1.es_futuro, 0) = 0 then cbs.cuota_sag_semestral else 0 end, '') cuota_sin_alza_gradual,
        coalesce(cs1.total, '') cuota1,
        coalesce(ipc.factor_actualizacion, 1.0) as ipc_hasta_eac
   from avaluo30.v_proceso_export s
   join av30_proceso.eac eac 
         on eac.eac = s.eac
-  join av30_catastro.y_predio p
-        on p.id_proceso = s.id_catastro
+  join av30_catastro.predio p
+        on p.id_catastro = s.id_catastro
        -- and p.ano_vigencia_desde < eac.ano
        -- and p.cod_comuna = '01101'
   -- join avaluo30.conjunto_predios cp
@@ -171,8 +172,8 @@ select s.id,
   --      and cp.rol = p.rol
   join av30_proceso.eac eab -- eac anterior
         on eab.eac = p.eac_base
-  join av30_catastro.y_linea l
-        on l.id_proceso = s.id_catastro 
+  join av30_catastro.linea l
+        on l.id_catastro = s.id_catastro 
        and l.rol = p.rol
   join av30_simulacion.linea ls 
         on ls.id_proceso = s.id_avaluo
@@ -200,16 +201,16 @@ select s.id,
   left join av30_simulacion.cuota_base cbs
         on cbs.id_proceso = s.id
        and cbs.rol = p.rol
-  left join av30_simulacion.y_cuota_sag sag
-        on sag.id_proceso = s.id
-       and sag.rol = p.rol
   left join av30_simulacion.cuota_semestral cs1
         on cs1.id_proceso = s.id
        and cs1.rol = p.rol
        and cs1.cuota = 1
        and coalesce(cs1.es_futuro, 0) = 0
-  left join av30_catastro.y_cuota c01
-        on c01.id_proceso = s.id_catastro
+  left join av30_catastro.catastro_cuota cc
+        on cc.id_catastro = s.id_catastro
+       and cc.activo = 1
+  left join av30_catastro.cuota c01
+        on c01.id_catastro_cuota = cc.id
        and c01.rol = p.rol
        and c01.num_cuota = 1
        and coalesce(cs1.es_futuro, 0) = 0
