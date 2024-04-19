@@ -91,7 +91,7 @@ select p.cod_comuna_cnp,
        '---' marca_municipal
   from avaluo30.v_ultima_simulacion s
   join av30_catastro.predio p
-        on p.id_proceso = s.id_catastro
+        on p.id_catastro = s.id_catastro
   join av30_simulacion.predio ps
         on ps.id_proceso = s.id_avaluo
        and ps.rol = p.rol
@@ -99,21 +99,23 @@ select p.cod_comuna_cnp,
         on a.id_proceso = s.id_avaluo
        and a.rol = p.rol
   left join av30_catastro_ext.predio pe
-        on pe.id_proceso = s.id_catastro
+        on pe.id_catastro = s.id_catastro
        and pe.rol = p.rol
   left join av30_catastro.predio_exencion pe1
-        on pe1.id_proceso = s.id_catastro
+        on pe1.id_catastro = s.id_catastro
        and pe1.rol = p.rol
        and pe1.numero = 1
   left join av30_catastro.predio_exencion pe2
-        on pe2.id_proceso = s.id_catastro
+        on pe2.id_catastro = s.id_catastro
        and pe2.rol = p.rol
        and pe2.numero = 2
   left join av30_simulacion.predio_avaluo_exento e
         on e.id_proceso = s.id_avaluo
        and e.rol = p.rol
-  left join av30_param_construccion.comuna_grupo_comunas cgc
-        on cgc.id_proceso = s.id_avaluo
+  -- left join av30_param_construccion.comuna_grupo_comunas cgc
+  left join av30_param_construccion.factor_construccion_grupo_comunas cgc
+        -- on cgc.id_proceso = s.id_avaluo
+        on cgc.id_param = s.id_param_factor_construccion
        and cgc.cod_comuna = p.cod_comuna
   left join av30_simulacion.predio_factor frc
         on frc.id_proceso = s.id_avaluo
