@@ -1,10 +1,10 @@
 delimiter ;
-drop procedure if exists crea_salida_lineas;
+drop procedure if exists reavaluo.crea_salida_lineas;
 
 delimiter //
 create 
 -- definer = jnavarro 
-procedure crea_salida_lineas(
+procedure reavaluo.crea_salida_lineas(
     p_id_simulacion int
 ) modifies sql data
 begin
@@ -12,11 +12,11 @@ begin
     declare l_done int default false;
     declare l_cur_comuna cursor for
      select cod_comuna
-       from comuna
+       from reavaluo.comuna
       order by cod_comuna;
     declare continue handler for not found set l_done = true;
 
-    truncate table sal_linea;
+    truncate table reavaluo.sal_linea;
 
     open l_cur_comuna;
     read_loop: 
@@ -27,7 +27,7 @@ begin
             leave read_loop;
         end if;
 
-        insert into sal_linea(
+        insert into reavaluo.sal_linea(
                id_simulacion,
                simulacion,
                tiempo,
@@ -126,27 +126,27 @@ begin
                e.factor_actualizacion * l.avaluo as avaluo_anterior,
                sl.avaluo
                
-          from sim_predio sp
-          join simulacion s on s.id = p_id_simulacion
-          join eac on eac.eac = s.eac
-          join sim_linea sl on sl.id_simulacion = p_id_simulacion and sl.rol = sp.rol
-          left join linea l on l.eac = eac.eac and l.rol = sl.rol and l.tipo = sl.tipo and l.num_linea = sl.num_linea
-          left join eac_base e on e.eac_base = l.eac_base
-          left join comuna c on c.cod_comuna = l_cod_comuna
-          left join direccion_regional dr on dr.cod_direccion_regional = c.cod_direccion_regional
-          left join area_homogenea ah on ah.id_simulacion = p_id_simulacion and ah.cod_comuna = l_cod_comuna and ah.cod_ah = sl.cod_ah
-          left join destino dp on dp.cod_destino = sp.cod_destino
-          left join destino dl on dl.cod_destino = sl.cod_destino
-          left join clase cl on cl.id_simulacion = p_id_simulacion and cl.cod_clase = sl.cod_clase
+          from reavaluo.sim_predio sp
+          join reavaluo.simulacion s on s.id = p_id_simulacion
+          join reavaluo.eac on eac.eac = s.eac
+          join reavaluo.sim_linea sl on sl.id_simulacion = p_id_simulacion and sl.rol = sp.rol
+          left join reavaluo.linea l on l.eac = eac.eac and l.rol = sl.rol and l.tipo = sl.tipo and l.num_linea = sl.num_linea
+          left join reavaluo.eac_base e on e.eac_base = l.eac_base
+          left join reavaluo.comuna c on c.cod_comuna = l_cod_comuna
+          left join reavaluo.direccion_regional dr on dr.cod_direccion_regional = c.cod_direccion_regional
+          left join reavaluo.area_homogenea ah on ah.id_simulacion = p_id_simulacion and ah.cod_comuna = l_cod_comuna and ah.cod_ah = sl.cod_ah
+          left join reavaluo.destino dp on dp.cod_destino = sp.cod_destino
+          left join reavaluo.destino dl on dl.cod_destino = sl.cod_destino
+          left join reavaluo.clase cl on cl.id_simulacion = p_id_simulacion and cl.cod_clase = sl.cod_clase
 
          where sp.id_simulacion = p_id_simulacion
            and sp.cod_comuna = l_cod_comuna
            and sp.ano_vigencia_desde < eac.ano;
 
-        insert into log(texto) values(concat('insert comuna ', l_cod_comuna, ' (1/2) realizado'));
+        insert into reavaluo.log(texto) values(concat('insert comuna ', l_cod_comuna, ' (1/2) realizado'));
         commit;
 
-        insert into sal_linea(
+        insert into reavaluo.sal_linea(
                id_simulacion,
                simulacion,
                tiempo,
@@ -245,32 +245,32 @@ begin
                0 as avaluo_anterior,
                e.factor_actualizacion * l.avaluo as avaluo
 
-          from sim_predio sp
-          join simulacion s on s.id = p_id_simulacion
-          join eac on eac.eac = s.eac
-          join sim_linea sl on sl.id_simulacion = p_id_simulacion and sl.rol = sp.rol
-          left join linea l on l.eac = eac.eac and l.rol = sl.rol and l.tipo = sl.tipo and l.num_linea = sl.num_linea
-          left join eac_base e on e.eac_base = l.eac_base
+          from reavaluo.sim_predio sp
+          join reavaluo.simulacion s on s.id = p_id_simulacion
+          join reavaluo.eac on eac.eac = s.eac
+          join reavaluo.sim_linea sl on sl.id_simulacion = p_id_simulacion and sl.rol = sp.rol
+          left join reavaluo.linea l on l.eac = eac.eac and l.rol = sl.rol and l.tipo = sl.tipo and l.num_linea = sl.num_linea
+          left join reavaluo.eac_base e on e.eac_base = l.eac_base
 
-          left join comuna c on c.cod_comuna = l_cod_comuna
-          left join direccion_regional dr on dr.cod_direccion_regional = c.cod_direccion_regional
-          left join area_homogenea ah on ah.id_simulacion = p_id_simulacion and l_cod_comuna = ah.cod_comuna and ah.cod_ah = sl.cod_ah
-          left join destino dp on dp.cod_destino = sp.cod_destino
-          left join destino dl on dl.cod_destino = sl.cod_destino
-          left join clase cl on cl.id_simulacion = p_id_simulacion and cl.cod_clase = sl.cod_clase
+          left join reavaluo.comuna c on c.cod_comuna = l_cod_comuna
+          left join reavaluo.direccion_regional dr on dr.cod_direccion_regional = c.cod_direccion_regional
+          left join reavaluo.area_homogenea ah on ah.id_simulacion = p_id_simulacion and l_cod_comuna = ah.cod_comuna and ah.cod_ah = sl.cod_ah
+          left join reavaluo.destino dp on dp.cod_destino = sp.cod_destino
+          left join reavaluo.destino dl on dl.cod_destino = sl.cod_destino
+          left join reavaluo.clase cl on cl.id_simulacion = p_id_simulacion and cl.cod_clase = sl.cod_clase
           
          where sp.id_simulacion = p_id_simulacion
            and sp.cod_comuna = l_cod_comuna
            and sp.ano_vigencia_desde < eac.ano;
 
-        insert into log(texto) values(concat('insert comuna ', l_cod_comuna, ' (2/2) realizado'));
+        insert into reavaluo.log(texto) values(concat('insert comuna ', l_cod_comuna, ' (2/2) realizado'));
         commit;
 
     end loop;
     
     close l_cur_comuna;
 
-    insert into log(id_simulacion, texto) values(p_id_simulacion, 'crea_salida_lineas() finalizado');
+    insert into reavaluo.log(id_simulacion, texto) values(p_id_simulacion, 'crea_salida_lineas() finalizado');
     commit;
 end;
 //

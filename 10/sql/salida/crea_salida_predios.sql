@@ -1,10 +1,10 @@
 delimiter ;
-drop procedure if exists crea_salida_predios;
+drop procedure if exists reavaluo.crea_salida_predios;
 
 delimiter //
 create 
 -- definer = jnavarro 
-procedure crea_salida_predios(
+procedure reavaluo.crea_salida_predios(
     p_id_simulacion int,
     p_do_truncate int
 ) modifies sql data
@@ -13,7 +13,7 @@ begin
     declare l_done int default false;
     declare l_cur_comuna cursor for
      select cod_comuna
-       from comuna
+       from reavaluo.comuna
       /* where cod_comuna in ('01201',   -- Iquique
                            '01211',   -- Alto Hospicio
                            '03201',   -- Copiapo
@@ -26,7 +26,7 @@ begin
     set p_do_truncate = coalesce(p_do_truncate, 0);
     
     if p_do_truncate = 1 then
-        truncate table sal_predio;
+        truncate table reavaluo.sal_predio;
     end if;
 
     open l_cur_comuna;
@@ -38,7 +38,7 @@ begin
             leave read_loop;
         end if;
 
-        insert into sal_predio(
+        insert into reavaluo.sal_predio(
                id_simulacion,
                simulacion,
                tiempo,
@@ -196,26 +196,26 @@ begin
                sp.cuota_sin_benef_alza_gradual,
                sc.cuota1,
                sc.cuota2
-          from sim_predio sp
-          join simulacion s on s.id = sp.id_simulacion
-          join eac on eac.eac = s.eac
-          join predio_eac pe on pe.eac = s.eac and pe.rol = sp.rol 
-          join eac_base e on e.eac_base = pe.eac_base
-          left join comuna c on c.cod_comuna = sp.cod_comuna_actual
-          left join direccion_regional dr on dr.cod_direccion_regional = c.cod_direccion_regional
-          left join destino d on d.cod_destino = sp.cod_destino
-          left join caso_excepcional ce on ce.cod_excepcion = sp.cod_excepcion
-          left join sim_contribuciones2 sc on sc.id_simulacion = p_id_simulacion and sc.rol = sp.rol 
+          from reavaluo.sim_predio sp
+          join reavaluo.simulacion s on s.id = sp.id_simulacion
+          join reavaluo.eac on eac.eac = s.eac
+          join reavaluo.predio_eac pe on pe.eac = s.eac and pe.rol = sp.rol 
+          join reavaluo.eac_base e on e.eac_base = pe.eac_base
+          left join reavaluo.comuna c on c.cod_comuna = sp.cod_comuna_actual
+          left join reavaluo.direccion_regional dr on dr.cod_direccion_regional = c.cod_direccion_regional
+          left join reavaluo.destino d on d.cod_destino = sp.cod_destino
+          left join reavaluo.caso_excepcional ce on ce.cod_excepcion = sp.cod_excepcion
+          left join reavaluo.sim_contribuciones2 sc on sc.id_simulacion = p_id_simulacion and sc.rol = sp.rol 
           -- left join exencion e1 on e1.cod_exencion = sp.cod_exencion1
           -- left join exencion e2 on e2.cod_exencion = sp.cod_exencion2
          where sp.id_simulacion = p_id_simulacion
            and sp.cod_comuna = l_cod_comuna
            and sp.ano_vigencia_desde < eac.ano;
 
-        insert into log(texto) values(concat('insert comuna ', l_cod_comuna, ' (1/2) realizado'));
+        insert into reavaluo.log(texto) values(concat('insert comuna ', l_cod_comuna, ' (1/2) realizado'));
         commit;
 
-        insert into sal_predio(
+        insert into reavaluo.sal_predio(
                id_simulacion,
                simulacion,
                tiempo,
@@ -370,30 +370,30 @@ begin
                0 as cuota_sin_benef_alza_gradual,
                sc.cuota1,
                sc.cuota2
-          from sim_predio sp
-          join simulacion s on s.id = sp.id_simulacion
-          join eac on eac.eac = s.eac
-          join predio_eac pe on pe.eac = s.eac and pe.rol = sp.rol 
-          join eac_base e on e.eac_base = pe.eac_base
-          left join comuna c on c.cod_comuna = sp.cod_comuna_actual
-          left join direccion_regional dr on dr.cod_direccion_regional = c.cod_direccion_regional
-          left join destino d on d.cod_destino = sp.cod_destino
-          left join caso_excepcional ce on ce.cod_excepcion = sp.cod_excepcion
-          left join sim_contribuciones2 sc on sc.id_simulacion = p_id_simulacion and sc.rol = sp.rol 
+          from reavaluo.sim_predio sp
+          join reavaluo.simulacion s on s.id = sp.id_simulacion
+          join reavaluo.eac on eac.eac = s.eac
+          join reavaluo.predio_eac pe on pe.eac = s.eac and pe.rol = sp.rol 
+          join reavaluo.eac_base e on e.eac_base = pe.eac_base
+          left join reavaluo.comuna c on c.cod_comuna = sp.cod_comuna_actual
+          left join reavaluo.direccion_regional dr on dr.cod_direccion_regional = c.cod_direccion_regional
+          left join reavaluo.destino d on d.cod_destino = sp.cod_destino
+          left join reavaluo.caso_excepcional ce on ce.cod_excepcion = sp.cod_excepcion
+          left join reavaluo.sim_contribuciones2 sc on sc.id_simulacion = p_id_simulacion and sc.rol = sp.rol 
           -- left join exencion e1 on e1.cod_exencion = pe.cod_exencion1
           -- left join exencion e2 on e2.cod_exencion = pe.cod_exencion2
          where sp.id_simulacion = p_id_simulacion
            and sp.cod_comuna = l_cod_comuna
            and sp.ano_vigencia_desde < eac.ano;
 
-        insert into log(texto) values(concat('insert comuna ', l_cod_comuna, ' (2/2) realizado'));
+        insert into reavaluo.log(texto) values(concat('insert comuna ', l_cod_comuna, ' (2/2) realizado'));
         commit;
 
     end loop;
     
     close l_cur_comuna;
 
-    insert into log(id_simulacion, texto) values(p_id_simulacion, 'crea_salida_predios() finalizado');
+    insert into reavaluo.log(id_simulacion, texto) values(p_id_simulacion, 'crea_salida_predios() finalizado');
     commit;
 end;
 //

@@ -1,10 +1,10 @@
 delimiter ;
-drop procedure if exists calcula_avaluo_exento_anterior;
+drop procedure if exists reavaluo.calcula_avaluo_exento_anterior;
 
 delimiter //
 create 
 -- definer = jnavarro 
-procedure calcula_avaluo_exento_anterior(
+procedure reavaluo.calcula_avaluo_exento_anterior(
     p_id_simulacion int
 ) modifies sql data
 begin
@@ -25,25 +25,25 @@ begin
     --     SIM_PREDIO.AVALUO_EXENTO_ANTERIOR_AJUSTADO = max(AVALUO_EXENTO_ANTERIOR_AJUSTADO, SIMULACION.AVALUO_EXENTO_HAB_ANTERIOR)
 
     -- exencion para predios en comunas en TASA_COMUNA
-    update sim_predio p
-      join tasa_comuna c 
+    update reavaluo.sim_predio p
+      join reavaluo.tasa_comuna c 
             on c.id_simulacion = p_id_simulacion
            and c.cod_comuna = p.cod_comuna
        set p.avaluo_exento_comuna_anterior = (1 - c.tasa) * coalesce(p.avaluo_total_anterior, 0)
      where p.id_simulacion = p_id_simulacion;
 
-    insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_avaluo_exento_anterior.update 1/3 finalizado');
+    insert into reavaluo.log(id_simulacion, texto) values(p_id_simulacion, 'calcula_avaluo_exento_anterior.update 1/3 finalizado');
     commit;
 
     -- exencion por excepciones es columna virtual: avaluo_exento_factor_anterior
     -- (omitiendo bienes comunes, que no tienen exencion)
     
     -- exencion para predios compuestos
-    update sim_predio p
+    update reavaluo.sim_predio p
       join (select pc.rol_predio,
                    sum(pa.avaluo_exento_anterior_ajustado) avaluo_exento_anterior
-              from sim_predio_compuesto pc
-              join sim_predio pa
+              from reavaluo.sim_predio_compuesto pc
+              join reavaluo.sim_predio pa
                     on pa.id_simulacion = p_id_simulacion
                    and pa.rol = pc.rol_parte
              where pc.id_simulacion = p_id_simulacion
@@ -54,13 +54,13 @@ begin
      where p.id_simulacion = p_id_simulacion
        and p.tipo = 'RP';
 
-    insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_avaluo_exento_anterior.update 2/3 finalizado');
+    insert into reavaluo.log(id_simulacion, texto) values(p_id_simulacion, 'calcula_avaluo_exento_anterior.update 2/3 finalizado');
     commit;
     
     -- para predios habitacionales (omitiendo bienes comunes y partes), 
     -- se asigna avaluo exento habitacional proyectado
-    update sim_predio p
-      join simulacion s
+    update reavaluo.sim_predio p
+      join reavaluo.simulacion s
             on s.id = p_id_simulacion
        set p.avaluo_exento_habita_anterior = least(s.avaluo_exento_hab_anterior, p.avaluo_total_anterior) 
                                           -- least para no excederse del monto del predio
@@ -68,8 +68,8 @@ begin
        and p.tipo not in ('BC', 'PA')
        and p.cod_destino = 'H';
 
-    insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_avaluo_exento_anterior.update 3/3 finalizado');
-    insert into log(id_simulacion, texto) values(p_id_simulacion, 'calcula_avaluo_exento_anterior() finalizado');
+    insert into reavaluo.log(id_simulacion, texto) values(p_id_simulacion, 'calcula_avaluo_exento_anterior.update 3/3 finalizado');
+    insert into reavaluo.log(id_simulacion, texto) values(p_id_simulacion, 'calcula_avaluo_exento_anterior() finalizado');
     commit;
 end;
 //
