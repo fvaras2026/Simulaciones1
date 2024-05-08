@@ -1176,3 +1176,100 @@ alter table avaluo.sal_linea
     add factor_otros_ant decimal(6,2),
     add cod_condicion_ant varchar(5),
     add factor_condicion_ant decimal(5,2);
+
+-- 22/04/2024:
+-- analisis sensibilidad eliminacion frente fondo
+create table reavaluo.ana_linea_sin_ff as
+select p.rol,
+       p.tipo as tipo_predio,
+       l.tipo,
+       l.num_linea,
+       l.factor_excepcion,
+       l.factor_frente_fondo,
+       l.factor_superficie,
+       l.superficie,
+       l.avaluo 
+  from reavaluo.simulacion s 
+  join reavaluo.sim_linea l 
+        on l.id_simulacion = s.id
+       and l.tipo_terreno = 1
+       and l.factor_frente_fondo != 1
+       and l.factor_excepcion <= 1
+       and l.factor_frente_fondo < l.factor_excepcion / l.factor_superficie
+  join reavaluo.predio_eac p
+        on p.eac = l.eac 
+       and p.rol = l.rol
+ where s.id = 53;
+
+alter table reavaluo.ana_linea_sin_ff add primary key(rol, num_linea);
+
+alter table reavaluo.ana_linea_sin_ff add avaluo_sin_ff decimal(20,0);
+
+update reavaluo.ana_linea_sin_ff
+   set tipo_predio = 'RI'
+ where rol in ('122050605000016',
+               '131350345900068',
+               '151050477100026',
+               '151080301800003',
+               '151520906600061',
+               '023010093200009')
+   and tipo_predio != 'RI';
+
+update reavaluo.ana_linea_sin_ff 
+   set avaluo_sin_ff = avaluo / factor_frente_fondo
+ where tipo_predio != 'RP';
+
+23/04/2024:
+create table reavaluo.ana_predio_sin_ff as
+select rol,
+       sum(avaluo_sin_ff - avaluo) dif_avaluo
+  from reavaluo.ana_linea_sin_ff 
+ where avaluo_sin_ff is not null
+ group by 1;
+
+alter table reavaluo.ana_predio_sin_ff add primary key(rol);
+
+select 'rol',
+       'cod_comuna',
+       'comuna',
+       'direccion_regional',
+       'cod_destino',
+       'destino',
+       'ano_vigencia_desde',
+       'ano_vigencia_hasta',
+       'avaluo_total',
+       'avaluo_total_sin_ff' 
+ union all
+select *
+  from (
+select p.rol,
+       p.cod_comuna_actual,
+       c.nombre_comuna comuna,
+       dr.nombre_direccion_regional direccion_regional,
+       p.cod_destino,
+       d.descripcion destino,
+       coalesce(p.ano_vigencia_desde, ''),
+       coalesce(p.ano_vigencia_hasta, ''),
+       p.avaluo_total,
+       p.avaluo_total + coalesce(f.dif_avaluo, 0) avaluo_sin_ff 
+  from reavaluo.simulacion s 
+  join reavaluo.sim_predio p
+        on p.id_simulacion = s.id
+  join reavaluo.predio_eac pe
+        on pe.eac = '14'
+       and pe.rol = p.rol 
+       and pe.tipo in ('CO', 'RI', 'RP')
+  join reavaluo.comuna c 
+        on c.cod_comuna = p.cod_comuna_actual 
+  join reavaluo.direccion_regional dr 
+        on dr.cod_direccion_regional = c.cod_direccion_regional  
+  left join reavaluo.destino d 
+        on d.cod_destino = p.cod_destino
+  left join reavaluo.ana_predio_sin_ff f
+        on f.rol = p.rol
+ where s.id = 53
+ order by 1
+       ) t
+  into outfile 'E:/Reavaluo_SNE_2023/REAV_AGRICOLA_2024/sim/reav2022_s97_sinff.csv' 
+fields terminated by '|' 
+ lines terminated by '\n';
