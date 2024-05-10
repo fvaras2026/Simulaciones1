@@ -1267,9 +1267,91 @@ select p.rol,
         on d.cod_destino = p.cod_destino
   left join reavaluo.ana_predio_sin_ff f
         on f.rol = p.rol
+       -- agregado el 09/05, para omitir los predios padres, que no tienen lineas, por lo que no deben estar en ana_predio_sin_ff
+       -- (ademas hay un BC en ana_predio_sin_ff, pero solo tiene una copropiedad, con prorrateo 0, asi que no impacta)
+       and f.tipo in ('CO', 'RI')
  where s.id = 53
  order by 1
        ) t
   into outfile 'E:/Reavaluo_SNE_2023/REAV_AGRICOLA_2024/sim/reav2022_s97_sinff.csv' 
 fields terminated by '|' 
  lines terminated by '\n';
+
+-- 09/05/2024:
+
+alter table reavaluo.ana_predio_sin_ff
+    add tipo varchar(5),
+    add cod_comuna_actual varchar(5),
+    add cod_destino varchar(5),
+    add factor_exencion decimal(10,6),
+    add avaluo decimal(20,0),
+    add avaluo_exento decimal(20,0),
+    add avaluo_sin_ff decimal(20,0) as (avaluo + dif_avaluo),
+    add avaluo_exento_factor_sin_ff decimal(20,0),
+    add avaluo_exento_habitacional_sin_ff decimal(20,0),
+    add avaluo_exento_sin_ff decimal(20,0);
+
+update reavaluo.ana_predio_sin_ff p
+  join reavaluo.predio_eac pe
+        on pe.eac = '14' 
+       and pe.rol = p.rol 
+   set p.tipo = pe.tipo,
+       p.cod_destino = pe.cod_destino;
+
+update reavaluo.ana_predio_sin_ff p
+  left join reavaluo.rol_cambio_comuna rcc 
+        on rcc.rol_cnp = p.rol 
+   set p.cod_comuna_actual = coalesce(rcc.cod_comuna_actual, substr(p.rol, 1, 5));
+
+update reavaluo.ana_predio_sin_ff p
+  join reavaluo.sim_predio sp
+        on sp.id_simulacion = 53
+       and sp.rol = p.rol
+   set p.avaluo = sp.avaluo_total,
+       p.avaluo_exento = sp.avaluo_exento;
+
+-- count 0, muestra que no hay predios de comunas exentas en ana_predio_sin_ff
+select count(*)
+  from reavaluo.ana_predio_sin_ff p
+  join reavaluo.simulacion s
+        on s.id = 53
+  join reavaluo.tasa_comuna c
+        on c.id_simulacion = coalesce(s.id_simulacion_avaluo, s.id)
+       and c.cod_comuna = p.cod_comuna_actual;
+
+update reavaluo.ana_predio_sin_ff p
+  join reavaluo.sim_predio sp
+        on sp.id_simulacion = 53
+       and sp.rol = p.rol 
+   set p.factor_exencion = sp.factor_exencion
+ where p.tipo not in ('RP'); -- omitimos RP pq no tiene sentido en ana_predio_sin_ff
+
+update reavaluo.ana_predio_sin_ff p
+  join reavaluo.simulacion s
+        on s.id = 53
+   set p.avaluo_exento_habitacional_sin_ff = least(s.avaluo_exento_hab, p.avaluo)
+                                          -- least para no excederse del monto del predio
+ where p.tipo not in ('BC', 'PA', 'RP') -- omitimos RP pq no tiene sentido en ana_predio_sin_ff
+   and p.cod_destino = 'H';
+
+-- para ver si hay predios que fueron habitacionales, 
+-- con avaluo <= exencion habitacional, habitados por su propietario (no funciona pq columna sim_predio.otro no esta definida)
+select count(*)
+  from reavaluo.ana_predio_sin_ff p
+  join reavaluo.simulacion s
+        on s.id = 53
+  join reavaluo.sim_predio ps
+        on ps.id_simulacion  = 53
+       and ps.rol = p.rol
+ where p.tipo not in ('BC', 'PA', 'RP')
+   and p.cod_destino <> 'H'
+   and ps.otro like '%H%'
+   and p.avaluo <= s.avaluo_exento_hab;
+
+-- para ver casos de exencion total (no funciona pq columna simulacion.avaluo_no_agricola_exencion_total no esta definida)
+select count(*)
+  from reavaluo.ana_predio_sin_ff p
+  join reavaluo.simulacion s
+        on s.id = 53
+ where p.tipo not in ('BC', 'PA', 'RP')
+   and p.avaluo <= s.avaluo_no_agricola_exencion_total;
