@@ -1,3 +1,4 @@
+/*
 create table av30_muestras.area_homogenea as
 select ah.id_proceso, 
        ah.cod_comuna,
@@ -14,9 +15,70 @@ select ah.id_proceso,
        and sne.rol = d.rol 
  where ah.id_proceso = 74
  group by 1, 2, 3;
+*/
 
 alter table av30_muestras.area_homogenea
   add primary key(id_proceso, cod_comuna, cod_ah);
+
+create table av30_muestras.predio_ah as
+select p.rol,
+       p.tipo,
+       p.rol_padre,
+       p.cod_comuna,
+       dtp.cod_ah
+  from av30_proceso.proceso s
+  join av30_catastro.predio p
+        on p.id_catastro = s.id_catastro 
+       and p.tipo in ('RI', 'RP')
+  join av30_param_terreno.datos_terreno_predio dtp
+        on dtp.id_param = s.id_param_datos_terreno_predio
+       and dtp.rol = p.rol
+ where s.es_final = 1
+   and s.eac = '17';
+
+alter table av30_muestras.predio_ah
+  add primary key(rol);
+
+create table av30_muestras.linea_ah as
+select p.rol,
+       p.tipo,
+       p.rol_padre,
+       dtl.num_linea,
+       p.cod_comuna,
+       dtl.cod_ah
+  from av30_proceso.proceso s
+  join av30_catastro.predio p
+        on p.id_catastro = s.id_catastro 
+       and p.tipo in ('RI', 'RP')
+  join av30_param_terreno.datos_terreno_linea dtl 
+        on dtl.id_param = s.id_param_datos_terreno_linea
+       and dtl.rol = p.rol
+ where s.es_final = 1
+   and s.eac = '17';
+
+alter table av30_muestras.linea_ah
+  add primary key(rol, num_linea);
+
+create table av30_muestras.area_homogenea_sne as
+select cod_comuna,
+       cod_ah,
+       count(*) num_sne
+  from (
+select distinct 
+       rol,
+       cod_comuna,
+       cod_ah
+  from (
+select rol,
+       cod_comuna,
+       cod_ah
+  from av30_muestras.predio_ah
+ union
+select rol,
+       cod_comuna,
+       cod_ah
+  from av30_muestras.linea_ah) t) t
+ group by 1, 2;
 
 /*
 create table av30_muestras.ah_muestra as
@@ -45,6 +107,7 @@ select distinct
  where ah.id_proceso = 74;
 */
 
+/*
 create table av30_muestras.ah_muestra as
 select distinct
        ah.cod_comuna,
@@ -98,6 +161,37 @@ select dr.codigo as cod_dr,
         on m.cod_comuna = ah.cod_comuna 
        and m.cod_ah = ah.cod_ah
  where ah.id_proceso = 74;
+*/
+
+create table av30_muestras.muestra_sas as
+select dr.codigo as cod_dr,
+       dr.nombre as dr,
+       c.codigo as cod_comuna,
+       c.nombre as comuna,
+       vt.cod_ah,
+       coalesce(ahs.num_sne, 0) as num_sne,
+       vt.valor as valor_actual,
+       m.manzana,
+       m.predio,
+       d.cod_destino,
+       m.id as id_muestra,
+       m.tipo as tipo_muestra,
+       1 as sne,
+       m.fecha as fecha_muestra,
+       m.valor_unitario as valor_muestra
+  from av30_muestras.valor_terreno vt 
+  join av30_general.comuna c 
+        on c.codigo = vt.cod_comuna 
+  join av30_general.direccion_regional dr 
+        on dr.codigo = c.cod_direccion_regional 
+  left join av30_muestras.area_homogenea_sne ahs
+        on ahs.cod_comuna = vt.cod_comuna 
+       and ahs.cod_ah = vt.cod_ah 
+  left join av30_muestras.muestra m 
+        on m.cod_comuna = vt.cod_comuna 
+       and m.cod_ah = vt.cod_ah 
+  left join av30_muestras.destinos_predios d
+        on d.rol_actual = m.rol;
 
 select count(*) from av30_muestras.area_homogenea;  --      8.774
 select count(*) from av30_muestras.ah_muestra;      --    698.113

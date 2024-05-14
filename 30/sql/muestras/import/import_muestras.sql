@@ -91,7 +91,7 @@ select id,
        valor_unitario
   from av30_muestras.muestra_stg
  where estado = 'A'
-   and eac = '19'
+   and eac = '20'
    and tipo = '1';
 
 
@@ -121,3 +121,33 @@ set rol        = concat(lpad(@comuna_cnp, 5, '0'),
                         lpad(@manzana_actual, 5, '0'),
                         lpad(@predio_actual, 5, '0'));
 
+
+load data infile 'E:/Reavaluo_SNE_2023/REAV_AGRICOLA_2024/data/ah_2024.csv'
+into table av30_muestras.valor_terreno
+character set utf8
+fields terminated by ';' optionally enclosed by '"'
+lines terminated by '\n'
+ignore 1 rows
+(
+    valor,
+    cod_comuna,
+    cod_ah,
+    @dum01,
+    @dum02,
+    @dum03,
+    @dum04,
+    @dum05,
+    @dum06,
+    @dum07,
+    @dum08,
+    @dum09,
+    @dum10,
+    @dum11,
+    @dum12,
+    @dum13,
+    @dum14
+ );
+
+update av30_muestras.valor_terreno 
+   set cod_comuna = concat('0', cod_comuna)
+ where length(cod_comuna) < 5;
