@@ -15,10 +15,10 @@ select ah.id_proceso,
        and sne.rol = d.rol 
  where ah.id_proceso = 74
  group by 1, 2, 3;
-*/
 
 alter table av30_muestras.area_homogenea
   add primary key(id_proceso, cod_comuna, cod_ah);
+*/
 
 create table av30_muestras.predio_ah as
 select p.rol,
@@ -79,6 +79,9 @@ select rol,
        cod_ah
   from av30_muestras.linea_ah) t) t
  group by 1, 2;
+
+alter table av30_muestras.area_homogenea_sne 
+  add primary key(cod_comuna, cod_ah);
 
 /*
 create table av30_muestras.ah_muestra as
@@ -171,12 +174,13 @@ select dr.codigo as cod_dr,
        vt.cod_ah,
        coalesce(ahs.num_sne, 0) as num_sne,
        vt.valor as valor_actual,
+       m.rol,
        m.manzana,
        m.predio,
        d.cod_destino,
        m.id as id_muestra,
        m.tipo as tipo_muestra,
-       1 as sne,
+       0 as sne,
        m.fecha as fecha_muestra,
        m.valor_unitario as valor_muestra
   from av30_muestras.valor_terreno vt 
@@ -192,6 +196,18 @@ select dr.codigo as cod_dr,
        and m.cod_ah = vt.cod_ah 
   left join av30_muestras.destinos_predios d
         on d.rol_actual = m.rol;
+
+alter table av30_muestras.muestra_sas
+  add index idx_ms_rol(rol);
+
+update av30_muestras.muestra_sas m
+  join av30_proceso.proceso s
+        on s.es_final = 1
+       and s.eac = '17'
+  join av30_param_predio.sne sne 
+        on sne.id_param = s.id_param_sne 
+       and sne.rol = m.rol
+   set m.sne = 1;
 
 select count(*) from av30_muestras.area_homogenea;  --      8.774
 select count(*) from av30_muestras.ah_muestra;      --    698.113

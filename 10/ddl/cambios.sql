@@ -1286,10 +1286,16 @@ alter table reavaluo.ana_predio_sin_ff
     add factor_exencion decimal(10,6),
     add avaluo decimal(20,0),
     add avaluo_exento decimal(20,0),
+    add avaluo_exento_factor_sim0 decimal(20,0),
+    add avaluo_exento_habitacional_sim0 decimal(20,0),
+    add avaluo_exento_sim0 decimal(20,0) as (greatest(coalesce(avaluo_exento_factor_sim0, 0),
+                                                      coalesce(avaluo_exento_habitacional_sim0, 0))),
+    add factor_exencion_real decimal(10,6),
     add avaluo_sin_ff decimal(20,0) as (avaluo + dif_avaluo),
     add avaluo_exento_factor_sin_ff decimal(20,0),
     add avaluo_exento_habitacional_sin_ff decimal(20,0),
-    add avaluo_exento_sin_ff decimal(20,0);
+    add avaluo_exento_sin_ff decimal(20,0) as (greatest(coalesce(avaluo_exento_factor_sin_ff, 0),
+                                                        coalesce(avaluo_exento_habitacional_sin_ff, 0)));
 
 update reavaluo.ana_predio_sin_ff p
   join reavaluo.predio_eac pe
@@ -1323,7 +1329,8 @@ update reavaluo.ana_predio_sin_ff p
   join reavaluo.sim_predio sp
         on sp.id_simulacion = 53
        and sp.rol = p.rol 
-   set p.factor_exencion = sp.factor_exencion
+   set p.factor_exencion = sp.factor_exencion,
+       p.avaluo_exento_factor_sin_ff = sp.factor_exencion * p.avaluo
  where p.tipo not in ('RP'); -- omitimos RP pq no tiene sentido en ana_predio_sin_ff
 
 update reavaluo.ana_predio_sin_ff p
@@ -1355,3 +1362,57 @@ select count(*)
         on s.id = 53
  where p.tipo not in ('BC', 'PA', 'RP')
    and p.avaluo <= s.avaluo_no_agricola_exencion_total;
+
+-- calculamos factor_exencion_real para aquellos casos en que el calculo no calza
+update reavaluo.ana_predio_sin_ff
+   set factor_exencion_real = avaluo_exento / avaluo 
+ where avaluo_exento != avaluo_exento_sin_ff;
+
+-- calculamos avaluo_exento_sim0 para confirmar que reproducimos
+
+update reavaluo.ana_predio_sin_ff
+   set avaluo_exento_factor_sim0 = factor_exencion_real * avaluo
+ where factor_exencion_real is not null;
+
+update reavaluo.ana_predio_sin_ff
+   set avaluo_exento_factor_sim0 = factor_exencion * avaluo
+ where tipo not in ('RP') -- omitimos RP pq no tiene sentido en ana_predio_sin_ff
+   and avaluo_exento_factor_sim0 is null;
+
+update reavaluo.ana_predio_sin_ff p
+  join reavaluo.simulacion s
+        on s.id = 53
+   set p.avaluo_exento_habitacional_sim0 = least(s.avaluo_exento_hab, p.avaluo)
+                                          -- least para no excederse del monto del predio
+ where p.tipo not in ('BC', 'PA', 'RP') -- omitimos RP pq no tiene sentido en ana_predio_sin_ff
+   and p.cod_destino = 'H';
+
+-- para confirmar que no hay diferencias
+select rol,
+       avaluo,
+       avaluo_exento,
+       avaluo_exento_sim0,
+       round(avaluo_exento / avaluo, 6),
+       round(avaluo_exento_sim0 / avaluo, 6)
+  from reavaluo.ana_predio_sin_ff apsf 
+ where round(coalesce(avaluo_exento / avaluo, 0), 6) <> round(coalesce(avaluo_exento_sim0 / avaluo, 0), 6)
+ limit 20;
+
+-- calculamos avaluo_exento_sin_ff
+
+update reavaluo.ana_predio_sin_ff
+   set avaluo_exento_factor_sin_ff = factor_exencion_real * avaluo_sin_ff
+ where factor_exencion_real is not null;
+
+update reavaluo.ana_predio_sin_ff
+   set avaluo_exento_factor_sin_ff = factor_exencion * avaluo_sin_ff
+ where tipo not in ('RP') -- omitimos RP pq no tiene sentido en ana_predio_sin_ff
+   and avaluo_exento_factor_sin_ff is null;
+
+update reavaluo.ana_predio_sin_ff p
+  join reavaluo.simulacion s
+        on s.id = 53
+   set p.avaluo_exento_habitacional_sin_ff = least(s.avaluo_exento_hab, p.avaluo_sin_ff)
+                                             -- least para no excederse del monto del predio
+ where p.tipo not in ('BC', 'PA', 'RP') -- omitimos RP pq no tiene sentido en ana_predio_sin_ff
+   and p.cod_destino = 'H';
