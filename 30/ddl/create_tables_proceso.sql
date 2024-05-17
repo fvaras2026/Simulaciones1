@@ -175,6 +175,7 @@ create table av30_proceso.proceso (
     tipo varchar(20) not null,
     es_final decimal(1,0) not null,
     descripcion varchar(100) not null,
+    fecha_insert datetime not null default (concat(curdate(), ' ', curtime())),
     fecha_proceso datetime not null,
     finalizado decimal(1,0),
 
