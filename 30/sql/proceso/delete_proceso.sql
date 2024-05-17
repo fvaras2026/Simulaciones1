@@ -11,8 +11,8 @@ procedure delete_proceso(
 ) modifies sql data
 begin
     delete from av30_simulacion.cuota_semestral where id_proceso = p_id_proceso;
-    delete from av30_simulacion.cuota_sag where id_proceso = p_id_proceso;
     delete from av30_simulacion.cuota_base where id_proceso = p_id_proceso;
+    delete from av30_simulacion.y_cuota_sag where id_proceso = p_id_proceso; -- tabla antigua, debe eliminarse
     commit;
     
     delete from av30_simulacion.linea_avaluo where id_proceso = p_id_proceso;
@@ -39,7 +39,8 @@ begin
     delete from av30_simulacion.predio where id_proceso = p_id_proceso;
     commit;
     
-    delete from av30_proceso.proceso where id = p_id_proceso;
+    -- delete from av30_proceso.proceso where id = p_id_proceso;
+    update av30_proceso.proceso set eliminado = 1 where id = p_id_proceso;
     commit;
 end;
 //
