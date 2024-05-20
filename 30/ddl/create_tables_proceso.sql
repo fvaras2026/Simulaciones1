@@ -178,6 +178,7 @@ create table av30_proceso.proceso (
     fecha_insert datetime not null default (concat(curdate(), ' ', curtime())),
     fecha_proceso datetime not null,
     finalizado decimal(1,0),
+    eliminado decimal(1,0),
 
     -- TODO: debe pasar a estructura de valores de terreno/construccion
     moneda_construccion decimal(5,0), -- semestre moneda utilizada: el programa debe actualizar montos, si difiere de eac.moneda

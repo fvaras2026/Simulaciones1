@@ -1,3 +1,53 @@
+insert into av30_catastro.predio (
+       id_catastro,
+       rol,
+       tipo,
+       cod_comuna,
+       manzana,
+       num_predio,
+       rol_padre,
+       tiene_bien_comun,
+       cod_destino,
+       cod_ubicacion,
+       superficie,
+       superficie_terreno,
+       ano_vigencia_desde,
+       ano_vigencia_hasta,
+       anulacion_sobretasa,
+       tipo_abandono,
+       inicio_sobretasa,
+       fin_periodo
+)
+select r.id_catastro,
+       concat(s.de_cmn_cnp, s.de_mnz_cnp, s.de_prd_cnp) as rol,
+       case when s.de_ind_es_bcm    = 'S' then 'BC'
+            when s.de_ind_prd_padre = 'S' then 'RP'
+            when s.de_eac_padre <> '00'   then 'PA'
+            else 'RI' 
+       end,
+       coalesce(rcc.cod_comuna_actual, s.de_cmn_cnp),
+       coalesce(rcc.manzana_actual, s.de_mnz_cnp),
+       coalesce(rcc.num_predio_actual, s.de_prd_cnp),
+       s.de_rol_cnp_padre,
+       s.de_ind_tiene_bcm,
+       s.de_cod_dst,
+       s.de_ubc,
+       s.de_sup_terreno,
+       s.de_sup_terreno,
+       s.ano_vigencia_desde,
+       s.ano_vigencia_hasta,
+       s.de_tip_anul_sobret,
+       s.de_ind_abandono,
+       s.de_per_ini_stasa,
+       s.de_ia_per_term
+  from av30_stage.simpreeac s
+  left join av30_general.rol_cambio_comuna rcc
+        on rcc.cod_comuna_cnp = s.de_cmn_cnp
+       and rcc.manzana_cnp = s.de_mnz_cnp
+       and rcc.num_predio_cnp = s.de_prd_cnp
+  join av30_proceso.proceso r -- simulacion reavaluo
+        on r.id = 360;
+
 insert into av30_simulacion.predio(
        id_proceso,
        rol,

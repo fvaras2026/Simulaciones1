@@ -178,21 +178,6 @@ create table av30_catastro.predio (
     primary key (id_catastro, rol)
 );
 
-/*
-alter table av30_catastro.predio
-    drop column cod_comuna_cnp,
-    drop column manzana_cnp,
-    drop column num_predio_cnp,
-    drop column rol_actual,
-    drop column rut_propietario_num,
-    drop column rut_propietario_dv,
-    drop column factor_exencion,
-    drop column cod_exencion,
-    drop column ano_exencion,
-    drop column es_sne
-;
-*/
-
 alter table av30_catastro.predio
     add cod_comuna_cnp varchar(5) as (substr(rol, 1, 5)),
     add manzana_cnp varchar(5) as (substr(rol, 6, 5)),
