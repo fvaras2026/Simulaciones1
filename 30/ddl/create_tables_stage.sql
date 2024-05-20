@@ -393,6 +393,20 @@ create table av30_stage.simlinpre (
     det_aj_cod_excep varchar(2)
 );
 
+create table av30_stage.simparbcm (
+    eac varchar(10),
+    comuna varchar(5),
+    manzana varchar(5),
+    predio varchar(5),
+    eac_bc varchar(10),
+    comuna_bc varchar(5),
+    manzana_bc varchar(5),
+    predio_bc varchar(5),
+    cnp varchar(15),
+    pos varchar(1),
+    factor_prorrateo decimal(8,6)
+);
+
 create table av30_stage.simpreeac (
     de_cmn_cnp varchar(5),
     de_mnz_cnp varchar(5),

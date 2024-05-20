@@ -2648,3 +2648,28 @@ update av30_catastro.predio_exencion p
        and coalesce(p.factor_exencion, -1) <> coalesce(y.factor_exencion, -1)
    set p.factor_exencion = y.factor_exencion
  where p.id_catastro = 9;
+
+-- 17/05/2024:
+
+-- carga de sim 98, reavaluo no agricola 2022
+
+insert into av30_proceso.proceso(
+       simulacion,
+       id_catastro,
+       eac,
+       tipo,
+       descripcion,
+       fecha_proceso,
+       es_simulacion0,
+       es_final
+)
+values(
+       98,
+       12,
+       '14',
+       'simulacion',
+       'sim 98, procesada por Informatica',
+       '2023-01-01',
+       0,
+       1
+);
