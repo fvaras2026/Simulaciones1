@@ -1295,7 +1295,9 @@ alter table reavaluo.ana_predio_sin_ff
     add avaluo_exento_factor_sin_ff decimal(20,0),
     add avaluo_exento_habitacional_sin_ff decimal(20,0),
     add avaluo_exento_sin_ff decimal(20,0) as (greatest(coalesce(avaluo_exento_factor_sin_ff, 0),
-                                                        coalesce(avaluo_exento_habitacional_sin_ff, 0)));
+                                                        coalesce(avaluo_exento_habitacional_sin_ff, 0))),
+    add cuota_comparacion decimal(20,0),
+    add cuota_sag decimal(20,0);
 
 update reavaluo.ana_predio_sin_ff p
   join reavaluo.predio_eac pe
