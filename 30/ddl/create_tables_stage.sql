@@ -354,6 +354,79 @@ create table av30_stage.predios_a_eliminar (
 ---- 
 -- stage para archivos de informatica: brmaecontot, simlinpre, simpreeac, ...
 
+-- 01101|00001|00004|
+-- 000000203997546|000000203997546|000000000000000|000000203997546|
+-- 000000267619666|000000267619666|000000000000000|
+-- 0000000000000|0000000000000|0000000000000|0000000000000|
+-- 0000000000000|0000000015064|1|
+-- 0000000000000|0|
+-- 0000000000000|0000000000000|0000000000000|0000000000000|0000000000000|0|
+-- 0000000000000|0000000000000|0000000000000|0000000000000|0000000000000|0|
+-- O|U|0000|98|
+-- N|N|N|N|TMB810|
+-- N|N|A|11|TMB081|
+-- 000000000000|113|2055|000|0000|61102001|5|01101|00001|00004
+create table av30_stage.brmaecontot (
+    cod_comuna_actual varchar(5),
+    manzana_actual varchar(5),
+    num_predio_actual varchar(5),
+    pre_avl_total decimal(20,0),
+    pre_avl_exento decimal(20,0),
+    pre_avl_afecto decimal(20,0),
+    pre_avl_exento_ajustado decimal(20,0), -- igual a pre_avl_exento, a menos que la exencion venza el anho de la simulacion
+    reav_avl_total decimal(20,0),
+    reav_avl_exento decimal(20,0),
+    reav_avl_afecto decimal(20,0),
+    pre_neta decimal(20,0),
+    pre_adicional decimal(20,0),
+    pre_sobretasa decimal(20,0),
+    pre_st_0275 decimal(20,0),
+    cuota_comparacion decimal(20,0),
+    cuota_base decimal(20,0),
+    ind_cuota_base varchar(1),
+    pre_total_pago decimal(20,0),   -- cuota anterior, ajustada
+    pre_concepto varchar(1),
+    reav1_neta decimal(20,0),  
+    reav1_adicional decimal(20,0),
+    reav1_sobretasa decimal(20,0),
+    reav1_sin_alza_gradual decimal(20,0),
+    reav1_total decimal(20,0),
+    reav1_concepto varchar(1),
+    reav2_neta decimal(20,0),
+    reav2_adicional decimal(20,0),
+    reav2_sobretasa decimal(20,0),
+    reav2_sin_alza_gradual decimal(20,0),
+    reav2_total decimal(20,0),
+    reav2_concepto varchar(1),
+    destino varchar(1),  
+    ubicacion varchar(1),  
+    ano_termino_exencion decimal(4,0),  
+    simulacion decimal(4,0),
+    es_sne varchar(1),  
+    afecto_coef_comercial varchar(1),  
+    es_dfl2 varchar(1),  
+    vigencia_futura varchar(1),  
+    area_homogenea varchar(6),  
+    tiene_bien_comun varchar(1),  
+    es_padre varchar(1),  
+    tipo_carta varchar(2),  
+    eac_origen varchar(2),  
+    area_homogenea_origen varchar(6),  
+    contribucion_con_bam decimal(20,0),  
+    cod_exencion1 varchar(5),  
+    fin_exencion1 decimal(4,0),  
+    cod_exencion2 varchar(5),  
+    fin_exencion2 decimal(4,0),  
+    rut_propietario varchar(10),  
+    rut_propietario_dv varchar(1),
+    comuna_cnp varchar(5),
+    manzana_cnp varchar(5),
+    predio_cnp varchar(5),
+    rol varchar(15) as (concat(comuna_cnp, manzana_cnp, predio_cnp))
+);
+
+alter table av30_stage.brmaecontot add index mcpk(rol);
+
 create table av30_stage.simlinpre (
     dec_cmn_cnp varchar(5),
     dec_mnz_cnp varchar(5),
