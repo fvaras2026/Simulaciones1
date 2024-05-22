@@ -80,6 +80,74 @@ select s.id,
         on p.id_catastro = s.id_catastro
        and p.rol = c.rol;
 
+insert into av30_simulacion.cuota_semestral (
+       id_proceso,
+       rol,
+       es_futuro,
+       ano_eac,
+       cuota,
+       sin_alza_gradual,
+       neta_calc,
+       adicional_calc,
+       sobretasa_calc,
+       neta_bam
+)
+select s.id,
+       c.rol,
+       case when p.ano_vigencia_desde < eac.ano then 0 else 1 end,
+       eac.ano,
+       2,
+       c.reav2_sin_alza_gradual,
+       c.reav2_neta,
+       c.reav2_adicional,
+       c.reav2_sobretasa,
+       case when c.reav2_concepto = '4' then c.contribucion_con_bam else null end
+  from av30_stage.brmaecontot c
+  join av30_proceso.proceso s -- simulacion reavaluo
+        on s.id = 360
+  join av30_proceso.eac eac
+        on eac.eac = s.eac
+  join av30_catastro.predio P
+        on p.id_catastro = s.id_catastro
+       and p.rol = c.rol;
+
+-- revision diferencias en concepto (que es calculado en cuota_semestral)
+select b.rol,
+       b.reav1_neta,
+       b.reav2_neta,
+       c.neta_calc,
+       c.neta,
+       b.reav1_total,
+       c.total,
+       b.reav1_concepto,
+       c.concepto 
+  from av30_stage.brmaecontot b
+  join av30_simulacion.cuota_semestral c
+        on c.id_proceso = 360
+       and c.rol = b.rol 
+       and c.cuota = 1
+       and c.concepto != b.reav1_concepto;
+
+-- revision diferencias en concepto (que es calculado en cuota_semestral), cuota 2
+select b.rol,
+       b.reav1_sin_alza_gradual,
+       b.reav1_neta,
+       b.reav2_neta,
+       b.reav2_neta / b.reav1_neta as increm,
+       c.neta_calc,
+       c.neta,
+       b.reav2_total,
+       c.total,
+       b.reav2_concepto,
+       c.concepto 
+  from av30_stage.brmaecontot b
+  join av30_simulacion.cuota_semestral c
+        on c.id_proceso = 360
+       and c.rol = b.rol 
+       and c.cuota = 2
+       and c.concepto != b.reav2_concepto 
+ limit 40;
+
 /*
 use avaluo20;
 
