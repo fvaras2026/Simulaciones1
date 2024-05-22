@@ -1,3 +1,61 @@
+-- esto deberia cargarse desde maelinpre.csv,
+-- por ahora lo cargamos desde simlinpre.csv
+insert into av30_catastro.linea (
+       id_catastro,
+       rol,
+       tipo,
+       num_linea,
+       frente,
+       cod_ah,
+       cod_destino,
+       superficie,
+       ano_construccion,
+       cod_clase,
+       calidad,
+       numero_piso,
+       cod_condicion,
+       fondo_ext,
+       cod_excepcion,
+       factor_altura,
+       factor_corrector_terreno,
+       factor_excepcion,
+       factor_frente_fondo,
+       factor_guia_terreno,
+       factor_superficie,
+       factor_corrector_comercial,
+       factor_depreciacion,
+       factor_guia_comercial,
+       factor_otros
+)
+select r.id_catastro,
+       concat(l.dec_cmn_cnp, l.dec_mnz_cnp, l.dec_prd_cnp) as rol,
+       case when l.dec_tipo_lin = 'C' then 'CO' else 'TN' end as tipo,
+       l.dec_nro,
+       l.det_frn,
+       l.det_cod_ah,
+       l.dec_cod_dst,
+       l.des_sup,
+       l.dec_ano_cons,
+       l.dec_cod_cls_cons,
+       l.dec_cod_cld_cons,
+       l.dec_nro_piso,
+       l.dec_cod_cnd_esp,
+       l.det_fondo,
+       l.det_aj_cod_excep,
+       l.det_aj_alt,
+       l.det_cfc_crr,
+       l.det_aj_fac_excep,
+       l.det_aj_ff,
+       l.det_cfc_gui,
+       l.det_aj_sup,
+       l.dec_cfc_crr_cmr,
+       l.dec_cfc_dep, 
+       l.dec_cfc_gui_cmr,
+       l.dec_cfc_otro
+  from av30_stage.simlinpre l
+  join av30_proceso.proceso r -- simulacion reavaluo
+        on r.id = 360;
+
 insert into av30_simulacion.linea (
        id_proceso,
        rol,
@@ -29,6 +87,33 @@ select r.id,
   from av30_stage.simlinpre l
   join av30_proceso.proceso r -- simulacion reavaluo
         on r.id = 360;
+
+insert into av30_simulacion.linea_terreno (
+       id_proceso,
+       rol,
+       num_linea,
+       factor_altura,
+       factor_corrector_terreno,
+       factor_excepcion,
+       factor_frente_fondo,
+       factor_guia_terreno,
+       factor_superficie,
+       valor_unitario
+)
+select r.id,
+       concat(l.dec_cmn_cnp, l.dec_mnz_cnp, l.dec_prd_cnp) as rol,
+       l.dec_nro,
+       l.det_aj_alt,
+       l.det_cfc_crr,
+       l.det_aj_fac_excep,
+       l.det_aj_ff,
+       l.det_cfc_gui,
+       l.det_aj_sup,
+       0 -- al parecer el valor unitario no esta en simlinpre
+  from av30_stage.simlinpre l
+  join av30_proceso.proceso r -- simulacion reavaluo
+        on r.id = 360
+ where l.dec_tipo_lin = 'T';
 
 insert into av30_simulacion.linea_avaluo (
        id_proceso,
