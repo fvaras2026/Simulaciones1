@@ -526,3 +526,4 @@ create table av30_stage.simpreeac (
 );
 
 alter table av30_stage.simpreeac add index idx_stgspre_cmn(de_cmn_cnp);
+alter table av30_stage.simpreeac add index idx_stgspre_rol(rol);
