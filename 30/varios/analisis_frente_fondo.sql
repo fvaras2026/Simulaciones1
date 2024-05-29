@@ -397,3 +397,206 @@ update avaluo30.predio_sin_ff p
        and l.rol = p.rol
        and l.tipo_terreno = 1
    set p.frente = l.frente;
+
+-- revision lineas (av30_stage.simlinpre), para comparar con simlinpre.csv:
+select count(*),            --           4.727.746
+       sum(dec_avaluo),     -- 229.859.733.657.143
+       sum(det_aj_ff)       --           4.615.224,9
+  from av30_stage.simlinpre
+ where dec_tipo_lin = 'T'; 
+
+-- revision predios (av30_stage.simpreeac), para comparar con simpreeac.csv:
+select count(*),            --           7.621.145
+       sum(de_mon_avl_tot), -- 472.337.942.336.355
+       sum(de_mon_avl_exe)  -- 222.176.871.083.990
+  from av30_stage.simpreeac;
+
+-- revision giro (av30_stage.brmaecontot), para comparar con brmaecontot.csv:
+select count(*),                              --           7.580.045
+       sum(reav_avl_total),                   -- 406.916.167.313.388
+       sum(reav_avl_exento),                  -- 213.529.487.360.553
+       sum(cuota_comparacion),                --     870.632.151.719
+       sum(cuota_base),                       --     893.741.288.468
+       sum(reav1_sin_alza_gradual),           --     966.962.594.580
+       sum(cast(reav1_concepto as unsigned)), --           4.459.579
+       sum(reav1_neta),                       --     883.368.217.566
+       sum(reav1_adicional),                  --      17.357.438.226
+       sum(reav1_sobretasa),                  --      47.261.662.050
+       sum(reav1_total),                      --     947.987.317.842
+       sum(cast(reav2_concepto as unsigned)), --           3.914.793
+       sum(reav2_neta),                       --     913.874.087.568
+       sum(reav2_adicional),                  --      17.365.114.468
+       sum(reav2_sobretasa),                  --      47.261.662.050
+       sum(reav2_total)                       --     978.500.864.086
+  from av30_stage.brmaecontot;
+
+-- revision lineas en modelo
+select count(*),
+       sum(a.avaluo),
+       sum(t.factor_frente_fondo)
+  from av30_proceso.proceso s
+  join av30_catastro.linea l
+        on l.id_catastro = s.id_catastro
+       and l.tipo_terreno = 1
+  join av30_simulacion.linea_terreno t
+        on t.id_proceso = s.id
+       and t.rol = l.rol
+       and t.num_linea = l.num_linea
+  join av30_simulacion.linea_avaluo a
+        on a.id_proceso = s.id
+       and a.rol = l.rol
+       and a.tipo = l.tipo
+       and a.num_linea = l.num_linea
+ where s.id = 360;
+
+-- revision predios en modelo
+select count(*),
+       sum(a.avaluo),
+       sum(e.avaluo_exento)
+  from av30_proceso.proceso s
+  join av30_catastro.predio p
+        on p.id_catastro = s.id_catastro 
+  join av30_simulacion.predio_avaluo a
+        on a.id_proceso = s.id 
+       and a.rol = p.rol
+  left join av30_simulacion.predio_avaluo_exento e
+        on e.id_proceso = s.id 
+       and e.rol = p.rol
+ where s.id = 360;
+
+-- revision giro (av30_stage.brmaecontot, casos no BAM):
+select count(*),                              --           7.448.626
+       sum(reav_avl_total),                   -- 396.380.920.546.296
+       sum(reav_avl_exento),                  -- 207.284.032.229.009 -- hasta aqui hecho
+       sum(cuota_comparacion),                --     870.632.151.719 -- desde aqui, reponer
+       sum(cuota_base),                       --     893.741.288.468
+       sum(reav1_sin_alza_gradual),           --     966.962.594.580
+       sum(cast(reav1_concepto as unsigned)), --           4.459.579
+       sum(reav1_neta),                       --     883.368.217.566
+       sum(reav1_adicional),                  --      17.357.438.226
+       sum(reav1_sobretasa),                  --      47.261.662.050
+       sum(reav1_total),                      --     947.987.317.842
+       sum(cast(reav2_concepto as unsigned)), --           3.914.793
+       sum(reav2_neta),                       --     913.874.087.568
+       sum(reav2_adicional),                  --      17.365.114.468
+       sum(reav2_sobretasa),                  --      47.261.662.050
+       sum(reav2_total)                       --     978.500.864.086
+  from av30_stage.brmaecontot
+ where reav1_concepto != '4';
+
+-- revision giro en modelo, casos no BAM:
+select count(*),
+       sum(cb.avaluo),
+       sum(cb.avaluo_exento),
+       sum(cb.cuota_comparacion),
+       sum(cb.cuota_base),
+       sum(cs1.neta_calc),        -- 897.875.670.246
+       sum(cs1.neta),             -- 883.368.360.140
+       sum(cs1.adicional_calc),
+       sum(cs1.adicional),
+       sum(cs1.sobretasa)
+  from av30_proceso.proceso s
+  join av30_simulacion.cuota_base cb 
+        on cb.id_proceso = s.id
+  join av30_simulacion.cuota_semestral cs1 
+        on cs1.id_proceso = s.id 
+       and cs1.rol = cb.rol 
+       and cs1.cuota = 1
+       and ... (concepto != 4)
+ where s.id = 360;
+
+-- definicion en create table av30_simulacion.cuota_semestral (se muestra a modo de contexto):
+    neta decimal(20,0) as (
+        case when bam_aplica = 1 then coalesce(neta_bam, 0) else neta_calc end),
+    adicional decimal(20,0) as (
+        case when bam_aplica = 1 then coalesce(adicional_bam, 0) else adicional_calc end),
+    sobretasa decimal(20,0) as (
+        case when bam_aplica = 1 then coalesce(sobretasa_bam, 0) else sobretasa_calc end),
+
+-- insert realizado desde brmaexontot (se muestra a modo de contexto):
+insert into av30_simulacion.cuota_semestral (
+       id_proceso,
+       rol,
+       es_futuro,
+       ano_eac,
+       cuota,
+       sin_alza_gradual,
+       neta_calc,
+       adicional_calc,
+       sobretasa_calc,
+       neta_bam
+)
+select s.id,
+       c.rol,
+       case when p.ano_vigencia_desde < eac.ano then 0 else 1 end,
+       eac.ano,
+       1,
+       c.reav1_sin_alza_gradual,
+       -- se modifico el dato para casos BAM, buscando consistencia con nuestro modelo
+       case when c.reav1_concepto = '4' then c.reav2_neta else c.reav1_neta end,
+       c.reav1_adicional,
+       c.reav1_sobretasa,
+       case when c.reav1_concepto = '4' then c.contribucion_con_bam else null end
+  from av30_stage.brmaecontot c
+  join av30_proceso.proceso s -- simulacion reavaluo
+        on s.id = 360
+  join av30_proceso.eac eac
+        on eac.eac = s.eac
+  join av30_catastro.predio P
+        on p.id_catastro = s.id_catastro
+       and p.rol = c.rol;
+
+-- SAS (en desarrollo):
+select 'rol',
+       'cod_comuna',
+       'comuna',
+       'direccion_regional',
+       'cod_destino',
+       'destino',
+       'ano_vigencia_desde',
+       'ano_vigencia_hasta',
+       'avaluo_total',
+       'avaluo_total_sin_ff' 
+ union all
+select p.rol,
+       p.cod_comuna,
+       c.nombre comuna,
+       dr.nombre direccion_regional,
+       p.cod_destino,
+       d.nombre destino,
+       f.frente,
+       -- coef frente fondo
+       coalesce(p.ano_vigencia_desde, ''),
+       coalesce(p.ano_vigencia_hasta, ''),
+       f.avaluo,
+       f.avaluo_exento,
+       f.cuota_comparacion,
+       f.cuota_sag,
+       f.cuota_neta1,
+       f.cuota_adicional1,
+       f.cuota_sobretasa1,
+       f.cuota_total1,
+       f.avaluo_sin_ff,
+       f.avaluo_exento_sin_ff,
+       f.cuota_sag_sin_ff,
+       f.cuota_neta1_sin_ff,
+       f.cuota_adicional1_sin_ff,
+       f.cuota_sobretasa1_sin_ff,
+       f.cuota_total1_sin_ff 
+  from av30_proceso.proceso s 
+  join av30_catastro.predio p
+        on p.id_catastro = s.id_catastro
+       and p.tipo in ('RI', 'RP')
+  join av30_general.comuna c 
+        on c.codigo = p.cod_comuna
+  join av30_general.direccion_regional dr 
+        on dr.codigo = c.cod_direccion_regional  
+  left join av30_general.destino d 
+        on d.codigo = p.cod_destino
+  left join avaluo30.predio_sin_ff f
+        on f.rol = p.rol
+       -- agregado el 09/05, para omitir los predios padres, que no tienen lineas, por lo que no deben estar en predio_sin_ff
+       -- (ademas hay un BC en ana_predio_sin_ff, pero solo tiene una copropiedad, con prorrateo 0, asi que no impacta)
+       and f.tipo in ('RI')
+ where s.id = 360
+ limit 20;
