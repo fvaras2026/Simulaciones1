@@ -55,6 +55,7 @@ insert into av30_simulacion.cuota_semestral (
        es_futuro,
        ano_eac,
        cuota,
+       concepto_ext,
        sin_alza_gradual,
        neta_calc,
        adicional_calc,
@@ -66,6 +67,7 @@ select s.id,
        case when p.ano_vigencia_desde < eac.ano then 0 else 1 end,
        eac.ano,
        1,
+       c.reav1_concepto,
        c.reav1_sin_alza_gradual,
        case when c.reav1_concepto = '4' then c.reav2_neta else c.reav1_neta end,
        c.reav1_adicional,
@@ -86,6 +88,7 @@ insert into av30_simulacion.cuota_semestral (
        es_futuro,
        ano_eac,
        cuota,
+       concepto_ext,
        sin_alza_gradual,
        neta_calc,
        adicional_calc,
@@ -97,6 +100,7 @@ select s.id,
        case when p.ano_vigencia_desde < eac.ano then 0 else 1 end,
        eac.ano,
        2,
+       c.reav2_concepto,
        c.reav2_sin_alza_gradual,
        c.reav2_neta,
        c.reav2_adicional,
@@ -147,6 +151,7 @@ select b.rol,
        and c.cuota = 2
        and c.concepto != b.reav2_concepto 
  limit 40;
+
 
 /*
 use avaluo20;

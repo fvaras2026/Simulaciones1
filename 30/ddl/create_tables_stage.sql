@@ -431,6 +431,7 @@ create table av30_stage.simlinpre (
     dec_cmn_cnp varchar(5),
     dec_mnz_cnp varchar(5),
     dec_prd_cnp varchar(5),
+    rol varchar(15) as (concat(dec_cmn_cnp, dec_mnz_cnp, dec_prd_cnp)),
     dec_cod_eac varchar(2),
     dec_tipo_lin varchar(1),
     dec_nro decimal(4,0),
@@ -465,6 +466,8 @@ create table av30_stage.simlinpre (
     det_aj_fac_excep decimal(4,2),
     det_aj_cod_excep varchar(2)
 );
+
+alter table av30_stage.simlinpre add index idx_stgslin_rol(rol);
 
 create table av30_stage.simparbcm (
     eac varchar(10),

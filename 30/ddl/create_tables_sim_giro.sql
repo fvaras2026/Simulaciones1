@@ -100,6 +100,7 @@ create table av30_simulacion.cuota_semestral (
     neta_bam decimal(20,0),
     adicional_bam decimal(20,0),
     sobretasa_bam decimal(20,0),
+    concepto_ext varchar(1),
 
     ano decimal(4,0) as (
         ano_eac + truncate((cuota - 1) / 2, 0)),
@@ -133,7 +134,7 @@ create table av30_simulacion.cuota_semestral (
     total decimal(20,0) as (
         neta + adicional + sobretasa),
 
-    concepto varchar(1) as (
+    concepto_calc varchar(1) as (
         case when bam_aplica = 1          then '4' -- adulto mayor
              when total = 0               then '0' -- cuota = 0
              when es_futuro = 1           then '1' -- sin beneficio
@@ -141,9 +142,11 @@ create table av30_simulacion.cuota_semestral (
              else                              '1' -- sin beneficio
         end),
 
+    concepto varchar(1) as (
+        coalesce(concepto_ext, concepto_calc)),
+
     alza_gradual_aplica decimal(1,0) as (
-        case when concepto = '2' then 1 else 0 end
-    ),
+        case when concepto = '2' then 1 else 0 end),
 
     primary key (id_proceso, rol, cuota)
 );

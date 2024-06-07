@@ -14,6 +14,10 @@ pasos:
 9. se replica cálculo de contribuciones
 10. se realiza cálculo de contribuciones sin coef frente fondo, cuota 1
 11. se determina impacto en contribuciones, cuota 1
+
+fase2, corrigiendo contribuciones:
+1. crear tabla con rol, datos principales
+2. creat tabla predios_con_ff, situacion, ingresar los descartes
 */
 
 -- analisis sensibilidad eliminacion frente fondo
@@ -467,34 +471,40 @@ select count(*),
 -- revision giro (av30_stage.brmaecontot, casos no BAM):
 select count(*),                              --           7.448.626
        sum(reav_avl_total),                   -- 396.380.920.546.296
-       sum(reav_avl_exento),                  -- 207.284.032.229.009 -- hasta aqui hecho
-       sum(cuota_comparacion),                --     870.632.151.719 -- desde aqui, reponer
-       sum(cuota_base),                       --     893.741.288.468
-       sum(reav1_sin_alza_gradual),           --     966.962.594.580
-       sum(cast(reav1_concepto as unsigned)), --           4.459.579
-       sum(reav1_neta),                       --     883.368.217.566
-       sum(reav1_adicional),                  --      17.357.438.226
+       sum(reav_avl_exento),                  -- 207.284.032.229.009
+       sum(cuota_comparacion),                --     854.641.354.483
+       sum(cuota_base),                       --     877.662.444.084
+       sum(reav1_sin_alza_gradual),           --     947.762.047.630
+       sum(cast(reav1_concepto as unsigned)), --           3.933.903
+       sum(reav1_neta),                       --     880.857.523.072
+       sum(reav1_adicional),                  --      17.357.295.652
        sum(reav1_sobretasa),                  --      47.261.662.050
-       sum(reav1_total),                      --     947.987.317.842
-       sum(cast(reav2_concepto as unsigned)), --           3.914.793
-       sum(reav2_neta),                       --     913.874.087.568
-       sum(reav2_adicional),                  --      17.365.114.468
+       sum(reav1_total),                      --     945.476.480.774
+       sum(cast(reav2_concepto as unsigned)), --           3.739.074
+       sum(reav2_neta),                       --     896.855.940.394
+       sum(reav2_adicional),                  --      17.357.295.652
        sum(reav2_sobretasa),                  --      47.261.662.050
-       sum(reav2_total)                       --     978.500.864.086
+       sum(reav2_total)                       --     961.474.898.096
   from av30_stage.brmaecontot
  where reav1_concepto != '4';
 
+-- AQUI VAMOS
 -- revision giro en modelo, casos no BAM:
-select count(*),
-       sum(cb.avaluo),
-       sum(cb.avaluo_exento),
-       sum(cb.cuota_comparacion),
-       sum(cb.cuota_base),
-       sum(cs1.neta_calc),        -- 897.875.670.246
-       sum(cs1.neta),             -- 883.368.360.140
-       sum(cs1.adicional_calc),
-       sum(cs1.adicional),
-       sum(cs1.sobretasa)
+select count(*),                              --           7.448.626
+       sum(cb.avaluo),                        -- 396.380.920.546.296
+       sum(cb.avaluo_exento),                 -- 207.284.032.229.009
+       sum(cb.cuota_comparacion),             --     854.641.354.483
+       sum(cb.cuota_base),                    --     877.662.444.084
+       sum(cast(cs1.concepto as unsigned)),   --           3.933.903
+       sum(cs1.neta),                         --     880.857.523.072
+       sum(cs1.adicional),                    --      17.357.295.652
+       sum(cs1.sobretasa),                    --      47.261.662.050
+       sum(cs1.total),
+       sum(cast(cs2.concepto as unsigned)),   --
+       sum(cs2.neta),                         --
+       sum(cs2.adicional),                    --
+       sum(cs2.sobretasa),                    --
+       sum(cs2.total)
   from av30_proceso.proceso s
   join av30_simulacion.cuota_base cb 
         on cb.id_proceso = s.id
@@ -502,7 +512,12 @@ select count(*),
         on cs1.id_proceso = s.id 
        and cs1.rol = cb.rol 
        and cs1.cuota = 1
-       and ... (concepto != 4)
+       and cs1.concepto != '4'
+  join av30_simulacion.cuota_semestral cs2
+        on cs2.id_proceso = s.id 
+       and cs2.rol = cb.rol 
+       and cs2.cuota = 2
+       and cs2.concepto != '4'
  where s.id = 360;
 
 -- definicion en create table av30_simulacion.cuota_semestral (se muestra a modo de contexto):
@@ -600,3 +615,204 @@ select p.rol,
        and f.tipo in ('RI')
  where s.id = 360
  limit 20;
+
+ -- 30/05/2024:
+create table avaluo30.cuota as
+select c.rol,
+       p.ano_vigencia_desde,
+       case when p.ano_vigencia_desde < eac.ano then 0 else 1 end as es_futuro,
+       c.reav1_concepto as concepto1,
+       c.reav1_sin_alza_gradual as cuota_sag1,
+       c.reav1_neta as neta1,
+       c.reav1_adicional as adicional1,
+       c.reav1_sobretasa as sobretasa1,
+       c.contribucion_con_bam as cuota_bam,
+       c.reav1_total as total1,
+       c.reav2_concepto as concepto2,
+       c.reav2_sin_alza_gradual as cuota_sag2,
+       c.reav2_neta as neta2,
+       c.reav2_adicional as adicional2,
+       c.reav2_sobretasa as sobretasa2,
+       c.reav2_total as total2
+  from av30_stage.brmaecontot c
+  join av30_proceso.proceso s -- simulacion reavaluo
+        on s.id = 360
+  join av30_proceso.eac eac
+        on eac.eac = s.eac
+  join av30_catastro.predio P
+        on p.id_catastro = s.id_catastro
+       and p.rol = c.rol;
+
+alter table avaluo30.cuota add primary key(rol);
+
+create table predios_con_ff as
+select lt.rol,
+       lt.num_linea,
+       lt.factor_frente_fondo,
+       lt.factor_excepcion,
+       lt.factor_superficie 
+  from av30_proceso.proceso s 
+  join av30_simulacion.linea_terreno lt
+        on lt.id_proceso = s.id
+       and lt.factor_frente_fondo != 1
+ where s.id = 360;
+
+alter table avaluo30.predios_con_ff add primary key(rol);
+alter table avaluo30.predios_con_ff add tipo_predio varchar(2);
+alter table avaluo30.predios_con_ff add cod_destino varchar(1);
+alter table avaluo30.predios_con_ff add otro varchar(5);
+alter table avaluo30.predios_con_ff add frente decimal(8,2),
+alter table avaluo30.predios_con_ff add factor_exencion decimal(10,6);
+alter table avaluo30.predios_con_ff add avaluo_linea decimal(20,0);
+alter table avaluo30.predios_con_ff add avaluo_linea_sin_ff decimal(20,0);
+alter table avaluo30.predios_con_ff add avaluo_predio decimal(20,0);
+alter table avaluo30.predios_con_ff add avaluo_predio_sin_ff decimal(20,0);
+alter table avaluo30.predios_con_ff add avaluo_exento decimal(20,0);
+alter table avaluo30.predios_con_ff add avaluo_exento_habitacional_sin_ff decimal(20,0);
+alter table avaluo30.predios_con_ff add avaluo_exento_factor_sin_ff decimal(20,0);
+alter table avaluo30.predios_con_ff add avaluo_exento_sin_ff decimal(20,0);
+alter table avaluo30.predios_con_ff add situacion varchar(100);
+
+update avaluo30.predios_con_ff f
+  join av30_proceso.proceso s  
+        on s.id = 360
+  join av30_catastro.predio p 
+        on p.id_catastro = s.id_catastro 
+       and p.rol = f.rol
+   set f.tipo_predio = p.tipo;
+
+update avaluo30.predios_con_ff 
+   set situacion = 'factor_excepcion > 1'
+ where situacion is null
+   and factor_excepcion > 1;
+
+update avaluo30.predios_con_ff 
+   set situacion = 'factor_frente_fondo >= factor_excepcion / factor_superficie'
+ where situacion is null
+   and factor_frente_fondo >= factor_excepcion / factor_superficie;
+
+update avaluo30.predios_con_ff f
+  join av30_proceso.proceso s
+        on s.id = 360
+  join av30_proceso.eac eac 
+        on eac.eac = s.eac
+  join av30_catastro.predio p 
+        on p.id_catastro = s.id_catastro 
+       and p.rol = f.rol
+       and p.ano_vigencia_desde >= eac.ano
+   set situacion = 'futuro'
+ where f.situacion  is null;
+
+update avaluo30.predios_con_ff f
+  join av30_proceso.proceso s
+        on s.id = 360
+  join av30_catastro.predio p 
+        on p.id_catastro = s.id_catastro 
+       and p.rol = f.rol
+       and p.cod_comuna in ('05101', '12301', '12302', '12304', '12401')
+   set f.situacion = 'comuna exenta'
+ where f.situacion is null;
+
+update avaluo30.predios_con_ff f
+  join av30_stage.simpreeac p 
+        on p.rol = f.rol
+       and p.de_mon_avl_tot = p.de_mon_avl_exe 
+       and greatest(p.porc_exe_1, p.porc_exe_2) = 100
+   set f.situacion = 'exento por cod exencion'
+ where f.situacion is null;
+
+-- podria cargarse al crear tabla
+update avaluo30.predios_con_ff f
+  join av30_stage.simlinpre l
+        on l.rol = f.rol 
+       and l.dec_tipo_lin = 'T'
+       and l.dec_nro = f.num_linea
+   set f.avaluo_linea = l.dec_avaluo 
+ where f.situacion is null; 
+
+-- factor terreno (para casos considerados, con factor_excepcion <= 1)
+-- factor_terreno = least(factor_excepcion, factor_frente_fondo * factor_superficie) * factor_altura
+
+update avaluo30.predios_con_ff
+   set avaluo_linea_sin_ff = avaluo_linea / factor_frente_fondo
+ where situacion is null
+   and factor_superficie <= factor_excepcion;
+
+update avaluo30.predios_con_ff
+   set avaluo_linea_sin_ff = avaluo_linea 
+                           * factor_excepcion
+                           / (factor_frente_fondo * factor_superficie)
+ where situacion is null
+   and factor_excepcion < factor_superficie;
+
+-- podria cargarse al crear tabla
+update avaluo30.predios_con_ff f
+  join av30_stage.simpreeac p
+        on p.rol = f.rol 
+   set f.avaluo_predio = p.de_mon_avl_tot,
+       f.avaluo_exento = p.de_mon_avl_exe,
+       f.cod_destino = p.de_cod_dst,
+       f.otro = p.de_otro
+ where f.situacion is null; 
+
+update avaluo30.predios_con_ff
+   set avaluo_predio_sin_ff = avaluo_predio
+                            + (avaluo_linea_sin_ff - avaluo_linea)
+ where situacion is null;
+
+-- predios con exencion habitacional
+update avaluo30.predios_con_ff f
+  join av30_proceso.proceso s
+        on s.id = 360
+   set f.situacion = 'avaluo < exencion habitacional'
+ where f.situacion is null
+   and (f.cod_destino = 'H' or f.otro like '%H%') 
+   and f.avaluo_predio_sin_ff <= s.monto_exencion;
+
+update avaluo30.predios_con_ff f1
+  left join avaluo30.predio_sin_ff f0
+        on f0.rol = f1.rol 
+   set f1.situacion = 'exento, avaluo bajo'
+ where f1.situacion is null
+   and f0.rol is null
+   and f1.avaluo_predio = f1.avaluo_exento 
+   and f1.avaluo_predio_sin_ff < 300000;
+
+-- avaluo exento
+
+-- si no tenia avaluo exento antes, tampoco lo tiene ahora
+update avaluo30.predios_con_ff
+   set avaluo_exento_sin_ff = 0
+ where situacion is null  
+   and avaluo_exento = 0;
+
+-- avaluo exento habitacional
+update avaluo30.predios_con_ff p
+  join av30_proceso.proceso s
+        on s.id = 360
+   set p.avaluo_exento_habitacional_sin_ff = least(p.avaluo_predio_sin_ff, s.monto_exencion)
+ where p.situacion is null
+   and (p.cod_destino = 'H' or p.otro like '%H%');
+
+-- factor_exencion:
+update avaluo30.predios_con_ff p
+  join av30_stage.simpreeac s 
+        on s.rol = p.rol
+       and greatest(
+              case when s.de_ano_ter_exen_1 > 2022 then s.porc_exe_1 else 0 end, 
+              case when s.de_ano_ter_exen_2 > 2022 then s.porc_exe_2 else 0 end) > 0
+   set p.factor_exencion = 
+           greatest(
+              case when s.de_ano_ter_exen_1 > 2022 then s.porc_exe_1 else 0 end, 
+              case when s.de_ano_ter_exen_2 > 2022 then s.porc_exe_2 else 0 end) / 100
+ where p.situacion is null;
+
+-- avaluo_exento_factor_sin_ff (deberia ser columna calculada)
+update avaluo30.predios_con_ff
+   set avaluo_exento_factor_sin_ff = factor_exencion * avaluo_predio_sin_ff
+ where situacion is null
+   and factor_exencion > 0;
+
+update avaluo30.predios_con_ff 
+   set avaluo_exento_sin_ff = greatest(coalesce(avaluo_exento_factor_sin_ff, 0), 
+                                       coalesce(avaluo_exento_habitacional_sin_ff, 0));
