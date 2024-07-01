@@ -40,6 +40,16 @@ create table av30_proceso.eac (
     primary key (eac)
 );
 
+create table av30_proceso.uso_coeficiente (
+    coeficiente varchar(5) not null,
+    serie varchar(1) not null,
+    detalle varchar(10) not null,
+    nombre_coeficiente varchar(100),
+    ano_inicio decimal(4),
+    ano_fin decimal(4),
+    primary key (coeficiente, serie, detalle)
+);
+
 create table av30_proceso.tasa (
     eac varchar(10) not null,
     cod_comuna varchar(5),
