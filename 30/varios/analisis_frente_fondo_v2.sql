@@ -167,7 +167,8 @@ update avaluo30.predios_con_ff f
         on p.rol = f.rol
        and p.de_mon_avl_tot = p.de_mon_avl_exe 
        and greatest(p.porc_exe_1, p.porc_exe_2) = 100
-   set f.situacion = 'exento por cod exencion'
+   set f.situacion = 'exento por cod exencion',
+       f.avaluo_exento_factor_sin_ff = f.avaluo_predio_sin_ff
  where f.situacion is null;
 
 -- predios con exencion habitacional
@@ -486,6 +487,7 @@ select 'rol',
        'otro',
        'destino',
        'frente',
+       'superficie',
        'ano_vigencia_desde',
        'ano_vigencia_hasta',
        'factor_excepcion',
@@ -522,6 +524,7 @@ select p0.rol,
        coalesce(p.otro, '') as otro,
        d.nombre destino,
        coalesce(p.frente, l1.frente, l2.frente, l3.frente, l4.frente, '') as frente,
+       coalesce(p0.superficie, '') as superficie,
        coalesce(p0.ano_vigencia_desde, '') as ano_vigencia_desde,
        coalesce(p0.ano_vigencia_hasta, '') as ano_vigencia_hasta,
        coalesce(p.factor_excepcion, ''),
@@ -581,5 +584,116 @@ select p0.rol,
        and l4.num_linea = 570
  where s.id = 360
   into outfile 'E:/Reavaluo_SNE_2023/REAV_NOAGRICOLA_2022/sim98/reav2022_sim98_sin_ff.csv' 
+fields terminated by '|' 
+ lines terminated by '\n';
+
+-- predios con impacto en giro (export para MJ)
+select 'rol',
+       'num_linea',
+       'cod_comuna',
+       'manzana',
+       'predio',
+       'comuna',
+       'direccion_regional',
+       'cod_destino',
+       'destino',
+       'frente',
+       'superficie',
+       'ano_vigencia_desde',
+       'ano_vigencia_hasta',
+       'coef_caso_excepcional',
+       'coef_frente_fondo',
+       'coef_superficie',
+       'avaluo_linea',
+       'avaluo_linea_sin_ff',
+       'avaluo_predio',
+       'avaluo_exento',
+       'cuota_comparacion',
+       'cuota_sag',
+       'concepto1',
+       'cuota_neta1',
+       'cuota_adicional1',
+       'cuota_sobretasa1',
+       'cuota_total1',
+       'avaluo_predio_sin_ff',
+       'avaluo_exento_sin_ff',
+       'cuota_sag_sin_ff',
+       'cuota_neta1_sin_ff',
+       'cuota_adicional1_sin_ff',
+       'cuota_sobretasa1_sin_ff',
+       'cuota_total1_sin_ff' 
+ union all
+select p0.rol,
+       coalesce(p.num_linea, '') as num_linea,
+       p0.cod_comuna,
+       p0.manzana,
+       p0.num_predio,
+       c.nombre comuna,
+       dr.nombre direccion_regional,
+       p0.cod_destino,
+       d.nombre destino,
+       coalesce(p.frente, l1.frente, l2.frente, l3.frente, l4.frente, '') as frente,
+       coalesce(p0.superficie, '') as superficie,
+       coalesce(p0.ano_vigencia_desde, '') as ano_vigencia_desde,
+       coalesce(p0.ano_vigencia_hasta, '') as ano_vigencia_hasta,
+       coalesce(p.factor_excepcion, ''),
+       coalesce(p.factor_frente_fondo, ''),
+       coalesce(p.factor_superficie, ''),
+       coalesce(p.avaluo_linea, ''),
+       coalesce(p.avaluo_linea_sin_ff, ''),
+       b.reav_avl_total as avaluo,
+       b.reav_avl_exento as avaluo_exento,
+       b.cuota_comparacion,
+       b.reav1_sin_alza_gradual as cuota_sag,
+       b.reav1_concepto as concepto1,
+       b.reav1_neta as cuota_neta1,
+       b.reav1_adicional as cuota_adicional1,
+       b.reav1_sobretasa as cuota_sobretasa1,
+       b.reav1_total as cuota_total1,
+       coalesce(p.avaluo_predio_sin_ff, ''),
+       coalesce(p.avaluo_exento_sin_ff, ''),
+       coalesce(p.cuota_sag_sin_ff, ''),
+       coalesce(p.cuota_neta1_sin_ff, ''),
+       coalesce(p.cuota_adicional1_sin_ff, ''),
+       coalesce(p.cuota_sobretasa1_sin_ff, ''),
+       coalesce(p.cuota_total1_sin_ff, '')
+  from av30_proceso.proceso s 
+  join avaluo30.predios_con_ff p
+        on p.situacion is null
+  join av30_stage.brmaecontot b 
+        on b.rol = p.rol
+       and coalesce(p.cuota_total1, 0) <> p.cuota_total1_sin_ff 
+  join av30_catastro.predio p0
+        on p0.id_catastro = s.id_catastro
+       and p0.rol = b.rol
+       and p0.tipo in ('RI', 'RP')
+  join av30_general.comuna c 
+        on c.codigo = p0.cod_comuna
+  join av30_general.direccion_regional dr 
+        on dr.codigo = c.cod_direccion_regional  
+  left join av30_general.destino d 
+        on d.codigo = p0.cod_destino
+  left join av30_catastro.linea l1
+        on l1.id_catastro = s.id_catastro
+       and l1.rol = b.rol
+       and l1.tipo_terreno = 1
+       and l1.num_linea = 1
+  left join av30_catastro.linea l2
+        on l2.id_catastro = s.id_catastro
+       and l2.rol = b.rol
+       and l2.tipo_terreno = 1
+       and l2.num_linea = 2
+  left join av30_catastro.linea l3
+        on l3.id_catastro = s.id_catastro
+       and l3.rol = b.rol
+       and l3.tipo_terreno = 1
+       and l3.num_linea = 100
+  left join av30_catastro.linea l4
+        on l4.id_catastro = s.id_catastro
+       and l4.rol = b.rol
+       and l4.tipo_terreno = 1
+       and l4.num_linea = 570
+ where s.id = 360
+  into outfile 'E:/Reavaluo_SNE_2023/REAV_NOAGRICOLA_2022/sim98/reav2022_sim98_sin_ff_impacta_giro.csv' 
 fields terminated by '|' 
  lines terminated by '\n';
