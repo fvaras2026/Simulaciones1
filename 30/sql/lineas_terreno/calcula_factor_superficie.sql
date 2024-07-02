@@ -139,7 +139,8 @@ begin
                    l.num_linea) fsu
             on fsu.rol = lin.rol
            and fsu.num_linea = lin.num_linea
-     where s.id = p_id_proceso;
+     where s.id = p_id_proceso
+       and round(fsu.suma / pre.superficie_agregada, 2) <> 1;
 
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_factor_superficie');
 end;

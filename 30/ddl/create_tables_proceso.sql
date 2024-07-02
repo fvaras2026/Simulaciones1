@@ -182,7 +182,7 @@ create table av30_proceso.proceso (
     -- id simulacion avaluo, en caso que se trate de una simulacion de tasas de contribuciones
     id_avaluo mediumint not null,
 
-    tipo varchar(20) not null,
+    tipo varchar(50) not null,
     es_final decimal(1,0) not null,
     descripcion varchar(100) not null,
     fecha_insert datetime not null default (concat(curdate(), ' ', curtime())),

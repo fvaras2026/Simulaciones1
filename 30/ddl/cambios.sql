@@ -2673,3 +2673,53 @@ values(
        0,
        1
 );
+
+-- 01/07/2024:
+insert into av30_proceso.uso_coeficiente(
+    coeficiente,
+    serie,
+    detalle,
+    nombre_coeficiente,
+    ano_fin)
+values(
+    'FREFO',
+    '*',
+    '*',
+    'frente fondo',
+    2022
+);
+
+-- 02/07/2024:
+insert into av30_catastro.catastro(
+       eac,
+       nombre,
+       fecha_catastro,
+       fecha_creacion)
+values('14',
+       'pruebas EAC no agricola 2022',
+       '2024-01-01',
+       sysdate());
+insert into av30_catastro.catastro(
+       eac,
+       nombre,
+       fecha_catastro,
+       fecha_creacion)
+values('16',
+       'pruebas EAC agricola 2024',
+       '2024-01-01',
+       sysdate());
+insert into av30_catastro.catastro(
+       eac,
+       nombre,
+       fecha_catastro,
+       fecha_creacion)
+values('17',
+       'pruebas EAC no agricola SNE 2024',
+       '2024-01-01',
+       sysdate());
+
+call avaluo30.copia_predio('011010001500028', 7, 15); 
+call avaluo30.copia_predio('011010004200002', 7, 15); 
+call avaluo30.copia_predio('011010005500011', 7, 15); 
+
+call avaluo30.crea_resultado_test('SNE', 1.23);

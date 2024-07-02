@@ -30,10 +30,12 @@ begin
            fecha_catastro,
            fecha_creacion,
            eac,
+           tipo,
            nombre)
     values(p_fecha_catastro,
            sysdate(),
            p_eac,
+           'catastro',
            p_nombre);
 
     set l_id_catastro = last_insert_id();
