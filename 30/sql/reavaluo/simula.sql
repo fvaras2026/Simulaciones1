@@ -1,10 +1,10 @@
 delimiter ;
 
--- reav_main: inserta y calcula simulacion reavaluo
-
+drop procedure if exists avaluo30.procesa_simulacion;
 drop procedure if exists avaluo30.simula;
 drop procedure if exists avaluo30.simula_sobre_catastro;
 drop procedure if exists avaluo30.simula_sobre_tipo_catastro;
+
 
 delimiter //
 
@@ -14,14 +14,16 @@ create
 -- definer = jnavarro
 procedure avaluo30.simula(
     p_nombre_parametros varchar(100),
-    p_tasa decimal(5,3)
+    p_tasa decimal(5,3),
+    p_descripcion varchar(100)
 ) modifies sql data
 begin
     call avaluo30.simula_sobre_tipo_catastro(
         p_nombre_parametros,
         p_tasa,
         'catastro',
-        'simulacion'
+        'simulacion',
+        p_descripcion
     );
 end;
 //
@@ -32,7 +34,8 @@ procedure avaluo30.simula_sobre_tipo_catastro(
     p_nombre_parametros varchar(100),
     p_tasa decimal(5,3),
     p_tipo_catastro varchar(10),
-    p_tipo_simulacion varchar(50)
+    p_tipo_simulacion varchar(50),
+    p_descripcion varchar(100)
 ) modifies sql data
 begin
     declare l_id_catastro int;
@@ -54,7 +57,8 @@ begin
         p_nombre_parametros,
         p_tasa,
         l_id_catastro,
-        p_tipo_simulacion
+        p_tipo_simulacion,
+        p_descripcion
     );
 end;
 //
@@ -65,22 +69,16 @@ procedure avaluo30.simula_sobre_catastro(
     p_nombre_parametros varchar(100),
     p_tasa decimal(5,3),
     p_id_catastro int,
-    p_tipo_simulacion varchar(50)
+    p_tipo_simulacion varchar(50),
+    p_descripcion varchar(100)
 ) modifies sql data
 begin
     declare l_id_proceso int;
     declare l_simulacion int;
-    declare l_cod_comuna varchar(5);
-    declare l_done int default false;
-    declare l_cur_comuna cursor for
-     select codigo
-       from av30_general.comuna
-      order by 1;
-    declare continue handler for not found set l_done = true;
 
     set autocommit = 0;
 
-    select max(simulacion)
+    select max(s.simulacion)
       into l_simulacion
       from av30_proceso.param_proceso pp 
       join av30_proceso.proceso s
@@ -167,7 +165,7 @@ begin
            -1, -- id_avaluo, se restablece luego con el id generado
            p_tipo_simulacion,
            0,  -- es_final
-           '', -- descripcion
+           p_descripcion,
            sysdate()
            -- por ahora
            -- pp.moneda_construccion,
@@ -265,14 +263,32 @@ begin
      where pp.nombre = p_nombre_parametros;
 
     -- id_avaluo <- id_proceso (al calcular solo giro, esto puede modificarse, posteriormente)
-    set l_id_proceso = last_insert_id();
+    set l_id_proceso := last_insert_id();
     update av30_proceso.proceso
        set id_avaluo = id
      where id = l_id_proceso
        and id_avaluo = -1;
 
+    call avaluo30.procesa_simulacion(l_id_proceso);
+end;
+//
+
+create 
+-- definer = jnavarro
+procedure avaluo30.procesa_simulacion(
+    p_id_proceso int
+) modifies sql data
+begin
+    declare l_cod_comuna varchar(5);
+    declare l_done int default false;
+    declare l_cur_comuna cursor for
+     select codigo
+       from av30_general.comuna
+      order by 1;
+    declare continue handler for not found set l_done = true;
+
     start transaction;
-    call avaluo30.inicia_tarea(l_id_proceso, '0', 'simula');
+    call avaluo30.inicia_tarea(p_id_proceso, '0', 'procesa_simulacion');
     commit;
 
     open l_cur_comuna;
@@ -286,16 +302,16 @@ begin
             iterate predios_loop;
         end if;
 
-        if tarea_cerrada(l_id_proceso, l_cod_comuna, 'simula, insert predios comuna') then
+        if tarea_cerrada(p_id_proceso, l_cod_comuna, 'procesa_simulacion, insert predios comuna') then
             iterate predios_loop;
         end if;
 
         start transaction;
-        call avaluo30.inicia_tarea(l_id_proceso, l_cod_comuna, 'simula, insert predios comuna');
+        call avaluo30.inicia_tarea(p_id_proceso, l_cod_comuna, 'procesa_simulacion, insert predios comuna');
 
         -- insert datos desde catastro
-        call avaluo30.reav_ins_predios(l_id_proceso, l_cod_comuna);
-        call avaluo30.cierra_tarea(l_id_proceso, l_cod_comuna, 'simula, insert predios comuna');
+        call avaluo30.reav_ins_predios(p_id_proceso, l_cod_comuna);
+        call avaluo30.cierra_tarea(p_id_proceso, l_cod_comuna, 'procesa_simulacion, insert predios comuna');
         commit;
     end loop;
     close l_cur_comuna;
@@ -313,27 +329,27 @@ begin
             iterate comuna_loop;
         end if;
 
-        if tarea_cerrada(l_id_proceso, l_cod_comuna, 'simula, insert lineas comuna') then
+        if tarea_cerrada(p_id_proceso, l_cod_comuna, 'procesa_simulacion, insert lineas comuna') then
             iterate comuna_loop;
         end if;
 
         start transaction;
-        call avaluo30.inicia_tarea(l_id_proceso, l_cod_comuna, 'simula, insert lineas comuna');
+        call avaluo30.inicia_tarea(p_id_proceso, l_cod_comuna, 'procesa_simulacion, insert lineas comuna');
 
         -- insert datos desde catastro
-        call avaluo30.reav_ins_lineas(l_id_proceso, l_cod_comuna);
+        call avaluo30.reav_ins_lineas(p_id_proceso, l_cod_comuna);
 
-        call avaluo30.cierra_tarea(l_id_proceso, l_cod_comuna, 'simula, insert lineas comuna');
+        call avaluo30.cierra_tarea(p_id_proceso, l_cod_comuna, 'procesa_simulacion, insert lineas comuna');
         commit;
     end loop;
     close l_cur_comuna;
 
     start transaction;
-    call avaluo30.reav_procesa(l_id_proceso);
+    call avaluo30.reav_procesa(p_id_proceso);
     commit;
 
     start transaction;
-    call avaluo30.cierra_tarea(l_id_proceso, '0', 'simula');
+    call avaluo30.cierra_tarea(p_id_proceso, '0', 'procesa_simulacion');
     commit;
 end;
 //

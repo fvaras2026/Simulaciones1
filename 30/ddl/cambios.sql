@@ -2722,4 +2722,42 @@ call avaluo30.copia_predio('011010001500028', 7, 15);
 call avaluo30.copia_predio('011010004200002', 7, 15); 
 call avaluo30.copia_predio('011010005500011', 7, 15); 
 
-call avaluo30.crea_resultado_test('SNE', 1.23);
+call avaluo30.crea_base_test('SNE', 1.23, 'pruebas unitarias SNE');
+
+-- verificacion avaluo y avaluo exento, en resultado esperado
+select a.rol,
+       a0.avaluo,
+       a.avaluo,
+       e0.avaluo_exento,
+       e.avaluo_exento
+  from av30_simulacion.predio_avaluo a 
+  join av30_simulacion.predio_avaluo a0
+        on a0.id_proceso = 358
+       and a0.rol = a.rol 
+  left join av30_simulacion.predio_avaluo_exento e
+        on e.id_proceso = a.id_proceso
+       and e.rol = a.rol 
+  left join av30_simulacion.predio_avaluo_exento e0
+        on e0.id_proceso = a0.id_proceso
+       and e0.rol = a.rol 
+ where a.id_proceso = 369;
+
+call avaluo30.procesa_test('pruebas unitarias SNE');
+
+-- verificacion avaluo y avaluo exento, en test
+select a.rol,
+       a0.avaluo,
+       a.avaluo,
+       e0.avaluo_exento,
+       e.avaluo_exento
+  from av30_simulacion.predio_avaluo a 
+  join av30_simulacion.predio_avaluo a0
+        on a0.id_proceso = 369
+       and a0.rol = a.rol 
+  left join av30_simulacion.predio_avaluo_exento e
+        on e.id_proceso = a.id_proceso
+       and e.rol = a.rol 
+  left join av30_simulacion.predio_avaluo_exento e0
+        on e0.id_proceso = a0.id_proceso
+       and e0.rol = a.rol 
+ where a.id_proceso = 374;

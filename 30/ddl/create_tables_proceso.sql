@@ -182,6 +182,9 @@ create table av30_proceso.proceso (
     -- id simulacion avaluo, en caso que se trate de una simulacion de tasas de contribuciones
     id_avaluo mediumint not null,
 
+    -- id test base, con los resultados esperados (para procesos de tipo test)
+    id_test_base mediumint,
+
     tipo varchar(50) not null,
     es_final decimal(1,0) not null,
     descripcion varchar(100) not null,
@@ -212,9 +215,10 @@ create table av30_proceso.proceso (
     monto_tasa_baja_con_variacion decimal(20,0) as (monto_tasa_baja_con_ipc * variacion_avaluo_no_futuro),
     monto_tasa_baja decimal(20,0) as (coalesce(monto_tasa_baja_ext, monto_tasa_baja_con_variacion)),
 
-    primary key (id),
-    unique (eac, simulacion)
+    primary key (id)
 );
+
+alter table av30_proceso.proceso add index simulacion(eac, simulacion, tipo);
 
 create table av30_proceso.proceso_bak (
     id mediumint not null auto_increment,
