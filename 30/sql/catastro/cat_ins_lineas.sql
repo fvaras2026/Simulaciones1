@@ -8,7 +8,7 @@ delimiter //
 create 
 -- definer = jnavarro 
 procedure cat_ins_lineas_pais(
-    p_id_proceso int
+    p_id_catastro int
 )
 modifies sql data
 proc_label:
@@ -21,11 +21,11 @@ begin
       order by codigo;
     declare continue handler for not found set l_done = true;
 
-    if tarea_cerrada(p_id_proceso, '0', 'cat_ins_lineas_pais') then
+    if tarea_cerrada(p_id_catastro, '0', 'cat_ins_lineas_pais') then
         leave proc_label;
     end if;
 
-    call inicia_tarea(p_id_proceso, '0', 'cat_ins_lineas_pais');
+    call inicia_tarea(p_id_catastro, '0', 'cat_ins_lineas_pais');
 
     open l_cur_comuna;
     read_loop: loop
@@ -38,33 +38,33 @@ begin
             iterate read_loop;
         end if;
 
-        call cat_ins_lineas(p_id_proceso, l_cod_comuna);
+        call cat_ins_lineas(p_id_catastro, l_cod_comuna);
         commit;
     end loop;
     
     close l_cur_comuna;
 
-    call cierra_tarea(p_id_proceso, '0', 'cat_ins_lineas_pais');
+    call cierra_tarea(p_id_catastro, '0', 'cat_ins_lineas_pais');
 end;
 //
 
 create 
 -- definer = jnavarro 
 procedure cat_ins_lineas(
-    p_id_proceso int,
+    p_id_catastro int,
     p_cod_comuna varchar(5)
 )
 modifies sql data
 proc_label:
 begin
-    if tarea_cerrada(p_id_proceso, p_cod_comuna, 'cat_ins_lineas') then
+    if tarea_cerrada(p_id_catastro, p_cod_comuna, 'cat_ins_lineas') then
         leave proc_label;
     end if;
 
-    call inicia_tarea(p_id_proceso, p_cod_comuna, 'cat_ins_lineas');
+    call inicia_tarea(p_id_catastro, p_cod_comuna, 'cat_ins_lineas');
 
     insert into av30_catastro.linea(
-           id_proceso,
+           id_catastro,
            rol,
            tipo,
            num_linea,
@@ -93,7 +93,7 @@ begin
            factor_otros,
            cod_condicion,
            avaluo)
-    select p_id_proceso,
+    select p_id_catastro,
            l.rol,
            case when l.lp_tipo_linea = 'C' then 'CO' else 'TN' end as tipo,
            l.lp_numero,
@@ -112,7 +112,7 @@ begin
            l.lp_aj_frefondo,
            l.lp_aj_superf,
            l.lp_aj_cexcep_cod,
-           l.lp_aj_cexcep_fac,
+           case when l.lp_aj_cexcep_fac = 0 then null else l.lp_aj_cexcep_fac end,
            l.lp_aj_altura,
            l.lp_coef_guia,
            l.lp_coef_corrector_terr,
@@ -124,7 +124,7 @@ begin
            l.lp_avaluo_total
       from av30_stage.linea l
       join av30_catastro.predio p
-            on p.id_proceso = p_id_proceso
+            on p.id_catastro = p_id_catastro
            and p.rol = l.rol
       left join av30_stage.linea l0
             on l0.rol = l.rol
@@ -135,7 +135,7 @@ begin
      where l.comuna = p_cod_comuna
        and l0.rol is null;
 
-    call cierra_tarea(p_id_proceso, p_cod_comuna, 'cat_ins_lineas');
+    call cierra_tarea(p_id_catastro, p_cod_comuna, 'cat_ins_lineas');
 end;
 //
 

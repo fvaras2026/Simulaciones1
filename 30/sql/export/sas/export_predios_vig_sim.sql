@@ -33,7 +33,8 @@ select 'id_proceso',
        'ipc_hasta_eac'
  union all
 -- vigente, construccion
-select s.id,
+select -- s.id,
+       354 as id_simulacion,
        cast(s.simulacion as signed) as simulacion,
        0 as simulado,
        p.rol_actual,
@@ -65,7 +66,7 @@ select s.id,
   join av30_proceso.eac 
         on eac.eac = s.eac
   join av30_catastro.predio p -- predio catastro
-        on p.id_proceso = s.id_catastro
+        on p.id_catastro = s.id_catastro
        -- and p.cod_comuna = '01101'
   -- join avaluo30.conjunto_predios cp
   --       on cp.id_conjunto = 1
@@ -89,7 +90,7 @@ select s.id,
   left join av30_general.destino dep
         on dep.codigo = p.cod_destino
   left join av30_catastro_ext.predio pe -- predio catastro, data adicional
-        on pe.id_proceso = s.id_catastro
+        on pe.id_catastro = s.id_catastro
        and pe.rol = p.rol
   -- join con p.cod_excepcion, para evitar los null de p.cod_excepcion
   -- (la informacion solo es usada en filtros, asi que no hay problema)
@@ -102,7 +103,8 @@ select s.id,
    and p.avaluo_construccion > 0
  union all
 -- vigente, terreno
-select s.id,
+select -- s.id,
+       354 as id_simulacion,
        cast(s.simulacion as signed) as simulacion,
        0 as simulado,
        p.rol_actual,
@@ -134,7 +136,7 @@ select s.id,
   join av30_proceso.eac 
         on eac.eac = s.eac
   join av30_catastro.predio p -- predio catastro
-        on p.id_proceso = s.id_catastro
+        on p.id_catastro = s.id_catastro
        -- and p.cod_comuna = '01101'
   -- join avaluo30.conjunto_predios cp
   --       on cp.id_conjunto = 1
@@ -158,7 +160,7 @@ select s.id,
   left join av30_general.destino dep
         on dep.codigo = p.cod_destino
   left join av30_catastro_ext.predio pe -- predio catastro, data adicional
-        on pe.id_proceso = s.id_catastro
+        on pe.id_catastro = s.id_catastro
        and pe.rol = p.rol
   -- join con p.cod_excepcion, para evitar los null de p.cod_excepcion
   -- (la informacion solo es usada en filtros, asi que no hay problema)
@@ -171,7 +173,8 @@ select s.id,
    and p.avaluo_terreno > 0
  union all
 -- vigente, global
-select s.id,
+select -- s.id,
+       354 as id_simulacion,
        cast(s.simulacion as signed) as simulacion,
        0 as simulado,
        p.rol_actual,
@@ -203,7 +206,7 @@ select s.id,
   join av30_proceso.eac 
         on eac.eac = s.eac
   join av30_catastro.predio p -- predio catastro
-        on p.id_proceso = s.id_catastro
+        on p.id_catastro = s.id_catastro
        -- and p.cod_comuna = '01101'
   -- join avaluo30.conjunto_predios cp
   --       on cp.id_conjunto = 1
@@ -230,7 +233,7 @@ select s.id,
   left join av30_general.destino dep
         on dep.codigo = p.cod_destino
   left join av30_catastro_ext.predio pe -- predio catastro, data adicional
-        on pe.id_proceso = s.id_catastro
+        on pe.id_catastro = s.id_catastro
        and pe.rol = p.rol
   -- join con p.cod_excepcion, para evitar los null de p.cod_excepcion
   -- (la informacion solo es usada en filtros, asi que no hay problema)
@@ -243,7 +246,8 @@ select s.id,
    and p.avaluo_global > 0
  union all
 -- vigente, exento
-select s.id,
+select -- s.id,
+       354 as id_simulacion,
        cast(s.simulacion as signed) as simulacion,
        0 as simulado,
        p.rol_actual,
@@ -277,7 +281,7 @@ select s.id,
   join av30_proceso.eac 
         on eac.eac = s.eac
   join av30_catastro.predio p -- predio catastro
-        on p.id_proceso = s.id_catastro
+        on p.id_catastro = s.id_catastro
        -- and p.cod_comuna = '01101'
   -- join avaluo30.conjunto_predios cp
   --       on cp.id_conjunto = 1
@@ -301,7 +305,7 @@ select s.id,
   left join av30_general.destino dep
         on dep.codigo = p.cod_destino
   left join av30_catastro_ext.predio pe -- predio catastro, data adicional
-        on pe.id_proceso = s.id_catastro
+        on pe.id_catastro = s.id_catastro
        and pe.rol = p.rol
   -- join con p.cod_excepcion, para evitar los null de p.cod_excepcion
   -- (la informacion solo es usada en filtros, asi que no hay problema)
@@ -314,7 +318,8 @@ select s.id,
    and p.avaluo_exento > 0
  union all
 -- simulado, construccion
-select s.id,
+select -- s.id,
+       354 as id_simulacion,
        cast(s.simulacion as signed) as simulacion,
        1 as simulado,
        p.rol_actual,
@@ -346,7 +351,7 @@ select s.id,
   join av30_proceso.eac 
         on eac.eac = s.eac
   join av30_catastro.predio p -- predio catastro
-        on p.id_proceso = s.id_catastro
+        on p.id_catastro = s.id_catastro
        -- and p.cod_comuna = '01101'
   -- join avaluo30.conjunto_predios cp
   --       on cp.id_conjunto = 1
@@ -381,7 +386,7 @@ select s.id,
   left join av30_general.destino d
         on d.codigo = p.cod_destino
   left join av30_catastro_ext.predio pe -- predio catastro, data adicional
-        on pe.id_proceso = s.id_catastro
+        on pe.id_catastro = s.id_catastro
        and pe.rol = p.rol
   left join av30_simulacion_ext.predio pse -- predio simulacion, data adicional
         on pse.id_proceso = ps.id_proceso
@@ -394,7 +399,8 @@ select s.id,
  where a.avaluo_construccion > 0
  union all
 -- simulado, terreno
-select s.id,
+select -- s.id,
+       354 as id_simulacion,
        cast(s.simulacion as signed) as simulacion,
        1 as simulado,
        p.rol_actual,
@@ -426,7 +432,7 @@ select s.id,
   join av30_proceso.eac 
         on eac.eac = s.eac
   join av30_catastro.predio p -- predio catastro
-        on p.id_proceso = s.id_catastro
+        on p.id_catastro = s.id_catastro
        -- and p.cod_comuna = '01101'
   -- join avaluo30.conjunto_predios cp
   --       on cp.id_conjunto = 1
@@ -461,7 +467,7 @@ select s.id,
   left join av30_general.destino d
         on d.codigo = p.cod_destino
   left join av30_catastro_ext.predio pe -- predio catastro, data adicional
-        on pe.id_proceso = s.id_catastro
+        on pe.id_catastro = s.id_catastro
        and pe.rol = p.rol
   left join av30_simulacion_ext.predio pse -- predio simulacion, data adicional
         on pse.id_proceso = ps.id_proceso
@@ -474,7 +480,8 @@ select s.id,
  where a.avaluo_terreno > 0
  union all
 -- simulado, global
-select s.id,
+select -- s.id,
+       354 as id_simulacion,
        cast(s.simulacion as signed) as simulacion,
        1 as simulado,
        p.rol_actual,
@@ -506,7 +513,7 @@ select s.id,
   join av30_proceso.eac 
         on eac.eac = s.eac
   join av30_catastro.predio p -- predio catastro
-        on p.id_proceso = s.id_catastro
+        on p.id_catastro = s.id_catastro
        -- and p.cod_comuna = '01101'
   -- join avaluo30.conjunto_predios cp
   --       on cp.id_conjunto = 1
@@ -541,7 +548,7 @@ select s.id,
   left join av30_general.destino d
         on d.codigo = p.cod_destino
   left join av30_catastro_ext.predio pe -- predio catastro, data adicional
-        on pe.id_proceso = s.id_catastro
+        on pe.id_catastro = s.id_catastro
        and pe.rol = p.rol
   left join av30_simulacion_ext.predio pse -- predio simulacion, data adicional
         on pse.id_proceso = ps.id_proceso
@@ -554,7 +561,8 @@ select s.id,
  where a.avaluo_global > 0
  union all
 -- simulado, exento
-select s.id,
+select -- s.id,
+       354 as id_simulacion,
        cast(s.simulacion as signed) as simulacion,
        1 as simulado,
        p.rol_actual,
@@ -586,7 +594,7 @@ select s.id,
   join av30_proceso.eac 
         on eac.eac = s.eac
   join av30_catastro.predio p -- predio catastro
-        on p.id_proceso = s.id_catastro
+        on p.id_catastro = s.id_catastro
        -- and p.cod_comuna = '01101'
   -- join avaluo30.conjunto_predios cp
   --       on cp.id_conjunto = 1
@@ -621,7 +629,7 @@ select s.id,
   left join av30_general.destino d
         on d.codigo = p.cod_destino
   left join av30_catastro_ext.predio pe -- predio catastro, data adicional
-        on pe.id_proceso = s.id_catastro
+        on pe.id_catastro = s.id_catastro
        and pe.rol = p.rol
   left join av30_simulacion_ext.predio pse -- predio simulacion, data adicional
         on pse.id_proceso = ps.id_proceso

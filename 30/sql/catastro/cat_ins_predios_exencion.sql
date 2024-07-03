@@ -8,7 +8,7 @@ delimiter //
 create 
 -- definer = jnavarro 
 procedure cat_ins_predios_exencion_pais(
-    p_id_proceso int
+    p_id_catastro int
 )
 modifies sql data
 proc_label:
@@ -21,11 +21,11 @@ begin
       order by codigo;
     declare continue handler for not found set l_done = true;
 
-    if tarea_cerrada(p_id_proceso, '0', 'cat_ins_predios_exencion_pais') then
+    if tarea_cerrada(p_id_catastro, '0', 'cat_ins_predios_exencion_pais') then
         leave proc_label;
     end if;
 
-    call inicia_reinicia_tarea(p_id_proceso, '0', 'cat_ins_predios_exencion_pais');
+    call inicia_reinicia_tarea(p_id_catastro, '0', 'cat_ins_predios_exencion_pais');
 
     -- TODO: averiguar si hay datos en stg_predio_csv,
     --       si fuese asi, invocar a cat_ins_predios_exencion_comuna_csv
@@ -41,13 +41,13 @@ begin
             iterate read_loop;
         end if;
 
-        call cat_ins_predios_exencion(p_id_proceso, l_cod_comuna);
+        call cat_ins_predios_exencion(p_id_catastro, l_cod_comuna);
         commit;
     end loop;
     
     close l_cur_comuna;
 
-    call cierra_tarea(p_id_proceso, '0', 'cat_ins_predios_exencion_pais');
+    call cierra_tarea(p_id_catastro, '0', 'cat_ins_predios_exencion_pais');
     commit;
 end;
 //
@@ -55,29 +55,29 @@ end;
 create 
 -- definer = jnavarro 
 procedure cat_ins_predios_exencion(
-    p_id_proceso int,
+    p_id_catastro int,
     p_cod_comuna_cnp varchar(5)
 )
 modifies sql data
 proc_label:
 begin
-    if tarea_cerrada(p_id_proceso, p_cod_comuna_cnp, 'cat_ins_predios_exencion') then
+    if tarea_cerrada(p_id_catastro, p_cod_comuna_cnp, 'cat_ins_predios_exencion') then
         leave proc_label;
     end if;
 
-    call inicia_reinicia_tarea(p_id_proceso, p_cod_comuna_cnp, 'cat_ins_predios_exencion');
+    call inicia_reinicia_tarea(p_id_catastro, p_cod_comuna_cnp, 'cat_ins_predios_exencion');
 
-    call inicia_tarea(p_id_proceso, p_cod_comuna_cnp, 'cat_ins_predios_exencion, insert exencion 1');
+    call inicia_tarea(p_id_catastro, p_cod_comuna_cnp, 'cat_ins_predios_exencion, insert exencion 1');
 
     insert into av30_catastro.predio_exencion(
-           id_proceso,
+           id_catastro,
            rol,
            numero,
            cod_exencion,
            ano_exencion,
            factor_exencion
     )
-    select p_id_proceso,
+    select p_id_catastro,
            p.rol,
            1,
            e.codigo,
@@ -89,19 +89,19 @@ begin
      where p.comuna = p_cod_comuna_cnp
        and p.peac_tiex_codigo1 <> '';
 
-    call cierra_tarea(p_id_proceso, p_cod_comuna_cnp, 'cat_ins_predios_exencion, insert exencion 1');
+    call cierra_tarea(p_id_catastro, p_cod_comuna_cnp, 'cat_ins_predios_exencion, insert exencion 1');
 
-    call inicia_tarea(p_id_proceso, p_cod_comuna_cnp, 'cat_ins_predios_exencion, insert exencion 2');
+    call inicia_tarea(p_id_catastro, p_cod_comuna_cnp, 'cat_ins_predios_exencion, insert exencion 2');
 
     insert into av30_catastro.predio_exencion(
-           id_proceso,
+           id_catastro,
            rol,
            numero,
            cod_exencion,
            ano_exencion,
            factor_exencion
     )
-    select p_id_proceso,
+    select p_id_catastro,
            p.rol,
            2,
            e.codigo,
@@ -113,7 +113,7 @@ begin
      where p.comuna = p_cod_comuna_cnp
        and p.peac_tiex_codigo2 <> '';
 
-    call cierra_tarea(p_id_proceso, p_cod_comuna_cnp, 'cat_ins_predios_exencion, insert exencion 2');
+    call cierra_tarea(p_id_catastro, p_cod_comuna_cnp, 'cat_ins_predios_exencion, insert exencion 2');
 
     /* se elimina lo que sigue, es dependiente del EAC, no corresponde a catastro!
     call inicia_tarea(p_id_proceso, p_cod_comuna_cnp, 'cat_ins_predios_exencion, update predio');
@@ -154,7 +154,7 @@ begin
     call cierra_tarea(p_id_proceso, p_cod_comuna_cnp, 'cat_ins_predios_exencion, update predio');
     */
 
-    call cierra_tarea(p_id_proceso, p_cod_comuna_cnp, 'cat_ins_predios_exencion');
+    call cierra_tarea(p_id_catastro, p_cod_comuna_cnp, 'cat_ins_predios_exencion');
 end;
 //
 

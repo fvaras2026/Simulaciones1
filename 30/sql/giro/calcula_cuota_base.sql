@@ -90,6 +90,8 @@ begin
     --  14                |      0.933 |      1.088 | 131.591.830 |            47.360.490 |                199.931
 
     declare l_cuota int;
+    declare l_cuota_base_minima decimal(8,0);
+    declare l_ipc_eac decimal(9,6);
 
     if tarea_cerrada(p_id_proceso, p_cod_comuna, 'calcula_cuota_base') then
         leave proc_label;
@@ -97,6 +99,7 @@ begin
 
     call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_base');
 
+    /*
     insert into av30_simulacion.cuota_base(
            id_proceso,
            rol,
@@ -125,16 +128,16 @@ begin
            case when (e.ano <= p.ano_vigencia_desde and (s.es_simulacion0 = 0 or coalesce(pp.es_simulacion0, 0) = 0)) or e.ano < p.ano_vigencia_desde then 1 else 0 end,
 
            -- avaluo vigente y simulado, moneda eac destino
-           v.avaluo,
-           coalesce(v.avaluo_exento, 0),
+           sag.avaluo,
+           coalesce(sag.avaluo_exento, 0),
            a.avaluo,
            coalesce(ae.avaluo_exento, 0),
 
            -- avaluo vigente y cuota comparacion, moneda simulacion (giro)
-           v.avaluo                          * coalesce(cmdg.factor_actualizacion, 1),
-           coalesce(v.avaluo_exento, 0)      * coalesce(cmdg.factor_actualizacion, 1),
-           coalesce(c.cuota_sin_alza_gradual, 0)          * coalesce(cmdg.factor_actualizacion, 1),
-           greatest(coalesce(c.cuota_sin_alza_gradual, 0) * coalesce(cmdg.factor_actualizacion, 1),
+           sag.avaluo                          * coalesce(cmdg.factor_actualizacion, 1),
+           coalesce(sag.avaluo_exento, 0)      * coalesce(cmdg.factor_actualizacion, 1),
+           coalesce(sag.cuota_sin_alza_gradual, 0)          * coalesce(cmdg.factor_actualizacion, 1),
+           greatest(coalesce(sag.cuota_sin_alza_gradual, 0) * coalesce(cmdg.factor_actualizacion, 1),
                     coalesce(pp.cuota_base_minima, s.cuota_base_minima) * coalesce(ipc_cbm.factor_actualizacion, 1)),
            
            a.avaluo                          * coalesce(cmdg.factor_actualizacion, 1),
@@ -148,15 +151,17 @@ begin
       from av30_proceso.proceso s
       left join av30_proceso.param_proceso pp
             on pp.id = s.id_param_proceso
-      join av30_proceso.proceso sc
+      join av30_catastro.catastro sc
             on sc.id = s.id_catastro
       join av30_catastro.predio p
-            on p.id_proceso = s.id_catastro
+            on p.id_catastro = s.id_catastro
            and p.cod_comuna = p_cod_comuna
            and p.tipo not in ('BC', 'PA')
-      join av30_catastro.predio_avaluo_ajust v
-            on v.id_proceso = s.id_catastro
-           and v.rol = p.rol
+      join av30_catastro.catastro_cuota_sag ccs
+            on ccs.id_catastro = s.id_catastro
+      join av30_catastro.cuota_sag sag
+            on sag.id_catastro_cuota_sag = ccs.id
+           and sag.rol = p.rol
       join av30_simulacion.predio_avaluo a
             on a.id_proceso = s.id_avaluo
            and a.rol = p.rol
@@ -168,9 +173,6 @@ begin
             on t.id_proceso = s.id
            and t.cod_comuna = p.cod_comuna
            and t.cod_destino = p.cod_destino
-      left join av30_catastro.cuota_sag c
-            on c.id_proceso = s.id_catastro
-           and c.rol = p.rol
       left join av30_simulacion.predio_avaluo_exento ae
             on ae.id_proceso = s.id_avaluo
            and ae.rol = p.rol
@@ -182,7 +184,128 @@ begin
            and cmdg.moneda2 = coalesce(pp.moneda_simulacion, s.moneda_simulacion)
 
      where s.id = p_id_proceso;
-    
+    */
+
+    select coalesce(ipc.factor_actualizacion, 1)
+      into l_ipc_eac
+      from av30_proceso.proceso s
+      join av30_proceso.eac eac
+            on eac.eac = s.eac
+      join av30_proceso.param_proceso pp
+            on pp.id = s.id_param_proceso
+      left join av30_general.cambio_moneda ipc -- cambio moneda desde moneda eac a moneda giro
+            on ipc.moneda1 = eac.moneda
+           and ipc.moneda2 = pp.moneda_simulacion
+     where s.id = p_id_proceso;
+
+    select coalesce(ipc.factor_actualizacion, 1) * pp.cuota_base_minima
+      into l_cuota_base_minima
+      from av30_proceso.proceso s
+      join av30_proceso.param_proceso pp
+            on pp.id = s.id_param_proceso
+      left join av30_general.cambio_moneda ipc -- cambio moneda desde moneda cuota base minima a moneda giro
+            on ipc.moneda1 = pp.moneda_cuota_base_minima
+           and ipc.moneda2 = pp.moneda_simulacion
+     where s.id = p_id_proceso;
+
+    insert into av30_simulacion.cuota_base(
+           id_proceso,
+           rol,
+           es_futuro,
+           avaluo_anterior_moneda_eac,
+           avaluo_exento_anterior_moneda_eac,
+           avaluo_moneda_eac,
+           avaluo_exento_moneda_eac,
+           avaluo_anterior,
+           avaluo_exento_anterior,
+           cuota_comparacion,
+           cuota_base_calc,
+           avaluo,
+           avaluo_exento,
+           piso_avaluo_tasa1,
+           tasa1,
+           piso_avaluo_tasa2,
+           tasa2,
+           parte1,
+           parte2)
+    select id_proceso,
+           rol,
+           es_futuro,
+           avaluo_anterior_moneda_eac,
+           avaluo_exento_anterior_moneda_eac,
+           avaluo_moneda_eac,
+           avaluo_exento_moneda_eac,
+           avaluo_anterior,
+           avaluo_exento_anterior,
+           cuota_comparacion,
+           cuota_base_calc,
+           avaluo,
+           avaluo_exento,
+           piso_avaluo_tasa1,
+           tasa1,
+           piso_avaluo_tasa2,
+           tasa2,
+           -- si piso_avaluo_tasa2 is null -> parte1 = max(0, avaluo_total - max(avaluo_exento, piso_avaluo_tasa1))
+           greatest(0,
+                    least(avaluo, coalesce(piso_avaluo_tasa2, avaluo))
+                    - greatest(coalesce(avaluo_exento, 0), coalesce(piso_avaluo_tasa1, 0))),
+           -- si piso_avaluo_tasa2 is null -> parte2 = max(0, avaluo_total - avaluo_total) = 0
+           greatest(0,
+                    avaluo
+                    - greatest(coalesce(avaluo_exento, 0), coalesce(piso_avaluo_tasa2, avaluo)))
+      from (
+    select s.id as id_proceso,
+           p.rol,
+           -- en EAC 13, predios con vigencia 2020 no son futuros, por eso la condicion
+           case when (e.ano <= p.ano_vigencia_desde and (s.es_simulacion0 = 0 or coalesce(pp.es_simulacion0, 0) = 0)) or e.ano < p.ano_vigencia_desde 
+               then 1 
+               else 0 
+           end as es_futuro,
+           -- avaluo vigente y simulado, moneda eac destino
+           sag.avaluo as avaluo_anterior_moneda_eac,
+           coalesce(sag.avaluo_exento, 0) as avaluo_exento_anterior_moneda_eac,
+           a.avaluo as avaluo_moneda_eac,
+           coalesce(ae.avaluo_exento, 0) as avaluo_exento_moneda_eac,
+           -- avaluo vigente y cuota comparacion, moneda simulacion (giro)
+           sag.avaluo                     * l_ipc_eac as avaluo_anterior,
+           coalesce(sag.avaluo_exento, 0) * l_ipc_eac as avaluo_exento_anterior,
+           coalesce(sag.cuota_sin_alza_gradual, 0)          * l_ipc_eac as cuota_comparacion,
+           greatest(coalesce(sag.cuota_sin_alza_gradual, 0) * l_ipc_eac,
+                    l_cuota_base_minima) as cuota_base_calc,
+           a.avaluo                      * l_ipc_eac as avaluo,
+           coalesce(ae.avaluo_exento, 0) * l_ipc_eac as avaluo_exento,
+           t.avaluo1 as piso_avaluo_tasa1,
+           t.tasa1,
+           t.avaluo2 as piso_avaluo_tasa2,
+           t.tasa2
+      from av30_proceso.proceso s
+      left join av30_proceso.param_proceso pp
+            on pp.id = s.id_param_proceso
+      join av30_catastro.catastro sc
+            on sc.id = s.id_catastro
+      join av30_catastro.predio p
+            on p.id_catastro = s.id_catastro
+           and p.cod_comuna = p_cod_comuna
+           and p.tipo not in ('BC', 'PA')
+      join av30_catastro.catastro_cuota_sag ccs
+            on ccs.id_catastro = s.id_catastro
+      join av30_catastro.cuota_sag sag
+            on sag.id_catastro_cuota_sag = ccs.id
+           and sag.rol = p.rol
+      join av30_simulacion.predio_avaluo a
+            on a.id_proceso = s.id_avaluo
+           and a.rol = p.rol
+      join av30_proceso.eac e
+            on e.eac = s.eac
+      join av30_param_giro.tasas t
+            on t.id_proceso = s.id
+           and t.cod_comuna = p.cod_comuna
+           and t.cod_destino = p.cod_destino
+      left join av30_simulacion.predio_avaluo_exento ae
+            on ae.id_proceso = s.id_avaluo
+           and ae.rol = p.rol
+     where s.id = p_id_proceso) t;
+
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_base');
 end;
 //

@@ -18,6 +18,8 @@ create table av30_catastro.catastro (
     id mediumint not null auto_increment,
     fecha_catastro datetime not null,
     fecha_creacion datetime not null,
+    eac varchar(10) not null, -- EAC que se generara al simular utilizando este catastro
+    tipo varchar(10),
     nombre varchar(100),
     primary key (id)
 );
@@ -177,21 +179,6 @@ create table av30_catastro.predio (
     primary key (id_catastro, rol)
 );
 
-/*
-alter table av30_catastro.predio
-    drop column cod_comuna_cnp,
-    drop column manzana_cnp,
-    drop column num_predio_cnp,
-    drop column rol_actual,
-    drop column rut_propietario_num,
-    drop column rut_propietario_dv,
-    drop column factor_exencion,
-    drop column cod_exencion,
-    drop column ano_exencion,
-    drop column es_sne
-;
-*/
-
 alter table av30_catastro.predio
     add cod_comuna_cnp varchar(5) as (substr(rol, 1, 5)),
     add manzana_cnp varchar(5) as (substr(rol, 6, 5)),
@@ -207,8 +194,7 @@ alter table av30_catastro.predio
              when 'PA'  then 2
              when 'PL'  then 3
              else            0
-        end)
-;
+        end);
 
 alter table av30_catastro.predio add index idx_prd_cmn(id_catastro, cod_comuna);
 alter table av30_catastro.predio add index idx_prd_mnz(id_catastro, cod_comuna, manzana);
@@ -234,66 +220,57 @@ create table av30_catastro.predio_exencion (
 alter table av30_catastro.predio_exencion add index idx_pex(id_catastro, rol);
 
 -- -----------------------------------------------------------------------------
--- 2. tabla catastro_ajustado y tablas hijas
+-- 2. cuotas sin alza gradual
 
-create table av30_catastro.catastro_ajustado (
+create table av30_catastro.catastro_cuota_sag (
     id mediumint not null auto_increment,
     id_catastro mediumint not null,
     fecha_creacion datetime not null,
-    moneda_ajuste decimal(5,0) not null, -- semestre moneda utilizada para ajuste
+    moneda decimal(5,0) not null, -- moneda de cuotas SAG (parece coincidir con moneda EAC...)
     nombre varchar(100),
-    primary key (id)
+    activo decimal(1,0) not null,
+    primary key (id),
+    unique (id_catastro, moneda_ajuste)
 );
 
 -- datos de catastro llevados a moneda EAC de procesamiento
 -- (ojo, lo que esta cargado en tabla giro viene desde el DW, (tal vez no, eso es solo para cuota?)
 --  revisar situacion en casos con avaluo exento en diferentes monedas)
 -- create table av30_catastro.predio_avaluo_ajust (
-create table av30_catastro.predio_ajustado (
-    id_catastro_ajustado mediumint not null,
+create table av30_catastro.cuota_sag (
+    id_catastro_cuota_sag mediumint not null,
     rol varchar(15) not null, -- rol cnp
     avaluo_terreno decimal(20,0) not null,
     avaluo_construccion decimal(20,0) not null,
-    avaluo decimal(20,0),
+    avaluo decimal(20,0) not null,
     avaluo_exento decimal(20,0),
     cuota_sin_alza_gradual decimal(20,0),
-    primary key (id_catastro, rol)
+    primary key (id_catastro_cuota_sag, rol)
 );
-
-/*
--- esta tabla se integra a predio_ajustado,
--- el insert que la puebla tiene que usar un select from select,
--- para calcular los avaluos en el select internos, 
--- y cuota sin alza gradual en el select externo
-create table av30_catastro.cuota_sag (
-    id_catastro_ajustado mediumint not null,
-    rol varchar(15) not null, -- rol cnp
-    cuota_sin_alza_gradual decimal(20,0),
-    primary key (id_catastro, rol)
-);
-*/
 
 -- -----------------------------------------------------------------------------
 -- 3. tabla catastro_cuotas y tablas hijas
 
-create table av30_catastro.catastro_cuotas (
+create table av30_catastro.catastro_cuota (
     id mediumint not null auto_increment,
     id_catastro mediumint not null,
     fecha_creacion datetime not null,
-    moneda_cuotas decimal(5,0) not null, -- semestre moneda utilizada para cuotas
+    moneda_original decimal(5,0) not null, -- semestre moneda recibida desde DW
+    moneda decimal(5,0) not null,          -- semestre moneda utilizada para cuotas
     nombre varchar(100),
+    activo decimal(1,0) not null,
     primary key (id)
 );
 
 create table av30_catastro.cuota (
-    id_catastro_cuotas mediumint not null,
+    id_catastro_cuota mediumint not null,
     rol varchar(15) not null,        -- rol cnp
     num_cuota mediumint not null,
     neta decimal(20,0),
     sobretasa decimal(20,0),
     adicional decimal(20,0),         -- sobretasa adicional, 0.025%
     total decimal(20,0),
-    primary key (id_catastro, rol, num_cuota)
+    primary key (id_catastro_cuota, rol, num_cuota)
 );
 
 -- -----------------------------------------------------------------------------

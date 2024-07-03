@@ -2436,3 +2436,328 @@ select 227,
         on rcc.rol_actual = c.rol
    set c.rol = rcc.rol_cnp
  where c.id_proceso = 227;
+
+-- 2024/04/03:
+
+insert into av30_catastro.catastro (
+       fecha_catastro,
+       fecha_creacion,
+       eac,
+       nombre)
+select cast('2023-01-23' as date) fecha_catastro,
+       fecha_proceso,
+       eac,
+       descripcion
+  from av30_proceso.proceso p 
+ where tipo = 'catastro'
+   and id = 1;
+
+-- 2024/04/05:
+
+select 'comuna',
+       'manzana',
+       'predio',
+       'area_homogenea',
+       'destino',
+       'avaluo_terreno',
+       'superficie'
+union all
+select * from (
+select ps.cod_comuna comuna,
+       ps.manzana,
+       ps.num_predio predio,
+       ps.cod_ah ah,
+       ps.cod_destino destino,
+       ps.avaluo_lineas_terreno avaluo_terreno,
+       ps.superficie
+  from reavaluo.simulacion s 
+  join reavaluo.sim_predio ps
+        on ps.id_simulacion = s.id 
+       and ps.cod_comuna = '09201'
+  join reavaluo.predio_eac p
+        on p.eac = ps.eac_base 
+       and p.rol = ps.rol
+ where s.id = 53
+   and p.ano_vigencia_desde < 2022
+   and ps.cod_ah is not null
+ order by 1, 2, 3
+ ) t
+  into outfile 'E:/Reavaluo_SNE_2023/REAV_AGRICOLA_2024/data/sim97_temuco.csv' 
+fields terminated by ';' 
+ lines terminated by '\n'; 
+
+-- 2024/04/09
+
+-- se crea catastro id=8 con registros del archivo BBRR_PREDIO_NACIONAL.csv
+-- que difieren con la sim 79, en catastro id=9 se mantendran los valores de la sim 79,
+-- para tener consistencia con lo oficial
+insert into av30_catastro.predio(
+       id_catastro,
+       rol,
+       cod_comuna,
+       manzana,
+       num_predio,
+       rol_padre,
+       direccion,
+       propietario,
+       direccion_postal,
+       cod_comuna_postal,
+       cod_postal,
+       rut_propietario,
+       eac_base,
+       tipo,
+       tipo_sne,
+       tipo_camino,
+       distancia_a_camino,
+       tiene_bien_comun,
+       cod_destino,
+       cod_ubicacion,
+       superficie,
+       superficie_terreno,
+       superficie_construccion,
+       superficie_partes,
+       volumen_construccion,
+       ano_vigencia_desde,
+       ano_vigencia_hasta,
+       piso_maximo,
+       otro,
+       avaluo_terreno,
+       avaluo_construccion,
+       avaluo_global,
+       avaluo_agroindustrial,
+       avaluo_casa_patronal,
+       avaluo_obras_complementarias,
+       avaluo_redondeo,
+       avaluo,
+       avaluo_exento_dw,
+       moneda_avaluo_exento_dw,
+       avaluo_exento,
+       anulacion_sobretasa,
+       tipo_abandono,
+       inicio_sobretasa,
+       fin_periodo,
+       eliminado,
+       fecha_eliminacion)
+select 8,
+       p.rol,
+       p.cod_comuna,
+       p.manzana,
+       p.num_predio,
+       p.rol_padre,
+       p.direccion,
+       p.propietario,
+       p.direccion_postal,
+       p.cod_comuna_postal,
+       p.cod_postal,
+       p.rut_propietario,
+       p.eac_base,
+       p.tipo,
+       p.tipo_sne,
+       p.tipo_camino,
+       p.distancia_a_camino,
+       p.tiene_bien_comun,
+       p.cod_destino,
+       p.cod_ubicacion,
+       p.superficie,
+       p.superficie_terreno,
+       p.superficie_construccion,
+       p.superficie_partes,
+       p.volumen_construccion,
+       p.ano_vigencia_desde,
+       p.ano_vigencia_hasta,
+       p.piso_maximo,
+       p.otro,
+       p.avaluo_terreno,
+       p.avaluo_construccion,
+       p.avaluo_global,
+       p.avaluo_agroindustrial,
+       p.avaluo_casa_patronal,
+       p.avaluo_obras_complementarias,
+       p.avaluo_redondeo,
+       p.avaluo,
+       p.avaluo_exento_dw,
+       p.moneda_avaluo_exento_dw,
+       p.avaluo_exento,
+       p.anulacion_sobretasa,
+       p.tipo_abandono,
+       p.inicio_sobretasa,
+       p.fin_periodo,
+       p.eliminado,
+       p.fecha_eliminacion
+  from av30_catastro.y_predio y
+  join av30_catastro.predio p
+        on p.id_catastro = 9
+       and p.rol = y.rol
+       and (
+          coalesce(p.direccion, '')           <> coalesce(y.direccion, '')           --  32 dif
+       or coalesce(p.direccion_postal, '')    <> coalesce(y.direccion_postal , '')   -- 744 dif
+       or coalesce(p.cod_comuna_postal, '')   <> coalesce(y.cod_comuna_postal, '')   -- 814 dif
+       or coalesce(p.rut_propietario, '')     <> coalesce(y.rut_propietario, '')     -- 178 dif
+       or coalesce(p.inicio_sobretasa, -1)    <> coalesce(y.inicio_sobretasa, -1)    --   2 dif (0 en lugar de null)
+       or coalesce(p.rut_propietario_num, -1) <> coalesce(y.rut_propietario_num, -1) -- 178 dif
+       or coalesce(p.rut_propietario_dv, '-') <> coalesce(y.rut_propietario_dv, '-') -- 159 dif
+       )
+ where y.id_proceso = 227;
+
+update av30_catastro.predio p
+  join av30_catastro.y_predio y
+        on y.id_proceso = 227
+       and y.rol = p.rol
+       and coalesce(p.direccion, '') <> coalesce(y.direccion, '')
+   set p.direccion = y.direccion
+ where p.id_catastro = 9;
+
+update av30_catastro.predio p
+  join av30_catastro.y_predio y
+        on y.id_proceso = 227
+       and y.rol = p.rol
+       and coalesce(p.direccion_postal, '') <> coalesce(y.direccion_postal, '')
+   set p.direccion_postal = y.direccion_postal
+ where p.id_catastro = 9; 
+
+update av30_catastro.predio p
+  join av30_catastro.y_predio y
+        on y.id_proceso = 227
+       and y.rol = p.rol
+       and coalesce(p.cod_comuna_postal, '') <> coalesce(y.cod_comuna_postal, '')
+   set p.cod_comuna_postal = y.cod_comuna_postal
+ where p.id_catastro = 9;
+
+update av30_catastro.predio p
+  join av30_catastro.y_predio y
+        on y.id_proceso = 227
+       and y.rol = p.rol
+       and coalesce(p.rut_propietario, '') <> coalesce(y.rut_propietario, '')
+   set p.rut_propietario = y.rut_propietario
+ where p.id_catastro = 9;
+
+update av30_catastro.predio p
+  join av30_catastro.y_predio y
+        on y.id_proceso = 227
+       and y.rol = p.rol
+       and coalesce(p.inicio_sobretasa, -1) <> coalesce(y.inicio_sobretasa, -1)
+   set p.inicio_sobretasa = y.inicio_sobretasa
+ where p.id_catastro = 9;
+
+update av30_catastro.predio_exencion p
+  join av30_catastro.y_predio_exencion y
+        on y.id_proceso = 227
+       and y.rol = p.rol
+       and y.numero = p.numero 
+       and y.cod_exencion = p.cod_exencion 
+       and coalesce(p.factor_exencion, -1) <> coalesce(y.factor_exencion, -1)
+   set p.factor_exencion = y.factor_exencion
+ where p.id_catastro = 9;
+
+-- 17/05/2024:
+
+-- carga de sim 98, reavaluo no agricola 2022
+
+insert into av30_proceso.proceso(
+       simulacion,
+       id_catastro,
+       eac,
+       tipo,
+       descripcion,
+       fecha_proceso,
+       es_simulacion0,
+       es_final
+)
+values(
+       98,
+       12,
+       '14',
+       'simulacion',
+       'sim 98, procesada por Informatica',
+       '2023-01-01',
+       0,
+       1
+);
+
+-- 01/07/2024:
+insert into av30_proceso.uso_coeficiente(
+    coeficiente,
+    serie,
+    detalle,
+    nombre_coeficiente,
+    ano_fin)
+values(
+    'FREFO',
+    '*',
+    '*',
+    'frente fondo',
+    2022
+);
+
+-- 02/07/2024:
+insert into av30_catastro.catastro(
+       eac,
+       nombre,
+       fecha_catastro,
+       fecha_creacion)
+values('14',
+       'pruebas EAC no agricola 2022',
+       '2024-01-01',
+       sysdate());
+insert into av30_catastro.catastro(
+       eac,
+       nombre,
+       fecha_catastro,
+       fecha_creacion)
+values('16',
+       'pruebas EAC agricola 2024',
+       '2024-01-01',
+       sysdate());
+insert into av30_catastro.catastro(
+       eac,
+       nombre,
+       fecha_catastro,
+       fecha_creacion)
+values('17',
+       'pruebas EAC no agricola SNE 2024',
+       '2024-01-01',
+       sysdate());
+
+call avaluo30.copia_predio('011010001500028', 7, 15); 
+call avaluo30.copia_predio('011010004200002', 7, 15); 
+call avaluo30.copia_predio('011010005500011', 7, 15); 
+
+call avaluo30.crea_base_test('SNE', 1.23, 'pruebas unitarias SNE');
+
+-- verificacion avaluo y avaluo exento, en resultado esperado
+select a.rol,
+       a0.avaluo,
+       a.avaluo,
+       e0.avaluo_exento,
+       e.avaluo_exento
+  from av30_simulacion.predio_avaluo a 
+  join av30_simulacion.predio_avaluo a0
+        on a0.id_proceso = 358
+       and a0.rol = a.rol 
+  left join av30_simulacion.predio_avaluo_exento e
+        on e.id_proceso = a.id_proceso
+       and e.rol = a.rol 
+  left join av30_simulacion.predio_avaluo_exento e0
+        on e0.id_proceso = a0.id_proceso
+       and e0.rol = a.rol 
+ where a.id_proceso = 369;
+
+call avaluo30.procesa_test('pruebas unitarias SNE');
+
+-- verificacion avaluo y avaluo exento, en test
+select a.rol,
+       a0.avaluo,
+       a.avaluo,
+       e0.avaluo_exento,
+       e.avaluo_exento
+  from av30_simulacion.predio_avaluo a 
+  join av30_simulacion.predio_avaluo a0
+        on a0.id_proceso = 369
+       and a0.rol = a.rol 
+  left join av30_simulacion.predio_avaluo_exento e
+        on e.id_proceso = a.id_proceso
+       and e.rol = a.rol 
+  left join av30_simulacion.predio_avaluo_exento e0
+        on e0.id_proceso = a0.id_proceso
+       and e0.rol = a.rol 
+ where a.id_proceso = 374;

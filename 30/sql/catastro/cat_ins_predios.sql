@@ -8,7 +8,7 @@ delimiter //
 create 
 -- definer = jnavarro 
 procedure cat_ins_predios_pais(
-    p_id_proceso int
+    p_id_catastro int
 )
 modifies sql data
 proc_label:
@@ -21,11 +21,11 @@ begin
       order by codigo;
     declare continue handler for not found set l_done = true;
 
-    if tarea_cerrada(p_id_proceso, '0', 'cat_ins_predios_pais') then
+    if tarea_cerrada(p_id_catastro, '0', 'cat_ins_predios_pais') then
         leave proc_label;
     end if;
 
-    call inicia_reinicia_tarea(p_id_proceso, '0', 'cat_ins_predios_pais');
+    call inicia_reinicia_tarea(p_id_catastro, '0', 'cat_ins_predios_pais');
 
     -- TODO: averiguar si hay datos en stg_predio_csv,
     --       si fuese asi, invocar a cat_ins_predios_comuna_csv
@@ -41,14 +41,14 @@ begin
             iterate read_loop;
         end if;
 
-        call cat_ins_predios(p_id_proceso, l_cod_comuna);
-        call cat_ins_predios_exencion(p_id_proceso, l_cod_comuna);
+        call cat_ins_predios(p_id_catastro, l_cod_comuna);
+        call cat_ins_predios_exencion(p_id_catastro, l_cod_comuna);
         commit;
     end loop;
     
     close l_cur_comuna;
 
-    call cierra_tarea(p_id_proceso, '0', 'cat_ins_predios_pais');
+    call cierra_tarea(p_id_catastro, '0', 'cat_ins_predios_pais');
     commit;
 end;
 //
@@ -56,24 +56,24 @@ end;
 create 
 -- definer = jnavarro 
 procedure cat_ins_predios(
-    p_id_proceso int,
+    p_id_catastro int,
     p_cod_comuna_cnp varchar(5)
 )
 modifies sql data
 proc_label:
 begin
-    if tarea_cerrada(p_id_proceso, p_cod_comuna_cnp, 'cat_ins_predios') then
+    if tarea_cerrada(p_id_catastro, p_cod_comuna_cnp, 'cat_ins_predios') then
         leave proc_label;
     end if;
 
-    call inicia_reinicia_tarea(p_id_proceso, p_cod_comuna_cnp, 'cat_ins_predios');
+    call inicia_reinicia_tarea(p_id_catastro, p_cod_comuna_cnp, 'cat_ins_predios');
 
     -- insert de predios, omitiendo hijos (que se insertan posteriormente)
     
-    call inicia_tarea(p_id_proceso, p_cod_comuna_cnp, 'cat_ins_predios, insert 1');
+    call inicia_tarea(p_id_catastro, p_cod_comuna_cnp, 'cat_ins_predios, insert 1');
 
     insert into av30_catastro.predio(
-           id_proceso,
+           id_catastro,
            rol,
            cod_comuna,
            manzana,
@@ -111,7 +111,7 @@ begin
            inicio_sobretasa,
            fin_periodo
            )
-    select p_id_proceso,
+    select p_id_catastro,
            p.rol,
            coalesce(rcc.cod_comuna_actual, p.comuna),
            coalesce(rcc.manzana_actual, p.manzana),
@@ -164,12 +164,12 @@ begin
       from av30_stage.predio p
       join av30_stage.predio_ext pe
             on pe.rol = p.rol
-      join av30_proceso.proceso pr
-            on pr.id = p_id_proceso
+      /* join av30_catastro.catastro ca
+            on ca.id = p_id_catastro
       join av30_proceso.eac e
-            on e.eac = pr.eac
+            on e.eac = ca.eac */
       /* join av30_proceso.eac_base e
-            on e.id_proceso = p_id_proceso
+            on e.id_catastro = p_id_catastro
            and e.eac_base = p.de_cod_eac
            and e.eac = pr.eac */
       left join av30_stage.predio p0
@@ -180,24 +180,26 @@ begin
             on rcc.cod_comuna_cnp = p.comuna
            and rcc.manzana_cnp = p.manzana
            and rcc.num_predio_cnp = p.predio
-      left join av30_param_predio.sne sne
-            -- on sne.id_proceso = pr.id
-            on sne.id_param = pr.id_param_sne
-           and sne.rol = coalesce(rcc.rol_actual, p.rol)
+      -- por ahora, cargo el catastro que se me entrega,
+      -- el filtro por SNE se realiza al generar los predios de la simulacion
+      -- left join av30_param_predio.sne sne
+            -- on sne.id_catastro = pr.id
+            -- on sne.id_param = pr.id_param_sne
+           -- and sne.rol = coalesce(rcc.rol_actual, p.rol)
      where p.comuna = p_cod_comuna_cnp
        -- and (pr.procesa_solo_sne = 0 or p.rol = sne.rol)
-       and (e.procesa_solo_sne = 0 or p.rol = sne.rol)
+       -- and (e.procesa_solo_sne = 0 or p.rol = sne.rol)
        and p.rol_padre is null
        and p0.rol is null;
 
-    call cierra_tarea(p_id_proceso, p_cod_comuna_cnp, 'cat_ins_predios, insert 1');
+    call cierra_tarea(p_id_catastro, p_cod_comuna_cnp, 'cat_ins_predios, insert 1');
 
     -- insert de predios hijos
 
-    call inicia_tarea(p_id_proceso, p_cod_comuna_cnp, 'cat_ins_predios, insert 2');
+    call inicia_tarea(p_id_catastro, p_cod_comuna_cnp, 'cat_ins_predios, insert 2');
 
     insert into av30_catastro.predio(
-           id_proceso,
+           id_catastro,
            rol,
            cod_comuna,
            manzana,
@@ -237,7 +239,7 @@ begin
            inicio_sobretasa,
            fin_periodo
            )
-    select p_id_proceso,
+    select p_id_catastro,
            p.rol,
            coalesce(rcc.cod_comuna_actual, p.comuna),
            coalesce(rcc.manzana_actual, p.manzana),
@@ -285,18 +287,18 @@ begin
       from av30_stage.predio p
       join av30_stage.predio_ext pe
             on pe.rol = p.rol
-      join av30_proceso.proceso pr
-            on pr.id = p_id_proceso
+      /* join av30_proceso.proceso pr
+            on pr.id = p_id_catastro */
       /* join av30_proceso.eac_base e
-            on e.id_proceso = p_id_proceso
+            on e.id_catastro = p_id_catastro
            and e.eac_base = p.de_cod_eac
            and e.eac = pr.eac */
-      join av30_proceso.eac e
-            on e.eac = pr.eac
-      left join av30_param_predio.sne sne
-            -- on sne.id_proceso = pr.id
+      /* join av30_proceso.eac e
+            on e.eac = pr.eac */
+      /* left join av30_param_predio.sne sne
+            -- on sne.id_catastro = pr.id
             on sne.id_param = pr.id_param_sne
-           and sne.rol = p.rol_padre
+           and sne.rol = p.rol_padre */
       left join av30_stage.predio p0
             on p0.rol = p.rol
            and (p0.peac_eacs_codigo > p.peac_eacs_codigo or 
@@ -310,9 +312,9 @@ begin
        and p.rol_padre is not null
        and p0.rol is null;
 
-    call cierra_tarea(p_id_proceso, p_cod_comuna_cnp, 'cat_ins_predios, insert 2');
+    call cierra_tarea(p_id_catastro, p_cod_comuna_cnp, 'cat_ins_predios, insert 2');
 
-    call inicia_tarea(p_id_proceso, p_cod_comuna_cnp, 'cat_ins_predios, update av30_catastro.predio.avaluo_exento');
+    call inicia_tarea(p_id_catastro, p_cod_comuna_cnp, 'cat_ins_predios, update av30_catastro.predio.avaluo_exento');
 
     -- TODO: ojo, el catastro esta en la moneda del EAC base, no la del EAC
     --       (la simulacion esta en moneda EAC), asi que hay que hacer join
@@ -321,17 +323,17 @@ begin
       join av30_proceso.eac e
             on e.eac = s.eac
       join av30_catastro.predio p
-            on p.id_proceso = s.id
+            on p.id_catastro = s.id
            and p.cod_comuna = p_cod_comuna_cnp
       left join av30_general.cambio_moneda ipc
             on ipc.moneda1 = e.moneda
            and ipc.moneda2 = p.moneda_avaluo_exento_dw
        set p.avaluo_exento = p.avaluo_exento_dw / coalesce(ipc.factor_actualizacion, 1)
-     where s.id = p_id_proceso;
+     where s.id = p_id_catastro;
 
-    call cierra_tarea(p_id_proceso, p_cod_comuna_cnp, 'cat_ins_predios, update av30_catastro.predio.avaluo_exento');
+    call cierra_tarea(p_id_catastro, p_cod_comuna_cnp, 'cat_ins_predios, update av30_catastro.predio.avaluo_exento');
 
-    call cierra_tarea(p_id_proceso, p_cod_comuna_cnp, 'cat_ins_predios');
+    call cierra_tarea(p_id_catastro, p_cod_comuna_cnp, 'cat_ins_predios');
 end;
 //
 

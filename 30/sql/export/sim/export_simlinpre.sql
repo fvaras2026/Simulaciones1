@@ -78,9 +78,9 @@ select p.cod_comuna_cnp,
        coalesce(ls.cod_excepcion, ' ') cod_excepcion
   from avaluo30.v_ultima_simulacion s
   join av30_catastro.predio p
-        on p.id_proceso = s.id_catastro
+        on p.id_catastro = s.id_catastro
   join av30_catastro.linea l
-        on l.id_proceso = s.id_catastro
+        on l.id_catastro = s.id_catastro
        and l.rol = p.rol
   join av30_simulacion.linea ls
         on ls.id_proceso = s.id_avaluo

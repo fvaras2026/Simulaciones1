@@ -1,43 +1,90 @@
 delimiter ;
 
-use avaluo30;
-
--- reav_main: inserta y calcula simulacion reavaluo
-
+drop procedure if exists avaluo30.procesa_simulacion;
 drop procedure if exists avaluo30.simula;
+drop procedure if exists avaluo30.simula_sobre_catastro;
+drop procedure if exists avaluo30.simula_sobre_tipo_catastro;
+
 
 delimiter //
+
+-- ej: call avaluo30.simula('AGR', 0.4);
+-- ej: call avaluo30.simula('SNE', 1.23);
 create 
 -- definer = jnavarro
-procedure simula(
+procedure avaluo30.simula(
     p_nombre_parametros varchar(100),
-    p_tasa decimal(5,3)
+    p_tasa decimal(5,3),
+    p_descripcion varchar(100)
+) modifies sql data
+begin
+    call avaluo30.simula_sobre_tipo_catastro(
+        p_nombre_parametros,
+        p_tasa,
+        'catastro',
+        'simulacion',
+        p_descripcion
+    );
+end;
+//
+
+create 
+-- definer = jnavarro
+procedure avaluo30.simula_sobre_tipo_catastro(
+    p_nombre_parametros varchar(100),
+    p_tasa decimal(5,3),
+    p_tipo_catastro varchar(10),
+    p_tipo_simulacion varchar(50),
+    p_descripcion varchar(100)
 ) modifies sql data
 begin
     declare l_id_catastro int;
-    declare l_id_proceso int;
-    declare l_cod_comuna varchar(5);
-    declare l_done int default false;
-    declare l_cur_comuna cursor for
-     select codigo
-       from av30_general.comuna
-      order by 1;
-    declare continue handler for not found set l_done = true;
 
     select max(c.id)
       into l_id_catastro
-      from av30_proceso.proceso c
+      from av30_catastro.catastro c
       join av30_proceso.param_proceso pp 
             on pp.nombre = p_nombre_parametros
-           and c.eac = pp.eac 
-     where c.tipo = 'catastro';
+           and c.eac = pp.eac
+     where c.tipo = p_tipo_catastro;
 
     if l_id_catastro is null then
         signal sqlstate '45000' 
            set message_text = 'no se encuentra catastro';
     end if;
 
+    call avaluo30.simula_sobre_catastro(
+        p_nombre_parametros,
+        p_tasa,
+        l_id_catastro,
+        p_tipo_simulacion,
+        p_descripcion
+    );
+end;
+//
+
+create 
+-- definer = jnavarro
+procedure avaluo30.simula_sobre_catastro(
+    p_nombre_parametros varchar(100),
+    p_tasa decimal(5,3),
+    p_id_catastro int,
+    p_tipo_simulacion varchar(50),
+    p_descripcion varchar(100)
+) modifies sql data
+begin
+    declare l_id_proceso int;
+    declare l_simulacion int;
+
     set autocommit = 0;
+
+    select max(s.simulacion)
+      into l_simulacion
+      from av30_proceso.param_proceso pp 
+      join av30_proceso.proceso s
+            on s.tipo = p_tipo_simulacion
+           and s.eac = pp.eac
+     where pp.nombre = p_nombre_parametros;
 
     insert into av30_proceso.proceso(
            eac,
@@ -62,6 +109,7 @@ begin
            id_param_factor_depreciacion,
            id_param_valor_construccion,
            -- param predio
+           id_param_damnificado,
            id_param_dfl2,
            id_param_sne,
            id_param_tipo_sne_carta,
@@ -82,7 +130,7 @@ begin
            -- moneda_terreno
     )
     select pp.eac,
-           coalesce(max(s.simulacion), 0) + 1,
+           coalesce(l_simulacion, 0) + 1,
            pp.id,
            p_tasa,
            -- param proceso
@@ -103,6 +151,7 @@ begin
            coalesce(fdp.id_ref, fdp.id), -- factor depreciacion
            coalesce(vco.id_ref, vco.id), -- valores construccion
            -- param predio
+           coalesce(dam.id_ref, dam.id),
            coalesce(dfl.id_ref, dfl.id),
            coalesce(sne.id_ref, sne.id),
            coalesce(tsc.id_ref, tsc.id),
@@ -112,137 +161,134 @@ begin
            coalesce(bam.id_ref, bam.id),
            coalesce(sst.id_ref, sst.id),
            -- otros
-           l_id_catastro,
+           p_id_catastro,
            -1, -- id_avaluo, se restablece luego con el id generado
-           'simulacion',
+           p_tipo_simulacion,
            0,  -- es_final
-           '', -- descripcion
+           p_descripcion,
            sysdate()
            -- por ahora
            -- pp.moneda_construccion,
            -- case when s.eac = '16' then 20241 else 20221 end -- cuando se estructuren los valores de terreno esto desaparecera
       from av30_proceso.param_proceso pp 
-      join av30_proceso.proceso s
-            on s.tipo = 'simulacion'
-           and s.eac = pp.eac
-      -- param proceso
       left join av30_proceso.param_compuesto fag
             on fag.nombre = 'factor_avaluo_global' 
-           and fag.eac = s.eac 
+           and fag.eac = pp.eac 
            and fag.activo = 1
       -- param suelo
       left join av30_proceso.param_compuesto fdc
             on fdc.nombre = 'factor_distancia_camino' 
-           and fdc.eac = s.eac 
+           and fdc.eac = pp.eac 
            and fdc.activo = 1
       left join av30_proceso.param_compuesto vsu
             on vsu.nombre = 'valor_suelo' 
-           and vsu.eac = s.eac 
+           and vsu.eac = pp.eac 
            and vsu.activo = 1
       -- param terreno
       left join av30_proceso.param_compuesto dtp
             on dtp.nombre = 'datos_terreno_predio' 
-           and dtp.eac = s.eac 
+           and dtp.eac = pp.eac 
            and dtp.activo = 1
       left join av30_proceso.param_compuesto dtl
             on dtl.nombre = 'datos_terreno_linea' 
-           and dtl.eac = s.eac 
+           and dtl.eac = pp.eac 
            and dtl.activo = 1
       left join av30_proceso.param_compuesto fal
             on fal.nombre = 'factor_altura' 
-           and fal.eac = s.eac 
+           and fal.eac = pp.eac 
            and fal.activo = 1
       left join av30_proceso.param_compuesto fsu
             on fsu.nombre = 'factor_superficie' 
-           and fsu.eac = s.eac 
+           and fsu.eac = pp.eac 
            and fsu.activo = 1
       left join av30_proceso.param_compuesto frn
             on frn.nombre = 'frente' 
-           and frn.eac = s.eac 
+           and frn.eac = pp.eac 
            and frn.activo = 1
       left join av30_proceso.param_compuesto vte
             on vte.nombre = 'valor_terreno' 
-           and vte.eac = s.eac 
+           and vte.eac = pp.eac 
            and vte.activo = 1
       -- param construccion
       left join av30_proceso.param_compuesto fco
             on fco.nombre = 'factor_comercial' 
-           and fco.eac = s.eac 
+           and fco.eac = pp.eac 
            and fco.activo = 1
       left join av30_proceso.param_compuesto fcc
             on fcc.nombre = 'factor_construccion' 
-           and fcc.eac = s.eac 
+           and fcc.eac = pp.eac 
            and fcc.activo = 1
       left join av30_proceso.param_compuesto fdp
             on fdp.nombre = 'factor_depreciacion' 
-           and fdp.eac = s.eac 
+           and fdp.eac = pp.eac 
            and fdp.activo = 1
       join av30_proceso.param_compuesto vco
             on vco.nombre = 'valor_construccion' 
-           and vco.eac = s.eac 
+           and vco.eac = pp.eac 
            and vco.activo = 1
       -- param predios
+      left join av30_proceso.param_compuesto dam
+            on dam.nombre = 'damnificado' 
+           and dam.eac = pp.eac 
+           and dam.activo = 1
       left join av30_proceso.param_compuesto dfl
             on dfl.nombre = 'dfl2' 
-           and dfl.eac = s.eac 
+           and dfl.eac = pp.eac 
            and dfl.activo = 1
       left join av30_proceso.param_compuesto sne
             on sne.nombre = 'sne' 
-           and sne.eac = s.eac 
+           and sne.eac = pp.eac 
            and sne.activo = 1
       left join av30_proceso.param_compuesto tsc
             on tsc.nombre = 'tipo_sne_carta' 
-           and tsc.eac = s.eac 
+           and tsc.eac = pp.eac 
            and tsc.activo = 1
       left join av30_proceso.param_compuesto ubi
             on ubi.nombre = 'ubicacion' 
-           and ubi.eac = s.eac 
+           and ubi.eac = pp.eac 
            and ubi.activo = 1
       -- param giro
       left join av30_proceso.param_compuesto bam
             on bam.nombre = 'bam' 
-           and bam.eac = s.eac 
+           and bam.eac = pp.eac 
            and bam.activo = 1
       left join av30_proceso.param_compuesto sst
             on sst.nombre = 'sin_sobretasa' 
-           and sst.eac = s.eac 
+           and sst.eac = pp.eac 
            and sst.activo = 1
       join av30_proceso.param_compuesto tas
             on tas.nombre = 'tasa' 
-           and tas.eac = s.eac 
+           and tas.eac = pp.eac 
            and tas.activo = 1
-     where pp.nombre = p_nombre_parametros
-     group by pp.eac,
-           pp.id,
-           coalesce(bam.id_ref, bam.id),
-           coalesce(dfl.id_ref, dfl.id),
-           coalesce(dtl.id_ref, dtl.id),
-           coalesce(dtp.id_ref, dtp.id),
-           coalesce(fag.id_ref, fag.id),
-           coalesce(fal.id_ref, fal.id),
-           coalesce(fcc.id_ref, fcc.id),
-           coalesce(fco.id_ref, fco.id),
-           coalesce(fdc.id_ref, fdc.id),
-           coalesce(fdp.id_ref, fdp.id),
-           coalesce(frn.id_ref, frn.id),
-           coalesce(fsu.id_ref, fsu.id),
-           coalesce(sne.id_ref, sne.id),
-           coalesce(sst.id_ref, sst.id),
-           coalesce(tas.id_ref, tas.id),
-           coalesce(ubi.id_ref, ubi.id),
-           coalesce(vco.id_ref, vco.id),
-           coalesce(vsu.id_ref, vsu.id),
-           coalesce(vte.id_ref, vte.id);
+     where pp.nombre = p_nombre_parametros;
 
     -- id_avaluo <- id_proceso (al calcular solo giro, esto puede modificarse, posteriormente)
-    set l_id_proceso = last_insert_id();
+    set l_id_proceso := last_insert_id();
     update av30_proceso.proceso
        set id_avaluo = id
      where id = l_id_proceso
        and id_avaluo = -1;
 
+    call avaluo30.procesa_simulacion(l_id_proceso);
+end;
+//
+
+create 
+-- definer = jnavarro
+procedure avaluo30.procesa_simulacion(
+    p_id_proceso int
+) modifies sql data
+begin
+    declare l_cod_comuna varchar(5);
+    declare l_done int default false;
+    declare l_cur_comuna cursor for
+     select codigo
+       from av30_general.comuna
+      order by 1;
+    declare continue handler for not found set l_done = true;
+
     start transaction;
-    call inicia_tarea(l_id_proceso, '0', 'simula');
+    call avaluo30.inicia_tarea(p_id_proceso, '0', 'procesa_simulacion');
     commit;
 
     open l_cur_comuna;
@@ -256,16 +302,16 @@ begin
             iterate predios_loop;
         end if;
 
-        if tarea_cerrada(l_id_proceso, l_cod_comuna, 'simula, insert predios comuna') then
+        if tarea_cerrada(p_id_proceso, l_cod_comuna, 'procesa_simulacion, insert predios comuna') then
             iterate predios_loop;
         end if;
 
         start transaction;
-        call inicia_tarea(l_id_proceso, l_cod_comuna, 'simula, insert predios comuna');
+        call avaluo30.inicia_tarea(p_id_proceso, l_cod_comuna, 'procesa_simulacion, insert predios comuna');
 
         -- insert datos desde catastro
-        call reav_ins_predios(l_id_proceso, l_cod_comuna);
-        call cierra_tarea(l_id_proceso, l_cod_comuna, 'simula, insert predios comuna');
+        call avaluo30.reav_ins_predios(p_id_proceso, l_cod_comuna);
+        call avaluo30.cierra_tarea(p_id_proceso, l_cod_comuna, 'procesa_simulacion, insert predios comuna');
         commit;
     end loop;
     close l_cur_comuna;
@@ -283,27 +329,27 @@ begin
             iterate comuna_loop;
         end if;
 
-        if tarea_cerrada(l_id_proceso, l_cod_comuna, 'simula, insert lineas comuna') then
+        if tarea_cerrada(p_id_proceso, l_cod_comuna, 'procesa_simulacion, insert lineas comuna') then
             iterate comuna_loop;
         end if;
 
         start transaction;
-        call inicia_tarea(l_id_proceso, l_cod_comuna, 'simula, insert lineas comuna');
+        call avaluo30.inicia_tarea(p_id_proceso, l_cod_comuna, 'procesa_simulacion, insert lineas comuna');
 
         -- insert datos desde catastro
-        call reav_ins_lineas(l_id_proceso, l_cod_comuna);
+        call avaluo30.reav_ins_lineas(p_id_proceso, l_cod_comuna);
 
-        call cierra_tarea(l_id_proceso, l_cod_comuna, 'simula, insert lineas comuna');
+        call avaluo30.cierra_tarea(p_id_proceso, l_cod_comuna, 'procesa_simulacion, insert lineas comuna');
         commit;
     end loop;
     close l_cur_comuna;
 
     start transaction;
-    call reav_procesa(l_id_proceso);
+    call avaluo30.reav_procesa(p_id_proceso);
     commit;
 
     start transaction;
-    call cierra_tarea(l_id_proceso, '0', 'simula');
+    call avaluo30.cierra_tarea(p_id_proceso, '0', 'procesa_simulacion');
     commit;
 end;
 //

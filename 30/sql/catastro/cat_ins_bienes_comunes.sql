@@ -8,7 +8,7 @@ delimiter //
 create 
 -- definer = jnavarro 
 procedure cat_ins_bienes_comunes_pais(
-    p_id_proceso int
+    p_id_catastro int
 )
 modifies sql data
 proc_label:
@@ -21,11 +21,11 @@ begin
       order by 1;
     declare continue handler for not found set l_done = true;
 
-    if tarea_cerrada(p_id_proceso, '0', 'cat_ins_bienes_comunes_pais') then
+    if tarea_cerrada(p_id_catastro, '0', 'cat_ins_bienes_comunes_pais') then
         leave proc_label;
     end if;
 
-    call inicia_tarea(p_id_proceso, '0', 'cat_ins_bienes_comunes_pais');
+    call inicia_tarea(p_id_catastro, '0', 'cat_ins_bienes_comunes_pais');
 
     open l_cur_comuna;
     read_loop: loop
@@ -38,38 +38,38 @@ begin
             iterate read_loop;
         end if;
 
-        call cat_ins_bienes_comunes(p_id_proceso, l_cod_comuna);
+        call cat_ins_bienes_comunes(p_id_catastro, l_cod_comuna);
         commit;
     end loop;
     
     close l_cur_comuna;
 
-    call cierra_tarea(p_id_proceso, '0', 'cat_ins_bienes_comunes_pais');
+    call cierra_tarea(p_id_catastro, '0', 'cat_ins_bienes_comunes_pais');
 end;
 //
 
 create 
 -- definer = jnavarro 
 procedure cat_ins_bienes_comunes(
-    p_id_proceso int,
+    p_id_catastro int,
     p_cod_comuna varchar(5)
 )
 modifies sql data
 proc_label:
 begin
-    if tarea_cerrada(p_id_proceso, p_cod_comuna, 'cat_ins_bienes_comunes') then
+    if tarea_cerrada(p_id_catastro, p_cod_comuna, 'cat_ins_bienes_comunes') then
         leave proc_label;
     end if;
 
-    call inicia_tarea(p_id_proceso, p_cod_comuna, 'cat_ins_bienes_comunes');
+    call inicia_tarea(p_id_catastro, p_cod_comuna, 'cat_ins_bienes_comunes');
 
     insert into av30_catastro.bien_comun(
-           id_proceso,
+           id_catastro,
            rol_predio,
            rol_bien_comun,
            factor_prorrateo
            )
-    select p.id_proceso,
+    select p.id_catastro,
            p.rol,
            bc.rol_bc,
            bc.factor_prorrateo
@@ -82,11 +82,11 @@ begin
            and bc0.rol_bc = bc.rol_bc 
            and (bc0.eac > bc.eac or 
                 (bc0.eac = bc.eac and bc0.fecha_carga_dw > bc.fecha_carga_dw))
-     where p.id_proceso = p_id_proceso
+     where p.id_catastro = p_id_catastro
        and p.cod_comuna = p_cod_comuna
        and bc0.rol is null;
 
-    call cierra_tarea(p_id_proceso, p_cod_comuna, 'cat_ins_bienes_comunes');
+    call cierra_tarea(p_id_catastro, p_cod_comuna, 'cat_ins_bienes_comunes');
 end;
 //
 

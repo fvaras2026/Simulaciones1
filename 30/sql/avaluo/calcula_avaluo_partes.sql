@@ -75,11 +75,11 @@ begin
       join av30_proceso.eac e
             on e.eac = s.eac  
       join av30_catastro.predio pp
-            on pp.id_proceso = s.id_catastro
+            on pp.id_catastro = s.id_catastro
            and pp.cod_comuna = p_cod_comuna
            and pp.tipo = 'RP' -- para evitar errores en catastro
       join av30_catastro.predio ph
-            on ph.id_proceso = s.id_catastro
+            on ph.id_catastro = s.id_catastro
            and ph.rol_padre = pp.rol
            and ph.tipo = 'PA'
       join av30_simulacion.predio_avaluo_lineas av

@@ -1,4 +1,5 @@
-select 'cod_dr',
+select 'rol',
+       'cod_dr',
        'dr',
        'cod_comuna',
        'comuna',
@@ -14,7 +15,8 @@ select 'cod_dr',
        'fecha_muestra',
        'valor_muestra'
  union all
-select cod_dr,
+select rol,
+       cod_dr,
        dr,
        cod_comuna,
        comuna,

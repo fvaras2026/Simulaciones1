@@ -24,3 +24,5 @@ id|nombre|fecha_creacion|eac|id_ref|activo|descripcion|tipo_moneda_montos|moneda
 32|ubicacion|2024-02-28 13:45:43|17||1|valores reav SNE||
 33|damnificado|2024-03-05 18:57:20|16||1|damnificado por incendios quinta región verano 2024||
 34|damnificado|2024-03-05 18:57:28|17||1|damnificado por incendios quinta región verano 2024||
+35|tipo_sne_carta|2024-03-20 14:46:53|16||1|modificacion columna tipo_sne en BRTMPCARE2.txt||
+36|tipo_sne_carta|2024-03-20 14:46:56|17||1|modificacion columna tipo_sne en BRTMPCARE2.txt||

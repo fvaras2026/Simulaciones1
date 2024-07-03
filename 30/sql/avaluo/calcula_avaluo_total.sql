@@ -97,7 +97,7 @@ begin
       join av30_proceso.eac
             on eac.eac = s.eac  
       join av30_catastro.predio p
-            on p.id_proceso = s.id_catastro
+            on p.id_catastro = s.id_catastro
            and p.cod_comuna = p_cod_comuna
       /*
       join av30_proceso.eac_base e 

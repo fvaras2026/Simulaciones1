@@ -107,3 +107,10 @@ create table av30_muestras.destinos_predios (
 );
 
 alter table av30_muestras.destinos_predios add index idx_mst_dst(rol_actual);
+
+create table av30_muestras.valor_terreno (
+    cod_comuna varchar(5) not null,
+    cod_ah varchar(6) not null,
+    valor decimal(20,4) not null,
+    primary key (cod_comuna, cod_ah)
+);

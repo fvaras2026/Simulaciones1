@@ -69,7 +69,7 @@ begin
            a.avaluo * (100.0 - t.tasa_ref) / 100.0 as avaluo_exento -- = a.avaluo, dado que t.tasa_ref = 0 por condicion en el conjunto
       from av30_proceso.proceso s
       join av30_catastro.predio p
-            on p.id_proceso = s.id_catastro
+            on p.id_catastro = s.id_catastro
            and p.cod_comuna = p_cod_comuna
       join av30_simulacion.predio_avaluo a
             on a.id_proceso = s.id

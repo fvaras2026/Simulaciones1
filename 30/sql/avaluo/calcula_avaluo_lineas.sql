@@ -109,13 +109,13 @@ begin
            coalesce(sum(case when l.tipo_construccion = 1 and coalesce(l.cod_destino, '-') <> 'P' then a.avaluo else 0 end), 0) av_const_no_pat
       from av30_proceso.proceso s
       join av30_catastro.predio p
-            on p.id_proceso = s.id_catastro
+            on p.id_catastro = s.id_catastro
            and p.cod_comuna = p_cod_comuna
       join av30_simulacion.predio ps
             on ps.id_proceso = s.id
            and ps.rol = p.rol
       join av30_catastro.linea l
-            on l.id_proceso = s.id_catastro
+            on l.id_catastro = s.id_catastro
            and l.rol = p.rol
       join av30_simulacion.linea_avaluo a
             on a.id_proceso = s.id

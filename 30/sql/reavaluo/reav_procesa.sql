@@ -44,7 +44,7 @@ begin
     
     select ts.procesa_suelo,
            ts.procesa_terreno,
-           coalesce(pp.calcula_factor_frente_fondo, s.calcula_factor_frente_fondo),
+           -- coalesce(pp.calcula_factor_frente_fondo, s.calcula_factor_frente_fondo),
            case when pp.id is not null 
                then case when pp.monto_exencion is null then 1 else 0 end
                else s.calcula_montos_exencion 
@@ -59,7 +59,7 @@ begin
            end
       into l_procesa_suelo,
            l_procesa_terreno,
-           l_calcula_factor_frente_fondo,
+           -- l_calcula_factor_frente_fondo,
            l_calcula_montos_exencion,
            l_calcula_contribuciones,
            l_ano_depreciacion
@@ -72,6 +72,8 @@ begin
             on ts.codigo = e.serie
            and ts.detalle = coalesce(e.detalle, '')
      where s.id = p_id_proceso;
+
+    set l_calcula_factor_frente_fondo := avaluo30.coeficiente_a_evaluar(p_id_proceso, 'FREFO');
 
     -- calculo de avaluo lineas por comuna
     open l_cur_comuna;
@@ -106,11 +108,9 @@ begin
 
         -- calcula factores de terreno
         if l_procesa_terreno = 1 then
-            /*
-            if l_calcula_factor_frente_fondo = 1 then
+            if l_calcula_factor_frente_fondo <> 0 then
                 call calcula_factor_frente_fondo(p_id_proceso, l_cod_comuna);
             end if;
-            */
             call calcula_factor_superficie(      p_id_proceso, l_cod_comuna);
             call calcula_avaluo_terreno(         p_id_proceso, l_cod_comuna);
         end if;
@@ -212,7 +212,7 @@ begin
         -- calcula contribuciones
         if l_calcula_contribuciones = 1 then
             call calcula_cuota_base(     p_id_proceso, l_cod_comuna);
-            call calcula_cuota_sag(      p_id_proceso, l_cod_comuna);
+            -- call calcula_cuota_sag(      p_id_proceso, l_cod_comuna);
             call calcula_cuota_semestral(p_id_proceso, l_cod_comuna);
             call registra_tipo_carta(    p_id_proceso, l_cod_comuna);
         end if;

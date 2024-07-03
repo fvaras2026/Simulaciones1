@@ -1,5 +1,7 @@
 use avaluo30;
 
+-- TODO: revisar, esto tal vez no se esta usando...
+
 delimiter ;
 drop procedure if exists avaluo30.registra_sim_predios_ext;
 drop procedure if exists avaluo30.registra_sim_predios_ext_pais;
@@ -72,12 +74,14 @@ begin
            l.id_proceso,
            l.rol,
            1
-      from av30_catastro.predio p
+      from av30_proceso.proceso s
+      join av30_catastro.predio p
+            on p.id_catastro = s.id_catastro
       join av30_simulacion.linea_construccion l
             on l.id_proceso = p_id_proceso
            and l.rol = p.rol
            and (coalesce(l.factor_guia_comercial, 1) <> 1 or coalesce(l.factor_corrector_comercial, 1) <> 1)
-     where p.id_proceso = p_id_proceso
+     where s.id = p_id_proceso
        and p.cod_comuna = p_cod_comuna;
     
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'registra_sim_predios_ext');

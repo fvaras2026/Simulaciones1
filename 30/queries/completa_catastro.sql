@@ -419,3 +419,431 @@ update av30_catastro.linea
                '104060121500130')
    and tipo_terreno = 1
    and num_linea = 1;
+
+-- 2024/04/03:
+
+-- correcciones catastro SNE
+select p.rol, y.tipo, p.tipo
+  from av30_catastro.y_predio y
+  join av30_catastro.predio p
+        on p.id_catastro = 2
+       and p.rol = y.rol
+ where y.id_proceso = 245
+   and y.rol = '052010046390001';
+update av30_catastro.predio p 
+   set p.tipo = 'BC'
+ where p.id_catastro = 2
+   and p.rol = '052010046390001';
+
+update av30_catastro.predio p
+  join av30_stage.predio s
+        on s.rol = p.rol
+       and s.peac_ind_copropiedad = 'C' 
+   set p.tiene_bien_comun = 1
+ where p.id_catastro = 2
+   and coalesce(p.tiene_bien_comun, 0) <> 1;
+
+-- correccion de bien comun que quedo adamas como copropiedad
+update av30_catastro.predio
+   set tiene_bien_comun = null
+ where id_catastro = 2
+   and rol = '052010046390001'
+   and tipo = 'BC'
+   and tiene_bien_comun = 1;
+
+update av30_catastro.predio p
+  join av30_stage.predio s
+        on s.rol = p.rol
+       and s.peac_ind_padre_hijo = 'P' 
+   set p.tipo = 'RP'
+ where p.id_catastro = 2;
+
+update av30_catastro.predio p
+  join av30_stage.predio s
+        on s.rol = p.rol
+       and s.peac_ind_padre_hijo = 'H' 
+   set p.tipo = 'PA'
+ where p.id_catastro = 2;
+
+-- correccion catastro (automatizado, revisar)
+update av30_catastro.linea
+   set factor_excepcion = null
+ where id_catastro = 2
+   and factor_excepcion = 0;
+
+-- TODO: refactoring de determinacion tipo SNE
+update av30_catastro.predio p 
+  join av30_catastro.y_predio y
+        on y.id_proceso = 245
+       and y.rol = p.rol
+   set p.tipo_sne = y.tipo_sne 
+ where p.id_catastro = 2;
+
+update av30_catastro.predio 
+   set avaluo_exento = avaluo_exento_dw 
+ where id_catastro = 2
+   and coalesce(avaluo_exento_dw, 0) <> coalesce(avaluo_exento, 0)
+   and avaluo_exento is null;
+
+-- genera datos en av30_catastro_ext.predio
+call cat_ins_predios_ext_pais(212);
+
+-- para chequear que los predios se generaron igual que en catastros anteriores:
+select /* p.rol,
+       p.tipo,
+       y.tipo_sne ,
+       p.tipo_sne */
+       count(*)
+  from av30_catastro.y_predio y
+  join av30_catastro.predio p
+        on p.id_catastro = 2
+       and p.rol = y.rol
+       and p.cod_comuna = y.cod_comuna 
+       and p.manzana = y.manzana 
+       and p.num_predio = y.num_predio 
+       and p.rol_padre <=> y.rol_padre 
+       and p.direccion <=> y.direccion 
+       and p.direccion_postal <=> y.direccion_postal 
+       and p.cod_comuna_postal <=> y.cod_comuna_postal 
+       and p.cod_postal <=> y.cod_postal 
+       and p.rut_propietario <=> y.rut_propietario 
+       and p.eac_base = y.eac_base 
+       and p.tipo <=> y.tipo
+       and p.tipo_sne <=> y.tipo_sne
+       and p.tipo_camino <=> y.tipo_camino 
+       and p.distancia_a_camino <=> y.distancia_a_camino 
+       and p.tiene_bien_comun <=> y.tiene_bien_comun
+       and p.cod_destino <=> y.cod_destino 
+       and p.cod_ubicacion <=> y.cod_ubicacion 
+       and p.superficie <=> y.superficie 
+       and p.superficie_terreno  <=> y.superficie_terreno  
+       and p.superficie_construccion  <=> y.superficie_construccion  
+       and p.superficie_partes  <=> y.superficie_partes 
+       and p.volumen_construccion <=> y.volumen_construccion 
+       and p.ano_vigencia_desde <=> y.ano_vigencia_desde 
+       and p.ano_vigencia_hasta  <=> y.ano_vigencia_hasta 
+       and p.piso_maximo <=> y.piso_maximo 
+       and p.otro <=> y.otro 
+       and p.avaluo_terreno <=> y.avaluo_terreno 
+       and p.avaluo_construccion <=> y.avaluo_construccion 
+       and p.avaluo_agroindustrial <=> y.avaluo_agroindustrial 
+       and p.avaluo_casa_patronal <=> y.avaluo_casa_patronal 
+       and p.avaluo_obras_complementarias <=> y.avaluo_obras_complementarias 
+       and p.avaluo_redondeo <=> y.avaluo_redondeo 
+       and p.avaluo <=> y.avaluo
+       and p.avaluo_exento_dw <=> y.avaluo_exento_dw 
+       and p.moneda_avaluo_exento_dw <=> y.moneda_avaluo_exento_dw 
+       and p.avaluo_exento <=> y.avaluo_exento 
+       and p.anulacion_sobretasa <=> y.anulacion_sobretasa 
+       and p.tipo_abandono <=> y.tipo_abandono 
+       and p.inicio_sobretasa <=> y.inicio_sobretasa 
+       and p.fin_periodo <=> y.fin_periodo 
+       and p.eliminado <=> y.eliminado 
+       and p.fecha_eliminacion <=> y.fecha_eliminacion 
+       and p.cod_comuna_cnp <=> y.cod_comuna_cnp 
+       and p.manzana_cnp <=> y.manzana_cnp 
+       and p.num_predio_cnp <=> y.num_predio_cnp 
+       and p.superficie_agregada <=> y.superficie_agregada 
+       and p.rut_propietario_num <=> y.rut_propietario_num 
+       and p.rut_propietario_dv <=> y.rut_propietario_dv
+       and p.tipo_sne_carta <=> y.tipo_sne_carta 
+ where y.id_proceso = 245
+ limit 20;
+
+-- para chequear que las exenciones se generaron igual que en catastros anteriores:
+select /* p.rol,
+       p.tipo,
+       y.tipo_sne ,
+       p.tipo_sne */
+       count(*)
+  from av30_catastro.y_predio_exencion y
+  join av30_catastro.predio_exencion p
+        on p.id_catastro = 2
+       and p.rol = y.rol
+       and p.numero = y.numero 
+       and p.cod_exencion <=> y.cod_exencion 
+       and p.ano_exencion <=> y.ano_exencion 
+       and p.factor_exencion <=> y.factor_exencion 
+ where y.id_proceso = 245;
+
+-- para chequear que las lineas se generaron igual que en catastros anteriores:
+select /* p.rol,
+       p.tipo,
+       y.tipo_sne ,
+       p.tipo_sne */
+       count(*)
+  from av30_catastro.y_linea y
+  join av30_catastro.linea l  
+        on l.id_catastro = 2
+       and l.rol = y.rol
+       and l.tipo = y.tipo
+       and l.num_linea = y.num_linea 
+       and l.cod_destino_predio <=> y.cod_destino_predio 
+       and l.cod_destino <=> y.cod_destino 
+       and l.superficie <=> y.superficie 
+       and l.cod_exencion <=> y.cod_exencion 
+       and l.ano_construccion <=> y.ano_construccion 
+       and l.cod_clase <=> y.cod_clase 
+       and l.calidad <=> y.calidad 
+       and l.numero_piso <=> y.numero_piso 
+       and l.cod_condicion <=> y.cod_condicion 
+       and l.sector <=> y.sector 
+       and l.cod_ah <=> y.cod_ah 
+       and l.frente <=> y.frente 
+       and l.fondo_ext <=> y.fondo_ext 
+       and l.cod_excepcion <=> y.cod_excepcion 
+       and l.factor_altura <=> y.factor_altura 
+       and l.factor_ah <=> y.factor_ah 
+       and l.factor_corrector_terreno <=> y.factor_corrector_terreno 
+       and l.factor_excepcion <=> y.factor_excepcion 
+       and l.factor_frente_fondo <=> y.factor_frente_fondo 
+       and l.factor_guia_terreno <=> y.factor_guia_terreno 
+       and l.factor_superficie <=> y.factor_superficie 
+       and l.factor_rebaja_camino <=> y.factor_rebaja_camino 
+       and l.factor_comuna <=> y.factor_comuna 
+       and l.factor_condicion <=> y.factor_condicion 
+       and l.factor_corrector_comercial <=> y.factor_corrector_comercial 
+       and l.factor_depreciacion <=> y.factor_depreciacion 
+       and l.factor_guia_comercial <=> y.factor_guia_comercial 
+       and l.factor_otros <=> y.factor_otros 
+       and l.avaluo <=> y.avaluo
+ where y.id_proceso = 245
+ limit 20;
+
+-- para chequear que los BC se generaron igual que en catastros anteriores:
+select /* p.rol,
+       p.tipo,
+       y.tipo_sne ,
+       p.tipo_sne */
+       count(*)
+  from av30_catastro.y_bien_comun y
+  join av30_catastro.bien_comun b
+        on b.id_catastro = 2
+       and b.rol_predio = y.rol_predio 
+       and b.rol_bien_comun = y.rol_bien_comun 
+       and b.factor_prorrateo = y.factor_prorrateo 
+ where y.id_proceso = 245
+ limit 20;
+
+-- 2024/04/04
+
+-- para chequear que av30_catastro_ext.predio se genero igual que en catastros anteriores:
+select count(*)
+  from av30_catastro_ext.y_predio y
+  join av30_catastro_ext.predio p 
+        on p.id_catastro = 2
+       and p.rol = y.rol
+       and p.sector <=> y.sector
+       and p.cod_clase <=> y.cod_clase 
+       and p.num_lineas_terreno <=> y.num_lineas_terreno 
+       and p.num_lineas_construccion <=> y.num_lineas_construccion 
+       and p.num_bienes_comunes <=> y.num_bienes_comunes 
+       and p.num_partes <=> y.num_partes 
+       and p.cod_ah <=> y.cod_ah 
+       and p.cod_excepcion <=> y.cod_excepcion 
+       and p.factor_ah <=> y.factor_ah 
+       and p.factor_altura <=> y.factor_altura 
+       and p.factor_comuna <=> y.factor_comuna 
+       and p.factor_corrector_terreno <=> y.factor_corrector_terreno 
+       and p.factor_excepcion <=> y.factor_excepcion 
+       and p.factor_frente_fondo <=> y.factor_frente_fondo 
+       and p.factor_guia_terreno <=> y.factor_guia_terreno 
+       and p.factor_rebaja_camino <=> y.factor_rebaja_camino 
+       and p.factor_superficie <=> y.factor_superficie 
+ where y.id_proceso = 245 
+ limit 20;
+
+-- para chequear que av30_catastro.cuota_sag se genero igual que predio_avaluo_ajust:
+select /* y.rol,
+       y.avaluo_terreno,
+       cs.avaluo_terreno */
+       count(*) 
+  from av30_proceso.proceso s
+  join av30_catastro.y_predio_avaluo_ajust y
+        on y.id_proceso = s.id_catastro 
+  join av30_catastro.catastro c
+        on c.id = 2
+  join av30_catastro.catastro_cuota_sag ccs 
+        on ccs.id_catastro = c.id
+  join av30_catastro.cuota_sag cs 
+        on cs.id_catastro_cuota_sag = ccs.id
+       and cs.rol = y.rol
+       and cs.avaluo_terreno <=> y.avaluo_terreno 
+       and cs.avaluo_construccion <=> y.avaluo_construccion 
+       and cs.avaluo <=> y.avaluo
+       and cs.avaluo_exento <=> y.avaluo_exento 
+ where s.id = 353
+ limit 20;
+
+-- para chequear que av30_catastro.cuota_sag se genero igual que en catastros anteriores:
+select /* y.rol,
+       y.avaluo_terreno,
+       cs.avaluo_terreno */
+       count(*) 
+  from av30_proceso.proceso s
+  join av30_catastro.y_cuota_sag y
+        on y.id_proceso = s.id_catastro 
+  join av30_catastro.catastro c
+        on c.id = 2
+  join av30_catastro.catastro_cuota_sag ccs 
+        on ccs.id_catastro = c.id
+  join av30_catastro.cuota_sag cs 
+        on cs.id_catastro_cuota_sag = ccs.id
+       and cs.rol = y.rol
+       and cs.cuota_sin_alza_gradual <=> y.cuota_sin_alza_gradual 
+ where s.id = 353
+ limit 20;
+
+-- para chequear av30_catastro.cuota_sag:
+select /* y.rol,
+       y.avaluo_terreno,
+       cs.avaluo_terreno */
+       count(*) 
+  from av30_proceso.proceso s
+  join av30_catastro.y_predio_avaluo_ajust y
+        on y.id_proceso = s.id_catastro 
+  left join av30_catastro.y_cuota_sag yc
+        on yc.id_proceso = s.id_catastro 
+       and yc.rol = y.rol 
+  join av30_catastro.catastro c
+        on c.id = 9
+  join av30_catastro.catastro_cuota_sag ccs 
+        on ccs.id_catastro = c.id
+  join av30_catastro.cuota_sag cs 
+        on cs.id_catastro_cuota_sag = ccs.id
+       and cs.rol = y.rol
+       and cs.avaluo_terreno <=> y.avaluo_terreno 
+       and cs.avaluo_construccion <=> y.avaluo_construccion 
+       and cs.avaluo <=> y.avaluo
+       and cs.avaluo_exento <=> y.avaluo_exento 
+       and coalesce(yc.cuota_sin_alza_gradual, 0) = coalesce(cs.cuota_sin_alza_gradual, 0)
+ where s.id = 354
+ limit 20;
+
+-- para chequear que av30_catastro.cuota_sag de BC e hijos tienen cuota 0:
+select count(*), sum(cs.cuota_sin_alza_gradual)
+  from av30_catastro.catastro c
+  join av30_catastro.catastro_cuota_sag ccs 
+        on ccs.id_catastro = c.id
+  join av30_catastro.cuota_sag cs 
+        on cs.id_catastro_cuota_sag = ccs.id
+  join av30_proceso.proceso s
+        on s.id = 353
+  left join av30_catastro.y_cuota_sag y
+        on y.id_proceso = s.id_catastro 
+       and y.rol = cs.rol
+ where c.id = 2
+   and y.rol is null;
+
+-- para chequear que av30_catastro.cuota se genero igual que en catastros anteriores:
+select count(*) 
+  from av30_catastro.y_cuota y
+  join av30_catastro.catastro_cuota cc
+        on cc.id_catastro = 9
+  join av30_catastro.cuota c
+        on c.id_catastro_cuota = cc.id
+       and c.rol = y.rol 
+       and c.num_cuota = y.num_cuota 
+       and c.neta <=> y.neta
+       and c.sobretasa <=> y.sobretasa 
+       and c.adicional <=> y.adicional 
+       and c.total <=> y.total 
+ where id_proceso = 245
+ limit 20;
+
+-- comparacion de lineas en catastro
+select id_catastro,
+       count(*),
+       sum(num_linea),
+       sum(superficie),
+       sum(cast(cod_exencion as unsigned)) as cod_exencion,
+       sum(ano_construccion),
+       sum(calidad),
+       sum(numero_piso),
+       sum(cast(cod_condicion as unsigned)) as cod_condicion,
+       sum(cast(sector as unsigned)) as sector,
+       sum(frente),
+       sum(fondo_ext),
+       sum(cast(cod_excepcion as unsigned)) as cod_execpcion,
+       sum(factor_altura),
+       sum(factor_ah),
+       sum(factor_corrector_terreno),
+       sum(factor_excepcion),
+       sum(factor_frente_fondo),
+       sum(factor_guia_terreno),
+       sum(factor_superficie),
+       sum(factor_rebaja_camino),
+       sum(factor_comuna),
+       sum(factor_condicion),
+       sum(factor_corrector_comercial),
+       sum(factor_depreciacion),
+       sum(factor_guia_comercial),
+       sum(factor_otros),
+       sum(avaluo),
+       sum(tipo_construccion),
+       sum(tipo_terreno),
+       sum(fondo),
+       sum(cuoc_frente_fondo)
+  from av30_catastro.linea
+ group by 1
+ order by 1
+ limit 20;
+
+-- comparacion de predios en catastro
+select id_catastro,
+       count(*),
+       sum(cast(rol as unsigned)) rol,
+       sum(cast(rol_padre as unsigned)) rol_padre,
+       sum(cast(eac_base as unsigned)) eac_base,
+       sum(cast(distancia_a_camino as unsigned)) distancia_a_camino,
+       sum(cast(tiene_bien_comun as unsigned)) tiene_bien_comun,
+       sum(superficie),
+       sum(superficie_terreno),
+       sum(superficie_construccion),
+       sum(superficie_partes),
+       sum(volumen_construccion),
+       sum(ano_vigencia_desde),
+       sum(ano_vigencia_hasta),
+       sum(piso_maximo),
+       sum(avaluo_terreno),
+       sum(avaluo_construccion),
+       sum(avaluo_global),
+       sum(avaluo_agroindustrial),
+       sum(avaluo_casa_patronal),
+       sum(avaluo_obras_complementarias),
+       sum(avaluo_redondeo),
+       sum(avaluo),
+       sum(avaluo_exento_dw),
+       sum(moneda_avaluo_exento_dw),
+       sum(avaluo_exento),
+       sum(inicio_sobretasa),
+       sum(fin_periodo),
+       sum(superficie_agregada),
+       sum(es_sne)
+  from av30_catastro.predio
+ group by 1
+ order by 1
+ limit 20;
+
+-- comparacion de av30_catastro_ext.predio
+select id_catastro,
+       count(*),
+       sum(num_lineas_terreno),
+       sum(num_lineas_construccion),
+       sum(num_bienes_comunes),
+       sum(num_partes),
+       sum(cast(cod_excepcion as unsigned)),
+       sum(factor_ah),
+       sum(factor_altura),
+       sum(factor_comuna),
+       sum(factor_corrector_terreno),
+       sum(factor_excepcion),
+       sum(factor_frente_fondo),
+       sum(factor_guia_terreno),
+       sum(factor_rebaja_camino),
+       sum(factor_superficie)
+  from av30_catastro_ext.predio
+ group by 1
+ order by 1
+ limit 20;
+ 

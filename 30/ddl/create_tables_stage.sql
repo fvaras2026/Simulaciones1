@@ -34,7 +34,6 @@ create table av30_stage.bien_comun (
     periodo mediumint
 );
 
--- TODO: PASAR A CNP!!!
 create table av30_stage.giro (
     comuna_actual varchar(5),
     manzana_actual varchar(5),
@@ -44,7 +43,6 @@ create table av30_stage.giro (
     sobretasa_sem decimal(20,0),
     sobret_0275_sem decimal(20,0),
     aseo_sem decimal(20,0),
-
     comuna varchar(5) as (lpad(comuna_actual, 5, '0')),
     manzana varchar(5) as (lpad(manzana_actual, 5, '0')),
     predio varchar(5) as (lpad(predio_actual, 5, '0')),
@@ -352,3 +350,183 @@ create table av30_stage.predios_a_eliminar (
     rol varchar(15) not null,
     primary key (rol)
 );
+
+---- 
+-- stage para archivos de informatica: brmaecontot, simlinpre, simpreeac, ...
+
+-- 01101|00001|00004|
+-- 000000203997546|000000203997546|000000000000000|000000203997546|
+-- 000000267619666|000000267619666|000000000000000|
+-- 0000000000000|0000000000000|0000000000000|0000000000000|
+-- 0000000000000|0000000015064|1|
+-- 0000000000000|0|
+-- 0000000000000|0000000000000|0000000000000|0000000000000|0000000000000|0|
+-- 0000000000000|0000000000000|0000000000000|0000000000000|0000000000000|0|
+-- O|U|0000|98|
+-- N|N|N|N|TMB810|
+-- N|N|A|11|TMB081|
+-- 000000000000|113|2055|000|0000|61102001|5|01101|00001|00004
+create table av30_stage.brmaecontot (
+    cod_comuna_actual varchar(5),
+    manzana_actual varchar(5),
+    num_predio_actual varchar(5),
+    pre_avl_total decimal(20,0),
+    pre_avl_exento decimal(20,0),
+    pre_avl_afecto decimal(20,0),
+    pre_avl_exento_ajustado decimal(20,0), -- igual a pre_avl_exento, a menos que la exencion venza el anho de la simulacion
+    reav_avl_total decimal(20,0),
+    reav_avl_exento decimal(20,0),
+    reav_avl_afecto decimal(20,0),
+    pre_neta decimal(20,0),
+    pre_adicional decimal(20,0),
+    pre_sobretasa decimal(20,0),
+    pre_st_0275 decimal(20,0),
+    cuota_comparacion decimal(20,0),
+    cuota_base decimal(20,0),
+    ind_cuota_base varchar(1),
+    pre_total_pago decimal(20,0),   -- cuota anterior, ajustada
+    pre_concepto varchar(1),
+    reav1_neta decimal(20,0),  
+    reav1_adicional decimal(20,0),
+    reav1_sobretasa decimal(20,0),
+    reav1_sin_alza_gradual decimal(20,0),
+    reav1_total decimal(20,0),
+    reav1_concepto varchar(1),
+    reav2_neta decimal(20,0),
+    reav2_adicional decimal(20,0),
+    reav2_sobretasa decimal(20,0),
+    reav2_sin_alza_gradual decimal(20,0),
+    reav2_total decimal(20,0),
+    reav2_concepto varchar(1),
+    destino varchar(1),  
+    ubicacion varchar(1),  
+    ano_termino_exencion decimal(4,0),  
+    simulacion decimal(4,0),
+    es_sne varchar(1),  
+    afecto_coef_comercial varchar(1),  
+    es_dfl2 varchar(1),  
+    vigencia_futura varchar(1),  
+    area_homogenea varchar(6),  
+    tiene_bien_comun varchar(1),  
+    es_padre varchar(1),  
+    tipo_carta varchar(2),  
+    eac_origen varchar(2),  
+    area_homogenea_origen varchar(6),  
+    contribucion_con_bam decimal(20,0),  
+    cod_exencion1 varchar(5),  
+    fin_exencion1 decimal(4,0),  
+    cod_exencion2 varchar(5),  
+    fin_exencion2 decimal(4,0),  
+    rut_propietario varchar(10),  
+    rut_propietario_dv varchar(1),
+    comuna_cnp varchar(5),
+    manzana_cnp varchar(5),
+    predio_cnp varchar(5),
+    rol varchar(15) as (concat(comuna_cnp, manzana_cnp, predio_cnp))
+);
+
+alter table av30_stage.brmaecontot add index mcpk(rol);
+
+create table av30_stage.simlinpre (
+    dec_cmn_cnp varchar(5),
+    dec_mnz_cnp varchar(5),
+    dec_prd_cnp varchar(5),
+    rol varchar(15) as (concat(dec_cmn_cnp, dec_mnz_cnp, dec_prd_cnp)),
+    dec_cod_eac varchar(2),
+    dec_tipo_lin varchar(1),
+    dec_nro decimal(4,0),
+    dec_avaluo decimal(20,0),
+    dec_cod_cls_cons varchar(2),
+    dec_cod_cld_cons varchar(1),
+    dec_ano_cons decimal(4),
+    dec_sup_vol varchar(7),
+    dec_nro_piso varchar(3),
+    dec_cfc_gui_cmr decimal(6,2),
+    dec_cfc_crr_cmr decimal(6,2),
+    dec_cfc_otro decimal(6,2),
+    dec_cfc_dep decimal(6,3),
+    dec_cod_dst varchar(1),
+    dec_cod_cnd_esp varchar(2),
+    dec_cod_est_cons_agr varchar(1),
+    des_sup decimal(11,2),
+    des_tipo_lna_trr varchar(1),
+    des_cod_sec_cmn_agr varchar(2),
+    des_cod_tip_exn varchar(3),
+    des_cod_suelo varchar(3),
+    det_cfc_gui decimal(5,2),
+    det_cfc_crr decimal(5,2),
+    det_frn decimal(6,2),
+    det_fondo varchar(9),
+    det_ind_geo varchar(1),
+    det_cfc_uso_exclu decimal(5,2),
+    det_cod_ah varchar(6),
+    det_aj_sup decimal(4,2),
+    det_aj_ff decimal(4,2),
+    det_aj_alt decimal(4,2),
+    det_aj_fac_excep decimal(4,2),
+    det_aj_cod_excep varchar(2)
+);
+
+alter table av30_stage.simlinpre add index idx_stgslin_rol(rol);
+
+create table av30_stage.simparbcm (
+    eac varchar(10),
+    comuna varchar(5),
+    manzana varchar(5),
+    predio varchar(5),
+    eac_bc varchar(10),
+    comuna_bc varchar(5),
+    manzana_bc varchar(5),
+    predio_bc varchar(5),
+    cnp varchar(15),
+    pos varchar(1),
+    factor_prorrateo decimal(8,6)
+);
+
+create table av30_stage.simpreeac (
+    de_cmn_cnp varchar(5),
+    de_mnz_cnp varchar(5),
+    de_prd_cnp varchar(5),
+    rol varchar(15) as (concat(de_cmn_cnp, de_mnz_cnp, de_prd_cnp)),
+    de_cod_eac varchar(2),
+    de_cod_dst varchar(1),
+    de_cod_per_vgn_ini varchar(5),
+    ano_vigencia_desde decimal(4) as (convert(substring(de_cod_per_vgn_ini, 1, 4), unsigned integer)),
+    de_cod_per_vgn_fin varchar(5),
+    ano_vigencia_hasta decimal(4) as (convert(substring(de_cod_per_vgn_fin, 1, 4), unsigned integer)),
+    de_ubc varchar(1),
+    de_mon_avl_tot decimal(20,0),
+    de_mon_avl_exe decimal(20,0),
+    de_tip_avl_exe varchar(1),
+    de_mon_avl_ter decimal(20,0),
+    de_mon_avl_con decimal(20,0),
+    de_cod_exen_1 varchar(3),
+    de_cod_exen_2 varchar(3),
+    de_ano_ter_exen_1 decimal(4,0),
+    de_ano_ter_exen_2 decimal(4,0),
+    de_cod_grp_cmn_excep varchar(1),
+    de_otro varchar(4),
+    de_ind_es_bcm varchar(1),
+    de_ind_tiene_bcm varchar(1),
+    de_ind_prd_padre varchar(1),
+    de_eac_padre varchar(2),
+    de_rol_cnp_padre varchar(15),
+    de_tot_unid_padre decimal(4,0),
+    de_tot_unid_bc1 decimal(4,0),
+    de_tot_unid_bc2 decimal(4,0),
+    de_tip_anul_sobret varchar(1),
+    de_mon_avl_glo decimal(20,0),
+    de_mon_avl_glo_ant decimal(20,0),
+    de_area_homogenea varchar(6),
+    de_ind_abandono varchar(1),
+    de_per_ini_stasa varchar(5),
+    de_ia_per_term varchar(5),
+    porc_exe_1 decimal(9,3),
+    porc_exe_2 decimal(9,3),
+    de_piso_max decimal(3,0),
+    de_marca_mun varchar(3),
+    de_sup_terreno decimal(12,2)
+);
+
+alter table av30_stage.simpreeac add index idx_stgspre_cmn(de_cmn_cnp);
+alter table av30_stage.simpreeac add index idx_stgspre_rol(rol);

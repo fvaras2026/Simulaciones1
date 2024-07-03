@@ -40,6 +40,16 @@ create table av30_proceso.eac (
     primary key (eac)
 );
 
+create table av30_proceso.uso_coeficiente (
+    coeficiente varchar(5) not null,
+    serie varchar(1) not null,
+    detalle varchar(10) not null,
+    nombre_coeficiente varchar(100),
+    ano_inicio decimal(4),
+    ano_fin decimal(4),
+    primary key (coeficiente, serie, detalle)
+);
+
 create table av30_proceso.tasa (
     eac varchar(10) not null,
     cod_comuna varchar(5),
@@ -93,10 +103,10 @@ create table av30_proceso.param_proceso (
     exencion_plenos_derechos decimal(20,0),
     moneda_exencion_plenos_derechos decimal(5,0), -- si null, -> moneda EAC
 
-    cuota_vigente_minima decimal(8,2),
+    cuota_vigente_minima decimal(8,0),
     moneda_cuota_vigente_minima decimal(5,0),     -- si null, -> moneda simulacion
 
-    cuota_base_minima decimal(8,2) not null,
+    cuota_base_minima decimal(8,0) not null,
     moneda_cuota_base_minima decimal(5,0),        -- si null, -> moneda simulacion
 
     usa_datos_catastro decimal(1,0) not null default 0,
@@ -172,11 +182,16 @@ create table av30_proceso.proceso (
     -- id simulacion avaluo, en caso que se trate de una simulacion de tasas de contribuciones
     id_avaluo mediumint not null,
 
-    tipo varchar(20) not null,
+    -- id test base, con los resultados esperados (para procesos de tipo test)
+    id_test_base mediumint,
+
+    tipo varchar(50) not null,
     es_final decimal(1,0) not null,
     descripcion varchar(100) not null,
+    fecha_insert datetime not null default (concat(curdate(), ' ', curtime())),
     fecha_proceso datetime not null,
     finalizado decimal(1,0),
+    eliminado decimal(1,0),
 
     -- TODO: debe pasar a estructura de valores de terreno/construccion
     moneda_construccion decimal(5,0), -- semestre moneda utilizada: el programa debe actualizar montos, si difiere de eac.moneda
@@ -200,9 +215,10 @@ create table av30_proceso.proceso (
     monto_tasa_baja_con_variacion decimal(20,0) as (monto_tasa_baja_con_ipc * variacion_avaluo_no_futuro),
     monto_tasa_baja decimal(20,0) as (coalesce(monto_tasa_baja_ext, monto_tasa_baja_con_variacion)),
 
-    primary key (id),
-    unique (eac, simulacion)
+    primary key (id)
 );
+
+alter table av30_proceso.proceso add index simulacion(eac, simulacion, tipo);
 
 create table av30_proceso.proceso_bak (
     id mediumint not null auto_increment,
