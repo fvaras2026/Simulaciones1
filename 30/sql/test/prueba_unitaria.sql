@@ -26,10 +26,10 @@ end;
 create 
 -- definer = jnavarro
 procedure avaluo30.procesa_test(
-    p_nombre_test varchar(100)
+    p_nombre_test varchar(100),
+    out p_id_proceso int
 ) modifies sql data
 begin
-    declare l_id_proceso int;
     declare l_simulacion int;
 
     set autocommit = 0;
@@ -128,13 +128,13 @@ begin
        and b.descripcion = p_nombre_test;
 
     -- id_avaluo <- id_proceso (al calcular solo giro, esto puede modificarse, posteriormente)
-    set l_id_proceso := last_insert_id();
+    set p_id_proceso := last_insert_id();
     update av30_proceso.proceso
        set id_avaluo = id
-     where id = l_id_proceso
+     where id = p_id_proceso
        and id_avaluo = -1;
 
-    call avaluo30.procesa_simulacion(l_id_proceso);
+    call avaluo30.procesa_simulacion(p_id_proceso);
 end;
 //
 
