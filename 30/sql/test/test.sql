@@ -10,16 +10,27 @@ create
 procedure avaluo30.crea_base_test(
     p_nombre_parametros varchar(100),
     p_tasa decimal(5,3),
-    p_descripcion varchar(100)
+    p_nombre_test varchar(100)
 ) modifies sql data
 begin
+    declare l_id_proceso int;
+
     call avaluo30.simula_sobre_tipo_catastro(
         p_nombre_parametros,
         p_tasa,
-        'test',
-        'test - base',
-        p_descripcion
+        'test',         -- tipo catastro
+        'test - base',  -- tipo proceso (simulacion)
+        p_nombre_test,
+        l_id_proceso
     );
+
+    update av30_proceso.proceso p
+      join av30_proceso.test t
+            on t.nombre = p_nombre_test
+       set p.id_test = t.id
+     where p.id = l_id_proceso;
+    
+    commit;
 end;
 //
 
@@ -135,6 +146,14 @@ begin
        and id_avaluo = -1;
 
     call avaluo30.procesa_simulacion(p_id_proceso);
+
+    update av30_proceso.proceso p
+      join av30_proceso.test t
+            on t.nombre = p_nombre_test
+       set p.id_test = t.id
+     where p.id = p_id_proceso;
+
+    commit;
 end;
 //
 

@@ -183,7 +183,8 @@ create table av30_proceso.proceso (
     id_avaluo mediumint not null,
 
     -- id test base, con los resultados esperados (para procesos de tipo test)
-    id_test_base mediumint,
+    id_test_base mediumint,                        -- -> av30_proceso.proceso.id
+    id_test mediumint,                             -- -> av30_proceso.test.id
 
     tipo varchar(50) not null,
     es_final decimal(1,0) not null,

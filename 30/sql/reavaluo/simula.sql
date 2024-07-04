@@ -18,12 +18,15 @@ procedure avaluo30.simula(
     p_descripcion varchar(100)
 ) modifies sql data
 begin
+    declare l_id_proceso int;
+
     call avaluo30.simula_sobre_tipo_catastro(
         p_nombre_parametros,
         p_tasa,
         'catastro',
         'simulacion',
-        p_descripcion
+        p_descripcion,
+        l_id_proceso
     );
 end;
 //
@@ -35,7 +38,8 @@ procedure avaluo30.simula_sobre_tipo_catastro(
     p_tasa decimal(5,3),
     p_tipo_catastro varchar(10),
     p_tipo_simulacion varchar(50),
-    p_descripcion varchar(100)
+    p_descripcion varchar(100),
+    out p_id_proceso int
 ) modifies sql data
 begin
     declare l_id_catastro int;
@@ -58,7 +62,8 @@ begin
         p_tasa,
         l_id_catastro,
         p_tipo_simulacion,
-        p_descripcion
+        p_descripcion,
+        p_id_proceso
     );
 end;
 //
@@ -70,10 +75,10 @@ procedure avaluo30.simula_sobre_catastro(
     p_tasa decimal(5,3),
     p_id_catastro int,
     p_tipo_simulacion varchar(50),
-    p_descripcion varchar(100)
+    p_descripcion varchar(100),
+    out p_id_proceso int
 ) modifies sql data
 begin
-    declare l_id_proceso int;
     declare l_simulacion int;
 
     set autocommit = 0;
@@ -263,13 +268,13 @@ begin
      where pp.nombre = p_nombre_parametros;
 
     -- id_avaluo <- id_proceso (al calcular solo giro, esto puede modificarse, posteriormente)
-    set l_id_proceso := last_insert_id();
+    set p_id_proceso := last_insert_id();
     update av30_proceso.proceso
        set id_avaluo = id
-     where id = l_id_proceso
+     where id = p_id_proceso
        and id_avaluo = -1;
 
-    call avaluo30.procesa_simulacion(l_id_proceso);
+    call avaluo30.procesa_simulacion(p_id_proceso);
 end;
 //
 
