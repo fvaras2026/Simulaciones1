@@ -1,0 +1,19 @@
+import mysql.connector
+
+connection = None
+
+# TODO: configurar conexion!
+
+user     = "root"
+password = "sdav2020"
+host     = "10.21.1.80"
+database = "avaluo30"
+
+def get_connection():
+    global connection
+    if connection is None:
+        connection = mysql.connector.connect(user=user, 
+                                             password=password,
+                                             host=host,
+                                             database=database)
+    return connection
