@@ -23,7 +23,7 @@ select tp.rol,
         on l1.id_proceso = t1.id 
        and l1.rol = tp.rol
        and l1.num_linea = l0.num_linea
-       and l1.factor_superficie <=> l0.factor_superficie
+       and not l1.factor_superficie <=> l0.factor_superficie
  where t1.id = %s
 '''
 
@@ -41,7 +41,7 @@ class FactorSuperficieTest(unittest.TestCase):
         self.diferencias('factor 1')
 
     def test_factor_varios_tramos(self):
-        pass
+        self.diferencias('varios tramos')
 
     def test_factor_hijo(self):
         pass
