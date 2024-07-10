@@ -16,7 +16,7 @@ def carga_valores(valores,
     file_path = filedialog.askopenfilename(title="Seleccione archivo - " + valores, 
                                            filetypes=[("Todos los archivos", "*.*")])
     if file_path:
-        with tempfile.NamedTemporaryFile(dir=config.dir_servidor, suffix='.txt') as fp:
+        with tempfile.NamedTemporaryFile(dir=reav_config.dir_servidor, suffix='.txt') as fp:
             fp.close()
             shutil.copy(file_path, fp.name, follow_symlinks=True)
 
@@ -56,7 +56,6 @@ def carga_valores(valores,
                       '''
                 cursor.execute(sql, (nombre_param, reav_config.eac, moneda_montos, nombre_param))
                 id_param = cursor.lastrowid
-                print(id_param)
 
                 # desactiva parametros anteriores
                 sql = '''
@@ -71,6 +70,6 @@ def carga_valores(valores,
 
                 # procesa carga en modelo
                 if f_carga_modelo:
-                    f_carga_modelo()
+                    f_carga_modelo(id_param)
 
                 connection.commit()
