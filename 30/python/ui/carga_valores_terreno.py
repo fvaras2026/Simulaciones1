@@ -1,5 +1,6 @@
 import acciones_ui
 import bd_connection
+import reav_config
 
 def carga_stage_valores_terreno(filepath):
     sql = '''
@@ -24,4 +25,6 @@ def carga_stage_valores_terreno(filepath):
 def carga_valores_terreno():
     command=acciones_ui.carga_valores(valores='valores de terreno', 
                                       tabla_stage='av30_stage.area_homogenea',
+                                      nombre_param='valor_terreno',
+                                      moneda_montos=reav_config.moneda_valores_terreno
                                       f_carga_stage=carga_stage_valores_terreno)
