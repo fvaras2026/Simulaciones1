@@ -1,0 +1,27 @@
+import acciones_ui
+import bd_connection
+
+def carga_stage_valores_terreno(filepath):
+    sql = '''
+          load data infile '{}'
+          into table av30_stage.area_homogenea
+          character set utf8
+          fields terminated by ';' optionally enclosed by '"'
+          lines terminated by '\n'
+          ignore 1 rows
+          (@cod_comuna,
+           cod_ah,
+           superficie_maxima,
+           valor
+          )
+          set vers = 'V',
+              cod_comuna = lpad(@cod_comuna, 5, '0')
+          '''
+    connection = bd_connection.get_connection()
+    connection.cursor().execute(sql.format(filepath))
+    connection.commit()
+
+def carga_valores_terreno():
+    command=acciones_ui.carga_valores(valores='valores de terreno', 
+                                      tabla_stage='av30_stage.area_homogenea',
+                                      f_carga_stage=carga_stage_valores_terreno)

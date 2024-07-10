@@ -1,7 +1,7 @@
 import tkinter as tk
 
-import acciones_ui
 import bd_connection
+import carga_valores_terreno
 
 root = None
 connection = None
@@ -62,7 +62,7 @@ if __name__ == '__main__':
     )
     param_terreno_menu.add_command(
         label="Valores de terreno",
-        command=acciones_ui.carga_valores_terreno
+        command=carga_valores_terreno.carga_valores_terreno
     )
 
     # menu parametros construccion
