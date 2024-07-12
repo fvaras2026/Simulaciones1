@@ -2,6 +2,7 @@ import tkinter as tk
 
 import bd_connection
 import carga_valores_terreno
+import reav_config
 
 root = None
 connection = None
@@ -18,13 +19,13 @@ if __name__ == '__main__':
     root = tk.Tk()
     root.protocol("WM_DELETE_WINDOW", close_app)    
     root.title("Simulación reavalúo")
-    root.geometry("800x400")
+    root.geometry(reav_config.geometry)
 
     menubar = tk.Menu()
 
     def messageWindow():
         # create child window
-        win = tk.Toplevel()
+        win = tk.Toplevel(root)
         # display message
         message = "This is the child window"
         tk.Label(win, text=message).pack()

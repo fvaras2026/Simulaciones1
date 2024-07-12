@@ -139,6 +139,8 @@ create table av30_param_terreno.valor_terreno (
     primary key (id_param, cod_comuna, cod_ah)
 );
 
+alter table av30_param_terreno.valor_terreno add index idx_vte_idp(id_param);
+
 /* por ahora parece no estar usandose...
 -- TODO: simplificar: cod_ubicacion debe estar en area_homogenea,
 --       y esta tabla debe tener prefijo stg_

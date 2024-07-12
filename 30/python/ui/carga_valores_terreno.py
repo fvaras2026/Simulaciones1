@@ -1,6 +1,9 @@
+import tkinter as tk
+
 import acciones_ui
 import bd_connection
 import reav_config
+import tk_utils
 
 def carga_stage_valores_terreno(filepath):
     sql = '''
@@ -39,9 +42,50 @@ def carga_modelo_valores_terreno(id_param):
         cursor.execute(sql, (id_param,))
 
 def carga_valores_terreno():
-    command=acciones_ui.carga_valores(valores='valores de terreno', 
-                                      tabla_stage='av30_stage.area_homogenea',
-                                      nombre_param='valor_terreno',
-                                      moneda_montos=reav_config.moneda_valores_terreno,
-                                      f_carga_stage=carga_stage_valores_terreno,
-                                      f_carga_modelo=carga_modelo_valores_terreno)
+    '''
+    result = acciones_ui.carga_valores(valores='valores de terreno', 
+                                       tabla_stage='av30_stage.area_homogenea',
+                                       nombre_param='valor_terreno',
+                                       moneda_montos=reav_config.moneda_valores_terreno,
+                                       f_carga_stage=carga_stage_valores_terreno,
+                                       f_carga_modelo=carga_modelo_valores_terreno)
+    '''
+    result = (45, 46)
+    if result:
+        win = tk.Toplevel()
+        win.geometry(reav_config.geometry)
+        win.title('Valores de terreno')
+
+        columns = {'anterior/nuevo': {'width': 100, 'anchor': tk.W}, 
+                   'id':             {'width':  40, 'anchor': tk.E}, 
+                   'fecha creación': {'width': 130, 'anchor': tk.W},
+                   '# elementos':    {'width':  80, 'anchor': tk.E},
+                   'descripción':    {'width': 300, 'anchor': tk.W},
+                  }
+
+        data = []
+        sql = '''
+              select p.id, p.fecha_creacion, count(*), p.descripcion
+                from av30_proceso.param_compuesto p
+                join av30_param_terreno.valor_terreno v
+                       on v.id_param = p.id
+               where p.nombre = 'valor_terreno'
+                 and p.id = %s
+               group by 1, 2, 4
+              '''
+        connection = bd_connection.get_connection()
+        with connection.cursor() as cursor:
+            if result[0]:
+                cursor.execute(sql, (result[0], ))
+                row = ['anterior']
+                row.extend(cursor.fetchone())
+                row[3] = "{:,}".format(row[3])
+                data.append(row)
+
+            cursor.execute(sql, (result[1], ))
+            row = ['nuevo']
+            row.extend(cursor.fetchone())
+            data.append(row)
+
+        tree = tk_utils.crea_treeview(win, columns, data)
+        win.focus()
