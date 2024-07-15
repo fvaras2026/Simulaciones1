@@ -18,20 +18,6 @@ def crea_treeview(parent, columns, data):
     tree.pack()
     return tree
 
-if __name__ == '__main__':
-    root = tk.Tk()
-    columns = {"id":    {'width': 100, 'anchor': tk.W}, 
-               "fname": {'width': 100, 'anchor': tk.W}, 
-               "lname": {'width': 100, 'anchor': tk.W},
-              }
-    data = [
-        [ 1, 'hola', 'chao'],
-        [ 2, 'x',    'y'],
-        [10, 'ccc',  'ddd']
-    ]
-    tree = crea_treeview(root, columns, data)
-    root.mainloop()
-    
 def win_resultados(titulo, result, tabla_param, nombre_param):
     if not result: return
 
@@ -50,7 +36,7 @@ def win_resultados(titulo, result, tabla_param, nombre_param):
     sql = '''
            select p.id, p.fecha_creacion, count(*), p.descripcion
              from av30_proceso.param_compuesto p
-             join {} v on v.id_param = p.id
+             join {} v on v.id_param = coalesce(p.id_ref, p.id)
             where p.nombre = %s
               and p.id = %s
             group by 1, 2, 4
@@ -73,3 +59,18 @@ def win_resultados(titulo, result, tabla_param, nombre_param):
 
     tree = crea_treeview(win, columns, param)
     win.focus()
+
+
+if __name__ == '__main__':
+    root = tk.Tk()
+    columns = {"id":    {'width': 100, 'anchor': tk.W}, 
+               "fname": {'width': 100, 'anchor': tk.W}, 
+               "lname": {'width': 100, 'anchor': tk.W},
+              }
+    data = [
+        [ 1, 'hola', 'chao'],
+        [ 2, 'x',    'y'],
+        [10, 'ccc',  'ddd']
+    ]
+    tree = crea_treeview(root, columns, data)
+    root.mainloop()
