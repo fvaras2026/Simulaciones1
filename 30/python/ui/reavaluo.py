@@ -23,16 +23,6 @@ if __name__ == '__main__':
 
     menubar = tk.Menu()
 
-    def messageWindow():
-        # create child window
-        win = tk.Toplevel(root)
-        # display message
-        message = "This is the child window"
-        tk.Label(win, text=message).pack()
-        # quit child window and return to root window
-        # the button is optional here, simply use the corner x of the child window
-        tk.Button(win, text='OK', command=win.destroy).pack()
-
     # menu catastro
     catastro_menu = tk.Menu(menubar, tearoff=False)
     catastro_menu.add_command(
@@ -55,8 +45,7 @@ if __name__ == '__main__':
     param_terreno_menu = tk.Menu(menubar, tearoff=False)
     param_terreno_menu.add_cascade(menu=param_datos_terreno_menu, label="Datos de terreno")
     param_terreno_menu.add_command(
-        label="Coeficiente de altura",
-        command=messageWindow
+        label="Coeficiente de altura"
     )
     param_terreno_menu.add_command(
         label="Coeficiente de superficie"
@@ -102,6 +91,6 @@ if __name__ == '__main__':
 
     menubar.add_cascade(menu=catastro_menu, label="Catastro")
     menubar.add_cascade(menu=param_menu, label="Parámetros")
-    menubar.add_cascade(menu=simulacion_menu, label="Simulación", command=messageWindow)
+    menubar.add_cascade(menu=simulacion_menu, label="Simulación")
     root.config(menu=menubar)
     root.mainloop()
