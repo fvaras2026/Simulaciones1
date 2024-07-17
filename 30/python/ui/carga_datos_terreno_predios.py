@@ -3,7 +3,7 @@ from win_resultados import *
 
 sql_insert_stage = '''
     load data infile '{}' 
-    into table av30_stage.datos_predio
+    into table av30_stage.datos_terreno_predio
     character set utf8
     fields terminated by '|'
     lines terminated by '\n'
@@ -30,7 +30,7 @@ sql_insert_param = '''
            d.cod_excepcion,
            d.factor_excepcion,
            d.factor_guia_terreno
-      from av30_stage.datos_predio d
+      from av30_stage.datos_terreno_predio d
       left join av30_general.rol_cambio_comuna rcc 
             on rcc.rol_actual = d.rol
     '''
@@ -39,7 +39,7 @@ def carga_datos_terreno_predios():
     carga_param = carga_parametros.CargaParametros(
                                        'datos_terreno_predio',
                                        titulo_archivo='datos de terreno (predios)', 
-                                       tabla_stage='av30_stage.datos_predio',
+                                       tabla_stage='av30_stage.datos_terreno_predio',
                                        sql_insert_stage=sql_insert_stage,
                                        sql_insert_param=sql_insert_param,
     )
