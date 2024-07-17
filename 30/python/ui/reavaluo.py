@@ -1,6 +1,7 @@
 import tkinter as tk
 
 import bd_connection
+import carga_datos_terreno_lineas
 import carga_datos_terreno_predios
 import carga_valores_terreno
 import reav_config
@@ -40,7 +41,8 @@ if __name__ == '__main__':
         command=carga_datos_terreno_predios.carga_datos_terreno_predios
     )
     param_datos_terreno_menu.add_command(
-        label='De líneas'
+        label='De líneas',
+        command=carga_datos_terreno_lineas.carga_datos_terreno_lineas
     )
 
     # menu parametros terreno
