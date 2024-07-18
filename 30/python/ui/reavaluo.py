@@ -3,6 +3,7 @@ import tkinter as tk
 import bd_connection
 import carga_datos_terreno_lineas
 import carga_datos_terreno_predios
+import carga_factor_altura
 import carga_valores_construccion
 import carga_valores_terreno
 import reav_config
@@ -50,7 +51,8 @@ if __name__ == '__main__':
     param_terreno_menu = tk.Menu(menubar, tearoff=False)
     param_terreno_menu.add_cascade(menu=param_datos_terreno_menu, label='Datos de terreno')
     param_terreno_menu.add_command(
-        label='Coeficiente de altura'
+        label='Coeficiente de altura...',
+        command=carga_factor_altura.carga_factor_altura
     )
     param_terreno_menu.add_command(
         label='Coeficiente de superficie'
