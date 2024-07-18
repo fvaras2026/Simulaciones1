@@ -9,11 +9,11 @@ sql_insert_stage = r'''
     lines terminated by '\n' (
         @linea
     )
-    set rol = substr(@linea, 1, 15),
-        cod_ah = substr(@linea, 16, 6),
+    set rol                 = substr(@linea, 1, 15),
+        cod_ah              = substr(@linea, 16, 6),
         factor_guia_terreno = convert(substr(@linea, 22, 4), decimal(4)) / 100.0,
-        factor_excepcion = convert(substr(@linea, 26, 4), decimal(4)) / 100.0,
-        cod_excepcion = substr(@linea, 30, 2)
+        factor_excepcion    = convert(substr(@linea, 26, 4), decimal(4)) / 100.0,
+        cod_excepcion       = substr(@linea, 30, 2)
 '''
 
 # TODO: agregar join con av30_param_predio.predio_proceso

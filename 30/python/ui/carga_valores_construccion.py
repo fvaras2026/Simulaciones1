@@ -13,10 +13,10 @@ sql_insert_archivo = r'''
         @calidad,
         @valor
     )
-    set id_param = {id_param},
+    set id_param  = {id_param},
         cod_clase = trim(@cod_clase),
-        calidad = cast(case when trim(@calidad) = '' then '0' else trim(@calidad) end as decimal(2,0)),
-        valor = nullif(trim(@valor), '')
+        calidad   = cast(case when trim(@calidad) = '' then '0' else trim(@calidad) end as decimal(2,0)),
+        valor     = nullif(trim(@valor), '')
     '''
 
 def carga_valores_construccion():

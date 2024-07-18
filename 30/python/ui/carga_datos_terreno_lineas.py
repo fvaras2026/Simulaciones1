@@ -9,13 +9,13 @@ sql_insert_archivo = r'''
     lines terminated by '\n' (
         @linea
     )
-    set id_param = {id_param},
-        rol = substr(@linea, 3, 15),
-        num_linea = convert(substr(@linea, 18, 4), decimal(4)),
-        cod_ah = substr(@linea, 22, 6),
+    set id_param            = {id_param},
+        rol                 = substr(@linea, 3, 15),
+        num_linea           = convert(substr(@linea, 18, 4), decimal(4)),
+        cod_ah              = substr(@linea, 22, 6),
         factor_guia_terreno = convert(substr(@linea, 28, 4), decimal(4)) / 100.0,
-        factor_excepcion = convert(substr(@linea, 32, 3), decimal(4)) / 100.0,
-        cod_excepcion = substr(@linea, 35, 2)
+        factor_excepcion    = convert(substr(@linea, 32, 3), decimal(4)) / 100.0,
+        cod_excepcion       = substr(@linea, 35, 2)
 '''
 
 sql_update_rol = r'''

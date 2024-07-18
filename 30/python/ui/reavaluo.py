@@ -4,6 +4,7 @@ import bd_connection
 import carga_datos_terreno_lineas
 import carga_datos_terreno_predios
 import carga_factor_altura
+import carga_factor_superficie
 import carga_valores_construccion
 import carga_valores_terreno
 import reav_config
@@ -55,7 +56,8 @@ if __name__ == '__main__':
         command=carga_factor_altura.carga_factor_altura
     )
     param_terreno_menu.add_command(
-        label='Coeficiente de superficie'
+        label='Coeficiente de superficie...',
+        command=carga_factor_superficie.carga_factor_superficie
     )
     param_terreno_menu.add_command(
         label='Valores de terreno...',

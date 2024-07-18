@@ -9,7 +9,7 @@ sql_insert_archivo = r'''
     lines terminated by '\n' (
         @linea
     )
-    set id_param = {id_param},
+    set id_param   = {id_param},
         cod_comuna = substr(@linea, 1, 5),
         cod_ah     = substr(@linea, 6, 6),
         piso_desde = convert(substr(@linea, 12, 3), decimal(3)),
