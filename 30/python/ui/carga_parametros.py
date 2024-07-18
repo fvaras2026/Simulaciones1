@@ -14,13 +14,13 @@ class CargaParametros:
                  titulo_archivo=None,
                  tabla_stage=None, 
                  sql_insert_archivo=None,
-                 sql_insert_param=None,
+                 sql_post_insert_archivo=None,
                  moneda_montos=None) -> None:
         self._nombre_param = nombre_param
         self._titulo_archivo = titulo_archivo
         self._tabla_stage = tabla_stage
         self._sql_insert_archivo = sql_insert_archivo
-        self._sql_insert_param = sql_insert_param
+        self._sql_post_insert_archivo = sql_post_insert_archivo
         self._moneda_montos = moneda_montos
 
     def procesa(self):
@@ -41,7 +41,11 @@ class CargaParametros:
             self.insert_archivo(cursor, std_filepath, id_param)
             os.remove(filepath)
 
-            self.insert_param(cursor, id_param)
+            # post insert archivo:
+            # - copia datos desde stage a modelo
+            # - reemplaza rol actual por rol CNP
+            # - ...
+            self.post_insert_archivo(cursor, id_param)
 
             connection.commit()
             return (id_param_vigente, id_param)
@@ -64,18 +68,6 @@ class CargaParametros:
     def truncate_stage(self, cursor):
         if self._tabla_stage:
             cursor.execute('truncate table ' + self._tabla_stage)
-
-    def insert_archivo(self, cursor, filepath, id_param):
-        if self._sql_insert_archivo:
-            sql = self._sql_insert_archivo
-            args = {'archivo': filepath}
-            if '{id_param}' in sql:
-                args['id_param'] = id_param
-            sql = string.Formatter().vformat(sql, None, args)
-            if '%s' in sql:
-                cursor.execute(sql, (id_param,))
-            else:
-                cursor.execute(sql)
 
     def get_id_param_vigente(self, cursor):
         sql = r'''
@@ -129,9 +121,21 @@ class CargaParametros:
                              reav_config.eac, 
                              id_param_vigente))
 
-    def insert_param(self, cursor, id_param):
-        if self._sql_insert_param:
-            sql = self._sql_insert_param
+    def insert_archivo(self, cursor, filepath, id_param):
+        if self._sql_insert_archivo:
+            sql = self._sql_insert_archivo
+            args = {'archivo': filepath}
+            if '{id_param}' in sql:
+                args['id_param'] = id_param
+            sql = string.Formatter().vformat(sql, None, args)
+            if '%s' in sql:
+                cursor.execute(sql, (id_param,))
+            else:
+                cursor.execute(sql)
+
+    def post_insert_archivo(self, cursor, id_param):
+        if self._sql_post_insert_archivo:
+            sql = self._sql_post_insert_archivo
             args = {}
             if '{id_param}' in sql:
                 args['id_param'] = id_param

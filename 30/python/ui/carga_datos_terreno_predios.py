@@ -6,16 +6,18 @@ sql_insert_stage = r'''
     into table av30_stage.datos_terreno_predio
     character set utf8
     fields terminated by '|'
-    lines terminated by '\n'
-    (@linea)
-    set 
-     rol = substr(@linea, 1, 15),
-     cod_ah = substr(@linea, 16, 6),
-     factor_guia_terreno = convert(substr(@linea, 22, 4), decimal(4)) / 100.0,
-     factor_excepcion = convert(substr(@linea, 26, 4), decimal(4)) / 100.0,
-     cod_excepcion = substr(@linea, 30, 2)
-    '''
+    lines terminated by '\n' (
+        @linea
+    )
+    set rol = substr(@linea, 1, 15),
+        cod_ah = substr(@linea, 16, 6),
+        factor_guia_terreno = convert(substr(@linea, 22, 4), decimal(4)) / 100.0,
+        factor_excepcion = convert(substr(@linea, 26, 4), decimal(4)) / 100.0,
+        cod_excepcion = substr(@linea, 30, 2)
+'''
 
+# TODO: agregar join con av30_param_predio.predio_proceso
+#       (pq archivo de datos, grande, puede incluir predios que no se usan)
 sql_insert_param = r'''
     insert into av30_param_terreno.datos_terreno_predio (
            id_param,
@@ -33,7 +35,7 @@ sql_insert_param = r'''
       from av30_stage.datos_terreno_predio d
       left join av30_general.rol_cambio_comuna rcc 
             on rcc.rol_actual = d.rol
-    '''
+'''
 
 def carga_datos_terreno_predios():
     carga_param = carga_parametros.CargaParametros(
@@ -41,7 +43,7 @@ def carga_datos_terreno_predios():
                                        titulo_archivo='datos de terreno (predios)', 
                                        tabla_stage='av30_stage.datos_terreno_predio',
                                        sql_insert_archivo=sql_insert_stage,
-                                       sql_insert_param=sql_insert_param,
+                                       sql_post_insert_archivo=sql_insert_param,
     )
     result = carga_param.procesa()
     # result = (46, 47)

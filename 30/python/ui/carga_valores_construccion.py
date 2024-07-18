@@ -8,10 +8,10 @@ sql_insert_archivo = r'''
     character set utf8
     fields terminated by ';'
     lines terminated by '\n'
-    ignore 1 rows
-    (@cod_clase,
-     @calidad,
-     @valor
+    ignore 1 rows (
+        @cod_clase,
+        @calidad,
+        @valor
     )
     set id_param = {id_param},
         cod_clase = trim(@cod_clase),

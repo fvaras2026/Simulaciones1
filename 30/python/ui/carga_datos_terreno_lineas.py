@@ -1,50 +1,37 @@
 import carga_parametros
 from win_resultados import *
 
-sql_insert_stage = r'''
+sql_insert_archivo = r'''
     load data infile '{archivo}' 
-    into table av30_stage.datos_terreno_linea
+    into table av30_param_terreno.datos_terreno_linea
     character set utf8
     fields terminated by '|'
-    lines terminated by '\n'
-    (@linea)
-    set 
-     rol = substr(@linea, 3, 15),
-     num_linea = convert(substr(@linea, 18, 4), decimal(4)),
-     cod_ah = substr(@linea, 22, 6),
-     factor_guia_terreno = convert(substr(@linea, 28, 4), decimal(4)) / 100.0,
-     factor_excepcion = convert(substr(@linea, 32, 3), decimal(4)) / 100.0,
-     cod_excepcion = substr(@linea, 35, 2)
-    '''
+    lines terminated by '\n' (
+        @linea
+    )
+    set id_param = {id_param},
+        rol = substr(@linea, 3, 15),
+        num_linea = convert(substr(@linea, 18, 4), decimal(4)),
+        cod_ah = substr(@linea, 22, 6),
+        factor_guia_terreno = convert(substr(@linea, 28, 4), decimal(4)) / 100.0,
+        factor_excepcion = convert(substr(@linea, 32, 3), decimal(4)) / 100.0,
+        cod_excepcion = substr(@linea, 35, 2)
+'''
 
-sql_insert_param = r'''
-    insert into av30_param_terreno.datos_terreno_linea (
-           id_param,
-           rol,
-           num_linea,
-           cod_ah,
-           cod_excepcion,
-           factor_excepcion,
-           factor_guia_terreno)
-    select %s,
-           coalesce(rcc.rol_cnp, d.rol),
-           d.num_linea,
-           d.cod_ah,
-           d.cod_excepcion,
-           d.factor_excepcion,
-           d.factor_guia_terreno
-      from av30_stage.datos_terreno_linea d
-      left join av30_general.rol_cambio_comuna rcc 
+sql_update_rol = r'''
+    update av30_param_terreno.datos_terreno_linea d
+      join av30_general.rol_cambio_comuna rcc 
             on rcc.rol_actual = d.rol
-    '''
+       set d.rol = rcc.rol_cnp
+     where d.id_param = %s
+'''
 
 def carga_datos_terreno_lineas():
     carga_param = carga_parametros.CargaParametros(
                                        'datos_terreno_linea',
                                        titulo_archivo='datos de terreno (líneas)', 
-                                       tabla_stage='av30_stage.datos_terreno_linea',
-                                       sql_insert_archivo=sql_insert_stage,
-                                       sql_insert_param=sql_insert_param,
+                                       sql_insert_archivo=sql_insert_archivo,
+                                       sql_post_insert_archivo=sql_update_rol,
     )
     result = carga_param.procesa()
     # result = (46, 47)

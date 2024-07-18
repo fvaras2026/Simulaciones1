@@ -2,43 +2,28 @@ import carga_parametros
 import reav_config
 from win_resultados import *
 
-sql_insert_stage = r'''
+sql_insert_archivo = r'''
     load data infile '{archivo}'
-    into table av30_stage.area_homogenea
+    into table av30_param_terreno.valor_terreno
     character set utf8
     fields terminated by ';' optionally enclosed by '"'
     lines terminated by '\n'
-    ignore 1 rows
-    (@cod_comuna,
-     cod_ah,
-     superficie_maxima,
-     valor
+    ignore 1 rows (
+        @cod_comuna,
+        cod_ah,
+        @superficie_maxima,
+        @valor
     )
-    set vers = 'V',
-        cod_comuna = lpad(@cod_comuna, 5, '0')
-    '''
-
-sql_insert_param = r'''
-    insert into av30_param_terreno.valor_terreno(
-           id_param,
-           cod_comuna,
-           cod_ah,
-           valor)
-    select %s,
-           cod_comuna,
-           cod_ah,
-           valor
-      from av30_stage.area_homogenea
-     where vers = 'V'
+    set id_param = {id_param},
+        cod_comuna = lpad(@cod_comuna, 5, '0'),
+        valor = nullif(trim(@valor), '')
     '''
 
 def carga_valores_terreno():
     carga_param = carga_parametros.CargaParametros(
                                        'valor_terreno',
                                        titulo_archivo='valores de terreno', 
-                                       tabla_stage='av30_stage.area_homogenea',
-                                       sql_insert_archivo=sql_insert_stage,
-                                       sql_insert_param=sql_insert_param,
+                                       sql_insert_archivo=sql_insert_archivo,
                                        moneda_montos=reav_config.moneda_valores_terreno,
     )
     result = carga_param.procesa()
