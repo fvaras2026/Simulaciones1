@@ -3,6 +3,7 @@ import tkinter as tk
 import bd_connection
 import carga_datos_terreno_lineas
 import carga_datos_terreno_predios
+import carga_valores_construccion
 import carga_valores_terreno
 import reav_config
 
@@ -37,11 +38,11 @@ if __name__ == '__main__':
     # menu parametros terreno
     param_datos_terreno_menu = tk.Menu(menubar, tearoff=False)
     param_datos_terreno_menu.add_command(
-        label='De predios',
+        label='De predios...',
         command=carga_datos_terreno_predios.carga_datos_terreno_predios
     )
     param_datos_terreno_menu.add_command(
-        label='De líneas',
+        label='De líneas...',
         command=carga_datos_terreno_lineas.carga_datos_terreno_lineas
     )
 
@@ -55,7 +56,7 @@ if __name__ == '__main__':
         label='Coeficiente de superficie'
     )
     param_terreno_menu.add_command(
-        label='Valores de terreno',
+        label='Valores de terreno...',
         command=carga_valores_terreno.carga_valores_terreno
     )
 
@@ -68,7 +69,8 @@ if __name__ == '__main__':
         label='Coeficiente de depreciación'
     )
     param_construccion_menu.add_command(
-        label='Valores de construcción'
+        label='Valores de construcción...',
+        command=carga_valores_construccion.carga_valores_construccion
     )
 
     # menu parametros predios

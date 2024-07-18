@@ -1,8 +1,8 @@
 import carga_parametros
 from win_resultados import *
 
-sql_insert_stage = '''
-    load data infile '{}' 
+sql_insert_stage = r'''
+    load data infile '{archivo}' 
     into table av30_stage.datos_terreno_predio
     character set utf8
     fields terminated by '|'
@@ -16,7 +16,7 @@ sql_insert_stage = '''
      cod_excepcion = substr(@linea, 30, 2)
     '''
 
-sql_insert_param = '''
+sql_insert_param = r'''
     insert into av30_param_terreno.datos_terreno_predio (
            id_param,
            rol,
@@ -40,7 +40,7 @@ def carga_datos_terreno_predios():
                                        'datos_terreno_predio',
                                        titulo_archivo='datos de terreno (predios)', 
                                        tabla_stage='av30_stage.datos_terreno_predio',
-                                       sql_insert_stage=sql_insert_stage,
+                                       sql_insert_archivo=sql_insert_stage,
                                        sql_insert_param=sql_insert_param,
     )
     result = carga_param.procesa()

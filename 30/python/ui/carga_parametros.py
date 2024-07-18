@@ -1,5 +1,6 @@
 import os
 import shutil
+import string
 import tempfile
 import tkinter as tk
 from tkinter import filedialog
@@ -12,13 +13,13 @@ class CargaParametros:
                  nombre_param,
                  titulo_archivo=None,
                  tabla_stage=None, 
-                 sql_insert_stage=None,
+                 sql_insert_archivo=None,
                  sql_insert_param=None,
                  moneda_montos=None) -> None:
         self._nombre_param = nombre_param
         self._titulo_archivo = titulo_archivo
         self._tabla_stage = tabla_stage
-        self._sql_insert_stage = sql_insert_stage
+        self._sql_insert_archivo = sql_insert_archivo
         self._sql_insert_param = sql_insert_param
         self._moneda_montos = moneda_montos
 
@@ -28,18 +29,18 @@ class CargaParametros:
 
         connection = bd_connection.get_connection()
         with connection.cursor() as cursor:
-            self.truncate_stage(cursor)
-            std_filepath = filepath.replace('\\', '/')
-            std_filepath = std_filepath.replace(reav_config.dir_servidor, 
-                                                reav_config.dir_servidor_vista_servidor)
-            self.insert_stage(cursor, std_filepath)
-            connection.commit()
-            os.remove(filepath)
-
             id_param_vigente = self.get_id_param_vigente(cursor)
             self.desactiva_param_vigente(cursor, id_param_vigente)
 
             id_param = self.insert_cabecera_param(cursor)
+
+            self.truncate_stage(cursor)
+            std_filepath = filepath.replace('\\', '/')
+            std_filepath = std_filepath.replace(reav_config.dir_servidor, 
+                                                reav_config.dir_servidor_vista_servidor)
+            self.insert_archivo(cursor, std_filepath, id_param)
+            os.remove(filepath)
+
             self.insert_param(cursor, id_param)
 
             connection.commit()
@@ -64,12 +65,20 @@ class CargaParametros:
         if self._tabla_stage:
             cursor.execute('truncate table ' + self._tabla_stage)
 
-    def insert_stage(self, cursor, filepath):
-        if self._sql_insert_stage:
-            cursor.execute(self._sql_insert_stage.format(filepath))
+    def insert_archivo(self, cursor, filepath, id_param):
+        if self._sql_insert_archivo:
+            sql = self._sql_insert_archivo
+            args = {'archivo': filepath}
+            if '{id_param}' in sql:
+                args['id_param'] = id_param
+            sql = string.Formatter().vformat(sql, None, args)
+            if '%s' in sql:
+                cursor.execute(sql, (id_param,))
+            else:
+                cursor.execute(sql)
 
     def get_id_param_vigente(self, cursor):
-        sql = '''
+        sql = r'''
               select max(id)
                 from av30_proceso.param_compuesto
                where nombre = %s
@@ -81,7 +90,7 @@ class CargaParametros:
 
     def insert_cabecera_param(self, cursor):
         # inserta cabecera de datos (av30_proceso.param_compuesto)
-        sql = '''
+        sql = r'''
                insert into av30_proceso.param_compuesto(
                     nombre, 
                     fecha_creacion,
@@ -108,7 +117,7 @@ class CargaParametros:
         return cursor.lastrowid
 
     def desactiva_param_vigente(self, cursor, id_param_vigente):
-        sql = '''
+        sql = r'''
                update av30_proceso.param_compuesto
                   set activo = 0
                 where nombre = %s
@@ -122,4 +131,13 @@ class CargaParametros:
 
     def insert_param(self, cursor, id_param):
         if self._sql_insert_param:
-            cursor.execute(self._sql_insert_param, (id_param,))
+            sql = self._sql_insert_param
+            args = {}
+            if '{id_param}' in sql:
+                args['id_param'] = id_param
+            if args:
+                sql = string.Formatter().vformat(sql, None, args)
+            if '%s' in sql:
+                cursor.execute(sql, (id_param,))
+            else:
+                cursor.execute(sql)
