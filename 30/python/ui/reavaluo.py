@@ -6,6 +6,7 @@ import carga_datos_terreno_predios
 import carga_factor_altura
 import carga_factor_superficie
 import carga_predios_sne
+import carga_ubicacion
 import carga_valores_construccion
 import carga_valores_terreno
 import reav_config
@@ -81,11 +82,12 @@ if __name__ == '__main__':
     # menu parametros predios
     param_predios_menu = tk.Menu(menubar, tearoff=False)
     param_predios_menu.add_command(
-        label='Predios SNE',
+        label='Predios SNE...',
         command=carga_predios_sne.carga_predios_sne
     )
     param_predios_menu.add_command(
-        label='Ubicación'
+        label='Ubicación...',
+        command=carga_ubicacion.carga_ubicacion
     )
 
     # menu simulaciones

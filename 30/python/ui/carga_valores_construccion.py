@@ -8,7 +8,8 @@ sql_insert_archivo = r'''
     character set utf8
     fields terminated by ';'
     lines terminated by '\n'
-    ignore 1 rows (
+    ignore 1 rows 
+    (
         @cod_clase,
         @calidad,
         @valor

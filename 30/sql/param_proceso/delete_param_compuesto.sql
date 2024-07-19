@@ -42,6 +42,9 @@ begin
     if l_nombre_param = 'sne' then
         delete from av30_param_predio.sne where id_param = p_id_proceso;    
     end if;
+    if l_nombre_param = 'ubicacion' then
+        delete from av30_param_predio.ubicacion where id_param = p_id_proceso;    
+    end if;
     if l_nombre_param = 'valor_construccion' then
         delete from av30_param_construccion.valor_construccion where id_param = p_id_proceso;    
     end if;

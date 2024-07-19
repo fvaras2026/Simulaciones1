@@ -6,7 +6,8 @@ sql_insert_stage = r'''
     into table av30_stage.datos_terreno_predio
     character set utf8
     fields terminated by '|'
-    lines terminated by '\n' (
+    lines terminated by '\n' 
+    (
         @linea
     )
     set rol                 = substr(@linea, 1, 15),
