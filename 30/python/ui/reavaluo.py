@@ -10,6 +10,7 @@ import carga_ubicacion
 import carga_valores_construccion
 import carga_valores_terreno
 import reav_config
+import win_procesa_simulacion
 
 root = None
 connection = None
@@ -96,7 +97,8 @@ if __name__ == '__main__':
         label='Simulaciones realizadas'
     )
     simulacion_menu.add_command(
-        label="Simular"
+        label="Simular...",
+        command=win_procesa_simulacion.win_procesa_simulacion
     )
 
     param_menu.add_cascade(menu=param_terreno_menu, label='De terreno')

@@ -6,7 +6,8 @@ sql_insert_archivo = r'''
     into table av30_param_predio.sne
     character set utf8
     fields terminated by '|'
-    lines terminated by '\n' (
+    lines terminated by '\n' 
+    (
         rol
     )
     set id_param = {id_param}
