@@ -315,16 +315,6 @@ create table av30_stage.linea_sim (
     primary key (rol, tipo, num_linea)
 );
 
-create table av30_stage.area_homogenea (
-    vers varchar(1) not null, -- 'V' vigente, 'A' actualizacion, ...
-    cod_comuna varchar(5) not null,
-    cod_ah varchar(6) not null,
-    valor decimal(15,4) not null,
-    superficie_minima decimal(12,2),
-    superficie_maxima decimal(12,2),
-    primary key (vers, cod_comuna, cod_ah)
-);
-
 create table av30_stage.datos_terreno_predio (
     rol varchar(15) not null,
     cod_ah varchar(6),
@@ -332,16 +322,6 @@ create table av30_stage.datos_terreno_predio (
     factor_excepcion decimal(4,2),
     factor_guia_terreno decimal(4,2),
     primary key (rol)
-);
-
-create table av30_stage.datos_terreno_linea (
-    rol varchar(15) not null,
-    num_linea decimal(4,0) not null,
-    cod_ah varchar(6),
-    cod_excepcion varchar(5),
-    factor_excepcion decimal(4,2),
-    factor_guia_terreno decimal(4,2),
-    primary key (rol, num_linea)
 );
 
 create table av30_stage.valor_suelo (
