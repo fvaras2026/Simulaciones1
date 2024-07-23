@@ -2,6 +2,7 @@ from tkinter import ttk
 import tkinter as tk
 
 import bd_connection
+import data
 import reav_config
 
 def crea_treeview(parent, columns, data):
@@ -21,7 +22,7 @@ def crea_treeview(parent, columns, data):
 def win_resultados(titulo, result, tabla_param, nombre_param):
     if not result: return
 
-    win = tk.Toplevel()
+    win = tk.Toplevel(data.root)
     win.geometry(reav_config.geometry)
     win.title(titulo)
 

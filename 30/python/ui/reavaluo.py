@@ -1,6 +1,5 @@
 import tkinter as tk
 
-import bd_connection
 import carga_datos_terreno_lineas
 import carga_datos_terreno_predios
 import carga_factor_altura
@@ -9,25 +8,19 @@ import carga_predios_sne
 import carga_ubicacion
 import carga_valores_construccion
 import carga_valores_terreno
+import data
 import reav_config
 import win_procesa_simulacion
 
-root = None
-connection = None
-
 def close_app():
-    if connection:
-        connection.close()
-    if root:
-        root.destroy()
+    if data.root:
+        data.root.destroy()
 
 if __name__ == '__main__':
-    connection = bd_connection.get_connection()
-
-    root = tk.Tk()
-    root.protocol('WM_DELETE_WINDOW', close_app)    
-    root.title('Simulación reavalúo')
-    root.geometry(reav_config.geometry)
+    data.root = tk.Tk()
+    data.root.protocol('WM_DELETE_WINDOW', close_app)    
+    data.root.title('Simulación reavalúo')
+    data.root.geometry(reav_config.geometry)
 
     menubar = tk.Menu()
 
@@ -108,5 +101,5 @@ if __name__ == '__main__':
     menubar.add_cascade(menu=catastro_menu, label='Catastro')
     menubar.add_cascade(menu=param_menu, label='Parámetros')
     menubar.add_cascade(menu=simulacion_menu, label='Simulación')
-    root.config(menu=menubar)
-    root.mainloop()
+    data.root.config(menu=menubar)
+    data.root.mainloop()

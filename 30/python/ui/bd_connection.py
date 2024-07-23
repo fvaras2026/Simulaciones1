@@ -17,3 +17,8 @@ def get_connection():
                                              host=host,
                                              database=database)
     return connection
+
+def close_connection():
+    global connection
+    if connection:
+        connection.close()
