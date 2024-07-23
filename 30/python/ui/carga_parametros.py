@@ -1,16 +1,15 @@
 import os
-import shutil
 import string
 import tempfile
-import tkinter as tk
 from tkinter import filedialog
 
 import bd_connection
+import fileutils
 import reav_config
 
 class CargaParametros:
     def __init__(self, 
-                 nombre_param,
+                 nombre_param=None,
                  titulo_archivo=None,
                  tabla_stage=None, 
                  sql_insert_archivo=None,
@@ -25,14 +24,34 @@ class CargaParametros:
 
     def procesa(self):
         filepath = self.selecciona_archivo()
-        if not filepath: return
+        if filepath:
+            self.procesa_archivo(filepath)
 
+    def selecciona_archivo(self):
+        title = 'Seleccione archivo'
+        if self._titulo_archivo:
+            title += ' - ' + self._titulo_archivo
+        return filedialog.askopenfilename(
+                            title=title,
+                            filetypes=[('Todos los archivos', '*.*')])
+
+    def procesa_archivo(self, filepath):
+        self.procesa_archivo_servidor(self.crea_copia_servidor(filepath))
+
+    def crea_copia_servidor(self, filepath):
+        fp = tempfile.NamedTemporaryFile(dir=reav_config.dir_servidor, suffix='.txt')
+        fp.close()
+        fileutils.filecopy(filepath, fp.name, replace=lambda l : l.replace('\\', '/'))
+        return fp.name
+
+    def procesa_archivo_servidor(self, filepath):
         connection = bd_connection.get_connection()
         with connection.cursor() as cursor:
-            id_param_vigente = self.get_id_param_vigente(cursor)
-            self.desactiva_param_vigente(cursor, id_param_vigente)
-
-            id_param = self.insert_cabecera_param(cursor)
+            id_param = None
+            if self._nombre_param:
+                id_param_vigente = self.get_id_param_vigente(cursor)
+                self.desactiva_param_vigente(cursor, id_param_vigente)
+                id_param = self.insert_cabecera_param(cursor)
 
             self.truncate_stage(cursor)
             std_filepath = filepath.replace('\\', '/')
@@ -48,22 +67,9 @@ class CargaParametros:
             self.post_insert_archivo(cursor, id_param)
 
             connection.commit()
-            return (id_param_vigente, id_param)
 
-    def selecciona_archivo(self):
-        title = 'Seleccione archivo'
-        if self._titulo_archivo:
-            title += ' - ' + self._titulo_archivo
-        file_path = filedialog.askopenfilename(
-                      title=title,
-                      filetypes=[('Todos los archivos', '*.*')])
-        if not file_path:
-            return
-        
-        fp = tempfile.NamedTemporaryFile(dir=reav_config.dir_servidor, suffix='.txt')
-        fp.close()
-        shutil.copy(file_path, fp.name, follow_symlinks=True)
-        return fp.name
+            if self._nombre_param:
+                return (id_param_vigente, id_param)
 
     def truncate_stage(self, cursor):
         if self._tabla_stage:

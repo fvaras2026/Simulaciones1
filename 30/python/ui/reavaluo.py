@@ -1,5 +1,6 @@
 import tkinter as tk
 
+import carga_catastro
 import carga_datos_terreno_lineas
 import carga_datos_terreno_predios
 import carga_factor_altura
@@ -27,7 +28,8 @@ if __name__ == '__main__':
     # menu catastro
     catastro_menu = tk.Menu(menubar, tearoff=False)
     catastro_menu.add_command(
-        label='Registrar catastro'
+        label='Registrar catastro...',
+        command=carga_catastro.carga_catastro
     )
 
     # menu parametros
