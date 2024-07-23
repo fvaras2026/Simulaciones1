@@ -1,4 +1,5 @@
 import tkinter as tk
+from tkinter import messagebox
 from tkinter import ttk
 
 import data
@@ -14,23 +15,27 @@ class Simulacion(tk.Frame):
         self._content = ttk.Frame(self.master, borderwidth=10)
         # param = ttk.Frame(self._content, borderwidth=5, relief="ridge", width=200, height=100)
 
-        self._calcula_monto_exencion = tk.BooleanVar(value=True)
-        # self._factor_terreno = tk.DoubleVar(value=1.0)
-        self._factor_terreno = ttk.Entry(self._content)
+        self._factor_terreno           = tk.DoubleVar( value=1.0)
+        self._factor_construccion      = tk.DoubleVar( value=1.0)
+        self._calcula_monto_exencion   = tk.BooleanVar(value=True)
+        self._monto_exencion           = tk.IntVar()
+        self._exencion_plenos_derechos = tk.IntVar(    value=246_304)
+        self._tasa                     = tk.DoubleVar( value=1.23)
+        self._cuota_base_minima        = tk.IntVar(    value=17_658)
+        self._descripcion_simulacion   = tk.StringVar()
 
         self._content.grid(sticky='w', column=0, row=0)
         self._param_row = 0
 
-        self.add_param('Factor valores terreno', self._factor_terreno)
-                       # ttk.Entry(self._content, variable=self._factor_terreno))
-        self.add_param('Factor valores construcción',          '1.0')
+        self.add_param('Factor valores terreno',               self._factor_terreno,           justify=tk.RIGHT)
+        self.add_param('Factor valores construcción',          self._factor_construccion,      justify=tk.RIGHT)
         self.add_param('Calcula monto de exención',
                        ttk.Checkbutton(self._content, variable=self._calcula_monto_exencion, onvalue=True))
-        self.add_param('Monto de exención',                    '')
-        self.add_param('Monto de exención de plenos derechos', '')
-        self.add_param('Tasa',                                 '')
-        self.add_param('Cuota base mínima',                    '')
-        self.add_param('Descripción simulación',               '')
+        self.add_param('Monto de exención',                    self._monto_exencion,           justify=tk.RIGHT)
+        self.add_param('Monto de exención de plenos derechos', self._exencion_plenos_derechos, justify=tk.RIGHT)
+        self.add_param('Tasa',                                 self._tasa,                     justify=tk.RIGHT)
+        self.add_param('Cuota base mínima',                    self._cuota_base_minima,        justify=tk.RIGHT)
+        self.add_param('Descripción simulación',               self._descripcion_simulacion)
         self.add_param('')
 
         self._param_row += 2
@@ -42,13 +47,17 @@ class Simulacion(tk.Frame):
 
         # self.add_param(b)
 
-    def add_param(self, l, o=None):
+    def add_param(self, l, o=None, justify=tk.LEFT):
         if isinstance(l, str):
             l = ttk.Label(self._content, text=l+'  ', anchor='e')
         l.grid(row=self._param_row, column=0, sticky='we')
 
         if isinstance(o, str):
-            o = ttk.Entry(self._content)
+            e = ttk.Entry(self._content, justify=justify)
+            e.insert(0, o)
+            o = e
+        elif isinstance(o, tk.Variable):
+            o = ttk.Entry(self._content, textvariable=o, justify=justify)
         if o:
             o.grid(row=self._param_row, column=1, sticky='w')
 
@@ -59,9 +68,18 @@ class Simulacion(tk.Frame):
         b.grid(row=row, column=column)
 
     def simular(self):
-        print('simulando...')
-        print('factor terreno:', self._factor_terreno.get())
-        print('calcula monto exención:', self._calcula_monto_exencion.get())
+        try:
+            print('simulando...')
+            print('- factor terreno:',           self._factor_terreno.get())
+            print('- factor construcción:',      self._factor_construccion.get())
+            print('- calcula monto exención:',   self._calcula_monto_exencion.get())
+            print('- monto exención:',           self._monto_exencion.get())
+            print('- exención plenos derechos:', self._exencion_plenos_derechos.get())
+            print('- tasa:',                     self._tasa.get())
+            print('- cuota base mínima:',        self._cuota_base_minima.get())
+            print('- descripción simulación:',   self._descripcion_simulacion.get())
+        except Exception as e:
+            messagebox.showerror("Error en parámetros de simulación", e, parent=self) 
 
 
 def win_procesa_simulacion():
