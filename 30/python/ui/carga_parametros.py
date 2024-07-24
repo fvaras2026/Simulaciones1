@@ -4,6 +4,7 @@ import tempfile
 from tkinter import filedialog
 
 import bd_connection
+import busy_cursor
 import fileutils
 import reav_config
 
@@ -36,7 +37,8 @@ class CargaParametros:
                             filetypes=[('Todos los archivos', '*.*')])
 
     def procesa_archivo(self, filepath):
-        self.procesa_archivo_servidor(self.crea_copia_servidor(filepath))
+        with busy_cursor.BusyCursor():
+            self.procesa_archivo_servidor(self.crea_copia_servidor(filepath))
 
     def crea_copia_servidor(self, filepath):
         fp = tempfile.NamedTemporaryFile(dir=reav_config.dir_servidor, suffix='.txt')
@@ -151,3 +153,7 @@ class CargaParametros:
                 cursor.execute(sql, (id_param,))
             else:
                 cursor.execute(sql)
+
+def carga_archivo(carpeta, archivo, tabla_stage, sql):
+    carga_param = CargaParametros(tabla_stage=tabla_stage, sql_insert_archivo=sql)
+    carga_param.procesa_archivo(os.sep.join([carpeta, archivo]))
