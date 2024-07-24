@@ -17,9 +17,9 @@ ignore 1 rows
     @sobret_0275_sem,
     @aseo_sem
 )
-set neta_sem = nullif(@neta_sem, ''),
-    adicional_sem = nullif(@adicional_sem, ''),
-    sobretasa_sem = nullif(@sobretasa_sem, ''),
-    sobret_0275_sem = nullif(@sobret_0275_sem, ''),
-    aseo_sem = nullif(@aseo_sem, '')
+set neta_sem = nullif(@neta_sem, 0),
+    adicional_sem = nullif(@adicional_sem, 0),
+    sobretasa_sem = nullif(@sobretasa_sem, 0),
+    sobret_0275_sem = nullif(@sobret_0275_sem, 0),
+    aseo_sem = nullif(@aseo_sem, 0)
 ;
