@@ -1,5 +1,3 @@
-import os
-
 import carga_parametros
 
 sql_insert_stage_predio_eac = r'''
