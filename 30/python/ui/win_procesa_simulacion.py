@@ -2,6 +2,8 @@ import tkinter as tk
 from tkinter import messagebox
 from tkinter import ttk
 
+import bd_connection
+import busy_cursor
 import data
 import reav_config
 
@@ -68,6 +70,7 @@ class Simulacion(tk.Frame):
         b.grid(row=row, column=column)
 
     def simular(self):
+        '''
         try:
             print('simulando...')
             print('- factor terreno:',           self._factor_terreno.get())
@@ -80,6 +83,18 @@ class Simulacion(tk.Frame):
             print('- descripción simulación:',   self._descripcion_simulacion.get())
         except Exception as e:
             messagebox.showerror("Error en parámetros de simulación", e, parent=self) 
+        '''
+
+        # sim 0
+        connection = bd_connection.get_connection()
+        with (connection.cursor() as cursor, busy_cursor.BusyCursor()):
+            cursor.callproc('avaluo30.simula',      # procedimiento
+                            ('SNE 2025 sim 0',      # nombre parametros
+                             1.23,                  # tasa
+                             'SNE 2025, sim 0',     # descripcion simulacion
+                            )
+            ) 
+
 
 
 def win_procesa_simulacion():
