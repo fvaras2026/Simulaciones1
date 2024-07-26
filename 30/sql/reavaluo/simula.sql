@@ -275,6 +275,21 @@ begin
        and id_avaluo = -1;
 
     call avaluo30.procesa_simulacion(p_id_proceso);
+
+    -- set simulacion 0 si corresponde
+    update av30_proceso.proceso s
+      join av30_proceso.param_proceso pp
+            on pp.id = s.id_param_proceso
+           and pp.es_simulacion0 = 1
+      left join av30_proceso.proceso s0 
+            on s0.tipo = 'simulacion'
+           and s0.eac = s.eac
+           and s0.simulacion = 0
+       set s.simulacion = 0,
+           s.es_simulacion0 = 1
+     where s.id = p_id_proceso
+       and s0.id is null;
+    commit;
 end;
 //
 
