@@ -4,6 +4,7 @@ delimiter ;
 drop procedure if exists avaluo30.calcula_factor_depreciacion;
 drop procedure if exists avaluo30.calcula_factor_depreciacion_pais;
 drop function if exists avaluo30.factor_depreciacion;
+drop function if exists avaluo30.factor_depreciacion_ano;
 
 delimiter //
 
@@ -22,10 +23,12 @@ begin
       order by 1;
     declare continue handler for not found set l_done = true;
 
-    select ano_depreciacion
+    select pp.ano_depreciacion
       into l_ano_depreciacion
-      from av30_proceso.proceso
-     where id = p_id_proceso;
+      from av30_proceso.proceso s
+      join av30_proceso.param_proceso pp
+            on pp.id = s.id_param_proceso
+     where s.id = p_id_proceso;
 
     open l_cur_comuna;
     read_loop: 
@@ -142,7 +145,7 @@ begin
            lin.num_linea,
            'DEPRE',
            1 - least(fdp.max_depreciacion / 100, 
-                     (coalesce(p_ano_depreciacion, e.ano) - coalesce(lic.ano_construccion, 0)) * fdp.depreciacion / 100
+                     (coalesce(p_ano_depreciacion, e.ano) - lic.ano_construccion) * fdp.depreciacion / 100
                     )
       from av30_proceso.proceso s
       join av30_proceso.eac e
@@ -155,20 +158,17 @@ begin
            and lic.rol = lin.rol
            and lic.tipo = lin.tipo
            and lic.num_linea = lin.num_linea
-           and lic.ano_construccion < e.ano
-           -- and lin.ano_construccion > 0
+           and lic.ano_construccion < coalesce(p_ano_depreciacion, e.ano)
+           and lic.ano_construccion > 0
            -- clases P y W (piscinas y pavimento) no se deprecian, segun anexo 3
            and lic.cod_clase not in ('P', 'W')
       join av30_catastro.predio pre
             on pre.id_catastro = s.id_catastro
            and pre.rol = lin.rol
            and pre.cod_comuna = p_cod_comuna 
-      /*
-      join av30_param_construccion.clase cla
-            on cla.id_proceso = s.id
-           and cla.cod_clase = lic.cod_clase
+      join av30_param_construccion.clase_construccion cla
+            on cla.cod_clase = lic.cod_clase
            and not cla.descripcion like 'FALT%'
-      */
       join av30_param_construccion.factor_depreciacion fdp
             on fdp.id_param = s.id_param_factor_depreciacion
            and fdp.cod_clase = lic.cod_clase
@@ -185,17 +185,43 @@ function avaluo30.factor_depreciacion(
     p_id_proceso int,
     p_rol varchar(15),
     p_num_linea int
-) returns decimal(5,2) deterministic
+) returns decimal(5,3) deterministic
 begin
-    declare l_factor decimal(5,2);
+    declare l_factor decimal(5,3);
+    declare l_ano_depreciacion int;
+
+    select coalesce(pp.ano_depreciacion, e.ano_depreciacion)
+      into l_ano_depreciacion
+      from av30_proceso.proceso s
+      join av30_proceso.param_proceso pp
+            on pp.id = s.id_param_proceso
+      join av30_proceso.eac e
+            on e.eac = s.eac
+     where s.id = p_id_proceso;
+
+    l_factor := avaluo30.factor_depreciacion_ano(p_id_proceso, p_rol, p_num_linea, l_ano_depreciacion);
+    return l_factor;
+end;
+//
+
+create 
+-- definer = jnavarro 
+function avaluo30.factor_depreciacion_ano(
+    p_id_proceso int,
+    p_rol varchar(15),
+    p_num_linea int,
+    p_ano_depreciacion int
+) returns decimal(5,3) deterministic
+begin
+    declare l_factor decimal(5,3);
 
     select 1 - least(fdp.max_depreciacion / 100, 
-                     (coalesce(s.ano_depreciacion, e.ano) - coalesce(lic.ano_construccion, 0)) * fdp.depreciacion / 100
+                     (p_ano_depreciacion - coalesce(lic.ano_construccion, 0)) * fdp.depreciacion / 100
                     )
       into l_factor
       from av30_proceso.proceso s
-      join av30_proceso.eac e
-            on e.eac = s.eac
+      join av30_proceso.param_proceso pp
+            on pp.id = s.id_param_proceso
       join av30_simulacion.linea lin
             on lin.id_proceso = s.id
            and lin.rol = p_rol
@@ -206,19 +232,14 @@ begin
            and lic.rol = lin.rol
            and lic.tipo = lin.tipo
            and lic.num_linea = lin.num_linea
-           and lic.ano_construccion < e.ano
+           and lic.ano_construccion < p_ano_depreciacion
+           and lic.ano_construccion > 0
            -- and lin.ano_construccion > 0
            -- clases P y W (piscinas y pavimento) no se deprecian, segun anexo 3
            and lic.cod_clase not in ('P', 'W')
       join av30_catastro.predio pre
             on pre.id_catastro = s.id_catastro
            and pre.rol = lin.rol
-      /*
-      join av30_param_construccion.clase cla
-            on cla.id_proceso = s.id
-           and cla.cod_clase = lic.cod_clase
-           and not cla.descripcion like 'FALT%'
-      */
       -- TODO: clase_construccion deberia ser parametro con estructura de otros parametros,
       --       puede cambiar de una simulacion a otra, hacer el cambio cuando se requiera
       join av30_param_construccion.clase_construccion cla
@@ -232,6 +253,5 @@ begin
     return l_factor;
 end;
 //
-
 
 delimiter ;
