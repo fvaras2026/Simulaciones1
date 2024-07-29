@@ -1,5 +1,170 @@
 -- 24/07/2024
 
+create table avaluo30.dif as
+select l.rol,
+       l.tipo as tipo_linea,
+       l.num_linea,
+       'coef depreciacion' diferencia
+  from av30_proceso.proceso s
+  join av30_catastro.linea l 
+        on l.id_catastro = s.id_catastro 
+       and l.tipo_construccion = 1
+  join av30_simulacion.linea_construccion lc
+        on lc.id_proceso = s.id_avaluo 
+       and lc.rol = l.rol 
+       and lc.num_linea = l.num_linea 
+       and coalesce(lc.factor_depreciacion, 1) <> coalesce(l.factor_depreciacion, 1)
+ where s.eac = '18' 
+   and s.simulacion = 0;
+
+alter table avaluo30.dif modify diferencia varchar(100);
+alter table avaluo30.dif add omitir decimal(1);
+
+insert into avaluo30.dif(
+       rol,
+       tipo_linea,
+       num_linea,
+       diferencia
+)
+select l.rol,
+       l.tipo,
+       l.num_linea,
+       'coef excepcion'
+  from av30_proceso.proceso s
+  join av30_catastro.linea l 
+        on l.id_catastro = s.id_catastro 
+       and l.tipo_terreno = 1
+  join av30_simulacion.linea_terreno lt
+        on lt.id_proceso = s.id_avaluo 
+       and lt.rol = l.rol 
+       and lt.num_linea = l.num_linea 
+       and coalesce(lt.factor_excepcion, 1) <> coalesce(l.factor_excepcion, 1)
+ where s.eac = '18' 
+   and s.simulacion = 0;
+
+insert into avaluo30.dif(
+       rol,
+       tipo_linea,
+       num_linea,
+       diferencia
+)
+select l.rol,
+       l.tipo,
+       l.num_linea,
+       'coef altura'
+  from av30_proceso.proceso s
+  join av30_catastro.linea l 
+        on l.id_catastro = s.id_catastro 
+       and l.tipo_terreno = 1
+  join av30_simulacion.linea_terreno lt
+        on lt.id_proceso = s.id_avaluo 
+       and lt.rol = l.rol 
+       and lt.num_linea = l.num_linea 
+       and coalesce(lt.factor_altura, 1) <> coalesce(l.factor_altura, 1)
+ where s.eac = '18' 
+   and s.simulacion = 0;
+
+insert into avaluo30.dif(
+       rol,
+       tipo_linea,
+       num_linea,
+       diferencia
+)
+select l.rol,
+       l.tipo,
+       l.num_linea,
+       'coef frente fondo'
+  from av30_proceso.proceso s
+  join av30_catastro.linea l 
+        on l.id_catastro = s.id_catastro 
+       and l.tipo_terreno = 1
+  join av30_simulacion.linea_terreno lt
+        on lt.id_proceso = s.id_avaluo 
+       and lt.rol = l.rol 
+       and lt.num_linea = l.num_linea 
+       and coalesce(lt.factor_frente_fondo, 1) <> coalesce(l.factor_frente_fondo, 1)
+ where s.eac = '18' 
+   and s.simulacion = 0;
+
+insert into avaluo30.dif(
+       rol,
+       tipo_linea,
+       num_linea,
+       diferencia
+)
+select l.rol,
+       l.tipo,
+       l.num_linea,
+       'coef superficie'
+  from av30_proceso.proceso s
+  join av30_catastro.linea l 
+        on l.id_catastro = s.id_catastro 
+       and l.tipo_terreno = 1
+  join av30_simulacion.linea_terreno lt
+        on lt.id_proceso = s.id_avaluo 
+       and lt.rol = l.rol 
+       and lt.num_linea = l.num_linea 
+       and coalesce(lt.factor_superficie, 1) <> coalesce(l.factor_superficie, 1)
+ where s.eac = '18' 
+   and s.simulacion = 0;
+
+-- revision
+select diferencia,
+       tipo_linea,
+       omitir,
+       count(*)
+  from avaluo30.dif d 
+ group by 1, 2, 3
+ order by 1, 2, 3;
+
+update avaluo30.dif d
+  join av30_proceso.proceso s
+        on s.eac = '18' 
+       and s.simulacion = 0
+  join av30_catastro.linea l 
+        on l.id_catastro = s.id_catastro 
+       and l.rol = d.rol
+       and l.tipo_construccion = 1
+       and l.num_linea = d.num_linea 
+       and l.factor_altura = 0
+  join av30_simulacion.linea_terreno lt
+        on lt.id_proceso = s.id_avaluo 
+       and lt.rol = l.rol 
+       and lt.num_linea = l.num_linea 
+       and lt.factor_altura = 1
+   set omitir = 1   
+ where d.diferencia = 'coef altura';
+
+alter table avaluo30.dif 
+    add column avaluo_catastro decimal(20,0),
+    add column avaluo_simulacion decimal(20,0);
+
+insert into avaluo30.dif(
+       rol,
+       tipo_linea,
+       num_linea,
+       avaluo_catastro,
+       avaluo_simulacion,
+       diferencia)
+select l.rol,
+       l.tipo,
+       l.num_linea,
+       l.avaluo,
+       a.avaluo,
+       'avaluo linea'
+  from av30_proceso.proceso s
+  join av30_catastro.linea l
+        on l.id_catastro = s.id_catastro 
+  join av30_simulacion.linea_avaluo a
+        on a.id_proceso = s.id_avaluo 
+       and a.rol = l.rol 
+       and a.tipo = l.tipo 
+       and a.num_linea = l.num_linea 
+       and a.avaluo <> l.avaluo 
+ where s.eac = '18' 
+   and s.simulacion = 0;
+
+/*
 -- comparacion con simulacion anterior, no tiene sentido!
 create table avaluo30.dif as
 select a.rol,
@@ -103,3 +268,4 @@ select l.rol,
  where s0.eac = '18' 
    and s0.simulacion = 0
  limit 100;
+*/

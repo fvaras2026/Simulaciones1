@@ -2761,20 +2761,3 @@ select a.rol,
         on e0.id_proceso = a0.id_proceso
        and e0.rol = a.rol 
  where a.id_proceso = 374;
-
--- 24/07/2024
-
-create table avaluo30.dif as
-select a.rol,
-       'dif en avaluo_lineas_construccion' diferencia
-  from av30_proceso.proceso s
-  join av30_proceso.proceso s0
-        on s0.eac = '18' and s0.simulacion = 0
-  join av30_simulacion.predio_avaluo a
-        on a.id_proceso = s.id_avaluo 
-  join av30_simulacion.predio_avaluo a0
-        on a0.id_proceso = s0.id_avaluo 
-       and a0.rol = a.rol
-       and a0.avaluo <> a.avaluo
-       and coalesce(a0.avaluo_lineas_construccion, 0) <> coalesce(a.avaluo_lineas_construccion, 0)
- where s.eac = '17' and s.es_final = 1;
