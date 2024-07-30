@@ -59,7 +59,7 @@ begin
                 else fal_aho.factor
            end factor_ah,
            case when coalesce(pp.usa_datos_catastro, s.usa_datos_catastro) = 1 
-                then l.factor_excepcion
+                then case when l.factor_excepcion = 0 then 1 else l.factor_excepcion end
                 else coalesce(dlt_lin.factor_excepcion, dlt_pre.factor_excepcion)
            end factor_excepcion,
            case when coalesce(pp.usa_datos_catastro, s.usa_datos_catastro) = 1 
