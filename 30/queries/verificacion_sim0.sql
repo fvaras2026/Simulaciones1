@@ -108,6 +108,28 @@ select l.rol,
  where s.eac = '18' 
    and s.simulacion = 0;
 
+insert into avaluo30.dif(
+       rol,
+       tipo_linea,
+       num_linea,
+       diferencia
+)
+select l.rol,
+       l.tipo,
+       l.num_linea,
+       'coef corrector terreno'
+  from av30_proceso.proceso s
+  join av30_catastro.linea l 
+        on l.id_catastro = s.id_catastro 
+       and l.tipo_terreno = 1
+  join av30_simulacion.linea_terreno lt
+        on lt.id_proceso = s.id_avaluo 
+       and lt.rol = l.rol 
+       and lt.num_linea = l.num_linea 
+       and coalesce(lt.factor_corrector_terreno, 1) <> coalesce(l.factor_corrector_terreno, 1)
+ where s.eac = '18' 
+   and s.simulacion = 0;
+
 -- revision
 select diferencia,
        tipo_linea,
@@ -117,27 +139,43 @@ select diferencia,
  group by 1, 2, 3
  order by 1, 2, 3;
 
-update avaluo30.dif d
+-- diferencias en corrector terreno no causadas por frente fondo, superficie
+select d.rol,
+       d.num_linea,
+       l.factor_altura,
+       l.factor_excepcion,
+       lt.factor_excepcion,
+       l.factor_corrector_terreno,
+       lt.factor_corrector_terreno 
+  from avaluo30.dif d
   join av30_proceso.proceso s
         on s.eac = '18' 
        and s.simulacion = 0
   join av30_catastro.linea l 
-        on l.id_catastro = s.id_catastro 
-       and l.rol = d.rol
-       and l.tipo_construccion = 1
+        on l.id_catastro = s.id_catastro
+       and l.rol = d.rol 
+       and l.tipo_terreno = 1
        and l.num_linea = d.num_linea 
-       and l.factor_altura = 0
   join av30_simulacion.linea_terreno lt
         on lt.id_proceso = s.id_avaluo 
        and lt.rol = l.rol 
        and lt.num_linea = l.num_linea 
-       and lt.factor_altura = 1
-   set omitir = 1   
- where d.diferencia = 'coef altura';
+  left join avaluo30.dif dff
+        on dff.rol = d.rol
+       and dff.diferencia = 'coef frente fondo' 
+  left join avaluo30.dif ds
+        on ds.rol = d.rol
+       and ds.diferencia = 'coef superficie' 
+ where d.diferencia = 'coef corrector terreno'
+   and dff.rol is null
+   and ds.rol is null;
 
 alter table avaluo30.dif 
     add column avaluo_catastro decimal(20,0),
-    add column avaluo_simulacion decimal(20,0);
+    add column avaluo_simulacion decimal(20,0),
+    add comentario varchar(100);
+
+alter table avaluo30.dif add index idx_dif_rol(rol);
 
 insert into avaluo30.dif(
        rol,
@@ -163,6 +201,28 @@ select l.rol,
        and a.avaluo <> l.avaluo 
  where s.eac = '18' 
    and s.simulacion = 0;
+
+update dif d
+  join dif dd
+        on dd.diferencia = 'coef depreciacion'
+       and dd.rol = d.rol
+       and dd.tipo_linea = 'CO'
+       and dd.num_linea = d.num_linea
+   set d.omitir = 1,
+       d.comentario = 'dif coef depreciacion'
+ where d.diferencia = 'avaluo linea'
+   and d.tipo_linea = 'CO';
+
+update dif d
+  join dif dd
+        on dd.diferencia = 'coef corrector terreno'
+       and dd.rol = d.rol
+       and dd.tipo_linea = 'TN'
+       and dd.num_linea = d.num_linea
+   set d.omitir = 1,
+       d.comentario = 'dif coef corrector terreno'
+ where d.diferencia = 'avaluo linea'
+   and d.tipo_linea = 'TN';
 
 /*
 -- comparacion con simulacion anterior, no tiene sentido!
