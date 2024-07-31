@@ -54,7 +54,7 @@ begin
                else s.calcula_contribuciones
            end,
            case when pp.id is not null 
-               then pp.ano_depreciacion
+               then pp.ano_proceso
                else s.ano_depreciacion
            end
       into l_procesa_suelo,

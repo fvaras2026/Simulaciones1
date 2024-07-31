@@ -87,7 +87,7 @@ create table av30_proceso.param_proceso (
     factor_terreno decimal(5,2) not null default 1,
     factor_construccion decimal(5,2) not null default 1,
 
-    ano_depreciacion decimal(4,0),
+    ano_proceso decimal(4,0),
 
     moneda_simulacion decimal(5,0) not null,      -- semestre de la moneda a utilizar: 20231, ...
     

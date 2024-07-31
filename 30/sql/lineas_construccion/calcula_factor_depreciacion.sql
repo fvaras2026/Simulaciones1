@@ -23,7 +23,7 @@ begin
       order by 1;
     declare continue handler for not found set l_done = true;
 
-    select pp.ano_depreciacion
+    select pp.ano_proceso
       into l_ano_depreciacion
       from av30_proceso.proceso s
       join av30_proceso.param_proceso pp
@@ -190,7 +190,7 @@ begin
     declare l_factor decimal(5,3);
     declare l_ano_depreciacion int;
 
-    select coalesce(pp.ano_depreciacion, e.ano_depreciacion)
+    select coalesce(pp.ano_proceso, e.ano_depreciacion)
       into l_ano_depreciacion
       from av30_proceso.proceso s
       join av30_proceso.param_proceso pp

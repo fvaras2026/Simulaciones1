@@ -37,7 +37,7 @@ create trigger av30_proceso.before_param_proceso_update before update on av30_pr
            and old.es_simulacion0 <=> new.es_simulacion0
            and old.factor_terreno <=> new.factor_terreno
            and old.factor_construccion <=> new.factor_construccion
-           and old.ano_depreciacion <=> new.ano_depreciacion
+           and old.ano_proceso <=> new.ano_proceso
            and old.moneda_simulacion <=> new.moneda_simulacion
            and old.beneficio_casa_patronal <=> new.beneficio_casa_patronal
            and old.moneda_beneficio_casa_patronal <=> new.moneda_beneficio_casa_patronal

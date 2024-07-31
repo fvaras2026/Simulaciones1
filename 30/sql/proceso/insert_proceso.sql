@@ -51,7 +51,7 @@ begin
            calcula_montos_exencion,
            calcula_contribuciones,
            -- calcula_cuota_comparacion,
-           ano_depreciacion
+           ano_proceso
     )
     select 
            eac,
@@ -81,7 +81,7 @@ begin
            calcula_montos_exencion,
            calcula_contribuciones,
            -- calcula_cuota_comparacion,
-           ano_depreciacion
+           ano_proceso
       from av30_proceso.proceso
      where id = case when p_tipo = 'test' then p_id_catastro else p_id_proceso_base end;
 

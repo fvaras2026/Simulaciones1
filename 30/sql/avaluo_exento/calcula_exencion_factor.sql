@@ -65,6 +65,8 @@ begin
            pe.ano_exencion,
            ex.factor
       from av30_proceso.proceso s
+      join av30_proceso.param_proceso pp 
+            on pp.id = s.id_param_proceso 
       join av30_proceso.eac e
             on e.eac = s.eac
       join av30_catastro.predio p0
@@ -78,7 +80,7 @@ begin
            and pe.rol = p0.rol
       join av30_general.exencion ex
             on ex.codigo = pe.cod_exencion
-           and (pe.ano_exencion is null or pe.ano_exencion >= e.ano) -- descarta exenciones vencidas
+           and (pe.ano_exencion is null or pe.ano_exencion >= coalesce(pp.ano_proceso, e.ano)) -- descarta exenciones vencidas
            and (ex.exencion_dfl2 = 0 or p0.cod_destino = 'H')        -- descarta exenciones dfl2 para predios no habitacionales 
      where s.id = p_id_proceso;
 
