@@ -12,8 +12,9 @@ sql_insert_archivo = r'''
     (
         @cod_comuna,
         cod_ah,
-        @superficie_maxima,
-        @valor
+        @valor,
+        @superficie_minima,
+        @superficie_maxima
     )
     set id_param   = {id_param},
         cod_comuna = lpad(@cod_comuna, 5, '0'),
@@ -27,8 +28,8 @@ def carga_valores_terreno():
                                        sql_insert_archivo=sql_insert_archivo,
                                        moneda_montos=reav_config.moneda_valores_terreno,
     )
-    result = carga_param.procesa()
-    # result = (46, 47)
+    # result = carga_param.procesa()
+    result = (21, 101)
     if result:
         win_resultados(titulo='Valores de terreno', 
                        result=result, 

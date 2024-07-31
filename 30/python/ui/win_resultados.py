@@ -26,37 +26,66 @@ def win_resultados(titulo, result, tabla_param, nombre_param):
     win.geometry(reav_config.geometry)
     win.title(titulo)
 
-    columns = {'anterior/nuevo': {'width': 100, 'anchor': tk.W}, 
-               'id':             {'width':  40, 'anchor': tk.E}, 
-               'fecha creación': {'width': 130, 'anchor': tk.W},
-               '# elementos':    {'width':  80, 'anchor': tk.E},
-               'descripción':    {'width': 300, 'anchor': tk.W},
+    columns = {'anterior/nuevo':     {'width': 100, 'anchor': tk.W}, 
+               'id':                 {'width':  40, 'anchor': tk.E}, 
+               'fecha creación':     {'width': 130, 'anchor': tk.W},
+               'descripción':        {'width': 300, 'anchor': tk.W},
+               '# registros':        {'width': 100, 'anchor': tk.E},
+               '# reg particulares': {'width': 100, 'anchor': tk.E},
+               '# reg iguales':      {'width': 100, 'anchor': tk.E},
+               '# reg diferentes':   {'width': 100, 'anchor': tk.E},
               }
 
     param = []
     sql = '''
-           select p.id, p.fecha_creacion, count(*), p.descripcion
+           select p.id, p.fecha_creacion, p.descripcion, count(*)
              from av30_proceso.param_compuesto p
              join {} v on v.id_param = coalesce(p.id_ref, p.id)
             where p.nombre = %s
               and p.id = %s
-            group by 1, 2, 4
+            group by 1, 2, 3
           '''
     connection = bd_connection.get_connection()
 
     def agrega_param(id_param, row):
         cursor.execute(sql.format(tabla_param), (nombre_param, id_param))
         row.extend(cursor.fetchone())
-        row[3] = "{:,}".format(row[3])
+        row[4] = "{:,}".format(row[4])
         param.append(row)
 
+    id_param_viejo, id_param_nuevo = result
     with connection.cursor() as cursor:
-        if result[0]:
+        if id_param_viejo:
             row = ['anterior']
-            agrega_param(result[0], row)
+            agrega_param(id_param_viejo, row)
 
         row = ['nuevo']
-        agrega_param(result[1], row)
+        agrega_param(id_param_nuevo, row)
+
+    # los que estan en uno y no en otro
+    # TODO: incorporar nombres en parametros!
+    sql = '''
+          select count(*)
+            from av30_param_terreno.valor_terreno v1
+            left join av30_param_terreno.valor_terreno v2
+                  on v2.id_param = %s
+             and v2.cod_comuna = v1.cod_comuna
+             and v2.cod_ah = v1.cod_ah
+           where v1.id_param = %s
+             and v2.id_param is null
+          '''
+
+    # los que se mantienen y los que cambian
+    sql = '''
+          select sum(case when coalesce(v1.valor, 0) =  coalesce(v2.valor, 0) then 1 else 0 end) as iguales,
+                 sum(case when coalesce(v1.valor, 0) <> coalesce(v2.valor, 0) then 1 else 0 end) as distintos
+            from av30_param_terreno.valor_terreno v1
+            join av30_param_terreno.valor_terreno v2
+                  on v2.id_param = %s
+                 and v2.cod_comuna = v1.cod_comuna
+                 and v2.cod_ah = v1.cod_ah
+           where v1.id_param = %s
+          '''
 
     tree = crea_treeview(win, columns, param)
     win.focus()
