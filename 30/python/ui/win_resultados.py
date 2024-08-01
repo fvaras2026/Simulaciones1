@@ -1,7 +1,6 @@
 from tkinter import ttk
 import tkinter as tk
 
-import bd_connection
 import data
 import reav_config
 
@@ -19,9 +18,7 @@ def crea_treeview(parent, columns, data):
     tree.pack()
     return tree
 
-def win_resultados(titulo, result, tabla_param, nombre_param):
-    if not result: return
-
+def win_resultados(titulo, estadistica):
     win = tk.Toplevel(data.root)
     win.geometry(reav_config.geometry)
     win.title(titulo)
@@ -37,55 +34,27 @@ def win_resultados(titulo, result, tabla_param, nombre_param):
               }
 
     param = []
-    sql = '''
-           select p.id, p.fecha_creacion, p.descripcion, count(*)
-             from av30_proceso.param_compuesto p
-             join {} v on v.id_param = coalesce(p.id_ref, p.id)
-            where p.nombre = %s
-              and p.id = %s
-            group by 1, 2, 3
-          '''
-    connection = bd_connection.get_connection()
 
-    def agrega_param(id_param, row):
-        cursor.execute(sql.format(tabla_param), (nombre_param, id_param))
-        row.extend(cursor.fetchone())
-        row[4] = "{:,}".format(row[4])
-        param.append(row)
+    if estadistica.id_param_viejo:
+        param.append(['anterior', 
+                        estadistica.id_param_viejo, 
+                        estadistica.param_viejo['fecha_creacion'],
+                        estadistica.param_viejo['descripcion'],
+                        estadistica.param_viejo['num_registros'],
+                        estadistica.num_registros_eliminados,
+                        estadistica.num_registros_iguales,
+                        estadistica.num_registros_diferentes,
+                        ])
 
-    id_param_viejo, id_param_nuevo = result
-    with connection.cursor() as cursor:
-        if id_param_viejo:
-            row = ['anterior']
-            agrega_param(id_param_viejo, row)
-
-        row = ['nuevo']
-        agrega_param(id_param_nuevo, row)
-
-    # los que estan en uno y no en otro
-    # TODO: incorporar nombres en parametros!
-    sql = '''
-          select count(*)
-            from av30_param_terreno.valor_terreno v1
-            left join av30_param_terreno.valor_terreno v2
-                  on v2.id_param = %s
-             and v2.cod_comuna = v1.cod_comuna
-             and v2.cod_ah = v1.cod_ah
-           where v1.id_param = %s
-             and v2.id_param is null
-          '''
-
-    # los que se mantienen y los que cambian
-    sql = '''
-          select sum(case when coalesce(v1.valor, 0) =  coalesce(v2.valor, 0) then 1 else 0 end) as iguales,
-                 sum(case when coalesce(v1.valor, 0) <> coalesce(v2.valor, 0) then 1 else 0 end) as distintos
-            from av30_param_terreno.valor_terreno v1
-            join av30_param_terreno.valor_terreno v2
-                  on v2.id_param = %s
-                 and v2.cod_comuna = v1.cod_comuna
-                 and v2.cod_ah = v1.cod_ah
-           where v1.id_param = %s
-          '''
+    param.append(['nuevo', 
+                    estadistica.id_param_nuevo, 
+                    estadistica.param_nuevo['fecha_creacion'],
+                    estadistica.param_nuevo['descripcion'],
+                    estadistica.param_nuevo['num_registros'],
+                    estadistica.num_registros_nuevos,
+                    estadistica.num_registros_iguales,
+                    estadistica.num_registros_diferentes,
+                    ])
 
     tree = crea_treeview(win, columns, param)
     win.focus()

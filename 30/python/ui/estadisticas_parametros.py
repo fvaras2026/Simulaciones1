@@ -1,0 +1,111 @@
+import bd_connection
+
+class EstadisticasParametros:
+    def __init__(self, tabla_param, llave, valores, id_param_1, id_param_2=None):
+        self.tabla_param = tabla_param
+        self.llave = llave
+        self.valores = valores
+        if id_param_2:
+            self.id_param_viejo = id_param_1
+            self.id_param_nuevo = id_param_2
+        else:
+            self.id_param_viejo = None
+            self.id_param_nuevo = id_param_1
+        
+        self.crea_estadisticas()
+
+    def crea_estadisticas(self):
+        connection = bd_connection.get_connection()
+        with connection.cursor() as cursor:
+            if self.id_param_viejo:
+                self.param_viejo = self.get_info(cursor, self.id_param_viejo)
+            self.param_nuevo = self.get_info(cursor, self.id_param_nuevo)
+
+            self.num_registros_eliminados = 0
+            self.num_registros_nuevos = self.param_nuevo['num_registros']
+            self.num_registros_iguales = 0
+            self.num_registros_diferentes = 0
+            if self.id_param_viejo:
+                self.num_registros_eliminados = self.get_eliminados(cursor, self.id_param_viejo, self.id_param_nuevo)
+                self.num_registros_nuevos     = self.get_eliminados(cursor, self.id_param_nuevo, self.id_param_viejo)
+                self.num_registros_iguales, self.num_registros_diferentes = self.get_iguales_diferentes(cursor)
+
+    def get_info(self, cursor, id_param):
+        sql = f'''
+        select p.id, p.fecha_creacion, p.descripcion, count(*)
+          from av30_proceso.param_compuesto p
+          join {self.tabla_param} v on v.id_param = coalesce(p.id_ref, p.id)
+         where p.id = %s
+         group by 1, 2, 3
+        '''
+        cursor.execute(sql, (id_param, ))
+        row = list(cursor.fetchone())
+        row[3] = "{:,}".format(row[3])
+        columnas = ['id', 'fecha_creacion', 'descripcion', 'num_registros']
+        return {t[0]: t[1] for t in zip(columnas, row)}
+
+    def get_eliminados(self, cursor, id_param_1, id_param_2):
+        sql = f'''
+        select count(*)
+          from {self.tabla_param} v1
+          left join {self.tabla_param} v2 
+                on v2.id_param = %(id_param_2)s 
+               and {self.get_condicion_llaves_iguales('v1', 'v2')}
+         where v1.id_param = %(id_param_1)s
+           and v2.id_param is null
+        '''
+        cursor.execute(sql, {'id_param_1': id_param_1, 'id_param_2': id_param_2})
+        return cursor.fetchone()[0]
+
+    def get_iguales_diferentes(self, cursor):
+        sql = f'''
+        select sum(case when {self.get_condicion_valores_iguales('v1', 'v2')} then 1 else 0 end) as iguales,
+               sum(case when {self.get_condicion_valores_distintos('v1', 'v2')} then 1 else 0 end) as distintos
+          from {self.tabla_param} v1
+          join {self.tabla_param} v2 
+                on v2.id_param = %s 
+               and {self.get_condicion_llaves_iguales('v1', 'v2')}
+         where v1.id_param = %s
+        '''
+        cursor.execute(sql, (self.id_param_viejo, self.id_param_nuevo))
+        row = cursor.fetchone()
+        return (row[0], row[1])
+    
+    def get_condicion_llaves_iguales(self, tabla1, tabla2):
+        return self.get_condicion_columnas(tabla1, tabla2, self.llave, '=')
+
+    def get_condicion_valores_iguales(self, tabla1, tabla2):
+        return self.get_condicion_columnas(tabla1, tabla2, self.valores, '=', 0)
+
+    def get_condicion_valores_distintos(self, tabla1, tabla2):
+        return self.get_condicion_columnas(tabla1, tabla2, self.valores, '<>', 0)
+
+    def get_condicion_columnas(self, tabla1, tabla2, columnas, comparador, valdefault=None):
+        condicion = ""
+        conector = ""
+        for col in columnas:
+            c1 = f"{tabla1}.{col}"
+            c2 = f"{tabla2}.{col}"
+            if valdefault is not None:
+                c1 = f"coalesce({c1}, {valdefault})"
+                c2 = f"coalesce({c2}, {valdefault})"
+            condicion += f"{conector}{c1} {comparador} {c2}"
+            conector = " and "
+
+        return condicion
+
+if __name__ == '__main__':
+    with bd_connection.get_connection():
+        print('conectado a BD!')
+        # TODO: agregar defaults asociados a cada valor (valores pasa a ser un diccionario)
+        e = EstadisticasParametros(tabla_param = 'av30_param_terreno.valor_terreno', 
+                                   llave = ('cod_comuna', 'cod_ah'),
+                                   valores = ('valor', ),
+                                   id_param_1 = 21, 
+                                   id_param_2 = 101)
+        print('param viejo:', e.param_viejo)
+        print('param nuevo:', e.param_nuevo)
+        print('# registros eliminados:', e.num_registros_eliminados)
+        print('# registros nuevos:',     e.num_registros_nuevos)
+        print('# registros iguales:',    e.num_registros_iguales)
+        print('# registros diferentes:', e.num_registros_diferentes)

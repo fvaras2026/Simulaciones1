@@ -1,5 +1,6 @@
 import carga_parametros
 import reav_config
+from estadisticas_parametros import *
 from win_resultados import *
 
 sql_insert_archivo = r'''
@@ -28,24 +29,13 @@ def carga_valores_terreno():
                                        sql_insert_archivo=sql_insert_archivo,
                                        moneda_montos=reav_config.moneda_valores_terreno,
     )
-    # result = carga_param.procesa()
-    result = (21, 101)
-    if result:
-        win_resultados(titulo='Valores de terreno', 
-                       result=result, 
-                       tabla_param='av30_param_terreno.valor_terreno', 
-                       nombre_param='valor_terreno')
+    result = carga_param.procesa()
+    # result = (21, 101)
 
-# base para determinacion de diferencias
-'''
-select count(*)
-  from av30_proceso.param_compuesto p0
-  join av30_param_terreno.valor_terreno v0
-        on v0.id_param = coalesce(p0.id_ref, p0.id)
-  join av30_param_terreno.valor_terreno v1
-        on v1.id_param = 47
-       and v1.cod_comuna = v0.cod_comuna
-       and v1.cod_ah = v0.cod_ah
-       and v1.valor <> v0.valor
- where p0.id = 21;
-'''
+    if result:
+        win_resultados('Valores de terreno', 
+                       EstadisticasParametros(tabla_param = 'av30_param_terreno.valor_terreno', 
+                                              llave = ('cod_comuna', 'cod_ah'),
+                                              valores = ('valor', ),
+                                              id_param_1 = result[0], 
+                                              id_param_2 = result[1]))
