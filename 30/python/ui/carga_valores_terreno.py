@@ -30,7 +30,7 @@ def carga_valores_terreno():
                                        moneda_montos=reav_config.moneda_valores_terreno,
     )
     result = carga_param.procesa()
-    # result = (21, 101)
+    # result = (56, 103)
 
     if result:
         win_resultados('Valores de terreno', 

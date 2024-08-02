@@ -89,9 +89,9 @@ class Simulacion(tk.Frame):
         connection = bd_connection.get_connection()
         with (connection.cursor() as cursor, busy_cursor.BusyCursor()):
             cursor.callproc('avaluo30.simula',      # procedimiento
-                            ('SNE 2025 sim 0',      # nombre parametros
+                            ('SNE 2025',            # nombre parametros
                              1.23,                  # tasa
-                             'SNE 2025, sim 0',     # descripcion simulacion
+                             'SNE 2025',            # descripcion simulacion
                             )
             ) 
 

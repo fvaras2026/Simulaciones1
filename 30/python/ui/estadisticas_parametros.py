@@ -38,6 +38,7 @@ class EstadisticasParametros:
          where p.id = %s
          group by 1, 2, 3
         '''
+        print('get_info', id_param)
         cursor.execute(sql, (id_param, ))
         row = list(cursor.fetchone())
         row[3] = "{:,}".format(row[3])
@@ -54,6 +55,7 @@ class EstadisticasParametros:
          where v1.id_param = %(id_param_1)s
            and v2.id_param is null
         '''
+        print('eliminados', sql)
         cursor.execute(sql, {'id_param_1': id_param_1, 'id_param_2': id_param_2})
         return cursor.fetchone()[0]
 
@@ -67,6 +69,7 @@ class EstadisticasParametros:
                and {self.get_condicion_llaves_iguales('v1', 'v2')}
          where v1.id_param = %s
         '''
+        print('iguales diferentes', sql)
         cursor.execute(sql, (self.id_param_viejo, self.id_param_nuevo))
         row = cursor.fetchone()
         return (row[0], row[1])
@@ -101,8 +104,8 @@ if __name__ == '__main__':
         e = EstadisticasParametros(tabla_param = 'av30_param_terreno.valor_terreno', 
                                    llave = ('cod_comuna', 'cod_ah'),
                                    valores = ('valor', ),
-                                   id_param_1 = 21, 
-                                   id_param_2 = 101)
+                                   id_param_1 = 56, 
+                                   id_param_2 = 103)
         print('param viejo:', e.param_viejo)
         print('param nuevo:', e.param_nuevo)
         print('# registros eliminados:', e.num_registros_eliminados)

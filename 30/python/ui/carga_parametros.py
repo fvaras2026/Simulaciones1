@@ -26,7 +26,7 @@ class CargaParametros:
     def procesa(self):
         filepath = self.selecciona_archivo()
         if filepath:
-            self.procesa_archivo(filepath)
+            return self.procesa_archivo(filepath)
 
     def selecciona_archivo(self):
         title = 'Seleccione archivo'
@@ -38,7 +38,7 @@ class CargaParametros:
 
     def procesa_archivo(self, filepath):
         with busy_cursor.BusyCursor():
-            self.procesa_archivo_servidor(self.crea_copia_servidor(filepath))
+            return self.procesa_archivo_servidor(self.crea_copia_servidor(filepath))
 
     def crea_copia_servidor(self, filepath):
         fp = tempfile.NamedTemporaryFile(dir=reav_config.dir_servidor, suffix='.txt')
