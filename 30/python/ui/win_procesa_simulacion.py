@@ -17,9 +17,10 @@ class Simulacion(tk.Frame):
         self._content = ttk.Frame(self.master, borderwidth=10)
         # param = ttk.Frame(self._content, borderwidth=5, relief="ridge", width=200, height=100)
 
+        self._simulacion_0             = tk.BooleanVar(value=False)
         self._factor_terreno           = tk.DoubleVar( value=1.0)
         self._factor_construccion      = tk.DoubleVar( value=1.0)
-        self._calcula_monto_exencion   = tk.BooleanVar(value=True)
+        self._calcula_monto_exencion   = tk.BooleanVar(value=False)
         self._monto_exencion           = tk.IntVar()
         self._exencion_plenos_derechos = tk.IntVar(    value=246_304)
         self._tasa                     = tk.DoubleVar( value=1.23)
@@ -29,6 +30,8 @@ class Simulacion(tk.Frame):
         self._content.grid(sticky='w', column=0, row=0)
         self._param_row = 0
 
+        self.add_param('Simulación 0',
+                       ttk.Checkbutton(self._content, variable=self._simulacion_0,           onvalue=True))
         self.add_param('Factor valores terreno',               self._factor_terreno,           justify=tk.RIGHT)
         self.add_param('Factor valores construcción',          self._factor_construccion,      justify=tk.RIGHT)
         self.add_param('Calcula monto de exención',
@@ -70,31 +73,41 @@ class Simulacion(tk.Frame):
         b.grid(row=row, column=column)
 
     def simular(self):
-        '''
         try:
             print('simulando...')
+
+            # TODO: obtener parametros iniciales desde BD, tanto para sim 0 como para normal
+
+            nombre_parametros = descripcion = 'SNE 2025'
+            simulacion0 = self._simulacion_0.get()
+            tasa = self._tasa.get()
+
+            if simulacion0:
+                nombre_parametros = descripcion = 'SNE 2025 sim 0'
+                tasa = 1.23
+
+            print('- simulación 0:',             simulacion0)
+            print('- nombre parámetros:',        nombre_parametros)
             print('- factor terreno:',           self._factor_terreno.get())
             print('- factor construcción:',      self._factor_construccion.get())
             print('- calcula monto exención:',   self._calcula_monto_exencion.get())
             print('- monto exención:',           self._monto_exencion.get())
             print('- exención plenos derechos:', self._exencion_plenos_derechos.get())
-            print('- tasa:',                     self._tasa.get())
+            print('- tasa:',                     tasa)
             print('- cuota base mínima:',        self._cuota_base_minima.get())
-            print('- descripción simulación:',   self._descripcion_simulacion.get())
+            print('- descripción simulación:',   descripcion)
+
+            connection = bd_connection.get_connection()
+            with (connection.cursor() as cursor, busy_cursor.BusyCursor()):
+                cursor.callproc('avaluo30.simula',  # procedimiento
+                                (nombre_parametros,
+                                 tasa,
+                                 descripcion,
+                                )
+                ) 
+
         except Exception as e:
             messagebox.showerror("Error en parámetros de simulación", e, parent=self) 
-        '''
-
-        # sim 0
-        connection = bd_connection.get_connection()
-        with (connection.cursor() as cursor, busy_cursor.BusyCursor()):
-            cursor.callproc('avaluo30.simula',      # procedimiento
-                            ('SNE 2025',            # nombre parametros
-                             1.23,                  # tasa
-                             'SNE 2025',            # descripcion simulacion
-                            )
-            ) 
-
 
 
 def win_procesa_simulacion():

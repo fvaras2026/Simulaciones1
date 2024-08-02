@@ -1,3 +1,5 @@
+from collections.abc import Mapping
+
 import bd_connection
 
 class EstadisticasParametros:
@@ -48,11 +50,15 @@ class EstadisticasParametros:
     def get_eliminados(self, cursor, id_param_1, id_param_2):
         sql = f'''
         select count(*)
-          from {self.tabla_param} v1
+          from av30_proceso.param_compuesto p1
+          join av30_proceso.param_compuesto p2
+                on p2.id = %(id_param_2)s 
+          join {self.tabla_param} v1
+                on v1.id_param = coalesce(p1.id_ref, p1.id)
           left join {self.tabla_param} v2 
-                on v2.id_param = %(id_param_2)s 
+                on v2.id_param = coalesce(p2.id_ref, p2.id)
                and {self.get_condicion_llaves_iguales('v1', 'v2')}
-         where v1.id_param = %(id_param_1)s
+         where p1.id = %(id_param_1)s
            and v2.id_param is null
         '''
         print('eliminados', sql)
@@ -63,11 +69,15 @@ class EstadisticasParametros:
         sql = f'''
         select sum(case when {self.get_condicion_valores_iguales('v1', 'v2')} then 1 else 0 end) as iguales,
                sum(case when {self.get_condicion_valores_distintos('v1', 'v2')} then 1 else 0 end) as distintos
-          from {self.tabla_param} v1
+          from av30_proceso.param_compuesto p1
+          join av30_proceso.param_compuesto p2
+                on p2.id = %s 
+          join {self.tabla_param} v1
+                on v1.id_param = coalesce(p1.id_ref, p1.id)
           join {self.tabla_param} v2 
-                on v2.id_param = %s 
+                on v2.id_param = coalesce(p2.id_ref, p2.id)
                and {self.get_condicion_llaves_iguales('v1', 'v2')}
-         where v1.id_param = %s
+         where p1.id = %s
         '''
         print('iguales diferentes', sql)
         cursor.execute(sql, (self.id_param_viejo, self.id_param_nuevo))
@@ -78,20 +88,22 @@ class EstadisticasParametros:
         return self.get_condicion_columnas(tabla1, tabla2, self.llave, '=')
 
     def get_condicion_valores_iguales(self, tabla1, tabla2):
-        return self.get_condicion_columnas(tabla1, tabla2, self.valores, '=', 0)
+        return self.get_condicion_columnas(tabla1, tabla2, self.valores, '=')
 
     def get_condicion_valores_distintos(self, tabla1, tabla2):
-        return self.get_condicion_columnas(tabla1, tabla2, self.valores, '<>', 0)
+        return self.get_condicion_columnas(tabla1, tabla2, self.valores, '<>')
 
-    def get_condicion_columnas(self, tabla1, tabla2, columnas, comparador, valdefault=None):
+    def get_condicion_columnas(self, tabla1, tabla2, columnas, comparador):
         condicion = ""
         conector = ""
         for col in columnas:
             c1 = f"{tabla1}.{col}"
             c2 = f"{tabla2}.{col}"
-            if valdefault is not None:
-                c1 = f"coalesce({c1}, {valdefault})"
-                c2 = f"coalesce({c2}, {valdefault})"
+            if isinstance(columnas, Mapping):
+                valor_default = columnas[col]
+                if valor_default:
+                    c1 = f"coalesce({c1}, {valor_default})"
+                    c2 = f"coalesce({c2}, {valor_default})"
             condicion += f"{conector}{c1} {comparador} {c2}"
             conector = " and "
 
