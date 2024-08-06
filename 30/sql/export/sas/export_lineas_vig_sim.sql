@@ -34,8 +34,7 @@ select 'id_proceso',
        'ipc_hasta_eac'
  union all
 -- vigente, construccion
-select -- s.id,
-       354 as id_simulacion,
+select s.id as id_simulacion,
        cast(s.simulacion as signed) as simulacion,
        0 as simulado,
        p.rol_actual,
@@ -105,8 +104,7 @@ select -- s.id,
    and p.avaluo_construccion > 0
  union all
 -- vigente, terreno
-select -- s.id,
-       354 as id_simulacion,
+select s.id as id_simulacion,
        cast(s.simulacion as signed) as simulacion,
        0 as simulado,
        p.rol_actual,
@@ -176,8 +174,7 @@ select -- s.id,
    and p.avaluo_terreno > 0
  union all
 -- simulado, construccion
-select -- s.id,
-       354 as id_simulacion,
+select s.id as id_simulacion,
        cast(s.simulacion as signed) as simulacion,
        1 as simulado,
        p.rol_actual,
@@ -258,8 +255,7 @@ select -- s.id,
  where a.avaluo > 0
  union all
 -- simulado, terreno
-select -- s.id,
-       354 as id_simulacion,
+select s.id as id_simulacion,
        cast(s.simulacion as signed) as simulacion,
        1 as simulado,
        p.rol_actual,
@@ -339,7 +335,7 @@ select -- s.id,
        and ipc.moneda2 = eac.moneda
  where a.avaluo > 0
   -- order by 1, 3, 5)
-  into outfile 'E:/Reavaluo_SNE_2023/REAV_AGRICOLA_2024/sas/lineas_vig_sim.csv' 
+  into outfile 'E:/Reavaluo_SNE_2023/REAV_SNE_2025/sas/lineas_vig_sim.csv' 
   -- into outfile 'export/sas/lineas_vig_sim.csv' 
 fields -- optionally enclosed by '"' 
        terminated by ';' 

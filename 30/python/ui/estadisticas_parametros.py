@@ -1,6 +1,7 @@
 from collections.abc import Mapping
 
 import bd_connection
+import busy_cursor
 
 class EstadisticasParametros:
     def __init__(self, tabla_param, llave, valores, id_param_1, id_param_2=None):
@@ -18,7 +19,7 @@ class EstadisticasParametros:
 
     def crea_estadisticas(self):
         connection = bd_connection.get_connection()
-        with connection.cursor() as cursor:
+        with connection.cursor() as cursor, busy_cursor.BusyCursor():
             if self.id_param_viejo:
                 self.param_viejo = self.get_info(cursor, self.id_param_viejo)
             self.param_nuevo = self.get_info(cursor, self.id_param_nuevo)

@@ -77,8 +77,7 @@ select 'id_proceso',
        'cuota1',
        'ipc_hasta_eac'
  union all
-select -- s.id,
-       354 as id_simulacion,
+select s.id as id_simulacion,
        s.simulacion,
        p.rol_actual as rol,
        p.rol as rol_cnp,
@@ -239,7 +238,7 @@ select -- s.id,
   left join av30_general.cambio_moneda ipc -- cambio moneda desde eac base a eac
         on ipc.moneda1 = eab.moneda
        and ipc.moneda2 = eac.moneda
-  into outfile 'E:/Reavaluo_SNE_2023/REAV_AGRICOLA_2024/sas/lineas.csv' 
+  into outfile 'E:/Reavaluo_SNE_2023/REAV_SNE_2025/sas/lineas.csv' 
   -- into outfile 'export/sas/lineas.csv' 
 fields -- optionally enclosed by '"' 
        terminated by ';' 

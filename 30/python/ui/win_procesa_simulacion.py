@@ -50,8 +50,6 @@ class Simulacion(tk.Frame):
         self.add_boton(0, 0, 'Simular', self.simular)
         self.add_boton(0, 1, 'Cerrar',  self.master.destroy)
 
-        # self.add_param(b)
-
     def add_param(self, l, o=None, justify=tk.LEFT):
         if isinstance(l, str):
             l = ttk.Label(self._content, text=l+'  ', anchor='e')
@@ -105,6 +103,19 @@ class Simulacion(tk.Frame):
                                  descripcion,
                                 )
                 ) 
+
+            '''
+            # TODO: obtener id de simulacion realizada
+            id_simulacion = 398
+
+            tree = ttk.Treeview(self.master, 
+                                columns=['a', 'b', 'c'], 
+                                height=3,
+                                show='headings')
+            tree.insert("", tk.END, values=[10, 20, 30])
+            tree.grid(row=100, column=0)
+            print('treeview creado')
+            '''
 
         except Exception as e:
             messagebox.showerror("Error en parámetros de simulación", e, parent=self) 

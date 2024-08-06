@@ -129,8 +129,7 @@ select 'id_proceso',
        'cuota8',
        'ipc_hasta_eac'
  union all
-select -- s.id,
-       354 as id_simulacion,
+select s.id as id_simulacion,
        cast(s.simulacion as signed) as simulacion,
        p.rol_actual,
        p.rol as rol_cnp,
@@ -433,7 +432,7 @@ select -- s.id,
  where bc1p.rol_bien_comun is null
    and bc2p.rol_bien_comun is null
  -- order by 1, 3, 5)
-  into outfile 'E:/Reavaluo_SNE_2023/REAV_AGRICOLA_2024/sas/predios.csv' 
+  into outfile 'E:/Reavaluo_SNE_2023/REAV_SNE_2025/sas/predios.csv' 
   -- into outfile 'export/sas/predios.csv' 
 fields -- optionally enclosed by '"' 
        terminated by ';' 
