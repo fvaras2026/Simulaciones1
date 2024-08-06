@@ -132,10 +132,10 @@ class CargaParametros:
     def insert_archivo(self, cursor, filepath, id_param):
         if self._sql_insert_archivo:
             sql = self._sql_insert_archivo
-            args = {'archivo': filepath}
+            kwargs = {'archivo': filepath}
             if '{id_param}' in sql:
-                args['id_param'] = id_param
-            sql = string.Formatter().vformat(sql, None, args)
+                kwargs['id_param'] = id_param
+            sql = string.Formatter().vformat(format_string=sql, args=None, kwargs=kwargs)
             if '%s' in sql:
                 cursor.execute(sql, (id_param,))
             else:
@@ -144,11 +144,11 @@ class CargaParametros:
     def post_insert_archivo(self, cursor, id_param):
         if self._sql_post_insert_archivo:
             sql = self._sql_post_insert_archivo
-            args = {}
+            kwargs = {}
             if '{id_param}' in sql:
-                args['id_param'] = id_param
-            if args:
-                sql = string.Formatter().vformat(sql, None, args)
+                kwargs['id_param'] = id_param
+            if kwargs:
+                sql = string.Formatter().vformat(format_string=sql, args=None, kwargs=kwargs)
             if '%s' in sql:
                 cursor.execute(sql, (id_param,))
             else:

@@ -221,62 +221,6 @@ create table av30_proceso.proceso (
 
 alter table av30_proceso.proceso add index simulacion(eac, simulacion, tipo);
 
-create table av30_proceso.proceso_bak (
-    id mediumint not null auto_increment,
-
-    -- simulacion informatica, o identificador logico interno si es de avaluaciones
-    simulacion decimal(5,1) not null default -1,
-
-    -- id simulacion catastro asociado
-    id_catastro mediumint,
-
-    -- id simulacion avaluo, en caso que se trate de una simulacion de tasas de contribuciones
-    id_avaluo mediumint,
-
-    eac varchar(10) not null,
-    
-    tipo varchar(20) not null,
-    tipo_simulacion varchar(5) not null check (tipo_simulacion in ('P','R','T')) comment 'P (con poblamiento), R (con refresco), T (solo modificacion de tasas)',
-    es_simulacion0 decimal(1,0) not null,
-    es_final decimal(1,0) not null,
-    descripcion varchar(100) not null,
-    fecha_proceso datetime not null,
-    cuota_base_minima decimal(8,2) not null,
-    -- num_cuotas mediumint not null, -- cuotas semestrales
-    factor_terreno decimal(5,2) not null,
-    factor_construccion decimal(5,2) not null,
-    piso_ref decimal(3,0) not null,
-    ano_depreciacion decimal(4,0),
-    beneficio_casa_patronal decimal(20,0),
-    exencion_plenos_derechos decimal(20,0), -- monto para exencion total (plenos derechos), ley 17.235
-    tipo_moneda_construccion varchar(2) not null, -- '$', 'UF'
-    tipo_moneda_terreno varchar(2) not null, -- '$', 'UF'
-    moneda_construccion decimal(5,0), -- semestre moneda utilizada: el programa debe actualizar montos, si difiere de eac.moneda
-    moneda_terreno decimal(5,0), -- semestre moneda utilizada: el programa debe actualizar montos, si difiere de eac.moneda
-    monto_uf decimal(8,2), -- deberia haber una tabla con la uF por semestre
-    moneda_simulacion decimal(5,0) not null, -- semestre de la moneda a utilizar: 20231, ...
-    
-    usa_datos_catastro decimal(1,0) not null default 0,
-    -- calcula_avaluo_exento_habitacional decimal(1,0) not null default 1,
-    calcula_factor_frente_fondo decimal(1,0) not null default 1,
-    calcula_factor_rebaja_camino decimal(1,0) not null default 1,
-    calcula_montos_exencion decimal(1,0) not null default 1,
-    calcula_contribuciones decimal(1,0) not null default 1,
-    -- calcula_cuota_comparacion decimal(1,0) not null default 1,
-
-    -- resultados proceso
-    avaluo_vigente decimal(20,0),
-    avaluo_simulado decimal(20,0),
-    ipc_eac_base decimal(10,6),
-
-    -- columnas calculadas
-    nombre varchar(210) as (concat(lpad(cast(cast(simulacion as decimal) as char(10)), 2, '0'), ' - ', descripcion)),
-    variacion_avaluo_no_futuro decimal(10,4) as (case when avaluo_vigente = 0 then 0 else avaluo_simulado / avaluo_vigente end),
-
-    primary key (id),
-    unique (eac, simulacion)
-);
-
 /*
 create table av30_proceso.eac_base (
     id_proceso mediumint not null default -1,

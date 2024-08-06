@@ -71,30 +71,6 @@ select s.*
   join avaluo30.proceso_export exp
         on exp.id_proceso = s.id;
 
-/*
-create view v_proceso_param as
-select id,
-       id_catastro,
-       id_avaluo,
-       tipo,
-       simulacion,
-       descripcion,
-       cuota_base_minima,
-       factor_terreno,
-       factor_construccion,
-       exencion_plenos_derechos, -- monto para exencion total, ley 17.235
-       tipo_moneda_construccion,
-       monto_uf,
-       moneda_terreno,
-       moneda_construccion,
-       moneda_simulacion,
-       usa_datos_catastro,
-       calcula_factor_frente_fondo,
-       calcula_contribuciones,
-       -- calcula_cuota_comparacion,
-       ano_depreciacion
-  from av30_proceso.proceso;
-*/
 
 create view avaluo30.v_proceso_param as
 select s.id,

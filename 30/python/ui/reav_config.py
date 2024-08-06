@@ -1,9 +1,11 @@
 # directorio donde copiar archivos, en el servidor donde reside MySQL
-dir_servidor='Z:/REAV_SNE_2024'
-dir_servidor_vista_servidor='E:/REAV_SNE_2024'
+dir_servidor='Z:/Reavaluo_SNE_2023/REAV_SNE_2025'
 
 # directorio donde generar archivos para SAS
-dir_export_sas='D:/proyectos/reavaluo/sas'
+dir_export_sas='Z:/Reavaluo_SNE_2023/REAV_SNE_2025/sas'
+
+# directorio con vista desde servidor (BD) (traducir para BD)
+dir_servidor_vista_servidor='E:/Reavaluo_SNE_2023/REAV_SNE_2025'
 
 # pot ahora config, en el futuro deberia seleccionarse
 eac = '18' # SNE 2025

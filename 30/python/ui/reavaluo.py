@@ -11,6 +11,7 @@ import carga_valores_construccion
 import carga_valores_terreno
 import data
 import reav_config
+import win_exporta_sas
 import win_procesa_simulacion
 
 def close_app():
@@ -94,6 +95,10 @@ if __name__ == '__main__':
     simulacion_menu.add_command(
         label="Simular...",
         command=win_procesa_simulacion.win_procesa_simulacion
+    )
+    simulacion_menu.add_command(
+        label="Exportar a SAS...",
+        command=win_exporta_sas.exportar_a_sas
     )
 
     param_menu.add_cascade(menu=param_terreno_menu, label='De terreno')
