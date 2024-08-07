@@ -77,11 +77,13 @@ class Simulacion(tk.Frame):
             # TODO: obtener parametros iniciales desde BD, tanto para sim 0 como para normal
 
             nombre_parametros = descripcion = 'SNE 2025'
+            if self._descripcion_simulacion.get():
+                descripcion = self._descripcion_simulacion.get()
             simulacion0 = self._simulacion_0.get()
             tasa = self._tasa.get()
 
             if simulacion0:
-                nombre_parametros = descripcion = 'SNE 2025 sim 0'
+                nombre_parametros = descripcion = 'SNE 2025, sim 0'
                 tasa = 1.23
 
             print('- simulación 0:',             simulacion0)

@@ -526,6 +526,1097 @@ fields terminated by ';'
  lines terminated by '\n';
 '''
 
+_sql_lineas = r'''
+select 'id_proceso',
+       'simulacion',
+       'rol',
+       'rol_cnp',
+       'eac_base',
+       'tipo_predio',
+       'ano_vigencia_desde',
+       'vigencia_futura',
+       'tiene_bien_comun',
+       'tipo',
+       'num_linea',
+       'ano_construccion',
+       'cod_comuna',
+       'comuna',
+       'sector',
+       'direccion_regional',
+       'cod_ah_anterior',
+       'cod_ah',
+       'manzana',
+       'num_predio',       
+       'destino_predio',
+       'cod_destino_linea',
+       'destino',
+       'cod_clase',
+       'clase',
+       'calidad',
+       'superficie_predio',
+       'superficie',
+       'numero_piso',
+       'factor_superficie_anterior',
+       'cod_excepcion_anterior',
+       'excepcion_anterior',
+       'factor_excepcion_anterior',
+       'factor_altura_anterior',
+       'factor_comuna_ah_anterior',
+       'factor_guia_terreno_anterior',
+       'factor_corrector_terreno_anterior',
+       'factor_depreciacion_anterior',
+       'factor_guia_comercial_anterior',
+       'factor_corrector_comercial_anterior',
+       'factor_comuna_anterior',
+       'factor_otros_anterior',
+       'cod_condicion_anterior',
+       'factor_condicion_anterior',
+       'factor_frente_fondo_anterior',
+       'factor_superficie',
+       'cod_excepcion',
+       'excepcion',
+       'factor_excepcion',
+       'factor_altura',
+       'factor_comuna_ah',
+       'factor_guia_terreno',
+       'factor_corrector_terreno',
+       'factor_depreciacion',
+       'factor_guia_comercial',
+       'factor_corrector_comercial',
+       'factor_comuna',
+       'factor_otros',
+       'cod_condicion',
+       'factor_condicion',
+       'factor_rebaja_camino',
+       'factor_exencion',
+       'avaluo_anterior',
+       'valor_unitario',
+       'avaluo',
+       'avaluo_predio_anterior',
+       'avaluo_predio',
+       'cuota_anterior',
+       'cuota_comparacion',
+       'cuota_sin_alza_gradual',
+       'cuota1',
+       'ipc_hasta_eac'
+ union all
+select s.id as id_simulacion,
+       s.simulacion,
+       p.rol_actual as rol,
+       p.rol as rol_cnp,
+       p.eac_base,
+       p.tipo,
+       p.ano_vigencia_desde,
+       case when p.ano_vigencia_desde < eac.ano then 0 else 1 end vigencia_futura,
+       coalesce(p.tiene_bien_comun, ''),
+       l.tipo,
+       l.num_linea,
+       l.ano_construccion,
+       p.cod_comuna,
+       cmn.nombre as comuna,
+       l.sector,
+       dre.nombre as direccion_regional,
+       coalesce(l.cod_ah, '') cod_ah_anterior,
+       coalesce(ls.cod_ah, '') cod_ah,
+       p.manzana,
+       p.num_predio,
+       coalesce(dep.nombre, '') as destino_predio,
+       coalesce(l.cod_destino, '') as cod_destino_linea,
+       coalesce(del.nombre, '') as destino_linea,
+       coalesce(l.cod_clase, ''),
+       coalesce(cls.descripcion, '') as clase,
+       coalesce(l.calidad, ''),
+       coalesce(p.superficie, ''),
+       coalesce(a.superficie, l.superficie, ''),
+       coalesce(l.numero_piso, ''),
+       coalesce(l.factor_superficie, ''),
+       coalesce(cec.codigo, ''), -- l.cod_excepcion
+       coalesce(concat(cec.codigo, ' - ', coalesce(cec.nombre, ' ')), '') as excepcion_anterior,
+       coalesce(l.factor_excepcion, ''),
+       coalesce(l.factor_altura, ''),
+       coalesce(l.factor_comuna, ''),
+       coalesce(l.factor_guia_terreno, ''),
+       coalesce(l.factor_corrector_terreno, ''),
+       -- factores lineas construccion anterior
+       coalesce(l.factor_depreciacion, ''),
+       coalesce(l.factor_guia_comercial, ''),
+       coalesce(l.factor_corrector_comercial, ''),
+       coalesce(l.factor_comuna, ''),
+       coalesce(l.factor_otros, ''),
+       coalesce(l.cod_condicion, ''),
+       coalesce(l.factor_condicion, ''),
+       coalesce(l.factor_frente_fondo, ''),
+       -- factores lineas terreno
+       coalesce(lt.factor_superficie, ''),
+       coalesce(ls.cod_excepcion, ''),
+       coalesce(concat(ls.cod_excepcion, ' - ', coalesce(cex.nombre, ' ')), '') as excepcion,
+       coalesce(ls.factor_excepcion, ''),
+       coalesce(lt.factor_altura, ''),
+       coalesce(ls.factor_comuna, ''),
+       coalesce(lt.factor_guia_terreno, ''),
+       coalesce(lt.factor_corrector_terreno, ''),
+       -- factores lineas construccion
+       coalesce(lc.factor_depreciacion, ''),
+       coalesce(lc.factor_guia_comercial, ''),
+       coalesce(lc.factor_corrector_comercial, ''),
+       coalesce(lc.factor_comuna, ''),
+       coalesce(lc.factor_otros, ''),
+       coalesce(l.cod_condicion, ''),
+       coalesce(lc.factor_condicion, ''),
+       coalesce(frc.factor, ''),
+       coalesce(e.factor, ''),
+       coalesce(l.avaluo, '') as avaluo_anterior,
+       coalesce(a.valor_unitario, '') as valor_unitario,
+       coalesce(a.avaluo, '') as avaluo,
+       -- datos predio
+       case when p.ano_vigencia_desde <= eac.ano then coalesce(p.avaluo, 0) else 0 end as avaluo_predio_anterior,
+       pa.avaluo as avaluo_predio,
+       coalesce(case when coalesce(cs1.es_futuro, 0) = 0 then c01.total else 0 end, '') cuota_anterior,
+       coalesce(case when coalesce(cs1.es_futuro, 0) = 0 then cbs.cuota_comparacion else 0 end, '') cuota_comparacion,
+       coalesce(case when coalesce(cs1.es_futuro, 0) = 0 then cbs.cuota_sag_semestral else 0 end, '') cuota_sin_alza_gradual,
+       coalesce(cs1.total, '') cuota1,
+       coalesce(ipc.factor_actualizacion, 1.0) as ipc_hasta_eac
+  from av30_proceso.proceso s
+  join av30_proceso.eac eac 
+        on eac.eac = s.eac
+  join av30_catastro.predio p
+        on p.id_catastro = s.id_catastro
+  join av30_proceso.eac eab -- eac anterior
+        on eab.eac = p.eac_base
+  join av30_catastro.linea l
+        on l.id_catastro = s.id_catastro 
+       and l.rol = p.rol
+  join av30_simulacion.linea ls 
+        on ls.id_proceso = s.id_avaluo
+       and ls.rol = l.rol 
+       and ls.tipo = l.tipo 
+       and ls.num_linea = l.num_linea
+  left join av30_simulacion.predio_avaluo pa
+        on pa.id_proceso = s.id_avaluo
+       and pa.rol = l.rol 
+  left join av30_simulacion.linea_avaluo a 
+        on a.id_proceso = s.id_avaluo
+       and a.rol = l.rol 
+       and a.tipo = l.tipo 
+       and a.num_linea = l.num_linea
+  left join av30_simulacion.linea_construccion lc
+        on l.tipo_construccion = 1 
+       and lc.id_proceso = s.id_avaluo
+       and lc.rol = l.rol
+       and lc.num_linea = l.num_linea
+  left join av30_simulacion.linea_terreno lt
+        on l.tipo_terreno = 1
+       and lt.id_proceso = s.id_avaluo
+       and lt.rol = l.rol
+       and lt.num_linea = l.num_linea
+  left join av30_simulacion.cuota_base cbs
+        on cbs.id_proceso = s.id
+       and cbs.rol = p.rol
+  left join av30_simulacion.cuota_semestral cs1
+        on cs1.id_proceso = s.id
+       and cs1.rol = p.rol
+       and cs1.cuota = 1
+       and coalesce(cs1.es_futuro, 0) = 0
+  left join av30_catastro.catastro_cuota cc
+        on cc.id_catastro = s.id_catastro
+       and cc.activo = 1
+  left join av30_catastro.cuota c01
+        on c01.id_catastro_cuota = cc.id
+       and c01.rol = p.rol
+       and c01.num_cuota = 1
+       and coalesce(cs1.es_futuro, 0) = 0
+  left join av30_general.comuna cmn 
+        on cmn.codigo = p.cod_comuna
+  left join av30_general.direccion_regional dre
+        on dre.codigo = cmn.cod_direccion_regional
+  left join av30_general.caso_excepcional cec
+        on cec.codigo = case when l.cod_excepcion = '00' then ' ' else l.cod_excepcion end
+  left join av30_general.caso_excepcional cex 
+        on cex.codigo = ls.cod_excepcion  
+  left join av30_general.destino dep 
+        on dep.codigo = p.cod_destino
+  left join av30_general.destino del 
+        on del.codigo = l.cod_destino
+  left join av30_param_construccion.clase_construccion cls
+        on cls.cod_clase = l.cod_clase
+  left join av30_simulacion.predio_factor frc
+        on frc.id_proceso = s.id_avaluo
+       and frc.rol = p.rol
+       and frc.cod_factor = 'RECAM'
+       and l.tipo_terreno = 1
+  left join av30_general.exencion e
+        on e.codigo = l.cod_exencion
+       and (e.exencion_dfl2 = 0 or p.cod_destino = 'H') -- descarta exenciones dfl2 para predios no habitacionales 
+  left join av30_general.cambio_moneda ipc -- cambio moneda desde eac base a eac
+        on ipc.moneda1 = eab.moneda
+       and ipc.moneda2 = eac.moneda
+ where s.eac = {eac}
+   and s.simulacion in {simulaciones}
+  into outfile '{directorio}/{archivo}' 
+fields terminated by ';' 
+ lines terminated by '\n';
+'''
+
+_sql_predios_vigentes_simulacion = r'''
+select 'id_proceso',
+       'simulacion',
+       'simulado',
+       'rol',
+       'rol_cnp',
+       'eac_base',
+       'tipo',
+       'tipo_sne',
+       'comuna',
+       'direccion_regional',
+       'sector',
+       'cod_ah',
+       'manzana',
+       'destino',
+       'cod_ubicacion',
+       'superficie',
+       'ano_vigencia_desde',
+       'ano_vigencia_hasta',
+       'vigencia_futura',
+       'piso_maximo',
+       'factor_exencion',
+       'cod_exencion',
+       'tipo_avaluo',    -- 'C' (construccion), 'E' (exento), 'G' (global), 'T' (terreno)
+       'avaluo',         -- construccion, exento, global, terreno
+       'avaluo_construccion_patronal',
+       'avaluo_construccion_no_patronal',
+       'factor_avaluo_global',
+       'ipc_hasta_eac'
+ union all
+-- vigente, construccion
+select s.id as id_simulacion,
+       cast(s.simulacion as signed) as simulacion,
+       0 as simulado,
+       p.rol_actual,
+       p.rol as rol_cnp,
+       p.eac_base,
+       p.tipo,
+       coalesce(p.tipo_sne, ''),
+       cmn.nombre as comuna,
+       dre.nombre as direccion_regional,
+       pe.sector,
+       coalesce(pe.cod_ah, '') cod_ah,
+       coalesce(p.manzana, ''),
+       coalesce(dep.nombre, '') destino,
+       coalesce(p.cod_ubicacion, '') ubicacion,
+       coalesce(p.superficie, ''),
+       coalesce(p.ano_vigencia_desde, ''),
+       coalesce(p.ano_vigencia_hasta, ''),
+       0 as vigencia_futura,
+       coalesce(p.piso_maximo, ''),
+       '' as factor_exencion,
+       '' as cod_exencion,
+       'C' as tipo_avaluo,
+       p.avaluo_construccion as avaluo,
+       0 as avaluo_construccion_patronal,
+       0 as avaluo_construccion_no_patronal,
+       0 as factor_avaluo_global,
+       coalesce(ipc.factor_actualizacion, 1) as ipc_hasta_eac
+  from av30_proceso.proceso s
+  join av30_proceso.eac 
+        on eac.eac = s.eac
+  join av30_catastro.predio p -- predio catastro
+        on p.id_catastro = s.id_catastro
+  join av30_proceso.eac eab -- eac base (origen)
+        on eab.eac = p.eac_base
+  join av30_simulacion.predio_avaluo a
+        on a.id_proceso = s.id_avaluo
+       and a.rol = p.rol
+  left join av30_general.comuna cmn
+        on cmn.codigo = p.cod_comuna
+  left join av30_general.direccion_regional dre
+        on dre.codigo = cmn.cod_direccion_regional
+  left join av30_general.destino dep
+        on dep.codigo = p.cod_destino
+  left join av30_catastro_ext.predio pe -- predio catastro, data adicional
+        on pe.id_catastro = s.id_catastro
+       and pe.rol = p.rol
+  left join av30_general.caso_excepcional cex 
+        on cex.codigo = pe.cod_excepcion
+  left join av30_general.cambio_moneda ipc -- cambio moneda desde eac vigente a eac simulacion
+        on ipc.moneda1 = eab.moneda
+       and ipc.moneda2 = eac.moneda
+ where s.eac = {eac}
+   and s.simulacion in {simulaciones}
+   and p.ano_vigencia_desde <= eac.ano 
+   and p.avaluo_construccion > 0
+ union all
+-- vigente, terreno
+select s.id as id_simulacion,
+       cast(s.simulacion as signed) as simulacion,
+       0 as simulado,
+       p.rol_actual,
+       p.rol as rol_cnp,
+       p.eac_base,
+       p.tipo,
+       coalesce(p.tipo_sne, ''),
+       cmn.nombre as comuna,
+       dre.nombre as direccion_regional,
+       pe.sector,
+       coalesce(pe.cod_ah, '') cod_ah,
+       coalesce(p.manzana, ''),
+       coalesce(dep.nombre, '') destino,
+       coalesce(p.cod_ubicacion, '') ubicacion,
+       coalesce(p.superficie, ''),
+       coalesce(p.ano_vigencia_desde, ''),
+       coalesce(p.ano_vigencia_hasta, ''),
+       0 as vigencia_futura,
+       coalesce(p.piso_maximo, ''),
+       '' as factor_exencion,
+       '' as cod_exencion,
+       'T' as tipo_avaluo,
+       p.avaluo_terreno as avaluo,
+       0 as avaluo_construccion_patronal,
+       0 as avaluo_construccion_no_patronal,
+       0 as factor_avaluo_global,
+       coalesce(ipc.factor_actualizacion, 1) as ipc_hasta_eac
+  from av30_proceso.proceso s
+  join av30_proceso.eac 
+        on eac.eac = s.eac
+  join av30_catastro.predio p -- predio catastro
+        on p.id_catastro = s.id_catastro
+  join av30_proceso.eac eab -- eac base (origen)
+        on eab.eac = p.eac_base
+  join av30_simulacion.predio_avaluo a
+        on a.id_proceso = s.id_avaluo
+       and a.rol = p.rol
+  left join av30_general.comuna cmn
+        on cmn.codigo = p.cod_comuna
+  left join av30_general.direccion_regional dre
+        on dre.codigo = cmn.cod_direccion_regional
+  left join av30_general.destino dep
+        on dep.codigo = p.cod_destino
+  left join av30_catastro_ext.predio pe -- predio catastro, data adicional
+        on pe.id_catastro = s.id_catastro
+       and pe.rol = p.rol
+  left join av30_general.caso_excepcional cex 
+        on cex.codigo = pe.cod_excepcion
+  left join av30_general.cambio_moneda ipc -- cambio moneda desde eac vigente a eac simulacion
+        on ipc.moneda1 = eab.moneda
+       and ipc.moneda2 = eac.moneda
+ where s.eac = {eac}
+   and s.simulacion in {simulaciones}
+   and p.ano_vigencia_desde <= eac.ano 
+   and p.avaluo_terreno > 0
+ union all
+-- vigente, global
+select s.id as id_simulacion,
+       cast(s.simulacion as signed) as simulacion,
+       0 as simulado,
+       p.rol_actual,
+       p.rol as rol_cnp,
+       p.eac_base,
+       p.tipo,
+       coalesce(p.tipo_sne, ''),
+       cmn.nombre as comuna,
+       dre.nombre as direccion_regional,
+       pe.sector,
+       coalesce(pe.cod_ah, '') cod_ah,
+       coalesce(p.manzana, ''),
+       coalesce(dep.nombre, '') destino,
+       coalesce(p.cod_ubicacion, '') ubicacion,
+       coalesce(p.superficie, ''),
+       coalesce(p.ano_vigencia_desde, ''),
+       coalesce(p.ano_vigencia_hasta, ''),
+       0 as vigencia_futura,
+       coalesce(p.piso_maximo, ''),
+       '' as factor_exencion,
+       '' as cod_exencion,
+       'G' as tipo_avaluo,
+       p.avaluo_global as avaluo,
+       0 as avaluo_construccion_patronal,
+       0 as avaluo_construccion_no_patronal,
+       coalesce(fag.factor_avaluo_global, 1) as factor_avaluo_global,
+       coalesce(ipc.factor_actualizacion, 1) as ipc_hasta_eac
+  from av30_proceso.proceso s
+  join av30_proceso.eac 
+        on eac.eac = s.eac
+  join av30_catastro.predio p -- predio catastro
+        on p.id_catastro = s.id_catastro
+  join av30_proceso.eac eab -- eac base (origen)
+        on eab.eac = p.eac_base
+  left join av30_proceso.factor_avaluo_global fag
+        on fag.id_param = s.id_param_factor_avaluo_global
+       and fag.eac_base = p.eac_base
+  join av30_simulacion.predio_avaluo a
+        on a.id_proceso = s.id_avaluo
+       and a.rol = p.rol
+  left join av30_general.comuna cmn
+        on cmn.codigo = p.cod_comuna
+  left join av30_general.direccion_regional dre
+        on dre.codigo = cmn.cod_direccion_regional
+  left join av30_general.destino dep
+        on dep.codigo = p.cod_destino
+  left join av30_catastro_ext.predio pe -- predio catastro, data adicional
+        on pe.id_catastro = s.id_catastro
+       and pe.rol = p.rol
+  left join av30_general.caso_excepcional cex 
+        on cex.codigo = pe.cod_excepcion
+  left join av30_general.cambio_moneda ipc -- cambio moneda desde eac vigente a eac simulacion
+        on ipc.moneda1 = eab.moneda
+       and ipc.moneda2 = eac.moneda
+ where s.eac = {eac}
+   and s.simulacion in {simulaciones}
+   and p.ano_vigencia_desde <= eac.ano 
+   and p.avaluo_global > 0
+ union all
+-- vigente, exento
+select s.id as id_simulacion,
+       cast(s.simulacion as signed) as simulacion,
+       0 as simulado,
+       p.rol_actual,
+       p.rol as rol_cnp,
+       p.eac_base,
+       p.tipo,
+       coalesce(p.tipo_sne, ''),
+       cmn.nombre as comuna,
+       dre.nombre as direccion_regional,
+       pe.sector,
+       coalesce(pe.cod_ah, '') cod_ah,
+       coalesce(p.manzana, ''),
+       coalesce(dep.nombre, '') destino,
+       coalesce(p.cod_ubicacion, '') ubicacion,
+       coalesce(p.superficie, ''),
+       coalesce(p.ano_vigencia_desde, ''),
+       coalesce(p.ano_vigencia_hasta, ''),
+       0 as vigencia_futura,
+       coalesce(p.piso_maximo, ''),
+       -- coalesce(p.factor_exencion, ''),
+       -- coalesce(p.cod_exencion, ''),
+       '' as factor_exencion,
+       '' as cod_exencion,
+       'E' as tipo_avaluo,
+       p.avaluo_exento as avaluo,
+       0 as avaluo_construccion_patronal,
+       0 as avaluo_construccion_no_patronal,
+       0 as factor_avaluo_global,
+       coalesce(ipc.factor_actualizacion, 1) as ipc_hasta_eac
+  from av30_proceso.proceso s
+  join av30_proceso.eac 
+        on eac.eac = s.eac
+  join av30_catastro.predio p -- predio catastro
+        on p.id_catastro = s.id_catastro
+  join av30_proceso.eac eab -- eac base (origen)
+        on eab.eac = p.eac_base
+  join av30_simulacion.predio_avaluo a
+        on a.id_proceso = s.id_avaluo
+       and a.rol = p.rol
+  left join av30_general.comuna cmn
+        on cmn.codigo = p.cod_comuna
+  left join av30_general.direccion_regional dre
+        on dre.codigo = cmn.cod_direccion_regional
+  left join av30_general.destino dep
+        on dep.codigo = p.cod_destino
+  left join av30_catastro_ext.predio pe -- predio catastro, data adicional
+        on pe.id_catastro = s.id_catastro
+       and pe.rol = p.rol
+  left join av30_general.caso_excepcional cex 
+        on cex.codigo = pe.cod_excepcion
+  left join av30_general.cambio_moneda ipc -- cambio moneda desde eac vigente a eac simulacion
+        on ipc.moneda1 = eab.moneda
+       and ipc.moneda2 = eac.moneda
+ where s.eac = {eac}
+   and s.simulacion in {simulaciones}
+   and p.ano_vigencia_desde <= eac.ano 
+   and p.avaluo_exento > 0
+ union all
+-- simulado, construccion
+select s.id as id_simulacion,
+       cast(s.simulacion as signed) as simulacion,
+       1 as simulado,
+       p.rol_actual,
+       p.rol as rol_cnp,
+       p.eac_base,
+       p.tipo,
+       coalesce(p.tipo_sne, ''),
+       cmn.nombre as comuna,
+       dre.nombre as direccion_regional,
+       pe.sector,
+       coalesce(pse.cod_ah, '') cod_ah,
+       coalesce(p.manzana, ''),
+       coalesce(d.nombre, '') destino,
+       coalesce(ps.cod_ubicacion, '') ubicacion,
+       coalesce(p.superficie, ''),
+       coalesce(p.ano_vigencia_desde, ''),
+       coalesce(p.ano_vigencia_hasta, ''),
+       case when p.ano_vigencia_desde <= eac.ano then 0 else 1 end vigencia_futura,
+       coalesce(p.piso_maximo, ''),
+       coalesce(ef.factor_exencion, ''),
+       coalesce(ef.cod_exencion, ''),
+       'C' as tipo_avaluo,
+       a.avaluo_construccion as avaluo,
+       coalesce(al.avaluo_construccion_patronal, ''),
+       coalesce(al.avaluo_construccion_no_patronal, ''),
+       0 as factor_avaluo_global,
+       coalesce(ipc.factor_actualizacion, 1) as ipc_hasta_eac
+  from av30_proceso.proceso s
+  join av30_proceso.eac 
+        on eac.eac = s.eac
+  join av30_catastro.predio p -- predio catastro
+        on p.id_catastro = s.id_catastro
+  join av30_simulacion.predio ps
+        on ps.id_proceso = s.id_avaluo
+       and ps.rol = p.rol
+  join av30_proceso.eac eab -- eac base (origen)
+        on eab.eac = p.eac_base
+  join av30_simulacion.predio_avaluo a
+        on a.id_proceso = ps.id_proceso
+       and a.rol = p.rol
+  join av30_simulacion.predio_avaluo_lineas al
+        on al.id_proceso = ps.id_proceso
+       and al.rol = p.rol
+  left join av30_simulacion.predio_avaluo_exento e
+        on e.id_proceso = ps.id_proceso
+       and e.rol = p.rol
+  left join av30_simulacion.predio_exencion_factor ef
+        on ef.id_proceso = ps.id_proceso
+       and ef.rol = p.rol
+  left join av30_general.comuna cmn
+        on cmn.codigo = p.cod_comuna
+  left join av30_general.direccion_regional dre
+        on dre.codigo = cmn.cod_direccion_regional
+  left join av30_general.destino d
+        on d.codigo = p.cod_destino
+  left join av30_catastro_ext.predio pe -- predio catastro, data adicional
+        on pe.id_catastro = s.id_catastro
+       and pe.rol = p.rol
+  left join av30_simulacion_ext.predio pse -- predio simulacion, data adicional
+        on pse.id_proceso = ps.id_proceso
+       and pse.rol = p.rol
+  left join av30_general.caso_excepcional cex
+        on cex.codigo = pe.cod_excepcion
+  left join av30_general.cambio_moneda ipc -- cambio moneda desde eac base a eac
+        on ipc.moneda1 = eab.moneda
+       and ipc.moneda2 = eac.moneda
+ where s.eac = {eac}
+   and s.simulacion in {simulaciones}
+   and a.avaluo_construccion > 0
+ union all
+-- simulado, terreno
+select s.id as id_simulacion,
+       cast(s.simulacion as signed) as simulacion,
+       1 as simulado,
+       p.rol_actual,
+       p.rol as rol_cnp,
+       p.eac_base,
+       p.tipo,
+       coalesce(p.tipo_sne, ''),
+       cmn.nombre as comuna,
+       dre.nombre as direccion_regional,
+       pe.sector,
+       coalesce(pse.cod_ah, '') cod_ah,
+       coalesce(p.manzana, ''),
+       coalesce(d.nombre, '') destino,
+       coalesce(ps.cod_ubicacion, '') ubicacion,
+       coalesce(p.superficie, ''),
+       coalesce(p.ano_vigencia_desde, ''),
+       coalesce(p.ano_vigencia_hasta, ''),
+       case when p.ano_vigencia_desde <= eac.ano then 0 else 1 end vigencia_futura,
+       coalesce(p.piso_maximo, ''),
+       coalesce(ef.factor_exencion, ''),
+       coalesce(ef.cod_exencion, ''),
+       'T' as tipo_avaluo,
+       a.avaluo_terreno as avaluo,
+       0 as avaluo_construccion_patronal,
+       0 as avaluo_construccion_no_patronal,
+       0 as factor_avaluo_global,
+       coalesce(ipc.factor_actualizacion, 1) as ipc_hasta_eac
+  from av30_proceso.proceso s
+  join av30_proceso.eac 
+        on eac.eac = s.eac
+  join av30_catastro.predio p -- predio catastro
+        on p.id_catastro = s.id_catastro
+  join av30_simulacion.predio ps
+        on ps.id_proceso = s.id_avaluo
+       and ps.rol = p.rol
+  join av30_proceso.eac eab -- eac base (origen)
+        on eab.eac = p.eac_base
+  join av30_simulacion.predio_avaluo a
+        on a.id_proceso = ps.id_proceso
+       and a.rol = p.rol
+  join av30_simulacion.predio_avaluo_lineas al
+        on al.id_proceso = ps.id_proceso
+       and al.rol = p.rol
+  left join av30_simulacion.predio_avaluo_exento e
+        on e.id_proceso = ps.id_proceso
+       and e.rol = p.rol
+  left join av30_simulacion.predio_exencion_factor ef
+        on ef.id_proceso = ps.id_proceso
+       and ef.rol = p.rol
+  left join av30_general.comuna cmn
+        on cmn.codigo = p.cod_comuna
+  left join av30_general.direccion_regional dre
+        on dre.codigo = cmn.cod_direccion_regional
+  left join av30_general.destino d
+        on d.codigo = p.cod_destino
+  left join av30_catastro_ext.predio pe -- predio catastro, data adicional
+        on pe.id_catastro = s.id_catastro
+       and pe.rol = p.rol
+  left join av30_simulacion_ext.predio pse -- predio simulacion, data adicional
+        on pse.id_proceso = ps.id_proceso
+       and pse.rol = p.rol
+  left join av30_general.caso_excepcional cex
+        on cex.codigo = pe.cod_excepcion
+  left join av30_general.cambio_moneda ipc -- cambio moneda desde eac base a eac
+        on ipc.moneda1 = eab.moneda
+       and ipc.moneda2 = eac.moneda
+ where s.eac = {eac}
+   and s.simulacion in {simulaciones}
+   and a.avaluo_terreno > 0
+ union all
+-- simulado, global
+select s.id as id_simulacion,
+       cast(s.simulacion as signed) as simulacion,
+       1 as simulado,
+       p.rol_actual,
+       p.rol as rol_cnp,
+       p.eac_base,
+       p.tipo,
+       coalesce(p.tipo_sne, ''),
+       cmn.nombre as comuna,
+       dre.nombre as direccion_regional,
+       pe.sector,
+       coalesce(pse.cod_ah, '') cod_ah,
+       coalesce(p.manzana, ''),
+       coalesce(d.nombre, '') destino,
+       coalesce(ps.cod_ubicacion, '') ubicacion,
+       coalesce(p.superficie, ''),
+       coalesce(p.ano_vigencia_desde, ''),
+       coalesce(p.ano_vigencia_hasta, ''),
+       case when p.ano_vigencia_desde <= eac.ano then 0 else 1 end vigencia_futura,
+       coalesce(p.piso_maximo, ''),
+       coalesce(ef.factor_exencion, ''),
+       coalesce(ef.cod_exencion, ''),
+       'G' as tipo_avaluo,
+       a.avaluo_global as avaluo,
+       0 as avaluo_construccion_patronal,
+       0 as avaluo_construccion_no_patronal,
+       coalesce(a.factor_avaluo_global, ''),
+       coalesce(ipc.factor_actualizacion, 1) as ipc_hasta_eac
+  from av30_proceso.proceso s
+  join av30_proceso.eac 
+        on eac.eac = s.eac
+  join av30_catastro.predio p -- predio catastro
+        on p.id_catastro = s.id_catastro
+  join av30_simulacion.predio ps
+        on ps.id_proceso = s.id_avaluo
+       and ps.rol = p.rol
+  join av30_proceso.eac eab -- eac base (origen)
+        on eab.eac = p.eac_base
+  join av30_simulacion.predio_avaluo a
+        on a.id_proceso = ps.id_proceso
+       and a.rol = p.rol
+  join av30_simulacion.predio_avaluo_lineas al
+        on al.id_proceso = ps.id_proceso
+       and al.rol = p.rol
+  left join av30_simulacion.predio_avaluo_exento e
+        on e.id_proceso = ps.id_proceso
+       and e.rol = p.rol
+  left join av30_simulacion.predio_exencion_factor ef
+        on ef.id_proceso = ps.id_proceso
+       and ef.rol = p.rol
+  left join av30_general.comuna cmn
+        on cmn.codigo = p.cod_comuna
+  left join av30_general.direccion_regional dre
+        on dre.codigo = cmn.cod_direccion_regional
+  left join av30_general.destino d
+        on d.codigo = p.cod_destino
+  left join av30_catastro_ext.predio pe -- predio catastro, data adicional
+        on pe.id_catastro = s.id_catastro
+       and pe.rol = p.rol
+  left join av30_simulacion_ext.predio pse -- predio simulacion, data adicional
+        on pse.id_proceso = ps.id_proceso
+       and pse.rol = p.rol
+  left join av30_general.caso_excepcional cex
+        on cex.codigo = pe.cod_excepcion
+  left join av30_general.cambio_moneda ipc -- cambio moneda desde eac base a eac
+        on ipc.moneda1 = eab.moneda
+       and ipc.moneda2 = eac.moneda
+ where s.eac = {eac}
+   and s.simulacion in {simulaciones}
+   and a.avaluo_global > 0
+ union all
+-- simulado, exento
+select s.id as id_simulacion,
+       cast(s.simulacion as signed) as simulacion,
+       1 as simulado,
+       p.rol_actual,
+       p.rol as rol_cnp,
+       p.eac_base,
+       p.tipo,
+       coalesce(p.tipo_sne, ''),
+       cmn.nombre as comuna,
+       dre.nombre as direccion_regional,
+       pe.sector,
+       coalesce(pse.cod_ah, '') cod_ah,
+       coalesce(p.manzana, ''),
+       coalesce(d.nombre, '') destino,
+       coalesce(ps.cod_ubicacion, '') ubicacion,
+       coalesce(p.superficie, ''),
+       coalesce(p.ano_vigencia_desde, ''),
+       coalesce(p.ano_vigencia_hasta, ''),
+       case when p.ano_vigencia_desde <= eac.ano then 0 else 1 end vigencia_futura,
+       coalesce(p.piso_maximo, ''),
+       coalesce(ef.factor_exencion, ''),
+       coalesce(ef.cod_exencion, ''),
+       'E' as tipo_avaluo,
+       e.avaluo_exento as avaluo,
+       0 as avaluo_construccion_patronal,
+       0 as avaluo_construccion_no_patronal,
+       0 as factor_avaluo_global,
+       coalesce(ipc.factor_actualizacion, 1) as ipc_hasta_eac
+  from av30_proceso.proceso s
+  join av30_proceso.eac 
+        on eac.eac = s.eac
+  join av30_catastro.predio p -- predio catastro
+        on p.id_catastro = s.id_catastro
+  join av30_simulacion.predio ps
+        on ps.id_proceso = s.id_avaluo
+       and ps.rol = p.rol
+  join av30_proceso.eac eab -- eac base (origen)
+        on eab.eac = p.eac_base
+  join av30_simulacion.predio_avaluo a
+        on a.id_proceso = ps.id_proceso
+       and a.rol = p.rol
+  join av30_simulacion.predio_avaluo_lineas al
+        on al.id_proceso = ps.id_proceso
+       and al.rol = p.rol
+  left join av30_simulacion.predio_avaluo_exento e
+        on e.id_proceso = ps.id_proceso
+       and e.rol = p.rol
+  left join av30_simulacion.predio_exencion_factor ef
+        on ef.id_proceso = ps.id_proceso
+       and ef.rol = p.rol
+  left join av30_general.comuna cmn
+        on cmn.codigo = p.cod_comuna
+  left join av30_general.direccion_regional dre
+        on dre.codigo = cmn.cod_direccion_regional
+  left join av30_general.destino d
+        on d.codigo = p.cod_destino
+  left join av30_catastro_ext.predio pe -- predio catastro, data adicional
+        on pe.id_catastro = s.id_catastro
+       and pe.rol = p.rol
+  left join av30_simulacion_ext.predio pse -- predio simulacion, data adicional
+        on pse.id_proceso = ps.id_proceso
+       and pse.rol = p.rol
+  left join av30_general.caso_excepcional cex
+        on cex.codigo = pe.cod_excepcion
+  left join av30_general.cambio_moneda ipc -- cambio moneda desde eac base a eac
+        on ipc.moneda1 = eab.moneda
+       and ipc.moneda2 = eac.moneda
+ where s.eac = {eac}
+   and s.simulacion in {simulaciones}
+   and e.avaluo_exento > 0 -- TODO: revisar, si se quieren los exentos entonces avaluo_exento = avaluo!
+  into outfile '{directorio}/{archivo}' 
+fields terminated by ';' 
+ lines terminated by '\n';
+'''
+
+_sql_lineas_vigentes_simulacion = r'''
+select 'id_proceso',
+       'simulacion',
+       'simulado',
+       'rol',
+       'tipo_avaluo',    -- 'C' (construccion), 'T' (terreno)
+       'num_linea',
+       'rol_cnp',
+       'eac_base',
+       'tipo',
+       'tipo_sne',
+       'comuna',
+       'direccion_regional',
+       'sector',
+       'cod_ah',
+       'manzana',
+       'destino',
+       'cod_ubicacion',
+       'superficie',
+       'clase_suelo',
+       'ano_vigencia_desde',
+       'ano_vigencia_hasta',
+       'vigencia_futura',
+       'piso_maximo',
+       'factor_exencion',
+       'cod_exencion',
+       'avaluo',         -- construccion, terreno
+       'avaluo_construccion_patronal',
+       'avaluo_construccion_no_patronal',
+       'ipc_hasta_eac'
+ union all
+-- vigente, construccion
+select s.id as id_simulacion,
+       cast(s.simulacion as signed) as simulacion,
+       0 as simulado,
+       p.rol_actual,
+       'C' as tipo_avaluo,
+       l.num_linea,
+       p.rol as rol_cnp,
+       p.eac_base,
+       p.tipo,
+       coalesce(p.tipo_sne, ''),
+       cmn.nombre as comuna,
+       dre.nombre as direccion_regional,
+       pe.sector,
+       coalesce(pe.cod_ah, '') cod_ah,
+       coalesce(p.manzana, ''),
+       coalesce(dep.nombre, '') destino,
+       coalesce(p.cod_ubicacion, '') ubicacion,
+       coalesce(p.superficie, ''),
+       '' clase_suelo,
+       coalesce(p.ano_vigencia_desde, ''),
+       coalesce(p.ano_vigencia_hasta, ''),
+       0 as vigencia_futura,
+       coalesce(p.piso_maximo, ''),
+       '' as factor_exencion,
+       '' as cod_exencion,
+       l.avaluo,
+       0 as avaluo_construccion_patronal,
+       0 as avaluo_construccion_no_patronal,
+       coalesce(ipc.factor_actualizacion, 1) as ipc_hasta_eac
+  from av30_proceso.proceso s
+  join av30_proceso.eac 
+        on eac.eac = s.eac
+  join av30_catastro.predio p -- predio catastro
+        on p.id_catastro = s.id_catastro
+  join av30_catastro.linea l
+        on l.id_catastro = s.id_catastro
+       and l.rol = p.rol
+       and l.tipo_construccion = 1
+  join av30_proceso.eac eab -- eac base (origen)
+        on eab.eac = p.eac_base
+  left join av30_general.comuna cmn
+        on cmn.codigo = p.cod_comuna
+  left join av30_general.direccion_regional dre
+        on dre.codigo = cmn.cod_direccion_regional
+  left join av30_general.destino dep
+        on dep.codigo = p.cod_destino
+  left join av30_catastro_ext.predio pe -- predio catastro, data adicional
+        on pe.id_catastro = s.id_catastro
+       and pe.rol = p.rol
+  left join av30_general.caso_excepcional cex 
+        on cex.codigo = pe.cod_excepcion
+  left join av30_general.cambio_moneda ipc -- cambio moneda desde eac vigente a eac simulacion
+        on ipc.moneda1 = eab.moneda
+       and ipc.moneda2 = eac.moneda
+ where s.eac = {eac}
+   and s.simulacion in {simulaciones}
+   and p.ano_vigencia_desde <= eac.ano 
+   and p.avaluo_construccion > 0
+ union all
+-- vigente, terreno
+select s.id as id_simulacion,
+       cast(s.simulacion as signed) as simulacion,
+       0 as simulado,
+       p.rol_actual,
+       'T' as tipo_avaluo,
+       l.num_linea,
+       p.rol as rol_cnp,
+       p.eac_base,
+       p.tipo,
+       coalesce(p.tipo_sne, ''),
+       cmn.nombre as comuna,
+       dre.nombre as direccion_regional,
+       pe.sector,
+       coalesce(pe.cod_ah, '') cod_ah,
+       coalesce(p.manzana, ''),
+       coalesce(dep.nombre, '') destino,
+       coalesce(p.cod_ubicacion, '') ubicacion,
+       coalesce(p.superficie, ''),
+       l.cod_clase,
+       coalesce(p.ano_vigencia_desde, ''),
+       coalesce(p.ano_vigencia_hasta, ''),
+       0 as vigencia_futura,
+       coalesce(p.piso_maximo, ''),
+       '' as factor_exencion,
+       '' as cod_exencion,
+       l.avaluo,
+       0 as avaluo_construccion_patronal,
+       0 as avaluo_construccion_no_patronal,
+       coalesce(ipc.factor_actualizacion, 1) as ipc_hasta_eac
+  from av30_proceso.proceso s
+  join av30_proceso.eac 
+        on eac.eac = s.eac
+  join av30_catastro.predio p -- predio catastro
+        on p.id_catastro = s.id_catastro
+  join av30_catastro.linea l
+        on l.id_catastro = s.id_catastro
+       and l.rol = p.rol
+       and l.tipo_terreno = 1
+  join av30_proceso.eac eab -- eac base (origen)
+        on eab.eac = p.eac_base
+  left join av30_general.comuna cmn
+        on cmn.codigo = p.cod_comuna
+  left join av30_general.direccion_regional dre
+        on dre.codigo = cmn.cod_direccion_regional
+  left join av30_general.destino dep
+        on dep.codigo = p.cod_destino
+  left join av30_catastro_ext.predio pe -- predio catastro, data adicional
+        on pe.id_catastro = s.id_catastro
+       and pe.rol = p.rol
+  left join av30_general.caso_excepcional cex 
+        on cex.codigo = pe.cod_excepcion
+  left join av30_general.cambio_moneda ipc -- cambio moneda desde eac vigente a eac simulacion
+        on ipc.moneda1 = eab.moneda
+       and ipc.moneda2 = eac.moneda
+ where s.eac = {eac}
+   and s.simulacion in {simulaciones}
+   and p.ano_vigencia_desde <= eac.ano 
+   and p.avaluo_terreno > 0
+ union all
+-- simulado, construccion
+select s.id as id_simulacion,
+       cast(s.simulacion as signed) as simulacion,
+       1 as simulado,
+       p.rol_actual,
+       'C' as tipo_avaluo,
+       l.num_linea,
+       p.rol as rol_cnp,
+       p.eac_base,
+       p.tipo,
+       coalesce(p.tipo_sne, ''),
+       cmn.nombre as comuna,
+       dre.nombre as direccion_regional,
+       pe.sector,
+       coalesce(pse.cod_ah, '') cod_ah,
+       coalesce(p.manzana, ''),
+       coalesce(d.nombre, '') destino,
+       coalesce(ps.cod_ubicacion, '') ubicacion,
+       coalesce(p.superficie, ''),
+       '' clase_suelo,
+       coalesce(p.ano_vigencia_desde, ''),
+       coalesce(p.ano_vigencia_hasta, ''),
+       case when p.ano_vigencia_desde <= eac.ano then 0 else 1 end vigencia_futura,
+       coalesce(p.piso_maximo, ''),
+       coalesce(ef.factor_exencion, ''),
+       coalesce(ef.cod_exencion, ''),
+       a.avaluo,
+       case when coalesce(l.cod_destino, '-') = 'P' then a.avaluo else 0 end,
+       case when coalesce(l.cod_destino, '-') <> 'P' then a.avaluo else 0 end,
+       coalesce(ipc.factor_actualizacion, 1) as ipc_hasta_eac
+  from av30_proceso.proceso s
+  join av30_proceso.eac 
+        on eac.eac = s.eac
+  join av30_catastro.predio p -- predio catastro
+        on p.id_catastro = s.id_catastro
+  join av30_catastro.linea l
+        on l.id_catastro = s.id_catastro
+       and l.rol = p.rol
+       and l.tipo_construccion = 1
+  join av30_simulacion.predio ps
+        on ps.id_proceso = s.id_avaluo
+       and ps.rol = p.rol
+  join av30_proceso.eac eab -- eac base (origen)
+        on eab.eac = p.eac_base
+  join av30_simulacion.linea_avaluo a
+        on a.id_proceso = ps.id_proceso
+       and a.rol = p.rol
+       and a.tipo = l.tipo
+       and a.num_linea = l.num_linea
+  left join av30_simulacion.predio_exencion_factor ef
+        on ef.id_proceso = ps.id_proceso
+       and ef.rol = p.rol
+  left join av30_general.comuna cmn
+        on cmn.codigo = p.cod_comuna
+  left join av30_general.direccion_regional dre
+        on dre.codigo = cmn.cod_direccion_regional
+  left join av30_general.destino d
+        on d.codigo = p.cod_destino
+  left join av30_catastro_ext.predio pe -- predio catastro, data adicional
+        on pe.id_catastro = s.id_catastro
+       and pe.rol = p.rol
+  left join av30_simulacion_ext.predio pse -- predio simulacion, data adicional
+        on pse.id_proceso = ps.id_proceso
+       and pse.rol = p.rol
+  left join av30_general.caso_excepcional cex
+        on cex.codigo = pe.cod_excepcion
+  left join av30_general.cambio_moneda ipc -- cambio moneda desde eac base a eac
+        on ipc.moneda1 = eab.moneda
+       and ipc.moneda2 = eac.moneda
+ where s.eac = {eac}
+   and s.simulacion in {simulaciones}
+   and a.avaluo > 0
+ union all
+-- simulado, terreno
+select s.id as id_simulacion,
+       cast(s.simulacion as signed) as simulacion,
+       1 as simulado,
+       p.rol_actual,
+       'T' as tipo_avaluo,
+       l.num_linea,
+       p.rol as rol_cnp,
+       p.eac_base,
+       p.tipo,
+       coalesce(p.tipo_sne, ''),
+       cmn.nombre as comuna,
+       dre.nombre as direccion_regional,
+       pe.sector,
+       coalesce(pse.cod_ah, '') cod_ah,
+       coalesce(p.manzana, ''),
+       coalesce(d.nombre, '') destino,
+       coalesce(ps.cod_ubicacion, '') ubicacion,
+       coalesce(p.superficie, ''),
+       l.cod_clase,
+       coalesce(p.ano_vigencia_desde, ''),
+       coalesce(p.ano_vigencia_hasta, ''),
+       case when p.ano_vigencia_desde <= eac.ano then 0 else 1 end vigencia_futura,
+       coalesce(p.piso_maximo, ''),
+       coalesce(ef.factor_exencion, ''),
+       coalesce(ef.cod_exencion, ''),
+       a.avaluo,
+       0 as avaluo_construccion_patronal,
+       0 as avaluo_construccion_no_patronal,
+       coalesce(ipc.factor_actualizacion, 1) as ipc_hasta_eac
+  from av30_proceso.proceso s
+  join av30_proceso.eac 
+        on eac.eac = s.eac
+  join av30_catastro.predio p -- predio catastro
+        on p.id_catastro = s.id_catastro
+  join av30_catastro.linea l
+        on l.id_catastro = s.id_catastro
+       and l.rol = p.rol
+       and l.tipo_terreno = 1
+  join av30_simulacion.predio ps
+        on ps.id_proceso = s.id_avaluo
+       and ps.rol = p.rol
+  join av30_proceso.eac eab -- eac base (origen)
+        on eab.eac = p.eac_base
+  join av30_simulacion.linea_avaluo a
+        on a.id_proceso = ps.id_proceso
+       and a.rol = p.rol
+       and a.tipo = l.tipo
+       and a.num_linea = l.num_linea
+  left join av30_simulacion.predio_exencion_factor ef
+        on ef.id_proceso = ps.id_proceso
+       and ef.rol = p.rol
+  left join av30_general.comuna cmn
+        on cmn.codigo = p.cod_comuna
+  left join av30_general.direccion_regional dre
+        on dre.codigo = cmn.cod_direccion_regional
+  left join av30_general.destino d
+        on d.codigo = p.cod_destino
+  left join av30_catastro_ext.predio pe -- predio catastro, data adicional
+        on pe.id_catastro = s.id_catastro
+       and pe.rol = p.rol
+  left join av30_simulacion_ext.predio pse -- predio simulacion, data adicional
+        on pse.id_proceso = ps.id_proceso
+       and pse.rol = p.rol
+  left join av30_general.caso_excepcional cex
+        on cex.codigo = pe.cod_excepcion
+  left join av30_general.cambio_moneda ipc -- cambio moneda desde eac base a eac
+        on ipc.moneda1 = eab.moneda
+       and ipc.moneda2 = eac.moneda
+ where s.eac = {eac}
+   and s.simulacion in {simulaciones}
+   and a.avaluo > 0
+  into outfile '{directorio}/{archivo}' 
+fields terminated by ';' 
+ lines terminated by '\n';
+'''
+
 def exporta_a_sas():
     # por ahora
     simulaciones = (1, )
@@ -544,19 +1635,41 @@ def exporta_a_sas():
                      simulaciones, 
                      'predios.csv')
 
+        # archivo de lineas
+        _procesa_sql(cursor, 
+                     _sql_lineas, 
+                     simulaciones, 
+                     'lineas.csv')
+
+        # archivo de predios vig sim
+        _procesa_sql(cursor, 
+                     _sql_predios_vigentes_simulacion, 
+                     simulaciones, 
+                     'predios_vig_sim.csv')
+
+        # archivo de lineas vig sim (pendiente)
+        _procesa_sql(cursor, 
+                     _sql_lineas_vigentes_simulacion, 
+                     simulaciones, 
+                     'lineas_vig_sim.csv')
+
 def _procesa_sql(cursor, sql, simulaciones, archivo):
     pathlib.Path('/'.join([reav_config.dir_export_sas, archivo])).unlink(missing_ok=True)
 
     kwargs = {}
     if '{directorio}' in sql:
+        # param directorio, reemplaza param configurado por vista desde servidor MySQL
         kwargs['directorio'] = reav_config.dir_export_sas.replace(
                                                 reav_config.dir_servidor, 
                                                 reav_config.dir_servidor_vista_servidor)
     if '{archivo}' in sql:
+        # param archivo
         kwargs['archivo'] = archivo
     if '{eac}' in sql:
-        kwargs['eac'] = f"'{reav_config.eac}'"
+        # param EAC: '18'
+        kwargs['eac'] = f"'{reav_config.eac}'"        
     if '{simulaciones}' in sql:
+        # param simulaciones: (60,61)
         s = '('
         sep = ''
         for sim in simulaciones:

@@ -98,7 +98,7 @@ if __name__ == '__main__':
     )
     simulacion_menu.add_command(
         label="Exportar a SAS...",
-        command=win_exporta_sas.exportar_a_sas
+        command=win_exporta_sas.exporta_a_sas
     )
 
     param_menu.add_cascade(menu=param_terreno_menu, label='De terreno')

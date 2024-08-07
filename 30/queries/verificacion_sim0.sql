@@ -224,6 +224,67 @@ update dif d
  where d.diferencia = 'avaluo linea'
    and d.tipo_linea = 'TN';
 
+select count(*)
+  from av30_proceso.proceso s
+  join av30_catastro.predio p
+        on l.id_catastro = s.id_catastro 
+  join av30_simulacion.predio_avaluo a
+        on a.id_proceso = s.id_avaluo 
+       and a.rol = l.rol 
+       and a.avaluo <> l.avaluo 
+ where s.eac = '18' 
+   and s.simulacion = 0;
+
+-- diferencia en avaluo predios
+insert into avaluo30.dif(
+       rol,
+       tipo_linea,
+       num_linea,
+       avaluo_catastro,
+       avaluo_simulacion,
+       diferencia)
+select p.rol,
+       '',
+       0,
+       p.avaluo,
+       a.avaluo,
+       'avaluo predio'
+  from av30_proceso.proceso s
+  join av30_catastro.predio p
+        on p.id_catastro = s.id_catastro 
+  join av30_simulacion.predio_avaluo a
+        on a.id_proceso = s.id_avaluo 
+       and a.rol = p.rol 
+       and a.avaluo <> p.avaluo 
+ where s.eac = '18' 
+   and s.simulacion = 0
+ order by 1, 3;
+
+-- dif minima
+update avaluo30.dif 
+   set comentario = 'dif minima'
+ where abs(avaluo_simulacion - avaluo_catastro) < 10000;
+
+-- falta avaluo BC
+update avaluo30.dif d
+  join av30_proceso.proceso s
+        on s.eac = '18' 
+       and s.simulacion = 0
+  join av30_catastro.predio p
+        on p.id_catastro = s.id_catastro 
+       and p.rol = d.rol
+  join av30_catastro.bien_comun bc
+        on bc.id_catastro = s.id_catastro 
+       and bc.rol_predio = p.rol
+  join av30_simulacion.predio_avaluo a
+        on a.id_proceso = s.id_avaluo 
+       and a.rol = p.rol 
+       and a.avaluo <> p.avaluo 
+       and a.avaluo_bienes_comunes = a.avaluo - p.avaluo
+   set d.comentario = 'falta avaluo BC'    
+ where d.diferencia = 'avaluo predio'
+   and d.comentario is null;
+
 /*
 -- comparacion con simulacion anterior, no tiene sentido!
 create table avaluo30.dif as
