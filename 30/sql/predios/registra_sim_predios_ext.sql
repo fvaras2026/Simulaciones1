@@ -64,6 +64,7 @@ begin
 
     call inicia_tarea(p_id_proceso, p_cod_comuna, 'registra_sim_predios_ext');
 
+    /*
     insert into av30_simulacion_ext.predio(
            id_proceso,
            rol,
@@ -83,7 +84,67 @@ begin
            and (coalesce(l.factor_guia_comercial, 1) <> 1 or coalesce(l.factor_corrector_comercial, 1) <> 1)
      where s.id = p_id_proceso
        and p.cod_comuna = p_cod_comuna;
-    
+    */
+
+    -- TODO: para aquellos predios que queden sin AH,
+    --       buscar AH en otra linea, o en hijos, o en bienes comunes
+    insert into av30_simulacion_ext.predio_terreno(
+           id_proceso,
+           rol,
+           num_linea_min,
+           cod_ah, -- ah de linea de terreno, de parte, o de bien comun
+           cod_excepcion,
+           factor_ah,
+           factor_altura,
+           factor_corrector_terreno,
+           factor_excepcion,
+           factor_frente_fondo,
+           factor_guia_terreno,
+           factor_rebaja_camino,
+           factor_superficie,
+           valor_unitario
+           )
+    select s.id_avaluo,
+           p.rol,
+           l.num_linea,
+           l.cod_ah,
+           l.cod_excepcion,
+           lt.factor_ah,
+           lt.factor_altura,
+           lt.factor_corrector_terreno,
+           lt.factor_excepcion,
+           lt.factor_frente_fondo,
+           lt.factor_guia_terreno,
+           lt.factor_rebaja_camino,
+           lt.factor_superficie,
+           lt.valor_unitario
+      from av30_proceso.proceso s
+      join av30_catastro.predio p
+            on p.id_catastro = s.id_catastro
+           and p.cod_comuna = p_cod_comuna
+      left join (
+    select p.rol, min(l.num_linea) num_linea
+      from av30_proceso.proceso s
+      join av30_catastro.predio p
+            on p.id_catastro = s.id_catastro
+           and p.cod_comuna = p_cod_comuna
+      join av30_simulacion.linea_terreno l
+            on l.id_proceso = s.id_avaluo
+           and l.rol = p.rol
+     where s.id_avaluo = p_id_proceso
+     group by p.rol) h
+            on h.rol = p.rol
+      left join av30_simulacion.linea l
+            on l.id_proceso = s.id_avaluo
+           and l.rol = p.rol
+           and l.tipo_terreno = 1
+           and l.num_linea = h.num_linea
+      left join av30_simulacion.linea_terreno lt
+            on lt.id_proceso = s.id_avaluo
+           and lt.rol = p.rol
+           and lt.num_linea = h.num_linea
+     where s.id_avaluo = p_id_proceso;
+
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'registra_sim_predios_ext');
 end;
 //

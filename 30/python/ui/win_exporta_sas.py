@@ -265,7 +265,7 @@ select s.id as id_simulacion,
        coalesce(p.anulacion_sobretasa, ''),
        coalesce(p.tipo_abandono, ''),
        coalesce(p.fin_periodo, ''),
-       coalesce(pe.cod_ah, '') cod_ah_anterior,
+       coalesce(pet.cod_ah, '') cod_ah_anterior,
        coalesce(pse.cod_ah, '') cod_ah,
        coalesce(pse.factor_altura, ''),
        coalesce(pse.cod_excepcion, ''),
@@ -277,7 +277,7 @@ select s.id as id_simulacion,
        coalesce(pse.factor_guia_terreno, ''),
        coalesce(pse.factor_corrector_terreno, ''),
        coalesce(frc.factor, ''), -- factor rebaja camino (aun no cargamos av30_simulacion_ext.predio)
-       coalesce(pse.valor_unitario_terreno, ''),
+       coalesce(pse.valor_unitario, ''),
        coalesce(p.manzana, ''),
        coalesce(p.num_predio, ''),
        coalesce(p.cod_destino, ''),
@@ -404,7 +404,10 @@ select s.id as id_simulacion,
   left join av30_catastro_ext.predio pe -- predio catastro, data adicional
         on pe.id_catastro = s.id_catastro
        and pe.rol = p.rol
-  left join av30_simulacion_ext.predio pse -- predio simulacion, data adicional
+  left join av30_catastro_ext.predio_terreno pet -- predio catastro, data adicional terreno
+        on pet.id_catastro = s.id_catastro
+       and pet.rol = p.rol
+  left join av30_simulacion_ext.predio_terreno pse -- predio simulacion, data adicional
         on pse.id_proceso = ps.id_proceso
        and pse.rol = p.rol
   left join av30_general.caso_excepcional cex
@@ -1084,7 +1087,7 @@ select s.id as id_simulacion,
   left join av30_catastro_ext.predio pe -- predio catastro, data adicional
         on pe.id_catastro = s.id_catastro
        and pe.rol = p.rol
-  left join av30_simulacion_ext.predio pse -- predio simulacion, data adicional
+  left join av30_simulacion_ext.predio_terreno pse -- predio simulacion, data adicional
         on pse.id_proceso = ps.id_proceso
        and pse.rol = p.rol
   left join av30_general.caso_excepcional cex
@@ -1156,7 +1159,7 @@ select s.id as id_simulacion,
   left join av30_catastro_ext.predio pe -- predio catastro, data adicional
         on pe.id_catastro = s.id_catastro
        and pe.rol = p.rol
-  left join av30_simulacion_ext.predio pse -- predio simulacion, data adicional
+  left join av30_simulacion_ext.predio_terreno pse -- predio simulacion, data adicional
         on pse.id_proceso = ps.id_proceso
        and pse.rol = p.rol
   left join av30_general.caso_excepcional cex
@@ -1228,7 +1231,7 @@ select s.id as id_simulacion,
   left join av30_catastro_ext.predio pe -- predio catastro, data adicional
         on pe.id_catastro = s.id_catastro
        and pe.rol = p.rol
-  left join av30_simulacion_ext.predio pse -- predio simulacion, data adicional
+  left join av30_simulacion_ext.predio_terreno pse -- predio simulacion, data adicional
         on pse.id_proceso = ps.id_proceso
        and pse.rol = p.rol
   left join av30_general.caso_excepcional cex
@@ -1300,7 +1303,7 @@ select s.id as id_simulacion,
   left join av30_catastro_ext.predio pe -- predio catastro, data adicional
         on pe.id_catastro = s.id_catastro
        and pe.rol = p.rol
-  left join av30_simulacion_ext.predio pse -- predio simulacion, data adicional
+  left join av30_simulacion_ext.predio_terreno pse -- predio simulacion, data adicional
         on pse.id_proceso = ps.id_proceso
        and pse.rol = p.rol
   left join av30_general.caso_excepcional cex
@@ -1528,7 +1531,7 @@ select s.id as id_simulacion,
   left join av30_catastro_ext.predio pe -- predio catastro, data adicional
         on pe.id_catastro = s.id_catastro
        and pe.rol = p.rol
-  left join av30_simulacion_ext.predio pse -- predio simulacion, data adicional
+  left join av30_simulacion_ext.predio_terreno pse -- predio simulacion, data adicional
         on pse.id_proceso = ps.id_proceso
        and pse.rol = p.rol
   left join av30_general.caso_excepcional cex
@@ -1601,7 +1604,7 @@ select s.id as id_simulacion,
   left join av30_catastro_ext.predio pe -- predio catastro, data adicional
         on pe.id_catastro = s.id_catastro
        and pe.rol = p.rol
-  left join av30_simulacion_ext.predio pse -- predio simulacion, data adicional
+  left join av30_simulacion_ext.predio_terreno pse -- predio simulacion, data adicional
         on pse.id_proceso = ps.id_proceso
        and pse.rol = p.rol
   left join av30_general.caso_excepcional cex

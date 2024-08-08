@@ -1,5 +1,6 @@
 -- drop tables
 -- drop table if exists av30_catastro_ext.predio cascade;
+-- drop table if exists av30_catastro_ext.predio_terreno cascade;
 
 -- create tables
 
@@ -7,17 +8,24 @@ create table av30_catastro_ext.predio (
     id_catastro mediumint not null,
     rol varchar(15) not null,        -- rol cnp
     -- datos para SAS
-    sector varchar(3),
-    cod_clase varchar(5),
+    sector varchar(3),    -- deberia pasar a predio_terreno?
+    cod_clase varchar(5), -- deberia pasar a predio_terreno?
     num_lineas_terreno int,
     num_lineas_construccion int,
     num_bienes_comunes int,
     num_partes int,
+    primary key (id_catastro, rol)
+);
+
+create table av30_catastro_ext.predio_terreno (
+    id_catastro mediumint not null,
+    rol varchar(15) not null,        -- rol cnp
+    -- datos para SAS
+    num_linea_min int,
     cod_ah varchar(6), -- ah de linea de terreno, de parte, o de bien comun
     cod_excepcion varchar(5),
     factor_ah decimal(5,2),
     factor_altura decimal(5,2),
-    factor_comuna decimal(5,2),
     factor_corrector_terreno decimal(5,2),
     factor_excepcion decimal(4,2),
     factor_frente_fondo decimal(5,2),

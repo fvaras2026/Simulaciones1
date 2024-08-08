@@ -68,54 +68,16 @@ begin
            id_catastro,
            rol,
            num_lineas_terreno,
-           num_lineas_construccion,
-           sector,
-           cod_clase,
-           cod_excepcion,
-           factor_ah,
-           factor_altura,
-           factor_comuna,
-           factor_corrector_terreno,
-           factor_excepcion,
-           factor_frente_fondo,
-           factor_guia_terreno,
-           factor_rebaja_camino,
-           factor_superficie
+           num_lineas_construccion
            )
-
     select p.id_catastro,
            p.rol,
            t.cnt,
-           c.cnt,
-           t.sector,
-           t.cod_clase,
-           t.cod_excepcion,
-           t.factor_ah,
-           t.factor_altura,
-           c.factor_comuna,
-           t.factor_corrector_terreno,
-           t.factor_excepcion,
-           t.factor_frente_fondo,
-           t.factor_guia_terreno,
-           t.factor_rebaja_camino,
-           t.factor_superficie
-
+           c.cnt
       from av30_catastro.predio p
-
       left join (
            select pt.rol,
-                  count(*) cnt,
-                  max(lt.cod_excepcion) cod_excepcion,
-                  max(lt.factor_ah) factor_ah,
-                  max(lt.factor_altura) factor_altura,
-                  max(lt.factor_corrector_terreno) factor_corrector_terreno,
-                  max(lt.factor_excepcion) factor_excepcion,
-                  max(lt.factor_frente_fondo) factor_frente_fondo,
-                  max(lt.factor_guia_terreno) factor_guia_terreno,
-                  max(lt.factor_rebaja_camino) factor_rebaja_camino,
-                  max(lt.factor_superficie) factor_superficie,
-                  min(lt.sector) sector,
-                  min(lt.cod_clase) cod_clase
+                  count(*) cnt
              from av30_catastro.predio pt
              join av30_catastro.linea lt
                    on lt.id_catastro = pt.id_catastro
@@ -125,11 +87,9 @@ begin
               and pt.cod_comuna = p_cod_comuna_cnp
             group by pt.rol) t
             on t.rol = p.rol  
-
       left join (
            select pc.rol,
-                  count(*) cnt,
-                  max(lc.factor_comuna) factor_comuna
+                  count(*) cnt
              from av30_catastro.predio pc
              join av30_catastro.linea lc
                    on lc.id_catastro = pc.id_catastro
@@ -139,7 +99,56 @@ begin
               and pc.cod_comuna = p_cod_comuna_cnp
             group by pc.rol) c
             on c.rol = p.rol 
+     where p.id_catastro = p_id_catastro
+       and p.cod_comuna = p_cod_comuna_cnp;
 
+    -- TODO: para aquellos predios que queden sin AH,
+    --       buscar AH en otra linea, o en hijos, o en bienes comunes
+    insert into av30_catastro_ext.predio_terreno(
+           id_catastro,
+           rol,
+           num_linea_min,
+           cod_ah, -- ah de linea de terreno, de parte, o de bien comun
+           cod_excepcion,
+           factor_ah,
+           factor_altura,
+           factor_corrector_terreno,
+           factor_excepcion,
+           factor_frente_fondo,
+           factor_guia_terreno,
+           factor_rebaja_camino,
+           factor_superficie
+           )
+    select p.id_catastro,
+           p.rol,
+           l.num_linea,
+           l.cod_ah,
+           l.cod_excepcion,
+           l.factor_ah,
+           l.factor_altura,
+           l.factor_corrector_terreno,
+           l.factor_excepcion,
+           l.factor_frente_fondo,
+           l.factor_guia_terreno,
+           l.factor_rebaja_camino,
+           l.factor_superficie
+      from av30_catastro.predio p
+      left join (
+    select p.rol, min(l.num_linea) num_linea
+      from av30_catastro.predio p
+      join av30_catastro.linea l
+            on l.id_catastro = p.id_catastro
+           and l.rol = p.rol
+           and l.tipo_terreno = 1
+     where p.id_catastro = p_id_catastro
+       and p.cod_comuna = p_cod_comuna_cnp
+     group by p.rol) h
+            on h.rol = p.rol
+      left join av30_catastro.linea l
+            on l.id_catastro = p.id_catastro
+           and l.rol = p.rol
+           and l.tipo_terreno = 1
+           and l.num_linea = h.num_linea
      where p.id_catastro = p_id_catastro
        and p.cod_comuna = p_cod_comuna_cnp;
 
