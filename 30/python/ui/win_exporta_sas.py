@@ -818,7 +818,7 @@ select s.id as id_simulacion,
        0 as avaluo_construccion_patronal,
        0 as avaluo_construccion_no_patronal,
        0 as factor_avaluo_global,
-       coalesce(ipc.factor_actualizacion, 1) as ipc_hasta_eac
+       coalesce(ipc.factor_actualizacion, 1.000000) as ipc_hasta_eac
   from av30_proceso.proceso s
   join av30_proceso.eac 
         on eac.eac = s.eac
@@ -876,7 +876,7 @@ select s.id as id_simulacion,
        0 as avaluo_construccion_patronal,
        0 as avaluo_construccion_no_patronal,
        0 as factor_avaluo_global,
-       coalesce(ipc.factor_actualizacion, 1) as ipc_hasta_eac
+       coalesce(ipc.factor_actualizacion, 1.000000) as ipc_hasta_eac
   from av30_proceso.proceso s
   join av30_proceso.eac 
         on eac.eac = s.eac
@@ -933,8 +933,8 @@ select s.id as id_simulacion,
        p.avaluo_global as avaluo,
        0 as avaluo_construccion_patronal,
        0 as avaluo_construccion_no_patronal,
-       coalesce(fag.factor_avaluo_global, 1) as factor_avaluo_global,
-       coalesce(ipc.factor_actualizacion, 1) as ipc_hasta_eac
+       coalesce(fag.factor_avaluo_global, 1.000000) as factor_avaluo_global,
+       coalesce(ipc.factor_actualizacion, 1.000000) as ipc_hasta_eac
   from av30_proceso.proceso s
   join av30_proceso.eac 
         on eac.eac = s.eac
@@ -997,7 +997,7 @@ select s.id as id_simulacion,
        0 as avaluo_construccion_patronal,
        0 as avaluo_construccion_no_patronal,
        0 as factor_avaluo_global,
-       coalesce(ipc.factor_actualizacion, 1) as ipc_hasta_eac
+       coalesce(ipc.factor_actualizacion, 1.000000) as ipc_hasta_eac
   from av30_proceso.proceso s
   join av30_proceso.eac 
         on eac.eac = s.eac
@@ -1055,7 +1055,7 @@ select s.id as id_simulacion,
        coalesce(al.avaluo_construccion_patronal, ''),
        coalesce(al.avaluo_construccion_no_patronal, ''),
        0 as factor_avaluo_global,
-       coalesce(ipc.factor_actualizacion, 1) as ipc_hasta_eac
+       coalesce(ipc.factor_actualizacion, 1.000000) as ipc_hasta_eac
   from av30_proceso.proceso s
   join av30_proceso.eac 
         on eac.eac = s.eac
@@ -1127,7 +1127,7 @@ select s.id as id_simulacion,
        0 as avaluo_construccion_patronal,
        0 as avaluo_construccion_no_patronal,
        0 as factor_avaluo_global,
-       coalesce(ipc.factor_actualizacion, 1) as ipc_hasta_eac
+       coalesce(ipc.factor_actualizacion, 1.000000) as ipc_hasta_eac
   from av30_proceso.proceso s
   join av30_proceso.eac 
         on eac.eac = s.eac
@@ -1198,8 +1198,8 @@ select s.id as id_simulacion,
        a.avaluo_global as avaluo,
        0 as avaluo_construccion_patronal,
        0 as avaluo_construccion_no_patronal,
-       coalesce(a.factor_avaluo_global, ''),
-       coalesce(ipc.factor_actualizacion, 1) as ipc_hasta_eac
+       coalesce(a.factor_avaluo_global, 1.000000),
+       coalesce(ipc.factor_actualizacion, 1.000000) as ipc_hasta_eac
   from av30_proceso.proceso s
   join av30_proceso.eac 
         on eac.eac = s.eac
@@ -1271,7 +1271,7 @@ select s.id as id_simulacion,
        0 as avaluo_construccion_patronal,
        0 as avaluo_construccion_no_patronal,
        0 as factor_avaluo_global,
-       coalesce(ipc.factor_actualizacion, 1) as ipc_hasta_eac
+       coalesce(ipc.factor_actualizacion, 1.000000) as ipc_hasta_eac
   from av30_proceso.proceso s
   join av30_proceso.eac 
         on eac.eac = s.eac

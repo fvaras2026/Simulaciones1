@@ -107,6 +107,7 @@ begin
         call cat_registra_partes(                 l_id_catastro, l_cod_comuna);
         call cat_calcula_cuota_sag(               l_id_catastro, l_cod_comuna);
         call cat_ins_predios_ext(                 l_id_catastro, l_cod_comuna);
+        call cat_registra_tipo_sne(               l_id_catastro, l_cod_comuna);
 
         -- registro de informacion para reportes (no usada en calculos)
         -- call registra_factores_predios(     l_id_catastro, l_cod_comuna);
