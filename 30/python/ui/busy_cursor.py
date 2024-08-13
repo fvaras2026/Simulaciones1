@@ -1,13 +1,14 @@
 import contextlib
 
-import data
+import win_main
 
 @contextlib.contextmanager
 def BusyCursor():
-    data.root.config(cursor='watch')
-    data.root.update()
+    win = win_main.win()
+    win.config(cursor='watch')
+    win.update()
     try:
-        yield data.root
+        yield win
     finally:
-        data.root.config(cursor='')
-        data.root.update()
+        win.config(cursor='')
+        win.update()

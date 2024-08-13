@@ -4,8 +4,8 @@ from tkinter import ttk
 
 import bd_connection
 import busy_cursor
-import data
 import reav_config
+import win_main
 
 class Simulacion(tk.Frame):
     def __init__(self, frame=None):
@@ -43,7 +43,6 @@ class Simulacion(tk.Frame):
         self._botones = ttk.Frame(self._content)
         self._botones.grid(row=self._param_row, column=0, columnspan=2)
         self.add_boton(0, 0, 'Simular', self.simular)
-        self.add_boton(0, 1, 'Cerrar',  self.master.destroy)
 
     def add_param(self, l, o=None, justify=tk.LEFT):
         if isinstance(l, str):
@@ -119,13 +118,8 @@ class Simulacion(tk.Frame):
 
 
 def win_procesa_simulacion():
-    '''
-    win = tk.Toplevel(data.root)
-    Simulacion(win)
-    win.focus()
-    '''
-    data.clear_main()
-    Simulacion(data.main)
+    win_main.clear()
+    Simulacion(win_main.mainframe())
 
 
 if __name__ == '__main__':

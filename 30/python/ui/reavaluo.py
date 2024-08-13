@@ -9,29 +9,25 @@ import carga_predios_sne
 import carga_ubicacion
 import carga_valores_construccion
 import carga_valores_terreno
-import data
 import reav_config
 import win_exporta_sas
+import win_main
 import win_procesa_simulacion
 
 def close_app():
-    if data.root:
-        data.root.destroy()
+    win_main.destroy()
 
 if __name__ == '__main__':
-    data.root = tk.Tk()
-    data.root.protocol('WM_DELETE_WINDOW', close_app)    
-    data.root.title('Simulación reavalúo')
-    data.root.geometry(reav_config.geometry)
+    win = tk.Tk()
+    win.protocol('WM_DELETE_WINDOW', close_app)    
+    win.title('Simulación reavalúo')
+    win.geometry(reav_config.geometry)
 
-    data.root.grid_columnconfigure(0, weight = 1)
-    data.root.grid_rowconfigure(0, weight = 3)
-    data.root.grid_rowconfigure(1, weight = 1)
+    win.grid_columnconfigure(0, weight = 1)
+    win.grid_rowconfigure(0, weight = 3)
+    win.grid_rowconfigure(1, weight = 1)
 
-    data.main = tk.Frame(data.root)
-    data.main.grid(row = 0, column = 0, sticky = "nesw")
-    data.out = tk.Frame(data.root, bg = "gray")
-    data.out.grid(row = 1, column = 0, sticky = "nesw")
+    win_main.init(win)
 
     menubar = tk.Menu()
 
@@ -117,5 +113,6 @@ if __name__ == '__main__':
     menubar.add_cascade(menu=catastro_menu, label='Catastro')
     menubar.add_cascade(menu=param_menu, label='Parámetros')
     menubar.add_cascade(menu=simulacion_menu, label='Simulación')
-    data.root.config(menu=menubar)
-    data.root.mainloop()
+
+    win.config(menu=menubar)
+    win.mainloop()

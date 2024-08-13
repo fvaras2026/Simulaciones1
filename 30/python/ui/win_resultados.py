@@ -1,8 +1,8 @@
 from tkinter import ttk
 import tkinter as tk
 
-import data
 import reav_config
+import win_main
 
 def crea_treeview(parent, columns, data):
     tree = ttk.Treeview(parent, 
@@ -52,9 +52,9 @@ def win_resultados(titulo, estadistica):
                     estadistica.num_registros_diferentes,
                     ])
 
-    data.clear_main()
+    win_main.clear()
     # TODO: agregar label con info de archivo cargado
-    tree = crea_treeview(data.main, columns, param)
+    tree = crea_treeview(win_main.mainframe(), columns, param)
 
 
 if __name__ == '__main__':
