@@ -1,6 +1,6 @@
 root = None
 main = None
-log  = None
+out  = None
 
 def clear_frame(frame):
     # Iterate through every widget inside the frame

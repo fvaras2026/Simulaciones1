@@ -30,8 +30,8 @@ if __name__ == '__main__':
 
     data.main = tk.Frame(data.root)
     data.main.grid(row = 0, column = 0, sticky = "nesw")
-    data.log = tk.Frame(data.root, bg = "gray")
-    data.log.grid(row = 1, column = 0, sticky = "nesw")
+    data.out = tk.Frame(data.root, bg = "gray")
+    data.out.grid(row = 1, column = 0, sticky = "nesw")
 
     menubar = tk.Menu()
 

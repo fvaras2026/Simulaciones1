@@ -8,14 +8,10 @@ import data
 import reav_config
 
 class Simulacion(tk.Frame):
-    def __init__(self, master=None):
-        super().__init__(master)
+    def __init__(self, frame=None):
+        super().__init__(frame)
 
-        self.master.title('Simulación')
-        self.master.geometry(reav_config.geometry)
-
-        self._content = ttk.Frame(self.master, borderwidth=10)
-        # param = ttk.Frame(self._content, borderwidth=5, relief="ridge", width=200, height=100)
+        self._content = frame
 
         self._simulacion_0             = tk.BooleanVar(value=False)
         self._factor_terreno           = tk.DoubleVar( value=1.0)
@@ -27,7 +23,6 @@ class Simulacion(tk.Frame):
         self._cuota_base_minima        = tk.IntVar(    value=17_658)
         self._descripcion_simulacion   = tk.StringVar()
 
-        self._content.grid(sticky='w', column=0, row=0)
         self._param_row = 0
 
         self.add_param('Simulación 0',
@@ -124,9 +119,13 @@ class Simulacion(tk.Frame):
 
 
 def win_procesa_simulacion():
+    '''
     win = tk.Toplevel(data.root)
     Simulacion(win)
     win.focus()
+    '''
+    data.clear_main()
+    Simulacion(data.main)
 
 
 if __name__ == '__main__':
