@@ -24,6 +24,15 @@ if __name__ == '__main__':
     data.root.title('Simulación reavalúo')
     data.root.geometry(reav_config.geometry)
 
+    data.root.grid_columnconfigure(0, weight = 1)
+    data.root.grid_rowconfigure(0, weight = 3)
+    data.root.grid_rowconfigure(1, weight = 1)
+
+    data.main = tk.Frame(data.root)
+    data.main.grid(row = 0, column = 0, sticky = "nesw")
+    data.log = tk.Frame(data.root, bg = "gray")
+    data.log.grid(row = 1, column = 0, sticky = "nesw")
+
     menubar = tk.Menu()
 
     # menu catastro
