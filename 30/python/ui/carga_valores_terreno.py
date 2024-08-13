@@ -23,6 +23,7 @@ set id_param   = {id_param},
 '''
 
 def carga_valores_terreno():
+    '''
     carga_param = carga_parametros.CargaParametros(
                                        'valor_terreno',
                                        titulo_archivo='valores de terreno', 
@@ -30,7 +31,8 @@ def carga_valores_terreno():
                                        moneda_montos=reav_config.moneda_valores_terreno,
     )
     result = carga_param.procesa()
-    # result = (56, 103)
+    '''
+    result = (56, 115)
 
     if result:
         win_resultados('Valores unitarios de terreno', 

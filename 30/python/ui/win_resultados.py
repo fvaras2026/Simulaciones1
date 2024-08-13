@@ -19,10 +19,6 @@ def crea_treeview(parent, columns, data):
     return tree
 
 def win_resultados(titulo, estadistica):
-    win = tk.Toplevel(data.root)
-    win.geometry(reav_config.geometry)
-    win.title(titulo)
-
     columns = {'anterior/nuevo':     {'width': 100, 'anchor': tk.W}, 
                'id':                 {'width':  40, 'anchor': tk.E}, 
                'fecha creación':     {'width': 130, 'anchor': tk.W},
@@ -56,8 +52,9 @@ def win_resultados(titulo, estadistica):
                     estadistica.num_registros_diferentes,
                     ])
 
-    tree = crea_treeview(win, columns, param)
-    win.focus()
+    data.clear_main()
+    # TODO: agregar label con info de archivo cargado
+    tree = crea_treeview(data.main, columns, param)
 
 
 if __name__ == '__main__':
