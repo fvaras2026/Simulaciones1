@@ -24,7 +24,7 @@ if __name__ == '__main__':
     win.geometry(reav_config.geometry)
 
     win.grid_columnconfigure(0, weight = 1)
-    win.grid_rowconfigure(0, weight = 3)
+    win.grid_rowconfigure(0, weight = 10)
     win.grid_rowconfigure(1, weight = 1)
 
     win_main.init(win)

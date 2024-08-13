@@ -35,9 +35,12 @@ def carga_valores_terreno():
     result = (56, 115)
 
     if result:
+        win_main.print('calculando estadísticas... ')
         win_resultados('Valores unitarios de terreno', 
                        EstadisticasParametros(tabla_param = 'av30_param_terreno.valor_terreno', 
                                               llave = ('cod_comuna', 'cod_ah'),
                                               valores = {'valor': 0},
                                               id_param_1 = result[0], 
                                               id_param_2 = result[1]))
+        win_main.println('ok')
+        

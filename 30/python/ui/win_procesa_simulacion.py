@@ -66,6 +66,7 @@ class Simulacion(tk.Frame):
 
     def simular(self):
         try:
+            win_main.println('simulando... ')
             print('simulando...')
 
             # TODO: obtener parametros iniciales desde BD, tanto para sim 0 como para normal
@@ -91,6 +92,7 @@ class Simulacion(tk.Frame):
             print('- cuota base mínima:',        self._cuota_base_minima.get())
             print('- descripción simulación:',   descripcion)
 
+            '''
             connection = bd_connection.get_connection()
             with (connection.cursor() as cursor, busy_cursor.BusyCursor()):
                 cursor.callproc('avaluo30.simula',  # procedimiento
@@ -99,6 +101,7 @@ class Simulacion(tk.Frame):
                                  descripcion,
                                 )
                 ) 
+            '''
 
             '''
             # TODO: obtener id de simulacion realizada
@@ -112,6 +115,8 @@ class Simulacion(tk.Frame):
             tree.grid(row=100, column=0)
             print('treeview creado')
             '''
+
+            win_main.println('simulación finalizada')
 
         except Exception as e:
             messagebox.showerror("Error en parámetros de simulación", e, parent=self) 
