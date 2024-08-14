@@ -32,26 +32,33 @@ def mainframe():
 def win():
     return _win
 
-_maxlines = 10
+_maxlines = 11
 _nl = False
 
-def print(s):
+def tkprint(s):
     global _nl
+    print('print')
     numlines = int(_out.index('end - 1 line').split('.')[0])
     _out['state'] = 'normal'
+    if _nl:
+        numlines += 1
     if numlines == _maxlines:
+        print('delete linea 1')
         _out.delete(1.0, 2.0)
     if _nl:
+        print('NL')
         _out.insert('end', '\n')
+    print(s)
     _out.insert('end', s)
     _out['state'] = 'disabled'
     _nl = False
 
-def println(s=None):
+def tkprintln(s=None):
     global _nl
+    print('println')
     _out['state'] = 'normal'
     if s:
-        print(s)
+        tkprint(s)
     _nl = True
     _out['state'] = 'disabled'
 

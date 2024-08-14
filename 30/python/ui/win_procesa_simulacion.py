@@ -66,8 +66,7 @@ class Simulacion(tk.Frame):
 
     def simular(self):
         try:
-            win_main.println('simulando... ')
-            print('simulando...')
+            win_main.tkprintln('simulando... ')
 
             # TODO: obtener parametros iniciales desde BD, tanto para sim 0 como para normal
 
@@ -81,6 +80,7 @@ class Simulacion(tk.Frame):
                 nombre_parametros = descripcion = 'SNE 2025, sim 0'
                 tasa = 1.23
 
+            '''
             print('- simulación 0:',             simulacion0)
             print('- nombre parámetros:',        nombre_parametros)
             print('- factor terreno:',           self._factor_terreno.get())
@@ -91,6 +91,7 @@ class Simulacion(tk.Frame):
             print('- tasa:',                     tasa)
             print('- cuota base mínima:',        self._cuota_base_minima.get())
             print('- descripción simulación:',   descripcion)
+            '''
 
             '''
             connection = bd_connection.get_connection()
@@ -116,7 +117,7 @@ class Simulacion(tk.Frame):
             print('treeview creado')
             '''
 
-            win_main.println('simulación finalizada')
+            win_main.tkprintln('simulación finalizada')
 
         except Exception as e:
             messagebox.showerror("Error en parámetros de simulación", e, parent=self) 

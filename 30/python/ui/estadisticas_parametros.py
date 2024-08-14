@@ -41,7 +41,7 @@ class EstadisticasParametros:
          where p.id = %s
          group by 1, 2, 3
         '''
-        print('get_info', id_param)
+        # print('get_info', id_param)
         cursor.execute(sql, (id_param, ))
         row = list(cursor.fetchone())
         row[3] = "{:,}".format(row[3])
@@ -62,7 +62,7 @@ class EstadisticasParametros:
          where p1.id = %(id_param_1)s
            and v2.id_param is null
         '''
-        print('eliminados', sql)
+        # print('eliminados', sql)
         cursor.execute(sql, {'id_param_1': id_param_1, 'id_param_2': id_param_2})
         return cursor.fetchone()[0]
 
@@ -80,7 +80,7 @@ class EstadisticasParametros:
                and {self.get_condicion_llaves_iguales('v1', 'v2')}
          where p1.id = %s
         '''
-        print('iguales diferentes', sql)
+        # print('iguales diferentes', sql)
         cursor.execute(sql, (self.id_param_viejo, self.id_param_nuevo))
         row = cursor.fetchone()
         return (row[0], row[1])
