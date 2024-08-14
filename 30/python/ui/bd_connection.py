@@ -12,11 +12,14 @@ database = "avaluo30"
 def get_connection():
     global connection
     if connection is None:
-        connection = mysql.connector.connect(user=user, 
-                                             password=password,
-                                             host=host,
-                                             database=database)
+        connection = get_new_connection()
     return connection
+
+def get_new_connection():
+    return mysql.connector.connect(user=user, 
+                                   password=password,
+                                   host=host,
+                                   database=database)
 
 def close_connection():
     global connection

@@ -37,30 +37,23 @@ _nl = False
 
 def tkprint(s):
     global _nl
-    print('print')
-    numlines = int(_out.index('end - 1 line').split('.')[0])
     _out['state'] = 'normal'
+    numlines = int(_out.index('end - 1 line').split('.')[0])
     if _nl:
         numlines += 1
     if numlines == _maxlines:
-        print('delete linea 1')
         _out.delete(1.0, 2.0)
     if _nl:
-        print('NL')
         _out.insert('end', '\n')
-    print(s)
     _out.insert('end', s)
     _out['state'] = 'disabled'
     _nl = False
 
 def tkprintln(s=None):
     global _nl
-    print('println')
-    _out['state'] = 'normal'
     if s:
         tkprint(s)
     _nl = True
-    _out['state'] = 'disabled'
 
 def _clear_frame(frame):
     # Iterate through every widget inside the frame

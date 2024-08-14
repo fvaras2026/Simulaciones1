@@ -236,6 +236,8 @@ begin
 
     start transaction;
     call cierra_tarea(p_id_proceso, '0', 'reav_procesa');
+    call inicia_tarea(p_id_proceso, '0', 'simulacion finalizada');
+    call cierra_tarea(p_id_proceso, '0', 'simulacion finalizada');
     commit;
 end;
 //

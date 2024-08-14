@@ -2761,3 +2761,49 @@ select a.rol,
         on e0.id_proceso = a0.id_proceso
        and e0.rol = a.rol 
  where a.id_proceso = 374;
+
+-- 09/08/2024:
+insert into av30_proceso.param_compuesto(
+       nombre,
+       eac,
+       fecha_creacion,
+       activo,
+       descripcion
+)
+select nombre,
+       eac,
+       sysdate(),
+       activo,
+       descripcion
+  from av30_proceso.param_compuesto pc 
+ where nombre = 'sne'
+   and id = 60;
+
+update av30_proceso.param_compuesto pc 
+   set activo = 0
+ where nombre = 'sne'
+   and id = 60;
+
+insert into av30_param_predio.sne(id_param, rol)
+select 116, p.rol
+  from av30_catastro.catastro c 
+  join av30_proceso.param_compuesto pc 
+        on pc.eac = '17'
+       and pc.nombre = 'sne' 
+       and pc.activo = 1
+  join av30_catastro.predio p
+        on p.id_catastro = c.id 
+       and coalesce(p.cod_destino, '_') != 'H'
+       and coalesce(p.cod_ubicacion, '_') != 'R'
+       and p.eac_base = '15'
+       and p.tipo_sne is not null
+  join av30_param_predio.sne sne
+        on sne.id_param = pc.id
+       and sne.rol = p.rol
+ where c.id = 17
+   and not exists(select 1 
+                    from av30_catastro.linea l
+                   where l.id_catastro = c.id
+                     and l.rol = p.rol
+                     and l.tipo_construccion = 1
+                     and l.cod_clase = 'P'); 

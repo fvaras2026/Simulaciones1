@@ -1,10 +1,11 @@
+# import threading
 import tkinter as tk
 from tkinter import messagebox
 from tkinter import ttk
+import time
 
 import bd_connection
 import busy_cursor
-import reav_config
 import win_main
 
 class Simulacion(tk.Frame):
@@ -93,16 +94,28 @@ class Simulacion(tk.Frame):
             print('- descripción simulación:',   descripcion)
             '''
 
-            '''
             connection = bd_connection.get_connection()
             with (connection.cursor() as cursor, busy_cursor.BusyCursor()):
+
+                cursor.execute('select max(id) from avaluo30.tarea')
+                id_tarea = cursor.fetchone()[0]
+
+                # esto no esta funcionando, la salida ocurre al finalizar el procedimiento almacenado,
+                # no se por que, por el momento omitimos la salida detallada de _print_output
+                # t = threading.Thread(target=_print_output, args=(id_tarea, ), daemon=True)
+                # t.start()
+
                 cursor.callproc('avaluo30.simula',  # procedimiento
                                 (nombre_parametros,
                                  tasa,
                                  descripcion,
                                 )
                 ) 
-            '''
+
+                # por algun motivo, el join() impide que se realice el print en _out
+                # t.join()
+
+                win_main.tkprintln('simulación finalizada')
 
             '''
             # TODO: obtener id de simulacion realizada
@@ -117,11 +130,62 @@ class Simulacion(tk.Frame):
             print('treeview creado')
             '''
 
-            win_main.tkprintln('simulación finalizada')
-
         except Exception as e:
             messagebox.showerror("Error en parámetros de simulación", e, parent=self) 
 
+
+def _print_output(id_tarea):
+    sql = r'''select id, cod_comuna, tarea 
+                from avaluo30.tarea 
+               where id > %s 
+                 and tarea in ('calcula_avaluo_total',
+                               'calcula_avaluo_exento',
+                               'calcula_cuota_semestral',
+                               'simulacion finalizada'
+                              )
+               order by id'''
+    with bd_connection.get_new_connection() as connection:
+        connection.start_transaction(consistent_snapshot=False,
+                                     isolation_level='READ COMMITTED',
+                                     readonly=True)
+        with connection.cursor() as cursor:
+            # cursor.execute('SET SESSION TRANSACTION ISOLATION LEVEL READ COMMITTED;')
+            # print('READ COMMITTED')
+            while True:
+                cursor.execute(sql, (id_tarea, ))
+                row = None
+                for row in cursor:
+                    if row[1]:
+                        print(f'{row[2]} (comuna={row[1]})')
+                        win_main.tkprintln(f'{row[2]} (comuna={row[1]})')
+                    id_tarea = row[0]
+                connection.commit()
+
+                if row and row[2] == 'simulacion finalizada':
+                    return
+
+                time.sleep(2)
+
+    '''
+    while True:
+        with bd_connection.get_new_connection() as connection:
+            print('conexion temporal', id(connection))
+            with connection.cursor() as cursor:
+                print('cursor creado')
+                # cursor.execute('SET SESSION TRANSACTION ISOLATION LEVEL READ COMMITTED;')
+                # print('READ COMMITTED')
+                cursor.execute(sql, (id_tarea, ))
+                print('query ejecutada')
+                for row in cursor:
+                    win_main.tkprintln(f'{row[2]} (comuna={row[1]})')
+                    print(f'{row[2]} (comuna={row[1]})')
+                    id_tarea = row[0]
+                print('print ejecutado')
+                connection.commit() # default isolation level es repeteable read
+                print('commit ejecutado')
+                time.sleep(2)
+                print('espera lista')
+    '''
 
 def win_procesa_simulacion():
     win_main.clear()

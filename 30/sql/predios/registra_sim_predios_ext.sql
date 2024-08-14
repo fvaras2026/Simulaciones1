@@ -1,5 +1,3 @@
-use avaluo30;
-
 -- TODO: revisar, esto tal vez no se esta usando...
 
 delimiter ;
@@ -9,7 +7,7 @@ drop procedure if exists avaluo30.registra_sim_predios_ext_pais;
 delimiter //
 create 
 -- definer = jnavarro 
-procedure registra_sim_predios_ext_pais(
+procedure avaluo30.registra_sim_predios_ext_pais(
     p_id_proceso int
 )
 modifies sql data
@@ -23,11 +21,11 @@ begin
       order by 1;
     declare continue handler for not found set l_done = true;
 
-    if tarea_cerrada(p_id_proceso, '0', 'registra_sim_predios_ext_pais') then
+    if avaluo30.tarea_cerrada(p_id_proceso, '0', 'registra_sim_predios_ext_pais') then
         leave proc_label;
     end if;
 
-    call inicia_tarea(p_id_proceso, '0', 'registra_sim_predios_ext_pais');
+    call avaluo30.inicia_tarea(p_id_proceso, '0', 'registra_sim_predios_ext_pais');
 
     open l_cur_comuna;
     read_loop: loop
@@ -36,33 +34,33 @@ begin
             leave read_loop;
         end if;
 
-        if not comuna_por_procesar(l_cod_comuna) then
+        if not avaluo30.comuna_por_procesar(l_cod_comuna) then
             iterate read_loop;
         end if;
 
-        call registra_sim_predios_ext(p_id_proceso, l_cod_comuna);
+        call avaluo30.registra_sim_predios_ext(p_id_proceso, l_cod_comuna);
         commit;
     end loop;
     
     close l_cur_comuna;
 
-    call cierra_tarea(p_id_proceso, '0', 'registra_sim_predios_ext_pais');
+    call avaluo30.cierra_tarea(p_id_proceso, '0', 'registra_sim_predios_ext_pais');
 end;
 //
 
 create 
 -- definer = jnavarro 
-procedure registra_sim_predios_ext(
+procedure avaluo30.registra_sim_predios_ext(
     p_id_proceso int,
     p_cod_comuna varchar(5)
 ) modifies sql data
 proc_label:
 begin
-    if tarea_cerrada(p_id_proceso, p_cod_comuna, 'registra_sim_predios_ext') then
+    if avaluo30.tarea_cerrada(p_id_proceso, p_cod_comuna, 'registra_sim_predios_ext') then
         leave proc_label;
     end if;
 
-    call inicia_tarea(p_id_proceso, p_cod_comuna, 'registra_sim_predios_ext');
+    call avaluo30.inicia_tarea(p_id_proceso, p_cod_comuna, 'registra_sim_predios_ext');
 
     /*
     insert into av30_simulacion_ext.predio(
@@ -145,7 +143,7 @@ begin
            and lt.num_linea = h.num_linea
      where s.id_avaluo = p_id_proceso;
 
-    call cierra_tarea(p_id_proceso, p_cod_comuna, 'registra_sim_predios_ext');
+    call avaluo30.cierra_tarea(p_id_proceso, p_cod_comuna, 'registra_sim_predios_ext');
 end;
 //
 
