@@ -10,7 +10,7 @@ def win_resultados(titulo, archivo, estadistica, alias=None, format=None, anchor
     ttk.Label(frame, text=titulo).pack(anchor='w')
     ttk.Label(frame, text=f'Archivo ingresado: {archivo}').pack(anchor='w')
 
-    ttk.Label(frame, text='')
+    # tabla resumen
     ttk.Label(frame, text='Resumen de datos ingresados:').pack(anchor='w')
     columns = {'anterior/nuevo':     {'width': 100, 'anchor': tk.W}, 
                'id':                 {'width':  40, 'anchor': tk.E}, 
@@ -52,7 +52,7 @@ def win_resultados(titulo, archivo, estadistica, alias=None, format=None, anchor
         tree.insert('', tk.END, values=row)
     tree.pack(anchor=tk.W)
 
-    ttk.Label(frame, text='')
+    # tabla registros modificados
     ttk.Label(frame, text=f'Registros modificados ({estadistica.num_registros_diferentes}):').pack(anchor='w')
     columns_bd = [l for l in estadistica.llave]
     columns = [alias[l] if alias and alias.get(l) else l for l in estadistica.llave]
@@ -64,22 +64,30 @@ def win_resultados(titulo, archivo, estadistica, alias=None, format=None, anchor
     tvframe = tk.Frame(frame)
     tvframe.pack(anchor=tk.W)
     tree = ttk.Treeview(tvframe, 
-                        columns=columns, 
+                        columns=[' '] + columns, # columna inicial muestra # de modificacion
                         height=10,
                         show='headings')
     scrollbar = ttk.Scrollbar(tvframe, orient='vertical', command=tree.yview)
     tree.configure(yscrollcommand=scrollbar.set)
     scrollbar.pack(side='right', fill='y')
+
+    # heading columna inicial, muestra # de modificacion
+    tree.heading(' ', text=' ', anchor=tk.E)
+    tree.column(' ', anchor=tk.E, width=40, minwidth=40, stretch=tk.NO)
+
+    # headings columnas de base de datos
     for col, col_bd in zip(columns, columns_bd):
         a = anchor[col_bd] if anchor and anchor.get(col_bd) else tk.W
         tree.heading(col, text=col, anchor=a)
         tree.column(col, anchor=a, width=150, minwidth=40, stretch=tk.YES)
-    for row in estadistica.registros_modificados:
+    
+    # registros modificados
+    for r, row in enumerate(estadistica.registros_modificados):
         registro = row
         if format:
             registro = []
             for i, e in enumerate(row):
                 f = format.get(columns_bd[i])
                 registro.append(f(e) if f else e)
-        tree.insert('', tk.END, values=registro)
+        tree.insert('', tk.END, values=[r+1] + registro) # columna inicial muestra # de modificacion
     tree.pack(anchor=tk.W)
