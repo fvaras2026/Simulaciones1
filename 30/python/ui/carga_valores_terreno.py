@@ -32,15 +32,18 @@ def carga_valores_terreno():
     )
     result = carga_param.procesa()
     '''
-    result = (56, 115)
+    result = ('E:valor_terreno.csv', 56, 115)
 
     if result:
         win_main.tkprint('calculando estadísticas... ')
-        win_resultados('Valores unitarios de terreno', 
+        win_resultados('Registro de valores unitarios de terreno', 
+                       result[0],
                        EstadisticasParametros(tabla_param = 'av30_param_terreno.valor_terreno', 
                                               llave = ('cod_comuna', 'cod_ah'),
                                               valores = {'valor': 0},
-                                              id_param_1 = result[0], 
-                                              id_param_2 = result[1]))
+                                              id_param_1 = result[1], 
+                                              id_param_2 = result[2]),
+                       alias = {'cod_comuna': 'comuna', 'cod_ah': 'área homogénea'},
+                       format = {'valor': lambda n : '{:,}'.format(int(n))})
         win_main.tkprintln('ok')
         

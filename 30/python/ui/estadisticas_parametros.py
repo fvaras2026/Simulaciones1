@@ -32,6 +32,7 @@ class EstadisticasParametros:
                 self.num_registros_eliminados = self.get_eliminados(cursor, self.id_param_viejo, self.id_param_nuevo)
                 self.num_registros_nuevos     = self.get_eliminados(cursor, self.id_param_nuevo, self.id_param_viejo)
                 self.num_registros_iguales, self.num_registros_diferentes = self.get_iguales_diferentes(cursor)
+                self.registros_modificados = self.get_registros_modificados(cursor)
 
     def get_info(self, cursor, id_param):
         sql = f'''
@@ -44,7 +45,6 @@ class EstadisticasParametros:
         # print('get_info', id_param)
         cursor.execute(sql, (id_param, ))
         row = list(cursor.fetchone())
-        row[3] = "{:,}".format(row[3])
         columnas = ['id', 'fecha_creacion', 'descripcion', 'num_registros']
         return {t[0]: t[1] for t in zip(columnas, row)}
 
@@ -84,7 +84,27 @@ class EstadisticasParametros:
         cursor.execute(sql, (self.id_param_viejo, self.id_param_nuevo))
         row = cursor.fetchone()
         return (row[0], row[1])
-    
+
+    def get_registros_modificados(self, cursor):
+        sql = f'''
+        select {self.get_llave_modificados('v1')},
+               {self.get_columnas_modificados('v1', 'v2')}
+          from av30_proceso.param_compuesto p1
+          join av30_proceso.param_compuesto p2
+                on p2.id = %(id_param_nuevo)s
+          join {self.tabla_param} v1
+                on v1.id_param = coalesce(p1.id_ref, p1.id)
+          join {self.tabla_param} v2 
+                on v2.id_param = coalesce(p2.id_ref, p2.id)
+               and {self.get_condicion_llaves_iguales('v1', 'v2')}
+               and {self.get_condicion_valores_distintos('v1', 'v2')}
+         where p1.id = %(id_param_viejo)s
+        '''
+        cursor.execute(sql, 
+                       {'id_param_viejo': self.id_param_viejo, 
+                        'id_param_nuevo': self.id_param_nuevo})
+        return [row for row in cursor]
+
     def get_condicion_llaves_iguales(self, tabla1, tabla2):
         return self.get_condicion_columnas(tabla1, tabla2, self.llave, '=')
 
@@ -109,6 +129,23 @@ class EstadisticasParametros:
             conector = " and "
 
         return condicion
+
+    def get_llave_modificados(self, alias):
+        s = ''
+        delim = ''
+        for l in self.llave:
+            s += f'{delim} {alias}.{l}'
+            delim = ','
+        return s
+
+    def get_columnas_modificados(self, alias1, alias2):
+        s = ''
+        delim = ''
+        for v in self.valores:
+            s += f'{delim} {alias1}.{v}'
+            delim = ','
+            s += f'{delim} {alias2}.{v}'
+        return s
 
 if __name__ == '__main__':
     with bd_connection.get_connection():

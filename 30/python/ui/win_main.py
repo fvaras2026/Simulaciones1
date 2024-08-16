@@ -11,7 +11,7 @@ def init(win):
     
     _win = win
     _main_frame = tk.Frame(_win)
-    _main_frame.grid(row = 0, column = 0, sticky = "nesw")
+    _main_frame.grid(row = 0, column = 0, sticky = "nsw")
     _out_frame = tk.Frame(_win, bg = "gray")
     _out_frame.grid(row = 1, column = 0, sticky = "esw")
     # _out = st.ScrolledText(_out_frame, width = 150, height = 10, font = ("Times New Roman", 15))
