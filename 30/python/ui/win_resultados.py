@@ -4,7 +4,7 @@ import tkinter as tk
 import reav_config
 import win_main
 
-def win_resultados(titulo, archivo, estadistica, alias=None, format=None):
+def win_resultados(titulo, archivo, estadistica, alias=None, format=None, anchor=None):
     win_main.clear()
     frame = win_main.mainframe()
     ttk.Label(frame, text=titulo).pack(anchor='w')
@@ -53,10 +53,13 @@ def win_resultados(titulo, archivo, estadistica, alias=None, format=None):
     tree.pack(anchor=tk.W)
 
     ttk.Label(frame, text='')
-    ttk.Label(frame, text='Registros modificados:').pack(anchor='w')
+    ttk.Label(frame, text=f'Registros modificados ({estadistica.num_registros_diferentes}):').pack(anchor='w')
+    columns_bd = [l for l in estadistica.llave]
     columns = [alias[l] if alias and alias.get(l) else l for l in estadistica.llave]
     for v in estadistica.valores:
+        columns_bd.append(v)
         columns.append(f'{alias[v] if alias and alias.get(v) else v} (anterior)')
+        columns_bd.append(v)
         columns.append(f'{alias[v] if alias and alias.get(v) else v} (nuevo)')
     tvframe = tk.Frame(frame)
     tvframe.pack(anchor=tk.W)
@@ -67,9 +70,16 @@ def win_resultados(titulo, archivo, estadistica, alias=None, format=None):
     scrollbar = ttk.Scrollbar(tvframe, orient='vertical', command=tree.yview)
     tree.configure(yscrollcommand=scrollbar.set)
     scrollbar.pack(side='right', fill='y')
-    for col in columns:
-        tree.heading(col, text=col, anchor=tk.W)
-        tree.column(col, anchor=tk.W, width=150, minwidth=40, stretch=tk.YES)
+    for col, col_bd in zip(columns, columns_bd):
+        a = anchor[col_bd] if anchor and anchor.get(col_bd) else tk.W
+        tree.heading(col, text=col, anchor=a)
+        tree.column(col, anchor=a, width=150, minwidth=40, stretch=tk.YES)
     for row in estadistica.registros_modificados:
-        tree.insert('', tk.END, values=row)
+        registro = row
+        if format:
+            registro = []
+            for i, e in enumerate(row):
+                f = format.get(columns_bd[i])
+                registro.append(f(e) if f else e)
+        tree.insert('', tk.END, values=registro)
     tree.pack(anchor=tk.W)

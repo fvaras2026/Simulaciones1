@@ -1,3 +1,5 @@
+import tkinter as tk
+
 import carga_parametros
 import reav_config
 from estadisticas_parametros import *
@@ -44,6 +46,7 @@ def carga_valores_terreno():
                                               id_param_1 = result[1], 
                                               id_param_2 = result[2]),
                        alias = {'cod_comuna': 'comuna', 'cod_ah': 'área homogénea'},
+                       anchor = {'valor': tk.E},
                        format = {'valor': lambda n : '{:,}'.format(int(n))})
         win_main.tkprintln('ok')
         

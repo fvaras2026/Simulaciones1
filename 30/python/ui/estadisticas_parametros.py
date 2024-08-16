@@ -99,6 +99,8 @@ class EstadisticasParametros:
                and {self.get_condicion_llaves_iguales('v1', 'v2')}
                and {self.get_condicion_valores_distintos('v1', 'v2')}
          where p1.id = %(id_param_viejo)s
+         order by {self.get_llave_modificados('v1')}
+         limit 200
         '''
         cursor.execute(sql, 
                        {'id_param_viejo': self.id_param_viejo, 
