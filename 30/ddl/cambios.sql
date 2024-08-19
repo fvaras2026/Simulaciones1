@@ -2807,3 +2807,33 @@ select 116, p.rol
                      and l.rol = p.rol
                      and l.tipo_construccion = 1
                      and l.cod_clase = 'P'); 
+
+-- 16/08/2024:
+select 'rol_cnp',
+       'comuna',
+       'cod_comuna',
+       'manzana',
+       'num_predio',
+       'num_linea_min',
+       'ah'
+union all
+select *
+  from (
+select p.rol as rol_cnp,
+       c.nombre as comuna,
+       p.cod_comuna,
+       p.manzana,
+       p.num_predio,
+       pt.num_linea_min,
+       pt.cod_ah as ah
+  from av30_catastro.predio p
+  join av30_general.comuna c 
+        on c.codigo = p.cod_comuna 
+  join av30_catastro_ext.predio_terreno pt
+        on pt.id_catastro = p.id_catastro 
+       and pt.rol = p.rol
+ where p.id_catastro = 11
+ order by p.rol) t
+  into outfile 'E:/Reavaluo_SNE_2023/REAV_AGRICOLA_2024/predios_ah_AGR2024.csv' 
+fields terminated by ';' 
+ lines terminated by '\n';

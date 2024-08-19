@@ -25,7 +25,6 @@ set id_param   = {id_param},
 '''
 
 def carga_valores_terreno():
-    '''
     carga_param = carga_parametros.CargaParametros(
                                        'valor_terreno',
                                        titulo_archivo='valores de terreno', 
@@ -33,11 +32,11 @@ def carga_valores_terreno():
                                        moneda_montos=reav_config.moneda_valores_terreno,
     )
     result = carga_param.procesa()
-    '''
-    result = ('E:valor_terreno.csv', 56, 115)
+
+    # para ver estadisticas mientras omitimos SQL:
+    result = (result[0], ) + (56, 115)
 
     if result:
-        win_main.tkprint('calculando estadísticas... ')
         win_resultados('Registro de valores unitarios de terreno', 
                        result[0],
                        EstadisticasParametros(tabla_param = 'av30_param_terreno.valor_terreno', 
@@ -48,5 +47,3 @@ def carga_valores_terreno():
                        alias = {'cod_comuna': 'comuna', 'cod_ah': 'área homogénea'},
                        anchor = {'valor': tk.E},
                        format = {'valor': lambda n : '{:,}'.format(int(n))})
-        win_main.tkprintln('ok')
-        

@@ -2,6 +2,7 @@ from collections.abc import Mapping
 
 import bd_connection
 import busy_cursor
+import win_main
 
 class EstadisticasParametros:
     def __init__(self, tabla_param, llave, valores, id_param_1, id_param_2=None):
@@ -33,6 +34,8 @@ class EstadisticasParametros:
                 self.num_registros_nuevos     = self.get_eliminados(cursor, self.id_param_nuevo, self.id_param_viejo)
                 self.num_registros_iguales, self.num_registros_diferentes = self.get_iguales_diferentes(cursor)
                 self.registros_modificados = self.get_registros_modificados(cursor)
+
+        win_main.tkprintln('Resumen carga de parámetro creado')
 
     def get_info(self, cursor, id_param):
         sql = f'''

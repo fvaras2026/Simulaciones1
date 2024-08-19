@@ -49,14 +49,32 @@ def carga_factor_superficie():
     )
     result = carga_param.procesa()
     '''
-    result = (55, 114)
+    result = ('E:factor_superficie.csv', 55, 114)
     if result:
-        win_resultados('Coeficientes de superficie', 
+        win_main.tkprint('calculando estadísticas... ')
+        win_resultados('Registro de coeficientes de superficie', 
+                       result[0],
                        EstadisticasParametros(tabla_param = 'av30_param_terreno.factor_superficie', 
                                               llave = ('cod_comuna', 'cod_ah', 'superficie_desde'),
                                               valores = {'superficie_hasta': -1, 'factor': 1},
-                                              id_param_1 = result[0], 
-                                              id_param_2 = result[1]))
+                                              id_param_1 = result[1], 
+                                              id_param_2 = result[2]),
+                       alias  = {'cod_comuna':       'comuna', 
+                                 'cod_ah':           'área homogénea',
+                                 'superficie_desde': 'inicio rango superficie',
+                                 'superficie_hasta': 'fin rango superficie',
+                                 'factor':           'coeficiente superficie',
+                                },
+                       anchor = {'superficie_desde': tk.E,
+                                 'superficie_hasta': tk.E,
+                                 'factor':           tk.E,
+                                },
+                       format = {'superficie_desde': lambda n : '{:,}'.format(int(n)),
+                                 'superficie_hasta': lambda n : '{:,}'.format(int(n)),
+                                 'factor':           lambda n : '{:,}'.format(int(n)),
+                                }
+                      )
+        win_main.tkprintln('ok')
 
 '''
 exportacion cambios en factor superficie, llave
