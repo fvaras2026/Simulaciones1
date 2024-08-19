@@ -4,7 +4,7 @@ import bd_connection
 import busy_cursor
 import win_main
 
-class EstadisticasParametros:
+class ResultadoCargaParametros:
     def __init__(self, tabla_param, llave, valores, id_param_1, id_param_2=None):
         self.tabla_param = tabla_param
         self.llave = llave
@@ -16,9 +16,9 @@ class EstadisticasParametros:
             self.id_param_viejo = None
             self.id_param_nuevo = id_param_1
         
-        self.crea_estadisticas()
+        self.crea_resumen()
 
-    def crea_estadisticas(self):
+    def crea_resumen(self):
         connection = bd_connection.get_connection()
         with connection.cursor() as cursor, busy_cursor.BusyCursor():
             if self.id_param_viejo:
@@ -156,11 +156,11 @@ if __name__ == '__main__':
     with bd_connection.get_connection():
         print('conectado a BD!')
         # TODO: agregar defaults asociados a cada valor (valores pasa a ser un diccionario)
-        e = EstadisticasParametros(tabla_param = 'av30_param_terreno.valor_terreno', 
-                                   llave = ('cod_comuna', 'cod_ah'),
-                                   valores = ('valor', ),
-                                   id_param_1 = 56, 
-                                   id_param_2 = 103)
+        e = ResultadoCargaParametros(tabla_param = 'av30_param_terreno.valor_terreno', 
+                                     llave = ('cod_comuna', 'cod_ah'),
+                                     valores = ('valor', ),
+                                     id_param_1 = 56, 
+                                     id_param_2 = 103)
         print('param viejo:', e.param_viejo)
         print('param nuevo:', e.param_nuevo)
         print('# registros eliminados:', e.num_registros_eliminados)

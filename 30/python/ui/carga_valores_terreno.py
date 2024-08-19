@@ -1,8 +1,8 @@
 import tkinter as tk
 
 import carga_parametros
+from carga_parametros_result import *
 import reav_config
-from estadisticas_parametros import *
 from win_resultados import *
 
 _SQL_INSERT_ARCHIVO = r'''
@@ -39,11 +39,11 @@ def carga_valores_terreno():
     if result:
         win_resultados('Registro de valores unitarios de terreno', 
                        result[0],
-                       EstadisticasParametros(tabla_param = 'av30_param_terreno.valor_terreno', 
-                                              llave = ('cod_comuna', 'cod_ah'),
-                                              valores = {'valor': 0},
-                                              id_param_1 = result[1], 
-                                              id_param_2 = result[2]),
+                       ResultadoCargaParametros(tabla_param = 'av30_param_terreno.valor_terreno', 
+                                                llave = ('cod_comuna', 'cod_ah'),
+                                                valores = {'valor': 0},
+                                                id_param_1 = result[1], 
+                                                id_param_2 = result[2]),
                        alias = {'cod_comuna': 'comuna', 'cod_ah': 'área homogénea'},
                        anchor = {'valor': tk.E},
                        format = {'valor': lambda n : '{:,}'.format(int(n))})

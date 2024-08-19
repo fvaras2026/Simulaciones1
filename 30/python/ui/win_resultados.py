@@ -4,7 +4,7 @@ import tkinter as tk
 import reav_config
 import win_main
 
-def win_resultados(titulo, archivo, estadistica, alias=None, format=None, anchor=None):
+def win_resultados(titulo, archivo, result_carga_param, alias=None, format=None, anchor=None):
     win_main.clear()
     frame = win_main.mainframe()
     ttk.Label(frame, text=titulo).pack(anchor='w')
@@ -22,24 +22,24 @@ def win_resultados(titulo, archivo, estadistica, alias=None, format=None, anchor
                '# reg diferentes':   {'width': 100, 'anchor': tk.E},
               }
     param = []
-    if estadistica.id_param_viejo:
+    if result_carga_param.id_param_viejo:
         param.append(['anterior', 
-                        estadistica.id_param_viejo, 
-                        estadistica.param_viejo['fecha_creacion'],
-                        estadistica.param_viejo['descripcion'],
-                        '{:,}'.format(estadistica.param_viejo['num_registros']),
-                        '{:,}'.format(estadistica.num_registros_eliminados),
-                        '{:,}'.format(estadistica.num_registros_iguales),
-                        '{:,}'.format(estadistica.num_registros_diferentes),
+                        result_carga_param.id_param_viejo, 
+                        result_carga_param.param_viejo['fecha_creacion'],
+                        result_carga_param.param_viejo['descripcion'],
+                        '{:,}'.format(result_carga_param.param_viejo['num_registros']),
+                        '{:,}'.format(result_carga_param.num_registros_eliminados),
+                        '{:,}'.format(result_carga_param.num_registros_iguales),
+                        '{:,}'.format(result_carga_param.num_registros_diferentes),
                         ])
     param.append(['nuevo', 
-                    estadistica.id_param_nuevo, 
-                    estadistica.param_nuevo['fecha_creacion'],
-                    estadistica.param_nuevo['descripcion'],
-                    '{:,}'.format(estadistica.param_nuevo['num_registros']),
-                    '{:,}'.format(estadistica.num_registros_nuevos),
-                    '{:,}'.format(estadistica.num_registros_iguales),
-                    '{:,}'.format(estadistica.num_registros_diferentes),
+                    result_carga_param.id_param_nuevo, 
+                    result_carga_param.param_nuevo['fecha_creacion'],
+                    result_carga_param.param_nuevo['descripcion'],
+                    '{:,}'.format(result_carga_param.param_nuevo['num_registros']),
+                    '{:,}'.format(result_carga_param.num_registros_nuevos),
+                    '{:,}'.format(result_carga_param.num_registros_iguales),
+                    '{:,}'.format(result_carga_param.num_registros_diferentes),
                     ])
     tree = ttk.Treeview(frame, 
                         columns=[c for c in columns.keys()], 
@@ -53,10 +53,10 @@ def win_resultados(titulo, archivo, estadistica, alias=None, format=None, anchor
     tree.pack(anchor=tk.W)
 
     # tabla registros modificados
-    ttk.Label(frame, text=f'Registros modificados ({estadistica.num_registros_diferentes}):').pack(anchor='w')
-    columns_bd = [l for l in estadistica.llave]
-    columns = [alias[l] if alias and alias.get(l) else l for l in estadistica.llave]
-    for v in estadistica.valores:
+    ttk.Label(frame, text=f'Registros modificados ({result_carga_param.num_registros_diferentes}):').pack(anchor='w')
+    columns_bd = [l for l in result_carga_param.llave]
+    columns = [alias[l] if alias and alias.get(l) else l for l in result_carga_param.llave]
+    for v in result_carga_param.valores:
         columns_bd.append(v)
         columns.append(f'{alias[v] if alias and alias.get(v) else v} (anterior)')
         columns_bd.append(v)
@@ -82,7 +82,7 @@ def win_resultados(titulo, archivo, estadistica, alias=None, format=None, anchor
         tree.column(col, anchor=a, width=150, minwidth=40, stretch=tk.YES)
     
     # registros modificados
-    for r, row in enumerate(estadistica.registros_modificados):
+    for r, row in enumerate(result_carga_param.registros_modificados):
         registro = row
         if format:
             registro = []

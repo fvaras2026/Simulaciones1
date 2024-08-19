@@ -1,5 +1,5 @@
 import carga_parametros
-from estadisticas_parametros import *
+from carga_parametros_result import *
 from win_resultados import *
 
 _SQL_INSERT_ARCHIVO_TXT = r'''
@@ -54,11 +54,11 @@ def carga_factor_superficie():
     if result:
         win_resultados('Registro de coeficientes de superficie', 
                        result[0],
-                       EstadisticasParametros(tabla_param = 'av30_param_terreno.factor_superficie', 
-                                              llave = ('cod_comuna', 'cod_ah', 'superficie_desde'),
-                                              valores = {'superficie_hasta': -1, 'factor': 1},
-                                              id_param_1 = result[1], 
-                                              id_param_2 = result[2]),
+                       ResultadoCargaParametros(tabla_param = 'av30_param_terreno.factor_superficie', 
+                                                llave = ('cod_comuna', 'cod_ah', 'superficie_desde'),
+                                                valores = {'superficie_hasta': -1, 'factor': 1},
+                                                id_param_1 = result[1], 
+                                                id_param_2 = result[2]),
                        alias  = {'cod_comuna':       'comuna', 
                                  'cod_ah':           'área homogénea',
                                  'superficie_desde': 'inicio rango superficie',
