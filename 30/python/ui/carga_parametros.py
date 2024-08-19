@@ -10,7 +10,7 @@ import reav_config
 import win_main
 
 # variable para controlar ejecucion SQL (se omite SQL en pruebas)
-_do_sql = False
+_do_sql = True
 
 class CargaParametros:
     def __init__(self, 

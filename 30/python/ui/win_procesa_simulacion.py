@@ -6,7 +6,11 @@ import time
 
 import bd_connection
 import busy_cursor
+import reav_config
 import win_main
+
+# variable para controlar ejecucion SQL (se omite SQL en pruebas)
+_do_sql = False
 
 class Simulacion(tk.Frame):
     def __init__(self, frame=None):
@@ -14,36 +18,57 @@ class Simulacion(tk.Frame):
 
         self._content = frame
 
-        self._simulacion_0             = tk.BooleanVar(value=False)
-        self._factor_terreno           = tk.DoubleVar( value=1.0)
-        self._factor_construccion      = tk.DoubleVar( value=1.0)
-        self._calcula_monto_exencion   = tk.BooleanVar(value=False)
-        self._monto_exencion           = tk.IntVar()
-        self._exencion_plenos_derechos = tk.IntVar(    value=246_304)
-        self._tasa                     = tk.DoubleVar( value=1.23)
-        self._cuota_base_minima        = tk.IntVar(    value=17_658)
-        self._descripcion_simulacion   = tk.StringVar()
+        connection = bd_connection.get_connection()
+        with (connection.cursor() as cursor, busy_cursor.BusyCursor()):
+            sql = '''select factor_terreno,
+                            factor_construccion,
+                            exencion_plenos_derechos,
+                            cuota_base_minima
+                        from av30_proceso.param_proceso
+                        where eac = %s
+                        order by id desc 
+                        limit 1'''
+            cursor.execute(sql, (reav_config.eac, ))
+            param = cursor.fetchone()
 
-        self._param_row = 0
+            sql = 'select tasa from av30_proceso.proceso where eac=%s order by id desc limit 1'
+            cursor.execute(sql, (reav_config.eac, ))
+            tasa = cursor.fetchone()[0]
 
-        self.add_param('Simulación 0',
-                       ttk.Checkbutton(self._content, variable=self._simulacion_0,           onvalue=True))
-        self.add_param('Factor valores terreno',               self._factor_terreno,           justify=tk.RIGHT)
-        self.add_param('Factor valores construcción',          self._factor_construccion,      justify=tk.RIGHT)
-        self.add_param('Calcula monto de exención',
-                       ttk.Checkbutton(self._content, variable=self._calcula_monto_exencion, onvalue=True))
-        self.add_param('Monto de exención',                    self._monto_exencion,           justify=tk.RIGHT)
-        self.add_param('Monto de exención de plenos derechos', self._exencion_plenos_derechos, justify=tk.RIGHT)
-        self.add_param('Tasa',                                 self._tasa,                     justify=tk.RIGHT)
-        self.add_param('Cuota base mínima',                    self._cuota_base_minima,        justify=tk.RIGHT)
-        self.add_param('Descripción simulación',               self._descripcion_simulacion)
-        self.add_param('')
+            # self._simulacion_0             = tk.BooleanVar(value=False)
+            self._factor_terreno           = tk.DoubleVar( value=param[0])
+            self._factor_construccion      = tk.DoubleVar( value=param[1])
+            # self._calcula_monto_exencion   = tk.BooleanVar(value=False)
+            # self._monto_exencion           = tk.IntVar()
+            self._exencion_plenos_derechos = tk.IntVar(    value=param[2])
+            self._tasa                     = tk.DoubleVar( value=tasa)
+            self._cuota_base_minima        = tk.IntVar(    value=int(param[3]))
+            self._descripcion_simulacion   = tk.StringVar( value='SNE 2025')
 
-        self._param_row += 2
-        
-        self._botones = ttk.Frame(self._content)
-        self._botones.grid(row=self._param_row, column=0, columnspan=2)
-        self.add_boton(0, 0, 'Simular', self.simular)
+            self._param_row = 0
+
+            '''
+            self.add_param('Simulación 0',
+                        ttk.Checkbutton(self._content, variable=self._simulacion_0,           onvalue=True))
+            '''
+            self.add_param('Factor valores terreno',               self._factor_terreno,           justify=tk.RIGHT)
+            self.add_param('Factor valores construcción',          self._factor_construccion,      justify=tk.RIGHT)
+            '''
+            self.add_param('Calcula monto de exención',
+                        ttk.Checkbutton(self._content, variable=self._calcula_monto_exencion, onvalue=True))
+            self.add_param('Monto de exención',                    self._monto_exencion,           justify=tk.RIGHT)
+            '''
+            self.add_param('Monto de exención de plenos derechos', self._exencion_plenos_derechos, justify=tk.RIGHT)
+            self.add_param('Tasa',                                 self._tasa,                     justify=tk.RIGHT)
+            self.add_param('Cuota base mínima',                    self._cuota_base_minima,        justify=tk.RIGHT)
+            self.add_param('Descripción simulación',               self._descripcion_simulacion)
+            self.add_param('')
+
+            self._param_row += 2
+            
+            self._botones = ttk.Frame(self._content)
+            self._botones.grid(row=self._param_row, column=0, columnspan=2)
+            self.add_boton(0, 0, 'Simular', self.simular)
 
     def add_param(self, l, o=None, justify=tk.LEFT):
         if isinstance(l, str):
@@ -66,20 +91,15 @@ class Simulacion(tk.Frame):
         b.grid(row=row, column=column)
 
     def simular(self):
-        try:
-            win_main.tkprintln('simulando... ')
+        # try:
 
-            # TODO: obtener parametros iniciales desde BD, tanto para sim 0 como para normal
-
-            nombre_parametros = descripcion = 'SNE 2025'
-            if self._descripcion_simulacion.get():
-                descripcion = self._descripcion_simulacion.get()
+            # ya no estoy considerando sim 0 en la interfaz
+            '''
             simulacion0 = self._simulacion_0.get()
-            tasa = self._tasa.get()
-
             if simulacion0:
                 nombre_parametros = descripcion = 'SNE 2025, sim 0'
                 tasa = 1.23
+            '''
 
             '''
             print('- simulación 0:',             simulacion0)
@@ -94,28 +114,130 @@ class Simulacion(tk.Frame):
             print('- descripción simulación:',   descripcion)
             '''
 
+            factor_terreno           = self._factor_terreno.get()
+            factor_construccion      = self._factor_construccion.get()
+            exencion_plenos_derechos = self._exencion_plenos_derechos.get()
+            tasa                     = self._tasa.get()
+            cuota_base_minima        = self._cuota_base_minima.get()
+            descripcion              = self._descripcion_simulacion.get()
+            if (not descripcion) or not descripcion.strip():
+                descripcion = 'SNE 2025'
+
             connection = bd_connection.get_connection()
             with (connection.cursor() as cursor, busy_cursor.BusyCursor()):
+                sql = '''select nombre,
+                                factor_terreno,
+                                factor_construccion,
+                                ano_proceso,
+                                moneda_simulacion,
+                                exencion_plenos_derechos,
+                                moneda_exencion_plenos_derechos,
+                                cuota_base_minima,
+                                moneda_cuota_base_minima,
+                                cuota_vigente_minima,
+                                moneda_cuota_vigente_minima
+                           from av30_proceso.param_proceso
+                          where eac = %s
+                          order by id desc 
+                          limit 1'''
+                cursor.execute(sql, (reav_config.eac, ))
+                param = cursor.fetchone()
+                p_nombre_param                    = param[0]
+                p_factor_terreno                  = param[1]
+                p_factor_construccion             = param[2]
+                p_ano_proceso                     = int(param[3])
+                p_moneda_simulacion               = int(param[4])
+                p_exencion_plenos_derechos        = param[5]
+                p_moneda_exencion_plenos_derechos = int(param[6])
+                p_cuota_base_minima               = param[7]
+                p_moneda_cuota_base_minima        = int(param[8])
+                p_cuota_vigente_minima            = int(param[9])
+                p_moneda_cuota_vigente_minima     = int(param[10])
 
-                cursor.execute('select max(id) from avaluo30.tarea')
-                id_tarea = cursor.fetchone()[0]
+                sql = 'select max(simulacion) from av30_proceso.proceso where eac = %s'
+                cursor.execute(sql, (reav_config.eac, ))
+                sim = int(cursor.fetchone()[0]) + 1
 
-                # esto no esta funcionando, la salida ocurre al finalizar el procedimiento almacenado,
-                # no se por que, por el momento omitimos la salida detallada de _print_output
-                # t = threading.Thread(target=_print_output, args=(id_tarea, ), daemon=True)
-                # t.start()
+                # si hay cambios en param_proceso, se inserta registro
+                if (    p_factor_terreno           != factor_terreno           or
+                        p_factor_construccion      != factor_construccion      or
+                        p_exencion_plenos_derechos != exencion_plenos_derechos or
+                        p_cuota_base_minima        != cuota_base_minima):
+                    p_nombre_param = f'SNE 2025, sim {sim}'
+                    sql = '''insert into av30_proceso.param_proceso(
+                                 nombre,
+                                 eac,
+                                 es_simulacion0,
+                                 factor_terreno,
+                                 factor_construccion,
+                                 ano_proceso,
+                                 moneda_simulacion,
+                                 exencion_plenos_derechos,
+                                 moneda_exencion_plenos_derechos,
+                                 cuota_base_minima,
+                                 moneda_cuota_base_minima,
+                                 usa_datos_catastro,
+                                 calcula_factor_frente_fondo,
+                                 cuota_vigente_minima,
+                                 moneda_cuota_vigente_minima
+                             )
+                             values (
+                                 %(nombre)s,
+                                 %(eac)s,
+                                 0,
+                                 %(factor_terreno)s,
+                                 %(factor_construccion)s,
+                                 %(ano_proceso)s,
+                                 %(moneda_simulacion)s,
+                                 %(exencion_plenos_derechos)s,
+                                 %(moneda_exencion_plenos_derechos)s,
+                                 %(cuota_base_minima)s,
+                                 %(moneda_cuota_base_minima)s,
+                                 0,
+                                 0,
+                                 %(cuota_vigente_minima)s,
+                                 %(moneda_cuota_vigente_minima)s
+                             )
+                          '''
+                    valores = {'nombre':                          p_nombre_param, 
+                               'eac':                             reav_config.eac,
+                               'factor_terreno':                  factor_terreno,
+                               'factor_construccion':             factor_construccion,
+                               'ano_proceso':                     p_ano_proceso,
+                               'moneda_simulacion':               p_moneda_simulacion,
+                               'exencion_plenos_derechos':        exencion_plenos_derechos,
+                               'moneda_exencion_plenos_derechos': p_moneda_exencion_plenos_derechos,
+                               'cuota_base_minima':               cuota_base_minima,
+                               'moneda_cuota_base_minima':        p_moneda_cuota_base_minima,
+                               'cuota_vigente_minima':            p_cuota_vigente_minima,
+                               'moneda_cuota_vigente_minima':     p_moneda_cuota_vigente_minima,
+                              }
+                    cursor.execute(sql, valores)
+                    connection.commit()
 
-                cursor.callproc('avaluo30.simula',  # procedimiento
-                                (nombre_parametros,
-                                 tasa,
-                                 descripcion,
-                                )
-                ) 
+                win_main.tkprintln(f'Procesando simulación {sim}, tasa={tasa}, param="{p_nombre_param}", descripcion="{descripcion}"...')
 
-                # por algun motivo, el join() impide que se realice el print en _out
-                # t.join()
+                if _do_sql:
+                    # esto no esta funcionando, la salida ocurre al finalizar el procedimiento almacenado,
+                    # no se por que, por el momento omitimos la salida detallada de _print_output
+                    # cursor.execute('select max(id) from avaluo30.tarea')
+                    # id_tarea = cursor.fetchone()[0]
+                    # t = threading.Thread(target=_print_output, args=(id_tarea, ), daemon=True)
+                    # t.start()
 
-                win_main.tkprintln('simulación finalizada')
+                    cursor.callproc('avaluo30.simula',  # procedimiento
+                                    (p_nombre_param,
+                                     tasa,
+                                     descripcion,
+                                    )
+                    ) 
+
+                    # por algun motivo, el join() impide que se realice el print en _out
+                    # t.join()
+
+                connection.commit()
+
+            win_main.tkprintln(f'Simulación {sim} procesada')
 
             '''
             # TODO: obtener id de simulacion realizada
@@ -130,8 +252,10 @@ class Simulacion(tk.Frame):
             print('treeview creado')
             '''
 
-        except Exception as e:
-            messagebox.showerror("Error en parámetros de simulación", e, parent=self) 
+            '''
+            except Exception as e:
+                messagebox.showerror("Error en simulación", e, parent=self) 
+        '''
 
 
 def _print_output(id_tarea):
