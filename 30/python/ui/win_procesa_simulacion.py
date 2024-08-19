@@ -239,10 +239,10 @@ class Simulacion(tk.Frame):
 
             win_main.tkprintln(f'Simulación {sim} procesada')
 
-            '''
             # TODO: obtener id de simulacion realizada
-            id_simulacion = 398
+            id_simulacion = 404
 
+            '''
             tree = ttk.Treeview(self.master, 
                                 columns=['a', 'b', 'c'], 
                                 height=3,
@@ -315,18 +315,128 @@ def win_procesa_simulacion():
     win_main.clear()
     Simulacion(win_main.mainframe())
 
+class Totales:
+    AFECTOS             = '# predios afectos'
+    PORC_AFECTOS        = '% predios afectos'
+    AVALUO_TERRENO      = 'avalúo terreno'
+    AVALUO_CONSTRUCCION = 'avalúo construcción'
+    AVALUO_TOTAL        = 'avalúo total'
+    AVALUO_EXENTO       = 'avalúo exento'
+
+    def __init__(self, id_simulacion):
+        self.data = {}
+        connection = bd_connection.get_connection()
+        with connection.cursor() as cursor:
+            self.get_totales(cursor, id_simulacion)
+            self.get_predios_afectos(cursor, id_simulacion)
+            self.get_avaluo(cursor, id_simulacion)
+        
+    def get_totales(self, cursor, id_simulacion):
+        sql = '''select count(*)
+                from av30_proceso.proceso s
+                join av30_simulacion.predio p on p.id_proceso = s.id_avaluo
+                where s.id = %s
+            '''
+        cursor.execute(sql, (id_simulacion, ))
+        self.num_predios = cursor.fetchone()[0]
+
+        sql = '''select sum(case when l.tipo_terreno      = 1 then 1 else 0 end) as num_lineas_terreno,
+                        sum(case when l.tipo_construccion = 1 then 1 else 0 end) as num_lineas_construccion
+                from av30_proceso.proceso s
+                join av30_simulacion.linea l on l.id_proceso = s.id_avaluo
+                where s.id = %s
+            '''
+        cursor.execute(sql, (id_simulacion, ))
+        row = cursor.fetchone()
+        self.num_lineas_terreno = int(row[0])
+        self.num_lineas_construccion = int(row[1])
+
+    def get_predios_afectos(self, cursor, id_simulacion):
+        sql = '''select count(*)
+                   from av30_proceso.proceso s
+                   join av30_catastro.catastro_cuota cc on cc.id_catastro = s.id_catastro and cc.activo = 1
+                   join av30_catastro.cuota c on c.id_catastro_cuota = cc.id and c.num_cuota = 1 and c.total > 0
+                   join av30_simulacion.predio p on p.id_proceso = s.id_avaluo and p.rol = c.rol
+                  where s.id = %s
+              '''
+        cursor.execute(sql, (id_simulacion, ))
+        vigente = cursor.fetchone()[0]
+
+        sql = '''select count(*)
+                   from av30_proceso.proceso s
+                   join av30_simulacion.cuota_semestral c on c.id_proceso = s.id and c.cuota = 1
+                  where s.id = %s
+              '''
+        cursor.execute(sql, (id_simulacion, ))
+        row = cursor.fetchone()
+        simulado = int(row[0])
+
+        self.add_variacion(Totales.AFECTOS, vigente, simulado)
+        self.add_variacion(Totales.PORC_AFECTOS, 
+                           vigente / self.num_predios, 
+                           simulado / self.num_predios,
+                           formato_vigente = '{:2.2%}',
+                           formato_simulado = '{:2.2%}')
+
+    def get_avaluo(self, cursor, id_simulacion):
+        sql = '''
+              select sum(round(coalesce(ipc.factor_actualizacion, 1) * p.avaluo_terreno)),
+                     sum(round(coalesce(ipc.factor_actualizacion, 1) * a.avaluo_terreno)),
+                     sum(round(coalesce(ipc.factor_actualizacion, 1) * p.avaluo_construccion)),
+                     sum(round(coalesce(ipc.factor_actualizacion, 1) * a.avaluo_construccion)),
+                     sum(round(coalesce(ipc.factor_actualizacion, 1) * p.avaluo)),
+                     sum(round(coalesce(ipc.factor_actualizacion, 1) * a.avaluo))
+                from av30_proceso.proceso s
+                join av30_proceso.eac e on e.eac = s.eac
+                join av30_proceso.param_proceso pp on pp.id = s.id_param_proceso 
+                join av30_catastro.predio p on p.id_catastro = s.id_catastro
+                join av30_simulacion.predio_avaluo a on a.id_proceso = s.id_avaluo and a.rol = p.rol
+                left join av30_general.cambio_moneda ipc on ipc.moneda1 = e.moneda and ipc.moneda2 = pp.moneda_simulacion 
+               where s.id = %s
+              '''
+        cursor.execute(sql, (id_simulacion, ))
+        row = cursor.fetchone()
+        av_terreno_vigente       = int(row[0])
+        av_terreno_simulado      = int(row[1])
+        av_construccion_vigente  = int(row[2])
+        av_construccion_simulado = int(row[3])
+        av_vigente               = int(row[4])
+        av_simulado              = int(row[5])
+        self.add_variacion(Totales.AVALUO_TERRENO,      av_terreno_vigente,      av_terreno_simulado)
+        self.add_variacion(Totales.AVALUO_CONSTRUCCION, av_construccion_vigente, av_construccion_simulado)
+        self.add_variacion(Totales.AVALUO_TOTAL,        av_vigente,              av_simulado)
+
+    def add_variacion(self, nombre, *args, **keys):
+        self.data[nombre] = Variacion(nombre, *args, **keys)
+
+class Variacion:
+    def __init__(self, nombre, vigente, simulado, formato_vigente=None, formato_simulado=None):
+        self.nombre = nombre
+        self.vigente = vigente
+        self.simulado = simulado
+        self.variacion = simulado / vigente - 1
+        self._formato_vigente = formato_vigente
+        self._formato_simulado = formato_simulado
+
+    def __repr__(self):
+        formato = ('{}: ' + 
+                   (self._formato_vigente if self._formato_vigente else '{:,}') +
+                   ' -> ' +
+                   (self._formato_simulado if self._formato_simulado else '{:,}') +
+                   ' ({:2.3%})'
+                  )
+        return formato.format(self.nombre,
+                              self.vigente,
+                              self.simulado,
+                              self.variacion)
+
+    def __str__(self):
+        return self.__repr__()
 
 if __name__ == '__main__':
-    myapp = Simulacion()
-    myapp.mainloop()
-
-    '''
-    root = tk.Tk()
-    root.title('Simulación reavalúo')
-    root.geometry(reav_config.geometry)
-    root.config(bg='skyblue')
-
-    north_frame = tk.Frame(root, width=500, height='100%')
-    north_frame.grid(row=0, column=0, padx=10, pady=5)
-    root.mainloop()
-    '''
+    totales = Totales(404)
+    print('# predios = {:,}, # líneas terreno = {:,}, # líneas construcción = {:,}'.format(totales.num_predios,
+                                                                                           totales.num_lineas_terreno,
+                                                                                           totales.num_lineas_construccion))
+    for e in totales.data.values():
+        print(e)
