@@ -1654,7 +1654,7 @@ def exporta_a_sas(*simulaciones):
                      simulaciones, 
                      'lineas_vig_sim.csv')
 
-    win_main.tkprintln(f'Archivos para SAS generados')
+    win_main.tkprintln(f'Archivos para SAS generados en carpeta {reav_config.dir_export_sas}')
 
 def _procesa_sql(cursor, sql, simulaciones, archivo):
     win_main.tkprintln(f'Exportando archivo {archivo}...')

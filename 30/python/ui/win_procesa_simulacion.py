@@ -11,7 +11,7 @@ import reav_config
 import win_main
 
 # variable para controlar ejecucion SQL (se omite SQL en pruebas)
-_do_sql = False
+_do_sql = True
 
 class Simulacion(tk.Frame):
     def __init__(self, frame):
@@ -203,6 +203,7 @@ class Simulacion(tk.Frame):
 
             win_main.tkprintln(f"Procesando simulación {sim}, tasa={tasa}, param='{p_nombre_param}', descripcion='{descripcion}'...")
 
+            id_simulacion = 404
             if _do_sql:
                 # esto no esta funcionando, la salida ocurre al finalizar el procedimiento almacenado,
                 # no se por que, por el momento omitimos la salida detallada de _print_output
@@ -211,12 +212,14 @@ class Simulacion(tk.Frame):
                 # t = threading.Thread(target=_print_output, args=(id_tarea, ), daemon=True)
                 # t.start()
 
-                cursor.callproc('avaluo30.simula',  # procedimiento
-                                (p_nombre_param,
-                                 tasa,
-                                 descripcion,
-                                )
-                ) 
+                args = cursor.callproc('avaluo30.simula',  # procedimiento
+                                       [p_nombre_param,
+                                        tasa,
+                                        descripcion,
+                                        0,
+                                       ]
+                )
+                id_simulacion = args[3]
 
                 # por algun motivo, el join() impide que se realice el print en _out
                 # t.join()
@@ -224,9 +227,6 @@ class Simulacion(tk.Frame):
             connection.commit()
 
         win_main.tkprintln(f'Simulación {sim} procesada')
-
-        # TODO: obtener id de simulacion realizada
-        id_simulacion = 404
 
         self.presenta_totales(id_simulacion)
         self.add_boton(0, 1, 'Exportar a SAS', self.exporta)

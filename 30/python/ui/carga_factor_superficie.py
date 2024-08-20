@@ -49,7 +49,7 @@ def carga_factor_superficie():
     result = carga_param.procesa()
 
     # para ver estadisticas mientras omitimos SQL:
-    result = (result[0], ) + (55, 114)
+    # result = (result[0], ) + (55, 114)
 
     if result:
         win_resultados('Registro de coeficientes de superficie', 

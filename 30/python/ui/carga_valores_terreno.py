@@ -34,7 +34,7 @@ def carga_valores_terreno():
     result = carga_param.procesa()
 
     # para ver estadisticas mientras omitimos SQL:
-    result = (result[0], ) + (56, 115)
+    # result = (result[0], ) + (56, 115)
 
     if result:
         win_resultados('Registro de valores unitarios de terreno', 

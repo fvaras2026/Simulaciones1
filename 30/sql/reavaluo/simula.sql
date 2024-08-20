@@ -15,7 +15,8 @@ create
 procedure avaluo30.simula(
     p_nombre_parametros varchar(100),
     p_tasa decimal(5,3),
-    p_descripcion varchar(100)
+    p_descripcion varchar(100),
+    out p_id_proceso int
 ) modifies sql data
 begin
     declare l_id_proceso int;
@@ -26,7 +27,7 @@ begin
         'catastro',
         'simulacion',
         p_descripcion,
-        l_id_proceso
+        p_id_proceso
     );
 end;
 //
