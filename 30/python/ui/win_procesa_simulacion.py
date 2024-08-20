@@ -379,19 +379,30 @@ class Totales:
                            formato_simulado = '{:2.2%}')
 
     def get_avaluo(self, cursor, id_simulacion):
+        # TODO: revisar calculo de avaluo exento vigente, 
+        #       hay casos en moneda propia
         sql = '''
               select sum(round(coalesce(ipc.factor_actualizacion, 1) * p.avaluo_terreno)),
                      sum(round(coalesce(ipc.factor_actualizacion, 1) * a.avaluo_terreno)),
                      sum(round(coalesce(ipc.factor_actualizacion, 1) * p.avaluo_construccion)),
                      sum(round(coalesce(ipc.factor_actualizacion, 1) * a.avaluo_construccion)),
                      sum(round(coalesce(ipc.factor_actualizacion, 1) * p.avaluo)),
-                     sum(round(coalesce(ipc.factor_actualizacion, 1) * a.avaluo))
+                     sum(round(coalesce(ipc.factor_actualizacion, 1) * a.avaluo)),
+                     sum(round(coalesce(ipc.factor_actualizacion, 1) *
+                               round(case when p.moneda_avaluo_exento_dw = eac.moneda 
+                                          then 1.0 
+                                          else coalesce(ipc0.factor_actualizacion, 1) 
+                                     end
+                                     * p.avaluo_exento_dw))),
+                     sum(round(coalesce(ipc.factor_actualizacion, 1) * e.avaluo_exento))
                 from av30_proceso.proceso s
-                join av30_proceso.eac e on e.eac = s.eac
+                join av30_proceso.eac eac on eac.eac = s.eac
                 join av30_proceso.param_proceso pp on pp.id = s.id_param_proceso 
-                join av30_catastro.predio p on p.id_catastro = s.id_catastro
+                join av30_catastro.predio p on p.id_catastro = s.id_catastro and p.ano_vigencia_desde <= eac.ano
                 join av30_simulacion.predio_avaluo a on a.id_proceso = s.id_avaluo and a.rol = p.rol
-                left join av30_general.cambio_moneda ipc on ipc.moneda1 = e.moneda and ipc.moneda2 = pp.moneda_simulacion 
+                left join av30_simulacion.predio_avaluo_exento e on e.id_proceso = s.id_avaluo and e.rol = p.rol
+                left join av30_general.cambio_moneda ipc0 on ipc0.moneda1 = p.moneda_avaluo_exento_dw and ipc0.moneda2 = eac.moneda
+                left join av30_general.cambio_moneda ipc on ipc.moneda1 = eac.moneda and ipc.moneda2 = pp.moneda_simulacion 
                where s.id = %s
               '''
         cursor.execute(sql, (id_simulacion, ))
@@ -402,9 +413,12 @@ class Totales:
         av_construccion_simulado = int(row[3])
         av_vigente               = int(row[4])
         av_simulado              = int(row[5])
+        av_exento_vigente        = int(row[6])
+        av_exento_simulado       = int(row[7])
         self.add_variacion(Totales.AVALUO_TERRENO,      av_terreno_vigente,      av_terreno_simulado)
         self.add_variacion(Totales.AVALUO_CONSTRUCCION, av_construccion_vigente, av_construccion_simulado)
         self.add_variacion(Totales.AVALUO_TOTAL,        av_vigente,              av_simulado)
+        self.add_variacion(Totales.AVALUO_EXENTO,       av_exento_vigente,       av_exento_simulado)
 
     def add_variacion(self, nombre, *args, **keys):
         self.data[nombre] = Variacion(nombre, *args, **keys)
