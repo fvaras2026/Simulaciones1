@@ -4,6 +4,7 @@ import string
 import bd_connection
 import busy_cursor
 import reav_config
+import win_main
 
 _sql_simulaciones = r'''
 select 'id_simulacion',
@@ -1620,10 +1621,7 @@ fields terminated by ';'
  lines terminated by '\n';
 '''
 
-def exporta_a_sas():
-    # por ahora
-    simulaciones = (1, )
-
+def exporta_a_sas(*simulaciones):
     connection = bd_connection.get_connection()
     with (connection.cursor() as cursor, busy_cursor.BusyCursor()):
         # archivo de simulaciones
@@ -1656,7 +1654,11 @@ def exporta_a_sas():
                      simulaciones, 
                      'lineas_vig_sim.csv')
 
+    win_main.tkprintln(f'Archivos para SAS generados')
+
 def _procesa_sql(cursor, sql, simulaciones, archivo):
+    win_main.tkprintln(f'Exportando archivo {archivo}...')
+
     pathlib.Path('/'.join([reav_config.dir_export_sas, archivo])).unlink(missing_ok=True)
 
     kwargs = {}

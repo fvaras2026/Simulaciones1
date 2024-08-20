@@ -6,6 +6,7 @@ import time
 
 import bd_connection
 import busy_cursor
+import exporta_a_sas
 import reav_config
 import win_main
 
@@ -68,7 +69,7 @@ class Simulacion(tk.Frame):
             
             self._botones = ttk.Frame(self._frame)
             self._botones.grid(row=self._param_row, column=0, columnspan=2)
-            self.add_boton(0, 0, 'Simular', self.simular)
+            self.add_boton(0, 0, 'Simular', self.simula)
 
     def add_param(self, l, o=None, justify=tk.LEFT):
         if isinstance(l, str):
@@ -90,7 +91,7 @@ class Simulacion(tk.Frame):
         b = ttk.Button(self._botones, text=text, command=command)
         b.grid(row=row, column=column)
 
-    def simular(self):
+    def simula(self):
         # ya no estoy considerando sim 0 en la interfaz
         '''
         simulacion0 = self._simulacion_0.get()
@@ -228,24 +229,25 @@ class Simulacion(tk.Frame):
         id_simulacion = 404
 
         self.presenta_totales(id_simulacion)
+        self.add_boton(0, 1, 'Exportar a SAS', self.exporta)
 
     def presenta_totales(self, id_simulacion):        
         win_main.tkprintln('Obteniendo resumen simulación...')
-        totales = Totales(id_simulacion)
+        self.totales = totales = Totales(id_simulacion)
         win_main.tkprintln('Resumen simulación ok')
 
         form = tk.Frame(win_main.mainframe())
         form.pack(anchor=tk.W)
 
-        ttk.Label(form, text='Alcance simulación:').pack(anchor='w')
+        ttk.Label(form, text='Simulación:').pack(anchor='w')
         tree = ttk.Treeview(form, 
-                            columns=['predios', 'lineas_terreno', 'lineas_construccion'], 
+                            columns=['id_simulacion', 'predios', 'lineas_terreno', 'lineas_construccion'], 
                             height=1,
                             show='headings')
-        for i, text in enumerate(['# predios', '# líneas terreno', '# líneas construcción']):
+        for i, text in enumerate(['id simulación', '# predios', '# líneas terreno', '# líneas construcción']):
             tree.heading(i, text=text, anchor=tk.CENTER)
             tree.column(i, anchor=tk.CENTER, width=150, minwidth=40, stretch=tk.YES)
-        datos = [totales.num_predios, totales.num_lineas_terreno, totales.num_lineas_construccion]
+        datos = [totales.simulacion, totales.num_predios, totales.num_lineas_terreno, totales.num_lineas_construccion]
         tree.insert("", tk.END, values=['{:,}'.format(t) for t in datos])
         tree.pack(anchor=tk.W)
 
@@ -262,6 +264,8 @@ class Simulacion(tk.Frame):
             tree.insert("", tk.END, values=[format.get(type(t)).format(t) if format.get(type(t)) else t for t in d])
         tree.pack(anchor=tk.W)
 
+    def exporta(self):
+        exporta_a_sas.exporta_a_sas(self.totales.simulacion)
 
 def _print_output(id_tarea):
     sql = r'''select id, cod_comuna, tarea 
@@ -340,20 +344,24 @@ class Totales:
             self.get_avaluo(cursor, id_simulacion)
         
     def get_totales(self, cursor, id_simulacion):
-        sql = '''select count(*)
-                from av30_proceso.proceso s
-                join av30_simulacion.predio p on p.id_proceso = s.id_avaluo
-                where s.id = %s
-            '''
+        sql = '''select s.simulacion,
+                        count(*)
+                   from av30_proceso.proceso s
+                   join av30_simulacion.predio p on p.id_proceso = s.id_avaluo
+                  where s.id = %s
+                  group by 1
+              '''
         cursor.execute(sql, (id_simulacion, ))
-        self.num_predios = cursor.fetchone()[0]
+        row = cursor.fetchone()
+        self.simulacion  = int(row[0])
+        self.num_predios = row[1]
 
         sql = '''select sum(case when l.tipo_terreno      = 1 then 1 else 0 end) as num_lineas_terreno,
                         sum(case when l.tipo_construccion = 1 then 1 else 0 end) as num_lineas_construccion
-                from av30_proceso.proceso s
-                join av30_simulacion.linea l on l.id_proceso = s.id_avaluo
-                where s.id = %s
-            '''
+                   from av30_proceso.proceso s
+                   join av30_simulacion.linea l on l.id_proceso = s.id_avaluo
+                  where s.id = %s
+              '''
         cursor.execute(sql, (id_simulacion, ))
         row = cursor.fetchone()
         self.num_lineas_terreno = int(row[0])
