@@ -91,41 +91,81 @@ class Simulacion(tk.Frame):
         b.grid(row=row, column=column)
 
     def simular(self):
-        # try:
+        # ya no estoy considerando sim 0 en la interfaz
+        '''
+        simulacion0 = self._simulacion_0.get()
+        if simulacion0:
+            nombre_parametros = descripcion = 'SNE 2025, sim 0'
+            tasa = 1.23
+        '''
 
-            # ya no estoy considerando sim 0 en la interfaz
-            '''
-            simulacion0 = self._simulacion_0.get()
-            if simulacion0:
-                nombre_parametros = descripcion = 'SNE 2025, sim 0'
-                tasa = 1.23
-            '''
+        '''
+        print('- simulación 0:',             simulacion0)
+        print('- nombre parámetros:',        nombre_parametros)
+        print('- factor terreno:',           self._factor_terreno.get())
+        print('- factor construcción:',      self._factor_construccion.get())
+        print('- calcula monto exención:',   self._calcula_monto_exencion.get())
+        print('- monto exención:',           self._monto_exencion.get())
+        print('- exención plenos derechos:', self._exencion_plenos_derechos.get())
+        print('- tasa:',                     tasa)
+        print('- cuota base mínima:',        self._cuota_base_minima.get())
+        print('- descripción simulación:',   descripcion)
+        '''
 
-            '''
-            print('- simulación 0:',             simulacion0)
-            print('- nombre parámetros:',        nombre_parametros)
-            print('- factor terreno:',           self._factor_terreno.get())
-            print('- factor construcción:',      self._factor_construccion.get())
-            print('- calcula monto exención:',   self._calcula_monto_exencion.get())
-            print('- monto exención:',           self._monto_exencion.get())
-            print('- exención plenos derechos:', self._exencion_plenos_derechos.get())
-            print('- tasa:',                     tasa)
-            print('- cuota base mínima:',        self._cuota_base_minima.get())
-            print('- descripción simulación:',   descripcion)
-            '''
+        factor_terreno           = self._factor_terreno.get()
+        factor_construccion      = self._factor_construccion.get()
+        exencion_plenos_derechos = self._exencion_plenos_derechos.get()
+        tasa                     = self._tasa.get()
+        cuota_base_minima        = self._cuota_base_minima.get()
+        descripcion              = self._descripcion_simulacion.get()
+        if (not descripcion) or not descripcion.strip():
+            descripcion = 'SNE 2025'
 
-            factor_terreno           = self._factor_terreno.get()
-            factor_construccion      = self._factor_construccion.get()
-            exencion_plenos_derechos = self._exencion_plenos_derechos.get()
-            tasa                     = self._tasa.get()
-            cuota_base_minima        = self._cuota_base_minima.get()
-            descripcion              = self._descripcion_simulacion.get()
-            if (not descripcion) or not descripcion.strip():
-                descripcion = 'SNE 2025'
+        connection = bd_connection.get_connection()
+        with (connection.cursor() as cursor, busy_cursor.BusyCursor()):
+            sql = '''select nombre,
+                            factor_terreno,
+                            factor_construccion,
+                            ano_proceso,
+                            moneda_simulacion,
+                            exencion_plenos_derechos,
+                            moneda_exencion_plenos_derechos,
+                            cuota_base_minima,
+                            moneda_cuota_base_minima,
+                            cuota_vigente_minima,
+                            moneda_cuota_vigente_minima
+                        from av30_proceso.param_proceso
+                        where eac = %s
+                        order by id desc 
+                        limit 1'''
+            cursor.execute(sql, (reav_config.eac, ))
+            param = cursor.fetchone()
+            p_nombre_param                    = param[0]
+            p_factor_terreno                  = param[1]
+            p_factor_construccion             = param[2]
+            p_ano_proceso                     = int(param[3])
+            p_moneda_simulacion               = int(param[4])
+            p_exencion_plenos_derechos        = param[5]
+            p_moneda_exencion_plenos_derechos = int(param[6])
+            p_cuota_base_minima               = param[7]
+            p_moneda_cuota_base_minima        = int(param[8])
+            p_cuota_vigente_minima            = int(param[9])
+            p_moneda_cuota_vigente_minima     = int(param[10])
 
-            connection = bd_connection.get_connection()
-            with (connection.cursor() as cursor, busy_cursor.BusyCursor()):
-                sql = '''select nombre,
+            sql = 'select max(simulacion) from av30_proceso.proceso where eac = %s'
+            cursor.execute(sql, (reav_config.eac, ))
+            sim = int(cursor.fetchone()[0]) + 1
+
+            # si hay cambios en param_proceso, se inserta registro
+            if (    p_factor_terreno           != factor_terreno           or
+                    p_factor_construccion      != factor_construccion      or
+                    p_exencion_plenos_derechos != exencion_plenos_derechos or
+                    p_cuota_base_minima        != cuota_base_minima):
+                p_nombre_param = f'SNE 2025, sim {sim}'
+                sql = '''insert into av30_proceso.param_proceso(
+                                nombre,
+                                eac,
+                                es_simulacion0,
                                 factor_terreno,
                                 factor_construccion,
                                 ano_proceso,
@@ -134,128 +174,90 @@ class Simulacion(tk.Frame):
                                 moneda_exencion_plenos_derechos,
                                 cuota_base_minima,
                                 moneda_cuota_base_minima,
+                                usa_datos_catastro,
+                                calcula_factor_frente_fondo,
                                 cuota_vigente_minima,
                                 moneda_cuota_vigente_minima
-                           from av30_proceso.param_proceso
-                          where eac = %s
-                          order by id desc 
-                          limit 1'''
-                cursor.execute(sql, (reav_config.eac, ))
-                param = cursor.fetchone()
-                p_nombre_param                    = param[0]
-                p_factor_terreno                  = param[1]
-                p_factor_construccion             = param[2]
-                p_ano_proceso                     = int(param[3])
-                p_moneda_simulacion               = int(param[4])
-                p_exencion_plenos_derechos        = param[5]
-                p_moneda_exencion_plenos_derechos = int(param[6])
-                p_cuota_base_minima               = param[7]
-                p_moneda_cuota_base_minima        = int(param[8])
-                p_cuota_vigente_minima            = int(param[9])
-                p_moneda_cuota_vigente_minima     = int(param[10])
-
-                sql = 'select max(simulacion) from av30_proceso.proceso where eac = %s'
-                cursor.execute(sql, (reav_config.eac, ))
-                sim = int(cursor.fetchone()[0]) + 1
-
-                # si hay cambios en param_proceso, se inserta registro
-                if (    p_factor_terreno           != factor_terreno           or
-                        p_factor_construccion      != factor_construccion      or
-                        p_exencion_plenos_derechos != exencion_plenos_derechos or
-                        p_cuota_base_minima        != cuota_base_minima):
-                    p_nombre_param = f'SNE 2025, sim {sim}'
-                    sql = '''insert into av30_proceso.param_proceso(
-                                 nombre,
-                                 eac,
-                                 es_simulacion0,
-                                 factor_terreno,
-                                 factor_construccion,
-                                 ano_proceso,
-                                 moneda_simulacion,
-                                 exencion_plenos_derechos,
-                                 moneda_exencion_plenos_derechos,
-                                 cuota_base_minima,
-                                 moneda_cuota_base_minima,
-                                 usa_datos_catastro,
-                                 calcula_factor_frente_fondo,
-                                 cuota_vigente_minima,
-                                 moneda_cuota_vigente_minima
-                             )
-                             values (
-                                 %(nombre)s,
-                                 %(eac)s,
-                                 0,
-                                 %(factor_terreno)s,
-                                 %(factor_construccion)s,
-                                 %(ano_proceso)s,
-                                 %(moneda_simulacion)s,
-                                 %(exencion_plenos_derechos)s,
-                                 %(moneda_exencion_plenos_derechos)s,
-                                 %(cuota_base_minima)s,
-                                 %(moneda_cuota_base_minima)s,
-                                 0,
-                                 0,
-                                 %(cuota_vigente_minima)s,
-                                 %(moneda_cuota_vigente_minima)s
-                             )
-                          '''
-                    valores = {'nombre':                          p_nombre_param, 
-                               'eac':                             reav_config.eac,
-                               'factor_terreno':                  factor_terreno,
-                               'factor_construccion':             factor_construccion,
-                               'ano_proceso':                     p_ano_proceso,
-                               'moneda_simulacion':               p_moneda_simulacion,
-                               'exencion_plenos_derechos':        exencion_plenos_derechos,
-                               'moneda_exencion_plenos_derechos': p_moneda_exencion_plenos_derechos,
-                               'cuota_base_minima':               cuota_base_minima,
-                               'moneda_cuota_base_minima':        p_moneda_cuota_base_minima,
-                               'cuota_vigente_minima':            p_cuota_vigente_minima,
-                               'moneda_cuota_vigente_minima':     p_moneda_cuota_vigente_minima,
-                              }
-                    cursor.execute(sql, valores)
-                    connection.commit()
-
-                win_main.tkprintln(f'Procesando simulación {sim}, tasa={tasa}, param="{p_nombre_param}", descripcion="{descripcion}"...')
-
-                if _do_sql:
-                    # esto no esta funcionando, la salida ocurre al finalizar el procedimiento almacenado,
-                    # no se por que, por el momento omitimos la salida detallada de _print_output
-                    # cursor.execute('select max(id) from avaluo30.tarea')
-                    # id_tarea = cursor.fetchone()[0]
-                    # t = threading.Thread(target=_print_output, args=(id_tarea, ), daemon=True)
-                    # t.start()
-
-                    cursor.callproc('avaluo30.simula',  # procedimiento
-                                    (p_nombre_param,
-                                     tasa,
-                                     descripcion,
-                                    )
-                    ) 
-
-                    # por algun motivo, el join() impide que se realice el print en _out
-                    # t.join()
-
+                            )
+                            values (
+                                %(nombre)s,
+                                %(eac)s,
+                                0,
+                                %(factor_terreno)s,
+                                %(factor_construccion)s,
+                                %(ano_proceso)s,
+                                %(moneda_simulacion)s,
+                                %(exencion_plenos_derechos)s,
+                                %(moneda_exencion_plenos_derechos)s,
+                                %(cuota_base_minima)s,
+                                %(moneda_cuota_base_minima)s,
+                                0,
+                                0,
+                                %(cuota_vigente_minima)s,
+                                %(moneda_cuota_vigente_minima)s
+                            )
+                        '''
+                valores = {'nombre':                          p_nombre_param, 
+                            'eac':                             reav_config.eac,
+                            'factor_terreno':                  factor_terreno,
+                            'factor_construccion':             factor_construccion,
+                            'ano_proceso':                     p_ano_proceso,
+                            'moneda_simulacion':               p_moneda_simulacion,
+                            'exencion_plenos_derechos':        exencion_plenos_derechos,
+                            'moneda_exencion_plenos_derechos': p_moneda_exencion_plenos_derechos,
+                            'cuota_base_minima':               cuota_base_minima,
+                            'moneda_cuota_base_minima':        p_moneda_cuota_base_minima,
+                            'cuota_vigente_minima':            p_cuota_vigente_minima,
+                            'moneda_cuota_vigente_minima':     p_moneda_cuota_vigente_minima,
+                            }
+                cursor.execute(sql, valores)
                 connection.commit()
 
-            win_main.tkprintln(f'Simulación {sim} procesada')
+            win_main.tkprintln(f'Procesando simulación {sim}, tasa={tasa}, param="{p_nombre_param}", descripcion="{descripcion}"...')
 
-            # TODO: obtener id de simulacion realizada
-            id_simulacion = 404
+            if _do_sql:
+                # esto no esta funcionando, la salida ocurre al finalizar el procedimiento almacenado,
+                # no se por que, por el momento omitimos la salida detallada de _print_output
+                # cursor.execute('select max(id) from avaluo30.tarea')
+                # id_tarea = cursor.fetchone()[0]
+                # t = threading.Thread(target=_print_output, args=(id_tarea, ), daemon=True)
+                # t.start()
 
-            '''
-            tree = ttk.Treeview(self.master, 
-                                columns=['a', 'b', 'c'], 
-                                height=3,
-                                show='headings')
-            tree.insert("", tk.END, values=[10, 20, 30])
-            tree.grid(row=100, column=0)
-            print('treeview creado')
-            '''
+                cursor.callproc('avaluo30.simula',  # procedimiento
+                                (p_nombre_param,
+                                    tasa,
+                                    descripcion,
+                                )
+                ) 
 
-            '''
-            except Exception as e:
-                messagebox.showerror("Error en simulación", e, parent=self) 
-        '''
+                # por algun motivo, el join() impide que se realice el print en _out
+                # t.join()
+
+            connection.commit()
+
+        win_main.tkprintln(f'Simulación {sim} procesada')
+
+        # TODO: obtener id de simulacion realizada
+        id_simulacion = 404
+
+        win_main.tkprintln('Obteniendo resumen simulación...')
+        totales = Totales(id_simulacion)
+        win_main.tkprintln('Resumen simulación ok')
+
+        form = tk.Frame(win_main.mainframe())
+        form.pack(anchor=tk.W)
+
+        ttk.Label(form, text='Alcance simulación:').pack(anchor='w')
+        tree = ttk.Treeview(form, 
+                            columns=['# predios', '# líneas terreno', '# líneas construcción'], 
+                            height=1,
+                            show='headings')
+        for i, text in enumerate(['# predios', '# líneas terreno', '# líneas construcción']):
+            tree.heading(i, text=text, anchor=tk.CENTER)
+            tree.column(i, anchor=tk.CENTER, width=150, minwidth=40, stretch=tk.YES)
+        datos = [totales.num_predios, totales.num_lineas_terreno, totales.num_lineas_construccion]
+        tree.insert("", tk.END, values=['{:,}'.format(t) for t in datos])
+        tree.pack(anchor=tk.W)
 
 
 def _print_output(id_tarea):
@@ -313,7 +315,10 @@ def _print_output(id_tarea):
 
 def win_procesa_simulacion():
     win_main.clear()
-    Simulacion(win_main.mainframe())
+    form = tk.Frame(win_main.mainframe())
+    form.pack(anchor=tk.W)
+
+    Simulacion(form)
 
 class Totales:
     AFECTOS             = '# predios afectos'
