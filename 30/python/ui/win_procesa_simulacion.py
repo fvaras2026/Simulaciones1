@@ -249,7 +249,7 @@ class Simulacion(tk.Frame):
 
         ttk.Label(form, text='Alcance simulación:').pack(anchor='w')
         tree = ttk.Treeview(form, 
-                            columns=['# predios', '# líneas terreno', '# líneas construcción'], 
+                            columns=['predios', 'lineas_terreno', 'lineas_construccion'], 
                             height=1,
                             show='headings')
         for i, text in enumerate(['# predios', '# líneas terreno', '# líneas construcción']):
@@ -257,6 +257,20 @@ class Simulacion(tk.Frame):
             tree.column(i, anchor=tk.CENTER, width=150, minwidth=40, stretch=tk.YES)
         datos = [totales.num_predios, totales.num_lineas_terreno, totales.num_lineas_construccion]
         tree.insert("", tk.END, values=['{:,}'.format(t) for t in datos])
+        tree.pack(anchor=tk.W)
+
+        ttk.Label(form, text='Avalúo y predios afectos:').pack(anchor='w')
+        tree = ttk.Treeview(form, 
+                            columns=['item', 'vigente', 'simulado', 'variacion'], 
+                            height=6,
+                            show='headings')
+        for i, text in enumerate(['', 'vigente', 'simulado', 'variación']):
+            tree.heading(i, text=text, anchor=tk.E)
+            tree.column(i, anchor=tk.E, width=150, minwidth=40, stretch=tk.YES)
+        format = {int: '{:,}', float: '{:2.3%}'}
+        for d in totales.data.values():
+            tree.insert("", tk.END, values=[format.get(type(t)).format(t) if format.get(type(t)) else t for t in d])
+            # print(d)
         tree.pack(anchor=tk.W)
 
 
@@ -451,6 +465,12 @@ class Variacion:
 
     def __str__(self):
         return self.__repr__()
+    
+    def __iter__(self):
+        yield(self.nombre)
+        yield(self.vigente)
+        yield(self.simulado)
+        yield(self.variacion)
 
 if __name__ == '__main__':
     totales = Totales(404)
