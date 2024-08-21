@@ -14,9 +14,7 @@ def init(win):
     _main_frame.grid(row = 0, column = 0, sticky = "nsw")
     _out_frame = tk.Frame(_win, bg = "gray")
     _out_frame.grid(row = 1, column = 0, sticky = "esw")
-    # _out = st.ScrolledText(_out_frame, width = 150, height = 10, font = ("Times New Roman", 15))
     _out = st.ScrolledText(_out_frame, width = 150, height = 10)
-    # _out.pack(expand=True, fill='both')
     _out.grid(column=0, padx=0, pady=0)
 
 def clear():

@@ -1622,6 +1622,7 @@ fields terminated by ';'
 '''
 
 def exporta_a_sas(*simulaciones):
+    win_main.tkprintln(f'Exportando archivos para SAS en carpeta {reav_config.dir_export_sas}...')
     connection = bd_connection.get_connection()
     with (connection.cursor() as cursor, busy_cursor.BusyCursor()):
         # archivo de simulaciones

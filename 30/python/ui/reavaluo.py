@@ -9,10 +9,10 @@ import carga_predios_sne
 import carga_ubicacion
 import carga_valores_construccion
 import carga_valores_terreno
-import exporta_a_sas
 import reav_config
 import win_main
 import win_procesa_simulacion
+import win_simulaciones
 
 def close_app():
     win_main.destroy()
@@ -95,7 +95,8 @@ if __name__ == '__main__':
     # menu simulaciones
     simulacion_menu = tk.Menu(menubar, tearoff=False)
     simulacion_menu.add_command(
-        label='Simulaciones realizadas'
+        label='Simulaciones realizadas...',
+        command=win_simulaciones.win_simulaciones
     )
     simulacion_menu.add_command(
         label="Simular...",
