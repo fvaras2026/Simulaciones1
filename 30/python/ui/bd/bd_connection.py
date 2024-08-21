@@ -13,13 +13,17 @@ def get_connection():
     global connection
     if connection is None:
         connection = get_new_connection()
+    else:
+        connection.start_transaction(isolation_level='READ COMMITTED')
     return connection
 
 def get_new_connection():
-    return mysql.connector.connect(user=user, 
-                                   password=password,
-                                   host=host,
-                                   database=database)
+    connection = mysql.connector.connect(user=user, 
+                                         password=password,
+                                         host=host,
+                                         database=database)
+    connection.start_transaction(isolation_level='READ COMMITTED')
+    return connection
 
 def close_connection():
     global connection

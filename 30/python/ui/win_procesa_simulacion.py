@@ -292,7 +292,6 @@ def _print_output(id_tarea):
                         print(f'{row[2]} (comuna={row[1]})')
                         win_main.tkprintln(f'{row[2]} (comuna={row[1]})')
                     id_tarea = row[0]
-                connection.commit()
 
                 if row and row[2] == 'simulacion finalizada':
                     return
