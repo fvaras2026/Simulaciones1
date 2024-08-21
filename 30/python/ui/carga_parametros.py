@@ -3,11 +3,13 @@ import string
 import tempfile
 from tkinter import filedialog
 
-import bd_connection
 import busy_cursor
 import fileutils
 import reav_config
 import win_main
+
+from bd.bd_connection import get_connection
+import bd.dao_param as dao_param
 
 # variable para controlar ejecucion SQL (se omite SQL en pruebas)
 _do_sql = True
@@ -57,7 +59,7 @@ class CargaParametros:
         return fp.name
 
     def procesa_archivo_servidor(self, filepath):
-        connection = bd_connection.get_connection()
+        connection = get_connection()
         with connection.cursor() as cursor:
             id_param = None
             if self._nombre_param:
@@ -92,62 +94,26 @@ class CargaParametros:
 
     def get_id_param_vigente(self, cursor):
         if _do_sql:
-            sql = r'''
-                select max(id)
-                    from av30_proceso.param_compuesto
-                where nombre = %s
-                    and eac = %s
-                    and activo = 1
-                '''
-            cursor.execute(sql, (self._nombre_param, reav_config.eac))
-            return cursor.fetchone()[0]
+            return dao_param.get_id_param_vigente(cursor, reav_config.eac, self._nombre_param)
 
     def insert_cabecera_param(self, cursor):
         # inserta cabecera de datos (av30_proceso.param_compuesto)
         id_param = None
         if _do_sql:
-            sql = r'''
-                insert into av30_proceso.param_compuesto(
-                        nombre, 
-                        fecha_creacion,
-                        eac,
-                        activo,
-                        tipo_moneda_montos,
-                        moneda_montos,
-                        descripcion) 
-                values (
-                        %s, 
-                        sysdate(),
-                        %s,
-                        1,
-                        %s,
-                        %s,
-                        %s
-                        )
-                '''
-            cursor.execute(sql, (self._nombre_param, 
-                                reav_config.eac, 
-                                '$' if self._moneda_montos else None, 
-                                self._moneda_montos, 
-                                self._nombre_param))
-            id_param = cursor.lastrowid
+            id_param = dao_param.insert_cabecera_param(cursor, 
+                                                       reav_config.eac, 
+                                                       self._nombre_param, 
+                                                       self._moneda_montos)
 
         win_main.tkprintln(f'Cabecera parámetro nuevo creada: {id_param}')
         return id_param
 
     def desactiva_param_vigente(self, cursor, id_param_vigente):
         if _do_sql:
-            sql = r'''
-                update av30_proceso.param_compuesto
-                    set activo = 0
-                    where nombre = %s
-                    and eac = %s
-                    and id = %s
-                    and activo = 1
-                '''
-            cursor.execute(sql, (self._nombre_param, 
-                                reav_config.eac, 
-                                id_param_vigente))
+            dao_param.desactiva_param_vigente(cursor, 
+                                              reav_config.eac, 
+                                              self._nombre_param, 
+                                              id_param_vigente)
         win_main.tkprintln(f'Parámetro vigente desactivado: {id_param_vigente}')
 
     def insert_archivo(self, cursor, filepath, id_param):

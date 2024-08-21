@@ -1,8 +1,9 @@
 from collections.abc import Mapping
 
-import bd_connection
 import busy_cursor
 import win_main
+
+from bd.bd_connection import get_connection
 
 class ResultadoCargaParametros:
     def __init__(self, tabla_param, llave, valores, id_param_1, id_param_2=None):
@@ -19,7 +20,7 @@ class ResultadoCargaParametros:
         self.crea_resumen()
 
     def crea_resumen(self):
-        connection = bd_connection.get_connection()
+        connection = get_connection()
         with connection.cursor() as cursor, busy_cursor.BusyCursor():
             if self.id_param_viejo:
                 self.param_viejo = self.get_info(cursor, self.id_param_viejo)
@@ -153,7 +154,7 @@ class ResultadoCargaParametros:
         return s
 
 if __name__ == '__main__':
-    with bd_connection.get_connection():
+    with get_connection():
         print('conectado a BD!')
         # TODO: agregar defaults asociados a cada valor (valores pasa a ser un diccionario)
         e = ResultadoCargaParametros(tabla_param = 'av30_param_terreno.valor_terreno', 

@@ -3,11 +3,12 @@ import tkinter as tk
 from tkinter import ttk
 import time
 
-import bd_connection
 import busy_cursor
 import exporta_a_sas
 import reav_config
 import win_main
+
+from bd.bd_connection import get_connection, get_new_connection
 
 # variable para controlar ejecucion SQL (se omite SQL en pruebas)
 _do_sql = True
@@ -18,7 +19,7 @@ class Simulacion(tk.Frame):
 
         self._frame = frame
 
-        connection = bd_connection.get_connection()
+        connection = get_connection()
         with (connection.cursor() as cursor, busy_cursor.BusyCursor()):
             sql = '''select factor_terreno,
                             factor_construccion,
@@ -108,7 +109,7 @@ class Simulacion(tk.Frame):
         if (not descripcion) or not descripcion.strip():
             descripcion = 'SNE 2025'
 
-        connection = bd_connection.get_connection()
+        connection = get_connection()
         with (connection.cursor() as cursor, busy_cursor.BusyCursor()):
             sql = '''select nombre,
                             factor_terreno,
@@ -276,7 +277,7 @@ def _print_output(id_tarea):
                                'simulacion finalizada'
                               )
                order by id'''
-    with bd_connection.get_new_connection() as connection:
+    with get_new_connection() as connection:
         connection.start_transaction(consistent_snapshot=False,
                                      isolation_level='READ COMMITTED',
                                      readonly=True)
@@ -300,7 +301,7 @@ def _print_output(id_tarea):
 
     '''
     while True:
-        with bd_connection.get_new_connection() as connection:
+        with get_new_connection() as connection:
             print('conexion temporal', id(connection))
             with connection.cursor() as cursor:
                 print('cursor creado')
@@ -336,7 +337,7 @@ class Totales:
 
     def __init__(self, id_simulacion):
         self.data = {}
-        connection = bd_connection.get_connection()
+        connection = get_connection()
         with connection.cursor() as cursor:
             self.get_totales(cursor, id_simulacion)
             self.get_predios_afectos(cursor, id_simulacion)

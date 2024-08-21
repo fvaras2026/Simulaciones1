@@ -1,10 +1,11 @@
 import pathlib
 import string
 
-import bd_connection
 import busy_cursor
 import reav_config
 import win_main
+
+from bd.bd_connection import get_connection
 
 _sql_simulaciones = r'''
 select 'id_simulacion',
@@ -1623,7 +1624,7 @@ fields terminated by ';'
 
 def exporta_a_sas(*simulaciones):
     win_main.tkprintln(f'Exportando archivos para SAS en carpeta {reav_config.dir_export_sas}...')
-    connection = bd_connection.get_connection()
+    connection = get_connection()
     with (connection.cursor() as cursor, busy_cursor.BusyCursor()):
         # archivo de simulaciones
         _procesa_sql(cursor, 

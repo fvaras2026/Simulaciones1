@@ -1,12 +1,13 @@
 import datetime
 from tkinter import filedialog
 
-import bd_connection
 import busy_cursor
 import carga_catastro_bienes_comunes
 import carga_catastro_giro
 import carga_catastro_lineas
 import carga_catastro_predios
+
+from bd.bd_connection import get_connection
 
 def carga_catastro():
     filepath = filedialog.askdirectory(title='Seleccione carpeta catastro')
@@ -16,7 +17,7 @@ def carga_catastro():
     carga_catastro_giro.carga_catastro_giro(filepath)    
 
     # TODO: obtener estos datos de un form!
-    connection = bd_connection.get_connection()
+    connection = get_connection()
     with (connection.cursor() as cursor, busy_cursor.BusyCursor()):
         cursor.callproc('avaluo30.cat_insert',          # procedimiento
                         ('18',                          # EAC

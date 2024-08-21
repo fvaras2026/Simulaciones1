@@ -2837,3 +2837,31 @@ select p.rol as rol_cnp,
   into outfile 'E:/Reavaluo_SNE_2023/REAV_AGRICOLA_2024/predios_ah_AGR2024.csv' 
 fields terminated by ';' 
  lines terminated by '\n';
+
+-- 21/08/2024:
+
+select 'rol_cnp',
+       'comuna_actual',
+       'cod_comuna_actual',
+       'manzana_actual',
+       'predio_actual',
+       'cuota1'
+union all
+select *
+  from (
+select p.rol,
+       c.nombre comuna,
+       p.cod_comuna,
+       p.manzana,
+       p.num_predio,
+       cs.total
+  from av30_proceso.proceso s
+  join av30_catastro.predio p on p.id_catastro = s.id_catastro 
+  join av30_general.comuna c on c.codigo = p.cod_comuna 
+  join av30_simulacion.predio ps on ps.id_proceso = s.id_avaluo and ps.rol = p.rol
+  join av30_simulacion.cuota_semestral cs on cs.id_proceso = s.id and cs.rol = p.rol and cs.cuota = 1 and cs.total > 0
+ where s.id = 359
+ order by 1) t
+  into outfile 'E:/Reavaluo_SNE_2023/REAV_AGRICOLA_2024/sas/afectos.csv' 
+fields terminated by ';' 
+ lines terminated by '\n';
