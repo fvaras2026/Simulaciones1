@@ -180,6 +180,8 @@ class ResultadoCargaParametros:
                 self.num_registros_agregados  = self.get_diferencia_count(cursor, self.id_param_nuevo, self.id_param_viejo)
                 self.num_registros_iguales, self.num_registros_modificados = self.get_iguales_distintos_count(cursor)
                 self.registros_modificados = self.get_registros_modificados(cursor)
+                self.registros_eliminados = self.get_registros_diferencia(cursor, self.id_param_viejo, self.id_param_nuevo)
+                self.registros_agregados = self.get_registros_diferencia(cursor, self.id_param_nuevo, self.id_param_viejo)
 
         win_main.tkprintln('Resumen carga de parámetro creado')
 
@@ -194,6 +196,9 @@ class ResultadoCargaParametros:
 
     def get_registros_modificados(self, cursor):
         return self.dao_compara_param.get_registros_modificados(cursor, self.id_param_viejo, self.id_param_nuevo)
+
+    def get_registros_diferencia(self, cursor, id_param_1, id_param_2):
+        return self.dao_compara_param.get_registros_diferencia(cursor, id_param_1, id_param_2)
 
 
 def carga_archivo(carpeta, archivo, tabla_stage, sql):

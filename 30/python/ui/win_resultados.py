@@ -66,13 +66,13 @@ def add_tabla_resumen(frame, result_carga_param):
 
 def add_tabla_eliminados(frame, result_carga_param, alias, format, anchor):
     label = 'Registros eliminados ({:,}):'.format(result_carga_param.num_registros_eliminados)
-    add_tabla_agergados_eliminados(frame, result_carga_param, alias, format, anchor, label)
+    add_tabla_agergados_eliminados(frame, result_carga_param, alias, format, anchor, label, result_carga_param.registros_eliminados)
 
 def add_tabla_agregados(frame, result_carga_param, alias, format, anchor):
     label = 'Registros agregados ({:,}):'.format(result_carga_param.num_registros_agregados)
-    add_tabla_agergados_eliminados(frame, result_carga_param, alias, format, anchor, label)
+    add_tabla_agergados_eliminados(frame, result_carga_param, alias, format, anchor, label, result_carga_param.registros_agregados)
 
-def add_tabla_agergados_eliminados(frame, result_carga_param, alias, format, anchor, label):
+def add_tabla_agergados_eliminados(frame, result_carga_param, alias, format, anchor, label, registros):
     ttk.Label(frame, text=label).pack(anchor='w')
     columns_bd = result_carga_param.llave + result_carga_param.valores
     columns = [alias[l] if alias and alias.get(l) else l for l in result_carga_param.llave]
@@ -82,7 +82,7 @@ def add_tabla_agergados_eliminados(frame, result_carga_param, alias, format, anc
     tvframe.pack(anchor=tk.W)
     tree = ttk.Treeview(tvframe, 
                         columns=[' '] + columns, # columna inicial muestra # de modificacion
-                        height=5,
+                        height=6,
                         show='headings')
     scrollbar = ttk.Scrollbar(tvframe, orient='vertical', command=tree.yview)
     tree.configure(yscrollcommand=scrollbar.set)
@@ -97,6 +97,16 @@ def add_tabla_agergados_eliminados(frame, result_carga_param, alias, format, anc
         a = anchor[col_bd] if anchor and anchor.get(col_bd) else tk.W
         tree.heading(col, text=col, anchor=a)
         tree.column(col, anchor=a, width=150, minwidth=40, stretch=tk.YES)
+
+    # registros
+    for r, row in enumerate(registros):
+        registro = row
+        if format:
+            registro = []
+            for i, e in enumerate(row):
+                f = format.get(columns_bd[i])
+                registro.append(f(e) if f else e)
+        tree.insert('', tk.END, values=[r+1] + registro) # columna inicial muestra # de modificacion
 
     tree.pack(anchor=tk.W)
 

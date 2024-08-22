@@ -115,6 +115,22 @@ select {llaves}, {valores}
  limit 500
 '''
 
+_SQL_GET_REGISTROS_DIFERENCIA = r'''
+select {llaves}, {valores}
+  from av30_proceso.param_compuesto p1
+  join av30_proceso.param_compuesto p2
+        on p2.id = %(id_param_2)s
+  join {tabla_param} v1
+        on v1.id_param = coalesce(p1.id_ref, p1.id)
+  left join {tabla_param} v2 
+        on v2.id_param = coalesce(p2.id_ref, p2.id)
+       and {condicion_llaves_iguales}
+ where p1.id = %(id_param_1)s
+   and v2.id_param is null
+ order by {llaves}
+ limit 500
+'''
+
 class DaoComparaParam:
     def __init__(self, tabla_param, llave, valores):
         self.tabla_param = tabla_param
@@ -152,6 +168,18 @@ class DaoComparaParam:
                         'id_param_nuevo': id_param_nuevo})
         return [row for row in cursor]
 
+    def get_registros_diferencia(self, cursor, id_param_1, id_param_2):
+        sql = _SQL_GET_REGISTROS_DIFERENCIA
+        sql = sql.format(tabla_param=self.tabla_param,
+                         llaves=self.get_llaves('v1'),
+                         valores=self.get_valores('v1'),
+                         condicion_llaves_iguales=self.get_condicion_llaves_iguales('v1', 'v2')
+        )
+        cursor.execute(sql, 
+                       {'id_param_1': id_param_1, 
+                        'id_param_2': id_param_2})
+        return [row for row in cursor]
+
     def get_condicion_llaves_iguales(self, tabla1, tabla2):
         return self.get_condicion_columnas(tabla1, tabla2, self.llave, '=')
 
@@ -178,10 +206,16 @@ class DaoComparaParam:
         return condicion
 
     def get_llaves(self, alias):
+        return self.get_columnas(alias, self.llave)
+
+    def get_valores(self, alias):
+        return self.get_columnas(alias, self.valores)
+
+    def get_columnas(self, alias, columnas):
         s = ''
         delim = ''
-        for l in self.llave:
-            s += f'{delim} {alias}.{l}'
+        for v in columnas:
+            s += f'{delim} {alias}.{v}'
             delim = ','
         return s
 
