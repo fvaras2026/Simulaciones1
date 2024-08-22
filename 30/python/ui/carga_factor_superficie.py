@@ -1,5 +1,4 @@
-import carga_parametros
-from carga_parametros_result import *
+from carga_parametros import *
 from win_resultados import *
 
 _SQL_INSERT_ARCHIVO_TXT = r'''
@@ -41,10 +40,9 @@ set id_param         = {id_param},
 '''
 
 def carga_factor_superficie():
-    carga_param = carga_parametros.CargaParametros(
-                                       'factor_superficie',
-                                       titulo_archivo='coeficientes de superficie', 
-                                       sql_insert_archivo=_SQL_INSERT_ARCHIVO_CSV,
+    carga_param = CargaParametros('factor_superficie',
+                                  titulo_archivo='coeficientes de superficie', 
+                                  sql_insert_archivo=_SQL_INSERT_ARCHIVO_CSV,
     )
     result = carga_param.procesa()
 

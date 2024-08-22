@@ -1,3 +1,4 @@
+from collections.abc import Mapping
 import os
 import string
 import tempfile
@@ -145,6 +146,55 @@ class CargaParametros:
                 else:
                     cursor.execute(sql)
             win_main.tkprintln(f'Datos parámetro procesados: {id_param}')
+
+
+class ResultadoCargaParametros:
+    def __init__(self, tabla_param, llave, valores, id_param_1, id_param_2=None):
+        self.tabla_param = tabla_param
+        self.llave = llave
+        self.valores = valores
+        if id_param_2:
+            self.id_param_viejo = id_param_1
+            self.id_param_nuevo = id_param_2
+        else:
+            self.id_param_viejo = None
+            self.id_param_nuevo = id_param_1
+        
+        self.dao_compara_param = dao_param.DaoComparaParam(tabla_param, llave, valores)
+
+        self.crea_resumen()
+
+    def crea_resumen(self):
+        connection = get_connection()
+        with connection.cursor() as cursor, busy_cursor.BusyCursor():
+            if self.id_param_viejo:
+                self.param_viejo = self.get_info(cursor, self.id_param_viejo)
+            self.param_nuevo = self.get_info(cursor, self.id_param_nuevo)
+
+            self.num_registros_eliminados = 0
+            self.num_registros_agregados = self.param_nuevo['num_registros']
+            self.num_registros_iguales = 0
+            self.num_registros_modificados = 0
+            if self.id_param_viejo:
+                self.num_registros_eliminados = self.get_diferencia_count(cursor, self.id_param_viejo, self.id_param_nuevo)
+                self.num_registros_agregados  = self.get_diferencia_count(cursor, self.id_param_nuevo, self.id_param_viejo)
+                self.num_registros_iguales, self.num_registros_modificados = self.get_iguales_distintos_count(cursor)
+                self.registros_modificados = self.get_registros_modificados(cursor)
+
+        win_main.tkprintln('Resumen carga de parámetro creado')
+
+    def get_info(self, cursor, id_param):
+        return dao_param.get_info_param(cursor, self.tabla_param, id_param)
+
+    def get_diferencia_count(self, cursor, id_param_1, id_param_2):
+        return self.dao_compara_param.get_diferencia_count(cursor, id_param_1, id_param_2)
+
+    def get_iguales_distintos_count(self, cursor):
+        return self.dao_compara_param.get_iguales_distintos_count(cursor, self.id_param_viejo, self.id_param_nuevo)
+
+    def get_registros_modificados(self, cursor):
+        return self.dao_compara_param.get_registros_modificados(cursor, self.id_param_viejo, self.id_param_nuevo)
+
 
 def carga_archivo(carpeta, archivo, tabla_stage, sql):
     carga_param = CargaParametros(tabla_stage=tabla_stage, sql_insert_archivo=sql)
