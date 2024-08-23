@@ -1,4 +1,4 @@
-SQL_CAT_BBCC_INSERT_STAGE = r'''
+SQL_CATASTRO_BBCC_INSERT_ARCHIVO = r'''
 load data infile '{archivo}' 
 into table av30_stage.bien_comun
 character set latin1
@@ -24,7 +24,7 @@ set
     periodo = nullif(@periodo, '')
 '''
 
-SQL_CAT_GIRO_INSERT_STAGE = r'''
+SQL_CATASTRO_GIRO_INSERT_ARCHIVO = r'''
 load data infile '{archivo}' 
 into table av30_stage.giro
 character set latin1
@@ -48,7 +48,7 @@ set neta_sem = nullif(@neta_sem, 0),
     aseo_sem = nullif(@aseo_sem, 0)
 '''
 
-SQL_CAT_LINEA_INSERT_STAGE = r'''
+SQL_CATASTRO_LINEA_INSERT_ARCHIVO = r'''
 load data infile '{archivo}' 
 into table av30_stage.linea
 character set latin1
@@ -125,7 +125,7 @@ set lp_avaluo_total = nullif(@lp_avaluo_total, ''),
     fecha_registro = str_to_date(@lp_fecha_carga_dw,'%d%b%Y:%T.%f')
 '''
 
-SQL_CAT_PREDIO_EAC_INSERT_STAGE = r'''
+SQL_CATASTRO_PREDIO_EAC_INSERT_ARCHIVO = r'''
 load data infile '{archivo}' 
 into table av30_stage.predio
 character set latin1
@@ -277,7 +277,7 @@ set peac_agno_calculo_exencion = nullif(@peac_agno_calculo_exencion, ''),
     fecha_registro = str_to_date(@peac_fecha_carga_dw,'%d%b%Y:%T.%f')
 '''
 
-SQL_CAT_PREDIO_NACIONAL_INSERT_STAGE = r'''
+SQL_CATASTRO_PREDIO_NACIONAL_INSERT_ARCHIVO = r'''
 load data infile '{archivo}' 
 into table av30_stage.predio_ext
 character set latin1

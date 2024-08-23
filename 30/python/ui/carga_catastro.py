@@ -30,27 +30,27 @@ def carga_catastro_bienes_comunes(dir_catastro):
     carga_parametros.carga_archivo(carpeta=dir_catastro,
                                    archivo='BBRR_BIENES_COMUNES.csv',
                                    tabla_stage='av30_stage.bien_comun',
-                                   sql=dao_catastro.SQL_CAT_BBCC_INSERT_STAGE)
+                                   sql=dao_catastro.SQL_CATASTRO_BBCC_INSERT_ARCHIVO)
 
 def carga_catastro_predios(dir_catastro):
     carga_parametros.carga_archivo(carpeta=dir_catastro,
                                    archivo='BBRR_PREDIO_EAC.csv',
                                    tabla_stage='av30_stage.predio',
-                                   sql=dao_catastro.SQL_CAT_PREDIO_EAC_INSERT_STAGE)
+                                   sql=dao_catastro.SQL_CATASTRO_PREDIO_EAC_INSERT_ARCHIVO)
 
     carga_parametros.carga_archivo(carpeta=dir_catastro,
                                    archivo='BBRR_PREDIO_NACIONAL.csv',
                                    tabla_stage='av30_stage.predio_ext',
-                                   sql=dao_catastro.SQL_CAT_PREDIO_NACIONAL_INSERT_STAGE)
+                                   sql=dao_catastro.SQL_CATASTRO_PREDIO_NACIONAL_INSERT_ARCHIVO)
 
 def carga_catastro_lineas(dir_catastro):
     carga_parametros.carga_archivo(carpeta=dir_catastro,
                                    archivo='BBRR_MAESTRO_LINEAS.csv',
                                    tabla_stage='av30_stage.linea',
-                                   sql=dao_catastro.SQL_CAT_LINEA_INSERT_STAGE)
+                                   sql=dao_catastro.SQL_CATASTRO_LINEA_INSERT_ARCHIVO)
 
 def carga_catastro_giro(dir_catastro):
     carga_parametros.carga_archivo(carpeta=dir_catastro,
                                    archivo='BBRR_GIRO_SEMESTRAL.csv',
                                    tabla_stage='av30_stage.giro',
-                                   sql=dao_catastro.SQL_CAT_GIRO_INSERT_STAGE)
+                                   sql=dao_catastro.SQL_CATASTRO_GIRO_INSERT_ARCHIVO)

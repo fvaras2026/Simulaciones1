@@ -1,0 +1,122 @@
+import reav_config
+from carga_parametros import *
+from win_carga_parametros_result import *
+
+from bd import dao_param_terreno
+
+_DO_CARGA = False
+
+def carga_datos_terreno_lineas():
+    carga_param = CargaParametros(
+                    'datos_terreno_linea',
+                    titulo_archivo='datos de terreno (líneas)', 
+                    sql_insert_archivo=dao_param_terreno.SQL_DATOS_TERRENO_LINEA_INSERT_ARCHIVO,
+                    sql_post_insert_archivo=dao_param_terreno.SQL_DATOS_TERRENO_LINEA_UPDATE,
+    )
+    result = carga_param.procesa()
+    # result = (46, 47)
+    if result:
+        win_carga_parametros_result(
+            titulo='Datos de terreno (líneas)', 
+            result=result, 
+            tabla_param='av30_param_terreno.datos_terreno_linea', 
+            nombre_param='datos_terreno_linea')
+
+def carga_datos_terreno_predios():
+    carga_param = CargaParametros(
+                    'datos_terreno_predio',
+                    titulo_archivo='datos de terreno (predios)', 
+                    tabla_stage='av30_stage.datos_terreno_predio',
+                    sql_insert_archivo=dao_param_terreno.SQL_DATOS_TERRENO_PREDIO_INSERT_ARCHIVO,
+                    sql_post_insert_archivo=dao_param_terreno.SQL_DATOS_TERRENO_PREDIO_INSERT_PARAM,
+    )
+    result = carga_param.procesa()
+    # result = (46, 47)
+    if result:
+        win_carga_parametros_result(
+            titulo='Datos de terreno (predios)', 
+            result=result, 
+            tabla_param='av30_param_terreno.datos_terreno_predio', 
+            nombre_param='datos_terreno_predio')
+
+def carga_factor_altura():
+    carga_param = CargaParametros(
+                    'factor_altura',
+                    titulo_archivo='coeficientes de altura', 
+                    sql_insert_archivo=dao_param_terreno.SQL_FACTOR_ALTURA_INSERT_ARCHIVO,
+    )
+    result = carga_param.procesa()
+    # result = (46, 47)
+    if result:
+        win_carga_parametros_result(
+            titulo='Coeficientes de altura', 
+            result=result, 
+            tabla_param='av30_param_terreno.factor_altura', 
+            nombre_param='factor_altura')
+
+def carga_factor_superficie():
+    if _DO_CARGA:
+        carga_param = CargaParametros(
+                        'factor_superficie',
+                        titulo_archivo='coeficientes de superficie', 
+                        sql_insert_archivo=dao_param_terreno.SQL_FACTOR_SUPERFICIE_INSERT_ARCHIVO,
+        )
+        result = carga_param.procesa()
+    else:
+        # para ver estadisticas mientras omitimos SQL:
+        result = ('valores_terreno_prueba.csv', 55, 114)
+
+    if result:
+        win_carga_parametros_result(
+            'Registro de coeficientes de superficie', 
+            result[0],
+            ResultadoCargaParametros(
+                tabla_param = 'av30_param_terreno.factor_superficie', 
+                llave = ('cod_comuna', 'cod_ah', 'superficie_desde'),
+                # valores = {'superficie_hasta': -1, 'factor': 1},
+                valores = ('superficie_hasta', 'factor'),
+                id_param_1 = result[1], 
+                id_param_2 = result[2]),
+            alias  = {'cod_comuna':       'comuna', 
+                      'cod_ah':           'área homogénea',
+                      'superficie_desde': 'inicio rango superficie',
+                      'superficie_hasta': 'fin rango superficie',
+                      'factor':           'coeficiente superficie',
+                    },
+            anchor = {'superficie_desde': tk.E,
+                      'superficie_hasta': tk.E,
+                      'factor':           tk.E,
+                    },
+            format = {'superficie_desde': lambda n : '{:,}'.format(int(n)),
+                      'superficie_hasta': lambda n : '{:,}'.format(int(n)),
+                      'factor':           lambda n : '{:,}'.format(int(n)),
+                    }
+            )
+
+def carga_valores_terreno():
+    if _DO_CARGA:
+        carga_param = CargaParametros(
+                        'valor_terreno',
+                        titulo_archivo='valores de terreno', 
+                        sql_insert_archivo=dao_param_terreno.SQL_VALOR_TERRENO_INSERT_ARCHIVO,
+                        moneda_montos=reav_config.moneda_valores_terreno,
+        )
+        result = carga_param.procesa()
+    else:
+        # para ver estadisticas mientras omitimos SQL:
+        result = ('valores_terreno_prueba.csv', 115, 138)
+
+    if result:
+        win_carga_parametros_result(
+            'Registro de valores unitarios de terreno', 
+            result[0],
+            ResultadoCargaParametros(
+                tabla_param = 'av30_param_terreno.valor_terreno', 
+                llave = ('cod_comuna', 'cod_ah'),
+                # valores = {'valor': 0},
+                valores = ('valor', ),
+                id_param_1 = result[1], 
+                id_param_2 = result[2]),
+            alias = {'cod_comuna': 'comuna', 'cod_ah': 'área homogénea'},
+            anchor = {'valor': tk.E},
+            format = {'valor': lambda n : '{:,}'.format(int(n))})

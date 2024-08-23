@@ -1,14 +1,10 @@
 import tkinter as tk
 
 import carga_catastro
-import carga_datos_terreno_lineas
-import carga_datos_terreno_predios
-import carga_factor_altura
-import carga_factor_superficie
+import carga_param_terreno
 import carga_predios_sne
 import carga_ubicacion
 import carga_valores_construccion
-import carga_valores_terreno
 import reav_config
 import win_main
 import win_procesa_simulacion
@@ -45,11 +41,11 @@ if __name__ == '__main__':
     param_datos_terreno_menu = tk.Menu(menubar, tearoff=False)
     param_datos_terreno_menu.add_command(
         label='De predios...',
-        command=carga_datos_terreno_predios.carga_datos_terreno_predios
+        command=carga_param_terreno.carga_datos_terreno_predios
     )
     param_datos_terreno_menu.add_command(
         label='De líneas...',
-        command=carga_datos_terreno_lineas.carga_datos_terreno_lineas
+        command=carga_param_terreno.carga_datos_terreno_lineas
     )
 
     # menu parametros terreno
@@ -57,15 +53,15 @@ if __name__ == '__main__':
     param_terreno_menu.add_cascade(menu=param_datos_terreno_menu, label='Datos de terreno')
     param_terreno_menu.add_command(
         label='Coeficiente de altura...',
-        command=carga_factor_altura.carga_factor_altura
+        command=carga_param_terreno.carga_factor_altura
     )
     param_terreno_menu.add_command(
         label='Coeficiente de superficie...',
-        command=carga_factor_superficie.carga_factor_superficie
+        command=carga_param_terreno.carga_factor_superficie
     )
     param_terreno_menu.add_command(
         label='Valores de terreno...',
-        command=carga_valores_terreno.carga_valores_terreno
+        command=carga_param_terreno.carga_valores_terreno
     )
 
     # menu parametros construccion
