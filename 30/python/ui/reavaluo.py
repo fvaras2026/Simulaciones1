@@ -1,10 +1,10 @@
 import tkinter as tk
 
 import carga_catastro
+import carga_param_construccion
 import carga_param_terreno
 import carga_predios_sne
 import carga_ubicacion
-import carga_valores_construccion
 import reav_config
 import win_main
 import win_procesa_simulacion
@@ -74,7 +74,7 @@ if __name__ == '__main__':
     # )
     param_construccion_menu.add_command(
         label='Valores de construcción...',
-        command=carga_valores_construccion.carga_valores_construccion
+        command=carga_param_construccion.carga_valores_construccion
     )
 
     # menu parametros predios
