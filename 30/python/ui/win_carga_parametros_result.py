@@ -1,10 +1,9 @@
 from tkinter import ttk
 import tkinter as tk
 
-import reav_config
 import win_main
 
-def win_resultados(titulo, archivo, result_carga_param, alias=None, format=None, anchor=None):
+def win_carga_parametros_result(titulo, archivo, result_carga_param, alias=None, format=None, anchor=None):
     win_main.clear()
     frame = win_main.mainframe()
     ttk.Label(frame, text=titulo).pack(anchor='w')
@@ -105,8 +104,13 @@ def add_tabla_agergados_eliminados(frame, result_carga_param, alias, format, anc
             registro = []
             for i, e in enumerate(row):
                 f = format.get(columns_bd[i])
-                registro.append(f(e) if f else e)
-        tree.insert('', tk.END, values=[r+1] + registro) # columna inicial muestra # de modificacion
+                if e:
+                    if f:
+                        e = f(e)
+                else:
+                    e = ''
+                registro.append(e)
+        tree.insert('', tk.END, values=[r+1] + [(e if e else '') for e in registro]) # columna inicial muestra # de modificacion
 
     tree.pack(anchor=tk.W)
 

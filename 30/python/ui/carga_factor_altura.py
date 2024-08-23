@@ -1,5 +1,5 @@
 import carga_parametros
-from win_resultados import *
+from win_carga_parametros_result import *
 
 sql_insert_archivo = r'''
     load data infile '{archivo}' 
@@ -27,10 +27,11 @@ def carga_factor_altura():
     result = carga_param.procesa()
     # result = (46, 47)
     if result:
-        win_resultados(titulo='Coeficientes de altura', 
-                       result=result, 
-                       tabla_param='av30_param_terreno.factor_altura', 
-                       nombre_param='factor_altura')
+        win_carga_parametros_result(
+            titulo='Coeficientes de altura', 
+            result=result, 
+            tabla_param='av30_param_terreno.factor_altura', 
+            nombre_param='factor_altura')
 
 # base para determinacion de diferencias
 '''

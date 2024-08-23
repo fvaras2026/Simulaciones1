@@ -1,5 +1,5 @@
 from carga_parametros import *
-from win_resultados import *
+from win_carga_parametros_result import *
 
 _SQL_INSERT_ARCHIVO_TXT = r'''
 load data infile '{archivo}' 
@@ -39,36 +39,41 @@ set id_param         = {id_param},
     factor           = convert(@factor, decimal(5,2))
 '''
 
-def carga_factor_superficie():
-    carga_param = CargaParametros('factor_superficie',
-                                  titulo_archivo='coeficientes de superficie', 
-                                  sql_insert_archivo=_SQL_INSERT_ARCHIVO_CSV,
-    )
-    result = carga_param.procesa()
+_DO_CARGA = False
 
-    # para ver estadisticas mientras omitimos SQL:
-    # result = (result[0], ) + (55, 114)
+def carga_factor_superficie():
+    if _DO_CARGA:
+        carga_param = CargaParametros('factor_superficie',
+                                    titulo_archivo='coeficientes de superficie', 
+                                    sql_insert_archivo=_SQL_INSERT_ARCHIVO_CSV,
+        )
+        result = carga_param.procesa()
+    else:
+        # para ver estadisticas mientras omitimos SQL:
+        result = ('valores_terreno_prueba.csv', 55, 114)
 
     if result:
-        win_resultados('Registro de coeficientes de superficie', 
-                       result[0],
-                       ResultadoCargaParametros(tabla_param = 'av30_param_terreno.factor_superficie', 
-                                                llave = ('cod_comuna', 'cod_ah', 'superficie_desde'),
-                                                valores = {'superficie_hasta': -1, 'factor': 1},
-                                                id_param_1 = result[1], 
-                                                id_param_2 = result[2]),
-                       alias  = {'cod_comuna':       'comuna', 
-                                 'cod_ah':           'área homogénea',
-                                 'superficie_desde': 'inicio rango superficie',
-                                 'superficie_hasta': 'fin rango superficie',
-                                 'factor':           'coeficiente superficie',
-                                },
-                       anchor = {'superficie_desde': tk.E,
-                                 'superficie_hasta': tk.E,
-                                 'factor':           tk.E,
-                                },
-                       format = {'superficie_desde': lambda n : '{:,}'.format(int(n)),
-                                 'superficie_hasta': lambda n : '{:,}'.format(int(n)),
-                                 'factor':           lambda n : '{:,}'.format(int(n)),
-                                }
-                      )
+        win_carga_parametros_result(
+            'Registro de coeficientes de superficie', 
+            result[0],
+            ResultadoCargaParametros(tabla_param = 'av30_param_terreno.factor_superficie', 
+                                     llave = ('cod_comuna', 'cod_ah', 'superficie_desde'),
+                                     # valores = {'superficie_hasta': -1, 'factor': 1},
+                                     valores = ('superficie_hasta', 'factor'),
+                                     id_param_1 = result[1], 
+                                     id_param_2 = result[2]),
+            alias  = {'cod_comuna':       'comuna', 
+                      'cod_ah':           'área homogénea',
+                      'superficie_desde': 'inicio rango superficie',
+                      'superficie_hasta': 'fin rango superficie',
+                      'factor':           'coeficiente superficie',
+                    },
+            anchor = {'superficie_desde': tk.E,
+                      'superficie_hasta': tk.E,
+                      'factor':           tk.E,
+                    },
+            format = {'superficie_desde': lambda n : '{:,}'.format(int(n)),
+                      'superficie_hasta': lambda n : '{:,}'.format(int(n)),
+                      'factor':           lambda n : '{:,}'.format(int(n)),
+                    }
+            )

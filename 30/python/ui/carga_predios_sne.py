@@ -1,5 +1,5 @@
 import carga_parametros
-from win_resultados import *
+from win_carga_parametros_result import *
 
 sql_insert_archivo = r'''
     load data infile '{archivo}' 
@@ -22,10 +22,11 @@ def carga_predios_sne():
     result = carga_param.procesa()
     # result = (46, 47)
     if result:
-        win_resultados(titulo='Predios SNE', 
-                       result=result, 
-                       tabla_param='av30_param_predio.sne', 
-                       nombre_param='sne')
+        win_carga_parametros_result(
+            titulo='Predios SNE', 
+            result=result, 
+            tabla_param='av30_param_predio.sne', 
+            nombre_param='sne')
 
 # base para determinacion de diferencias
 '''

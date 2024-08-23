@@ -1,5 +1,5 @@
 import carga_parametros
-from win_resultados import *
+from win_carga_parametros_result import *
 
 sql_insert_archivo = r'''
     load data infile '{archivo}' 
@@ -24,10 +24,11 @@ def carga_ubicacion():
     result = carga_param.procesa()
     # result = (46, 47)
     if result:
-        win_resultados(titulo='Ubicación', 
-                       result=result, 
-                       tabla_param='av30_param_predio.ubicacion', 
-                       nombre_param='ubicacion')
+        win_carga_parametros_result(
+            titulo='Ubicación', 
+            result=result, 
+            tabla_param='av30_param_predio.ubicacion', 
+            nombre_param='ubicacion')
 
 # base para determinacion de diferencias
 '''

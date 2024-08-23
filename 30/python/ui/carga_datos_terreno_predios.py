@@ -1,5 +1,5 @@
 import carga_parametros
-from win_resultados import *
+from win_carga_parametros_result import *
 
 sql_insert_stage = r'''
     load data infile '{archivo}' 
@@ -49,10 +49,11 @@ def carga_datos_terreno_predios():
     result = carga_param.procesa()
     # result = (46, 47)
     if result:
-        win_resultados(titulo='Datos de terreno (predios)', 
-                       result=result, 
-                       tabla_param='av30_param_terreno.datos_terreno_predio', 
-                       nombre_param='datos_terreno_predio')
+        win_carga_parametros_result(
+            titulo='Datos de terreno (predios)', 
+            result=result, 
+            tabla_param='av30_param_terreno.datos_terreno_predio', 
+            nombre_param='datos_terreno_predio')
 
 # base para determinacion de diferencias
 '''

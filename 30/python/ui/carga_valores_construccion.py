@@ -1,6 +1,6 @@
 import carga_parametros
 import reav_config
-from win_resultados import *
+from win_carga_parametros_result import *
 
 sql_insert_archivo = r'''
     load data infile '{archivo}'
@@ -29,10 +29,11 @@ def carga_valores_construccion():
     result = carga_param.procesa()
     # result = (46, 47)
     if result:
-        win_resultados(titulo='Valores de construcción', 
-                       result=result, 
-                       tabla_param='av30_param_construccion.valor_construccion', 
-                       nombre_param='valor_construccion')
+        win_carga_parametros_result(
+            titulo='Valores de construcción', 
+            result=result, 
+            tabla_param='av30_param_construccion.valor_construccion', 
+            nombre_param='valor_construccion')
 
 # base para determinacion de diferencias
 '''

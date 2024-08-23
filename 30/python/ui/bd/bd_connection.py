@@ -14,6 +14,7 @@ def get_connection():
     if connection is None:
         connection = get_new_connection()
     else:
+        connection.commit()
         connection.start_transaction(isolation_level='READ COMMITTED')
     return connection
 
