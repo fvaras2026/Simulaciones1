@@ -1,6 +1,131 @@
-import carga_parametros
+SQL_CAT_BBCC_INSERT_STAGE = r'''
+load data infile '{archivo}' 
+into table av30_stage.bien_comun
+character set latin1
+fields terminated by '|' optionally enclosed by '"'
+lines terminated by '\n'
+ignore 1 rows
+(
+    eac,
+    cmn_cnp,
+    mnz_cnp,
+    prd_cnp,
+    cmn_bc_cnp,
+    mnz_bc_cnp,
+    prd_bc_cnp,
+    factor_prorrateo,
+    @pos,
+    @fecha_carga_dw,
+    @periodo
+)
+set 
+    pos = nullif(@pos, ''),
+    fecha_carga_dw = str_to_date(@fecha_carga_dw,'%d%b%Y:%T.%f'),
+    periodo = nullif(@periodo, '')
+'''
 
-sql_insert_stage_predio_eac = r'''
+SQL_CAT_GIRO_INSERT_STAGE = r'''
+load data infile '{archivo}' 
+into table av30_stage.giro
+character set latin1
+fields terminated by '|' optionally enclosed by '"'
+lines terminated by '\n'
+ignore 1 rows
+(
+    comuna_actual,
+    manzana_actual,
+    predio_actual,
+    @neta_sem,
+    @adicional_sem,
+    @sobretasa_sem,
+    @sobret_0275_sem,
+    @aseo_sem
+)
+set neta_sem = nullif(@neta_sem, 0),
+    adicional_sem = nullif(@adicional_sem, 0),
+    sobretasa_sem = nullif(@sobretasa_sem, 0),
+    sobret_0275_sem = nullif(@sobret_0275_sem, 0),
+    aseo_sem = nullif(@aseo_sem, 0)
+'''
+
+SQL_CAT_LINEA_INSERT_STAGE = r'''
+load data infile '{archivo}' 
+into table av30_stage.linea
+character set latin1
+fields terminated by '|' optionally enclosed by '"'
+lines terminated by '\n'
+ignore 1 rows
+(
+    peac_eacs_codigo,
+    pnb_comuna_cnp,
+    pnb_manzana_cnp,
+    pnb_predio_cnp,
+    lp_tipo_linea,
+    lp_numero,
+    @lp_avaluo_total,
+    @lp_agno_construccion,
+    @lp_superficie_volumen,
+    @lp_numero_pisos,
+    @lp_coef_guia_com,
+    @lp_coef_corrector_com,
+    @lp_otro_coef,
+    @lp_superficie,
+    @lp_coef_guia,
+    @lp_frente,
+    @lp_fondo,
+    @lp_coef_uso_exclusivo,
+    @lp_coef_corrector_terr,
+    @lp_coes_codigo,
+    @lp_tiex_codigo,
+    @lp_zdcs_codigo,
+    @lp_dest_codigo,
+    @lp_caco,
+    @lp_clco_codigo,
+    @lp_esco_codigo,
+    @lp_seco_codigo,
+    @lp_clss_codigo,
+    @lp_coef_edad_construccion,
+    @lp_aj_superf,
+    @lp_aj_frefondo,
+    @lp_aj_altura,
+    @lp_aj_cexcep_fac,
+    @lp_aj_cexcep_cod,
+    @lp_fecha_carga_dw,
+    peri_agno_mes
+)
+set lp_avaluo_total = nullif(@lp_avaluo_total, ''),
+    lp_agno_construccion = nullif(@lp_agno_construccion, ''),
+    lp_superficie_volumen = nullif(@lp_superficie_volumen, ''),
+    lp_numero_pisos = nullif(@lp_numero_pisos, ''),
+    lp_coef_guia_com = nullif(@lp_coef_guia_com, ''),
+    lp_coef_corrector_com = nullif(@lp_coef_corrector_com, ''),
+    lp_otro_coef = nullif(@lp_otro_coef, ''),
+    lp_superficie = nullif(@lp_superficie, ''),
+    lp_coef_guia = nullif(@lp_coef_guia, ''),
+    lp_frente = nullif(@lp_frente, ''),
+    lp_fondo = nullif(@lp_fondo, ''),
+    lp_coef_uso_exclusivo = nullif(@lp_coef_uso_exclusivo, ''),
+    lp_coef_corrector_terr = nullif(@lp_coef_corrector_terr, ''),
+    lp_coes_codigo = nullif(@lp_coes_codigo, ''),
+    lp_tiex_codigo = nullif(@lp_tiex_codigo, ''),
+    lp_zdcs_codigo = nullif(@lp_zdcs_codigo, ''),
+    lp_dest_codigo = nullif(@lp_dest_codigo, ''),
+    lp_caco = nullif(@lp_caco, ''),
+    lp_clco_codigo = nullif(@lp_clco_codigo, ''),
+    lp_esco_codigo = nullif(@lp_esco_codigo, ''),
+    lp_seco_codigo = nullif(@lp_seco_codigo, ''),
+    lp_clss_codigo = nullif(@lp_clss_codigo, ''),
+    lp_coef_edad_construccion = nullif(@lp_coef_edad_construccion, ''),
+    lp_aj_superf = nullif(@lp_aj_superf, ''),
+    lp_aj_frefondo = nullif(@lp_aj_frefondo, ''),
+    lp_aj_altura = nullif(@lp_aj_altura, ''),
+    lp_aj_cexcep_fac = nullif(@lp_aj_cexcep_fac, ''),
+    lp_aj_cexcep_cod = nullif(@lp_aj_cexcep_cod, ''),
+    lp_fecha_carga_dw = @lp_fecha_carga_dw,
+    fecha_registro = str_to_date(@lp_fecha_carga_dw,'%d%b%Y:%T.%f')
+'''
+
+SQL_CAT_PREDIO_EAC_INSERT_STAGE = r'''
 load data infile '{archivo}' 
 into table av30_stage.predio
 character set latin1
@@ -152,7 +277,7 @@ set peac_agno_calculo_exencion = nullif(@peac_agno_calculo_exencion, ''),
     fecha_registro = str_to_date(@peac_fecha_carga_dw,'%d%b%Y:%T.%f')
 '''
 
-sql_insert_stage_predio_nacional = r'''
+SQL_CAT_PREDIO_NACIONAL_INSERT_STAGE = r'''
 load data infile '{archivo}' 
 into table av30_stage.predio_ext
 character set latin1
@@ -218,14 +343,3 @@ set pnb_fojas_cbr = nullif(@pnb_fojas_cbr, ''),
     pnb_decre_term_num = nullif(@pnb_decre_term_num, ''),
     pnb_decre_term_fecha = nullif(@pnb_decre_term_fecha, '')
 '''
-
-def carga_catastro_predios(dir_catastro):
-    carga_parametros.carga_archivo(carpeta=dir_catastro,
-                                   archivo='BBRR_PREDIO_EAC.csv',
-                                   tabla_stage='av30_stage.predio',
-                                   sql=sql_insert_stage_predio_eac)
-
-    carga_parametros.carga_archivo(carpeta=dir_catastro,
-                                   archivo='BBRR_PREDIO_NACIONAL.csv',
-                                   tabla_stage='av30_stage.predio_ext',
-                                   sql=sql_insert_stage_predio_nacional)

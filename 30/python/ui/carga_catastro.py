@@ -2,19 +2,17 @@ import datetime
 from tkinter import filedialog
 
 import busy_cursor
-import carga_catastro_bienes_comunes
-import carga_catastro_giro
-import carga_catastro_lineas
-import carga_catastro_predios
+import carga_parametros
 
 from bd.bd_connection import get_connection
+from bd import dao_catastro 
 
 def carga_catastro():
     filepath = filedialog.askdirectory(title='Seleccione carpeta catastro')
-    carga_catastro_predios.carga_catastro_predios(filepath)
-    carga_catastro_bienes_comunes.carga_catastro_bienes_comunes(filepath)
-    carga_catastro_lineas.carga_catastro_lineas(filepath)    
-    carga_catastro_giro.carga_catastro_giro(filepath)    
+    carga_catastro_predios(filepath)
+    carga_catastro_bienes_comunes(filepath)
+    carga_catastro_lineas(filepath)    
+    carga_catastro_giro(filepath)    
 
     # TODO: obtener estos datos de un form!
     connection = get_connection()
@@ -27,3 +25,32 @@ def carga_catastro():
                          'catastro SNE 24-jul-2024',    # nombre catastro
                         )
         ) 
+
+def carga_catastro_bienes_comunes(dir_catastro):
+    carga_parametros.carga_archivo(carpeta=dir_catastro,
+                                   archivo='BBRR_BIENES_COMUNES.csv',
+                                   tabla_stage='av30_stage.bien_comun',
+                                   sql=dao_catastro.SQL_CAT_BBCC_INSERT_STAGE)
+
+def carga_catastro_predios(dir_catastro):
+    carga_parametros.carga_archivo(carpeta=dir_catastro,
+                                   archivo='BBRR_PREDIO_EAC.csv',
+                                   tabla_stage='av30_stage.predio',
+                                   sql=dao_catastro.SQL_CAT_PREDIO_EAC_INSERT_STAGE)
+
+    carga_parametros.carga_archivo(carpeta=dir_catastro,
+                                   archivo='BBRR_PREDIO_NACIONAL.csv',
+                                   tabla_stage='av30_stage.predio_ext',
+                                   sql=dao_catastro.SQL_CAT_PREDIO_NACIONAL_INSERT_STAGE)
+
+def carga_catastro_lineas(dir_catastro):
+    carga_parametros.carga_archivo(carpeta=dir_catastro,
+                                   archivo='BBRR_MAESTRO_LINEAS.csv',
+                                   tabla_stage='av30_stage.linea',
+                                   sql=dao_catastro.SQL_CAT_LINEA_INSERT_STAGE)
+
+def carga_catastro_giro(dir_catastro):
+    carga_parametros.carga_archivo(carpeta=dir_catastro,
+                                   archivo='BBRR_GIRO_SEMESTRAL.csv',
+                                   tabla_stage='av30_stage.giro',
+                                   sql=dao_catastro.SQL_CAT_GIRO_INSERT_STAGE)

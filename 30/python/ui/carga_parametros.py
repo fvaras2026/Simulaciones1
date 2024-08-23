@@ -10,7 +10,7 @@ import reav_config
 import win_main
 
 from bd.bd_connection import get_connection
-import bd.dao_param as dao_param
+from bd import dao_param
 
 # variable para controlar ejecucion SQL (se omite SQL en pruebas)
 _do_sql = True
