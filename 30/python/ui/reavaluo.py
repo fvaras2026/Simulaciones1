@@ -2,9 +2,8 @@ import tkinter as tk
 
 import carga_catastro
 import carga_param_construccion
+import carga_param_predio
 import carga_param_terreno
-import carga_predios_sne
-import carga_ubicacion
 import reav_config
 import win_main
 import win_procesa_simulacion
@@ -81,11 +80,11 @@ if __name__ == '__main__':
     param_predios_menu = tk.Menu(menubar, tearoff=False)
     param_predios_menu.add_command(
         label='Predios SNE...',
-        command=carga_predios_sne.carga_predios_sne
+        command=carga_param_predio.carga_predios_sne
     )
     param_predios_menu.add_command(
         label='Ubicación...',
-        command=carga_ubicacion.carga_ubicacion
+        command=carga_param_predio.carga_ubicacion
     )
 
     # menu simulaciones
