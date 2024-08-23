@@ -1,13 +1,4 @@
-import pathlib
-import string
-
-import busy_cursor
-import reav_config
-import win_main
-
-from bd.bd_connection import get_connection
-
-_sql_simulaciones = r'''
+SQL_EXPORT_SAS_SIMULACIONES = r'''
 select 'id_simulacion',
        'simulacion',
        'eac',
@@ -125,7 +116,7 @@ terminated by ';'
 lines terminated by '\n'
 '''
 
-_sql_predios = r'''
+SQL_EXPORT_SAS_PREDIOS = r'''
 select 'id_proceso',
        'simulacion',
        'rol',
@@ -531,7 +522,7 @@ fields terminated by ';'
  lines terminated by '\n';
 '''
 
-_sql_lineas = r'''
+SQL_EXPORT_SAS_LINEAS = r'''
 select 'id_proceso',
        'simulacion',
        'rol',
@@ -762,7 +753,7 @@ fields terminated by ';'
  lines terminated by '\n';
 '''
 
-_sql_predios_vigentes_simulacion = r'''
+SQL_EXPORT_SAS_PREDIOS_VIGENTES_SIMULACION = r'''
 select 'id_proceso',
        'simulacion',
        'simulado',
@@ -1321,7 +1312,7 @@ fields terminated by ';'
  lines terminated by '\n';
 '''
 
-_sql_lineas_vigentes_simulacion = r'''
+SQL_EXPORT_SAS_LINEAS_VIGENTES_SIMULACION = r'''
 select 'id_proceso',
        'simulacion',
        'simulado',
@@ -1621,70 +1612,3 @@ select s.id as id_simulacion,
 fields terminated by ';' 
  lines terminated by '\n';
 '''
-
-def exporta_a_sas(*simulaciones):
-    win_main.tkprintln(f'Exportando archivos para SAS en carpeta {reav_config.dir_export_sas}...')
-    connection = get_connection()
-    with (connection.cursor() as cursor, busy_cursor.BusyCursor()):
-        # archivo de simulaciones
-        _procesa_sql(cursor, 
-                     _sql_simulaciones, 
-                     simulaciones, 
-                     'simulaciones.csv')
-
-        # archivo de predios
-        _procesa_sql(cursor, 
-                     _sql_predios, 
-                     simulaciones, 
-                     'predios.csv')
-
-        # archivo de lineas
-        _procesa_sql(cursor, 
-                     _sql_lineas, 
-                     simulaciones, 
-                     'lineas.csv')
-
-        # archivo de predios vig sim
-        _procesa_sql(cursor, 
-                     _sql_predios_vigentes_simulacion, 
-                     simulaciones, 
-                     'predios_vig_sim.csv')
-
-        # archivo de lineas vig sim (pendiente)
-        _procesa_sql(cursor, 
-                     _sql_lineas_vigentes_simulacion, 
-                     simulaciones, 
-                     'lineas_vig_sim.csv')
-
-    win_main.tkprintln(f'Archivos para SAS generados en carpeta {reav_config.dir_export_sas}')
-
-def _procesa_sql(cursor, sql, simulaciones, archivo):
-    win_main.tkprintln(f'Exportando archivo {archivo}...')
-
-    pathlib.Path('/'.join([reav_config.dir_export_sas, archivo])).unlink(missing_ok=True)
-
-    kwargs = {}
-    if '{directorio}' in sql:
-        # param directorio, reemplaza param configurado por vista desde servidor MySQL
-        kwargs['directorio'] = reav_config.dir_export_sas.replace(
-                                                reav_config.dir_servidor, 
-                                                reav_config.dir_servidor_vista_servidor)
-    if '{archivo}' in sql:
-        # param archivo
-        kwargs['archivo'] = archivo
-    if '{eac}' in sql:
-        # param EAC: '18'
-        kwargs['eac'] = f"'{reav_config.eac}'"        
-    if '{simulaciones}' in sql:
-        # param simulaciones: (60,61)
-        s = '('
-        sep = ''
-        for sim in simulaciones:
-            s += f'{sep}{sim}'
-            sep = ','
-        s += ')'
-        kwargs['simulaciones'] = s
-    sql = string.Formatter().vformat(format_string=sql, args=None, kwargs=kwargs)
-
-    print(sql)
-    cursor.execute(sql)

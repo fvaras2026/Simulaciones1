@@ -4,7 +4,7 @@ from tkinter import ttk
 import time
 
 import busy_cursor
-import exporta_a_sas
+import export_sas
 import reav_config
 import win_main
 
@@ -265,7 +265,7 @@ class Simulacion(tk.Frame):
         tree.pack(anchor=tk.W)
 
     def exporta(self):
-        exporta_a_sas.exporta_a_sas(self.totales.simulacion)
+        export_sas.exporta_a_sas(self.totales.simulacion)
 
 def _print_output(id_tarea):
     sql = r'''select id, cod_comuna, tarea 
