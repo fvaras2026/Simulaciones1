@@ -45,10 +45,9 @@ select s.eac,
        p.rol,
        pb.rol
        ) t
-  -- into outfile 'E:/Reavaluo_SNE_2023/REAV_AGRICOLA_2024/sim/maebcm.csv' 
   into outfile '{directorio}/{archivo}' 
 fields terminated by '|' 
- lines terminated by '\n';
+ lines terminated by '\n'
 '''
 
 _SQL_EXPORT_MAECONTOT = r'''
@@ -276,6 +275,221 @@ fields terminated by '|'
  lines terminated by '\n'
 '''
 
+_SQL_EXPORT_MAELINPRE = r'''
+select 'comuna_cnp',
+       'manzana_cnp',
+       'predio_cnp',
+       'eac',
+       'tipo_linea',
+       'num_linea',
+       'avaluo',
+       'clase_construccion',
+       'calidad_construccion',
+       'ano_construccion',
+       'superficie_volumen',
+       'piso',
+       'coef_guia_comercial',
+       'coef_corrector_comercial',
+       'coef_otro',
+       'coef_depreciacion',
+       'destino',
+       'condicion_especial',
+       'estado_conservacion',
+       'superficie_terreno',
+       'tipo_linea_terreno', -- S/T
+       'cod_sector_comunal',
+       'cod_exencion',
+       'cod_suelo_agricola',
+       'coef_guia',
+       'coef_corrector',
+       'frente',
+       'fondo',
+       'ind_geometria',
+       'coef_uso_exclusivo',
+       'area_homogenea',
+       'coef_superficie',
+       'coef_frente_fondo',
+       'coef_altura',
+       'coef_factor_excepcional',
+       'cod_factor_excepcional'
+ union all
+select *
+  from (
+select p.cod_comuna_cnp,
+       p.manzana_cnp,
+       p.num_predio_cnp,
+       coalesce(p.eac_base, '') eac,
+       case when l.tipo_terreno = 1 then 'T'
+            when l.tipo_construccion = 1 then 'C'
+            else ' '
+       end tipo_linea,
+       l.num_linea,
+       coalesce(l.avaluo, 0) avaluo,
+       coalesce(l.cod_clase, ' ') clase,
+       coalesce(l.calidad, 0) calidad,
+       coalesce(l.ano_construccion, 0) ano_construccion,
+       case when l.tipo_construccion = 1 then coalesce(l.superficie, 0.00) else 0.00 end superficie_construccion, -- TODO: revisar!
+       coalesce(l.numero_piso, 0) pisos,
+       coalesce(l.factor_guia_comercial, 1.00) coef_guia_comercial,
+       coalesce(l.factor_corrector_comercial, 1.00) coef_corrector_comercial,
+       coalesce(l.factor_otros, 1.00) coef_otros,
+       coalesce(l.factor_depreciacion, 1.000) coef_depreciacion,
+       coalesce(l.cod_destino, ' ') destino,
+       coalesce(l.cod_condicion, ' ') condicion_especial,
+       ' ' estado_conservacion, -- TODO: revisar!
+       case when l.tipo_terreno = 1 then coalesce(l.superficie, 0.00) else 0.00 end superficie_terreno, -- TODO: revisar!
+       'S' tipo_linea_terreno, -- TODO: revisar!
+       0 cod_sector_comunal, -- TODO: revisar!
+       0 cod_exencion, -- TODO: revisar!
+       ' ' cod_suelo_agricola, -- TODO: revisar!
+       coalesce(l.factor_guia_terreno, 1.00) coef_guia_terreno,
+       coalesce(l.factor_corrector_terreno, 1.00) coef_corrector_terreno,
+       coalesce(l.frente, 0.00) frente,
+       coalesce(l.fondo, 0) fondo,
+       ' ' ind_geometria, -- TODO: revisar!
+       0.00 coef_uso_exclusivo, -- TODO: revisar!
+       coalesce(l.cod_ah, ' ') area_homogenea,
+       coalesce(l.factor_superficie, 1.00) coef_superficie,
+       coalesce(l.factor_frente_fondo, 1.00) coef_frente_fondo,
+       coalesce(l.factor_altura, 1.00) coef_altura,
+       coalesce(l.factor_excepcion, 1.00) coef_excepcion,
+       coalesce(l.cod_excepcion, ' ') cod_excepcion
+  from av30_proceso.proceso s
+  join av30_catastro.predio p
+        on p.id_catastro = s.id_catastro
+  join av30_catastro.linea l
+        on l.id_catastro = s.id_catastro
+       and l.rol = p.rol
+ where s.eac = {eac}
+   and s.simulacion = {simulacion}
+ order by
+       p.cod_comuna_cnp,
+       p.manzana_cnp,
+       p.num_predio_cnp,
+       l.tipo,
+       l.num_linea
+       ) t
+  into outfile '{directorio}/{archivo}' 
+fields terminated by '|' 
+ lines terminated by '\n'
+'''
+
+_SQL_EXPORT_MAEPREEAC = r'''
+select 'comuna_cnp',
+       'manzana_cnp',
+       'predio_cnp',
+       'eac',
+       'cod_destino',
+       'inicio_vigencia',
+       'fin_vigencia',
+       'ubicacion',
+       'avaluo_total',
+       'avaluo_exento',
+       'tipo_exencion',
+       'avaluo_terreno',
+       'avaluo_construccion',
+       'exencion_1',
+       'exencion_2',
+       'fin_exencion_1',
+       'fin_exencion_2',
+       'grupo_comunas',
+       'ind_otro', -- otro1, otro2, otro3, otro4, tamano 8, al parecer campos se separan con espacios
+       'es_bien_comun',
+       'tiene_bien_comun',
+       'es_padre',
+       'eac_padre',
+       'comuna_cnp_padre',
+       'manzana_cnp_padre',
+       'predio_cnp_padre',
+       'num_hijos',
+       'unidades_bien_comun_1',
+       'unidades_bien_comun_2',
+       'tipo_anulacion_sobretasa',
+       'avaluo_global',
+       'avaluo_global_anterior',
+       'area_homogenea',
+       'ind_abandono',
+       'periodo_inicio_sobretasa',
+       'periodo_fin_sobretasa',
+       'porcentaje_exencion_1',
+       'porcentaje_exencion_2',
+       'piso_maximo',
+       'marca_declaracion_municipal'
+       -- 'superficie'
+ union all
+select *
+  from (
+select p.cod_comuna_cnp,
+       p.manzana_cnp,
+       p.num_predio_cnp,
+       coalesce(p.eac_base, ' ') eac,
+       coalesce(p.cod_destino, ' ') destino,
+       coalesce(p.ano_vigencia_desde * 10 + 1, 0) vigencia_desde, -- TODO: revisar semestre!
+       coalesce(p.ano_vigencia_hasta * 10 + 1, 0) vigencia_hasta,
+       coalesce(p.cod_ubicacion, ' ') ubicacion,
+       coalesce(p.avaluo, 0) avaluo_total,
+       coalesce(p.avaluo_exento_dw, 0) avaluo_exento,
+       -- TODO: registra tipo avaluo exento catastro, si es que tiene sentido
+       case when p.moneda_avaluo_exento_dw is null then '' else 'M' end as tipo_avaluo_exento,
+       coalesce(p.avaluo_terreno, 0) avaluo_terreno,
+       coalesce(p.avaluo_construccion, 0) avaluo_construccion,
+       coalesce(lpad(pe1.cod_exencion, 3, '0'), ' ') exencion1,
+       coalesce(lpad(pe2.cod_exencion, 3, '0'), ' ') exencion2,
+       coalesce(pe1.ano_exencion, ' ') fin_exencion1,
+       coalesce(pe2.ano_exencion, ' ') fin_exencion2,
+       coalesce(cgc.cod_grupo_comunas, '0') grupo_comunas,
+       coalesce(p.otro, ' ') otro,
+       case when p.tipo = 'BC' then 'S' else 'N' end es_bien_comun,
+       case when p.tiene_bien_comun = 1 then 'S' else 'N' end tiene_bien_comun,
+       case when p.tipo = 'RP' then 'S' else 'N' end es_padre,
+       coalesce(p.eac_base, ' ') eac_base,
+       coalesce(substr(p.rol_padre, 1, 5), '0') comuna_padre,
+       coalesce(substr(p.rol_padre, 6, 5), '0') manzana_padre,
+       coalesce(substr(p.rol_padre, 11, 5), '0') predio_padre,
+       coalesce(pe.num_partes, 0) num_partes,
+       -- TODO: registrar unidades bc1 y bc2, si tiene comun
+       0 as unidades_bc1,
+       0 as unidades_bc2,
+       coalesce(p.anulacion_sobretasa, ' ') anulacion_sobretasa,
+       coalesce(p.avaluo_global, 0) avaluo_global,
+       coalesce(p.avaluo_global, 0) avaluo_global_vig, -- ?
+       coalesce(pe.cod_ah, ' ') ah,
+       coalesce(p.tipo_abandono, ' ') tipo_abandono,
+       coalesce(p.inicio_sobretasa, 0) inicio_sobretasa,
+       coalesce(p.fin_periodo, 0) fin_sobretasa,
+       round(coalesce(pe1.factor_exencion * 100, 0), 2) factor_exencion1,
+       round(coalesce(pe2.factor_exencion * 100, 0), 2) factor_exencion2,
+       coalesce(p.piso_maximo, 0) piso,
+       '---' marca_municipal
+  from av30_proceso.proceso s
+  join av30_catastro.predio p
+        on p.id_catastro = s.id_catastro
+  left join av30_catastro_ext.predio pe
+        on pe.id_catastro = s.id_catastro
+       and pe.rol = p.rol
+  left join av30_catastro.predio_exencion pe1
+        on pe1.id_catastro = s.id_catastro
+       and pe1.rol = p.rol
+       and pe1.numero = 1
+  left join av30_catastro.predio_exencion pe2
+        on pe2.id_catastro = s.id_catastro
+       and pe2.rol = p.rol
+       and pe2.numero = 2
+  left join av30_param_construccion.factor_construccion_grupo_comunas cgc
+        on cgc.id_param = s.id_param_factor_construccion 
+       and cgc.cod_comuna = p.cod_comuna
+ where s.eac = {eac}
+   and s.simulacion = {simulacion}
+ order by
+       p.cod_comuna_cnp,
+       p.manzana_cnp,
+       p.num_predio_cnp
+       ) t
+  into outfile '{directorio}/{archivo}' 
+fields terminated by '|' 
+ lines terminated by '\n'
+'''
+
 def _procesa_sql(cursor, config, sql, simulacion, archivo, log=print):
     log(f'Exportando archivo {archivo}...')
 
@@ -310,3 +524,9 @@ def export_maebcm(cursor, config, simulacion, log=print):
 
 def export_maecontot(cursor, config, simulacion, log=print):
     _procesa_sql(cursor, config, _SQL_EXPORT_MAECONTOT, simulacion, 'maecontot.csv', log)
+
+def export_maelinpre(cursor, config, simulacion, log=print):
+    _procesa_sql(cursor, config, _SQL_EXPORT_MAELINPRE, simulacion, 'maelinpre.csv', log)
+
+def export_maepreeac(cursor, config, simulacion, log=print):
+    _procesa_sql(cursor, config, _SQL_EXPORT_MAEPREEAC, simulacion, 'maepreeac.csv', log)
