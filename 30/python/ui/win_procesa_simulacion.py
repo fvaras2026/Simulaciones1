@@ -5,6 +5,7 @@ import time
 
 import busy_cursor
 import export_sas
+import export_sim
 import reav_config
 import win_main
 
@@ -231,6 +232,8 @@ class Simulacion(tk.Frame):
 
             self.presenta_totales(cursor, id_simulacion)
 
+            export_sim.exporta_sim(cursor, self.totales.simulacion)
+
             self.presenta_exportacion(cursor)
 
     def presenta_totales(self, cursor, id_simulacion):        
@@ -281,7 +284,7 @@ class Simulacion(tk.Frame):
             connection = get_connection()
             with (connection.cursor() as cursor, busy_cursor.BusyCursor()):
                 dao_simulacion_sas.set_simulaciones_sas(cursor, reav_config.eac, simulaciones)
-                export_sas.exporta_a_sas(simulaciones)
+                export_sas.exporta_a_sas(cursor, simulaciones)
 
         ttk.Button(form, text='Exportar', command=exporta).pack(anchor=tk.W)
 

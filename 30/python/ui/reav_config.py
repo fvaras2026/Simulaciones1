@@ -1,6 +1,9 @@
 # directorio donde copiar archivos, en el servidor donde reside MySQL
 dir_servidor='Z:/Reavaluo_SNE_2023/REAV_SNE_2025'
 
+# directorio donde generar archivos de la simulacion (maecontot, etc.)
+dir_export_sim='Z:/Reavaluo_SNE_2023/REAV_SNE_2025/sim'
+
 # directorio donde generar archivos para SAS
 dir_export_sas='Z:/Reavaluo_SNE_2023/REAV_SNE_2025/sas'
 
