@@ -9,6 +9,7 @@ import reav_config
 import win_main
 
 from bd.bd_connection import get_connection, get_new_connection
+from bd import dao_simulacion_sas
 
 # variable para controlar ejecucion SQL (se omite SQL en pruebas)
 _do_sql = True
@@ -226,14 +227,15 @@ class Simulacion(tk.Frame):
 
             connection.commit()
 
-        win_main.tkprintln(f'Simulación {sim} procesada')
+            win_main.tkprintln(f'Simulación {sim} procesada')
 
-        self.presenta_totales(id_simulacion)
-        self.add_boton(0, 1, 'Exportar a SAS', self.exporta)
+            self.presenta_totales(cursor, id_simulacion)
 
-    def presenta_totales(self, id_simulacion):        
+            self.presenta_exportacion(cursor)
+
+    def presenta_totales(self, cursor, id_simulacion):        
         win_main.tkprintln('Obteniendo resumen simulación...')
-        self.totales = totales = Totales(id_simulacion)
+        self.totales = totales = Totales(cursor, id_simulacion)
         win_main.tkprintln('Resumen simulación ok')
 
         form = tk.Frame(win_main.mainframe())
@@ -264,8 +266,24 @@ class Simulacion(tk.Frame):
             tree.insert("", tk.END, values=[format.get(type(t)).format(t) if format.get(type(t)) else t for t in d])
         tree.pack(anchor=tk.W)
 
-    def exporta(self):
-        export_sas.exporta_a_sas(self.totales.simulacion)
+    def presenta_exportacion(self, cursor):
+        form = tk.Frame(win_main.mainframe())
+        form.pack(anchor=tk.W)
+        ttk.Label(form, text='Simulaciones a exportar a SAS:').pack(anchor='w')
+        simulaciones = dao_simulacion_sas.get_simulaciones_sas(cursor, reav_config.eac)
+        simulaciones.append(self.totales.simulacion)
+        simulaciones_entry = tk.StringVar(form, value=simulaciones.__str__()[1:-1])
+        tk.Entry(form, textvariable=simulaciones_entry).pack(anchor=tk.W)
+
+        def exporta():
+            simulaciones = [int(s.strip()) for s in simulaciones_entry.get().split(',')]
+            win_main.tkprintln(f'Exportando {simulaciones}...')
+            connection = get_connection()
+            with (connection.cursor() as cursor, busy_cursor.BusyCursor()):
+                dao_simulacion_sas.set_simulaciones_sas(cursor, reav_config.eac, simulaciones)
+                export_sas.exporta_a_sas(simulaciones)
+
+        ttk.Button(form, text='Exportar', command=exporta).pack(anchor=tk.W)
 
 def _print_output(id_tarea):
     sql = r'''select id, cod_comuna, tarea 
@@ -334,13 +352,11 @@ class Totales:
     AVALUO_TOTAL        = 'avalúo total'
     AVALUO_EXENTO       = 'avalúo exento'
 
-    def __init__(self, id_simulacion):
+    def __init__(self, cursor, id_simulacion):
         self.data = {}
-        connection = get_connection()
-        with connection.cursor() as cursor:
-            self.get_totales(cursor, id_simulacion)
-            self.get_predios_afectos(cursor, id_simulacion)
-            self.get_avaluo(cursor, id_simulacion)
+        self.get_totales(cursor, id_simulacion)
+        self.get_predios_afectos(cursor, id_simulacion)
+        self.get_avaluo(cursor, id_simulacion)
         
     def get_totales(self, cursor, id_simulacion):
         sql = '''select s.simulacion,

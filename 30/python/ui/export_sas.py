@@ -8,7 +8,7 @@ import win_main
 from bd.bd_connection import get_connection
 from bd import dao_export_sas
 
-def exporta_a_sas(*simulaciones):
+def exporta_a_sas(simulaciones):
     win_main.tkprintln(f'Exportando archivos para SAS en carpeta {reav_config.dir_export_sas}...')
     connection = get_connection()
     with (connection.cursor() as cursor, busy_cursor.BusyCursor()):

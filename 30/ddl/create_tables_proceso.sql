@@ -231,6 +231,12 @@ create table av30_proceso.eac_base (
 );
 */
 
+create table av30_proceso.simulacion_sas (
+    eac varchar(10) not null,
+    simulacion mediumint not null,
+    primary key (eac, simulacion)
+);
+
 create table av30_proceso.factor_avaluo_global (
     id_param mediumint not null,
     eac_base varchar(10) not null,
