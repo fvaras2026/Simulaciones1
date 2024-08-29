@@ -1,4 +1,7 @@
+from mysql.connector.errors import Error as MysqlError
+
 import tkinter as tk
+import traceback
 
 import carga_catastro
 import carga_param_construccion
@@ -12,10 +15,23 @@ import win_simulaciones
 def close_app():
     win_main.destroy()
 
+def report_callback_exception(*args):
+    err = traceback.format_exception(*args)
+
+    if args:
+        error = args[1]
+        if isinstance(error, MysqlError):
+            tk.messagebox.showerror('Error', f'Error de base de datos: {error}')
+            print(err)
+            return
+
+    tk.messagebox.showerror('Exception', err)
+
 if __name__ == '__main__':
     win = tk.Tk()
     win.protocol('WM_DELETE_WINDOW', close_app)    
     win.title('Simulación reavalúo')
+    win.report_callback_exception = report_callback_exception
     win.geometry(reav_config.geometry)
 
     win.grid_columnconfigure(0, weight = 1)

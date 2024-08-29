@@ -5,7 +5,6 @@ import busy_cursor
 import reav_config
 import win_main
 
-from bd.bd_connection import get_connection
 from bd import dao_export_sas
 
 def exporta_a_sas(cursor, simulaciones):
@@ -75,6 +74,7 @@ def _procesa_sql(cursor, sql, simulaciones, archivo, log=win_main.tkprintln):
     cursor.execute(sql)
 
 if __name__ == '__main__':
+    from bd.bd_connection import get_connection
     with get_connection() as connection:
         with connection.cursor() as cursor:
             _procesa_sql(cursor, dao_export_sas.SQL_EXPORT_SAS_PREDIOS, [1], 'predios.csv', log=print)

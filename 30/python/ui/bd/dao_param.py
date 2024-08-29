@@ -231,7 +231,6 @@ class DaoComparaParam:
 
 if __name__ == '__main__':
     import bd_connection
-
     with bd_connection.get_connection() as connection:
         with connection.cursor() as cursor:
             print(f"param vigente valor_terreno: {get_id_param_vigente(cursor, '18', 'valor_terreno')}")

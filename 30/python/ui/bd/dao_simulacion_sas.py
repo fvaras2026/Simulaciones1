@@ -28,7 +28,6 @@ def set_simulaciones_sas(cursor, eac, simulaciones):
 
 if __name__ == '__main__':
     import bd_connection
-
     with bd_connection.get_connection() as connection:
         with connection.cursor() as cursor:
             print(f"simulaciones SAS: {get_simulaciones_sas(cursor, '18')}")

@@ -4,7 +4,7 @@ from win_carga_parametros_result import *
 
 from bd import dao_param_terreno
 
-_DO_CARGA = False
+_DO_CARGA = True
 
 def carga_datos_terreno_lineas():
     carga_param = CargaParametros(

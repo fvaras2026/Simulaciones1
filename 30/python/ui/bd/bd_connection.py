@@ -1,6 +1,6 @@
 import mysql.connector
 
-connection = None
+# connection = None
 
 # TODO: configurar conexion!
 
@@ -10,13 +10,15 @@ host     = "10.21.1.80"
 database = "avaluo30"
 
 def get_connection():
+    return get_new_connection()
+    '''
     global connection
-    if connection is None:
         connection = get_new_connection()
     else:
         connection.commit()
         connection.start_transaction(isolation_level='READ COMMITTED')
     return connection
+    '''
 
 def get_new_connection():
     connection = mysql.connector.connect(user=user, 

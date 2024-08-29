@@ -15,16 +15,16 @@ def carga_catastro():
     carga_catastro_giro(filepath)    
 
     # TODO: obtener estos datos de un form!
-    connection = get_connection()
-    with (connection.cursor() as cursor, busy_cursor.BusyCursor()):
-        cursor.callproc('avaluo30.cat_insert',          # procedimiento
-                        ('18',                          # EAC
-                         '2024-07-24 00:00:00',         # fecha catastro
-                         20241,                         # moneda giro
-                         20241,                         # moneda simulacion
-                         'catastro SNE 24-jul-2024',    # nombre catastro
-                        )
-        ) 
+    with get_connection() as connection:
+        with (connection.cursor() as cursor, busy_cursor.BusyCursor()):
+            cursor.callproc('avaluo30.cat_insert',          # procedimiento
+                            ('18',                          # EAC
+                            '2024-07-24 00:00:00',         # fecha catastro
+                            20241,                         # moneda giro
+                            20241,                         # moneda simulacion
+                            'catastro SNE 24-jul-2024',    # nombre catastro
+                            )
+            ) 
 
 def carga_catastro_bienes_comunes(dir_catastro):
     carga_parametros.carga_archivo(carpeta=dir_catastro,
