@@ -2865,3 +2865,6 @@ select p.rol,
   into outfile 'E:/Reavaluo_SNE_2023/REAV_AGRICOLA_2024/sas/afectos.csv' 
 fields terminated by ';' 
  lines terminated by '\n';
+
+-- 29/08/2024:
+GRANT SELECT ON avaluo30.* TO 'dhidalgo'; 

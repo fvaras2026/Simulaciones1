@@ -1,5 +1,3 @@
-from collections.abc import Mapping
-
 _SQL_SELECT_SIMULACIONES_SAS = r'''
 select simulacion
   from av30_proceso.simulacion_sas
