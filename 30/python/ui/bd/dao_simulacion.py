@@ -1,5 +1,25 @@
-_SQL_SELECT_SIMULACIONES = r'''
-select s.simulacion,
+_SQL_CONSOLIDA_SIMULACIONES_TOTALES = r'''
+insert into av30_simulacion_ext.simulacion_totales (
+       id_proceso,
+       simulacion,
+       descripcion,
+       moneda_eac,
+       moneda_simulacion,
+       factor_terreno,
+       factor_construccion,
+       tasa,
+       num_predios,
+       avaluo_terreno_vig,
+       avaluo_construccion_vig,
+       avaluo_total_vig,
+       avaluo_exento_vig,
+       avaluo_terreno_sim,
+       avaluo_construccion_sim,
+       avaluo_bc_sim,
+       avaluo_total_sim,
+       avaluo_exento_sim)
+select s.id,
+       s.simulacion,
        s.descripcion,
        eac.moneda,
        pp.moneda_simulacion,
@@ -32,6 +52,8 @@ select s.simulacion,
   join av30_proceso.param_proceso pp on pp.id = s.id_param_proceso 
   join av30_catastro.predio p on p.id_catastro = s.id_catastro
   join av30_simulacion.predio sp on sp.id_proceso = s.id_avaluo and sp.rol = p.rol
+  left join av30_simulacion_ext.simulacion_totales st
+        on st.id_proceso = s.id
   left join av30_simulacion.predio_avaluo spa on spa.id_proceso = s.id_avaluo and spa.rol = p.rol
   left join av30_simulacion.predio_avaluo_exento spe on spe.id_proceso = s.id_avaluo and spe.rol = p.rol
   left join av30_general.cambio_moneda ipc_av_ex_vigente
@@ -42,12 +64,37 @@ select s.simulacion,
        and ipc_sim.moneda2 = pp.moneda_simulacion 
  where s.eac = %s
    and s.tipo = 'simulacion'
+   and st.id_proceso is null
  group by 1, 2, 3, 4, 5, 6, 7
+'''
+
+_SQL_SELECT_SIMULACIONES = r'''
+select simulacion,
+       descripcion,
+       moneda_eac,
+       moneda_simulacion,
+       factor_terreno,
+       factor_construccion,
+       tasa,
+       num_predios,
+       avaluo_terreno_vig,
+       avaluo_construccion_vig,
+       avaluo_total_vig,
+       avaluo_exento_vig,
+       avaluo_terreno_sim,
+       avaluo_construccion_sim,
+       avaluo_bc_sim,
+       avaluo_total_sim,
+       avaluo_exento_sim
+  from av30_simulacion_ext.simulacion_totales
  order by 1 desc
 '''
 
-def get_simulaciones(cursor, eac):
-    cursor.execute(_SQL_SELECT_SIMULACIONES, (eac, ))
+def get_simulaciones(connection, cursor, eac):
+    cursor.execute(_SQL_CONSOLIDA_SIMULACIONES_TOTALES, (eac, ))
+    connection.commit()
+
+    cursor.execute(_SQL_SELECT_SIMULACIONES)
     return [{'simulacion':                int(s[0]),
              'descripcion':               s[1],
              'moneda_eac':                int(s[2]),
@@ -72,8 +119,7 @@ if __name__ == '__main__':
     import bd_connection
     with bd_connection.get_connection() as connection:
         with connection.cursor() as cursor:
-            for s in get_simulaciones(cursor, '18'):
+            for s in get_simulaciones(connection, cursor, '18'):
                 print(s)
             # set_simulaciones_sas(cursor, '18', [2, 3])
             # print(f"simulaciones SAS: {get_simulaciones_sas(cursor, '18')}")
-            connection.commit()

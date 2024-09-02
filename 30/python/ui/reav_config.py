@@ -16,4 +16,4 @@ eac = '18' # SNE 2025
 # por ahora config, en el futuro debe ingresarse
 moneda_valores_terreno=20221
 
-geometry='1200x900'
+geometry='1600x900'

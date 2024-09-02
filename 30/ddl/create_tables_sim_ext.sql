@@ -22,3 +22,25 @@ create table av30_simulacion_ext.predio_terreno (
     valor_unitario decimal(10,0),
     primary key (id_proceso, rol)
 );
+
+create table av30_simulacion_ext.simulacion_totales (
+    id_proceso mediumint not null,
+    simulacion decimal(5,1) not null,
+    descripcion varchar(100) not null,
+    moneda_eac decimal(5,0),
+    moneda_simulacion decimal(5,0),
+    factor_terreno decimal(5,2) not null,
+    factor_construccion decimal(5,2) not null,
+    tasa decimal(5,3),
+    num_predios mediumint not null,
+    avaluo_terreno_vig decimal(20,0),
+    avaluo_construccion_vig decimal(20,0),
+    avaluo_total_vig decimal(20,0),
+    avaluo_exento_vig decimal(20,0),
+    avaluo_terreno_sim decimal(20,0),
+    avaluo_construccion_sim decimal(20,0),
+    avaluo_bc_sim decimal(20,0),
+    avaluo_total_sim decimal(20,0),
+    avaluo_exento_sim decimal(20,0),
+    primary key (id_proceso)
+);
