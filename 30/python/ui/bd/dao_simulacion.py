@@ -19,7 +19,10 @@ insert into av30_simulacion_ext.simulacion_resumen (
        avaluo_construccion_sim,
        avaluo_bc_sim,
        avaluo_total_sim,
-       avaluo_exento_sim)
+       avaluo_exento_sim,
+       cuota_comparacion,
+       cuota_neta_1,
+       num_predios_alza_gradual)
 select s.id,
        s.simulacion,
        s.descripcion,
@@ -50,7 +53,10 @@ select s.id,
        sum(spa.avaluo_construccion) avaluo_construccion_sim,
        coalesce(sum(spa.avaluo_bienes_comunes), 0) avaluo_bienes_comunes_sim,
        sum(spa.avaluo) avaluo_total_sim,
-       sum(spe.avaluo_exento) avaluo_exento_sim
+       sum(spe.avaluo_exento) avaluo_exento_sim,
+       sum(cb.cuota_comparacion) cuota_comparacion,
+       sum(cs1.neta) cuota_neta_1,
+       sum(case when cs1.concepto = '2' then 1 else 0 end) cnt_alza_gradual
   from av30_proceso.proceso s
   join av30_proceso.eac eac on eac.eac = s.eac
   join av30_proceso.param_proceso pp on pp.id = s.id_param_proceso 
@@ -66,6 +72,9 @@ select s.id,
   left join av30_catastro.cuota_sag csag
         on csag.id_catastro_cuota_sag = ccs.id
        and csag.rol = p.rol
+  left join av30_simulacion.cuota_base cb
+        on cb.id_proceso = s.id
+       and cb.rol = p.rol
   left join av30_simulacion.cuota_semestral cs1
         on cs1.id_proceso = s.id
        and cs1.rol = p.rol
@@ -101,7 +110,10 @@ select simulacion,
        avaluo_construccion_sim,
        avaluo_bc_sim,
        avaluo_total_sim,
-       avaluo_exento_sim
+       avaluo_exento_sim,
+       cuota_comparacion,
+       cuota_neta_1,
+       num_predios_alza_gradual
   from av30_simulacion_ext.simulacion_resumen
  order by 1 desc
 '''
@@ -147,6 +159,12 @@ def get_simulaciones(connection, cursor, eac, as_dict=True):
         add_column('avaluo_exento_sim',         int(s[18]))
         add_column('prc_var_avaluo_total',      int(s[17]) / int(s[12]) - 1)
         add_column('prc_var_avaluo_exento',     int(s[18]) / int(s[13]) - 1)
+        add_column('cuota_comparacion',         int(s[19]))
+        add_column('cuota_neta_1',              int(s[20]))
+        add_column('prc_var_giro',              int(s[20]) / int(s[19]) - 1)
+        add_column('num_predios_alza_gradual',  int(s[21]))
+        add_column('prc_predios_alza_gradual',  int(s[21]) / int(s[7]))
+
         result.append(row)
 
     return result

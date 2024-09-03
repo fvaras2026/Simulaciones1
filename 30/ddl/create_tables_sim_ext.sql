@@ -44,5 +44,8 @@ create table av30_simulacion_ext.simulacion_resumen (
     avaluo_bc_sim decimal(20,0) not null,
     avaluo_total_sim decimal(20,0) not null,
     avaluo_exento_sim decimal(20,0) not null,
+    cuota_comparacion decimal(20,0) not null,
+    cuota_neta_1 decimal(20,0) not null,
+    num_predios_alza_gradual mediumint not null,
     primary key (id_proceso)
 );

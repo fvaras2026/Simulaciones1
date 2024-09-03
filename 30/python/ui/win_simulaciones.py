@@ -59,6 +59,18 @@ def _win_simulaciones(connection, cursor):
     
     _add_treeview(frame, columns, [row[0:1] + row[12:] for row in simulaciones])
 
+    ttk.Label(frame, text='Giro').pack(anchor='w')
+
+    columns = {'id sim':                      {'width':  50, 'anchor': tk.E}, 
+               'cuota comparación':           {'width': 130, 'anchor': tk.E}, 
+               'cuota neta 1':                {'width': 130, 'anchor': tk.E}, 
+               '% variación giro':            {'width': 130, 'anchor': tk.E}, 
+               '# predios alza gradual':      {'width': 130, 'anchor': tk.E}, 
+               '% predios alza gradual':      {'width': 130, 'anchor': tk.E}, 
+              }
+
+    _add_treeview(frame, columns, [row[0:1] + row[23:] for row in simulaciones])
+
 def _add_treeview(frame, columns, simulaciones):
     tree = ttk.Treeview(frame, 
                         columns=tuple(columns.keys()), 
