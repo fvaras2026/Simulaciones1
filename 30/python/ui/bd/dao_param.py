@@ -141,7 +141,6 @@ class DaoComparaParam:
         sql = _SQL_GET_DIFERENCIA_COUNT
         sql = sql.format(tabla_param=self.tabla_param,
                          condicion_llaves_iguales=self.get_condicion_llaves_iguales('v1', 'v2'))
-        print('*** diferencia: ', sql)
         cursor.execute(sql, {'id_param_1': id_param_1, 'id_param_2': id_param_2})
         return cursor.fetchone()[0]
 
@@ -152,7 +151,6 @@ class DaoComparaParam:
                          condicion_valores_iguales=self.get_condicion_valores_iguales('v1', 'v2'),
                          condicion_valores_distintos=self.get_condicion_valores_distintos('v1', 'v2'),
         )
-        print('*** iguales_distintos: ', sql)
         cursor.execute(sql, (id_param_1, id_param_2))
         row = cursor.fetchone()
         return (row[0], row[1])
@@ -165,7 +163,6 @@ class DaoComparaParam:
                          condicion_llaves_iguales=self.get_condicion_llaves_iguales('v1', 'v2'),
                          condicion_valores_distintos=self.get_condicion_valores_distintos('v1', 'v2'),
         )
-        print('*** modificados: ', sql)
         cursor.execute(sql, 
                        {'id_param_viejo': id_param_viejo, 
                         'id_param_nuevo': id_param_nuevo})
@@ -235,6 +232,9 @@ class DaoComparaParam:
 
 if __name__ == '__main__':
     import bd_connection
+    dao = DaoComparaParam('av30_param_terreno.datos_terreno_predio', 
+                          ['rol'], 
+                          ['cod_ah', 'cod_excepcion', 'factor_excepcion', 'factor_guia_terreno'])
     with bd_connection.get_connection() as connection:
         with connection.cursor() as cursor:
-            print(f"param vigente valor_terreno: {get_id_param_vigente(cursor, '18', 'valor_terreno')}")
+            print(f"get_iguales_distintos_count: {dao.get_iguales_distintos_count(cursor, 17, 152)}")

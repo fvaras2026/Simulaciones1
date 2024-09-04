@@ -146,7 +146,7 @@ def add_tabla_modificados(frame, result_carga_param, alias, format, anchor):
     
     # registros modificados
     for r, row in enumerate(result_carga_param.registros_modificados):
-        registro = row
+        registro = list(row)
         if format:
             registro = []
             for i, e in enumerate(row):

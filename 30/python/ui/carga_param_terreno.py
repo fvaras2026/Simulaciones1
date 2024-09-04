@@ -60,7 +60,7 @@ def carga_datos_terreno_predios():
         result = carga_param.procesa()
     else:
         # para ver estadisticas mientras omitimos SQL:
-        result = ('datos_terreno_predio.txt', 17, 151)
+        result = ('datos_terreno_predio.txt', 17, 152)
 
     if result:
         '''
