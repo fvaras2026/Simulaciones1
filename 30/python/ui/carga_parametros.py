@@ -183,6 +183,15 @@ class ResultadoCargaParametros:
                     self.registros_eliminados = self.get_registros_diferencia(cursor, self.id_param_viejo, self.id_param_nuevo)
                     self.registros_agregados = self.get_registros_diferencia(cursor, self.id_param_nuevo, self.id_param_viejo)
 
+        if self.num_registros_eliminados is None:
+            self.num_registros_eliminados = 0
+        if self.num_registros_agregados is None:
+            self.num_registros_agregados = 0
+        if self.num_registros_iguales is None:
+            self.num_registros_iguales = 0
+        if self.num_registros_modificados is None:
+            self.num_registros_modificados = 0
+
         win_main.tkprintln('Resumen carga de parámetro creado')
 
     def get_info(self, cursor, id_param):

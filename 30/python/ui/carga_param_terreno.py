@@ -4,40 +4,89 @@ from win_carga_parametros_result import *
 
 from bd import dao_param_terreno
 
-_DO_CARGA = True
+_DO_CARGA = False
 
 def carga_datos_terreno_lineas():
-    carga_param = CargaParametros(
-                    'datos_terreno_linea',
-                    titulo_archivo='datos de terreno (líneas)', 
-                    sql_insert_archivo=dao_param_terreno.SQL_DATOS_TERRENO_LINEA_INSERT_ARCHIVO,
-                    sql_post_insert_archivo=dao_param_terreno.SQL_DATOS_TERRENO_LINEA_UPDATE,
-    )
-    result = carga_param.procesa()
-    # result = (46, 47)
+    if _DO_CARGA:
+        carga_param = CargaParametros(
+                        'datos_terreno_linea',
+                        titulo_archivo='datos de terreno (líneas)', 
+                        sql_insert_archivo=dao_param_terreno.SQL_DATOS_TERRENO_LINEA_INSERT_ARCHIVO,
+                        sql_post_insert_archivo=dao_param_terreno.SQL_DATOS_TERRENO_LINEA_UPDATE,
+        )
+        result = carga_param.procesa()
+    else:
+        # para ver estadisticas mientras omitimos SQL:
+        result = ('datos_terreno_linea.txt', 18, 150)
+
     if result:
+        '''
         win_carga_parametros_result(
             titulo='Datos de terreno (líneas)', 
             result=result, 
             tabla_param='av30_param_terreno.datos_terreno_linea', 
             nombre_param='datos_terreno_linea')
+        '''
+
+        win_carga_parametros_result(
+            'Datos de terreno (líneas)', 
+            result[0],
+            ResultadoCargaParametros(
+                tabla_param = 'av30_param_terreno.datos_terreno_linea', 
+                llave = ('rol', 'num_linea'),
+                valores = ('cod_ah', 'cod_excepcion', 'factor_excepcion', 'factor_guia_terreno'),
+                id_param_1 = result[1], 
+                id_param_2 = result[2]),
+            alias  = {'rol':                 'rol',
+                      'num_linea':           'línea', 
+                      'cod_ah':              'área homogénea',
+                      'cod_excepcion':       'código caso excepcional',
+                      'factor_excepcion':    'coeficiente caso excepcional',
+                      'factor_guia_terreno': 'coeficiente guía terreno',
+                     },
+            format = {'num_linea': lambda n : '{:,}'.format(int(n)),
+                     }
+            )
 
 def carga_datos_terreno_predios():
-    carga_param = CargaParametros(
-                    'datos_terreno_predio',
-                    titulo_archivo='datos de terreno (predios)', 
-                    tabla_stage='av30_stage.datos_terreno_predio',
-                    sql_insert_archivo=dao_param_terreno.SQL_DATOS_TERRENO_PREDIO_INSERT_ARCHIVO,
-                    sql_post_insert_archivo=dao_param_terreno.SQL_DATOS_TERRENO_PREDIO_INSERT_PARAM,
-    )
-    result = carga_param.procesa()
-    # result = (46, 47)
+    if _DO_CARGA:
+        carga_param = CargaParametros(
+                        'datos_terreno_predio',
+                        titulo_archivo='datos de terreno (predios)', 
+                        tabla_stage='av30_stage.datos_terreno_predio',
+                        sql_insert_archivo=dao_param_terreno.SQL_DATOS_TERRENO_PREDIO_INSERT_ARCHIVO,
+                        sql_post_insert_archivo=dao_param_terreno.SQL_DATOS_TERRENO_PREDIO_INSERT_PARAM,
+        )
+        result = carga_param.procesa()
+    else:
+        # para ver estadisticas mientras omitimos SQL:
+        result = ('datos_terreno_predio.txt', 17, 151)
+
     if result:
+        '''
         win_carga_parametros_result(
             titulo='Datos de terreno (predios)', 
             result=result, 
             tabla_param='av30_param_terreno.datos_terreno_predio', 
             nombre_param='datos_terreno_predio')
+        '''
+
+        win_carga_parametros_result(
+            'Datos de terreno (predios)', 
+            result[0],
+            ResultadoCargaParametros(
+                tabla_param = 'av30_param_terreno.datos_terreno_predio', 
+                llave = ('rol', ),
+                valores = ('cod_ah', 'cod_excepcion', 'factor_excepcion', 'factor_guia_terreno'),
+                id_param_1 = result[1], 
+                id_param_2 = result[2]),
+            alias  = {'rol':                 'rol',
+                      'cod_ah':              'área homogénea',
+                      'cod_excepcion':       'código caso excepcional',
+                      'factor_excepcion':    'coeficiente caso excepcional',
+                      'factor_guia_terreno': 'coeficiente guía terreno',
+                     },
+            )
 
 def carga_factor_altura():
     carga_param = CargaParametros(
