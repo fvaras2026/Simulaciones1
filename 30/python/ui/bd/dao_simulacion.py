@@ -51,9 +51,13 @@ select s.id,
            ))) as avaluo_exento_vig,
        sum(spa.avaluo_terreno) avaluo_terreno_sim,
        sum(spa.avaluo_construccion) avaluo_construccion_sim,
-       coalesce(sum(spa.avaluo_bienes_comunes), 0) avaluo_bienes_comunes_sim,
-       sum(spa.avaluo) avaluo_total_sim,
-       sum(spe.avaluo_exento) avaluo_exento_sim,
+       coalesce(
+       sum(round(coalesce(ipc_sim.factor_actualizacion, 1.0) *
+           spa.avaluo_bienes_comunes)), 0) avaluo_bienes_comunes_sim,
+       sum(round(coalesce(ipc_sim.factor_actualizacion, 1.0) *
+           spa.avaluo)) avaluo_total_sim,
+       sum(round(coalesce(ipc_sim.factor_actualizacion, 1.0) *
+           spe.avaluo_exento)) avaluo_exento_sim,
        sum(cb.cuota_comparacion) cuota_comparacion,
        sum(cs1.neta) cuota_neta_1,
        sum(case when cs1.concepto = '2' then 1 else 0 end) cnt_alza_gradual
