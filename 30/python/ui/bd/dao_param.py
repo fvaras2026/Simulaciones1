@@ -141,6 +141,7 @@ class DaoComparaParam:
         sql = _SQL_GET_DIFERENCIA_COUNT
         sql = sql.format(tabla_param=self.tabla_param,
                          condicion_llaves_iguales=self.get_condicion_llaves_iguales('v1', 'v2'))
+        print('*** diferencia: ', sql)
         cursor.execute(sql, {'id_param_1': id_param_1, 'id_param_2': id_param_2})
         return cursor.fetchone()[0]
 
@@ -151,6 +152,7 @@ class DaoComparaParam:
                          condicion_valores_iguales=self.get_condicion_valores_iguales('v1', 'v2'),
                          condicion_valores_distintos=self.get_condicion_valores_distintos('v1', 'v2'),
         )
+        print('*** iguales_distintos: ', sql)
         cursor.execute(sql, (id_param_1, id_param_2))
         row = cursor.fetchone()
         return (row[0], row[1])
@@ -163,6 +165,7 @@ class DaoComparaParam:
                          condicion_llaves_iguales=self.get_condicion_llaves_iguales('v1', 'v2'),
                          condicion_valores_distintos=self.get_condicion_valores_distintos('v1', 'v2'),
         )
+        print('*** modificados: ', sql)
         cursor.execute(sql, 
                        {'id_param_viejo': id_param_viejo, 
                         'id_param_nuevo': id_param_nuevo})
@@ -186,10 +189,11 @@ class DaoComparaParam:
     def get_condicion_valores_iguales(self, tabla1, tabla2):
         return self.get_condicion_columnas(tabla1, tabla2, self.valores, '=')
 
+    # cambiar esto: valores distintos = count - iguales
     def get_condicion_valores_distintos(self, tabla1, tabla2):
-        return self.get_condicion_columnas(tabla1, tabla2, self.valores, '<>')
+        return self.get_condicion_columnas(tabla1, tabla2, self.valores, '<>', conector_logico='or')
 
-    def get_condicion_columnas(self, tabla1, tabla2, columnas, comparador):
+    def get_condicion_columnas(self, tabla1, tabla2, columnas, comparador, conector_logico='and'):
         condicion = ''
         conector = ''
         for col in columnas:
@@ -201,9 +205,9 @@ class DaoComparaParam:
                     c1 = f'coalesce({c1}, {valor_default})'
                     c2 = f'coalesce({c2}, {valor_default})'
             condicion += f'{conector}{c1} {comparador} {c2}'
-            conector = ' and '
+            conector = ' ' + conector_logico + ' '
 
-        return condicion
+        return '(' + condicion + ')'
 
     def get_llaves(self, alias):
         return self.get_columnas(alias, self.llave)
