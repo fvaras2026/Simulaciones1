@@ -85,9 +85,9 @@ select count(*)
    and v2.id_param is null
 '''
 
-_SQL_GET_IGUALES_DIFERENTES_COUNT = r'''
+_SQL_GET_IGUALES_TODOS_COUNT = r'''
 select sum(case when {condicion_valores_iguales} then 1 else 0 end) as iguales,
-       sum(case when {condicion_valores_distintos} then 1 else 0 end) as distintos
+       count(*) as todos
   from av30_proceso.param_compuesto p1
   join av30_proceso.param_compuesto p2
         on p2.id = %s 
@@ -145,15 +145,16 @@ class DaoComparaParam:
         return cursor.fetchone()[0]
 
     def get_iguales_distintos_count(self, cursor, id_param_1, id_param_2):
-        sql = _SQL_GET_IGUALES_DIFERENTES_COUNT
+        sql = _SQL_GET_IGUALES_TODOS_COUNT
         sql = sql.format(tabla_param=self.tabla_param,
                          condicion_llaves_iguales=self.get_condicion_llaves_iguales('v1', 'v2'),
                          condicion_valores_iguales=self.get_condicion_valores_iguales('v1', 'v2'),
-                         condicion_valores_distintos=self.get_condicion_valores_distintos('v1', 'v2'),
         )
+        print('**** count')
+        print(sql)
         cursor.execute(sql, (id_param_1, id_param_2))
         row = cursor.fetchone()
-        return (row[0], row[1])
+        return (row[0], row[1] - row[0])
 
     def get_registros_modificados(self, cursor, id_param_viejo, id_param_nuevo):
         sql = _SQL_GET_REGISTROS_MODIFICADOS
@@ -163,6 +164,8 @@ class DaoComparaParam:
                          condicion_llaves_iguales=self.get_condicion_llaves_iguales('v1', 'v2'),
                          condicion_valores_distintos=self.get_condicion_valores_distintos('v1', 'v2'),
         )
+        print('**** modificados')
+        print(sql)
         cursor.execute(sql, 
                        {'id_param_viejo': id_param_viejo, 
                         'id_param_nuevo': id_param_nuevo})
@@ -184,7 +187,7 @@ class DaoComparaParam:
         return self.get_condicion_columnas(tabla1, tabla2, self.llave, '=')
 
     def get_condicion_valores_iguales(self, tabla1, tabla2):
-        return self.get_condicion_columnas(tabla1, tabla2, self.valores, '=')
+        return self.get_condicion_columnas(tabla1, tabla2, self.valores, '<=>')
 
     # cambiar esto: valores distintos = count - iguales
     def get_condicion_valores_distintos(self, tabla1, tabla2):

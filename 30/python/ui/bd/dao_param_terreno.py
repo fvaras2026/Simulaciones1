@@ -2,18 +2,22 @@ SQL_DATOS_TERRENO_LINEA_INSERT_ARCHIVO = r'''
 load data infile '{archivo}' 
 into table av30_param_terreno.datos_terreno_linea
 character set utf8
-fields terminated by '|'
+fields terminated by ';'
 lines terminated by '\n' 
+ignore 1 rows
 (
-    @linea
+    @comuna,
+    @manzana,
+    @predio,
+    num_linea,
+    cod_ah,
+    factor_guia_terreno,
+    factor_excepcion,
+    @cod_excepcion
 )
 set id_param            = {id_param},
-    rol                 = substr(@linea, 3, 15),
-    num_linea           = convert(substr(@linea, 18, 4), decimal(4)),
-    cod_ah              = substr(@linea, 22, 6),
-    factor_guia_terreno = convert(substr(@linea, 28, 4), decimal(4)) / 100.0,
-    factor_excepcion    = convert(substr(@linea, 32, 3), decimal(4)) / 100.0,
-    cod_excepcion       = substr(@linea, 35, 2)
+    rol                 = concat(lpad(@comuna, 5, '0'), lpad(@manzana, 5, '0'), lpad(@predio, 5, '0')),
+    cod_excepcion       = substr(@cod_excepcion, 1, 2)
 '''
 
 SQL_DATOS_TERRENO_LINEA_UPDATE = r'''
