@@ -115,6 +115,7 @@ if __name__ == '__main__':
     )
     simulacion_menu.add_command(
         label="Exportar a SAS...",
+        command=win_procesa_simulacion.exporta_a_sas
         # command=exporta_a_sas.exporta_a_sas
     )
 

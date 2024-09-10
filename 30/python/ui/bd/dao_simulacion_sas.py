@@ -18,10 +18,11 @@ insert into av30_proceso.simulacion_sas(eac, simulacion)
 values(%(eac)s, %(simulacion)s)
 '''
 
-def set_simulaciones_sas(cursor, eac, simulaciones):
+def set_simulaciones_sas(connection, cursor, eac, simulaciones):
     cursor.execute(_SQL_TRUNCATE_SIMULACIONES_SAS)
     for s in simulaciones:
         cursor.execute(_SQL_INSERT_SIMULACION_SAS, {'eac': eac, 'simulacion': s})
+    connection.commit()
 
 
 if __name__ == '__main__':

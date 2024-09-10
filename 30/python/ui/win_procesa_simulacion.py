@@ -276,23 +276,7 @@ class Simulacion(tk.Frame):
         tree.pack(anchor=tk.W)
 
     def presenta_exportacion(self, cursor):
-        form = tk.Frame(win_main.mainframe())
-        form.pack(anchor=tk.W)
-        ttk.Label(form, text='Simulaciones a exportar a SAS:').pack(anchor='w')
-        simulaciones = dao_simulacion_sas.get_simulaciones_sas(cursor, reav_config.eac)
-        simulaciones.append(self.totales.simulacion)
-        simulaciones_entry = tk.StringVar(form, value=simulaciones.__str__()[1:-1])
-        tk.Entry(form, textvariable=simulaciones_entry).pack(anchor=tk.W)
-
-        def exporta():
-            simulaciones = [int(s.strip()) for s in simulaciones_entry.get().split(',')]
-            win_main.tkprintln(f'Exportando {simulaciones}...')
-            with get_connection() as connection:
-                with (connection.cursor() as cursor, busy_cursor.BusyCursor()):
-                    dao_simulacion_sas.set_simulaciones_sas(cursor, reav_config.eac, simulaciones)
-                    export_sas.exporta_a_sas(cursor, simulaciones)
-
-        ttk.Button(form, text='Exportar', command=exporta).pack(anchor=tk.W)
+        _do_presenta_exportaciones(cursor, self.totales.simulacion)
 
 def _print_output(id_tarea):
     sql = r'''select id, cod_comuna, tarea 
@@ -345,6 +329,32 @@ def _print_output(id_tarea):
                 time.sleep(2)
                 print('espera lista')
     '''
+
+def exporta_a_sas():
+    win_main.clear()
+    with get_new_connection() as connection:
+        with connection.cursor() as cursor:
+            _do_presenta_exportaciones(cursor)
+
+def _do_presenta_exportaciones(cursor, simulacion_procesada=None):
+    form = tk.Frame(win_main.mainframe())
+    form.pack(anchor=tk.W)
+    ttk.Label(form, text='Simulaciones a exportar a SAS:').pack(anchor='w')
+    simulaciones = dao_simulacion_sas.get_simulaciones_sas(cursor, reav_config.eac)
+    if simulacion_procesada:
+        simulaciones.append(simulacion_procesada)
+    simulaciones_entry = tk.StringVar(form, value=simulaciones.__str__()[1:-1])
+    tk.Entry(form, textvariable=simulaciones_entry).pack(anchor=tk.W)
+
+    def exporta():
+        simulaciones = [int(s.strip()) for s in simulaciones_entry.get().split(',')]
+        win_main.tkprintln(f'Exportando a SAS simulaciones {simulaciones}...')
+        with get_connection() as connection:
+            with (connection.cursor() as cursor, busy_cursor.BusyCursor()):
+                export_sas.exporta_a_sas(cursor, simulaciones)
+                dao_simulacion_sas.set_simulaciones_sas(connection, cursor, reav_config.eac, simulaciones)
+
+    ttk.Button(form, text='Exportar', command=exporta).pack(anchor=tk.W)
 
 def win_procesa_simulacion():
     win_main.clear()
