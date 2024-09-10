@@ -49,8 +49,10 @@ select s.id,
                 else coalesce(ipc_av_ex_vigente.factor_actualizacion, 1.0) 
            end
            ))) as avaluo_exento_vig,
-       sum(spa.avaluo_terreno) avaluo_terreno_sim,
-       sum(spa.avaluo_construccion) avaluo_construccion_sim,
+       sum(round(coalesce(ipc_sim.factor_actualizacion, 1.0) *
+           spa.avaluo_terreno)) avaluo_terreno_sim,
+       sum(round(coalesce(ipc_sim.factor_actualizacion, 1.0) *
+           spa.avaluo_construccion)) avaluo_construccion_sim,
        coalesce(
        sum(round(coalesce(ipc_sim.factor_actualizacion, 1.0) *
            spa.avaluo_bienes_comunes)), 0) avaluo_bienes_comunes_sim,
