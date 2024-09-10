@@ -44,8 +44,12 @@ set rol                 = substr(@linea, 1, 15),
     cod_excepcion       = substr(@linea, 30, 2)
 '''
 
-# TODO: agregar join con av30_param_predio.predio_proceso
-#       (pq archivo de datos, grande, puede incluir predios que no se usan)
+# TODO: analizar si agregar join con av30_param_predio.predio_proceso
+#       ademas de av30_catastro.predio...
+# PENSAR ESTO! TAL VEZ SE DEBA CARGAR EL CONJUNTO DE PREDIOS A PROCESAR (PARAMETRO COMPUESTO)
+# ANTES DE LOS DATOS TERRENO (PARA PODER HACER EL JOIN), Y EL JOIN ES CON EL PARAMETRO
+# Y NO CON EL CATASTRO! POR AHORA LO DEJO ASI PARA AVANZAR, EN ESTA VERSION EL CATASTRO
+# ESTA ORIENTADO A LA SIMULACION ASI QUE POR AHORA ESTA BIEN ASI...
 SQL_DATOS_TERRENO_PREDIO_INSERT_PARAM = r'''
 insert into av30_param_terreno.datos_terreno_predio (
        id_param,
@@ -61,8 +65,15 @@ select %s,
        d.factor_excepcion,
        d.factor_guia_terreno
   from av30_stage.datos_terreno_predio d
+  join av30_catastro.catastro c
+        on c.tipo = 'catastro'
+       and c.eac = {eac}
+       and c.activo = 1
   left join av30_general.rol_cambio_comuna rcc 
         on rcc.rol_actual = d.rol
+  join av30_catastro.predio p 
+        on p.id_catastro = c.id
+       and p.rol = coalesce(rcc.rol_cnp, d.rol)
 '''
 
 SQL_FACTOR_ALTURA_INSERT_ARCHIVO = r'''

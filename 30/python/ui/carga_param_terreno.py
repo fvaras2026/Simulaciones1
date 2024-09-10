@@ -63,14 +63,6 @@ def carga_datos_terreno_predios():
         result = ('datos_terreno_predio.txt', 17, 152)
 
     if result:
-        '''
-        win_carga_parametros_result(
-            titulo='Datos de terreno (predios)', 
-            result=result, 
-            tabla_param='av30_param_terreno.datos_terreno_predio', 
-            nombre_param='datos_terreno_predio')
-        '''
-
         win_carga_parametros_result(
             'Datos de terreno (predios)', 
             result[0],

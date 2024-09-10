@@ -119,34 +119,29 @@ class CargaParametros:
 
     def insert_archivo(self, cursor, filepath, id_param):
         if self._sql_insert_archivo:
-            if _do_sql:
-                sql = self._sql_insert_archivo
-                kwargs = {'archivo': filepath}
-                if '{id_param}' in sql:
-                    kwargs['id_param'] = id_param
-                sql = string.Formatter().vformat(format_string=sql, args=None, kwargs=kwargs)
-                if '%s' in sql:
-                    cursor.execute(sql, (id_param,))
-                else:
-                    cursor.execute(sql)
-            # win_main.tkprintln(f'Archivo registrado: {filepath}')
+            self._procesa_sql(cursor, self._sql_insert_archivo, archivo=filepath, id_param=id_param)
             win_main.tkprintln('Archivo registrado en base de datos')
 
     def post_insert_archivo(self, cursor, id_param):
         if self._sql_post_insert_archivo:
-            if _do_sql:
-                sql = self._sql_post_insert_archivo
-                kwargs = {}
-                if '{id_param}' in sql:
-                    kwargs['id_param'] = id_param
-                if kwargs:
-                    sql = string.Formatter().vformat(format_string=sql, args=None, kwargs=kwargs)
-                if '%s' in sql:
-                    cursor.execute(sql, (id_param,))
-                else:
-                    cursor.execute(sql)
+            self._procesa_sql(cursor, self._sql_post_insert_archivo, id_param=id_param)
             win_main.tkprintln(f'Datos parámetro procesados: {id_param}')
 
+    def _procesa_sql(self, cursor, sql, archivo=None, id_param=None):
+        if _do_sql:
+            kwargs = {}
+            if '{archivo}' in sql:
+                kwargs['archivo'] = archivo
+            if '{eac}' in sql:
+                kwargs['eac'] = f"'{reav_config.eac}'"
+            if '{id_param}' in sql:
+                kwargs['id_param'] = id_param
+            if kwargs:
+                sql = string.Formatter().vformat(format_string=sql, args=None, kwargs=kwargs)
+            if '%s' in sql:
+                cursor.execute(sql, (id_param,))
+            else:
+                cursor.execute(sql)
 
 class ResultadoCargaParametros:
     def __init__(self, tabla_param, llave, valores, id_param_1, id_param_2=None):
