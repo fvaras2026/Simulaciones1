@@ -107,7 +107,7 @@ select s.id as id_simulacion,
         on t.id_simulacion = s.id
  order by s.simulacion
  ) x
-  into outfile 'E:/Reavaluo_SNE_2023/REAV_SNE_2025/sas/simulaciones.csv' 
+  into outfile 'E:/Reavaluo_SNE_2023/RAV_SNE_2024/sas/simulaciones.csv' 
   -- into outfile 'export/sas/simulaciones.csv' 
 fields optionally enclosed by '"' 
 terminated by ';' 

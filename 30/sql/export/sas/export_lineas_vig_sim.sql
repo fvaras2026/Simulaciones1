@@ -244,7 +244,7 @@ select s.id as id_simulacion,
   left join av30_catastro_ext.predio pe -- predio catastro, data adicional
         on pe.id_catastro = s.id_catastro
        and pe.rol = p.rol
-  left join av30_simulacion_ext.predio pse -- predio simulacion, data adicional
+  left join av30_simulacion_ext.predio_terreno pse -- predio simulacion, data adicional
         on pse.id_proceso = ps.id_proceso
        and pse.rol = p.rol
   left join av30_general.caso_excepcional cex
@@ -325,7 +325,7 @@ select s.id as id_simulacion,
   left join av30_catastro_ext.predio pe -- predio catastro, data adicional
         on pe.id_catastro = s.id_catastro
        and pe.rol = p.rol
-  left join av30_simulacion_ext.predio pse -- predio simulacion, data adicional
+  left join av30_simulacion_ext.predio_terreno pse -- predio simulacion, data adicional
         on pse.id_proceso = ps.id_proceso
        and pse.rol = p.rol
   left join av30_general.caso_excepcional cex
@@ -335,7 +335,7 @@ select s.id as id_simulacion,
        and ipc.moneda2 = eac.moneda
  where a.avaluo > 0
   -- order by 1, 3, 5)
-  into outfile 'E:/Reavaluo_SNE_2023/REAV_SNE_2025/sas/lineas_vig_sim.csv' 
+  into outfile 'E:/Reavaluo_SNE_2023/RAV_SNE_2024/sas/lineas_vig_sim.csv' 
   -- into outfile 'export/sas/lineas_vig_sim.csv' 
 fields -- optionally enclosed by '"' 
        terminated by ';' 

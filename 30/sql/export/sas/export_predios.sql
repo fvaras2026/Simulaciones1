@@ -163,7 +163,7 @@ select s.id as id_simulacion,
        coalesce(pse.factor_corrector_terreno, ''),
        -- coalesce(pse.factor_rebaja_camino, ''),
        coalesce(frc.factor, ''), -- factor rebaja camino (aun no cargamos av30_simulacion_ext.predio)
-       coalesce(pse.valor_unitario_terreno, ''),
+       coalesce(pse.valor_unitario, ''),
        coalesce(p.manzana, ''),
        coalesce(p.num_predio, ''),
        coalesce(p.cod_destino, ''),
@@ -314,7 +314,7 @@ select s.id as id_simulacion,
   left join av30_catastro_ext.predio pe -- predio catastro, data adicional
         on pe.id_catastro = s.id_catastro
        and pe.rol = p.rol
-  left join av30_simulacion_ext.predio pse -- predio simulacion, data adicional
+  left join av30_simulacion_ext.predio_terreno pse -- predio simulacion, data adicional
         on pse.id_proceso = ps.id_proceso
        and pse.rol = p.rol
   left join av30_general.caso_excepcional cex
@@ -432,7 +432,7 @@ select s.id as id_simulacion,
  where bc1p.rol_bien_comun is null
    and bc2p.rol_bien_comun is null
  -- order by 1, 3, 5)
-  into outfile 'E:/Reavaluo_SNE_2023/REAV_SNE_2025/sas/predios.csv' 
+  into outfile 'E:/Reavaluo_SNE_2023/RAV_SNE_2024/sas/predios.csv' 
   -- into outfile 'export/sas/predios.csv' 
 fields -- optionally enclosed by '"' 
        terminated by ';' 
