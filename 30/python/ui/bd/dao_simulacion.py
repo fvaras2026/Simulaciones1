@@ -175,11 +175,115 @@ def get_simulaciones(connection, cursor, eac, as_dict=True):
 
     return result
 
+_SQL_SELECT_PARAM_SIMULACION = '''
+select nombre,
+       factor_terreno,
+       factor_construccion,
+       ano_proceso,
+       moneda_simulacion,
+       exencion_plenos_derechos,
+       moneda_exencion_plenos_derechos,
+       cuota_base_minima,
+       moneda_cuota_base_minima,
+       cuota_vigente_minima,
+       moneda_cuota_vigente_minima
+  from av30_proceso.param_proceso
+ where eac = %s
+ order by id desc 
+ limit 1
+'''
+
+_SQL_SELECT_TASA_SIMULACION = '''
+select tasa 
+  from av30_proceso.proceso 
+ where eac=%s 
+ order by id desc 
+ limit 1
+'''
+def get_param_simulacion(cursor, eac):
+    cursor.execute(_SQL_SELECT_PARAM_SIMULACION, (eac, ))
+    param = cursor.fetchone()
+
+    cursor.execute(_SQL_SELECT_TASA_SIMULACION, (eac, ))
+    tasa = cursor.fetchone()
+
+    d = {}
+    d['nombre']                          = param[0]
+    d['factor_terreno']                  = param[1]
+    d['factor_construccion']             = param[2]
+    d['ano_proceso']                     = int(param[3])
+    d['moneda_simulacion']               = int(param[4])
+    d['exencion_plenos_derechos']        = int(param[5])
+    d['moneda_exencion_plenos_derechos'] = int(param[6])
+    d['cuota_base_minima']               = int(param[7])
+    d['moneda_cuota_base_minima']        = int(param[8])
+    d['cuota_vigente_minima']            = int(param[9])
+    d['moneda_cuota_vigente_minima']     = int(param[10])
+    d['tasa']                            = tasa[0]
+
+    return d
+
+_SQL_INSERT_PARAM_PROCESO = '''
+insert into av30_proceso.param_proceso(
+    nombre,
+    eac,
+    es_simulacion0,
+    factor_terreno,
+    factor_construccion,
+    ano_proceso,
+    moneda_simulacion,
+    exencion_plenos_derechos,
+    moneda_exencion_plenos_derechos,
+    cuota_base_minima,
+    moneda_cuota_base_minima,
+    usa_datos_catastro,
+    calcula_factor_frente_fondo,
+    cuota_vigente_minima,
+    moneda_cuota_vigente_minima
+)
+values (
+    %(nombre)s,
+    %(eac)s,
+    0,
+    %(factor_terreno)s,
+    %(factor_construccion)s,
+    %(ano_proceso)s,
+    %(moneda_simulacion)s,
+    %(exencion_plenos_derechos)s,
+    %(moneda_exencion_plenos_derechos)s,
+    %(cuota_base_minima)s,
+    %(moneda_cuota_base_minima)s,
+    0,
+    0,
+    %(cuota_vigente_minima)s,
+    %(moneda_cuota_vigente_minima)s
+)
+'''
+
+def insert_param_proceso(cursor, **param):
+    '''
+            valores = {'nombre':                          p_nombre_param, 
+                        'eac':                             reav_config.eac,
+                        'factor_terreno':                  factor_terreno,
+                        'factor_construccion':             factor_construccion,
+                        'ano_proceso':                     param_ultima_simulacion['ano_proceso'],
+                        'moneda_simulacion':               param_ultima_simulacion['moneda_simulacion'],
+                        'exencion_plenos_derechos':        exencion_plenos_derechos,
+                        'moneda_exencion_plenos_derechos': param_ultima_simulacion['moneda_exencion_plenos_derechos'],
+                        'cuota_base_minima':               cuota_base_minima,
+                        'moneda_cuota_base_minima':        param_ultima_simulacion['moneda_cuota_base_minima'],
+                        'cuota_vigente_minima':            param_ultima_simulacion['cuota_vigente_minima'],
+                        'moneda_cuota_vigente_minima':     param_ultima_simulacion['moneda_cuota_vigente_minima'],
+                        }
+    '''
+    cursor.execute(_SQL_INSERT_PARAM_PROCESO, param)
+
 if __name__ == '__main__':
     import bd_connection
     with bd_connection.get_connection() as connection:
         with connection.cursor() as cursor:
-            for s in get_simulaciones(connection, cursor, '18'):
-                print(s)
-            # set_simulaciones_sas(cursor, '18', [2, 3])
-            # print(f"simulaciones SAS: {get_simulaciones_sas(cursor, '18')}")
+            # for s in get_simulaciones(connection, cursor, '18'):
+            #     print(s)
+            d = get_param_simulacion(cursor, '18')
+            for i in d.items():
+                print(f'{i[0]}: {i[1]}')
