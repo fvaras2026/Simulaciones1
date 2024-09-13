@@ -1,0 +1,34 @@
+cod_serie;tipo;coeficiente
+AGR;C;comuna
+AGR;C;condicion especial
+AGR;C;corrector
+AGR;C;depreciacion
+AGR;C;guia comercial
+AGR;C;otros
+AGR;S;distancia a camino
+NAG;C;comuna
+NAG;C;condicion especial
+NAG;C;corrector
+NAG;C;depreciacion
+NAG;C;guia comercial
+NAG;C;otros
+NAG;T;altura
+NAG;T;area homogenea
+NAG;T;caso excepcional
+NAG;T;corrector
+NAG;T;frente fondo
+NAG;T;guia
+NAG;T;superficie
+SNE;C;comuna
+SNE;C;condicion especial
+SNE;C;corrector
+SNE;C;depreciacion
+SNE;C;guia comercial
+SNE;C;otros
+SNE;T;altura
+SNE;T;area homogenea
+SNE;T;caso excepcional
+SNE;T;corrector
+SNE;T;frente fondo
+SNE;T;guia
+SNE;T;superficie
