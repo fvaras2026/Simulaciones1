@@ -135,6 +135,8 @@ create table avl_stage.predio (
     constraint prds_pk primary key (peac_eacs_codigo, pnb_comuna_cnp, pnb_manzana_cnp, pnb_predio_cnp)
 );
 
+grant select on avl_stage.predio to avl_catastro;
+
 -- AQUI VOY...
 alter table av30_stage.predio add index idx_stgpre_cmn(comuna);
 alter table av30_stage.predio add index idx_stgpre_rol(rol);
