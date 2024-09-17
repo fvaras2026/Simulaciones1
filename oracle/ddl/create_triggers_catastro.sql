@@ -91,3 +91,87 @@ begin
     :new.fecha_modificacion := sysdate;
 end;
 /
+
+create or replace trigger avl_catastro.trg_update_linea before update on avl_catastro.linea
+for each row
+begin
+    insert into avl_catastro.linea_historia(
+        rol_cnp,
+        tipo_linea,
+        linea,
+        fecha_historia,
+        cod_comuna_cnp,
+        manzana_cnp,
+        predio_cnp,
+        superficie,
+        cantidad_pisos,
+        destino,
+        ano_construccion,
+        clase_construccion,
+        calidad_construccion,
+        sector,
+        clase_suelo,
+        area_homogenea,
+        frente,
+        fondo_calc,
+        fondo_ext,
+        cuoc_frente_fondo,
+        cod_coef_caso_excepcional,
+        cod_exencion,
+        coef_comuna,
+        coef_condicion,
+        coef_corrector_comercial,
+        coef_depreciacion,
+        coef_guia_comercial,
+        coef_otros,
+        coef_rebaja_camino,
+        coef_altura,
+        coef_area_homogenea,
+        coef_corrector_terreno,
+        coef_caso_excepcional,
+        coef_frente_fondo,
+        coef_guia_terreno,
+        coef_superficie
+    )
+    values(
+        :old.rol_cnp,
+        :old.tipo_linea,
+        :old.linea,
+        sysdate,
+        :old.cod_comuna_cnp,
+        :old.manzana_cnp,
+        :old.predio_cnp,
+        :old.superficie,
+        :old.cantidad_pisos,
+        :old.destino,
+        :old.ano_construccion,
+        :old.clase_construccion,
+        :old.calidad_construccion,
+        :old.sector,
+        :old.clase_suelo,
+        :old.area_homogenea,
+        :old.frente,
+        :old.fondo_calc,
+        :old.fondo_ext,
+        :old.cuoc_frente_fondo,
+        :old.cod_coef_caso_excepcional,
+        :old.cod_exencion,
+        :old.coef_comuna,
+        :old.coef_condicion,
+        :old.coef_corrector_comercial,
+        :old.coef_depreciacion,
+        :old.coef_guia_comercial,
+        :old.coef_otros,
+        :old.coef_rebaja_camino,
+        :old.coef_altura,
+        :old.coef_area_homogenea,
+        :old.coef_corrector_terreno,
+        :old.coef_caso_excepcional,
+        :old.coef_frente_fondo,
+        :old.coef_guia_terreno,
+        :old.coef_superficie
+    );
+
+    :new.fecha_modificacion := sysdate;
+end;
+/
