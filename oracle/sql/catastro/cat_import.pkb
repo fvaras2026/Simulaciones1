@@ -79,5 +79,78 @@ begin
        and p0.rol is null;
 end import_predios;
 
+procedure import_lineas is
+begin
+    insert into avl_catastro.linea(
+           rol_cnp,
+           tipo_linea,
+           linea,
+           fecha_creacion,
+           superficie,
+           cantidad_pisos,
+           destino,
+           ano_construccion,
+           clase_construccion,
+           calidad_construccion,
+           sector,
+           clase_suelo,
+           area_homogenea,
+           frente,
+           fondo_ext,
+           cod_coef_caso_excepcional,
+           cod_exencion,
+           coef_corrector_comercial,
+           coef_depreciacion,
+           coef_guia_comercial,
+           coef_otros,
+           coef_altura,
+           coef_corrector_terreno,
+           coef_caso_excepcional,
+           coef_frente_fondo,
+           coef_guia_terreno,
+           coef_superficie,
+           -- cod_condicion,
+           avaluo)
+    select l.rol,    -- TODO: dato CNP, pasar por conversion
+           l.lp_tipo_linea,
+           l.lp_numero,
+           sysdate,  -- TODO: si se trae desde DW, deberia venir con fecha de creacion
+           coalesce(case when l.lp_tipo_linea = 'C' then l.lp_superficie_volumen else l.lp_superficie end, 0),
+           l.lp_numero_pisos,
+           l.lp_dest_codigo,
+           l.lp_agno_construccion,
+           l.lp_clco_codigo,
+           l.lp_caco_codigo,
+           l.lp_seco_codigo,
+           l.lp_clss_codigo,
+           l.lp_zdcs_codigo,
+           l.lp_frente,
+           l.lp_fondo,
+           l.lp_aj_cexcep_cod,
+           l.lp_tiex_codigo,
+           l.lp_coef_corrector_com,
+           l.lp_coef_edad_construccion,
+           l.lp_coef_guia_com,
+           case when l.lp_tipo_linea = 'C' and l.lp_otro_coef = 0 then 1 else l.lp_otro_coef end,
+           l.lp_aj_altura,
+           l.lp_coef_corrector_terr,
+           case when l.lp_aj_cexcep_fac = 0 then null else l.lp_aj_cexcep_fac end,
+           l.lp_aj_frefondo,
+           l.lp_coef_guia,
+           l.lp_aj_superf,
+           -- l.lp_coes_codigo,
+           l.lp_avaluo_total
+      from avl_stage.linea l
+      join avl_catastro.predio p
+            on p.rol_cnp = l.rol
+      left join avl_stage.linea l0
+            on l0.rol = l.rol
+           and l0.lp_tipo_linea = l.lp_tipo_linea
+           and l0.lp_numero = l.lp_numero
+           and (l0.peac_eacs_codigo > l.peac_eacs_codigo or 
+                (l0.peac_eacs_codigo = l.peac_eacs_codigo and l0.fecha_registro > l.fecha_registro))
+     where l0.rol is null;
+end import_lineas;
+
 end cat_import;
 /
