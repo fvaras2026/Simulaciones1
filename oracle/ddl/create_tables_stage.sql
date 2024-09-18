@@ -39,7 +39,7 @@ create table avl_stage.predio (
     peac_avaluo_redondeo number(20),
     peac_tiex_codigo1 varchar2(5),
     peac_agno_term_exencion1 number(4,0),
-    peac_tiex_codigo2 varchar(5),
+    peac_tiex_codigo2 varchar2(5),
     peac_agno_term_exencion2 number(4),
     peac_peri_agno_vig_desde number(4),
     peac_peri_semestre_vig_desde number(1),
@@ -186,93 +186,99 @@ create table avl_stage.linea (
     constraint lins_pk primary key (peac_eacs_codigo, pnb_comuna_cnp, pnb_manzana_cnp, pnb_predio_cnp, lp_tipo_linea, lp_numero)
 );
 
+grant select on avl_stage.linea to avl_catastro;
+
 create index avl_stage.idx_lins_cmn on avl_stage.linea(comuna);
 create index avl_stage.idx_lins_rol on avl_stage.linea(rol);
 
--- AQUI VOY ...
-
 create table avl_stage.bien_comun (
-    eac varchar(10),
-    cmn_cnp varchar(5),
-    comuna varchar(5) as (lpad(cmn_cnp, 5, '0')),
-    mnz_cnp varchar(5),
-    manzana varchar(5) as (lpad(mnz_cnp, 5, '0')),
-    prd_cnp varchar(5),
-    predio varchar(5) as (lpad(prd_cnp, 5, '0')),
-    rol varchar(15) as (concat(comuna, manzana, predio)),
-    cmn_bc_cnp varchar(5),
-    comuna_bc varchar(5) as (lpad(cmn_bc_cnp, 5, '0')),
-    mnz_bc_cnp varchar(5),
-    manzana_bc varchar(5) as (lpad(mnz_bc_cnp, 5, '0')),
-    prd_bc_cnp varchar(5),
-    predio_bc varchar(5) as (lpad(prd_bc_cnp, 5, '0')),
-    rol_bc varchar(15) as (concat(comuna_bc, manzana_bc, predio_bc)),
-    factor_prorrateo decimal(8,6),
-    pos varchar(1),
-    fecha_carga_dw datetime,
-    periodo mediumint
+    peac_eacs_codigo varchar2(10),
+    peac_pren_comuna_cnp varchar2(5),
+    comuna as (lpad(peac_pren_comuna_cnp, 5, '0')),
+    peac_pren_manzana_cnp varchar2(5),
+    manzana as (lpad(peac_pren_manzana_cnp, 5, '0')),
+    peac_pren_predio_cnp varchar2(5),
+    predio as (lpad(peac_pren_predio_cnp, 5, '0')),
+    rol as (lpad(peac_pren_comuna_cnp, 5, '0') || 
+            lpad(peac_pren_manzana_cnp, 5, '0') || 
+            lpad(peac_pren_predio_cnp, 5, '0')),
+    peac_pren_comuna_cnp_bc varchar2(5),
+    comuna_bc as (lpad(peac_pren_comuna_cnp_bc, 5, '0')),
+    peac_pren_manzana_cnp_bc varchar2(5),
+    manzana_bc as (lpad(peac_pren_manzana_cnp_bc, 5, '0')),
+    peac_pren_predio_cnp_bc varchar2(5),
+    predio_bc as (lpad(peac_pren_predio_cnp_bc, 5, '0')),
+    rol_bc as (lpad(peac_pren_comuna_cnp_bc, 5, '0') || 
+               lpad(peac_pren_manzana_cnp_bc, 5, '0') || 
+               lpad(peac_pren_predio_cnp_bc, 5, '0')),
+    pb_coef_prorrateo number(8,6),
+    pb_posicion varchar2(1),
+    pb_fecha_carga_dw varchar2(50),
+    peri_agno_mes number(6)
 );
 
+-- AQUI VOY ...
+
 create table av30_stage.giro (
-    comuna_actual varchar(5),
-    manzana_actual varchar(5),
-    predio_actual varchar(5),
-    neta_sem decimal(20,0),
-    adicional_sem decimal(20,0),
-    sobretasa_sem decimal(20,0),
-    sobret_0275_sem decimal(20,0),
-    aseo_sem decimal(20,0),
-    comuna varchar(5) as (lpad(comuna_actual, 5, '0')),
-    manzana varchar(5) as (lpad(manzana_actual, 5, '0')),
-    predio varchar(5) as (lpad(predio_actual, 5, '0')),
-    rol varchar(15) as (concat(comuna, manzana, predio))
+    comuna_actual varchar2(5),
+    manzana_actual varchar2(5),
+    predio_actual varchar2(5),
+    neta_sem number(20,0),
+    adicional_sem number(20,0),
+    sobretasa_sem number(20,0),
+    sobret_0275_sem number(20,0),
+    aseo_sem number(20,0),
+    comuna varchar2(5) as (lpad(comuna_actual, 5, '0')),
+    manzana varchar2(5) as (lpad(manzana_actual, 5, '0')),
+    predio varchar2(5) as (lpad(predio_actual, 5, '0')),
+    rol varchar2(15) as (concat(comuna, manzana, predio))
 );
 
 alter table av30_stage.giro add index idx_stggir_cmn(comuna);
 alter table av30_stage.giro add index idx_stggir_rol(rol);
 
 create table av30_stage.predio_ext (
-    pnb_comuna_cnp varchar(5),
-    pnb_manzana_cnp varchar(5),
-    pnb_predio_cnp varchar(5),
-    pnb_ind_existencia varchar(1),
-    pnb_agno_vigencia decimal(4,0),
-    pnb_sem_vigencia decimal(1,0),
-    pnb_fojas_cbr varchar(10),
-    pnb_numero_cbr decimal(10,0),
-    pnb_agno_cbr decimal(4,0),
-    pnb_fecha_cbr varchar(10),
-    pnb_comu_codigo_postal varchar(10),
-    pnb_cod_postal_postal varchar(10),
-    pnb_cod_postal_predial varchar(10),
-    pnb_direccion_postal varchar(100),
-    pnb_direccion_predial varchar(100),
-    pnb_pob_villa_predial varchar(100),
-    pnb_cont_rut varchar(10),
-    pnb_cont_dv varchar(1),
-    pnb_prop_rut varchar(10),
-    pnb_prop_dv_rut varchar(1),
-    pnb_prop_nombre varchar(100),
-    pnb_comuna_cnp_matriz varchar(5),
-    pnb_manzana_cnp_matriz varchar(5),
-    pnb_predio_cnp_matriz varchar(5),
-    pnb_comuna_actual varchar(5),
-    pnb_manzana_actual varchar(5),
-    pnb_predio_actual varchar(5),
-    pnb_ultimo_eac_aplicado varchar(5),
-    pnb_pago_contribucion varchar(5),
-    pnb_perm_edif_num varchar(10),
-    pnb_perm_edif_fecha varchar(10),
-    pnb_recep_num varchar(10),
-    pnb_recep_fecha varchar(10),
-    pnb_decre_term_num varchar(10),
-    pnb_decre_term_fecha varchar(10),
-    peri_agno_mes decimal(6,0),
-    pnb_fecha_carga_dw varchar(30),
-    comuna varchar(5) as (lpad(pnb_comuna_cnp, 5, '0')),
-    manzana varchar(5) as (lpad(pnb_manzana_cnp, 5, '0')),
-    predio varchar(5) as (lpad(pnb_predio_cnp, 5, '0')),
-    rol varchar(15) as (concat(comuna, manzana, predio)),
+    pnb_comuna_cnp varchar2(5),
+    pnb_manzana_cnp varchar2(5),
+    pnb_predio_cnp varchar2(5),
+    pnb_ind_existencia varchar2(1),
+    pnb_agno_vigencia number(4,0),
+    pnb_sem_vigencia number(1,0),
+    pnb_fojas_cbr varchar2(10),
+    pnb_numero_cbr number(10,0),
+    pnb_agno_cbr number(4,0),
+    pnb_fecha_cbr varchar2(10),
+    pnb_comu_codigo_postal varchar2(10),
+    pnb_cod_postal_postal varchar2(10),
+    pnb_cod_postal_predial varchar2(10),
+    pnb_direccion_postal varchar2(100),
+    pnb_direccion_predial varchar2(100),
+    pnb_pob_villa_predial varchar2(100),
+    pnb_cont_rut varchar2(10),
+    pnb_cont_dv varchar2(1),
+    pnb_prop_rut varchar2(10),
+    pnb_prop_dv_rut varchar2(1),
+    pnb_prop_nombre varchar2(100),
+    pnb_comuna_cnp_matriz varchar2(5),
+    pnb_manzana_cnp_matriz varchar2(5),
+    pnb_predio_cnp_matriz varchar2(5),
+    pnb_comuna_actual varchar2(5),
+    pnb_manzana_actual varchar2(5),
+    pnb_predio_actual varchar2(5),
+    pnb_ultimo_eac_aplicado varchar2(5),
+    pnb_pago_contribucion varchar2(5),
+    pnb_perm_edif_num varchar2(10),
+    pnb_perm_edif_fecha varchar2(10),
+    pnb_recep_num varchar2(10),
+    pnb_recep_fecha varchar2(10),
+    pnb_decre_term_num varchar2(10),
+    pnb_decre_term_fecha varchar2(10),
+    peri_agno_mes number(6,0),
+    pnb_fecha_carga_dw varchar2(30),
+    comuna varchar2(5) as (lpad(pnb_comuna_cnp, 5, '0')),
+    manzana varchar2(5) as (lpad(pnb_manzana_cnp, 5, '0')),
+    predio varchar2(5) as (lpad(pnb_predio_cnp, 5, '0')),
+    rol varchar2(15) as (concat(comuna, manzana, predio)),
     primary key(pnb_comuna_cnp, pnb_manzana_cnp, pnb_predio_cnp)
 );
 
@@ -280,21 +286,21 @@ alter table av30_stage.predio_ext add index idx_stgprx_rol(rol);
 
 ----
 create table av30_stage.datos_terreno_predio (
-    rol varchar(15) not null,
-    cod_ah varchar(6),
-    cod_excepcion varchar(5),
-    factor_excepcion decimal(4,2),
-    factor_guia_terreno decimal(4,2),
+    rol varchar2(15) not null,
+    cod_ah varchar2(6),
+    cod_excepcion varchar2(5),
+    factor_excepcion number(4,2),
+    factor_guia_terreno number(4,2),
     primary key (rol)
 );
 
 create table av30_stage.valor_suelo (
-    vers varchar(2) not null, 
-    cod_comuna varchar(5) not null,
-    sector varchar(3) not null,
-    clase varchar(5) not null,
-    valor1 decimal(15,4) not null,
-    valor2 decimal(15,4),
-    valor3 decimal(15,4),
+    vers varchar2(2) not null, 
+    cod_comuna varchar2(5) not null,
+    sector varchar2(3) not null,
+    clase varchar2(5) not null,
+    valor1 number(15,4) not null,
+    valor2 number(15,4),
+    valor3 number(15,4),
     primary key (vers, cod_comuna, sector, clase)
 );

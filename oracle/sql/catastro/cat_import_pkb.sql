@@ -4,11 +4,14 @@ procedure import_predios is
 begin
     insert into avl_catastro.predio(
            rol_cnp,
+           fecha_insercion,
            fecha_creacion,
            eac,
+           eac_base,
            cod_comuna_actual,
            manzana_actual,
            predio_actual,
+           rol_cnp_padre,
            tipo,
            tipo_camino,
            distancia_a_camino,
@@ -34,14 +37,17 @@ begin
            inicio_periodo_sobretasa,
            fin_periodo_sobretasa) 
     select p.rol,    -- TODO: dato CNP, pasar por conversion
+           sysdate,
            sysdate,  -- TODO: si se trae desde DW, deberia venir con fecha de creacion
            to_number(p.peac_eacs_codigo),
+           to_number(p.peac_eacs_codigo), -- TODO: revisar
            p.comuna, -- TODO: dato actual!
            p.manzana,
            p.predio,
+           p.rol_padre,
            case when p.peac_ind_copropiedad = 'B' then 'BC' -- revisar!
                 when p.peac_ind_padre_hijo  = 'P' then 'PA' -- revisar!
-                when p.peac_ind_padre_hijo  = 'H' then 'HI' -- revisar!
+                when p.peac_ind_padre_hijo  = 'H' and p.rol_padre is not null then 'HI' -- revisar!
                 else 'IN' 
            end,
            p.peac_tica_codigo,
@@ -75,8 +81,7 @@ begin
             on p0.rol = p.rol
            and (p0.peac_eacs_codigo > p.peac_eacs_codigo or 
                 (p0.peac_eacs_codigo = p.peac_eacs_codigo and p0.fecha_registro > p.fecha_registro))
-     where p.rol_padre is null
-       and p0.rol is null;
+     where p0.rol is null;
 end import_predios;
 
 procedure import_lineas is
@@ -85,6 +90,7 @@ begin
            rol_cnp,
            tipo_linea,
            linea,
+           fecha_insercion,
            fecha_creacion,
            superficie,
            cantidad_pisos,
@@ -114,6 +120,7 @@ begin
     select l.rol,    -- TODO: dato CNP, pasar por conversion
            l.lp_tipo_linea,
            l.lp_numero,
+           sysdate,
            sysdate,  -- TODO: si se trae desde DW, deberia venir con fecha de creacion
            coalesce(case when l.lp_tipo_linea = 'C' then l.lp_superficie_volumen else l.lp_superficie end, 0),
            l.lp_numero_pisos,
@@ -151,6 +158,35 @@ begin
                 (l0.peac_eacs_codigo = l.peac_eacs_codigo and l0.fecha_registro > l.fecha_registro))
      where l0.rol is null;
 end import_lineas;
+
+procedure import_bienes_comunes is
+begin
+    insert into avl_catastro.bien_comun(
+           rol_predio,
+           rol_bien_comun,
+           fecha_insercion,
+           fecha_creacion,
+           coef_prorrateo
+           )
+    select p.rol_cnp,
+           bc.rol_bc,
+           sysdate,
+           sysdate,  -- TODO: si se trae desde DW, deberia venir con fecha de creacion
+           bc.pb_coef_prorrateo
+      from avl_catastro.predio p
+      join avl_stage.bien_comun bc
+            on bc.rol = p.rol_cnp
+           and bc.peac_eacs_codigo = p.eac_base
+      left join avl_stage.bien_comun bc0
+            on bc0.rol = bc.rol
+           and bc0.rol_bc = bc.rol_bc 
+           and (bc0.peac_eacs_codigo > bc.peac_eacs_codigo or 
+                (bc0.peac_eacs_codigo = bc.peac_eacs_codigo and 
+                 bc0.pb_fecha_carga_dw > bc.pb_fecha_carga_dw))
+               -- OJO: duplicated!  
+               -- ojo, fecha_carga_dw debe llevarse a date, por ahora no importa
+     where bc0.rol is null;
+end import_bienes_comunes;
 
 end cat_import;
 /
