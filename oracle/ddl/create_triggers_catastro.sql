@@ -215,3 +215,53 @@ begin
     :new.fecha_modificacion := sysdate;
 end;
 /
+
+create or replace trigger avl_catastro.trg_update_cuota_base before update on avl_catastro.cuota_base
+for each row
+begin
+    insert into avl_catastro.cuota_base_historia(
+        rol_cnp,
+        fecha_historia,
+        cuota_comparacion,
+        cuota_base,
+        cuota_sin_alza_gradual
+    )
+    values(
+        :old.rol_cnp,
+        sysdate,
+        :old.cuota_comparacion,
+        :old.cuota_base,
+        :old.cuota_sin_alza_gradual
+    );
+
+    :new.fecha_modificacion := sysdate;
+end;
+/
+
+create or replace trigger avl_catastro.trg_update_cuota_semestral before update on avl_catastro.cuota_semestral
+for each row
+begin
+    insert into avl_catastro.cuota_semestral_historia(
+        rol_cnp,
+        numero_cuota,
+        fecha_historia,
+        concepto_giro,
+        monto_neto,
+        monto_adicional,
+        monto_sobretasa,
+        monto_total
+    )
+    values(
+        :old.rol_cnp,
+        :old.numero_cuota,
+        sysdate,
+        :old.concepto_giro,
+        :old.monto_neto,
+        :old.monto_adicional,
+        :old.monto_sobretasa,
+        :old.monto_total
+    );
+
+    :new.fecha_modificacion := sysdate;
+end;
+/
