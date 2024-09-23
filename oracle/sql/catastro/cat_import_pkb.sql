@@ -188,5 +188,38 @@ begin
      where bc0.rol is null;
 end import_bienes_comunes;
 
+procedure import_exenciones is
+begin
+    insert into avl_catastro.predio_exencion(
+           rol_cnp,
+           cod_exencion,
+           ano_exencion,
+           fecha_insercion,
+           fecha_creacion
+    )
+    select p.rol,
+           lpad(p.peac_tiex_codigo1, 3, '0'),
+           p.peac_agno_term_exencion1,
+           sysdate,
+           sysdate   -- TODO: si se trae desde DW, deberia venir con fecha de creacion
+      from avl_stage.predio p
+     where p.peac_tiex_codigo1 <> '';
+
+    insert into avl_catastro.predio_exencion(
+           rol_cnp,
+           cod_exencion,
+           ano_exencion,
+           fecha_insercion,
+           fecha_creacion
+    )
+    select p.rol,
+           lpad(p.peac_tiex_codigo2, 3, '0'),
+           p.peac_agno_term_exencion2,
+           sysdate,
+           sysdate   -- TODO: si se trae desde DW, deberia venir con fecha de creacion
+      from avl_stage.predio p
+     where p.peac_tiex_codigo2 <> '';
+end import_exenciones;
+
 end cat_import;
 /

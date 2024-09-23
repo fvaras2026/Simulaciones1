@@ -174,7 +174,6 @@ create table avl_catastro.predio_exencion (
     fecha_insercion date default sysdate not null,
     fecha_creacion date default sysdate not null,
     fecha_modificacion date,
-    factor_exencion number(10,6),
     constraint prex_pk primary key (rol_cnp, cod_exencion, ano_exencion),
     constraint prex_pred_fk foreign key (rol_cnp) references avl_catastro.predio(rol_cnp)
 );
@@ -330,7 +329,6 @@ create table avl_catastro.predio_exencion_historia (
     cod_exencion varchar2(5),
     ano_exencion number(4),
     fecha_historia date not null,
-    factor_exencion number(10,6),
     constraint pexh_pk primary key (rol_cnp, cod_exencion, ano_exencion, fecha_historia),
     constraint pexh_pred_fk foreign key (rol_cnp) references avl_catastro.predio(rol_cnp)
 );
