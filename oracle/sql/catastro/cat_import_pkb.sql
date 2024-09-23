@@ -2,6 +2,7 @@ create or replace package body avl_catastro.cat_import as
 
 procedure import_predios is
 begin
+    -- predios
     insert into avl_catastro.predio(
            rol_cnp,
            fecha_insercion,
@@ -82,6 +83,38 @@ begin
            and (p0.peac_eacs_codigo > p.peac_eacs_codigo or 
                 (p0.peac_eacs_codigo = p.peac_eacs_codigo and p0.fecha_registro > p.fecha_registro))
      where p0.rol is null;
+
+    -- exencion 1
+    insert into avl_catastro.predio_exencion(
+           rol_cnp,
+           cod_exencion,
+           ano_exencion,
+           fecha_insercion,
+           fecha_creacion
+    )
+    select p.rol,
+           lpad(p.peac_tiex_codigo1, 3, '0'),
+           p.peac_agno_term_exencion1,
+           sysdate,
+           sysdate   -- TODO: si se trae desde DW, deberia venir con fecha de creacion
+      from avl_stage.predio p
+     where p.peac_tiex_codigo1 <> '';
+
+    -- exencion 2
+    insert into avl_catastro.predio_exencion(
+           rol_cnp,
+           cod_exencion,
+           ano_exencion,
+           fecha_insercion,
+           fecha_creacion
+    )
+    select p.rol,
+           lpad(p.peac_tiex_codigo2, 3, '0'),
+           p.peac_agno_term_exencion2,
+           sysdate,
+           sysdate   -- TODO: si se trae desde DW, deberia venir con fecha de creacion
+      from avl_stage.predio p
+     where p.peac_tiex_codigo2 <> '';
 end import_predios;
 
 procedure import_lineas is
@@ -188,38 +221,29 @@ begin
      where bc0.rol is null;
 end import_bienes_comunes;
 
-procedure import_exenciones is
+procedure import_giro is
 begin
-    insert into avl_catastro.predio_exencion(
+    insert into avl_catastro.cuota_semestral (
            rol_cnp,
-           cod_exencion,
-           ano_exencion,
+           numero_cuota,
            fecha_insercion,
-           fecha_creacion
-    )
-    select p.rol,
-           lpad(p.peac_tiex_codigo1, 3, '0'),
-           p.peac_agno_term_exencion1,
+           fecha_creacion,
+           monto_neto,
+           monto_adicional,
+           monto_sobretasa,
+           monto_total)
+    select g.rol,
+           1,
            sysdate,
-           sysdate   -- TODO: si se trae desde DW, deberia venir con fecha de creacion
-      from avl_stage.predio p
-     where p.peac_tiex_codigo1 <> '';
-
-    insert into avl_catastro.predio_exencion(
-           rol_cnp,
-           cod_exencion,
-           ano_exencion,
-           fecha_insercion,
-           fecha_creacion
-    )
-    select p.rol,
-           lpad(p.peac_tiex_codigo2, 3, '0'),
-           p.peac_agno_term_exencion2,
-           sysdate,
-           sysdate   -- TODO: si se trae desde DW, deberia venir con fecha de creacion
-      from avl_stage.predio p
-     where p.peac_tiex_codigo2 <> '';
-end import_exenciones;
+           sysdate,  -- TODO: si se trae desde DW, deberia venir con fecha de creacion
+           g.neta_sem,
+           g.adicional_sem,
+           g.sobretasa_sem,
+           coalesce(g.neta_sem, 0) + coalesce(g.sobretasa_sem, 0) + coalesce(g.adicional_sem, 0)
+      from avl_stage.giro g
+      join avl_catastro.predio p 
+            on p.rol_cnp = g.rol;
+end import_giro;
 
 end cat_import;
 /

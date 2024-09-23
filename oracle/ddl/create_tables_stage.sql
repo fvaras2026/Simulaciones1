@@ -217,25 +217,31 @@ create table avl_stage.bien_comun (
     peri_agno_mes number(6)
 );
 
--- AQUI VOY ...
+grant select on avl_stage.bien_comun to avl_catastro;
 
-create table av30_stage.giro (
+create table avl_stage.giro (
     comuna_actual varchar2(5),
     manzana_actual varchar2(5),
     predio_actual varchar2(5),
-    neta_sem number(20,0),
-    adicional_sem number(20,0),
-    sobretasa_sem number(20,0),
-    sobret_0275_sem number(20,0),
-    aseo_sem number(20,0),
-    comuna varchar2(5) as (lpad(comuna_actual, 5, '0')),
-    manzana varchar2(5) as (lpad(manzana_actual, 5, '0')),
-    predio varchar2(5) as (lpad(predio_actual, 5, '0')),
-    rol varchar2(15) as (concat(comuna, manzana, predio))
+    neta_sem number(20),
+    adicional_sem number(20),
+    sobretasa_sem number(20),
+    sobret_0275_sem number(20),
+    aseo_sem number(20),
+    comuna as (lpad(comuna_actual, 5, '0')),
+    manzana as (lpad(manzana_actual, 5, '0')),
+    predio as (lpad(predio_actual, 5, '0')),
+    rol as (lpad(comuna_actual, 5, '0') || 
+            lpad(manzana_actual, 5, '0') || 
+            lpad(predio_actual, 5, '0'))
 );
 
-alter table av30_stage.giro add index idx_stggir_cmn(comuna);
-alter table av30_stage.giro add index idx_stggir_rol(rol);
+grant select on avl_stage.giro to avl_catastro;
+
+create index avl_stage.idx_giro_cmn on avl_stage.giro(comuna);
+create index avl_stage.idx_giro_rol on avl_stage.giro(rol);
+
+-- AQUI VOY ...
 
 create table av30_stage.predio_ext (
     pnb_comuna_cnp varchar2(5),

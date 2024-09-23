@@ -199,9 +199,9 @@ create table avl_catastro.cuota_semestral (
     fecha_creacion date default sysdate not null,
     fecha_modificacion date,
     concepto_giro varchar2(1),
-    cuota_neta number(20),
-    cuota_adicional number(20),
-    sobretasa number(20),
+    monto_neto number(20),
+    monto_adicional number(20),
+    monto_sobretasa number(20),
     monto_total number(20),
     constraint csem_pk primary key (rol_cnp, numero_cuota),
     constraint csem_pred_fk foreign key (rol_cnp) references avl_catastro.predio(rol_cnp)
