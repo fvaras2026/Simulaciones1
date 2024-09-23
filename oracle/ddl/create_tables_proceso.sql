@@ -35,6 +35,18 @@ create table avl_proceso.proceso (
 
 create index avl_proceso.idx_proc_ravl on avl_proceso.proceso(id_reavaluo);
 
+create table avl_proceso.proceso_historia (
+    id_proceso number not null,
+    fecha date default sysdate not null,
+    usuario varchar2(20) not null,
+    estado_anterior varchar2(20) not null,
+    estado_nuevo varchar2(20) not null,
+    descripcion varchar2(100),
+    constraint prhi_pk primary key (id_proceso, fecha),
+    constraint prhi_proc_fk foreign key (id_proceso) references avl_proceso.proceso(id)
+);
+
+
 create table avl_proceso.predio (
     id_proceso number not null,
     rol_cnp varchar2(15) not null,
@@ -108,6 +120,20 @@ create index avl_proceso.idx_pprd_tipc on avl_proceso.predio(tipo, cod_comuna_cn
 -- necesario para queries que van a eac_base, para obtener el IPC (por ej, calcula_cuota_base)
 create index avl_proceso.idx_pprd_eacb on avl_proceso.predio(eac_base);
 
+create table avl_proceso.predio_exencion (
+    id_proceso number not null,
+    rol_cnp varchar2(15) not null, 
+    cod_exencion varchar2(5) not null,
+    ano_exencion number(4) not null,
+    factor_exencion decimal(10,6) not null,
+    fecha_insercion date default sysdate not null,
+    fecha_creacion date default sysdate not null,
+    fecha_modificacion date,
+    constraint pprx_pk primary key (id_proceso, rol_cnp, cod_exencion, ano_exencion),
+    constraint pprx_pprd_fk foreign key (id_proceso, rol_cnp) references avl_proceso.predio(id_proceso, rol_cnp)
+);
+
+create index avl_proceso.idx_pprx_pprd on avl_proceso.predio_exencion(id_proceso, rol_cnp);
 
 -- AQUI VOY ...
 
