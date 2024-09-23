@@ -92,6 +92,26 @@ begin
 end;
 /
 
+create or replace trigger avl_catastro.trg_update_predio_exencion before update on avl_catastro.predio_exencion
+for each row
+begin
+    insert into avl_catastro.predio_exencion_historia(
+        rol_cnp,
+        cod_exencion,
+        ano_exencion,
+        fecha_historia
+    )
+    values(
+        :old.rol_cnp,
+        :old.cod_exencion,
+        :old.ano_exencion,
+        sysdate
+    );
+
+    :new.fecha_modificacion := sysdate;
+end;
+/
+
 create or replace trigger avl_catastro.trg_update_linea before update on avl_catastro.linea
 for each row
 begin
@@ -170,6 +190,26 @@ begin
         :old.coef_frente_fondo,
         :old.coef_guia_terreno,
         :old.coef_superficie
+    );
+
+    :new.fecha_modificacion := sysdate;
+end;
+/
+
+create or replace trigger avl_catastro.trg_update_bien_comun before update on avl_catastro.bien_comun
+for each row
+begin
+    insert into avl_catastro.bien_comun_historia(
+        rol_predio,
+        rol_bien_comun,
+        fecha_historia,
+        coef_prorrateo
+    )
+    values(
+        :old.rol_predio,
+        :old.rol_bien_comun,
+        sysdate,
+        :old.coef_prorrateo
     );
 
     :new.fecha_modificacion := sysdate;
