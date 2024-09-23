@@ -56,3 +56,5 @@ create table avl_eac.reavaluo (
     constraint ravl_eac_fk foreign key (eac) references avl_eac.eac(eac),
     constraint ravl_srie_fk foreign key (cod_serie) references avl_eac.serie(codigo)
 );
+
+grant references on avl_eac.reavaluo to avl_proceso;

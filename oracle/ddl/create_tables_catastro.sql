@@ -54,7 +54,8 @@ create table avl_catastro.predio (
     fin_periodo_sobretasa number(5),
     eliminado number(1) check(eliminado in (0,1)),
     fecha_eliminacion date,
-    constraint pred_pk primary key (rol_cnp)
+    constraint pred_pk primary key (rol_cnp),
+    constraint pred_pred_fk foreign key (rol_cnp_padre) references avl_catastro.predio(rol_cnp)
 );
 
 alter table avl_catastro.predio add cod_comuna_cnp as (substr(rol_cnp, 1, 5));
@@ -81,6 +82,8 @@ create index avl_catastro.idx_pred_tipc on avl_catastro.predio(tipo, cod_comuna_
 
 -- necesario para queries que van a eac_base, para obtener el IPC (por ej, calcula_cuota_base)
 create index avl_catastro.idx_pred_eacb on avl_catastro.predio(eac_base);
+
+grant references on avl_catastro.predio to avl_proceso;
 
 create table avl_catastro.predio_exencion (
     rol_cnp varchar2(15) not null, 
