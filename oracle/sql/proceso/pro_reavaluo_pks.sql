@@ -1,0 +1,4 @@
+create or replace package avl_proceso.pro_reavaluo as
+    procedure insert_proceso(p_ano integer, p_cod_serie varchar2);
+end pro_reavaluo;
+/

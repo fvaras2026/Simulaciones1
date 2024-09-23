@@ -46,7 +46,7 @@ create table avl_eac.uso_coeficiente (
 create sequence avl_eac.seq_reavaluo;
 
 create table avl_eac.reavaluo (
-    id number default avl_eac.seq_reavaluo.nextval not null,
+    id integer default avl_eac.seq_reavaluo.nextval not null,
     eac number(4) not null,
     cod_serie varchar2(5) not null,
     descripcion varchar2(100),

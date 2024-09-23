@@ -15,16 +15,16 @@ drop table if exists avl_proceso.tipo_serie cascade;
 create sequence avl_proceso.seq_proceso;
 
 create table avl_proceso.proceso (
-    id number default avl_proceso.seq_proceso.nextval not null,
+    id integer default avl_proceso.seq_proceso.nextval not null,
     tipo varchar2(20) not null, -- simulacion, test, resultado_esperado, ...
-    id_reavaluo number not null,
+    id_reavaluo integer not null,
     rol_cnp varchar2(15), -- rol al que corresponde el proceso si es individual
-    fecha_proceso date not null,
-    id_resultado_esperado number,
+    fecha_proceso date default trunc(sysdate) not null,
+    id_resultado_esperado integer,
     tasador varchar2(20),
-    estado varchar2(20) not null,
-    es_final number(1) not null,
-    descripcion varchar2(100) not null,
+    estado varchar2(20) default 'creado' not null,
+    es_final number(1) default 0 not null,
+    descripcion varchar2(100),
     eliminado number(1,0),
     fecha_insercion date default sysdate not null,
     constraint proc_pk primary key (id),
@@ -36,7 +36,7 @@ create table avl_proceso.proceso (
 create index avl_proceso.idx_proc_ravl on avl_proceso.proceso(id_reavaluo);
 
 create table avl_proceso.proceso_historia (
-    id_proceso number not null,
+    id_proceso integer not null,
     fecha date default sysdate not null,
     usuario varchar2(20) not null,
     estado_anterior varchar2(20) not null,
@@ -46,9 +46,8 @@ create table avl_proceso.proceso_historia (
     constraint prhi_proc_fk foreign key (id_proceso) references avl_proceso.proceso(id)
 );
 
-
 create table avl_proceso.predio (
-    id_proceso number not null,
+    id_proceso integer not null,
     rol_cnp varchar2(15) not null,
     fecha_insercion date default sysdate not null,
     eac number(4) not null,
@@ -65,7 +64,7 @@ create table avl_proceso.predio (
     tiene_bien_comun number(1) check(tiene_bien_comun in (0,1)),
     cod_destino varchar2(5) not null,
     cod_ubicacion varchar2(5) check (cod_ubicacion is null or cod_ubicacion in ('E','R','U')),
-    id_calculo number,
+    id_calculo integer,
     superficie number(12,2) not null,
     superficie_terreno number(12,2), -- suma de superficie de lineas de terreno, deberia coincidir con superficie
     superficie_construccion number(12,2), -- suma de superficie de lineas de construccion
@@ -121,7 +120,7 @@ create index avl_proceso.idx_pprd_tipc on avl_proceso.predio(tipo, cod_comuna_cn
 create index avl_proceso.idx_pprd_eacb on avl_proceso.predio(eac_base);
 
 create table avl_proceso.predio_exencion (
-    id_proceso number not null,
+    id_proceso integer not null,
     rol_cnp varchar2(15) not null, 
     cod_exencion varchar2(5) not null,
     ano_exencion number(4) not null,
