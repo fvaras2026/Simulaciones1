@@ -1,5 +1,14 @@
 create or replace package body avl_proceso.pro_reavaluo as
 
+procedure crea_proceso_reavaluo(
+    p_ano integer,
+    p_cod_serie varchar2
+) is
+begin
+    insert_proceso(p_ano, p_cod_serie);
+    insert_predios(p_ano, p_cod_serie);
+end crea_proceso_reavaluo;
+
 procedure insert_proceso(
     p_ano integer,
     p_cod_serie varchar2
@@ -10,7 +19,7 @@ begin
       from avl_eac.reavaluo r
      where r.ano = p_ano
        and r.cod_serie = p_cod_serie;
-end;
+end insert_proceso;
 
 procedure insert_predios(
     p_ano integer,
@@ -124,7 +133,7 @@ begin
            and r.cod_serie = p_cod_serie
       join avl_proceso.proceso s
             on s.id_reavaluo = r.id;
-end;
+end insert_predios;
 
 end pro_reavaluo;
 /
