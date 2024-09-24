@@ -127,6 +127,13 @@ before delete on av30_proceso.factor_avaluo_global
 
 -- tabla proceso
 
+create trigger av30_proceso.before_proceso_insert before insert on av30_proceso.proceso
+    for each row
+    begin
+        set new.descripcion = replace(new.descripcion, '{sim}', truncate(new.simulacion, 0));
+    end;
+//
+
 create trigger av30_proceso.before_proceso_update before update on av30_proceso.proceso
     for each row
     begin
