@@ -34,7 +34,7 @@ class Simulacion(tk.Frame):
         self._exencion_plenos_derechos = tk.IntVar(    value=param_simulacion['exencion_plenos_derechos'])
         self._tasa                     = tk.DoubleVar( value=param_simulacion['tasa'])
         self._cuota_base_minima        = tk.IntVar(    value=param_simulacion['cuota_base_minima'])
-        self._descripcion_simulacion   = tk.StringVar( value='SNE 2025')
+        self._descripcion_simulacion   = tk.StringVar( value='SNE 2025, sim {sim}')
 
         self._param_row = 0
 
@@ -102,7 +102,7 @@ class Simulacion(tk.Frame):
         cuota_base_minima        = self._cuota_base_minima.get()
         descripcion              = self._descripcion_simulacion.get()
         if (not descripcion) or not descripcion.strip():
-            descripcion = 'SNE 2025'
+            descripcion = 'SNE 2025, sim {sim}'
 
         param_ultima_simulacion = dao_simulacion.get_param_simulacion(cursor, reav_config.eac)
         p_nombre_param = param_ultima_simulacion['nombre']
