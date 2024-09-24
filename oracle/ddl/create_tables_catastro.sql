@@ -98,6 +98,8 @@ create table avl_catastro.predio_exencion (
 
 create index avl_catastro.idx_prex_pred on avl_catastro.predio_exencion(rol_cnp);
 
+grant select on avl_catastro.predio_exencion to avl_proceso;
+
 create table avl_catastro.linea (
     rol_cnp varchar2(15) not null,
     tipo_linea varchar2(1) not null,

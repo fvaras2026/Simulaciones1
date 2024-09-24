@@ -1,5 +1,13 @@
 create or replace package body avl_catastro.cat_import as
 
+procedure import_catastro is
+begin
+    import_predios();
+    import_bienes_comunes();
+    import_lineas();
+    import_giro();
+end import_catastro;
+
 procedure import_predios is
 begin
     -- predios
@@ -98,7 +106,7 @@ begin
            sysdate,
            sysdate   -- TODO: si se trae desde DW, deberia venir con fecha de creacion
       from avl_stage.predio p
-     where p.peac_tiex_codigo1 <> '';
+     where p.peac_tiex_codigo1 is not null;
 
     -- exencion 2
     insert into avl_catastro.predio_exencion(
@@ -114,7 +122,7 @@ begin
            sysdate,
            sysdate   -- TODO: si se trae desde DW, deberia venir con fecha de creacion
       from avl_stage.predio p
-     where p.peac_tiex_codigo2 <> '';
+     where p.peac_tiex_codigo2 is not null;
 end import_predios;
 
 procedure import_lineas is

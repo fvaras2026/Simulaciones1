@@ -104,6 +104,26 @@ begin
            and r.cod_serie = p_cod_serie
       join avl_proceso.proceso s
             on s.id_reavaluo = r.id;
+
+    insert into avl_proceso.predio_exencion(
+           id_proceso,
+           rol_cnp,
+           cod_exencion,
+           ano_exencion,
+           factor_exencion)
+    select s.id,
+           pe.rol_cnp,
+           pe.cod_exencion,
+           pe.ano_exencion,
+           e.factor
+      from avl_catastro.predio_exencion pe
+      join avl_general.exencion_predios e
+            on e.codigo = pe.cod_exencion
+      join avl_eac.reavaluo r
+            on r.ano = p_ano
+           and r.cod_serie = p_cod_serie
+      join avl_proceso.proceso s
+            on s.id_reavaluo = r.id;
 end;
 
 end pro_reavaluo;
