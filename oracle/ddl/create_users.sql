@@ -8,4 +8,5 @@ create user avl_stage    identified by Avl123ABCDEF;
 alter user avl_catastro quota 100M on data;
 alter user avl_eac      quota 100M on data;
 alter user avl_general  quota 100M on data;
+alter user avl_proceso  quota 100M on data;
 alter user avl_stage    quota 100M on data;

@@ -87,8 +87,8 @@ grant references on avl_catastro.predio to avl_proceso;
 
 create table avl_catastro.predio_exencion (
     rol_cnp varchar2(15) not null, 
-    cod_exencion varchar2(5),
-    ano_exencion number(4),
+    cod_exencion varchar2(5) not null,
+    ano_exencion number(4) not null,
     fecha_insercion date default sysdate not null,
     fecha_creacion date default sysdate not null,
     fecha_modificacion date,

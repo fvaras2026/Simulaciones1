@@ -1,3 +1,18 @@
+create table avl_general.exencion_lineas (
+    codigo varchar2(5) not null,
+    nombre varchar2(50) null,
+    factor number(4,2) not null,
+    constraint exnl_pk primary key (codigo)
+);
+
+create table avl_general.exencion_predios (
+    codigo varchar2(5) not null,
+    nombre varchar2(50) null,
+    factor number(4,2) not null,
+    exencion_dfl2 number(1) not null, 
+    constraint exnp_pk primary key (codigo)
+);
+
 create table avl_general.rol_cambio_comuna (
     rol_cnp varchar2(15) not null,
     cod_comuna_cnp varchar2(5) not null,
