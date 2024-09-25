@@ -1,0 +1,40 @@
+create sequence avl_param_general.seq_parametros;
+
+create table avl_param_general.parametros (
+    id integer default avl_param_general.seq_parametros.nextval not null,
+    id_reavaluo integer not null,
+    fecha_creacion date default sysdate not null,
+    fecha_desde date not null,
+    fecha_hasta date, 
+    activo number(1) default 1 not null,
+    descripcion varchar2(100),
+    es_simulacion0 number(1) default 0 not null,
+    factor_terreno number(5,2) default 1 not null,
+    factor_construccion number(5,2) default 1 not null,
+    moneda_simulacion number(5) not null,        -- moneda para el calculo de giro (avaluo en moneda EAC)
+                                                 -- semestre de la moneda a utilizar: 20231, ...
+    -- montos en moneda EAC (revisar si tiene sentido indicar monedas para cada monto)
+    beneficio_casa_patronal number(20),
+    monto_exencion number(20),                   -- si null, se calcula monto de exencion con regla de crecimiento proporcional con avaluo
+    monto_exencion_plenos_derechos number(20),
+    -- parametros para calculo de giro
+    tasa number(5,3) not null,
+    tasa_baja number(5,3),                       -- tasa baja para destino habitacional
+    -- montos en moneda simulacion (revisar si tiene sentido)
+    monto_cambio_tasa number(20),                -- si null, se calcula monto de tasa baja con regla de crecimiento proporcional con avaluo (TODO: revisar!)
+    cuota_base_minima number(8) not null,
+    cuota_vigente_minima number(8),
+    -- referencias a parametros compuestos
+    id_param_coef_altura integer,
+    id_param_coef_distancia_camino integer,
+    id_param_coef_depreciacion integer,
+    id_param_coef_superficie integer,
+    id_param_datos_terreno_linea integer,
+    id_param_datos_terreno_predio integer,
+    id_param_valores_construccion integer,
+    id_param_valores_suelo integer,
+    id_param_valores_terreno integer,
+    constraint parm_pk primary key (id),
+    constraint parm_reav_fk foreign key (id_reavaluo) references avl_eac.reavaluo(id)
+);
+

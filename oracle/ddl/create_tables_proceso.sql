@@ -35,6 +35,8 @@ create table avl_proceso.proceso (
 
 create index avl_proceso.idx_proc_ravl on avl_proceso.proceso(id_reavaluo);
 
+grant references, select on avl_proceso.proceso to avl_calculo;
+
 create table avl_proceso.proceso_historia (
     id_proceso integer not null,
     fecha date default sysdate not null,
