@@ -65,6 +65,7 @@ create table avl_proceso.predio (
     cod_destino varchar2(5) not null,
     cod_ubicacion varchar2(5) check (cod_ubicacion is null or cod_ubicacion in ('E','R','U')),
     id_calculo integer,
+    -- TODO: considerar agregar vigencia, como referencia
     superficie number(12,2) not null,
     superficie_terreno number(12,2), -- suma de superficie de lineas de terreno, deberia coincidir con superficie
     superficie_construccion number(12,2), -- suma de superficie de lineas de construccion
@@ -133,6 +134,77 @@ create table avl_proceso.predio_exencion (
 );
 
 create index avl_proceso.idx_pprx_pprd on avl_proceso.predio_exencion(id_proceso, rol_cnp);
+
+create table avl_proceso.linea (
+    id_proceso integer not null,
+    rol_cnp varchar2(15) not null,
+    tipo_linea varchar2(1) not null,
+    linea number(4) not null,
+    fecha_insercion date default sysdate not null,
+    superficie number(11,2),
+    cantidad_pisos number(3),
+    destino varchar2(2),
+    -- datos linea construccion    
+    ano_construccion number(4),
+    clase_construccion varchar2(2),
+    calidad_construccion number(2),
+    -- datos linea suelo
+    sector varchar2(3),
+    clase_suelo varchar2(2),
+    -- datos linea terreno
+    area_homogenea varchar2(6),
+    frente number(8,2),
+    fondo_ext number(9),
+    cod_coef_caso_excepcional varchar2(5),
+    -- otros
+    cod_exencion varchar2(5),
+    -- coeficientes construccion
+    coef_comuna number(5,2),
+    coef_condicion number(5,2),
+    coef_corrector_comercial number(6,2),
+    coef_depreciacion number(6,3),
+    coef_guia_comercial number(6,2),
+    coef_otros number(6,2),
+    -- coeficientes suelo
+    coef_rebaja_camino number(5,2),
+    -- coeficientes terreno
+    coef_altura number(5,2),
+    coef_area_homogenea number(5,2),
+    coef_corrector_terreno number(5,2),
+    coef_caso_excepcional number(5,2),
+    coef_frente_fondo number(5,2),
+    coef_guia_terreno number(5,2),
+    coef_superficie number(5,2),
+    -- calculo
+    avaluo number(20),
+    constraint plin_pk primary key (id_proceso, rol_cnp, tipo_linea, linea),
+    constraint plin_pprd_fk foreign key (id_proceso, rol_cnp) references avl_proceso.predio(id_proceso, rol_cnp),
+    constraint plin_line_fk foreign key (rol_cnp, tipo_linea, linea) references avl_catastro.linea(rol_cnp, tipo_linea, linea)
+);
+
+alter table avl_proceso.linea add cod_comuna_cnp as (substr(rol_cnp, 1, 5));
+alter table avl_proceso.linea add manzana_cnp as (substr(rol_cnp, 6, 5));
+alter table avl_proceso.linea add predio_cnp as (substr(rol_cnp, 11, 5));
+alter table avl_proceso.linea add tipo_construccion as (case when tipo_linea = 'C' then 1 else 0 end);
+alter table avl_proceso.linea add tipo_terreno as (case when tipo_linea = 'T' then 1 else 0 end);
+alter table avl_proceso.linea add fondo_calc as 
+                (case when frente is null then null
+                      when tipo_linea = 'T' and frente > 0 then greatest(superficie / frente, 1) 
+                      else 0 
+                 end);
+alter table avl_proceso.linea add fondo as 
+                (coalesce(fondo_ext, 
+                          case when frente is null then null
+                               when tipo_linea = 'T' and frente > 0 then greatest(superficie / frente, 1) 
+                               else 0 
+                          end));
+alter table avl_proceso.linea add cuoc_frente_fondo as 
+                (case when tipo_linea = 'T' and coalesce(fondo_ext, frente) > 0 
+                           then frente / coalesce(fondo_ext, greatest(superficie / frente, 1))
+                      else 0 
+                 end);
+
+create index avl_proceso.idx_plin_cmna on avl_proceso.linea(id_proceso, substr(rol_cnp, 1, 5));
 
 -- AQUI VOY ...
 

@@ -282,3 +282,19 @@ select row_number() over (
 ) t
  where rn = 1
  order by rol_cnp;
+
+-- nueva modificacion
+update avl_catastro.predio
+   set superficie = 700,
+       avaluo_terreno = 450000000,
+       avaluo_total = 550000000
+ where rol_cnp = '011015555555556';
+ 
+-- select historia 
+select rol_cnp,
+       fecha_historia,
+       superficie,
+       avaluo_terreno,
+       avaluo_total
+  from avl_catastro.predio_historia
+ order by 1, 2;

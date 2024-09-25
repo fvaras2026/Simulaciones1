@@ -7,6 +7,7 @@ procedure crea_proceso_reavaluo(
 begin
     insert_proceso(p_ano, p_cod_serie);
     insert_predios(p_ano, p_cod_serie);
+    insert_lineas(p_ano, p_cod_serie);
 end crea_proceso_reavaluo;
 
 procedure insert_proceso(
@@ -15,7 +16,7 @@ procedure insert_proceso(
 ) is
 begin
     insert into avl_proceso.proceso(tipo, id_reavaluo)
-    select 'simulacion', r.id
+    select 'reavaluo', r.id
       from avl_eac.reavaluo r
      where r.ano = p_ano
        and r.cod_serie = p_cod_serie;
@@ -134,6 +135,86 @@ begin
       join avl_proceso.proceso s
             on s.id_reavaluo = r.id;
 end insert_predios;
+
+procedure insert_lineas(
+    p_ano integer,
+    p_cod_serie varchar2
+) is
+begin
+    insert into avl_proceso.linea (
+           id_proceso,
+           rol_cnp,
+           tipo_linea,
+           linea,
+           fecha_insercion,
+           superficie,
+           cantidad_pisos,
+           destino,
+           ano_construccion,
+           clase_construccion,
+           calidad_construccion,
+           sector,
+           clase_suelo,
+           area_homogenea,
+           frente,
+           fondo_ext,
+           cod_coef_caso_excepcional,
+           cod_exencion,
+           coef_comuna,
+           coef_condicion,
+           coef_corrector_comercial,
+           coef_depreciacion,
+           coef_guia_comercial,
+           coef_otros,
+           coef_rebaja_camino,
+           coef_altura,
+           coef_area_homogenea,
+           coef_corrector_terreno,
+           coef_caso_excepcional,
+           coef_frente_fondo,
+           coef_guia_terreno,
+           coef_superficie,
+           avaluo)
+    select s.id,
+           l.rol_cnp,
+           l.tipo_linea,
+           l.linea,
+           l.fecha_insercion,
+           l.superficie,
+           l.cantidad_pisos,
+           l.destino,
+           l.ano_construccion,
+           l.clase_construccion,
+           l.calidad_construccion,
+           l.sector,
+           l.clase_suelo,
+           l.area_homogenea,
+           l.frente,
+           l.fondo_ext,
+           l.cod_coef_caso_excepcional,
+           l.cod_exencion,
+           l.coef_comuna,
+           l.coef_condicion,
+           l.coef_corrector_comercial,
+           l.coef_depreciacion,
+           l.coef_guia_comercial,
+           l.coef_otros,
+           l.coef_rebaja_camino,
+           l.coef_altura,
+           l.coef_area_homogenea,
+           l.coef_corrector_terreno,
+           l.coef_caso_excepcional,
+           l.coef_frente_fondo,
+           l.coef_guia_terreno,
+           l.coef_superficie,
+           l.avaluo
+      from avl_catastro.linea l
+      join avl_eac.reavaluo r
+            on r.ano = p_ano
+           and r.cod_serie = p_cod_serie
+      join avl_proceso.proceso s
+            on s.id_reavaluo = r.id;
+end insert_lineas;
 
 end pro_reavaluo;
 /
