@@ -229,8 +229,8 @@ select rol_cnp,
 select rol_cnp,
        fecha_creacion,
        fecha_modificacion,
-       semestre_vigencia_desde,
-       semestre_vigencia_hasta,
+       fecha_vigencia_desde,
+       fecha_vigencia_hasta,
        superficie,
        avaluo_terreno,
        avaluo_construccion,
@@ -238,16 +238,16 @@ select rol_cnp,
   from avl_catastro.predio
  where cod_comuna_cnp = '01101'
    and manzana_cnp = '55555'
-   and (semestre_vigencia_desde is null or trunc(semestre_vigencia_desde / 10) <= extract(year from sysdate))
-   and (semestre_vigencia_hasta is null or extract(year from sysdate) < trunc(semestre_vigencia_hasta / 10));
+   and (fecha_vigencia_desde is null or fecha_vigencia_desde <= sysdate)
+   and (fecha_vigencia_hasta is null or sysdate < fecha_vigencia_hasta);
 
 -- datos de la manzana 01101/55555, vigentes al 2002
 select rol_cnp,
        fecha_creacion,
        fecha_modificacion,
        fecha_historia,
-       semestre_vigencia_desde,
-       semestre_vigencia_hasta,
+       fecha_vigencia_desde,
+       fecha_vigencia_hasta,
        coalesce(superficie_h, superficie) as superficie,
        coalesce(avaluo_terreno_h, avaluo_terreno) as avaluo_terreno,
        coalesce(avaluo_construccion_h, avaluo_construccion) as avaluo_construccion,
@@ -260,8 +260,8 @@ select row_number() over (
        p.rol_cnp,
        p.fecha_creacion,
        p.fecha_modificacion,
-       p.semestre_vigencia_desde,
-       p.semestre_vigencia_hasta,
+       p.fecha_vigencia_desde,
+       p.fecha_vigencia_hasta,
        h.fecha_historia,
        h.superficie superficie_h,
        p.superficie,
@@ -277,8 +277,8 @@ select row_number() over (
        and h.fecha_historia > date '2002-01-01' 
  where p.cod_comuna_cnp = '01101'
    and p.manzana_cnp = '55555'
-   and (p.semestre_vigencia_desde is null or trunc(p.semestre_vigencia_desde / 10) <= 2002)
-   and (p.semestre_vigencia_hasta is null or 2002 < trunc(p.semestre_vigencia_hasta / 10))
+   and (p.fecha_vigencia_desde is null or p.fecha_vigencia_desde <= date '2002-01-01')
+   and (p.fecha_vigencia_hasta is null or date '2002-01-01' < p.fecha_vigencia_hasta)
 ) t
  where rn = 1
  order by rol_cnp;

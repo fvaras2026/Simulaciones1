@@ -26,7 +26,7 @@ create table avl_catastro.predio (
     tipo_sne varchar2(5),
     tipo_camino varchar2(5),
     distancia_a_camino number(10,2),
-    tiene_bien_comun number(1) check(tiene_bien_comun in (0,1)),
+    tiene_bien_comun number(1) default 0 check(tiene_bien_comun in (0,1)),
     cod_destino varchar2(5) not null,
     cod_ubicacion varchar2(5) check (cod_ubicacion is null or cod_ubicacion in ('E','R','U')),
     id_calculo number,
@@ -71,6 +71,28 @@ alter table avl_catastro.predio add tipo_sne_carta as (
              when 'PL'  then 3
              else            0
         end);
+
+alter table avl_catastro.predio add fecha_vigencia_desde as (
+    case when semestre_vigencia_desde is null 
+         then null 
+         else to_date(trunc(semestre_vigencia_desde / 10) || 
+                      case when mod(semestre_vigencia_desde, 10) = 1 
+                           then '-01-01' 
+                           else '-07-01' 
+                      end,
+                      'YYYY-MM-DD') 
+    end);
+
+alter table avl_catastro.predio add fecha_vigencia_hasta as (
+    case when semestre_vigencia_hasta is null 
+         then null 
+         else to_date(trunc(semestre_vigencia_hasta / 10) || 
+                      case when mod(semestre_vigencia_hasta, 10) = 1 
+                           then '-01-01' 
+                           else '-07-01' 
+                      end,
+                      'YYYY-MM-DD') 
+    end);
 
 create index avl_catastro.idx_pred_cmna on avl_catastro.predio(cod_comuna_actual);
 create index avl_catastro.idx_pred_mnza on avl_catastro.predio(cod_comuna_actual, manzana_actual);
