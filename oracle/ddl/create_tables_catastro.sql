@@ -209,6 +209,8 @@ create table avl_catastro.bien_comun (
 
 create index avl_catastro.idx_bcmn_pred on avl_catastro.bien_comun(rol_predio);
 
+grant references, select on avl_catastro.bien_comun to avl_proceso;
+
 create table avl_catastro.cuota_base (
     rol_cnp varchar2(15) not null,
     fecha_insercion date default sysdate not null,

@@ -4,27 +4,34 @@ procedure crea_proceso_reavaluo(
     p_ano integer,
     p_cod_serie varchar2
 ) is
+   l_id_proceso int; 
 begin
-    insert_proceso(p_ano, p_cod_serie);
-    insert_predios(p_ano, p_cod_serie);
-    insert_lineas(p_ano, p_cod_serie);
+    insert_proceso(p_ano, p_cod_serie, l_id_proceso);
+    insert_predios(l_id_proceso);
+    insert_lineas(l_id_proceso);
+    insert_bienes_comunes(l_id_proceso);
 end crea_proceso_reavaluo;
 
 procedure insert_proceso(
     p_ano integer,
-    p_cod_serie varchar2
+    p_cod_serie varchar2,
+    p_id_proceso out integer
 ) is
+   l_id_reavaluo int; 
 begin
-    insert into avl_proceso.proceso(tipo, id_reavaluo)
-    select 'reavaluo', r.id
+    select r.id
+      into l_id_reavaluo
       from avl_eac.reavaluo r
      where r.ano = p_ano
        and r.cod_serie = p_cod_serie;
+
+    insert into avl_proceso.proceso(tipo, id_reavaluo)
+    values('reavaluo', l_id_reavaluo)
+    returning id into p_id_proceso;
 end insert_proceso;
 
 procedure insert_predios(
-    p_ano integer,
-    p_cod_serie varchar2
+    p_id_proceso integer
 ) is
 begin
     -- TODO: agregar join con lista de predios (SNE), diseñarlo!
@@ -69,7 +76,7 @@ begin
            inicio_periodo_sobretasa,
            fin_periodo_sobretasa
     )
-    select s.id,
+    select p_id_proceso,
            p.rol_cnp,
            p.eac,
            p.eac_base,
@@ -108,12 +115,7 @@ begin
            p.anulacion_sobretasa,
            p.inicio_periodo_sobretasa,
            p.fin_periodo_sobretasa
-      from avl_catastro.predio p
-      join avl_eac.reavaluo r
-            on r.ano = p_ano
-           and r.cod_serie = p_cod_serie
-      join avl_proceso.proceso s
-            on s.id_reavaluo = r.id;
+      from avl_catastro.predio p;
 
     insert into avl_proceso.predio_exencion(
            id_proceso,
@@ -121,24 +123,18 @@ begin
            cod_exencion,
            ano_exencion,
            factor_exencion)
-    select s.id,
+    select p_id_proceso,
            pe.rol_cnp,
            pe.cod_exencion,
            pe.ano_exencion,
            e.factor
       from avl_catastro.predio_exencion pe
       join avl_general.exencion_predios e
-            on e.codigo = pe.cod_exencion
-      join avl_eac.reavaluo r
-            on r.ano = p_ano
-           and r.cod_serie = p_cod_serie
-      join avl_proceso.proceso s
-            on s.id_reavaluo = r.id;
+            on e.codigo = pe.cod_exencion;
 end insert_predios;
 
 procedure insert_lineas(
-    p_ano integer,
-    p_cod_serie varchar2
+    p_id_proceso integer
 ) is
 begin
     insert into avl_proceso.linea (
@@ -175,7 +171,7 @@ begin
            coef_guia_terreno,
            coef_superficie,
            avaluo)
-    select s.id,
+    select p_id_proceso,
            l.rol_cnp,
            l.tipo_linea,
            l.linea,
@@ -208,13 +204,24 @@ begin
            l.coef_guia_terreno,
            l.coef_superficie,
            l.avaluo
-      from avl_catastro.linea l
-      join avl_eac.reavaluo r
-            on r.ano = p_ano
-           and r.cod_serie = p_cod_serie
-      join avl_proceso.proceso s
-            on s.id_reavaluo = r.id;
+      from avl_catastro.linea l;
 end insert_lineas;
+
+procedure insert_bienes_comunes(
+    p_id_proceso integer
+) is
+begin
+    insert into avl_proceso.bien_comun (
+           id_proceso,
+           rol_predio,
+           rol_bien_comun,
+           coef_prorrateo)
+    select p_id_proceso,
+           b.rol_predio,
+           b.rol_bien_comun,
+           b.coef_prorrateo
+      from avl_catastro.bien_comun b;
+end insert_bienes_comunes;
 
 end pro_reavaluo;
 /
