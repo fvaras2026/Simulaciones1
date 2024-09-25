@@ -20,3 +20,19 @@ create table avl_calculo.calculo (
     constraint calc_proc_pk foreign key (id_proceso) references avl_proceso.proceso(id),
     constraint calc_parm_pk foreign key (id_parametros) references avl_param_general.parametros(id)
 );
+
+create table avl_calculo.predio (
+    id_calculo integer not null,
+    rol_cnp varchar2(15) not null,
+    cod_comuna_cnp as (substr(rol_cnp, 1, 5)),
+    manzana_cnp as (substr(rol_cnp, 6, 5)),
+    predio_cnp as (substr(rol_cnp, 11, 5)),
+    tipo varchar2(5) not null,
+    cod_comuna_actual varchar2(5) not null,
+    cod_ubicacion varchar2(5) check (cod_ubicacion is null or cod_ubicacion in ('E','R','U')),
+    constraint cprd_pk primary key (id_calculo, rol_cnp),
+    constraint cprd_calc_pk foreign key (id_calculo) references avl_calculo.calculo(id),
+    constraint cprd_pred_pk foreign key (rol_cnp) references avl_catastro.predio(rol_cnp)
+);
+
+create index avl_calculo.idx_cprd_cmna on avl_calculo.predio(id_calculo, cod_comuna_actual);

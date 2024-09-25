@@ -105,7 +105,8 @@ create index avl_catastro.idx_pred_tipc on avl_catastro.predio(tipo, cod_comuna_
 -- necesario para queries que van a eac_base, para obtener el IPC (por ej, calcula_cuota_base)
 create index avl_catastro.idx_pred_eacb on avl_catastro.predio(eac_base);
 
-grant references on avl_catastro.predio to avl_proceso;
+grant references, select on avl_catastro.predio to avl_calculo;
+grant references, select on avl_catastro.predio to avl_proceso;
 
 create table avl_catastro.predio_exencion (
     rol_cnp varchar2(15) not null, 
