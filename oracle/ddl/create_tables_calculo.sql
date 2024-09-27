@@ -7,7 +7,7 @@ create table avl_calculo.calculo (
     fecha_creacion date default sysdate not null,
     id_parametros integer not null,
     es_final number(1) not null,
-    descripcion varchar2(100) not null,
+    descripcion varchar2(100),
     -- resultados proceso
     avaluo_vigente number(20),
     avaluo_simulado number(20),

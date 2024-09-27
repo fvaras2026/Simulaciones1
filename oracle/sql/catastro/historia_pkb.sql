@@ -1,4 +1,4 @@
-create or replace package body avl_catastro.historia_catastro as
+create or replace package body avl_catastro.historia_catastro_pkg as
 
 function select_predios(p_fecha date, p_rol varchar2)
   return sys_refcursor
@@ -47,5 +47,5 @@ begin
     return c;
 end select_predios;
 
-end historia_catastro;
+end historia_catastro_pkg;
 /

@@ -1,4 +1,4 @@
-create or replace package body avl_proceso.reavaluo as
+create or replace package body avl_proceso.reavaluo_pkg as
 
 procedure crea_proceso_reavaluo(
     p_ano integer,
@@ -435,5 +435,5 @@ begin
      where p.id_proceso = p_id_proceso;
 end insert_bienes_comunes;
 
-end reavaluo;
+end reavaluo_pkg;
 /
