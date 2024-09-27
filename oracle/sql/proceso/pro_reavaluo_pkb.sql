@@ -7,9 +7,16 @@ procedure crea_proceso_reavaluo(
    l_id_proceso int; 
 begin
     insert_proceso(p_ano, p_cod_serie, l_id_proceso);
+    commit;
+    
     insert_predios(l_id_proceso);
+    commit;
+
     insert_lineas(l_id_proceso);
+    commit;
+
     insert_bienes_comunes(l_id_proceso);
+    commit;
 end crea_proceso_reavaluo;
 
 procedure insert_proceso(

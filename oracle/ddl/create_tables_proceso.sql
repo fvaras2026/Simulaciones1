@@ -96,7 +96,8 @@ create table avl_proceso.predio (
     eliminado number(1) check(eliminado in (0,1)),
     fecha_eliminacion date,
     constraint pprd_pk primary key (id_proceso, rol_cnp),
-    constraint pprd_proc_fk foreign key (id_proceso) references avl_proceso.proceso(id),
+    constraint pprd_proc_fk foreign key (id_proceso) 
+        references avl_proceso.proceso(id) on delete cascade,
     constraint pprd_pred_fk foreign key (rol_cnp) references avl_catastro.predio(rol_cnp),
     constraint pprd_pprd_fk foreign key (id_proceso, rol_cnp_padre) references avl_proceso.predio(id_proceso, rol_cnp)
 );
@@ -105,6 +106,10 @@ alter table avl_proceso.predio add cod_comuna_cnp as (substr(rol_cnp, 1, 5));
 alter table avl_proceso.predio add manzana_cnp as (substr(rol_cnp, 6, 5));
 alter table avl_proceso.predio add predio_cnp as (substr(rol_cnp, 11, 5));
 alter table avl_proceso.predio add rol_actual as (cod_comuna_actual || manzana_actual || predio_actual);
+alter table avl_proceso.predio add es_predio_individual as (case when tipo = 'IN' then 1 else 0 end);
+alter table avl_proceso.predio add es_predio_padre as (case when tipo = 'PA' then 1 else 0 end);
+alter table avl_proceso.predio add es_predio_hijo as (case when tipo = 'HI' then 1 else 0 end);
+alter table avl_proceso.predio add es_bien_comun as (case when tipo = 'BC' then 1 else 0 end);
 alter table avl_proceso.predio add tipo_sne_carta as (
         case coalesce(tipo_sne, '_')
              when 'SNE' then 1
@@ -134,7 +139,8 @@ create table avl_proceso.predio_exencion (
     fecha_creacion date default sysdate not null,
     fecha_modificacion date,
     constraint pprx_pk primary key (id_proceso, rol_cnp, cod_exencion, ano_exencion),
-    constraint pprx_pprd_fk foreign key (id_proceso, rol_cnp) references avl_proceso.predio(id_proceso, rol_cnp)
+    constraint pprx_pprd_fk foreign key (id_proceso, rol_cnp) 
+        references avl_proceso.predio(id_proceso, rol_cnp) on delete cascade
 );
 
 create index avl_proceso.idx_pprx_pprd on avl_proceso.predio_exencion(id_proceso, rol_cnp);
@@ -182,8 +188,10 @@ create table avl_proceso.linea (
     -- calculo
     avaluo number(20),
     constraint plin_pk primary key (id_proceso, rol_cnp, tipo_linea, linea),
-    constraint plin_pprd_fk foreign key (id_proceso, rol_cnp) references avl_proceso.predio(id_proceso, rol_cnp),
-    constraint plin_line_fk foreign key (rol_cnp, tipo_linea, linea) references avl_catastro.linea(rol_cnp, tipo_linea, linea)
+    constraint plin_pprd_fk foreign key (id_proceso, rol_cnp) 
+        references avl_proceso.predio(id_proceso, rol_cnp) on delete cascade,
+    constraint plin_line_fk foreign key (rol_cnp, tipo_linea, linea) 
+        references avl_catastro.linea(rol_cnp, tipo_linea, linea)
 );
 
 alter table avl_proceso.linea add cod_comuna_cnp as (substr(rol_cnp, 1, 5));
@@ -217,9 +225,12 @@ create table avl_proceso.bien_comun (
     fecha_insercion date default sysdate not null,
     coef_prorrateo number(8,6) not null,
     constraint pbcm_pk primary key (id_proceso, rol_predio, rol_bien_comun),
-    constraint pbcm_pred_pr_fk foreign key (id_proceso, rol_predio) references avl_proceso.predio(id_proceso, rol_cnp),
-    constraint pbcm_pred_bc_fk foreign key (id_proceso, rol_bien_comun) references avl_proceso.predio(id_proceso, rol_cnp),
-    constraint pbcm_bcmn_fk foreign key (rol_predio, rol_bien_comun) references avl_catastro.bien_comun(rol_predio, rol_bien_comun)
+    constraint pbcm_pred_pr_fk foreign key (id_proceso, rol_predio) 
+        references avl_proceso.predio(id_proceso, rol_cnp) on delete cascade,
+    constraint pbcm_pred_bc_fk foreign key (id_proceso, rol_bien_comun) 
+        references avl_proceso.predio(id_proceso, rol_cnp),
+    constraint pbcm_bcmn_fk foreign key (rol_predio, rol_bien_comun) 
+        references avl_catastro.bien_comun(rol_predio, rol_bien_comun)
 );
 
 create index avl_proceso.idx_pbcm_pred on avl_proceso.bien_comun(id_proceso, rol_predio);
