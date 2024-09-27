@@ -20,6 +20,7 @@ create table avl_proceso.proceso (
     id_reavaluo integer not null,
     rol_cnp varchar2(15), -- rol al que corresponde el proceso si es individual
     fecha_proceso date default trunc(sysdate) not null,
+    id_param_predios_confirmados integer,
     id_resultado_esperado integer,
     tasador varchar2(20),
     estado varchar2(20) default 'creado' not null,
@@ -30,6 +31,7 @@ create table avl_proceso.proceso (
     constraint proc_pk primary key (id),
     constraint proc_reav_fk foreign key (id_reavaluo) references avl_eac.reavaluo(id),
     constraint proc_pred_fk foreign key (rol_cnp) references avl_catastro.predio(rol_cnp),
+    constraint proc_pcnf_fk foreign key (id_param_predios_confirmados) references avl_param_general.param_compuesto(id),
     constraint proc_proc_rslt_fk foreign key (id_resultado_esperado) references avl_proceso.proceso(id)
 );
 

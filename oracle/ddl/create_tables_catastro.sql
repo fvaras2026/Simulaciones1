@@ -63,6 +63,10 @@ alter table avl_catastro.predio add manzana_cnp as (substr(rol_cnp, 6, 5));
 alter table avl_catastro.predio add predio_cnp as (substr(rol_cnp, 11, 5));
 alter table avl_catastro.predio add rol_actual as (cod_comuna_actual || manzana_actual || predio_actual);
 alter table avl_catastro.predio add superficie_agregada as (coalesce(superficie_hijos, superficie_terreno, superficie));
+alter table avl_catastro.predio add es_predio_individual as (case when tipo = 'IN' then 1 else 0 end);
+alter table avl_catastro.predio add es_predio_padre as (case when tipo = 'PA' then 1 else 0 end);
+alter table avl_catastro.predio add es_predio_hijo as (case when tipo = 'HI' then 1 else 0 end);
+alter table avl_catastro.predio add es_bien_comun as (case when tipo = 'BC' then 1 else 0 end);
 alter table avl_catastro.predio add es_sne as (case when tipo_sne in ('PA', 'PL', 'SNE') then 1 else 0 end);
 alter table avl_catastro.predio add tipo_sne_carta as (
         case coalesce(tipo_sne, '_')

@@ -34,7 +34,37 @@ create table avl_param_general.parametros (
     id_param_valores_construccion integer,
     id_param_valores_suelo integer,
     id_param_valores_terreno integer,
+    id_param_predios_confirmados integer,
     constraint parm_pk primary key (id),
     constraint parm_reav_fk foreign key (id_reavaluo) references avl_eac.reavaluo(id)
 );
 
+grant references, select on avl_param_general.parametros to avl_calculo;
+
+create sequence avl_param_general.seq_param_compuesto;
+
+create table avl_param_general.param_compuesto (
+    id integer default avl_param_general.seq_parametros.nextval not null,
+    nombre varchar2(50) not null,
+    fecha_creacion date default sysdate not null,
+    id_reavaluo integer not null,
+    id_ref integer,
+    activo number(1) default 1 not null,
+    descripcion varchar2(100),
+    -- informacion particular para ciertos parametros
+    tipo_moneda_montos varchar2(5), -- '$', 'UF', o algun otro, por el momento solo soportamos '$'
+    moneda_montos number(5),    -- semestre moneda, si tipo_moneda_montos = '$'
+    constraint pcmp_pk primary key (id),
+    constraint fk_pcmp_pcmp foreign key (id_ref) references avl_param_general.param_compuesto(id)
+);
+
+grant select on avl_param_general.param_compuesto to avl_proceso;
+
+create table avl_param_general.predios_proceso (
+    id_param integer not null,
+    rol_cnp varchar2(15) not null,
+    constraint prpr_pk primary key (id_param, rol_cnp),
+    constraint fk_prpr_pcmp foreign key (id_param) references avl_param_general.param_proceso(id)
+);
+
+grant select on avl_param_general.predios_proceso to avl_proceso;

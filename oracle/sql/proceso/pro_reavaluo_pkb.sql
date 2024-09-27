@@ -34,7 +34,7 @@ procedure insert_predios(
     p_id_proceso integer
 ) is
 begin
-    -- TODO: agregar join con lista de predios (SNE), diseñarlo!
+    -- insert predios indicados en predios_proceso
     insert into avl_proceso.predio(
            id_proceso,
            rol_cnp,
@@ -76,7 +76,7 @@ begin
            inicio_periodo_sobretasa,
            fin_periodo_sobretasa
     )
-    select p_id_proceso,
+    select pr.id,
            p.rol_cnp,
            p.eac,
            p.eac_base,
@@ -115,7 +115,203 @@ begin
            p.anulacion_sobretasa,
            p.inicio_periodo_sobretasa,
            p.fin_periodo_sobretasa
-      from avl_catastro.predio p;
+      from avl_proceso.proceso pr
+      join avl_param_general.param_compuesto pa
+            on pa.id_reavaluo = pr.id_reavaluo
+           and pa.nombre = 'predios_proceso'
+           and pa.activo = 1
+      join avl_param_general.predios_proceso pp 
+            on pp.id_param = pa.id
+      join avl_catastro.predio p
+            on p.rol_cnp = pp.rol_cnp
+     where pr.id = p_id_proceso;
+
+    -- insert predios hijos
+    insert into avl_proceso.predio(
+           id_proceso,
+           rol_cnp,
+           eac,
+           eac_base,
+           cod_comuna_actual,
+           manzana_actual,
+           predio_actual,
+           rol_cnp_padre,
+           tipo,
+           tipo_sne,
+           es_sne,
+           tipo_camino,
+           distancia_a_camino,
+           tiene_bien_comun,
+           cod_destino,
+           cod_ubicacion,
+           id_calculo,
+           superficie,
+           superficie_terreno,
+           superficie_construccion,
+           superficie_hijos,
+           superficie_agregada,
+           volumen_construccion,
+           semestre_vigencia_desde,
+           semestre_vigencia_hasta,
+           otro,
+           avaluo_terreno,
+           avaluo_construccion,
+           avaluo_global,
+           avaluo_agroindustrial,
+           avaluo_casa_patronal,
+           avaluo_obras_complementarias,
+           avaluo_total,
+           avaluo_exento,
+           moneda_avaluo_exento,
+           tipo_abandono,
+           anulacion_sobretasa,
+           inicio_periodo_sobretasa,
+           fin_periodo_sobretasa
+    )
+    select padre.id_proceso,
+           p.rol_cnp,
+           p.eac,
+           p.eac_base,
+           p.cod_comuna_actual,
+           p.manzana_actual,
+           p.predio_actual,
+           p.rol_cnp_padre,
+           p.tipo,
+           p.tipo_sne,
+           p.es_sne,
+           p.tipo_camino,
+           p.distancia_a_camino,
+           p.tiene_bien_comun,
+           p.cod_destino,
+           p.cod_ubicacion,
+           p.id_calculo,
+           p.superficie,
+           p.superficie_terreno,
+           p.superficie_construccion,
+           p.superficie_hijos,
+           p.superficie_agregada,
+           p.volumen_construccion,
+           p.semestre_vigencia_desde,
+           p.semestre_vigencia_hasta,
+           p.otro,
+           p.avaluo_terreno,
+           p.avaluo_construccion,
+           p.avaluo_global,
+           p.avaluo_agroindustrial,
+           p.avaluo_casa_patronal,
+           p.avaluo_obras_complementarias,
+           p.avaluo_total,
+           p.avaluo_exento,
+           p.moneda_avaluo_exento,
+           p.tipo_abandono,
+           p.anulacion_sobretasa,
+           p.inicio_periodo_sobretasa,
+           p.fin_periodo_sobretasa
+      from avl_proceso.predio padre
+      join avl_catastro.predio p -- hijo
+            on p.rol_cnp_padre = padre.rol_cnp
+           and p.es_predio_hijo = 1
+      left join avl_proceso.predio h -- hijo ya insertado (para omitir)
+            on h.id_proceso = padre.id_proceso
+           and h.rol_cnp = p.rol_cnp
+     where padre.id_proceso = p_id_proceso
+       and padre.es_predio_padre = 1
+       and h.rol_cnp is null;
+
+    -- insert bienes comunes
+    insert into avl_proceso.predio(
+           id_proceso,
+           rol_cnp,
+           eac,
+           eac_base,
+           cod_comuna_actual,
+           manzana_actual,
+           predio_actual,
+           rol_cnp_padre,
+           tipo,
+           tipo_sne,
+           es_sne,
+           tipo_camino,
+           distancia_a_camino,
+           tiene_bien_comun,
+           cod_destino,
+           cod_ubicacion,
+           id_calculo,
+           superficie,
+           superficie_terreno,
+           superficie_construccion,
+           superficie_hijos,
+           superficie_agregada,
+           volumen_construccion,
+           semestre_vigencia_desde,
+           semestre_vigencia_hasta,
+           otro,
+           avaluo_terreno,
+           avaluo_construccion,
+           avaluo_global,
+           avaluo_agroindustrial,
+           avaluo_casa_patronal,
+           avaluo_obras_complementarias,
+           avaluo_total,
+           avaluo_exento,
+           moneda_avaluo_exento,
+           tipo_abandono,
+           anulacion_sobretasa,
+           inicio_periodo_sobretasa,
+           fin_periodo_sobretasa
+    )
+    select distinct
+           pr.id_proceso,
+           p.rol_cnp,
+           p.eac,
+           p.eac_base,
+           p.cod_comuna_actual,
+           p.manzana_actual,
+           p.predio_actual,
+           p.rol_cnp_padre,
+           p.tipo,
+           p.tipo_sne,
+           p.es_sne,
+           p.tipo_camino,
+           p.distancia_a_camino,
+           p.tiene_bien_comun,
+           p.cod_destino,
+           p.cod_ubicacion,
+           p.id_calculo,
+           p.superficie,
+           p.superficie_terreno,
+           p.superficie_construccion,
+           p.superficie_hijos,
+           p.superficie_agregada,
+           p.volumen_construccion,
+           p.semestre_vigencia_desde,
+           p.semestre_vigencia_hasta,
+           p.otro,
+           p.avaluo_terreno,
+           p.avaluo_construccion,
+           p.avaluo_global,
+           p.avaluo_agroindustrial,
+           p.avaluo_casa_patronal,
+           p.avaluo_obras_complementarias,
+           p.avaluo_total,
+           p.avaluo_exento,
+           p.moneda_avaluo_exento,
+           p.tipo_abandono,
+           p.anulacion_sobretasa,
+           p.inicio_periodo_sobretasa,
+           p.fin_periodo_sobretasa
+      from avl_proceso.predio pr
+      join avl_catastro.bien_comun b
+            on b.rol_predio = pr.rol_cnp
+      join avl_catastro.predio p -- bien comun
+            on p.rol_cnp = b.rol_bien_comun
+           and p.es_bien_comun = 1
+      left join avl_proceso.predio b0 -- bien comun ya insertado (para omitir)
+            on b0.id_proceso = pr.id_proceso
+           and b0.rol_cnp = p.rol_cnp
+     where pr.id_proceso = p_id_proceso
+       and pr.tiene_bien_comun = 1
+       and b0.rol_cnp is null;
 
     insert into avl_proceso.predio_exencion(
            id_proceso,
@@ -128,9 +324,12 @@ begin
            pe.cod_exencion,
            pe.ano_exencion,
            e.factor
-      from avl_catastro.predio_exencion pe
+      from avl_proceso.predio p
+      join avl_catastro.predio_exencion pe
+            on pe.rol_cnp = p.rol_cnp
       join avl_general.exencion_predios e
-            on e.codigo = pe.cod_exencion;
+            on e.codigo = pe.cod_exencion
+     where p.id_proceso = p_id_proceso;
 end insert_predios;
 
 procedure insert_lineas(
@@ -204,7 +403,10 @@ begin
            l.coef_guia_terreno,
            l.coef_superficie,
            l.avaluo
-      from avl_catastro.linea l;
+      from avl_proceso.predio p
+      join avl_catastro.linea l
+            on l.rol_cnp = p.rol_cnp
+     where p.id_proceso = p_id_proceso;
 end insert_lineas;
 
 procedure insert_bienes_comunes(
@@ -220,7 +422,10 @@ begin
            b.rol_predio,
            b.rol_bien_comun,
            b.coef_prorrateo
-      from avl_catastro.bien_comun b;
+      from avl_proceso.predio p
+      join avl_catastro.bien_comun b
+            on b.rol_predio = p.rol_cnp
+     where p.id_proceso = p_id_proceso;
 end insert_bienes_comunes;
 
 end pro_reavaluo;
