@@ -17,8 +17,24 @@ create table avl_calculo.calculo (
     monto_tasa_baja_ext number(20),
     -- columnas calculadas
     constraint calc_pk primary key (id),
-    constraint calc_proc_pk foreign key (id_proceso) references avl_proceso.proceso(id),
-    constraint calc_parm_pk foreign key (id_parametros) references avl_param_general.parametros(id)
+    constraint calc_proc_fk foreign key (id_proceso) 
+        references avl_proceso.proceso(id),
+    constraint calc_parm_fk foreign key (id_parametros) 
+        references avl_param_general.parametros(id)
+);
+
+create table avl_calculo.linea_coeficiente (
+    id_calculo integer not null,
+    rol_cnp varchar2(15) not null,
+    tipo_linea varchar2(5) not null,
+    linea number(4) not null,
+    cod_coeficiente varchar2(5) not null,
+    coeficiente number(6,3),
+    constraint lcfc_pk primary key (id_calculo, rol_cnp, tipo_linea, linea, cod_coeficiente),
+    constraint lcfc_calc_fk foreign key (id_calculo) 
+        references avl_calculo.calculo(id) on delete cascade,
+    constraint lcfc_line_fk foreign key (rol_cnp, tipo_linea, linea) 
+        references avl_catastro.linea(rol_cnp, tipo_linea, linea)
 );
 
 create table avl_calculo.predio (

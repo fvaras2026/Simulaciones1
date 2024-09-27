@@ -1,4 +1,4 @@
-create or replace package body avl_catastro.cat_import as
+create or replace package body avl_catastro.import_catastro as
 
 procedure import_catastro is
 begin
@@ -253,5 +253,5 @@ begin
             on p.rol_cnp = g.rol;
 end import_giro;
 
-end cat_import;
+end import_catastro;
 /

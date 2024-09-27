@@ -198,6 +198,7 @@ alter table avl_catastro.linea add cuoc_frente_fondo as
 
 create index avl_catastro.idx_line_cmna on avl_catastro.linea(substr(rol_cnp, 1, 5));
 
+grant references, select on avl_catastro.linea to avl_calculo;
 grant references, select on avl_catastro.linea to avl_proceso;
 
 create table avl_catastro.bien_comun (
