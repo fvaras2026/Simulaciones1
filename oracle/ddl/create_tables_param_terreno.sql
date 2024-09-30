@@ -1,5 +1,36 @@
+-- estructura de datos de terreno predios, detalle
+create table avl_param_terreno.datos_terreno_predio (
+    id_param integer default -1 not null,
+    rol_cnp varchar2(15) not null,
+    area_homogenea varchar2(6),
+    cod_caso_excepcional varchar2(5),
+    coef_caso_excepcional number(4,2),
+    coef_guia_terreno number(4,2),
+    constraint dtpr_pk primary key (id_param, rol_cnp),
+    constraint dtpr_pcmp foreign key (id_param) 
+        references avl_param.param_compuesto(id) on delete cascade
+);
+
+grant select on avl_param_terreno.datos_terreno_predio to avl_calculo;
+
+-- estructura de datos de terreno lineas, detalle
+create table avl_param_terreno.datos_terreno_linea (
+    id_param integer default -1 not null,
+    rol_cnp varchar2(15) not null,
+    linea number(4,0),
+    area_homogenea varchar2(6),
+    cod_caso_excepcional varchar2(5),
+    coef_caso_excepcional number(4,2),
+    coef_guia_terreno number(4,2),
+    constraint dtli_pk primary key (id_param, rol_cnp, linea),
+    constraint dtli_pcmp foreign key (id_param) 
+        references avl_param.param_compuesto(id) on delete cascade
+);
+
+grant select on avl_param_terreno.datos_terreno_linea to avl_calculo;
+
 create table avl_param_terreno.coef_superficie (
-    id_param integer not null,
+    id_param integer default -1 not null,
     cod_comuna varchar2(5) not null,
     area_homogenea varchar2(6) not null,
     superficie_desde number(9) not null,
@@ -9,3 +40,5 @@ create table avl_param_terreno.coef_superficie (
     constraint csup_pcmp foreign key (id_param) 
         references avl_param.param_compuesto(id) on delete cascade
 );
+
+grant select on avl_param_terreno.coef_superficie to avl_calculo;

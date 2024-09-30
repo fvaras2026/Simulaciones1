@@ -38,10 +38,19 @@ begin
                    and p.rol_cnp = l.rol_cnp
               join avl_param.parametros parm
                     on parm.id = c.id_parametros
+              left join avl_param_terreno.datos_terreno_predio dtp
+                    on dtp.id_param = parm.id_param_datos_terreno_predio
+                   and dtp.rol_cnp = p.rol_cnp 
+              left join avl_param_terreno.datos_terreno_linea dtl
+                    on dtl.id_param = parm.id_param_datos_terreno_linea
+                   and dtl.rol_cnp = p.rol_cnp 
+                   and dtl.linea = l.linea
               join avl_param_terreno.coef_superficie f
                     on f.id_param = parm.id_param_coef_superficie
                    and f.cod_comuna = p.cod_comuna_cnp
-                   and f.area_homogenea = l.area_homogenea
+                   and f.area_homogenea = coalesce(dtl.area_homogenea, 
+                                                   dtp.area_homogenea,
+                                                   l.area_homogenea)
                    and f.superficie_desde <= p.superficie_agregada
              where c.id = p_id_calculo
              group by l.rol_cnp, 

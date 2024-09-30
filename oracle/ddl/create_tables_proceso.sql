@@ -129,6 +129,8 @@ create index avl_proceso.idx_pprd_tipc on avl_proceso.predio(tipo, cod_comuna_cn
 -- necesario para queries que van a eac_base, para obtener el IPC (por ej, calcula_cuota_base)
 create index avl_proceso.idx_pprd_eacb on avl_proceso.predio(eac_base);
 
+grant select on avl_proceso.predio to avl_calculo;
+
 create table avl_proceso.predio_exencion (
     id_proceso integer not null,
     rol_cnp varchar2(15) not null, 
@@ -217,6 +219,8 @@ alter table avl_proceso.linea add cuoc_frente_fondo as
                  end);
 
 create index avl_proceso.idx_plin_cmna on avl_proceso.linea(id_proceso, substr(rol_cnp, 1, 5));
+
+grant select on avl_proceso.linea to avl_calculo;
 
 create table avl_proceso.bien_comun (
     id_proceso integer not null,
