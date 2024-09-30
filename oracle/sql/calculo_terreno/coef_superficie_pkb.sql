@@ -72,4 +72,21 @@ select p.cod_comuna_cnp,
  where c.id = 23
  group by p.cod_comuna_cnp
  order by 1;
+
+-- mysql:
+select c.cod_comuna,
+       f.cod_factor,
+       count(*),
+       sum(f.factor)
+  from comunas c
+  join av30_proceso.proceso s
+        on s.id = 451
+  join av30_catastro.predio p
+        on p.id_catastro = s.id_catastro 
+       and p.cod_comuna = c.cod_comuna 
+  join av30_simulacion.linea_factor f
+        on f.id_proceso = s.id
+       and f.rol = p.rol
+ group by c.cod_comuna, f.cod_factor 
+ order by 1, 2; 
 */
