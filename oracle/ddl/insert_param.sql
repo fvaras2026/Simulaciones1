@@ -1,4 +1,4 @@
-insert into avl_param_general.parametros(
+insert into avl_param.parametros(
        id_reavaluo,
        fecha_desde,
        descripcion,

@@ -123,11 +123,11 @@ begin
            p.inicio_periodo_sobretasa,
            p.fin_periodo_sobretasa
       from avl_proceso.proceso pr
-      join avl_param_general.param_compuesto pa
+      join avl_param.param_compuesto pa
             on pa.id_reavaluo = pr.id_reavaluo
            and pa.nombre = 'predios_proceso'
            and pa.activo = 1
-      join avl_param_general.predios_proceso pp 
+      join avl_param.predios_proceso pp 
             on pp.id_param = pa.id
       join avl_catastro.predio p
             on p.rol_cnp = pp.rol_cnp

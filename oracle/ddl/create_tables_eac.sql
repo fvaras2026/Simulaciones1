@@ -58,4 +58,4 @@ create table avl_eac.reavaluo (
 );
 
 grant references on avl_eac.reavaluo to avl_proceso;
-grant references on avl_eac.reavaluo to avl_param_general;
+grant references on avl_eac.reavaluo to avl_param;

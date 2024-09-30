@@ -45,7 +45,7 @@ begin
         select pa.id
           into l_id_parametros
           from avl_proceso.proceso pr
-          join avl_param_general.parametros pa
+          join avl_param.parametros pa
                 on pa.id_reavaluo = pr.id_reavaluo
                and pa.activo = 1
          where pr.id = p_id_proceso;

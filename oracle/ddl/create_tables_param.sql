@@ -1,7 +1,7 @@
-create sequence avl_param_general.seq_parametros;
+create sequence avl_param.seq_parametros;
 
-create table avl_param_general.parametros (
-    id integer default avl_param_general.seq_parametros.nextval not null,
+create table avl_param.parametros (
+    id integer default avl_param.seq_parametros.nextval not null,
     id_reavaluo integer not null,
     fecha_creacion date default sysdate not null,
     fecha_desde date not null,
@@ -39,12 +39,12 @@ create table avl_param_general.parametros (
     constraint parm_reav_fk foreign key (id_reavaluo) references avl_eac.reavaluo(id)
 );
 
-grant references, select on avl_param_general.parametros to avl_calculo;
+grant references, select on avl_param.parametros to avl_calculo;
 
-create sequence avl_param_general.seq_param_compuesto;
+create sequence avl_param.seq_param_compuesto;
 
-create table avl_param_general.param_compuesto (
-    id integer default avl_param_general.seq_parametros.nextval not null,
+create table avl_param.param_compuesto (
+    id integer default avl_param.seq_parametros.nextval not null,
     nombre varchar2(50) not null,
     fecha_creacion date default sysdate not null,
     id_reavaluo integer not null,
@@ -55,16 +55,17 @@ create table avl_param_general.param_compuesto (
     tipo_moneda_montos varchar2(5), -- '$', 'UF', o algun otro, por el momento solo soportamos '$'
     moneda_montos number(5),    -- semestre moneda, si tipo_moneda_montos = '$'
     constraint pcmp_pk primary key (id),
-    constraint fk_pcmp_pcmp foreign key (id_ref) references avl_param_general.param_compuesto(id)
+    constraint fk_pcmp_pcmp foreign key (id_ref) references avl_param.param_compuesto(id)
 );
 
-grant select on avl_param_general.param_compuesto to avl_proceso;
+grant references on avl_param.param_compuesto to avl_param_terreno;
+grant references, select on avl_param.param_compuesto to avl_proceso;
 
-create table avl_param_general.predios_proceso (
+create table avl_param.predios_proceso (
     id_param integer not null,
     rol_cnp varchar2(15) not null,
     constraint prpr_pk primary key (id_param, rol_cnp),
-    constraint fk_prpr_pcmp foreign key (id_param) references avl_param_general.param_proceso(id)
+    constraint fk_prpr_pcmp foreign key (id_param) references avl_param.param_compuesto(id)
 );
 
-grant select on avl_param_general.predios_proceso to avl_proceso;
+grant select on avl_param.predios_proceso to avl_proceso;

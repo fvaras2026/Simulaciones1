@@ -6,7 +6,7 @@ create table avl_calculo.calculo (
     simulacion number(5) not null,
     fecha_creacion date default sysdate not null,
     id_parametros integer not null,
-    es_final number(1) not null,
+    es_final number(1) default 0 not null,
     descripcion varchar2(100),
     -- resultados proceso
     avaluo_vigente number(20),
@@ -20,7 +20,7 @@ create table avl_calculo.calculo (
     constraint calc_proc_fk foreign key (id_proceso) 
         references avl_proceso.proceso(id),
     constraint calc_parm_fk foreign key (id_parametros) 
-        references avl_param_general.parametros(id)
+        references avl_param.parametros(id)
 );
 
 create table avl_calculo.linea_coeficiente (
