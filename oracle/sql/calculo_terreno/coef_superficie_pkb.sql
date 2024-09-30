@@ -1,0 +1,75 @@
+create or replace package body avl_calculo.coef_superficie_pkg as
+
+procedure calcula_coef_superficie(
+    p_id_calculo integer
+) is 
+begin
+    insert into avl_calculo.linea_coeficiente (
+           id_calculo,
+           rol_cnp,
+           tipo_linea,
+           linea,
+           cod_coeficiente,
+           coeficiente)
+    select c.id,
+           l.rol_cnp,
+           l.tipo_linea,
+           l.linea,
+           'SUPER',
+           round(fsu.suma / p.superficie_agregada, 2)
+      from avl_calculo.calculo c
+      join avl_proceso.linea l
+            on l.id_proceso = c.id_proceso
+           and l.tipo_terreno = 1
+      join avl_proceso.predio p
+            on p.id_proceso = c.id_proceso
+           and p.rol_cnp = l.rol_cnp
+           and p.tipo <> 'BC'
+           and coalesce(p.tiene_bien_comun, 0) = 0
+      join (select l.rol_cnp,
+                   l.linea,
+                   sum(f.coeficiente * (least(coalesce(f.superficie_hasta, p.superficie_agregada), p.superficie_agregada) - f.superficie_desde + 1)) suma
+              from avl_calculo.calculo c
+              join avl_proceso.linea l
+                    on l.id_proceso = c.id_proceso
+                   and l.tipo_terreno = 1
+              join avl_proceso.predio p
+                    on p.id_proceso = c.id_proceso
+                   and p.rol_cnp = l.rol_cnp
+              join avl_param.parametros parm
+                    on parm.id = c.id_parametros
+              join avl_param_terreno.coef_superficie f
+                    on f.id_param = parm.id_param_coef_superficie
+                   and f.cod_comuna = p.cod_comuna_cnp
+                   and f.area_homogenea = l.area_homogenea
+                   and f.superficie_desde <= p.superficie_agregada
+             where c.id = p_id_calculo
+             group by l.rol_cnp, 
+                   l.linea) fsu
+            on fsu.rol_cnp = l.rol_cnp
+           and fsu.linea = l.linea
+     where c.id = p_id_calculo
+       and round(fsu.suma / p.superficie_agregada, 2) <> 1;
+
+end calcula_coef_superficie;
+
+end coef_superficie_pkg;
+/
+
+/*
+-- comparacion resultados
+
+-- Oracle:
+select p.cod_comuna_cnp,
+       count(*),
+       sum(f.coeficiente)
+  from avl_calculo.calculo c
+  join avl_proceso.predio p
+        on p.id_proceso = c.id_proceso
+  join avl_calculo.linea_coeficiente f
+        on f.id_calculo = c.id
+       and f.rol_cnp = p.rol_cnp
+ where c.id = 23
+ group by p.cod_comuna_cnp
+ order by 1;
+*/

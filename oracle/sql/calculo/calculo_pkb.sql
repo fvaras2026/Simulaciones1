@@ -20,6 +20,8 @@ begin
     commit;
     
     dbms_output.put_line('id calculo: ' || l_id_calculo);
+
+    coef_superficie_pkg.calcula_coef_superficie(l_id_calculo);
 end calcula;
 
 procedure insert_calculo(

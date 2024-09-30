@@ -18,3 +18,11 @@ values(
        17658,
        2735
 );
+
+insert into avl_param.param_compuesto(
+       nombre,
+       id_reavaluo,
+       descripcion)
+values('coef_superficie',
+       13,
+       'coef superficie proceso SNE 2025');
