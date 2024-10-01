@@ -89,7 +89,7 @@ end coef_superficie_pkg;
 /*
 -- comparacion resultados
 
--- Oracle:
+-- oracle:
 select p.cod_comuna_cnp,
        count(*),
        sum(f.coeficiente)

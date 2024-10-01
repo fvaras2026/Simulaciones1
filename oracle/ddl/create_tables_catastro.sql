@@ -37,6 +37,7 @@ create table avl_catastro.predio (
     volumen_construccion number(12,2), -- suma de volumen de lineas de construccion
     semestre_vigencia_desde number(5),
     semestre_vigencia_hasta number(5),
+    piso_maximo number(3),
     otro varchar2(4),
     -- datos de avaluo para catastro
     avaluo_terreno number(20),
