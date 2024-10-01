@@ -1,4 +1,3 @@
-
 create table avl_param_terreno.coef_altura (
     id_param integer default -1 not null,
     cod_comuna varchar2(5) not null,

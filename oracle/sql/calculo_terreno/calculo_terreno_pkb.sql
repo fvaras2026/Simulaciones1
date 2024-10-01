@@ -32,6 +32,7 @@ procedure do_calcula_avaluo_terreno(
     p_id_calculo integer 
 ) is
 begin
+    coef_altura_pkg.calcula_coeficiente_altura(p_id_calculo);
     coef_superficie_pkg.calcula_coeficiente_superficie(p_id_calculo);
 end do_calcula_avaluo_terreno;
 
