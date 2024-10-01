@@ -14,6 +14,8 @@ create table avl_eac.serie (
     constraint srie_srie_fk foreign key (cod_serie_base) references avl_eac.serie(codigo)
 );
 
+grant select on avl_eac.serie to avl_calculo;
+
 create table avl_eac.eac (
     eac number(4) not null,
     cod_serie varchar2(5) not null,
@@ -25,6 +27,8 @@ create table avl_eac.eac (
     constraint eac_srie_fk foreign key (cod_serie) references avl_eac.serie(codigo)
 );
 
+grant select on avl_eac.eac to avl_calculo;
+
 create table avl_eac.coeficiente (
     tipo varchar2(1) not null check (tipo in ('C', 'S', 'T')),
     coeficiente varchar2(20) not null,
@@ -34,6 +38,8 @@ create table avl_eac.coeficiente (
     constraint coef_pk primary key (tipo, coeficiente)
 );
 
+grant select on avl_eac.coeficiente to avl_calculo;
+ 
 create table avl_eac.uso_coeficiente (
     cod_serie varchar2(5) not null,
     tipo varchar2(1) not null check (tipo in ('C', 'S', 'T')),
@@ -42,6 +48,8 @@ create table avl_eac.uso_coeficiente (
     constraint ucoe_srie_fk foreign key (cod_serie) references avl_eac.serie(codigo),
     constraint ucoe_coef_fk foreign key (tipo, coeficiente) references avl_eac.coeficiente(tipo, coeficiente)
 );
+
+grant select on avl_eac.uso_coeficiente to avl_calculo;
 
 create sequence avl_eac.seq_reavaluo;
 
@@ -57,5 +65,6 @@ create table avl_eac.reavaluo (
     constraint ravl_srie_fk foreign key (cod_serie) references avl_eac.serie(codigo)
 );
 
-grant references on avl_eac.reavaluo to avl_proceso;
+grant select on avl_eac.reavaluo to avl_calculo;
 grant references on avl_eac.reavaluo to avl_param;
+grant references on avl_eac.reavaluo to avl_proceso;

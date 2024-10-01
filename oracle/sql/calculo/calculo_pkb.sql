@@ -19,9 +19,8 @@ begin
         1); -- mientras programo para reavaluo...
     commit;
     
-    dbms_output.put_line('id calculo: ' || l_id_calculo);
-
-    coef_superficie_pkg.calcula_coef_superficie(l_id_calculo);
+    calculo_terreno_pkg.calcula_avaluo_terreno(l_id_calculo);
+    commit;
 end calcula;
 
 procedure insert_calculo(
@@ -67,6 +66,42 @@ begin
            p_descripcion)
     returning id into p_id_calculo;
 end insert_calculo;
+
+function usa_coeficiente(
+    p_id_calculo integer, 
+    p_tipo varchar2,
+    p_nombre_coeficiente varchar2
+) return integer is
+    l_usa_coeficiente integer;
+begin
+    select case 
+           when exists(
+               select 1
+                 from avl_calculo.calculo c
+                 join avl_proceso.proceso p
+                       on p.id = c.id_proceso
+                 join avl_eac.reavaluo r
+                       on r.id = p.id_reavaluo
+                 join avl_eac.eac e
+                       on e.eac = r.eac
+                 join avl_eac.coeficiente c
+                       on c.tipo = p_tipo
+                      and c.coeficiente = p_nombre_coeficiente
+                      and c.ano_inicio <= e.ano
+                      and (c.ano_fin is null or c.ano_fin >= e.ano)
+                 join avl_eac.uso_coeficiente u
+                       on u.cod_serie = r.cod_serie
+                      and u.tipo = c.tipo
+                      and u.coeficiente = c.coeficiente
+                where c.id = p_id_calculo)
+           then 1
+           else 0
+           end
+      into l_usa_coeficiente     
+      from dual;
+
+    return l_usa_coeficiente;
+end usa_coeficiente;
 
 end calculo_pkg;
 /

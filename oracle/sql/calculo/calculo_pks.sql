@@ -13,5 +13,11 @@ create or replace package avl_calculo.calculo_pkg as
         p_descripcion varchar2 default null,
         p_fecha_creacion date default sysdate,
         p_es_simulacion integer default 0);
+
+    function usa_coeficiente(
+        p_id_calculo integer, 
+        p_tipo varchar2,
+        p_nombre_coeficiente varchar2
+    ) return integer;
 end calculo_pkg;
 /

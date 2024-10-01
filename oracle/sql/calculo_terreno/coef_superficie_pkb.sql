@@ -1,6 +1,27 @@
 create or replace package body avl_calculo.coef_superficie_pkg as
 
-procedure calcula_coef_superficie(
+function usa_coeficiente_superficie(
+    p_id_calculo integer 
+) return integer is
+    l_usa_coeficiente integer;
+begin
+    l_usa_coeficiente := avl_calculo.calculo_pkg.usa_coeficiente(
+                            p_id_calculo,
+                            'T',
+                            'superficie');
+    return l_usa_coeficiente;
+end usa_coeficiente_superficie;
+
+procedure calcula_coeficiente_superficie(
+    p_id_calculo integer
+) is 
+begin
+    if usa_coeficiente_superficie(p_id_calculo) > 0 then
+        do_calcula_coeficiente_superficie(p_id_calculo);
+    end if;
+end calcula_coeficiente_superficie;
+
+procedure do_calcula_coeficiente_superficie(
     p_id_calculo integer
 ) is 
 begin
@@ -60,7 +81,7 @@ begin
      where c.id = p_id_calculo
        and round(fsu.suma / p.superficie_agregada, 2) <> 1;
 
-end calcula_coef_superficie;
+end do_calcula_coeficiente_superficie;
 
 end coef_superficie_pkg;
 /
