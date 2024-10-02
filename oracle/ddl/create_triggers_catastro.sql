@@ -1,3 +1,11 @@
+create or replace trigger avl_catastro.trg_insert_predio before insert on avl_catastro.predio
+for each row
+begin
+    :new.fecha_insert := sysdate;
+    :new.fecha_inicio_estado := :new.fecha_inicio_vigencia;
+end;
+/
+
 create or replace trigger avl_catastro.trg_update_predio before update on avl_catastro.predio
 for each row
 begin

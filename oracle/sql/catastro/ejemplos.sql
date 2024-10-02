@@ -139,169 +139,64 @@ select p.rol_cnp,
 -- modificacion 2002
 update avl_catastro.predio
    set superficie = superficie + 200,
-       avaluo_terreno = avaluo_terreno + 100000
-/*
-insert into avl_catastro.predio_historia (
-    rol_cnp,
-    fecha_historia,
-    cod_comuna_cnp,
-    manzana_cnp,
-    predio_cnp,
-    eac,
-    eac_base,
-    rol_actual,
-    cod_comuna_actual,
-    manzana_actual,
-    predio_actual,
-    tipo,
-    cod_destino,
-    cod_ubicacion,
-    superficie,
-    fecha_inicio_vigencia,
-    avaluo_terreno,
-    avaluo_construccion,
-    avaluo_total,
-    avaluo_exento
-)
-values(
-    '011015555555556',
-    date '2003-01-01',
-    '01101',
-    '55555',
-    '55556',
-    16,
-    14,
-    '011015555555556',
-    '01101',
-    '55555',
-    '55556',
-    'IN',
-    'H',
-    'U',
-    300,
-    20001,
-    100000000,
-    100000000,
-    200000000,
-    100000000
-);
+       avaluo_terreno = avaluo_terreno + 100000,
+       fecha_inicio_estado = date '2002-01-01'
+ where rol_cnp = '011015555555556';
 
-insert into avl_catastro.predio_historia (
-    rol_cnp,
-    fecha_historia,
-    cod_comuna_cnp,
-    manzana_cnp,
-    predio_cnp,
-    eac,
-    eac_base,
-    rol_actual,
-    cod_comuna_actual,
-    manzana_actual,
-    predio_actual,
-    tipo,
-    cod_destino,
-    cod_ubicacion,
-    superficie,
-    semestre_vigencia_desde,
-    avaluo_terreno,
-    avaluo_construccion,
-    avaluo_total,
-    avaluo_exento
-)
-values(
-    '011015555555556',
-    date '2006-01-01',
-    '01101',
-    '55555',
-    '55556',
-    16,
-    14,
-    '011015555555556',
-    '01101',
-    '55555',
-    '55556',
-    'IN',
-    'H',
-    'U',
-    400,
-    20001,
-    200000000,
-    100000000,
-    300000000,
-    100000000
-);
-*/
-
--- todos los datos de la manzana 01101/55555
-select rol_cnp,
-       fecha_creacion,
-       fecha_modificacion,
-       semestre_vigencia_desde,
-       semestre_vigencia_hasta,
-       superficie,
-       avaluo_terreno,
-       avaluo_construccion,
-       avaluo_total
-  from avl_catastro.predio
- where cod_comuna_cnp = '01101'
-   and manzana_cnp = '55555';
+-- modificacion 2006
+update avl_catastro.predio
+   set superficie = superficie + 250,
+       avaluo_terreno = avaluo_terreno + 160000,
+       fecha_inicio_estado = date '2006-01-01'
+ where rol_cnp = '011015555555556';
 
 -- datos de la manzana 01101/55555, vigentes hoy
 select rol_cnp,
-       fecha_creacion,
-       fecha_modificacion,
-       fecha_vigencia_desde,
-       fecha_vigencia_hasta,
+       fecha_insert,
+       fecha_update,
+       fecha_inicio_vigencia,
+       fecha_fin_vigencia,
        superficie,
-       avaluo_terreno,
-       avaluo_construccion,
-       avaluo_total
+       avaluo_terreno
   from avl_catastro.predio
  where cod_comuna_cnp = '01101'
    and manzana_cnp = '55555'
-   and (fecha_vigencia_desde is null or fecha_vigencia_desde <= sysdate)
-   and (fecha_vigencia_hasta is null or sysdate < fecha_vigencia_hasta);
+   and fecha_inicio_vigencia <= sysdate
+   and (fecha_fin_vigencia is null or sysdate < fecha_fin_vigencia)
+ order by rol_cnp;
 
 -- datos de la manzana 01101/55555, vigentes al 2002
 select rol_cnp,
-       fecha_creacion,
-       fecha_modificacion,
-       fecha_historia,
-       fecha_vigencia_desde,
-       fecha_vigencia_hasta,
+       fecha_insert,
+       fecha_update,
+       fecha_inicio_vigencia,
+       fecha_fin_vigencia,
        coalesce(superficie_h, superficie) as superficie,
-       coalesce(avaluo_terreno_h, avaluo_terreno) as avaluo_terreno,
-       coalesce(avaluo_construccion_h, avaluo_construccion) as avaluo_construccion,
-       coalesce(avaluo_total_h, avaluo_total) as avaluo_total
+       coalesce(avaluo_terreno_h, avaluo_terreno) as avaluo_terreno
   from (
 select row_number() over (
            partition by p.rol_cnp
-           order by h.fecha_historia
-       ) rn,
+           order by h.fecha_fin_estado
+       ) rownumber,
        p.rol_cnp,
-       p.fecha_creacion,
-       p.fecha_modificacion,
-       p.fecha_vigencia_desde,
-       p.fecha_vigencia_hasta,
-       h.fecha_historia,
+       p.fecha_insert,
+       p.fecha_update,
+       p.fecha_inicio_vigencia,
+       p.fecha_fin_vigencia,
        h.superficie superficie_h,
        p.superficie,
        h.avaluo_terreno avaluo_terreno_h,
-       p.avaluo_terreno,
-       h.avaluo_construccion avaluo_construccion_h,
-       p.avaluo_construccion,
-       h.avaluo_total avaluo_total_h,
-       p.avaluo_total
+       p.avaluo_terreno
   from avl_catastro.predio p
   left join avl_catastro.predio_historia h
         on h.rol_cnp = p.rol_cnp
-       and h.fecha_historia > date '2002-01-01' 
+       and h.fecha_fin_estado > date '2003-01-01' 
  where p.cod_comuna_cnp = '01101'
    and p.manzana_cnp = '55555'
-   and (p.fecha_vigencia_desde is null or p.fecha_vigencia_desde <= date '2002-01-01')
-   and (p.fecha_vigencia_hasta is null or date '2002-01-01' < p.fecha_vigencia_hasta)
+   and p.fecha_inicio_vigencia <= date '2003-01-01'
+   and (p.fecha_fin_vigencia is null or date '2003-01-01' < p.fecha_fin_vigencia)
 ) t
- where rn = 1
+ where rownumber = 1
  order by rol_cnp;
 
 -- nueva modificacion
