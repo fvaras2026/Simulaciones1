@@ -13,9 +13,8 @@ drop table avl_catastro.predio;
 
 create table avl_catastro.predio (
     rol_cnp varchar2(15) not null,
-    fecha_insercion date default sysdate not null,
-    fecha_creacion date default sysdate not null,
-    fecha_modificacion date,
+    fecha_insert date default sysdate not null,
+    fecha_update date,
     eac number(4) not null,
     eac_base number(4),
     cod_comuna_actual varchar2(5) not null,
@@ -35,8 +34,6 @@ create table avl_catastro.predio (
     superficie_construccion number(12,2), -- suma de superficie de lineas de construccion
     superficie_hijos number(12,2), -- suma de superficie de partes (en predios compuestos)
     volumen_construccion number(12,2), -- suma de volumen de lineas de construccion
-    semestre_vigencia_desde number(5),
-    semestre_vigencia_hasta number(5),
     piso_maximo number(3),
     otro varchar2(4),
     -- datos de avaluo para catastro
@@ -53,8 +50,9 @@ create table avl_catastro.predio (
     anulacion_sobretasa varchar2(5),
     inicio_periodo_sobretasa number(5),
     fin_periodo_sobretasa number(5),
-    eliminado number(1) check(eliminado in (0,1)),
-    fecha_eliminacion date,
+    fecha_inicio_vigencia date,
+    fecha_fin_vigencia date,
+    fecha_inicio_estado date,
     constraint pred_pk primary key (rol_cnp),
     constraint pred_pred_fk foreign key (rol_cnp_padre) references avl_catastro.predio(rol_cnp)
 );
@@ -117,9 +115,8 @@ create table avl_catastro.predio_exencion (
     rol_cnp varchar2(15) not null, 
     cod_exencion varchar2(5) not null,
     ano_exencion number(4) not null,
-    fecha_insercion date default sysdate not null,
-    fecha_creacion date default sysdate not null,
-    fecha_modificacion date,
+    fecha_insert date default sysdate not null,
+    fecha_update date,
     constraint prex_pk primary key (rol_cnp, cod_exencion, ano_exencion),
     constraint prex_pred_fk foreign key (rol_cnp) references avl_catastro.predio(rol_cnp)
 );
@@ -132,8 +129,8 @@ create table avl_catastro.linea (
     rol_cnp varchar2(15) not null,
     tipo_linea varchar2(1) not null,
     linea number(4) not null,
-    fecha_insercion date default sysdate not null,
-    fecha_creacion date default sysdate not null,
+    fecha_insert date default sysdate not null,
+    fecha_update date,
     fecha_modificacion date,
     superficie number(11,2),
     cantidad_pisos number(3),
@@ -171,6 +168,9 @@ create table avl_catastro.linea (
     coef_superficie number(5,2),
     -- calculo
     avaluo number(20),
+    fecha_inicio_vigencia date,
+    fecha_fin_vigencia date,
+    fecha_inicio_estado date,
     constraint line_pk primary key (rol_cnp, tipo_linea, linea),
     constraint line_pred_fk foreign key (rol_cnp) references avl_catastro.predio(rol_cnp)
 );
@@ -205,10 +205,12 @@ grant references, select on avl_catastro.linea to avl_proceso;
 create table avl_catastro.bien_comun (
     rol_predio varchar2(15) not null,
     rol_bien_comun varchar2(15) not null,
-    fecha_insercion date default sysdate not null,
-    fecha_creacion date default sysdate not null,
-    fecha_modificacion date,
+    fecha_insert date default sysdate not null,
+    fecha_update date,
     coef_prorrateo number(8,6) not null,
+    fecha_inicio_vigencia date,
+    fecha_fin_vigencia date,
+    fecha_inicio_estado date,
     constraint bcmn_pk primary key (rol_predio, rol_bien_comun),
     constraint bcmn_pred_pr_fk foreign key (rol_predio) references avl_catastro.predio(rol_cnp),
     constraint bcmn_pred_bc_fk foreign key (rol_bien_comun) references avl_catastro.predio(rol_cnp)
@@ -220,12 +222,14 @@ grant references, select on avl_catastro.bien_comun to avl_proceso;
 
 create table avl_catastro.cuota_base (
     rol_cnp varchar2(15) not null,
-    fecha_insercion date default sysdate not null,
-    fecha_creacion date default sysdate not null,
-    fecha_modificacion date,
+    fecha_insert date default sysdate not null,
+    fecha_update date,
     cuota_comparacion number(20),
     cuota_base number(20),
     cuota_sin_alza_gradual number(20),
+    fecha_inicio_vigencia date,
+    fecha_fin_vigencia date,
+    fecha_inicio_estado date,
     constraint cbas_pk primary key (rol_cnp),
     constraint cbas_pred_fk foreign key (rol_cnp) references avl_catastro.predio(rol_cnp)
 );
@@ -233,14 +237,16 @@ create table avl_catastro.cuota_base (
 create table avl_catastro.cuota_semestral (
     rol_cnp varchar2(15) not null,
     numero_cuota number(2) not null,
-    fecha_insercion date default sysdate not null,
-    fecha_creacion date default sysdate not null,
-    fecha_modificacion date,
+    fecha_insert date default sysdate not null,
+    fecha_update date,
     concepto_giro varchar2(1),
     monto_neto number(20),
     monto_adicional number(20),
     monto_sobretasa number(20),
     monto_total number(20),
+    fecha_inicio_vigencia date,
+    fecha_fin_vigencia date,
+    fecha_inicio_estado date,
     constraint csem_pk primary key (rol_cnp, numero_cuota),
     constraint csem_pred_fk foreign key (rol_cnp) references avl_catastro.predio(rol_cnp)
 );
@@ -249,7 +255,8 @@ create table avl_catastro.cuota_semestral (
 
 create table avl_catastro.predio_historia (
     rol_cnp varchar2(15) not null,
-    fecha_historia date not null,
+    fecha_insert date default sysdate not null,
+    fecha_update date,
     eac number(4) not null,
     eac_base number(4),
     cod_comuna_cnp varchar2(5) not null,
@@ -293,7 +300,11 @@ create table avl_catastro.predio_historia (
     anulacion_sobretasa varchar2(5),
     inicio_periodo_sobretasa number(5),
     fin_periodo_sobretasa number(5),
-    constraint prdh_pk primary key (rol_cnp, fecha_historia),
+    fecha_inicio_vigencia date,
+    fecha_fin_vigencia date,
+    fecha_inicio_estado date,
+    fecha_fin_estado date,
+    constraint prdh_pk primary key (rol_cnp, fecha_insert),
     constraint prdh_pred_fk foreign key (rol_cnp) references avl_catastro.predio(rol_cnp)
 );
 
@@ -301,8 +312,13 @@ create table avl_catastro.predio_exencion_historia (
     rol_cnp varchar2(15) not null, 
     cod_exencion varchar2(5),
     ano_exencion number(4),
-    fecha_historia date not null,
-    constraint pexh_pk primary key (rol_cnp, cod_exencion, ano_exencion, fecha_historia),
+    fecha_insert date default sysdate not null,
+    fecha_update date,
+    fecha_inicio_vigencia date,
+    fecha_fin_vigencia date,
+    fecha_inicio_estado date,
+    fecha_fin_estado date,
+    constraint pexh_pk primary key (rol_cnp, cod_exencion, ano_exencion, fecha_insert),
     constraint pexh_pred_fk foreign key (rol_cnp) references avl_catastro.predio(rol_cnp)
 );
 
@@ -310,7 +326,8 @@ create table avl_catastro.linea_historia (
     rol_cnp varchar2(15) not null,
     tipo_linea varchar2(1) not null,
     linea number(4) not null,
-    fecha_historia date not null,
+    fecha_insert date default sysdate not null,
+    fecha_update date,
     tipo_construccion as (case when tipo_linea = 'C' then 1 else 0 end),
     tipo_terreno as (case when tipo_linea = 'T' then 1 else 0 end),
     cod_comuna_cnp varchar2(5),
@@ -355,7 +372,11 @@ create table avl_catastro.linea_historia (
     coef_superficie number(5,2),
     -- calculo
     avaluo number(20),
-    constraint linh_pk primary key (rol_cnp, tipo_linea, linea, fecha_historia),
+    fecha_inicio_vigencia date,
+    fecha_fin_vigencia date,
+    fecha_inicio_estado date,
+    fecha_fin_estado date,
+    constraint linh_pk primary key (rol_cnp, tipo_linea, linea, fecha_insert),
     constraint linh_linea_fk foreign key (rol_cnp, tipo_linea, linea) references avl_catastro.linea(rol_cnp, tipo_linea, linea),
     constraint linh_pred_fk foreign key (rol_cnp) references avl_catastro.predio(rol_cnp)
 );
@@ -363,9 +384,14 @@ create table avl_catastro.linea_historia (
 create table avl_catastro.bien_comun_historia (
     rol_predio varchar2(15) not null,
     rol_bien_comun varchar2(15) not null,
-    fecha_historia date not null,
+    fecha_insert date default sysdate not null,
+    fecha_update date,
     coef_prorrateo number(8,6) not null,
-    constraint bcmh_pk primary key (rol_predio, rol_bien_comun, fecha_historia),
+    fecha_inicio_vigencia date,
+    fecha_fin_vigencia date,
+    fecha_inicio_estado date,
+    fecha_fin_estado date,
+    constraint bcmh_pk primary key (rol_predio, rol_bien_comun, fecha_insert),
     constraint bcmh_bcmn_fk foreign key (rol_predio, rol_bien_comun) references avl_catastro.bien_comun(rol_predio, rol_bien_comun),
     constraint bcmh_pred_pr_fk foreign key (rol_predio) references avl_catastro.predio(rol_cnp),
     constraint bcmh_pred_bc_fk foreign key (rol_bien_comun) references avl_catastro.predio(rol_cnp)
@@ -373,23 +399,33 @@ create table avl_catastro.bien_comun_historia (
 
 create table avl_catastro.cuota_base_historia (
     rol_cnp varchar2(15) not null,
-    fecha_historia date not null,
+    fecha_insert date default sysdate not null,
+    fecha_update date,
     cuota_comparacion number(20),
     cuota_base number(20),
     cuota_sin_alza_gradual number(20),
-    constraint cbsh_pk primary key (rol_cnp, fecha_historia),
+    fecha_inicio_vigencia date,
+    fecha_fin_vigencia date,
+    fecha_inicio_estado date,
+    fecha_fin_estado date,
+    constraint cbsh_pk primary key (rol_cnp, fecha_insert),
     constraint cbsh_pred_fk foreign key (rol_cnp) references avl_catastro.predio(rol_cnp)
 );
 
 create table avl_catastro.cuota_semestral_historia (
     rol_cnp varchar2(15) not null,
     numero_cuota number(2) not null,
-    fecha_historia date not null,
+    fecha_insert date default sysdate not null,
+    fecha_update date,
     concepto_giro varchar2(1),
     monto_neto number(20),
     monto_adicional number(20),
     monto_sobretasa number(20),
     monto_total number(20),
-    constraint csmh_pk primary key (rol_cnp, numero_cuota, fecha_historia),
+    fecha_inicio_vigencia date,
+    fecha_fin_vigencia date,
+    fecha_inicio_estado date,
+    fecha_fin_estado date,
+    constraint csmh_pk primary key (rol_cnp, numero_cuota, fecha_insert),
     constraint csmh_pred_fk foreign key (rol_cnp) references avl_catastro.predio(rol_cnp)
 );

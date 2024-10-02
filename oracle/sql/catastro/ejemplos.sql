@@ -6,7 +6,6 @@ delete
 -- un predio que ya expiro (vigencia: 1990/1 - 2010/1)
 insert into avl_catastro.predio (
     rol_cnp,
-    fecha_creacion,
     eac,
     eac_base,
     cod_comuna_actual,
@@ -16,8 +15,8 @@ insert into avl_catastro.predio (
     cod_destino,
     cod_ubicacion,
     superficie,
-    semestre_vigencia_desde,
-    semestre_vigencia_hasta,
+    fecha_inicio_vigencia,
+    fecha_fin_vigencia,
     avaluo_terreno,
     avaluo_construccion,
     avaluo_total,
@@ -25,7 +24,6 @@ insert into avl_catastro.predio (
 )
 values(
     '011015555511111',
-    date '1990-01-01',
     16,
     14,
     '01101',
@@ -35,8 +33,8 @@ values(
     'H',
     'U',
     500,
-    19901,
-    20101,
+    date '1990-01-01',
+    date '2010-01-01',
     300000000,
     100000000,
     400000000,
@@ -46,7 +44,6 @@ values(
 -- un predio activo (vigencia: 2000 - ...)
 insert into avl_catastro.predio (
     rol_cnp,
-    fecha_creacion,
     eac,
     eac_base,
     cod_comuna_actual,
@@ -56,7 +53,7 @@ insert into avl_catastro.predio (
     cod_destino,
     cod_ubicacion,
     superficie,
-    semestre_vigencia_desde,
+    fecha_inicio_vigencia,
     avaluo_terreno,
     avaluo_construccion,
     avaluo_total,
@@ -64,7 +61,6 @@ insert into avl_catastro.predio (
 )
 values(
     '011015555555555',
-    date '2000-01-01',
     16,
     14,
     '01101',
@@ -74,18 +70,16 @@ values(
     'H',
     'U',
     500,
-    20001,
+    date '2000-01-01',
     300000000,
     100000000,
     400000000,
     100000000
 );
 
--- un predio activo (vigencia: 2000 - ...), con una modificacion en 2006
+-- un predio activo (vigencia: 2000 - ...), con modificaciones en 2002 y 2006
 insert into avl_catastro.predio (
     rol_cnp,
-    fecha_creacion,
-    fecha_modificacion,
     eac,
     eac_base,
     cod_comuna_actual,
@@ -95,7 +89,7 @@ insert into avl_catastro.predio (
     cod_destino,
     cod_ubicacion,
     superficie,
-    semestre_vigencia_desde,
+    fecha_inicio_vigencia,
     avaluo_terreno,
     avaluo_construccion,
     avaluo_total,
@@ -103,8 +97,6 @@ insert into avl_catastro.predio (
 )
 values(
     '011015555555556',
-    date '2000-01-01',
-    date '2006-01-01',
     16,
     14,
     '01101',
@@ -114,13 +106,41 @@ values(
     'H',
     'U',
     500,
-    20001,
+    date '2000-01-01',
     300000000,
     100000000,
     400000000,
     100000000
 );
 
+-- select datos planos
+select p.rol_cnp,
+       p.fecha_insert          f_insert,
+       p.fecha_update          f_update,
+       p.superficie,
+       p.avaluo_terreno        av_terreno,
+       p.fecha_inicio_vigencia f_inicio_vigencia,
+       p.fecha_fin_vigencia    f_fin_vigencia,
+       h.fecha_insert          f_insert_h,
+       h.fecha_update          f_update_h,
+       h.fecha_inicio_estado   f_inicio_estado,
+       h.fecha_fin_estado      f_fin_estado,
+       h.superficie            superficie_h,
+       h.avaluo_terreno        av_terreno_h
+  from avl_catastro.predio p
+  left join avl_catastro.predio_historia h
+        on h.rol_cnp = p.rol_cnp
+ where p.cod_comuna_cnp = '01101'
+   and p.manzana_cnp = '55555'
+ order by p.rol_cnp,
+       h.fecha_inicio_estado,
+       h.fecha_insert;
+
+-- modificacion 2002
+update avl_catastro.predio
+   set superficie = superficie + 200,
+       avaluo_terreno = avaluo_terreno + 100000
+/*
 insert into avl_catastro.predio_historia (
     rol_cnp,
     fecha_historia,
@@ -137,7 +157,7 @@ insert into avl_catastro.predio_historia (
     cod_destino,
     cod_ubicacion,
     superficie,
-    semestre_vigencia_desde,
+    fecha_inicio_vigencia,
     avaluo_terreno,
     avaluo_construccion,
     avaluo_total,
@@ -210,6 +230,7 @@ values(
     300000000,
     100000000
 );
+*/
 
 -- todos los datos de la manzana 01101/55555
 select rol_cnp,

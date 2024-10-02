@@ -3,7 +3,7 @@ for each row
 begin
     insert into avl_catastro.predio_historia(
         rol_cnp,
-        fecha_historia,
+        fecha_insert,
         eac,
         eac_base,
         cod_comuna_cnp,
@@ -27,8 +27,6 @@ begin
         superficie_construccion,
         superficie_hijos,
         volumen_construccion,
-        semestre_vigencia_desde,
-        semestre_vigencia_hasta,
         otro,
         avaluo_terreno,
         avaluo_construccion,
@@ -42,7 +40,11 @@ begin
         tipo_abandono,
         anulacion_sobretasa,
         inicio_periodo_sobretasa,
-        fin_periodo_sobretasa
+        fin_periodo_sobretasa,
+        fecha_inicio_vigencia,
+        fecha_fin_vigencia,
+        fecha_inicio_estado,
+        fecha_fin_estado
     )
     values(
         :old.rol_cnp,
@@ -70,8 +72,6 @@ begin
         :old.superficie_construccion,
         :old.superficie_hijos,
         :old.volumen_construccion,
-        :old.semestre_vigencia_desde,
-        :old.semestre_vigencia_hasta,
         :old.otro,
         :old.avaluo_terreno,
         :old.avaluo_construccion,
@@ -85,10 +85,14 @@ begin
         :old.tipo_abandono,
         :old.anulacion_sobretasa,
         :old.inicio_periodo_sobretasa,
-        :old.fin_periodo_sobretasa
+        :old.fin_periodo_sobretasa,
+        :old.fecha_inicio_vigencia,
+        :old.fecha_fin_vigencia,
+        :old.fecha_inicio_estado,
+        :new.fecha_inicio_estado
     );
 
-    :new.fecha_modificacion := sysdate;
+    :new.fecha_update := sysdate;
 end;
 /
 
