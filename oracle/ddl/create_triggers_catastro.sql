@@ -13,20 +13,22 @@ declare
     l_fecha_modificacion date;
     l_row avl_catastro.predio_historia%rowtype;
     l_row_vigente avl_catastro.predio_historia%rowtype;
-    l_count_modificaciones integer;
+    l_cambios_historia avl_catastro.predio_historia%rowtype;
+    l_count_modificaciones_posteriores integer;
+    l_cambios integer;
 begin
     l_rol_cnp := :old.rol_cnp;
-    l_fecha_modificacion = :new.fecha_inicio_estado;
+    l_fecha_modificacion := :new.fecha_inicio_estado;
 
     -- se obtienen modificaciones posteriores
     -- a la que se ha ingresado
     select count(*)
-      into l_count_modificaciones
+      into l_count_modificaciones_posteriores
       from avl_catastro.predio_historia
      where rol_cnp = l_rol_cnp
-       and h.fecha_inicio_estado > l_fecha_modificacion;
+       and fecha_inicio_estado > l_fecha_modificacion;
     
-    if l_count_modificaciones = 0 then
+    if l_count_modificaciones_posteriores = 0 then
         -- no hay modificaciones posteriores,
         -- se registran valores actuales
         l_row.rol_cnp := l_rol_cnp;
@@ -70,42 +72,161 @@ begin
         l_row.fecha_inicio_vigencia := :old.fecha_inicio_vigencia;
         l_row.fecha_fin_vigencia := :old.fecha_fin_vigencia;
         l_row.fecha_inicio_estado := :old.fecha_inicio_estado;
+    
+        -- estado anterior termina en la fecha de la modificacion
+        l_row.fecha_fin_estado := l_fecha_modificacion;
     else
         -- se obtienen valores vigentes al momento de la modificacion
         -- (primera modificacion con fecha_fin_estado > fecha de esta modificacion)
         select *
-          into l_row
-          from (
-        select h.*
+          into l_row_vigente
           from avl_catastro.predio_historia h
          where h.rol_cnp = l_rol_cnp
-           and l_fecha_modificacion between h.fecha_inicio_estado and h.fecha_fin_estado
-         order by h.fecha_inicio_estado) t
-         where rownum = 1;
+           and l_fecha_modificacion between h.fecha_inicio_estado and h.fecha_fin_estado - 1;
+
+        -- actualizacion fecha fin estado de historia que se achica
+        update avl_catastro.predio_historia h
+           set h.fecha_fin_estado = l_fecha_modificacion,
+               h.fecha_update = sysdate
+         where h.rol_cnp = l_rol_cnp
+           and l_fecha_modificacion between h.fecha_inicio_estado and h.fecha_fin_estado - 1;
 
         -- sobre los valores vigentes, se modifican los datos que cambiaron
+        l_row := l_row_vigente;
         if coalesce(:old.eac, 0) <> coalesce(:new.eac, 0) then 
-            l_row.eac = :new.eac; 
-        end if; 
-        if :old.cod_ubicacion <> :new.cod_ubicacion then l_row.cod_ubicacion = :new.cod_ubicacion; end if; 
-        if :old.cod_destino <> :new.cod_destino then l_row.cod_destino = :new.cod_destino; end if; 
-        if :old.superficie <> :new.superficie then l_row.superficie = :new.superficie; end if; 
-        if :old.otro <> :new.otro then l_row.otro = :new.otro; end if; 
+            l_row.eac := :new.eac; 
+        end if;
+        if coalesce(:old.cod_ubicacion, '_') <> coalesce(:new.cod_ubicacion, '_') then 
+            l_row.cod_ubicacion := :new.cod_ubicacion; 
+        end if;
+        if coalesce(:old.cod_destino, '_') <> coalesce(:new.cod_destino, '_') then 
+            l_row.cod_destino := :new.cod_destino; 
+        end if;
+        if coalesce(:old.superficie, -1) <> coalesce(:new.superficie, -1) then 
+            l_row.superficie := :new.superficie; 
+        end if;
+        if coalesce(:old.otro, '_') <> coalesce(:new.otro, '_') then 
+            l_row.otro := :new.otro; 
+        end if;
         -- ...
-
+    
+        -- periodo que se agrega se inicia en la fecha de la modificacion
+        l_row.fecha_inicio_estado := l_fecha_modificacion;
     end if;
 
-    l_row.fecha_fin_estado := l_fecha_modificacion;
     l_row.fecha_insert := sysdate;
 
     insert into avl_catastro.predio_historia values l_row;
 
-    if l_count_modificaciones = 0 then
+    if l_count_modificaciones_posteriores > 0 then
         -- hay modificaciones posteriores a la que se ha ingresado,
         -- a continuacion se provee consistencia
-        -- TODO: modificar modificaciones siguientes con cambios que correspondan,
-        -- al menos cambia fecha_inicio_estado en primera modificacion
-        -- (pasa a ser el fin de la actual)
+        for historia in (select * 
+                           from avl_catastro.predio_historia h
+                          where h.rol_cnp = l_rol_cnp
+                            and l_fecha_modificacion < h.fecha_inicio_estado
+                          order by h.fecha_inicio_estado,
+                                h.fecha_fin_estado,
+                                h.fecha_insert)
+        loop
+            l_cambios := 0;
+
+            if -- el registro 'historia' no tiene cambios respecto al vigente para esta columna
+               coalesce(historia.eac, 0) = coalesce(l_row_vigente.eac, 0) and
+               -- el usuario registro un cambio en esta columna
+               coalesce(:old.eac, 0) <> coalesce(:new.eac, 0) and
+               -- esta columna se mantiene en el ciclo de cambios
+               l_cambios_historia.eac is null
+            then 
+                historia.eac := :new.eac; 
+                l_cambios := 1;
+            else
+                l_cambios_historia.eac := 0;
+            end if;
+            
+            if -- el registro 'historia' no tiene cambios respecto al vigente para esta columna
+               coalesce(historia.cod_ubicacion, '_') = coalesce(l_row_vigente.cod_ubicacion, '_') and
+               -- el usuario registro un cambio en esta columna
+               coalesce(:old.cod_ubicacion, '_') <> coalesce(:new.cod_ubicacion, '_') and
+               -- esta columna se mantiene en el ciclo de cambios
+               l_cambios_historia.cod_ubicacion is null
+            then 
+                historia.cod_ubicacion := :new.cod_ubicacion; 
+                l_cambios := 1;
+            else
+                l_cambios_historia.cod_ubicacion := '_';
+            end if;
+            
+            if -- el registro 'historia' no tiene cambios respecto al vigente para esta columna
+               coalesce(historia.cod_destino, '_') = coalesce(l_row_vigente.cod_destino, '_') and
+               -- el usuario registro un cambio en esta columna
+               coalesce(:old.cod_destino, '_') <> coalesce(:new.cod_destino, '_') and
+               -- esta columna se mantiene en el ciclo de cambios
+               l_cambios_historia.cod_destino is null
+            then 
+                historia.cod_destino := :new.cod_destino; 
+                l_cambios := 1;
+            else
+                l_cambios_historia.cod_destino := '_';
+            end if;
+            
+            if -- el registro 'historia' no tiene cambios respecto al vigente para esta columna
+               coalesce(historia.superficie, -1) = coalesce(l_row_vigente.superficie, -1) and
+               -- el usuario registro un cambio en esta columna
+               coalesce(:old.superficie, -1) <> coalesce(:new.superficie, -1) and
+               -- esta columna se mantiene en el ciclo de cambios
+               l_cambios_historia.superficie is null
+            then 
+                historia.superficie := :new.superficie; 
+                l_cambios := 1;
+            else
+                l_cambios_historia.superficie := -1;
+            end if;
+            
+            if -- el registro 'historia' no tiene cambios respecto al vigente para esta columna
+               coalesce(historia.otro, '_') = coalesce(l_row_vigente.otro, '_') and
+               -- el usuario registro un cambio en esta columna
+               coalesce(:old.otro, '_') <> coalesce(:new.otro, '_') and
+               -- esta columna se mantiene en el ciclo de cambios
+               l_cambios_historia.otro is null
+            then 
+                historia.otro := :new.otro; 
+                l_cambios := 1;
+            else
+                l_cambios_historia.otro := '_';
+            end if;
+            -- ...
+
+            exit when l_cambios = 0;
+
+            update avl_catastro.predio_historia h
+               set h.eac = historia.eac,
+                   h.cod_ubicacion = historia.cod_ubicacion,
+                   h.cod_destino = historia.cod_destino,
+                   h.superficie = historia.superficie,
+                   h.otro = historia.otro,
+                   h.fecha_update = sysdate
+             where h.rol_cnp = l_rol_cnp
+               and h.fecha_insert = historia.fecha_insert;
+        end loop;
+
+        -- se ve que cambios permanecen
+        if l_cambios_historia.eac is not null then 
+            :new.eac := :old.eac; 
+        end if;
+        if l_cambios_historia.cod_ubicacion is not null then 
+            :new.cod_ubicacion := :old.cod_ubicacion; 
+        end if;
+        if l_cambios_historia.cod_destino is not null then 
+            :new.cod_destino := :old.cod_destino; 
+        end if;
+        if l_cambios_historia.superficie is not null then 
+            :new.superficie := :old.superficie; 
+        end if;
+        if l_cambios_historia.otro is not null then 
+            :new.otro := :old.otro; 
+        end if;
+        -- ...
     end if;
 
     :new.fecha_update := sysdate;

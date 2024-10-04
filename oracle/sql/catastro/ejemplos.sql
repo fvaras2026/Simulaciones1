@@ -121,7 +121,9 @@ select rol_cnp,
   from avl_catastro.predio_historia
  where cod_comuna_cnp = '01101'
    and manzana_cnp = '55555'
- order by rol_cnp;
+ order by rol_cnp,
+       fecha_inicio_estado,
+       fecha_fin_estado;
 
 -- modificacion 2001
 update avl_catastro.predio
@@ -143,6 +145,19 @@ update avl_catastro.predio
        fecha_inicio_estado = date '2022-01-01'
  where rol_cnp = '011015555555556';
 
+-- modificacion 2023
+update avl_catastro.predio
+   set superficie = 800,
+       fecha_inicio_estado = date '2023-01-01'
+ where rol_cnp = '011015555555556';
+
+-- modificacion 2010 (antigua!!!)
+update avl_catastro.predio
+   set cod_destino = 'H',
+       otro = 'x',
+       fecha_inicio_estado = date '2010-01-01'
+ where rol_cnp = '011015555555556';
+
 -- datos de la manzana 01101/55555, vigentes
 select rol_cnp,
        cod_ubicacion,
@@ -158,45 +173,6 @@ select rol_cnp,
    and manzana_cnp = '55555'
    and fecha_inicio_vigencia <= sysdate
    and (fecha_fin_vigencia is null or sysdate < fecha_fin_vigencia)
- order by rol_cnp;
-
--- datos de la manzana 01101/55555, vigentes al 2000
-select rol_cnp,
-       case when tiene_historia = 1 then cod_ubicacion_h else cod_ubicacion end as ubicacion,
-       case when tiene_historia = 1 then cod_destino_h   else cod_destino   end as destino,
-       case when tiene_historia = 1 then superficie_h    else superficie    end as superficie,
-       case when tiene_historia = 1 then otro_h          else otro          end as otro,
-       fecha_insert,
-       fecha_update,
-       fecha_inicio_vigencia,
-       fecha_fin_vigencia
-  from (select row_number() over (
-                   partition by p.rol_cnp
-                   order by h.fecha_fin_estado
-               ) rownumber,
-               p.rol_cnp,
-               case when h.rol_cnp is null then 0 else 1 end as tiene_historia,
-               h.cod_ubicacion cod_ubicacion_h,
-               p.cod_ubicacion,
-               h.cod_destino cod_destino_h,
-               p.cod_destino,
-               h.superficie superficie_h,
-               p.superficie,
-               h.otro otro_h,
-               p.otro,
-               p.fecha_insert,
-               p.fecha_update,
-               p.fecha_inicio_vigencia,
-               p.fecha_fin_vigencia
-          from avl_catastro.predio p
-          left join avl_catastro.predio_historia h
-                on h.rol_cnp = p.rol_cnp
-               and h.fecha_fin_estado > date '2000-01-01' 
-         where p.cod_comuna_cnp = '01101'
-           and p.manzana_cnp = '55555'
-           and p.fecha_inicio_vigencia <= date '2000-01-01'
-           and (p.fecha_fin_vigencia is null or date '2000-01-01' < p.fecha_fin_vigencia)) t
- where rownumber = 1
  order by rol_cnp;
 
 -- datos de la manzana 01101/55555, vigentes al 2000
@@ -217,22 +193,6 @@ select p.rol_cnp,
    and p.manzana_cnp = '55555'
    and date '2000-01-01' between p.fecha_inicio_vigencia and coalesce(p.fecha_fin_vigencia, date '3000-01-01') - 1
  order by p.rol_cnp;
-
--- nueva modificacion
-update avl_catastro.predio
-   set superficie = 700,
-       avaluo_terreno = 450000000,
-       avaluo_total = 550000000
- where rol_cnp = '011015555555556';
- 
--- select historia 
-select rol_cnp,
-       fecha_historia,
-       superficie,
-       avaluo_terreno,
-       avaluo_total
-  from avl_catastro.predio_historia
- order by 1, 2;
 
 -- ejemplo anterior (predio) ************
 /*
