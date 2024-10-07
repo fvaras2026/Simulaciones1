@@ -51,8 +51,20 @@ create table avl_param_terreno.datos_terreno_linea (
     coef_caso_excepcional number(4,2),
     coef_guia_terreno number(4,2),
     constraint dtli_pk primary key (id_param, rol_cnp, linea),
-    constraint dtli_pcmp foreign key (id_param) 
+    constraint dtli_pcmp_fk foreign key (id_param) 
         references avl_param.param_compuesto(id) on delete cascade
 );
 
 grant select on avl_param_terreno.datos_terreno_linea to avl_calculo;
+
+create table avl_param_terreno.valor_terreno (
+    id_param integer default -1 not null,
+    cod_comuna varchar2(5) not null,
+    area_homogenea varchar2(6) not null,
+    valor number(20,4) not null,
+    constraint vate_pk primary key (id_param, cod_comuna, area_homogenea),
+    constraint vate_pcmp_fk foreign key (id_param) 
+        references avl_param.param_compuesto(id) on delete cascade
+);
+
+create index avl_param_terreno.idx_vate_pcmp on av30_param_terreno.valor_terreno(id_param);
