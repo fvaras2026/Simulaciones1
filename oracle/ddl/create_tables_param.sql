@@ -31,9 +31,9 @@ create table avl_param.parametros (
     id_param_coef_superficie integer,
     id_param_datos_terreno_linea integer,
     id_param_datos_terreno_predio integer,
-    id_param_valores_construccion integer,
-    id_param_valores_suelo integer,
-    id_param_valores_terreno integer,
+    id_param_valor_construccion integer,
+    id_param_valor_suelo integer,
+    id_param_valor_terreno integer,
     id_param_predios_confirmados integer,
     constraint parm_pk primary key (id),
     constraint parm_reav_fk foreign key (id_reavaluo) references avl_eac.reavaluo(id)
