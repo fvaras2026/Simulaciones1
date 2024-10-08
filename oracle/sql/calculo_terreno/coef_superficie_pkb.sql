@@ -36,7 +36,7 @@ begin
            l.rol_cnp,
            l.tipo_linea,
            l.linea,
-           'SUPER',
+           avl_calculo.calculo_terreno_pkg.COD_COEF_SUPERFICIE, -- 'SUPER'
            round(fsu.suma / p.superficie_agregada, 2)
       from avl_calculo.calculo c
       join avl_proceso.linea l
