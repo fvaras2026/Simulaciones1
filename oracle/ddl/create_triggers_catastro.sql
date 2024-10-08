@@ -82,14 +82,14 @@ begin
           into l_row_vigente
           from avl_catastro.predio_historia h
          where h.rol_cnp = l_rol_cnp
-           and l_fecha_modificacion between h.fecha_inicio_estado and h.fecha_fin_estado - 1;
+           and l_fecha_modificacion between h.fecha_inicio_estado and h.fecha_fin_estado - 1/24/60/60;
 
         -- actualizacion fecha fin estado de historia que se achica
         update avl_catastro.predio_historia h
            set h.fecha_fin_estado = l_fecha_modificacion,
                h.fecha_update = sysdate
          where h.rol_cnp = l_rol_cnp
-           and l_fecha_modificacion between h.fecha_inicio_estado and h.fecha_fin_estado - 1;
+           and l_fecha_modificacion between h.fecha_inicio_estado and h.fecha_fin_estado - 1/24/60/60;
 
         -- sobre los valores vigentes, se modifican los datos que cambiaron
         l_row := l_row_vigente;

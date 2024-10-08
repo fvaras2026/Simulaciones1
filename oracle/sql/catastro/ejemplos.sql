@@ -188,10 +188,10 @@ select p.rol_cnp,
   from avl_catastro.predio p
   left join avl_catastro.predio_historia h
         on h.rol_cnp = p.rol_cnp
-       and date '2000-01-01' between h.fecha_inicio_estado and h.fecha_fin_estado - 1
+       and date '2000-01-01' between h.fecha_inicio_estado and h.fecha_fin_estado - 1/24/60/60
  where p.cod_comuna_cnp = '01101'
    and p.manzana_cnp = '55555'
-   and date '2000-01-01' between p.fecha_inicio_vigencia and coalesce(p.fecha_fin_vigencia, date '3000-01-01') - 1
+   and date '2000-01-01' between p.fecha_inicio_vigencia and coalesce(p.fecha_fin_vigencia - 1/24/60/60, date '3000-01-01')
  order by p.rol_cnp;
 
 -- ejemplo anterior (predio) ************
