@@ -44,7 +44,7 @@ def carga_datos_terreno_lineas():
                       'factor_excepcion':    'coeficiente caso excepcional',
                       'factor_guia_terreno': 'coeficiente guía terreno',
                      },
-            format = {'num_linea': lambda n : '{:,}'.format(int(n)),
+            format = {'num_linea': lambda n : '{:,}'.format(int(n)) if n else '',
                      }
             )
 
@@ -105,7 +105,7 @@ def carga_factor_superficie():
         result = carga_param.procesa()
     else:
         # para ver estadisticas mientras omitimos SQL:
-        result = ('valores_terreno_prueba.csv', 55, 114)
+        result = ('valores_terreno_prueba.csv', 194, 196)
 
     if result:
         win_carga_parametros_result(
@@ -128,9 +128,9 @@ def carga_factor_superficie():
                       'superficie_hasta': tk.E,
                       'factor':           tk.E,
                     },
-            format = {'superficie_desde': lambda n : '{:,}'.format(int(n)),
-                      'superficie_hasta': lambda n : '{:,}'.format(int(n)),
-                      'factor':           lambda n : '{:,}'.format(int(n)),
+            format = {'superficie_desde': lambda n : '{:,}'.format(int(n)) if n else '',
+                      'superficie_hasta': lambda n : '{:,}'.format(int(n)) if n else '',
+                      'factor':           lambda n : '{:,}'.format(int(n)) if n else '',
                     }
             )
 
@@ -160,4 +160,4 @@ def carga_valores_terreno():
                 id_param_2 = result[2]),
             alias = {'cod_comuna': 'comuna', 'cod_ah': 'área homogénea'},
             anchor = {'valor': tk.E},
-            format = {'valor': lambda n : '{:,}'.format(int(n))})
+            format = {'valor': lambda n : '{:,}'.format(int(n)) if n else ''})
