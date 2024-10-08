@@ -153,7 +153,7 @@ end calculo_avaluo_terreno_pkg;
 /
 
 /*
-orcl:
+-- orcl:
 select p.cod_comuna_cnp,
        count(*),
        sum(l.coef_altura) altura,
@@ -172,4 +172,26 @@ select p.cod_comuna_cnp,
  where c.id = 31
  group by p.cod_comuna_cnp
  order by 1;
+
+-- mysql:
+select c.cod_comuna,
+       count(*),
+       sum(l.factor_altura) altura,
+       sum(l.factor_ah) ah,
+       sum(l.factor_corrector_terreno) corrector_terreno,
+       sum(l.factor_excepcion) caso_excepcional,
+       sum(l.factor_frente_fondo) ff,
+       sum(l.factor_guia_terreno) guia_terreno,
+       sum(l.factor_superficie) coef_superficie
+  from comunas c
+  join av30_proceso.proceso s
+        on s.id = 451
+  join av30_catastro.predio p
+        on p.id_catastro = s.id_catastro 
+       and p.cod_comuna = c.cod_comuna 
+  join av30_simulacion.linea_terreno l
+        on l.id_proceso = s.id
+       and l.rol = p.rol
+ group by c.cod_comuna
+ order by 1; 
 */
