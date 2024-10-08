@@ -67,4 +67,6 @@ create table avl_param_terreno.valor_terreno (
         references avl_param.param_compuesto(id) on delete cascade
 );
 
-create index avl_param_terreno.idx_vate_pcmp on av30_param_terreno.valor_terreno(id_param);
+create index avl_param_terreno.idx_vate_pcmp on avl_param_terreno.valor_terreno(id_param);
+
+grant select on avl_param_terreno.valor_terreno to avl_calculo;

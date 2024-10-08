@@ -37,6 +37,28 @@ create table avl_calculo.linea_coeficiente (
         references avl_catastro.linea(rol_cnp, tipo_linea, linea)
 );
 
+create table avl_calculo.linea_terreno (
+    id_calculo integer not null,
+    rol_cnp varchar2(15) not null,
+    linea number(4) not null,
+    -- coeficientes terreno
+    coef_altura number(5,2),
+    coef_area_homogenea number(5,2),
+    coef_corrector_terreno number(5,2),
+    coef_caso_excepcional number(5,2),
+    coef_frente_fondo number(5,2),
+    coef_guia_terreno number(5,2),
+    coef_superficie number(5,2),
+    coef_rebaja_camino number(5,2),
+    -- valor
+    valor_unitario number(20,4) not null,
+    constraint lter_pk primary key (id_calculo, rol_cnp, linea),
+    constraint lter_calc_fk foreign key (id_calculo) 
+        references avl_calculo.calculo(id) on delete cascade,
+    constraint lter_pred_fk foreign key (rol_cnp)
+        references avl_catastro.predio(rol_cnp)
+);
+
 create table avl_calculo.predio (
     id_calculo integer not null,
     rol_cnp varchar2(15) not null,

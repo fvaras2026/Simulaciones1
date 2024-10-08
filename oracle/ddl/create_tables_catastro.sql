@@ -102,6 +102,7 @@ create index avl_catastro.idx_pred_mnza on avl_catastro.predio(cod_comuna_actual
 create index avl_catastro.idx_pred_pdre on avl_catastro.predio(rol_cnp_padre);
 create index avl_catastro.idx_pred_ract on avl_catastro.predio(rol_actual);
 create index avl_catastro.idx_pred_cmnc on avl_catastro.predio(cod_comuna_cnp);
+create index avl_catastro.idx_pred_mnzc on avl_catastro.predio(cod_comuna_cnp, manzana_cnp);
 create index avl_catastro.idx_pred_tipc on avl_catastro.predio(tipo, cod_comuna_cnp);
 -- tal vez se pueda eliminar idx_prd_cmncnp, no me queda claro que se este usando
 
