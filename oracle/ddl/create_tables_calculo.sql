@@ -59,6 +59,28 @@ create table avl_calculo.linea_terreno (
         references avl_catastro.predio(rol_cnp)
 );
 
+create table avl_calculo.linea (
+    id_calculo integer not null,
+    rol_cnp varchar2(15) not null,
+    tipo_linea varchar2(1) not null,
+    linea number(4) not null,
+    superficie number(11,2) not null,
+    -- avaluo
+    valor_unitario number(10) not null,
+    avaluo number(20) not null,
+    constraint clin_pk primary key (id_calculo, rol_cnp, tipo_linea, linea),
+    constraint clin_calc_fk foreign key (id_calculo) 
+        references avl_calculo.calculo(id) on delete cascade,
+    constraint clin_pred_fk foreign key (rol_cnp)
+        references avl_catastro.predio(rol_cnp)
+);
+
+alter table avl_calculo.linea add cod_comuna_cnp as (substr(rol_cnp, 1, 5));
+alter table avl_calculo.linea add manzana_cnp as (substr(rol_cnp, 6, 5));
+alter table avl_calculo.linea add predio_cnp as (substr(rol_cnp, 11, 5));
+alter table avl_calculo.linea add tipo_construccion as (case when tipo_linea = 'C' then 1 else 0 end);
+alter table avl_calculo.linea add tipo_terreno as (case when tipo_linea = 'T' then 1 else 0 end);
+
 create table avl_calculo.predio (
     id_calculo integer not null,
     rol_cnp varchar2(15) not null,

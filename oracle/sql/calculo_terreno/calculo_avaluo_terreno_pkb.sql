@@ -77,77 +77,44 @@ begin
            and csu.linea = l.linea
            and csu.cod_coeficiente = avl_calculo.calculo_terreno_pkg.COD_COEF_SUPERFICIE -- 'SUPER'
      where c.id = p_id_calculo;
+end junta_coeficientes_terreno;
 
-    /*
-    insert into av30_simulacion.linea_avaluo(
-           id_proceso,
-           rol,
-           tipo,
-           num_linea,
+procedure calcula_avaluo_terreno(
+    p_id_calculo integer 
+) is
+begin
+    insert into avl_calculo.linea(
+           id_calculo,
+           rol_cnp,
+           tipo_linea,
+           linea,
            superficie,
-
            -- avaluo
            valor_unitario,
-           -- avaluo_calc,
-           factor_actualizacion,
            avaluo)
-
-    select s.id,
-           lin.rol,
-           lin.tipo,
-           lin.num_linea,
-           lic.superficie,
-
+    select c.id,
+           l.rol_cnp,
+           l.tipo_linea,
+           l.linea,
+           l.superficie,
            -- avaluo
-           lit.valor_unitario,
-           coalesce(cam.factor_actualizacion, 1)     -- ajuste hacia adelante
-           / coalesce(camd.factor_actualizacion, 1), -- ajuste hacia atras
+           t.valor_unitario,
            round(
-               lit.valor_unitario
-               -- solo soportamos montos en $
-               -- * case when s.tipo_moneda_terreno = 'UF' then s.monto_uf else 1 end
-               * lic.superficie 
-               * coalesce(lit.factor_guia_terreno, 1)
-               * coalesce(lit.factor_corrector_terreno, 1)
+               t.valor_unitario
+               * l.superficie 
+               * coalesce(t.coef_guia_terreno, 1)
+               * coalesce(t.coef_corrector_terreno, 1)
                )
-
-      from av30_proceso.proceso s
-      join av30_proceso.eac e
-            on e.eac = s.eac  
-      join av30_simulacion.linea lin
-            on lin.id_proceso = s.id
-           and lin.tipo_terreno = 1
-      join av30_catastro.linea lic
-            on lic.id_catastro = s.id_catastro
-           and lic.rol = lin.rol
-           and lic.tipo = lin.tipo
-           and lic.num_linea = lin.num_linea
-      join av30_catastro.predio pre
-            on pre.id_catastro = s.id_catastro
-           and pre.rol = lin.rol
-           and pre.cod_comuna = p_cod_comuna 
-      join av30_simulacion.linea_terreno lit
-            on lit.id_proceso = s.id
-           and lit.rol = lin.rol
-           and lit.num_linea = lin.num_linea
-
-      -- actualizacion valor a moneda EAC
-      join av30_proceso.param_compuesto vte
-            on vte.id = s.id_param_valor_terreno
-      left join av30_general.cambio_moneda cam
-            -- on cam.moneda1 = s.moneda_terreno
-            on cam.moneda1 = vte.moneda_montos
-           and cam.moneda2 = e.moneda
-      left join av30_general.cambio_moneda camd -- ajuste hacia atras
-            on camd.moneda1 = e.moneda
-           -- and camd.moneda2 = s.moneda_terreno
-           and camd.moneda2 = vte.moneda_montos
-           
-     where s.id = p_id_proceso;
-
-    call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_avaluo_terreno');
-    */
-end junta_coeficientes_terreno;
+      from avl_calculo.calculo c
+      join avl_proceso.linea l
+            on l.id_proceso = c.id_proceso
+           and l.tipo_terreno = 1
+      join avl_calculo.linea_terreno t
+            on t.id_calculo = c.id
+           and t.rol_cnp = l.rol_cnp
+           and t.linea = l.linea
+     where c.id = p_id_calculo;
+end calcula_avaluo_terreno;
 
 end calculo_avaluo_terreno_pkg;
 /
@@ -192,6 +159,40 @@ select c.cod_comuna,
   join av30_simulacion.linea_terreno l
         on l.id_proceso = s.id
        and l.rol = p.rol
+ group by c.cod_comuna
+ order by 1; 
+
+ -- orcl:
+select p.cod_comuna_cnp,
+       count(*),
+       sum(l.valor_unitario),
+       sum(l.avaluo)
+  from avl_calculo.calculo c
+  join avl_proceso.predio p
+        on p.id_proceso = c.id_proceso
+  join avl_calculo.linea l
+        on l.id_calculo = c.id
+       and l.rol_cnp = p.rol_cnp
+       and l.tipo_terreno = 1
+ where c.id = 31
+ group by p.cod_comuna_cnp
+ order by 1;
+
+-- mysql:
+select c.cod_comuna,
+       count(*),
+       sum(l.valor_unitario),
+       sum(l.avaluo)
+  from comunas c
+  join av30_proceso.proceso s
+        on s.id = 451
+  join av30_catastro.predio p
+        on p.id_catastro = s.id_catastro 
+       and p.cod_comuna = c.cod_comuna 
+  join av30_simulacion.linea_avaluo l
+        on l.id_proceso = s.id
+       and l.rol = p.rol
+       and l.tipo_terreno = 1
  group by c.cod_comuna
  order by 1; 
 */

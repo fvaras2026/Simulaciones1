@@ -33,6 +33,8 @@ procedure do_calcula_avaluo_terreno(
 ) is
 begin
     coef_superficie_pkg.calcula_coeficiente_superficie(p_id_calculo);
+    avl_calculo.calculo_avaluo_terreno_pkg.junta_coeficientes_terreno(p_id_calculo);
+    avl_calculo.calculo_avaluo_terreno_pkg.calcula_avaluo_terreno(p_id_calculo);
 end do_calcula_avaluo_terreno;
 
 end calculo_terreno_pkg;
