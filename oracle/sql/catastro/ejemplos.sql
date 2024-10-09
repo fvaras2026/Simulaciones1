@@ -101,6 +101,7 @@ select p.rol_cnp,
        p.otro                  otro,
        p.fecha_inicio_vigencia f_inicio_vigencia,
        p.fecha_fin_vigencia    f_fin_vigencia,
+       p.fecha_inicio_estado   f_inicio_estado,
        p.fecha_insert          f_insert,
        p.fecha_update          f_update
   from avl_catastro.predio p
@@ -177,12 +178,14 @@ select rol_cnp,
 
 -- datos de la manzana 01101/55555, vigentes al 2000
 select p.rol_cnp,
-       case when h.rol_cnp is null then p.cod_ubicacion else h.cod_ubicacion end as ubicacion,
-       case when h.rol_cnp is null then p.cod_destino   else h.cod_destino   end as destino,
-       case when h.rol_cnp is null then p.superficie    else h.superficie    end as superficie,
-       case when h.rol_cnp is null then p.otro          else h.otro          end as otro,
-       p.fecha_inicio_vigencia,
-       p.fecha_fin_vigencia,
+       case when h.rol_cnp is null then p.cod_ubicacion         else h.cod_ubicacion         end as ubicacion,
+       case when h.rol_cnp is null then p.cod_destino           else h.cod_destino           end as destino,
+       case when h.rol_cnp is null then p.superficie            else h.superficie            end as superficie,
+       case when h.rol_cnp is null then p.otro                  else h.otro                  end as otro,
+       case when h.rol_cnp is null then p.fecha_inicio_vigencia else h.fecha_inicio_vigencia end as f_inicio_vigencia,
+       case when h.rol_cnp is null then p.fecha_fin_vigencia    else h.fecha_fin_vigencia    end as f_fin_vigencia,
+       case when h.rol_cnp is null then p.fecha_inicio_estado   else h.fecha_inicio_estado   end as f_inicio_estado,
+       h.fecha_fin_estado f_fin_estado,
        p.fecha_insert,
        p.fecha_update
   from avl_catastro.predio p

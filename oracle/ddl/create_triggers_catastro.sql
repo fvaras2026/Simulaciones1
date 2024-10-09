@@ -6,6 +6,7 @@ begin
 end;
 /
 
+-- TODO: indicar que este trigger solo aplica a cambios en datos de negocio
 create or replace trigger avl_catastro.trg_update_predio before update on avl_catastro.predio
 for each row
 declare
@@ -112,6 +113,9 @@ begin
     
         -- periodo que se agrega se inicia en la fecha de la modificacion
         l_row.fecha_inicio_estado := l_fecha_modificacion;
+
+        -- periodo que se agrega no modifica periodo vigente
+        :new.fecha_inicio_estado := :old.fecha_inicio_estado
     end if;
 
     l_row.fecha_insert := sysdate;
