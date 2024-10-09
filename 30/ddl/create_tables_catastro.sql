@@ -20,6 +20,7 @@ create table av30_catastro.catastro (
     fecha_creacion datetime not null,
     eac varchar(10) not null, -- EAC que se generara al simular utilizando este catastro
     tipo varchar(10),
+    activo decimal(1,0),
     nombre varchar(100),
     primary key (id)
 );

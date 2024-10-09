@@ -10,6 +10,7 @@ drop trigger   if exists av30_proceso.before_factor_avaluo_global_delete;
 drop trigger   if exists av30_proceso.before_factor_avaluo_global_insert;
 drop trigger   if exists av30_proceso.before_factor_avaluo_global_update;
 
+drop trigger   if exists av30_proceso.before_proceso_insert;
 drop trigger   if exists av30_proceso.before_proceso_update;
 
 delimiter //

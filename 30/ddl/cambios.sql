@@ -2868,3 +2868,143 @@ fields terminated by ';'
 
 -- 29/08/2024:
 GRANT SELECT ON avaluo30.* TO 'dhidalgo'; 
+
+-- 09/10/2024:
+call cat_insert('18', date'2024-10-04', 20241, 20241, 'catastro SNE 04-oct-2024');
+
+-- predios eliminados (de sim 5 a sim 6)
+select p5.rol
+  from av30_proceso.proceso s5
+  join av30_proceso.proceso s6
+        on s6.eac = s5.eac
+       and s6.simulacion = 6
+  join av30_simulacion.predio_avaluo p5
+        on p5.id_proceso = s5.id
+  left join av30_simulacion.predio_avaluo p6
+        on p6.id_proceso = s6.id
+       and p6.rol = p5.rol
+ where s5.eac = '18'
+   and s5.simulacion = 5
+   and p6.rol is null
+ order by 1
+  into outfile 'E:/Reavaluo_SNE_2023/REAV_SNE_2025/varios/predios_eliminados.csv' 
+fields terminated by '|' 
+ lines terminated by '\n';
+
+select 'rol',
+       'linea'
+ union all
+select *
+  from (
+select l5.rol,
+       l5.num_linea
+  from av30_proceso.proceso s5
+  join av30_proceso.proceso s6
+        on s6.eac = s5.eac
+       and s6.simulacion = 6
+  join av30_simulacion.predio p5
+        on p5.id_proceso = s5.id
+  join av30_simulacion.predio p6
+        on p6.id_proceso = s6.id
+       and p6.rol = p5.rol
+  join av30_simulacion.linea l5
+        on l5.id_proceso = s5.id
+       and l5.rol = p5.rol
+       and l5.tipo_terreno = 1
+  left join av30_simulacion.linea l6
+        on l6.id_proceso = s6.id
+       and l6.rol = p5.rol
+       and l6.tipo = l5.tipo
+       and l6.num_linea = l5.num_linea
+ where s5.eac = '18'
+   and s5.simulacion = 5
+   and l6.rol is null
+ order by 1) t
+  into outfile 'E:/Reavaluo_SNE_2023/REAV_SNE_2025/varios/lineas_eliminadas.csv' 
+fields terminated by '|' 
+ lines terminated by '\n';
+
+select 'rol',
+       'linea',
+       'superficie_catastro_anterior',
+       'superficie_catastro_nuevo'
+ union all
+select *
+  from (
+select l5.rol,
+       l5.num_linea,
+       l5.superficie sup5,
+       l6.superficie sup6
+  from av30_proceso.proceso s5
+  join av30_proceso.proceso s6
+        on s6.eac = s5.eac
+       and s6.simulacion = 6
+  join av30_simulacion.predio p5
+        on p5.id_proceso = s5.id
+  join av30_simulacion.predio p6
+        on p6.id_proceso = s6.id
+       and p6.rol = p5.rol
+  join av30_catastro.linea l5
+        on l5.id_catastro = s5.id_catastro
+       and l5.rol = p5.rol
+       and l5.tipo_terreno = 1
+  join av30_catastro.linea l6
+        on l6.id_catastro = s6.id_catastro
+       and l6.rol = p5.rol
+       and l6.tipo = l5.tipo
+       and l6.num_linea = l5.num_linea
+       and l6.superficie < l5.superficie
+ where s5.eac = '18'
+   and s5.simulacion = 5
+ order by 1) t
+  into outfile 'E:/Reavaluo_SNE_2023/REAV_SNE_2025/varios/lineas_con_menor_superficie.csv' 
+fields terminated by '|' 
+ lines terminated by '\n';
+
+select 'rol',
+       'linea',
+       'superficie_catastro_anterior',
+       'superficie_catastro_nuevo'
+ union all
+select *
+  from (
+select l5.rol,
+       l5.num_linea,
+       l5.superficie sup5,
+       l6.superficie sup6
+  from av30_proceso.proceso s5
+  join av30_proceso.proceso s6
+        on s6.eac = s5.eac
+       and s6.simulacion = 6
+  join av30_simulacion.predio p5
+        on p5.id_proceso = s5.id
+  join av30_simulacion.predio p6
+        on p6.id_proceso = s6.id
+       and p6.rol = p5.rol
+  join av30_catastro.linea l5
+        on l5.id_catastro = s5.id_catastro
+       and l5.rol = p5.rol
+       and l5.tipo_terreno = 1
+  join av30_catastro.linea l6
+        on l6.id_catastro = s6.id_catastro
+       and l6.rol = p5.rol
+       and l6.tipo = l5.tipo
+       and l6.num_linea = l5.num_linea
+       and l6.superficie = l5.superficie
+  join av30_simulacion.linea_avaluo a5
+        on a5.id_proceso = s5.id
+       and a5.rol = p5.rol
+       and a5.tipo = l5.tipo
+       and a5.num_linea = l5.num_linea
+  join av30_simulacion.linea_avaluo a6
+        on a6.id_proceso = s6.id
+       and a6.rol = p5.rol
+       and a6.tipo = l5.tipo
+       and a6.num_linea = l5.num_linea
+       and a6.avaluo < a5.avaluo
+ where s5.eac = '18'
+   and s5.simulacion = 5
+ order by 1) t
+  into outfile 'E:/Reavaluo_SNE_2023/REAV_SNE_2025/varios/lineas_con_menor_avaluo.csv' 
+fields terminated by '|' 
+ lines terminated by '\n';
