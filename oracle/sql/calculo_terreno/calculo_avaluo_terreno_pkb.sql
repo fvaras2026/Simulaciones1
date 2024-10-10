@@ -47,10 +47,6 @@ begin
             on l.id_proceso = c.id_proceso
            and l.rol_cnp = p.rol_cnp
            and l.tipo_terreno = 1
-      join avl_param_terreno.valor_terreno vt
-            on vt.id_param = parm.id_param_valor_terreno
-           and vt.cod_comuna = p.cod_comuna_actual -- TODO: confirmar uso comuna actual y no cnp
-           and vt.area_homogenea = l.area_homogenea
       left join avl_param_terreno.datos_terreno_predio dtp
             on dtp.id_param = parm.id_param_datos_terreno_predio
            and dtp.rol_cnp = p.rol_cnp
@@ -58,6 +54,10 @@ begin
             on dtl.id_param = parm.id_param_datos_terreno_linea
            and dtl.rol_cnp = p.rol_cnp
            and dtl.linea = l.linea
+      join avl_param_terreno.valor_terreno vt
+            on vt.id_param = parm.id_param_valor_terreno
+           and vt.cod_comuna = p.cod_comuna_actual -- TODO: confirmar uso comuna actual y no cnp
+           and vt.area_homogenea = coalesce(dtl.area_homogenea, dtp.area_homogenea)
       left join avl_param_terreno.coef_altura cal -- coef altura configurado a nivel de area homogenea
             on cal.id_param = parm.id_param_coef_altura
            and cal.cod_comuna = p.cod_comuna_actual -- TODO: confirmar uso comuna actual y no cnp
