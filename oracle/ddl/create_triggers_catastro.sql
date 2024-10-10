@@ -115,7 +115,7 @@ begin
         l_row.fecha_inicio_estado := l_fecha_modificacion;
 
         -- periodo que se agrega no modifica periodo vigente
-        :new.fecha_inicio_estado := :old.fecha_inicio_estado
+        :new.fecha_inicio_estado := :old.fecha_inicio_estado;
     end if;
 
     l_row.fecha_insert := sysdate;
