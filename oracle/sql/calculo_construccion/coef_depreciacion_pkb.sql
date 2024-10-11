@@ -58,7 +58,7 @@ begin
            and not cla.descripcion like 'FALT%'
       join avl_param_construccion.coef_depreciacion cdp
             on cdp.id_param = parm.id_param_coef_depreciacion
-           and cdp.clase_construccion = l.clase_construccion 
+           and cdp.cod_clase = l.clase_construccion 
      where c.id = p_id_calculo;
 
 end do_calcula_coeficiente_depreciacion;
