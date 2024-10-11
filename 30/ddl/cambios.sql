@@ -3008,3 +3008,105 @@ select l5.rol,
   into outfile 'E:/Reavaluo_SNE_2023/REAV_SNE_2025/varios/lineas_con_menor_avaluo.csv' 
 fields terminated by '|' 
  lines terminated by '\n';
+
+-- 11/10/2024:
+
+    select 'comuna',
+           'cod_comuna',
+           'manzana',
+           'predio',
+           'rol',
+           'linea'
+ union all
+select *
+  from (
+    select c.nombre comuna,
+           p.cod_comuna,
+           p.manzana,
+           p.num_predio,
+           l.rol,
+           l.num_linea
+      from av30_proceso.proceso s
+      join av30_catastro.predio p
+            on p.id_catastro = s.id_catastro 
+      join av30_general.comuna c 
+            on c.codigo = p.cod_comuna 
+      join av30_simulacion.linea l 
+            on l.id_proceso = s.id
+           and l.rol = p.rol
+           and l.tipo_terreno = 1
+           and l.cod_ah is null
+      left join av30_param_terreno.datos_terreno_predio dlt_pre -- configurado a nivel de predio
+            on l.tipo_terreno = 1
+           and dlt_pre.id_param = s.id_param_datos_terreno_predio
+           and dlt_pre.rol = l.rol
+      left join av30_param_terreno.datos_terreno_linea dlt_lin -- configurado a nivel de linea
+            on l.tipo_terreno = 1
+           and dlt_lin.id_param = s.id_param_datos_terreno_linea
+           and dlt_lin.rol = l.rol
+           and dlt_lin.num_linea = l.num_linea
+     where s.eac = '18'
+       and s.simulacion = 6
+       and dlt_pre.rol is null
+       and dlt_lin.rol is null
+     order by 1, 2) t
+  into outfile 'E:/Reavaluo_SNE_2023/REAV_SNE_2025/varios/predios_sin_datos_terreno.csv' 
+fields terminated by ';' 
+ lines terminated by '\n';
+
+create table predios_no_sne as
+select p.rol,
+       count(*) num_lineas_construccion
+  from av30_proceso.proceso s
+  join av30_catastro.predio p
+        on p.id_catastro = s.id_catastro 
+       and p.tipo_sne is null
+  join av30_general.comuna c 
+        on c.codigo = p.cod_comuna 
+  join av30_simulacion.predio ps
+        on ps.id_proceso = s.id
+       and ps.rol = p.rol
+  join av30_catastro.linea l 
+        on l.id_catastro = s.id_catastro
+       and l.rol = p.rol
+       and l.tipo_construccion = 1
+       and l.cod_clase <> 'P'
+ where s.eac = '18'
+   and s.simulacion = 6
+ group by p.rol;
+
+alter table predios_no_sne add primary key (rol);
+
+alter table predios_no_sne 
+   add cod_ubicacion varchar(5),
+   add cod_destino varchar(5),
+   add anulacion_sobretasa varchar(5);
+
+insert into predios_no_sne(
+    rol,
+    cod_ubicacion,
+    cod_destino,
+    anulacion_sobretasa
+)  
+select p.rol,
+       p.cod_ubicacion,
+       p.cod_destino,
+       p.anulacion_sobretasa 
+       -- l.rol,
+       -- l.num_linea
+  from av30_proceso.proceso s
+  join av30_catastro.predio p
+        on p.id_catastro = s.id_catastro 
+       and p.tipo_sne is null
+  join av30_general.comuna c 
+        on c.codigo = p.cod_comuna 
+  join av30_simulacion.predio ps
+        on ps.id_proceso = s.id
+       and ps.rol = p.rol
+  left join predios_no_sne pns
+        on pns.rol = p.rol
+ where s.eac = '18'
+   and s.simulacion = 6
+   and pns.rol is null
+   and p.tipo = 'RI'
+   and (p.cod_ubicacion not in ('E', 'U') or p.cod_destino = 'H' or p.anulacion_sobretasa in ('C', 'N'));
