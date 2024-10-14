@@ -31,6 +31,7 @@ create table avl_param.parametros (
     id_param_coef_superficie integer,
     id_param_datos_terreno_linea integer,
     id_param_datos_terreno_predio integer,
+    id_param_factor_construccion integer,
     id_param_valor_construccion integer,
     id_param_valor_suelo integer,
     id_param_valor_terreno integer,
