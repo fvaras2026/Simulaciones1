@@ -71,6 +71,7 @@ end coef_depreciacion_pkg;
 
 -- oracle:
 select p.cod_comuna_cnp,
+       f.cod_coeficiente,
        count(*),
        sum(f.coeficiente)
   from avl_calculo.calculo c
@@ -79,9 +80,10 @@ select p.cod_comuna_cnp,
   join avl_calculo.linea_coeficiente f
         on f.id_calculo = c.id
        and f.rol_cnp = p.rol_cnp
- where c.id = 23
- group by p.cod_comuna_cnp
- order by 1;
+ where c.id = 31
+ group by p.cod_comuna_cnp,
+       f.cod_coeficiente
+ order by 1, 2;
 
 -- mysql:
 select c.cod_comuna,
