@@ -310,6 +310,7 @@ begin
 
     start transaction;
     call avaluo30.inicia_tarea(p_id_proceso, '0', 'procesa_simulacion');
+    call completa_predios_sne(p_id_proceso);
     commit;
 
     open l_cur_comuna;

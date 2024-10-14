@@ -3054,59 +3054,115 @@ select *
 fields terminated by ';' 
  lines terminated by '\n';
 
-create table predios_no_sne as
-select p.rol,
-       count(*) num_lineas_construccion
+create table no_sne (
+    rol varchar(15) not null,
+    motivo varchar(100),
+    cod_ubicacion varchar(5),
+    cod_destino varchar(5),
+    anulacion_sobretasa varchar(5),
+    primary key (rol)
+);
+
+insert into no_sne(rol)
+select p.rol
   from av30_proceso.proceso s
   join av30_catastro.predio p
         on p.id_catastro = s.id_catastro 
        and p.tipo_sne is null
-  join av30_general.comuna c 
-        on c.codigo = p.cod_comuna 
   join av30_simulacion.predio ps
         on ps.id_proceso = s.id
        and ps.rol = p.rol
-  join av30_catastro.linea l 
-        on l.id_catastro = s.id_catastro
-       and l.rol = p.rol
-       and l.tipo_construccion = 1
-       and l.cod_clase <> 'P'
  where s.eac = '18'
-   and s.simulacion = 6
- group by p.rol;
+   and s.simulacion = 6;
 
-alter table predios_no_sne add primary key (rol);
-
-alter table predios_no_sne 
-   add cod_ubicacion varchar(5),
-   add cod_destino varchar(5),
-   add anulacion_sobretasa varchar(5);
-
-insert into predios_no_sne(
-    rol,
-    cod_ubicacion,
-    cod_destino,
-    anulacion_sobretasa
-)  
-select p.rol,
-       p.cod_ubicacion,
-       p.cod_destino,
-       p.anulacion_sobretasa 
-       -- l.rol,
-       -- l.num_linea
-  from av30_proceso.proceso s
+update no_sne n
+  join av30_proceso.proceso s
+        on s.eac = '18' 
+       and s.simulacion = 6
   join av30_catastro.predio p
         on p.id_catastro = s.id_catastro 
-       and p.tipo_sne is null
-  join av30_general.comuna c 
-        on c.codigo = p.cod_comuna 
-  join av30_simulacion.predio ps
-        on ps.id_proceso = s.id
-       and ps.rol = p.rol
-  left join predios_no_sne pns
-        on pns.rol = p.rol
- where s.eac = '18'
-   and s.simulacion = 6
-   and pns.rol is null
-   and p.tipo = 'RI'
-   and (p.cod_ubicacion not in ('E', 'U') or p.cod_destino = 'H' or p.anulacion_sobretasa in ('C', 'N'));
+       and n.rol = p.rol
+   set motivo = 'tiene construccion'
+ where n.motivo is null 
+   and exists (select 1
+                 from av30_catastro.linea l 
+                where l.id_catastro = s.id_catastro
+                  and l.rol = p.rol
+                  and l.tipo_construccion = 1
+                  and l.cod_clase <> 'P');
+
+update no_sne n
+  join av30_proceso.proceso s
+        on s.eac = '18' 
+       and s.simulacion = 6
+  join av30_catastro.predio p
+        on p.id_catastro = s.id_catastro 
+       and n.rol = p.rol
+       and p.tipo = 'RI'
+       and p.cod_ubicacion not in ('E', 'U')
+   set motivo = 'ubicacion not in (''E'', ''U'')'
+ where n.motivo is null;
+
+update no_sne n
+  join av30_proceso.proceso s
+        on s.eac = '18' 
+       and s.simulacion = 6
+  join av30_catastro.predio p
+        on p.id_catastro = s.id_catastro 
+       and n.rol = p.rol
+       and p.tipo = 'RI'
+       and p.cod_destino = 'H'
+   set motivo = 'cod_destino = ''H'''
+ where n.motivo is null;
+
+update no_sne n
+  join av30_proceso.proceso s
+        on s.eac = '18' 
+       and s.simulacion = 6
+  join av30_catastro.predio p
+        on p.id_catastro = s.id_catastro 
+       and n.rol = p.rol
+       and p.tipo = 'RI'
+       and p.anulacion_sobretasa in ('C', 'N')
+   set motivo = 'anulacion_sobretasa in (''C'', ''N'')'
+ where n.motivo is null;
+
+update no_sne n
+  join av30_proceso.proceso s
+        on s.eac = '18' 
+       and s.simulacion = 6
+  join av30_catastro.predio p
+        on p.id_catastro = s.id_catastro 
+       and n.rol = p.rol
+       and p.tipo = 'RI'
+   set motivo = 'no tiene linea de terreno'
+ where n.motivo is null
+   and not exists (
+       select 1 
+         from av30_catastro.linea lt
+        where lt.id_catastro = p.id_catastro
+          and lt.rol = p.rol
+          and lt.tipo_terreno = 1);
+
+-- 14/10/2024:
+
+-- se completa sne con predios hijos
+insert into av30_param_predio.sne(id_param, rol)
+select sne.id_param,
+       h.rol
+  from av30_proceso.proceso s
+  join av30_catastro.predio p
+        on p.id_catastro = s.id_catastro
+       and p.tipo = 'RP'
+  join av30_catastro.predio h
+        on h.id_catastro = s.id_catastro
+       and h.rol_padre = p.rol
+       and h.tipo = 'PA'
+  join av30_param_predio.sne sne
+        on sne.id_param = s.id_param_sne
+       and sne.rol = p.rol
+  left join av30_param_predio.sne hs
+        on hs.id_param = s.id_param_sne
+       and hs.rol = h.rol
+ where s.id = 456
+   and hs.rol is null;
