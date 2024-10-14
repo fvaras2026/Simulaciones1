@@ -58,6 +58,7 @@ create table avl_param.param_compuesto (
     constraint fk_pcmp_pcmp foreign key (id_ref) references avl_param.param_compuesto(id)
 );
 
+grant references on avl_param.param_compuesto to avl_param_construccion;
 grant references on avl_param.param_compuesto to avl_param_terreno;
 grant references, select on avl_param.param_compuesto to avl_proceso;
 
