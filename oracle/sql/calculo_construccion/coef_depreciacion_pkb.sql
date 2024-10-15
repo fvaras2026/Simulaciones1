@@ -87,18 +87,19 @@ select p.cod_comuna_cnp,
 
 -- mysql:
 select c.cod_comuna,
-       f.cod_factor,
        count(*),
-       sum(f.factor)
+       sum(l.factor_depreciacion) depreciacion,
+       sum(l.factor_comuna) factor_comuna,
+       sum(l.valor_unitario) valor_unitario
   from comunas c
   join av30_proceso.proceso s
         on s.id = 451
   join av30_catastro.predio p
         on p.id_catastro = s.id_catastro 
        and p.cod_comuna = c.cod_comuna 
-  join av30_simulacion.linea_factor f
-        on f.id_proceso = s.id
-       and f.rol = p.rol
- group by c.cod_comuna, f.cod_factor 
- order by 1, 2; 
+  join av30_simulacion.linea_construccion l
+        on l.id_proceso = s.id
+       and l.rol = p.rol
+ group by c.cod_comuna 
+ order by 1; 
 */
