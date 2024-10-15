@@ -11,23 +11,23 @@ begin
            rol_cnp,
            linea,
            -- coeficientes construccion
-           coef_comuna,
            coef_condicion,
            coef_corrector_comercial,
            coef_depreciacion,
            coef_guia_comercial,
            coef_otros,
+           factor_comuna,
            -- avaluo
            valor_unitario)
     select c.id,
            l.rol_cnp,
            l.linea,
-           fco.factor,
            null, -- lin.factor_condicion,
            null, -- lin.factor_corrector_comercial,
            cdp.coeficiente as coef_depreciacion,
            null, -- lin.factor_guia_comercial,
            null, -- lic.factor_otros,
+           fco.factor,
            vc.valor * coalesce(parm.factor_construccion, 1) as valor_unitario
       from avl_calculo.calculo c
       left join avl_param.parametros parm
@@ -104,13 +104,9 @@ end calculo_avaluo_construccion_pkg;
 -- orcl:
 select p.cod_comuna_cnp,
        count(*),
-       sum(l.coef_altura) altura,
-       sum(l.coef_area_homogenea) ah,
-       sum(l.coef_corrector_construccion) corrector_construccion,
-       sum(l.coef_caso_excepcional) caso_excepcional,
-       sum(l.coef_frente_fondo) ff,
-       sum(l.coef_guia_construccion) guia_construccion,
-       sum(l.coef_superficie) coef_superficie
+       sum(l.coef_depreciacion) depreciacion,
+       sum(l.factor_comuna) factor_comuna,
+       sum(l.valor_unitario) valor_unitario
   from avl_calculo.calculo c
   join avl_proceso.predio p
         on p.id_proceso = c.id_proceso
@@ -122,26 +118,6 @@ select p.cod_comuna_cnp,
  order by 1;
 
 -- mysql:
-select c.cod_comuna,
-       count(*),
-       sum(l.factor_altura) altura,
-       sum(l.factor_ah) ah,
-       sum(l.factor_corrector_construccion) corrector_construccion,
-       sum(l.factor_excepcion) caso_excepcional,
-       sum(l.factor_frente_fondo) ff,
-       sum(l.factor_guia_construccion) guia_construccion,
-       sum(l.factor_superficie) coef_superficie
-  from comunas c
-  join av30_proceso.proceso s
-        on s.id = 451
-  join av30_catastro.predio p
-        on p.id_catastro = s.id_catastro 
-       and p.cod_comuna = c.cod_comuna 
-  join av30_simulacion.linea_construccion l
-        on l.id_proceso = s.id
-       and l.rol = p.rol
- group by c.cod_comuna
- order by 1; 
 
  -- orcl:
 select p.cod_comuna_cnp,

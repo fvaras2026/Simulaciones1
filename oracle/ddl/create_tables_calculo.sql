@@ -59,6 +59,26 @@ create table avl_calculo.linea_terreno (
         references avl_catastro.predio(rol_cnp)
 );
 
+create table avl_calculo.linea_construccion (
+    id_calculo integer not null,
+    rol_cnp varchar2(15) not null,
+    linea number(4) not null,
+    -- coeficientes construccion
+    coef_condicion number(5,2),
+    coef_corrector_comercial number(6,2),
+    coef_depreciacion number(6,3),
+    coef_guia_comercial number(6,2),
+    coef_otros number(6,2),
+    factor_comuna number(5,2),
+    -- valor
+    valor_unitario number(20,4) not null,
+    constraint lcns_pk primary key (id_calculo, rol_cnp, linea),
+    constraint lcns_calc_fk foreign key (id_calculo) 
+        references avl_calculo.calculo(id) on delete cascade,
+    constraint lcns_pred_fk foreign key (rol_cnp)
+        references avl_catastro.predio(rol_cnp)
+);
+
 create table avl_calculo.linea (
     id_calculo integer not null,
     rol_cnp varchar2(15) not null,
