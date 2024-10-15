@@ -11,7 +11,7 @@ begin
            rol_cnp,
            linea,
            -- coeficientes construccion
-           coef_condicion,
+           coef_condicion_especial,
            coef_corrector_comercial,
            coef_depreciacion,
            coef_guia_comercial,
@@ -22,7 +22,7 @@ begin
     select c.id,
            l.rol_cnp,
            l.linea,
-           null, -- lin.factor_condicion,
+           ces.coeficiente as coef_condicion_especial,
            null, -- lin.factor_corrector_comercial,
            cdp.coeficiente as coef_depreciacion,
            null, -- lin.factor_guia_comercial,
@@ -42,6 +42,8 @@ begin
             on vc.id_param = parm.id_param_valor_construccion
            and vc.cod_clase = l.clase_construccion
            and vc.calidad = l.calidad_construccion
+      left join avl_param_construccion.condicion_especial ces
+            on ces.codigo = l.cod_condicion_especial
       left join avl_param_construccion.factor_construccion_grupo_comunas fgc
             on fgc.id_param = parm.id_param_factor_construccion
            and fgc.cod_comuna = p.cod_comuna_actual

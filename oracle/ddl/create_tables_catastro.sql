@@ -140,6 +140,7 @@ create table avl_catastro.linea (
     ano_construccion number(4),
     clase_construccion varchar2(2),
     calidad_construccion number(2),
+    cod_condicion_especial varchar2(5),
     -- datos linea suelo
     sector varchar2(3),
     clase_suelo varchar2(2),

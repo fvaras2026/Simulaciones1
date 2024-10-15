@@ -64,7 +64,7 @@ create table avl_calculo.linea_construccion (
     rol_cnp varchar2(15) not null,
     linea number(4) not null,
     -- coeficientes construccion
-    coef_condicion number(5,2),
+    coef_condicion_especial number(5,2),
     coef_corrector_comercial number(6,2),
     coef_depreciacion number(6,3),
     coef_guia_comercial number(6,2),

@@ -18,6 +18,15 @@ create table avl_param_construccion.coef_depreciacion (
 
 grant select on avl_param_construccion.coef_depreciacion to avl_calculo;
 
+create table avl_param_construccion.condicion_especial (
+    codigo varchar2(5) not null,
+    nombre varchar2(50),
+    coeficiente number(4,2) not null,
+    constraint coco_pk primary key (codigo)
+);
+
+grant select on avl_param_construccion.condicion_especial to avl_calculo;
+
 -- estructura de factores de construccion asociados a grupos de comunas: factor por grupo
 -- param compuesto, nombre = 'factor_construccion'
 create table avl_param_construccion.factor_construccion (
