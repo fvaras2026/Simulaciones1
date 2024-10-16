@@ -60,7 +60,6 @@ begin
      where c.id = p_id_calculo;
 end junta_coeficientes_construccion;
 
-/*
 procedure calcula_avaluo_construccion(
     p_id_calculo integer 
 ) is
@@ -97,7 +96,6 @@ begin
            and t.linea = l.linea
      where c.id = p_id_calculo;
 end calcula_avaluo_construccion;
-*/
 
 end calculo_avaluo_construccion_pkg;
 /

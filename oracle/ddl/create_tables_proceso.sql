@@ -76,8 +76,8 @@ create table avl_proceso.predio (
     superficie_hijos number(12,2), -- suma de superficie de partes (en predios compuestos)
     superficie_agregada number(12,2),
     volumen_construccion number(12,2), -- suma de volumen de lineas de construccion
-    semestre_vigencia_desde number(5),
-    semestre_vigencia_hasta number(5),
+    fecha_inicio_vigencia date,
+    fecha_fin_vigencia date,
     piso_maximo number(3),
     otro varchar2(4),
     -- datos de avaluo para catastro

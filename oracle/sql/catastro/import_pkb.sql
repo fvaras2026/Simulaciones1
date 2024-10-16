@@ -13,8 +13,7 @@ begin
     -- predios
     insert into avl_catastro.predio(
            rol_cnp,
-           fecha_insercion,
-           fecha_creacion,
+           fecha_insert,
            eac,
            eac_base,
            cod_comuna_actual,
@@ -29,8 +28,8 @@ begin
            cod_ubicacion,
            superficie,
            superficie_terreno,
-           semestre_vigencia_desde,
-           semestre_vigencia_hasta,
+           fecha_inicio_vigencia,
+           fecha_fin_vigencia,
            piso_maximo,
            otro,
            avaluo_terreno,
@@ -46,8 +45,8 @@ begin
            anulacion_sobretasa,
            inicio_periodo_sobretasa,
            fin_periodo_sobretasa) 
-    select p.rol,    -- TODO: dato CNP, pasar por conversion
-           sysdate,
+    select distinct
+           p.rol,    -- TODO: dato CNP, pasar por conversion
            sysdate,  -- TODO: si se trae desde DW, deberia venir con fecha de creacion
            to_number(p.peac_eacs_codigo),
            to_number(p.peac_eacs_codigo), -- TODO: revisar
@@ -69,8 +68,22 @@ begin
            p.peac_ubicacion,
            p.peac_superficie_lin_tierra,
            p.peac_superficie_lin_tierra,
-           nullif(p.peac_peri_agno_vig_desde, 0),
-           nullif(p.peac_peri_agno_vig_hasta, 0),
+           case when p.peac_peri_agno_vig_desde is null 
+                then null
+                else to_date(p.peac_peri_agno_vig_desde 
+                             || '-0' 
+                             || case when p.peac_peri_semestre_vig_desde = 1 then '1' else '7' end 
+                             || '-01',
+                             'YYYY-MM-DD')
+           end as fecha_inicio_vigencia,
+           case when p.peac_peri_agno_vig_hasta is null 
+                then null
+                else to_date(p.peac_peri_agno_vig_hasta 
+                             || '-0' 
+                             || case when p.peac_peri_semestre_vig_hasta = 1 then '1' else '7' end 
+                             || '-01',
+                             'YYYY-MM-DD')                         
+           end as fecha_fin_vigencia,
            p.peac_piso_maximo,
            p.peac_ind_otro_1,
            coalesce(p.peac_avaluo_lin_tierra, 0),
@@ -93,37 +106,45 @@ begin
                 (p0.peac_eacs_codigo = p.peac_eacs_codigo and p0.fecha_registro > p.fecha_registro))
      where p0.rol is null;
 
+    commit;
+
     -- exencion 1
     insert into avl_catastro.predio_exencion(
            rol_cnp,
            cod_exencion,
            ano_exencion,
-           fecha_insercion,
-           fecha_creacion
+           fecha_insert
     )
     select p.rol,
            lpad(p.peac_tiex_codigo1, 3, '0'),
            p.peac_agno_term_exencion1,
-           sysdate,
            sysdate   -- TODO: si se trae desde DW, deberia venir con fecha de creacion
       from avl_stage.predio p
      where p.peac_tiex_codigo1 is not null;
+
+    commit;
 
     -- exencion 2
     insert into avl_catastro.predio_exencion(
            rol_cnp,
            cod_exencion,
            ano_exencion,
-           fecha_insercion,
-           fecha_creacion
+           fecha_insert
     )
     select p.rol,
            lpad(p.peac_tiex_codigo2, 3, '0'),
            p.peac_agno_term_exencion2,
-           sysdate,
            sysdate   -- TODO: si se trae desde DW, deberia venir con fecha de creacion
       from avl_stage.predio p
-     where p.peac_tiex_codigo2 is not null;
+      left join avl_catastro.predio_exencion e
+            on e.rol_cnp = p.rol
+           and e.cod_exencion = lpad(p.peac_tiex_codigo2, 3, '0')
+           and e.ano_exencion = p.peac_agno_term_exencion2
+     where p.peac_tiex_codigo2 is not null
+       and e.rol_cnp is null;
+    
+    commit;
+
 end import_predios;
 
 procedure import_lineas is
@@ -132,8 +153,7 @@ begin
            rol_cnp,
            tipo_linea,
            linea,
-           fecha_insercion,
-           fecha_creacion,
+           fecha_insert,
            superficie,
            cantidad_pisos,
            destino,
@@ -163,7 +183,6 @@ begin
     select l.rol,    -- TODO: dato CNP, pasar por conversion
            l.lp_tipo_linea,
            l.lp_numero,
-           sysdate,
            sysdate,  -- TODO: si se trae desde DW, deberia venir con fecha de creacion
            coalesce(case when l.lp_tipo_linea = 'C' then l.lp_superficie_volumen else l.lp_superficie end, 0),
            l.lp_numero_pisos,
@@ -208,13 +227,11 @@ begin
     insert into avl_catastro.bien_comun(
            rol_predio,
            rol_bien_comun,
-           fecha_insercion,
-           fecha_creacion,
+           fecha_insert,
            coef_prorrateo
            )
     select p.rol_cnp,
            bc.rol_bc,
-           sysdate,
            sysdate,  -- TODO: si se trae desde DW, deberia venir con fecha de creacion
            bc.pb_coef_prorrateo
       from avl_catastro.predio p
@@ -237,15 +254,13 @@ begin
     insert into avl_catastro.cuota_semestral (
            rol_cnp,
            numero_cuota,
-           fecha_insercion,
-           fecha_creacion,
+           fecha_insert,
            monto_neto,
            monto_adicional,
            monto_sobretasa,
            monto_total)
     select g.rol,
            1,
-           sysdate,
            sysdate,  -- TODO: si se trae desde DW, deberia venir con fecha de creacion
            g.neta_sem,
            g.adicional_sem,
