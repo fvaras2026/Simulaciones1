@@ -21,6 +21,8 @@ begin
     
     calculo_terreno_pkg.calcula_avaluo_terreno(l_id_calculo);
     commit;
+    calculo_construccion_pkg.calcula_avaluo_construccion(l_id_calculo);
+    commit;
 end calcula;
 
 procedure insert_calculo(

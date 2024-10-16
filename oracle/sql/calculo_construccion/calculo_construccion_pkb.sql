@@ -33,7 +33,7 @@ procedure do_calcula_avaluo_construccion(
 ) is
 begin
     coef_depreciacion_pkg.calcula_coeficiente_depreciacion(p_id_calculo);
-    -- avl_calculo.calculo_avaluo_construccion_pkg.junta_coeficientes_construccion(p_id_calculo);
+    avl_calculo.calculo_avaluo_construccion_pkg.junta_coeficientes_construccion(p_id_calculo);
     -- avl_calculo.calculo_avaluo_construccion_pkg.calcula_avaluo_construccion(p_id_calculo);
 end do_calcula_avaluo_construccion;
 
