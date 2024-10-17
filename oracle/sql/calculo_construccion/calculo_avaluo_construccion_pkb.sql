@@ -60,7 +60,6 @@ begin
      where c.id = p_id_calculo;
 end junta_coeficientes_construccion;
 
-/*
 procedure calcula_avaluo_construccion(
     p_id_calculo integer 
 ) is
@@ -84,8 +83,12 @@ begin
            round(
                t.valor_unitario
                * l.superficie 
-               * coalesce(t.coef_guia_construccion, 1)
-               * coalesce(t.coef_corrector_construccion, 1)
+               * coalesce(t.factor_comuna, 1)
+               * coalesce(t.coef_condicion_especial, 1)
+               * coalesce(t.coef_corrector_comercial, 1)
+               * coalesce(t.coef_depreciacion, 1)
+               * coalesce(t.coef_guia_comercial, 1)
+               * coalesce(t.coef_otros, 1)
                )
       from avl_calculo.calculo c
       join avl_proceso.linea l
@@ -97,7 +100,6 @@ begin
            and t.linea = l.linea
      where c.id = p_id_calculo;
 end calcula_avaluo_construccion;
-*/
 
 end calculo_avaluo_construccion_pkg;
 /
