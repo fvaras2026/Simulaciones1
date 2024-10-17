@@ -26,7 +26,7 @@ begin
            null, -- lin.factor_corrector_comercial,
            cdp.coeficiente as coef_depreciacion,
            null, -- lin.factor_guia_comercial,
-           null, -- lic.factor_otros,
+           l.coef_otros,
            fco.factor,
            vc.valor * coalesce(parm.factor_construccion, 1) as valor_unitario
       from avl_calculo.calculo c
