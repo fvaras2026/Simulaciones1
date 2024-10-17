@@ -106,9 +106,10 @@ end calculo_avaluo_construccion_pkg;
 -- orcl:
 select p.cod_comuna_cnp,
        count(*),
+       sum(l.factor_comuna) factor_comuna,
        sum(l.coef_condicion_especial) condicion_especial,
        sum(l.coef_depreciacion) depreciacion,
-       sum(l.factor_comuna) factor_comuna,
+       sum(l.coef_otros) otros,
        sum(l.valor_unitario) valor_unitario
   from avl_calculo.calculo c
   join avl_proceso.predio p
