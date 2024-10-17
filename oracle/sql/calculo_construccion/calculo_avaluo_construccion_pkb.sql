@@ -106,6 +106,7 @@ end calculo_avaluo_construccion_pkg;
 -- orcl:
 select p.cod_comuna_cnp,
        count(*),
+       sum(l.coef_condicion_especial) condicion_especial,
        sum(l.coef_depreciacion) depreciacion,
        sum(l.factor_comuna) factor_comuna,
        sum(l.valor_unitario) valor_unitario
@@ -115,13 +116,32 @@ select p.cod_comuna_cnp,
   join avl_calculo.linea_construccion l
         on l.id_calculo = c.id
        and l.rol_cnp = p.rol_cnp
- where c.id = 31
+ where c.id = 41
  group by p.cod_comuna_cnp
  order by 1;
 
 -- mysql:
+select c.cod_comuna,
+       count(*),
+       sum(l.factor_comuna) factor_comuna,
+       sum(l.factor_condicion) condicion_especial,
+       sum(l.factor_depreciacion) depreciacion,
+       sum(l.factor_otros) otros,
+       sum(l.valor_unitario) valor_unitario
+  from av30_simulacion.proceso s
+  join av30_catastro.predio p
+        on p.id_catastro = s.id_catastro
+  join comunas c
+        on c.cod_comuna = p.cod_comuna_cnp
+  join av30_simulacion.linea_construccion l
+        on l.id_proceso = s.id
+       and l.rol = p.rol
+ where s.eac = '18'
+   and s.simulacion = 4
+ group by c.cod_comuna
+ order by 1;
 
- -- orcl:
+-- orcl:
 select p.cod_comuna_cnp,
        count(*),
        sum(l.valor_unitario),
