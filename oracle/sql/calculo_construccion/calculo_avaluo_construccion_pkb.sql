@@ -128,7 +128,7 @@ select c.cod_comuna,
        sum(l.factor_depreciacion) depreciacion,
        sum(l.factor_otros) otros,
        sum(l.valor_unitario) valor_unitario
-  from av30_simulacion.proceso s
+  from av30_proceso.proceso s
   join av30_catastro.predio p
         on p.id_catastro = s.id_catastro
   join comunas c
