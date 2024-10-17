@@ -66,7 +66,7 @@ create table av30_stage.linea (
     lp_coef_guia_com decimal(6,2),
     lp_coef_corrector_com decimal(6,2),
     lp_otro_coef decimal(6,2),              -- otro coeficiente
-    lp_superficie decimal(10,2),            -- superficie de linea de tierra segun tipo (Ha o m2)
+    lp_superficie decimal(15,2),            -- superficie de linea de tierra segun tipo (Ha o m2)
     lp_coef_guia decimal(6,2),              -- coeficiente guia terreno no agricola
     lp_frente decimal(8,2),
     lp_fondo decimal(9,0),
@@ -137,7 +137,7 @@ create table av30_stage.predio (
     peac_dile_codigo_dispo4 varchar(5),
     peac_dile_codigo_dispo5 varchar(5),
     peac_dile_codigo_dispo6 varchar(5),
-    peac_superficie_lin_tierra decimal(10,2),
+    peac_superficie_lin_tierra decimal(15,2),
     peac_dole_regional varchar(5),
     peac_dole_numero varchar(10),
     peac_dole_agno decimal(4,0),

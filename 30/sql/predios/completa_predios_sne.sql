@@ -10,11 +10,11 @@ procedure completa_predios_sne(
 modifies sql data
 proc_label:
 begin
-    if tarea_cerrada(p_id_catastro, '0', 'completa_predios_sne') then
+    if tarea_cerrada(p_id_proceso, '0', 'completa_predios_sne') then
         leave proc_label;
     end if;
 
-    call inicia_tarea(p_id_catastro, '0', 'completa_predios_sne');
+    call inicia_tarea(p_id_proceso, '0', 'completa_predios_sne');
 
     -- se completa sne con predios hijos
     insert into av30_param_predio.sne(id_param, rol)
@@ -57,7 +57,7 @@ begin
     where s.id = p_id_proceso
     and bs.rol is null;
  
-    call cierra_tarea(p_id_catastro, '0', 'completa_predios_sne');
+    call cierra_tarea(p_id_proceso, '0', 'completa_predios_sne');
 end;
 //
 

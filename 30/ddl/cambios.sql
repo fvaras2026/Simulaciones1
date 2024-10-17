@@ -3166,3 +3166,112 @@ select sne.id_param,
        and hs.rol = h.rol
  where s.id = 456
    and hs.rol is null;
+
+-- se completa sne con bienes comunes
+insert into av30_param_predio.sne(id_param, rol)
+select distinct 
+       sne.id_param,
+       bc.rol_bien_comun
+  from av30_proceso.proceso s
+  join av30_catastro.bien_comun bc 
+        on bc.id_catastro = s.id_catastro
+  join av30_catastro.predio p
+        on p.id_catastro = s.id_catastro
+       and p.rol = bc.rol_predio 
+  join av30_param_predio.sne sne
+        on sne.id_param = s.id_param_sne
+       and sne.rol = p.rol
+  left join av30_param_predio.sne bs
+        on bs.id_param = s.id_param_sne
+       and bs.rol = bc.rol_bien_comun
+ where s.id = 456
+   and bs.rol is null;
+
+-- 16/10/2024:
+
+call cat_insert('18', date'2024-10-16', 20241, 20241, 'catastro SNE 15-oct-2024');
+
+insert into av30_param_predio.sne(id_param, rol)
+select s.id_param_sne, p.rol
+  from av30_proceso.proceso s
+  join av30_catastro.predio p on p.id_catastro = s.id_catastro 
+  left join av30_param_predio.sne sne on sne.id_param = s.id_param_sne and sne.rol = p.rol
+ where s.eac = '18'
+   and s.simulacion = 7
+   and sne.rol is null;
+
+-- análisis simulaciones 4 a 7
+
+select s.simulacion,
+       s.id_catastro,
+       count(*),
+       sum(p.avaluo) av_vigente,
+       sum(a.avaluo) av_simulacion,
+       sum(a.avaluo) / sum(p.avaluo) - 1 as variacion
+  from av30_proceso.proceso s
+  join av30_catastro.predio p
+        on p.id_catastro = s.id_catastro 
+  join av30_simulacion.predio_avaluo a
+        on a.id_proceso = s.id
+       and a.rol = p.rol
+ where s.eac = '18'
+   and s.simulacion >= 4
+ group by 1, 2
+ order by 1;
+ 
+select count(*),
+       sum(case when p1.avaluo = p2.avaluo and p1.avaluo = p3.avaluo then 1 else 0 end) iguales,
+       sum(p1.avaluo),
+       sum(p2.avaluo),
+       sum(p3.avaluo)
+  from av30_catastro.catastro c1
+  join av30_catastro.catastro c2 on c2.id = 18
+  join av30_catastro.catastro c3 on c3.id = 19
+  join av30_catastro.predio p1 on p1.id_catastro = c1.id
+  join av30_catastro.predio p2 on p2.id_catastro = c2.id and p2.rol = p1.rol
+  join av30_catastro.predio p3 on p3.id_catastro = c3.id and p3.rol = p1.rol
+ where c1.id = 17;
+ 
+select p1.rol,
+       p1.avaluo,
+       p2.avaluo,
+       p3.avaluo
+  from av30_catastro.catastro c1
+  join av30_catastro.catastro c2 on c2.id = 18
+  join av30_catastro.catastro c3 on c3.id = 19
+  join av30_catastro.predio p1 on p1.id_catastro = c1.id
+  join av30_catastro.predio p2 on p2.id_catastro = c2.id and p2.rol = p1.rol
+  join av30_catastro.predio p3 on p3.id_catastro = c3.id and p3.rol = p1.rol
+ where c1.id = 17;
+ 
+select a4.rol,
+       a4.avaluo,
+       a5.avaluo,
+       a6.avaluo,
+       a7.avaluo
+  from av30_proceso.proceso s4
+  join av30_proceso.proceso s5 on s5.eac = '18' and s5.simulacion = 5
+  join av30_proceso.proceso s6 on s6.eac = '18' and s6.simulacion = 6
+  join av30_proceso.proceso s7 on s7.eac = '18' and s7.simulacion = 7
+  join av30_simulacion.predio_avaluo a4 on a4.id_proceso = s4.id
+  join av30_simulacion.predio_avaluo a5 on a5.id_proceso = s5.id and a5.rol = a4.rol
+  join av30_simulacion.predio_avaluo a6 on a6.id_proceso = s6.id and a6.rol = a4.rol
+  join av30_simulacion.predio_avaluo a7 on a7.id_proceso = s7.id and a7.rol = a4.rol
+ where s4.eac = '18' and s4.simulacion = 4
+ order by 1;
+
+select count(*),
+       sum(case when a4.avaluo = a5.avaluo and a4.avaluo = a6.avaluo and a4.avaluo = a7.avaluo then 1 else 0 end) iguales,
+       sum(a4.avaluo),
+       sum(a5.avaluo),
+       sum(a6.avaluo),
+       sum(a7.avaluo)
+  from av30_proceso.proceso s4
+  join av30_proceso.proceso s5 on s5.eac = '18' and s5.simulacion = 5
+  join av30_proceso.proceso s6 on s6.eac = '18' and s6.simulacion = 6
+  join av30_proceso.proceso s7 on s7.eac = '18' and s7.simulacion = 7
+  join av30_simulacion.predio_avaluo a4 on a4.id_proceso = s4.id
+  join av30_simulacion.predio_avaluo a5 on a5.id_proceso = s5.id and a5.rol = a4.rol
+  join av30_simulacion.predio_avaluo a6 on a6.id_proceso = s6.id and a6.rol = a4.rol
+  join av30_simulacion.predio_avaluo a7 on a7.id_proceso = s7.id and a7.rol = a4.rol
+ where s4.eac = '18' and s4.simulacion = 4;
