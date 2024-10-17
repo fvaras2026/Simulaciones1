@@ -1,3 +1,10 @@
+create table avl_general.comuna (
+    codigo varchar2(5) not null,
+    nombre varchar2(100) not null,
+    cod_direccion_regional varchar2(5) not null,
+    constraint cmna_pk primary key (codigo)
+);
+
 create table avl_general.exencion_lineas (
     codigo varchar2(5) not null,
     nombre varchar2(50) null,
