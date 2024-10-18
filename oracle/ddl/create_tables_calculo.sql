@@ -118,6 +118,18 @@ create table avl_calculo.avaluo_lineas (
         references avl_catastro.predio(rol_cnp)
 );
 
+create table avl_calculo.coeficiente_predio (
+    id_calculo integer not null,
+    rol_cnp varchar2(15) not null,
+    cod_coeficiente varchar2(5) not null,
+    coeficiente number(6,3),
+    constraint pcfc_pk primary key (id_calculo, rol_cnp, cod_coeficiente),
+    constraint pcfc_calc_fk foreign key (id_calculo) 
+        references avl_calculo.calculo(id) on delete cascade,
+    constraint pcfc_line_fk foreign key (rol_cnp) 
+        references avl_catastro.predio(rol_cnp)
+);
+
 create table avl_calculo.predio (
     id_calculo integer not null,
     rol_cnp varchar2(15) not null,
