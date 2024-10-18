@@ -205,20 +205,20 @@ grant references, select on avl_catastro.linea to avl_calculo;
 grant references, select on avl_catastro.linea to avl_proceso;
 
 create table avl_catastro.bien_comun (
-    rol_predio varchar2(15) not null,
-    rol_bien_comun varchar2(15) not null,
+    rol_cnp_predio varchar2(15) not null,
+    rol_cnp_bien_comun varchar2(15) not null,
     fecha_insert date default sysdate not null,
     fecha_update date,
     coef_prorrateo number(8,6) not null,
     fecha_inicio_vigencia date,
     fecha_fin_vigencia date,
     fecha_inicio_estado date,
-    constraint bcmn_pk primary key (rol_predio, rol_bien_comun),
-    constraint bcmn_pred_pr_fk foreign key (rol_predio) references avl_catastro.predio(rol_cnp),
-    constraint bcmn_pred_bc_fk foreign key (rol_bien_comun) references avl_catastro.predio(rol_cnp)
+    constraint bcmn_pk primary key (rol_cnp_predio, rol_cnp_bien_comun),
+    constraint bcmn_pred_pr_fk foreign key (rol_cnp_predio) references avl_catastro.predio(rol_cnp),
+    constraint bcmn_pred_bc_fk foreign key (rol_cnp_bien_comun) references avl_catastro.predio(rol_cnp)
 );
 
-create index avl_catastro.idx_bcmn_pred on avl_catastro.bien_comun(rol_predio);
+create index avl_catastro.idx_bcmn_pred on avl_catastro.bien_comun(rol_cnp_predio);
 
 grant references, select on avl_catastro.bien_comun to avl_proceso;
 
@@ -384,8 +384,8 @@ create table avl_catastro.linea_historia (
 );
 
 create table avl_catastro.bien_comun_historia (
-    rol_predio varchar2(15) not null,
-    rol_bien_comun varchar2(15) not null,
+    rol_cnp_predio varchar2(15) not null,
+    rol_cnp_bien_comun varchar2(15) not null,
     fecha_insert date default sysdate not null,
     fecha_update date,
     coef_prorrateo number(8,6) not null,
@@ -393,10 +393,10 @@ create table avl_catastro.bien_comun_historia (
     fecha_fin_vigencia date,
     fecha_inicio_estado date,
     fecha_fin_estado date,
-    constraint bcmh_pk primary key (rol_predio, rol_bien_comun, fecha_insert),
-    constraint bcmh_bcmn_fk foreign key (rol_predio, rol_bien_comun) references avl_catastro.bien_comun(rol_predio, rol_bien_comun),
-    constraint bcmh_pred_pr_fk foreign key (rol_predio) references avl_catastro.predio(rol_cnp),
-    constraint bcmh_pred_bc_fk foreign key (rol_bien_comun) references avl_catastro.predio(rol_cnp)
+    constraint bcmh_pk primary key (rol_cnp_predio, rol_cnp_bien_comun, fecha_insert),
+    constraint bcmh_bcmn_fk foreign key (rol_cnp_predio, rol_cnp_bien_comun) references avl_catastro.bien_comun(rol_cnp_predio, rol_cnp_bien_comun),
+    constraint bcmh_pred_pr_fk foreign key (rol_cnp_predio) references avl_catastro.predio(rol_cnp),
+    constraint bcmh_pred_bc_fk foreign key (rol_cnp_bien_comun) references avl_catastro.predio(rol_cnp)
 );
 
 create table avl_catastro.cuota_base_historia (

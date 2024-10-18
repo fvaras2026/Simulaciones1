@@ -346,14 +346,14 @@ create or replace trigger avl_catastro.trg_update_bien_comun before update on av
 for each row
 begin
     insert into avl_catastro.bien_comun_historia(
-        rol_predio,
-        rol_bien_comun,
+        rol_cnp_predio,
+        rol_cnp_bien_comun,
         fecha_historia,
         coef_prorrateo
     )
     values(
-        :old.rol_predio,
-        :old.rol_bien_comun,
+        :old.rol_cnp_predio,
+        :old.rol_cnp_bien_comun,
         sysdate,
         :old.coef_prorrateo
     );

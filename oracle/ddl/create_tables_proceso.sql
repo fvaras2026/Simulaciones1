@@ -226,20 +226,22 @@ grant select on avl_proceso.linea to avl_calculo;
 
 create table avl_proceso.bien_comun (
     id_proceso integer not null,
-    rol_predio varchar2(15) not null,
-    rol_bien_comun varchar2(15) not null,
+    rol_cnp_predio varchar2(15) not null,
+    rol_cnp_bien_comun varchar2(15) not null,
     fecha_insercion date default sysdate not null,
     coef_prorrateo number(8,6) not null,
-    constraint pbcm_pk primary key (id_proceso, rol_predio, rol_bien_comun),
-    constraint pbcm_pred_pr_fk foreign key (id_proceso, rol_predio) 
+    constraint pbcm_pk primary key (id_proceso, rol_cnp_predio, rol_cnp_bien_comun),
+    constraint pbcm_pred_pr_fk foreign key (id_proceso, rol_cnp_predio) 
         references avl_proceso.predio(id_proceso, rol_cnp) on delete cascade,
-    constraint pbcm_pred_bc_fk foreign key (id_proceso, rol_bien_comun) 
+    constraint pbcm_pred_bc_fk foreign key (id_proceso, rol_cnp_bien_comun) 
         references avl_proceso.predio(id_proceso, rol_cnp),
-    constraint pbcm_bcmn_fk foreign key (rol_predio, rol_bien_comun) 
-        references avl_catastro.bien_comun(rol_predio, rol_bien_comun)
+    constraint pbcm_bcmn_fk foreign key (rol_cnp_predio, rol_cnp_bien_comun) 
+        references avl_catastro.bien_comun(rol_cnp_predio, rol_cnp_bien_comun)
 );
 
-create index avl_proceso.idx_pbcm_pred on avl_proceso.bien_comun(id_proceso, rol_predio);
+create index avl_proceso.idx_pbcm_pred on avl_proceso.bien_comun(id_proceso, rol_cnp_predio);
+
+grant select on avl_proceso.bien_comun to avl_calculo;
 
 -- AQUI VOY ...
 

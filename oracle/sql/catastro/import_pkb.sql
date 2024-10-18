@@ -225,8 +225,8 @@ end import_lineas;
 procedure import_bienes_comunes is
 begin
     insert into avl_catastro.bien_comun(
-           rol_predio,
-           rol_bien_comun,
+           rol_cnp_predio,
+           rol_cnp_bien_comun,
            fecha_insert,
            coef_prorrateo
            )

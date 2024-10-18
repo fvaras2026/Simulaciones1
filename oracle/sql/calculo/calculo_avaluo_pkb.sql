@@ -60,5 +60,87 @@ begin
                    avl_calculo.calculo_construccion_pkg.COD_COEF_DISTANCIA_CAMINO;
 end;
 
+procedure calcula_avaluo_bienes_comunes(
+    p_id_calculo integer 
+) is
+begin
+    -- se calcula avaluo de bienes comunes
+    insert into avl_calculo.avaluo_bienes_comunes(
+           id_calculo,
+           rol_cnp,
+           avaluo)
+    select c.id,
+           p.rol_cnp,
+           sum(round(b.coef_prorrateo *
+                     (coalesce(l.avaluo_terreno, 0)
+                      + coalesce(l.avaluo_construccion_general, 0)
+                      + greatest(coalesce(l.avaluo_construccion_casa_patronal, 0)
+                                 - coalesce(parm.beneficio_casa_patronal, 0),
+                                 0)),
+                     0))
+      from avl_calculo.calculo c
+      left join avl_param.parametros parm
+            on parm.id = c.id_parametros
+      join avl_proceso.predio p
+            on p.id_proceso = c.id_proceso
+           and p.tiene_bien_comun = 1
+           and p.es_bien_comun = 0 -- para evitar errores en catastro (un bien comun no tiene bienes comunes)
+      join avl_proceso.bien_comun b
+            on b.id_proceso = c.id_proceso
+           and b.rol_cnp_predio = p.rol_cnp
+      join avl_calculo.avaluo_lineas l
+            on l.id_calculo = c.id
+           and l.rol_cnp = b.rol_cnp_bien_comun
+     where c.id = p_id_calculo
+     group by c.id,
+           p.rol_cnp;
+end;
+
 end calculo_avaluo_pkg;
 /
+
+/*
+-- avaluo lineas:
+-- orcl:
+select count(*),
+       sum(avaluo_terreno),
+       sum(avaluo_construccion_casa_patronal),
+       sum(avaluo_construccion_general)
+  from avl_calculo.avaluo_lineas
+ where id_calculo = 41;
+
+-- mysql:
+select count(*),
+      sum(a.avaluo_terreno),
+      sum(a.avaluo_construccion_patronal),
+      sum(a.avaluo_construccion_no_patronal)
+ from av30_proceso.proceso s
+ join av30_catastro.predio p
+       on p.id_catastro = s.id_catastro
+ join comunas c on c.cod_comuna = p.cod_comuna
+ join av30_simulacion.predio_avaluo_lineas a
+       on a.id_proceso = s.id
+      and a.rol = p.rol
+where s.eac = '18'
+  and s.simulacion = 4;
+
+-- avaluo bienes comunes:
+-- orcl:
+select count(*),
+       sum(avaluo)
+  from avl_calculo.avaluo_bienes_comunes
+ where id_calculo = 41;
+
+-- mysql:
+select count(*),
+      sum(a.avaluo)
+ from av30_proceso.proceso s
+ join av30_catastro.predio p
+       on p.id_catastro = s.id_catastro
+ join comunas c on c.cod_comuna = p.cod_comuna
+ join av30_simulacion.predio_avaluo_bc a
+       on a.id_proceso = s.id
+      and a.rol = p.rol
+where s.eac = '18'
+  and s.simulacion = 4;
+*/

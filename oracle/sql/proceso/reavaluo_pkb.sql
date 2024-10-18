@@ -311,9 +311,9 @@ begin
            p.fin_periodo_sobretasa
       from avl_proceso.predio pr
       join avl_catastro.bien_comun b
-            on b.rol_predio = pr.rol_cnp
+            on b.rol_cnp_predio = pr.rol_cnp
       join avl_catastro.predio p -- bien comun
-            on p.rol_cnp = b.rol_bien_comun
+            on p.rol_cnp = b.rol_cnp_bien_comun
            and p.es_bien_comun = 1
       left join avl_proceso.predio b0 -- bien comun ya insertado (para omitir)
             on b0.id_proceso = pr.id_proceso
@@ -424,16 +424,16 @@ procedure insert_bienes_comunes(
 begin
     insert into avl_proceso.bien_comun (
            id_proceso,
-           rol_predio,
-           rol_bien_comun,
+           rol_cnp_predio,
+           rol_cnp_bien_comun,
            coef_prorrateo)
     select p_id_proceso,
-           b.rol_predio,
-           b.rol_bien_comun,
+           b.rol_cnp_predio,
+           b.rol_cnp_bien_comun,
            b.coef_prorrateo
       from avl_proceso.predio p
       join avl_catastro.bien_comun b
-            on b.rol_predio = p.rol_cnp
+            on b.rol_cnp_predio = p.rol_cnp
      where p.id_proceso = p_id_proceso;
 end insert_bienes_comunes;
 
