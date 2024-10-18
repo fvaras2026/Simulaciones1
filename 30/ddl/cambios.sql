@@ -3275,3 +3275,25 @@ select count(*),
   join av30_simulacion.predio_avaluo a6 on a6.id_proceso = s6.id and a6.rol = a4.rol
   join av30_simulacion.predio_avaluo a7 on a7.id_proceso = s7.id and a7.rol = a4.rol
  where s4.eac = '18' and s4.simulacion = 4;
+
+-- 17/10/2024:
+
+-- hay codigos de excepcion sin el 0 inicial, y que tienen un '\n' adentro...
+select d.cod_excepcion,
+       count(*)
+  from av30_param_terreno.datos_terreno_predio d
+ group by 1
+ order by 1;
+
+-- correccion de datos
+update av30_param_terreno.datos_terreno_predio
+   set cod_excepcion = '01'
+ where substr(cod_excepcion, 1, 1) = '1'
+   and cod_excepcion <> '19';
+
+-- correccion generica, fallaba
+update av30_param_terreno.datos_terreno_predio
+   set cod_excepcion = concat('0', cast(cast(cod_excepcion as unsigned) as char))
+ where cast(cod_excepcion as unsigned) < 10
+   and length(cod_excepcion) = 2
+   and substr(cod_excepcion, 1, 1) <> '0';

@@ -9,9 +9,9 @@ begin
     declare l_id_proceso int;
 
     call avaluo30.simula(
-        'SNE 2025 sim 1', 
+        'SNE 2025 sim 7', 
         1.23, 
-        'sim prueba', 
+        'SNE 2025, sim 7', 
         l_id_proceso);
 end;
 //
