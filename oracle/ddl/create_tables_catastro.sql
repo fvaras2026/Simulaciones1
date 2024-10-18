@@ -135,7 +135,7 @@ create table avl_catastro.linea (
     fecha_modificacion date,
     superficie number(11,2),
     cantidad_pisos number(3),
-    destino varchar2(2),
+    cod_destino varchar2(2),
     -- datos linea construccion    
     ano_construccion number(4),
     clase_construccion varchar2(2),

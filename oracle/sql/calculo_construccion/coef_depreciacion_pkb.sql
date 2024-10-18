@@ -25,7 +25,7 @@ procedure do_calcula_coeficiente_depreciacion(
     p_id_calculo integer
 ) is 
 begin
-    insert into avl_calculo.linea_coeficiente (
+    insert into avl_calculo.coeficiente_linea (
            id_calculo,
            rol_cnp,
            tipo_linea,
@@ -77,7 +77,7 @@ select p.cod_comuna_cnp,
   from avl_calculo.calculo c
   join avl_proceso.predio p
         on p.id_proceso = c.id_proceso
-  join avl_calculo.linea_coeficiente f
+  join avl_calculo.coeficiente_linea f
         on f.id_calculo = c.id
        and f.rol_cnp = p.rol_cnp
  where c.id = 31

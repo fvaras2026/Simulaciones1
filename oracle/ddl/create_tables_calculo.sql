@@ -23,7 +23,9 @@ create table avl_calculo.calculo (
         references avl_param.parametros(id)
 );
 
-create table avl_calculo.linea_coeficiente (
+-- tablas de lineas
+
+create table avl_calculo.coeficiente_linea (
     id_calculo integer not null,
     rol_cnp varchar2(15) not null,
     tipo_linea varchar2(5) not null,
@@ -100,6 +102,21 @@ alter table avl_calculo.linea add manzana_cnp as (substr(rol_cnp, 6, 5));
 alter table avl_calculo.linea add predio_cnp as (substr(rol_cnp, 11, 5));
 alter table avl_calculo.linea add tipo_construccion as (case when tipo_linea = 'C' then 1 else 0 end);
 alter table avl_calculo.linea add tipo_terreno as (case when tipo_linea = 'T' then 1 else 0 end);
+
+-- tablas de predios
+
+create table avl_calculo.avaluo_lineas (
+    id_calculo integer not null,
+    rol_cnp varchar2(15) not null,
+    avaluo_terreno number(20) not null,
+    avaluo_construccion_casa_patronal number(20) not null,
+    avaluo_construccion_general number(20) not null,
+    constraint avln_pk primary key (id_calculo, rol_cnp),
+    constraint avln_calc_fk foreign key (id_calculo) 
+        references avl_calculo.calculo(id) on delete cascade,
+    constraint avln_pred_fk foreign key (rol_cnp)
+        references avl_catastro.predio(rol_cnp)
+);
 
 create table avl_calculo.predio (
     id_calculo integer not null,

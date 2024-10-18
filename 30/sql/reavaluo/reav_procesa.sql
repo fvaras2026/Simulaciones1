@@ -125,6 +125,9 @@ begin
     close l_cur_comuna;
 
     -- calculo de avaluo predios por comuna
+    -- (tiene que ser un ciclo separado del de lineas,
+    -- para que todas las lineas esten avaluadas al momento del avaluo del predio,
+    -- considerando que hay predios que tienen lineas en comunas diferentes)
     set l_done := false;
     open l_cur_comuna;
     avaluo_predios_loop: loop

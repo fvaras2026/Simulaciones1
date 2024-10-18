@@ -156,7 +156,7 @@ begin
            fecha_insert,
            superficie,
            cantidad_pisos,
-           destino,
+           cod_destino,
            ano_construccion,
            clase_construccion,
            calidad_construccion,

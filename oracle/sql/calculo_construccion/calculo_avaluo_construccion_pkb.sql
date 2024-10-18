@@ -51,7 +51,7 @@ begin
             on l.tipo_construccion = 1
            and fco.id_param = parm.id_param_factor_construccion
            and fco.cod_grupo_comunas = fgc.cod_grupo_comunas
-      left join avl_calculo.linea_coeficiente cdp
+      left join avl_calculo.coeficiente_linea cdp
             on cdp.id_calculo = c.id
            and cdp.rol_cnp = l.rol_cnp
            and cdp.tipo_linea = l.tipo_linea

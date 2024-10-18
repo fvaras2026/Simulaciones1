@@ -64,13 +64,13 @@ begin
            and cal.area_homogenea = l.area_homogenea
            and cal.piso_desde <= coalesce(p.piso_maximo, 0) 
            and (cal.piso_hasta is null or coalesce(p.piso_maximo, 0) <= cal.piso_hasta)
-      left join avl_calculo.linea_coeficiente cff
+      left join avl_calculo.coeficiente_linea cff
             on cff.id_calculo = c.id
            and cff.rol_cnp = l.rol_cnp
            and cff.tipo_linea = l.tipo_linea
            and cff.linea = l.linea
            and cff.cod_coeficiente = avl_calculo.calculo_terreno_pkg.COD_COEF_FRENTE_FONDO -- 'FREFO'
-      left join avl_calculo.linea_coeficiente csu
+      left join avl_calculo.coeficiente_linea csu
             on csu.id_calculo = c.id
            and csu.rol_cnp = l.rol_cnp
            and csu.tipo_linea = l.tipo_linea
