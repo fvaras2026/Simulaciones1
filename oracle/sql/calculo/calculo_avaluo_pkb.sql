@@ -71,13 +71,13 @@ begin
            avaluo)
     select c.id,
            p.rol_cnp,
-           sum(round(b.coef_prorrateo *
+           sum(trunc(b.coef_prorrateo *
                      (coalesce(l.avaluo_terreno, 0)
                       + coalesce(l.avaluo_construccion_general, 0)
                       + greatest(coalesce(l.avaluo_construccion_casa_patronal, 0)
                                  - coalesce(parm.beneficio_casa_patronal, 0),
-                                 0)),
-                     0))
+                                 0))
+                     ))
       from avl_calculo.calculo c
       left join avl_param.parametros parm
             on parm.id = c.id_parametros
@@ -130,17 +130,37 @@ select count(*),
        sum(avaluo)
   from avl_calculo.avaluo_bienes_comunes
  where id_calculo = 41;
+select p.cod_comuna_cnp,
+       count(*),
+       sum(a.avaluo)
+  from avl_calculo.calculo c
+  join avl_proceso.predio p 
+        on p.id_proceso = c.id_proceso
+  join avl_calculo.avaluo_bienes_comunes a 
+        on a.id_calculo = c.id
+       and a.rol_cnp = p.rol_cnp
+ where c.id = 41
+ group by p.cod_comuna_cnp
+ order by 1;
 
 -- mysql:
 select count(*),
-      sum(a.avaluo)
- from av30_proceso.proceso s
- join av30_catastro.predio p
-       on p.id_catastro = s.id_catastro
- join comunas c on c.cod_comuna = p.cod_comuna
- join av30_simulacion.predio_avaluo_bc a
-       on a.id_proceso = s.id
-      and a.rol = p.rol
-where s.eac = '18'
-  and s.simulacion = 4;
+       sum(a.avaluo)
+  from av30_proceso.proceso s
+  join av30_catastro.predio p on p.id_catastro = s.id_catastro
+  join comunas c on c.cod_comuna = p.cod_comuna
+  join av30_simulacion.predio_avaluo_bc a on a.id_proceso = s.id and a.rol = p.rol
+ where s.eac = '18'
+   and s.simulacion = 4;
+select c.cod_comuna,
+       count(*),
+       sum(a.avaluo)
+  from av30_proceso.proceso s
+  join av30_catastro.predio p on p.id_catastro = s.id_catastro
+  join comunas c on c.cod_comuna = p.cod_comuna
+  join av30_simulacion.predio_avaluo_bc a on a.id_proceso = s.id and a.rol = p.rol
+ where s.eac = '18'
+   and s.simulacion = 4
+ group by 1
+ order by 1; 
 */
