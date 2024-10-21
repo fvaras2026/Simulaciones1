@@ -103,45 +103,32 @@ end calculo_avaluo_pkg;
 -- avaluo lineas:
 -- orcl:
 select count(*),
-       sum(avaluo_terreno),
-       sum(avaluo_construccion_casa_patronal),
-       sum(avaluo_construccion_general)
-  from avl_calculo.avaluo_lineas
- where id_calculo = 41;
+       sum(a.avaluo_terreno),
+       sum(a.avaluo_construccion_casa_patronal),
+       sum(a.avaluo_construccion_general)
+  from avl_calculo.calculo c
+  join avl_calculo.avaluo_lineas a on a.id_calculo = c.id
+ where c.id = 41;
 
 -- mysql:
 select count(*),
-      sum(a.avaluo_terreno),
-      sum(a.avaluo_construccion_patronal),
-      sum(a.avaluo_construccion_no_patronal)
- from av30_proceso.proceso s
- join av30_catastro.predio p
-       on p.id_catastro = s.id_catastro
- join comunas c on c.cod_comuna = p.cod_comuna
- join av30_simulacion.predio_avaluo_lineas a
-       on a.id_proceso = s.id
-      and a.rol = p.rol
-where s.eac = '18'
-  and s.simulacion = 4;
+       sum(a.avaluo_terreno),
+       sum(a.avaluo_construccion_patronal),
+       sum(a.avaluo_construccion_no_patronal)
+  from av30_proceso.proceso s
+  join av30_catastro.predio p on p.id_catastro = s.id_catastro
+  join comunas c on c.cod_comuna = p.cod_comuna
+  join av30_simulacion.predio_avaluo_lineas a on a.id_proceso = s.id and a.rol = p.rol
+ where s.eac = '18'
+   and s.simulacion = 4;
 
 -- avaluo bienes comunes:
 -- orcl:
 select count(*),
-       sum(avaluo)
-  from avl_calculo.avaluo_bienes_comunes
- where id_calculo = 41;
-select p.cod_comuna_cnp,
-       count(*),
        sum(a.avaluo)
   from avl_calculo.calculo c
-  join avl_proceso.predio p 
-        on p.id_proceso = c.id_proceso
-  join avl_calculo.avaluo_bienes_comunes a 
-        on a.id_calculo = c.id
-       and a.rol_cnp = p.rol_cnp
- where c.id = 41
- group by p.cod_comuna_cnp
- order by 1;
+  join avl_calculo.avaluo_bienes_comunes a on a.id_calculo = c.id
+ where c.id = 41;
 
 -- mysql:
 select count(*),
@@ -150,17 +137,7 @@ select count(*),
   join av30_catastro.predio p on p.id_catastro = s.id_catastro
   join comunas c on c.cod_comuna = p.cod_comuna
   join av30_simulacion.predio_avaluo_bc a on a.id_proceso = s.id and a.rol = p.rol
+  join av30_simulacion.predio_avaluo pa on pa.id_proceso = s.id and pa.rol = a.rol
  where s.eac = '18'
    and s.simulacion = 4;
-select c.cod_comuna,
-       count(*),
-       sum(a.avaluo)
-  from av30_proceso.proceso s
-  join av30_catastro.predio p on p.id_catastro = s.id_catastro
-  join comunas c on c.cod_comuna = p.cod_comuna
-  join av30_simulacion.predio_avaluo_bc a on a.id_proceso = s.id and a.rol = p.rol
- where s.eac = '18'
-   and s.simulacion = 4
- group by 1
- order by 1; 
-*/
+ */
