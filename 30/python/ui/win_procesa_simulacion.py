@@ -111,6 +111,8 @@ class Simulacion(tk.Frame):
         cursor.execute(sql, (reav_config.eac, ))
         sim = int(cursor.fetchone()[0]) + 1
 
+        # TODO: no comparar con param ultima simulacion, sino con param ativo!
+        
         # si hay cambios en param_proceso, se inserta registro
         if (    factor_terreno           != param_ultima_simulacion['factor_terreno']           or
                 factor_construccion      != param_ultima_simulacion['factor_construccion']      or
