@@ -19,7 +19,7 @@ commit;
 call avl_calculo.calculo_terreno_pkg.calcula_avaluo_terreno(41);
 call avl_calculo.calculo_construccion_pkg.calcula_avaluo_construccion(41);
 call avl_calculo.calculo_avaluo_pkg.calcula_avaluo_lineas(41);
-commit;
-
 call avl_calculo.calculo_avaluo_pkg.calcula_avaluo_bienes_comunes(41);
+call avl_calculo.calculo_avaluo_pkg.calcula_avaluo_hijos(41);
+call avl_calculo.calculo_avaluo_pkg.calcula_avaluo_total(41);
 commit;

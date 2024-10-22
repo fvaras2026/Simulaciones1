@@ -135,6 +135,52 @@ begin
            p.rol_cnp;
 end;
 
+procedure calcula_avaluo_total(
+    p_id_calculo integer 
+) is
+begin
+    insert into avl_calculo.avaluo_total(
+           id_calculo,
+           rol_cnp,
+           avaluo_lineas_terreno,
+           avaluo_lineas_construccion,
+           avaluo_hijos_terreno,
+           avaluo_hijos_construccion,
+           avaluo_bienes_comunes,
+           factor_avaluo_global,
+           avaluo_global)
+    select c.id,
+           p.rol_cnp,
+           coalesce(avl.avaluo_terreno, 0),
+           coalesce(avl.avaluo_construccion_general, 0)
+           + greatest(coalesce(avl.avaluo_construccion_casa_patronal, 0)
+                      - coalesce(parm.beneficio_casa_patronal, 0),
+                      0),
+           avh.avaluo_terreno,
+           avh.avaluo_construccion,
+           avb.avaluo,
+           fag.factor,
+           p.avaluo_global
+      from avl_calculo.calculo c
+      join avl_param.parametros parm
+            on parm.id = c.id_parametros
+      join avl_proceso.predio p
+            on p.id_proceso = c.id_proceso
+      left join avl_param.factor_avaluo_global fag
+            on fag.id_param = parm.id_param_factor_avaluo_global
+           and fag.eac_base = p.eac_base
+      left join avl_calculo.avaluo_lineas avl
+            on avl.id_calculo = c.id
+           and avl.rol_cnp = p.rol_cnp
+      left join avl_calculo.avaluo_bienes_comunes avb
+            on avb.id_calculo = c.id
+           and avb.rol_cnp = p.rol_cnp
+      left join avl_calculo.avaluo_hijos avh
+            on avh.id_calculo = c.id
+           and avh.rol_cnp = p.rol_cnp
+     where c.id = p_id_calculo;
+end;
+
 end calculo_avaluo_pkg;
 /
 

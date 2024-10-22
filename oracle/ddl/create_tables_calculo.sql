@@ -142,6 +142,43 @@ create table avl_calculo.avaluo_hijos (
         references avl_catastro.predio(rol_cnp)
 );
 
+create table avl_calculo.avaluo_total (
+    id_calculo integer not null,
+    rol_cnp varchar2(15) not null,
+    avaluo_lineas_terreno number(20) not null,
+    avaluo_lineas_construccion number(20) not null,
+    avaluo_hijos_terreno number(20),
+    avaluo_hijos_construccion number(20),
+    avaluo_bienes_comunes number(20),
+    factor_avaluo_global number(9,6),
+    avaluo_global number(20),
+    avaluo_hijos as (
+        case when avaluo_hijos_terreno is null and avaluo_hijos_construccion is null
+             then null
+             else coalesce(avaluo_hijos_terreno, 0) + coalesce(avaluo_hijos_construccion, 0)
+        end
+    ),
+    avaluo_terreno as (
+        avaluo_lineas_terreno + coalesce(avaluo_hijos_terreno, 0)
+    ),
+    avaluo_construccion as (
+        avaluo_lineas_construccion + coalesce(avaluo_hijos_construccion, 0)
+    ),
+    avaluo_calc as (
+           avaluo_lineas_terreno
+           + avaluo_lineas_construccion
+           + coalesce(avaluo_hijos_terreno, 0)
+           + coalesce(avaluo_hijos_construccion, 0)
+           + coalesce(avaluo_bienes_comunes, 0)
+           + coalesce(avaluo_global, 0) * coalesce(factor_avaluo_global, 1)
+    ),
+    constraint avto_pk primary key (id_calculo, rol_cnp),
+    constraint avto_calc_fk foreign key (id_calculo) 
+        references avl_calculo.calculo(id) on delete cascade,
+    constraint avto_pred_fk foreign key (rol_cnp)
+        references avl_catastro.predio(rol_cnp)
+);
+
 create table avl_calculo.coeficiente_predio (
     id_calculo integer not null,
     rol_cnp varchar2(15) not null,

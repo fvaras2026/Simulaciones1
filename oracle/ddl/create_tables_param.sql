@@ -1,3 +1,13 @@
+create table avl_param.factor_avaluo_global (
+    id_param integer not null,
+    eac_base number(4) not null,
+    factor number(9,6) not null,
+    constraint favg_pk primary key (id_param, eac_base),
+    constraint favg_parm_fk foreign key (id_param) references avl_param.param_compuesto(id)
+);
+
+grant select on avl_param.factor_avaluo_global to avl_calculo;
+
 create sequence avl_param.seq_parametros;
 
 create table avl_param.parametros (
@@ -31,6 +41,7 @@ create table avl_param.parametros (
     id_param_coef_superficie integer,
     id_param_datos_terreno_linea integer,
     id_param_datos_terreno_predio integer,
+    id_param_factor_avaluo_global integer,
     id_param_factor_construccion integer,
     id_param_valor_construccion integer,
     id_param_valor_suelo integer,
