@@ -129,6 +129,19 @@ create table avl_calculo.avaluo_bienes_comunes (
         references avl_catastro.predio(rol_cnp)
 );
 
+create table avl_calculo.avaluo_hijos (
+    id_calculo integer not null,
+    rol_cnp varchar2(15) not null,
+    avaluo_terreno number(20) not null,
+    avaluo_construccion number(20) not null,
+    avaluo as (avaluo_terreno + avaluo_construccion),
+    constraint avhj_pk primary key (id_calculo, rol_cnp),
+    constraint avhj_calc_fk foreign key (id_calculo) 
+        references avl_calculo.calculo(id) on delete cascade,
+    constraint avhj_pred_fk foreign key (rol_cnp)
+        references avl_catastro.predio(rol_cnp)
+);
+
 create table avl_calculo.coeficiente_predio (
     id_calculo integer not null,
     rol_cnp varchar2(15) not null,

@@ -96,6 +96,45 @@ begin
            p.rol_cnp;
 end;
 
+procedure calcula_avaluo_hijos(
+    p_id_calculo integer 
+) is
+begin
+    -- se calcula avaluo de predios compuestos 
+    -- TODO: revisar manejo de beneficio casa patronal en predios compuestos, 
+    --       es posible que primero haya que agregar totales a nivel del predio compuesto, 
+    --       y luego aplicar el beneficio; es decir, no aplicar el beneficio en partes 
+    --       como esta programado actualmente
+    insert into avl_calculo.avaluo_hijos(
+           id_calculo,
+           rol_cnp,
+           avaluo_terreno,
+           avaluo_construccion)
+    select c.id,
+           p.rol_cnp,
+           sum(a.avaluo_terreno),
+           sum(coalesce(a.avaluo_construccion_general, 0)
+               + greatest(coalesce(a.avaluo_construccion_casa_patronal, 0)
+                          - coalesce(parm.beneficio_casa_patronal, 0),
+                          0))
+      from avl_calculo.calculo c
+      join avl_param.parametros parm
+            on parm.id = c.id_parametros
+      join avl_proceso.predio p
+            on p.id_proceso = c.id_proceso
+           and p.es_predio_padre = 1
+      join avl_proceso.predio h
+            on h.id_proceso = c.id_proceso
+           and h.rol_cnp_padre = p.rol_cnp
+           and h.es_predio_hijo = 1
+      join avl_calculo.avaluo_lineas a
+            on a.id_calculo = c.id
+           and a.rol_cnp = h.rol_cnp
+     where c.id = p_id_calculo
+     group by c.id,
+           p.rol_cnp;
+end;
+
 end calculo_avaluo_pkg;
 /
 

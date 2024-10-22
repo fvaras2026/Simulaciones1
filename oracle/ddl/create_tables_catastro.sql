@@ -53,6 +53,8 @@ create table avl_catastro.predio (
     fecha_inicio_vigencia date,
     fecha_fin_vigencia date,
     fecha_inicio_estado date,
+    -- columnas manejadas por el sistema
+    generado_por_sistema number(1),
     constraint pred_pk primary key (rol_cnp),
     constraint pred_pred_fk foreign key (rol_cnp_padre) references avl_catastro.predio(rol_cnp)
 );

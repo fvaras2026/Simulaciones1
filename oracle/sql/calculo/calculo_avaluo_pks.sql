@@ -1,8 +1,11 @@
 create or replace package avl_calculo.calculo_avaluo_pkg as
-    procedure calcula_avaluo_lineas(
+    procedure calcula_avaluo_bienes_comunes(
         p_id_calculo integer 
     );
-    procedure calcula_avaluo_bienes_comunes(
+    procedure calcula_avaluo_hijos(
+        p_id_calculo integer 
+    );
+    procedure calcula_avaluo_lineas(
         p_id_calculo integer 
     );
 end calculo_avaluo_pkg;
