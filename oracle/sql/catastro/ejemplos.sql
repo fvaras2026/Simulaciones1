@@ -1,5 +1,5 @@
 /*
-truncate table avl_catastro.predio_historia;
+truncate table avl_catastro.historia_predio;
 
 delete 
   from avl_catastro.predio
@@ -119,7 +119,7 @@ select rol_cnp,
        fecha_fin_estado      f_fin_estado,
        fecha_insert          f_insert,
        fecha_update          f_update
-  from avl_catastro.predio_historia
+  from avl_catastro.historia_predio
  where cod_comuna_cnp = '01101'
    and manzana_cnp = '55555'
  order by rol_cnp,
@@ -189,7 +189,7 @@ select p.rol_cnp,
        p.fecha_insert,
        p.fecha_update
   from avl_catastro.predio p
-  left join avl_catastro.predio_historia h
+  left join avl_catastro.historia_predio h
         on h.rol_cnp = p.rol_cnp
        and date '2000-01-01' between h.fecha_inicio_estado and h.fecha_fin_estado - 1/24/60/60
  where p.cod_comuna_cnp = '01101'
@@ -329,7 +329,7 @@ select p.rol_cnp,
        h.superficie            superficie_h,
        h.avaluo_terreno        av_terreno_h
   from avl_catastro.predio p
-  left join avl_catastro.predio_historia h
+  left join avl_catastro.historia_predio h
         on h.rol_cnp = p.rol_cnp
  where p.cod_comuna_cnp = '01101'
    and p.manzana_cnp = '55555'
@@ -389,7 +389,7 @@ select row_number() over (
        h.avaluo_terreno avaluo_terreno_h,
        p.avaluo_terreno
   from avl_catastro.predio p
-  left join avl_catastro.predio_historia h
+  left join avl_catastro.historia_predio h
         on h.rol_cnp = p.rol_cnp
        and h.fecha_fin_estado > date '2003-01-01' 
  where p.cod_comuna_cnp = '01101'
@@ -413,6 +413,6 @@ select rol_cnp,
        superficie,
        avaluo_terreno,
        avaluo_total
-  from avl_catastro.predio_historia
+  from avl_catastro.historia_predio
  order by 1, 2;
 */

@@ -39,7 +39,7 @@ create index avl_proceso.idx_proc_ravl on avl_proceso.proceso(id_reavaluo);
 
 grant references, select on avl_proceso.proceso to avl_calculo;
 
-create table avl_proceso.proceso_historia (
+create table avl_proceso.historia_proceso (
     id_proceso integer not null,
     fecha date default sysdate not null,
     usuario varchar2(20) not null,
@@ -132,7 +132,7 @@ create index avl_proceso.idx_pprd_eacb on avl_proceso.predio(eac_base);
 
 grant select on avl_proceso.predio to avl_calculo;
 
-create table avl_proceso.predio_exencion (
+create table avl_proceso.exencion_predio (
     id_proceso integer not null,
     rol_cnp varchar2(15) not null, 
     cod_exencion varchar2(5) not null,
@@ -146,7 +146,7 @@ create table avl_proceso.predio_exencion (
         references avl_proceso.predio(id_proceso, rol_cnp) on delete cascade
 );
 
-create index avl_proceso.idx_pprx_pprd on avl_proceso.predio_exencion(id_proceso, rol_cnp);
+create index avl_proceso.idx_pprx_pprd on avl_proceso.exencion_predio(id_proceso, rol_cnp);
 
 create table avl_proceso.linea (
     id_proceso integer not null,

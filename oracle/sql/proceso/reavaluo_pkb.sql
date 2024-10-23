@@ -322,7 +322,7 @@ begin
        and pr.tiene_bien_comun = 1
        and b0.rol_cnp is null;
 
-    insert into avl_proceso.predio_exencion(
+    insert into avl_proceso.exencion_predio(
            id_proceso,
            rol_cnp,
            cod_exencion,
@@ -334,7 +334,7 @@ begin
            pe.ano_exencion,
            e.factor
       from avl_proceso.predio p
-      join avl_catastro.predio_exencion pe
+      join avl_catastro.exencion_predio pe
             on pe.rol_cnp = p.rol_cnp
       join avl_general.exencion_predios e
             on e.codigo = pe.cod_exencion

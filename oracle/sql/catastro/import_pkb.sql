@@ -109,7 +109,7 @@ begin
     commit;
 
     -- exencion 1
-    insert into avl_catastro.predio_exencion(
+    insert into avl_catastro.exencion_predio(
            rol_cnp,
            cod_exencion,
            ano_exencion,
@@ -125,7 +125,7 @@ begin
     commit;
 
     -- exencion 2
-    insert into avl_catastro.predio_exencion(
+    insert into avl_catastro.exencion_predio(
            rol_cnp,
            cod_exencion,
            ano_exencion,
@@ -136,7 +136,7 @@ begin
            p.peac_agno_term_exencion2,
            sysdate   -- TODO: si se trae desde DW, deberia venir con fecha de creacion
       from avl_stage.predio p
-      left join avl_catastro.predio_exencion e
+      left join avl_catastro.exencion_predio e
             on e.rol_cnp = p.rol
            and e.cod_exencion = lpad(p.peac_tiex_codigo2, 3, '0')
            and e.ano_exencion = p.peac_agno_term_exencion2

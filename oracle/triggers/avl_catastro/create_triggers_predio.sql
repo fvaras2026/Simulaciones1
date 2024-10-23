@@ -30,9 +30,9 @@ for each row
 declare
     l_rol_cnp varchar2(15);
     l_fecha_modificacion date;
-    l_row avl_catastro.predio_historia%rowtype;
-    l_row_vigente avl_catastro.predio_historia%rowtype;
-    l_cambios_historia avl_catastro.predio_historia%rowtype;
+    l_row avl_catastro.historia_predio%rowtype;
+    l_row_vigente avl_catastro.historia_predio%rowtype;
+    l_cambios_historia avl_catastro.historia_predio%rowtype;
     l_count_modificaciones_posteriores integer;
     l_cambios integer;
 begin
@@ -43,7 +43,7 @@ begin
     -- a la que se ha ingresado
     select count(*)
       into l_count_modificaciones_posteriores
-      from avl_catastro.predio_historia
+      from avl_catastro.historia_predio
      where rol_cnp = l_rol_cnp
        and fecha_inicio_estado > l_fecha_modificacion;
     
@@ -99,12 +99,12 @@ begin
         -- (primera modificacion con fecha_fin_estado > fecha de esta modificacion)
         select *
           into l_row_vigente
-          from avl_catastro.predio_historia h
+          from avl_catastro.historia_predio h
          where h.rol_cnp = l_rol_cnp
            and l_fecha_modificacion between h.fecha_inicio_estado and h.fecha_fin_estado - 1/24/60/60;
 
         -- actualizacion fecha fin estado de historia que se achica
-        update avl_catastro.predio_historia h
+        update avl_catastro.historia_predio h
            set h.fecha_fin_estado = l_fecha_modificacion,
                h.fecha_update = sysdate
          where h.rol_cnp = l_rol_cnp
@@ -138,13 +138,13 @@ begin
 
     l_row.fecha_insert := sysdate;
 
-    insert into avl_catastro.predio_historia values l_row;
+    insert into avl_catastro.historia_predio values l_row;
 
     if l_count_modificaciones_posteriores > 0 then
         -- hay modificaciones posteriores a la que se ha ingresado,
         -- a continuacion se provee consistencia
         for historia in (select * 
-                           from avl_catastro.predio_historia h
+                           from avl_catastro.historia_predio h
                           where h.rol_cnp = l_rol_cnp
                             and l_fecha_modificacion < h.fecha_inicio_estado
                           order by h.fecha_inicio_estado,
@@ -221,7 +221,7 @@ begin
 
             exit when l_cambios = 0;
 
-            update avl_catastro.predio_historia h
+            update avl_catastro.historia_predio h
                set h.eac = historia.eac,
                    h.cod_ubicacion = historia.cod_ubicacion,
                    h.cod_destino = historia.cod_destino,

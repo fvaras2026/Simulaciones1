@@ -34,7 +34,7 @@ begin
            p.fecha_inicio_vigencia,
            p.fecha_fin_vigencia
       from avl_catastro.predio p
-      left join avl_catastro.predio_historia h
+      left join avl_catastro.historia_predio h
             on h.rol_cnp = p.rol_cnp
            and h.fecha_fin_estado > p_fecha
      where p.rol_cnp = p_rol
@@ -53,7 +53,7 @@ end select_predios;
 
     algoritmo:
         - se obtiene el registro con valores validos a la fecha indicada
-        - se genera un insert a predio_historia (SQL dinámico) con los valores indicados,
+        - se genera un insert a historia_predio (SQL dinámico) con los valores indicados,
           reemplazando los valores por los indicados en el arreglo de valores,
           para los casos correspondientes 
         - para c/u de las columnas modificadas:
