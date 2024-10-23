@@ -111,20 +111,22 @@ select p.rol_cnp,
 
 -- select datos planos historia
 select rol_cnp,
-       cod_ubicacion         ubicacion,
-       cod_destino           destino,
-       superficie            superficie,
-       otro                  otro,
-       fecha_inicio_estado   f_inicio_estado,
-       fecha_fin_estado      f_fin_estado,
-       fecha_insert          f_insert,
-       fecha_update          f_update
+       cod_ubicacion ubicacion,
+       cod_destino   destino,
+       superficie,
+       otro,
+       to_char(fecha_inicio_estado,       'DD/MM/YYYY') f_inicio_estado,
+       to_char(fecha_fin_estado,          'DD/MM/YYYY') f_fin_estado,
+       to_char(fecha_fin_estado_original, 'DD/MM/YYYY') f_fin_estado_original,
+       fecha_insert  f_insert,
+       fecha_update  f_update
   from avl_catastro.historia_predio
  where cod_comuna_cnp = '01101'
    and manzana_cnp = '55555'
  order by rol_cnp,
        fecha_inicio_estado,
-       fecha_fin_estado;
+       fecha_fin_estado,
+       fecha_insert;
 
 -- modificacion 2001
 update avl_catastro.predio
@@ -159,6 +161,25 @@ update avl_catastro.predio
        fecha_inicio_estado = date '2010-01-01'
  where rol_cnp = '011015555555556';
 
+call avl_catastro.predio_pkg.update_predio_retroactivo(
+     p_rol_cnp            => '011015555555556',
+     p_fecha_modificacion => date '2010-01-01',
+     p_cod_destino        => 'H',
+     p_otro               => 'x'
+);
+
+select rol_cnp,
+       tipo,
+       tipo_sne,
+       rol_actual,
+       cod_destino,
+       otro,
+       fecha_inicio_estado,
+       fecha_insert,
+       fecha_update
+  from avl_catastro.predio
+ where rol_cnp = '011015555555556';
+  
 -- datos de la manzana 01101/55555, vigentes
 select rol_cnp,
        cod_ubicacion,

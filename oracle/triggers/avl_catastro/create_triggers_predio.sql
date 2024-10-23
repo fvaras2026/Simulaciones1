@@ -24,6 +24,69 @@ begin
 end;
 */
 
+create or replace trigger avl_catastro.trg_update_predio before update on avl_catastro.predio
+for each row
+declare
+    l_row avl_catastro.historia_predio%rowtype;
+    l_hay_modificaciones_posteriores integer;
+begin
+    -- se ve si hay modificaciones posteriores
+    -- a la que se ha ingresado
+    select count(*)
+      into l_hay_modificaciones_posteriores
+      from dual
+     where exists (select 1
+                     from avl_catastro.historia_predio
+                    where rol_cnp = :old.rol_cnp
+                      and fecha_inicio_estado > :new.fecha_inicio_estado);
+    
+    if l_hay_modificaciones_posteriores = 0 then
+        -- no hay modificaciones posteriores,
+        -- modificacion es sobre estado actual,
+        -- se registran valores actuales en historia
+        l_row.rol_cnp := :old.rol_cnp;
+        l_row.cod_comuna_cnp := :old.cod_comuna_cnp;
+        l_row.manzana_cnp := :old.manzana_cnp;
+        l_row.predio_cnp := :old.predio_cnp;
+        l_row.rol_actual := :old.rol_actual;
+        l_row.cod_comuna_actual := :old.cod_comuna_actual;
+        l_row.manzana_actual := :old.manzana_actual;
+        l_row.predio_actual := :old.predio_actual;
+        l_row.rol_cnp_padre := :old.rol_cnp_padre;
+        l_row.tipo := :old.tipo;
+        l_row.tipo_sne := :old.tipo_sne;
+        l_row.tipo_camino := :old.tipo_camino;
+        l_row.distancia_a_camino := :old.distancia_a_camino;
+        l_row.tiene_bien_comun := :old.tiene_bien_comun;
+        l_row.cod_destino := :old.cod_destino;
+        l_row.cod_ubicacion := :old.cod_ubicacion;
+        l_row.id_calculo := :old.id_calculo;
+        l_row.superficie := :old.superficie;
+        l_row.superficie_terreno := :old.superficie_terreno;
+        l_row.superficie_construccion := :old.superficie_construccion;
+        l_row.superficie_hijos := :old.superficie_hijos;
+        l_row.volumen_construccion := :old.volumen_construccion;
+        l_row.otro := :old.otro;
+        l_row.tipo_abandono := :old.tipo_abandono;
+        l_row.anulacion_sobretasa := :old.anulacion_sobretasa;
+        l_row.inicio_periodo_sobretasa := :old.inicio_periodo_sobretasa;
+        l_row.fin_periodo_sobretasa := :old.fin_periodo_sobretasa;
+        l_row.fecha_inicio_vigencia := :old.fecha_inicio_vigencia;
+        l_row.fecha_fin_vigencia := :old.fecha_fin_vigencia;
+        l_row.fecha_inicio_estado := :old.fecha_inicio_estado;
+    
+        -- estado anterior termina en la fecha de la modificacion
+        l_row.fecha_fin_estado := :new.fecha_inicio_estado;
+        l_row.fecha_insert := sysdate;
+        insert into avl_catastro.historia_predio values l_row;
+    end if;
+
+    :new.fecha_update := sysdate;
+end;
+/
+
+/*
+-- version antigua, incluye cambios retroactivos
 -- TODO: indicar que este trigger solo aplica a cambios en datos de negocio
 create or replace trigger avl_catastro.trg_update_predio before update on avl_catastro.predio
 for each row
@@ -51,8 +114,6 @@ begin
         -- no hay modificaciones posteriores,
         -- se registran valores actuales
         l_row.rol_cnp := l_rol_cnp;
-        l_row.eac := :old.eac;
-        l_row.eac_base := :old.eac_base;
         l_row.cod_comuna_cnp := :old.cod_comuna_cnp;
         l_row.manzana_cnp := :old.manzana_cnp;
         l_row.predio_cnp := :old.predio_cnp;
@@ -75,15 +136,6 @@ begin
         l_row.superficie_hijos := :old.superficie_hijos;
         l_row.volumen_construccion := :old.volumen_construccion;
         l_row.otro := :old.otro;
-        l_row.avaluo_terreno := :old.avaluo_terreno;
-        l_row.avaluo_construccion := :old.avaluo_construccion;
-        l_row.avaluo_global := :old.avaluo_global;
-        l_row.avaluo_agroindustrial := :old.avaluo_agroindustrial;
-        l_row.avaluo_casa_patronal := :old.avaluo_casa_patronal;
-        l_row.avaluo_obras_complementarias := :old.avaluo_obras_complementarias;
-        l_row.avaluo_total := :old.avaluo_total;
-        l_row.avaluo_exento := :old.avaluo_exento;
-        l_row.moneda_avaluo_exento := :old.moneda_avaluo_exento;
         l_row.tipo_abandono := :old.tipo_abandono;
         l_row.anulacion_sobretasa := :old.anulacion_sobretasa;
         l_row.inicio_periodo_sobretasa := :old.inicio_periodo_sobretasa;
@@ -254,3 +306,4 @@ begin
     :new.fecha_update := sysdate;
 end;
 /
+*/

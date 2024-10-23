@@ -23,6 +23,8 @@ create table avl_calculo.calculo (
         references avl_param.parametros(id)
 );
 
+grant references on avl_calculo.calculo to avl_catastro;
+
 -- tablas de lineas
 
 create table avl_calculo.coeficiente_linea (
@@ -164,7 +166,7 @@ create table avl_calculo.avaluo_total (
     avaluo_construccion as (
         avaluo_lineas_construccion + coalesce(avaluo_hijos_construccion, 0)
     ),
-    avaluo_calc as (
+    avaluo_total as (
            avaluo_lineas_terreno
            + avaluo_lineas_construccion
            + coalesce(avaluo_hijos_terreno, 0)
