@@ -32,6 +32,14 @@ declare
 begin
     -- se ve si hay modificaciones posteriores
     -- a la que se ha ingresado
+    -- (TODO: repensar esto, en este momento pierde sentido,
+    -- la modificacion retroactiva se realiza mediante un SP,
+    -- que modifica la tabla predio, pero no la fecha_inicio_estado,
+    -- por lo que no hay modificaciones posteriores, se entra al IF,
+    -- y funciona bien, parece que hay que eliminar el IF, y pensar
+    -- que seguridad habria que agregar: por ejemplo, parece ser
+    -- que no se deberia modificar fecha_inicio_estado por una fecha
+    -- anterior, eso significaria que no se esta pasando por el SP...)
     select count(*)
       into l_hay_modificaciones_posteriores
       from dual

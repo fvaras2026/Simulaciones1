@@ -93,15 +93,15 @@ values(
     date '2000-01-01'
 );
 
--- select datos planos predios
+-- predios
 select p.rol_cnp,
        p.cod_ubicacion         ubicacion,
        p.cod_destino           destino,
        p.superficie            superficie,
        p.otro                  otro,
-       p.fecha_inicio_vigencia f_inicio_vigencia,
-       p.fecha_fin_vigencia    f_fin_vigencia,
-       p.fecha_inicio_estado   f_inicio_estado,
+       to_char(p.fecha_inicio_vigencia, 'DD/MM/YYYY') f_inicio_vigencia,
+       to_char(p.fecha_fin_vigencia,    'DD/MM/YYYY') f_fin_vigencia,
+       to_char(p.fecha_inicio_estado,   'DD/MM/YYYY') f_inicio_estado,
        p.fecha_insert          f_insert,
        p.fecha_update          f_update
   from avl_catastro.predio p
@@ -109,7 +109,7 @@ select p.rol_cnp,
    and p.manzana_cnp = '55555'
  order by p.rol_cnp;
 
--- select datos planos historia
+-- historia
 select rol_cnp,
        cod_ubicacion ubicacion,
        cod_destino   destino,
@@ -186,8 +186,8 @@ select rol_cnp,
        cod_destino,
        superficie,
        otro,
-       fecha_inicio_vigencia,
-       fecha_fin_vigencia,
+       to_char(fecha_inicio_vigencia, 'DD/MM/YYYY') f_inicio_vigencia,
+       to_char(fecha_fin_vigencia, 'DD/MM/YYYY') f_fin_vigencia,
        fecha_insert,
        fecha_update
   from avl_catastro.predio
@@ -197,7 +197,7 @@ select rol_cnp,
    and (fecha_fin_vigencia is null or sysdate < fecha_fin_vigencia)
  order by rol_cnp;
 
--- datos de la manzana 01101/55555, vigentes al 2000
+-- datos de la manzana 01101/55555, a la fecha indicada
 select p.rol_cnp,
        case when h.rol_cnp is null then p.cod_ubicacion         else h.cod_ubicacion         end as ubicacion,
        case when h.rol_cnp is null then p.cod_destino           else h.cod_destino           end as destino,

@@ -88,6 +88,9 @@ begin
                            from avl_catastro.historia_predio h
                           where h.rol_cnp = p_rol_cnp
                             and p_fecha_modificacion < h.fecha_inicio_estado
+                            -- se omiten registros historicos no vigentes
+                            -- (en ellos, fecha_inicio = fecha_fin)
+                            and h.fecha_inicio_estado < h.fecha_fin_estado
                           order by h.fecha_inicio_estado,
                                 h.fecha_fin_estado,
                                 h.fecha_insert)
