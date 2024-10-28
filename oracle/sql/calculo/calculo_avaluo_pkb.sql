@@ -1,5 +1,23 @@
 create or replace package body avl_calculo.calculo_avaluo_pkg as
 
+procedure calcula_avaluo(
+    p_id_calculo integer 
+) is
+begin
+    calculo_terreno_pkg.calcula_avaluo_terreno(p_id_calculo);
+    commit;
+    calculo_construccion_pkg.calcula_avaluo_construccion(p_id_calculo);
+    commit;
+    calcula_avaluo_lineas(p_id_calculo);
+    commit;
+    calcula_avaluo_bienes_comunes(p_id_calculo);
+    commit;
+    calcula_avaluo_hijos(p_id_calculo);
+    commit;
+    calcula_avaluo_total(p_id_calculo);
+    commit;
+end calcula_avaluo;
+
 procedure calcula_avaluo_lineas(
     p_id_calculo integer 
 ) is
@@ -58,7 +76,7 @@ begin
            and rdc.rol_cnp = t.rol_cnp
            and rdc.cod_coeficiente = 
                    avl_calculo.calculo_construccion_pkg.COD_COEF_DISTANCIA_CAMINO;
-end;
+end calcula_avaluo_lineas;
 
 procedure calcula_avaluo_bienes_comunes(
     p_id_calculo integer 
@@ -94,7 +112,7 @@ begin
      where c.id = p_id_calculo
      group by c.id,
            p.rol_cnp;
-end;
+end calcula_avaluo_bienes_comunes;
 
 procedure calcula_avaluo_hijos(
     p_id_calculo integer 
@@ -133,7 +151,7 @@ begin
      where c.id = p_id_calculo
      group by c.id,
            p.rol_cnp;
-end;
+end calcula_avaluo_hijos;
 
 procedure calcula_avaluo_total(
     p_id_calculo integer 
@@ -179,7 +197,7 @@ begin
             on avh.id_calculo = c.id
            and avh.rol_cnp = p.rol_cnp
      where c.id = p_id_calculo;
-end;
+end calcula_avaluo_total;
 
 end calculo_avaluo_pkg;
 /

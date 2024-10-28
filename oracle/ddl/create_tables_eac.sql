@@ -8,6 +8,7 @@ create table avl_eac.serie (
     procesa_construccion number(1) not null check (procesa_construccion in (0,1)),
     procesa_suelo number(1) not null check (procesa_suelo in (0,1)),
     procesa_terreno number(1) not null check (procesa_terreno in (0,1)),
+    calcula_monto_exencion number(1) not null check (calcula_monto_exencion in (0,1)),
     incluye_sobretasa number(1) not null check (incluye_sobretasa in (0,1)),
     incluye_adicional_025 number(1) not null check (incluye_adicional_025 in (0,1)),
     constraint srie_pk primary key (codigo),

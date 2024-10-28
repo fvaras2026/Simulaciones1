@@ -1,3 +1,5 @@
+truncate table avl_calculo.avaluo_total;
+truncate table avl_calculo.avaluo_hijos;
 truncate table avl_calculo.avaluo_bienes_comunes;
 truncate table avl_calculo.avaluo_lineas;
 truncate table avl_calculo.coeficiente_linea;

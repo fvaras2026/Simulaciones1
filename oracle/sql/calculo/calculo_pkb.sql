@@ -18,11 +18,8 @@ begin
         -- p_es_simulacion);
         1); -- mientras programo para reavaluo...
     commit;
-    
-    calculo_terreno_pkg.calcula_avaluo_terreno(l_id_calculo);
-    commit;
-    calculo_construccion_pkg.calcula_avaluo_construccion(l_id_calculo);
-    commit;
+
+    calculo_avaluo_pkg.calcula_avaluo(l_id_calculo);
 end calcula;
 
 procedure insert_calculo(

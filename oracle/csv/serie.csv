@@ -1,4 +1,4 @@
-codigo;nombre;agricola;sne;cod_serie_base;numero_cuotas;procesa_construccion;procesa_suelo;procesa_terreno;incluye_sobretasa;incluye_adicional_025
-AGR;agrícola;1;0;;8;1;1;0;0;0
-NAG;no agrícola;0;0;;8;1;0;1;1;1
-SNE;sitios no edificados;0;1;NAG;2;1;0;1;1;1
+codigo;nombre;agricola;sne;cod_serie_base;numero_cuotas;procesa_construccion;procesa_suelo;procesa_terreno;calcula_monto_exencion;incluye_sobretasa;incluye_adicional_025
+AGR;agrícola;1;0;;8;1;1;0;1;0;0
+NAG;no agrícola;0;0;;8;1;0;1;1;1;1
+SNE;sitios no edificados;0;1;NAG;2;1;0;1;0;1;1

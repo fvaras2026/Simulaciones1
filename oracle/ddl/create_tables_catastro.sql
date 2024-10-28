@@ -117,7 +117,6 @@ create table avl_catastro.linea (
     coef_guia_terreno number(5,2),
     coef_superficie number(5,2),
     -- calculo
-    avaluo number(20),
     fecha_inicio_vigencia date,
     fecha_fin_vigencia date,
     fecha_inicio_estado date,
@@ -192,13 +191,15 @@ grant select on avl_catastro.exencion_predio to avl_proceso;
 create table avl_catastro.predio_eac (
     rol_cnp varchar2(15) not null, 
     eac number(4) not null,
+    eac_base number(4),
     fecha_inicio date not null, -- inclusive
-    fecha_fin date,             -- exclusive
     fecha_insert date default sysdate not null,
     fecha_update date,
     constraint peac_pk primary key (rol_cnp, eac),
     constraint peac_pred_fk foreign key (rol_cnp) references avl_catastro.predio(rol_cnp)
 );
+
+grant select on avl_catastro.predio_eac to avl_proceso;
 
 create table avl_catastro.avaluo_predio (
     rol_cnp varchar2(15) not null,
@@ -228,6 +229,15 @@ create table avl_catastro.avaluo_predio (
     tipo_abandono varchar2(5),
     anulacion_sobretasa varchar2(5),
     inicio_periodo_sobretasa number(5),
+    avaluo_terreno number(20),
+    avaluo_construccion number(20),
+    avaluo_global number(20),
+    avaluo_agroindustrial number(20),
+    avaluo_casa_patronal number(20),
+    avaluo_obras_complementarias number(20),
+    avaluo_total number(20),
+    avaluo_exento number(20),
+    moneda_avaluo_exento number(5),
     fin_periodo_sobretasa number(5),
     fecha_insert date default sysdate not null,
     constraint avpr_pk primary key (rol_cnp, fecha_inicio_vigencia),
@@ -254,6 +264,76 @@ alter table avl_catastro.avaluo_predio add tipo_sne_carta as (
              when 'PL'  then 3
              else            0
         end);
+
+grant select on avl_catastro.avaluo_predio to avl_proceso;
+
+create table avl_catastro.avaluo_linea (
+    rol_cnp varchar2(15) not null,
+    tipo_linea varchar2(1) not null,
+    linea number(4) not null,
+    fecha_inicio_vigencia date not null,
+    superficie number(11,2),
+    cantidad_pisos number(3),
+    cod_destino varchar2(2),
+    -- datos linea construccion    
+    ano_construccion number(4),
+    clase_construccion varchar2(2),
+    calidad_construccion number(2),
+    cod_condicion_especial varchar2(5),
+    -- datos linea suelo
+    sector varchar2(3),
+    clase_suelo varchar2(2),
+    -- datos linea terreno
+    area_homogenea varchar2(6),
+    frente number(8,2),
+    fondo_ext number(9),
+    cod_coef_caso_excepcional varchar2(5),
+    -- otros
+    cod_exencion varchar2(5),
+    -- coeficientes construccion
+    coef_comuna number(5,2),
+    coef_condicion number(5,2),
+    coef_corrector_comercial number(6,2),
+    coef_depreciacion number(6,3),
+    coef_guia_comercial number(6,2),
+    coef_otros number(6,2),
+    -- coeficientes suelo
+    coef_rebaja_camino number(5,2),
+    -- coeficientes terreno
+    coef_altura number(5,2),
+    coef_area_homogenea number(5,2),
+    coef_corrector_terreno number(5,2),
+    coef_caso_excepcional number(5,2),
+    coef_frente_fondo number(5,2),
+    coef_guia_terreno number(5,2),
+    coef_superficie number(5,2),
+    -- calculo
+    avaluo number(20),
+    constraint avln_pk primary key (rol_cnp, tipo_linea, linea, fecha_inicio_vigencia),
+    constraint avln_pred_fk foreign key (rol_cnp) references avl_catastro.predio(rol_cnp)
+);
+
+alter table avl_catastro.avaluo_linea add cod_comuna_cnp as (substr(rol_cnp, 1, 5));
+alter table avl_catastro.avaluo_linea add manzana_cnp as (substr(rol_cnp, 6, 5));
+alter table avl_catastro.avaluo_linea add predio_cnp as (substr(rol_cnp, 11, 5));
+alter table avl_catastro.avaluo_linea add tipo_construccion as (case when tipo_linea = 'C' then 1 else 0 end);
+alter table avl_catastro.avaluo_linea add tipo_terreno as (case when tipo_linea = 'T' then 1 else 0 end);
+alter table avl_catastro.avaluo_linea add fondo_calc as 
+                (case when frente is null then null
+                      when tipo_linea = 'T' and frente > 0 then greatest(superficie / frente, 1) 
+                      else 0 
+                 end);
+alter table avl_catastro.avaluo_linea add fondo as 
+                (coalesce(fondo_ext, 
+                          case when frente is null then null
+                               when tipo_linea = 'T' and frente > 0 then greatest(superficie / frente, 1) 
+                               else 0 
+                          end));
+alter table avl_catastro.avaluo_linea add cuoc_frente_fondo as 
+                (case when tipo_linea = 'T' and coalesce(fondo_ext, frente) > 0 
+                           then frente / coalesce(fondo_ext, greatest(superficie / frente, 1))
+                      else 0 
+                 end);
 
 create table avl_catastro.cuota_base (
     rol_cnp varchar2(15) not null,

@@ -86,8 +86,8 @@ begin
     )
     select pr.id,
            p.rol_cnp,
-           p.eac,
-           p.eac_base,
+           e.eac,
+           e.eac_base,
            p.cod_comuna_actual,
            p.manzana_actual,
            p.predio_actual,
@@ -111,15 +111,15 @@ begin
            p.fecha_fin_vigencia,
            p.piso_maximo,
            p.otro,
-           p.avaluo_terreno,
-           p.avaluo_construccion,
-           p.avaluo_global,
-           p.avaluo_agroindustrial,
-           p.avaluo_casa_patronal,
-           p.avaluo_obras_complementarias,
-           p.avaluo_total,
-           p.avaluo_exento,
-           p.moneda_avaluo_exento,
+           a.avaluo_terreno,
+           a.avaluo_construccion,
+           a.avaluo_global,
+           a.avaluo_agroindustrial,
+           a.avaluo_casa_patronal,
+           a.avaluo_obras_complementarias,
+           a.avaluo_total,
+           a.avaluo_exento,
+           a.moneda_avaluo_exento,
            p.tipo_abandono,
            p.anulacion_sobretasa,
            p.inicio_periodo_sobretasa,
@@ -133,6 +133,11 @@ begin
             on pp.id_param = pa.id
       join avl_catastro.predio p
             on p.rol_cnp = pp.rol_cnp
+      join avl_catastro.predio_eac e 
+            on e.rol_cnp = pp.rol_cnp
+      left join avl_catastro.avaluo_predio a
+            on a.rol_cnp = pp.rol_cnp
+           and sysdate between a.fecha_inicio_vigencia and coalesce(a.fecha_fin_vigencia, date '3000-01-01')
      where pr.id = p_id_proceso;
 
     -- insert predios hijos
@@ -179,8 +184,8 @@ begin
     )
     select padre.id_proceso,
            p.rol_cnp,
-           p.eac,
-           p.eac_base,
+           e.eac,
+           e.eac_base,
            p.cod_comuna_actual,
            p.manzana_actual,
            p.predio_actual,
@@ -203,15 +208,15 @@ begin
            p.fecha_inicio_vigencia,
            p.fecha_fin_vigencia,
            p.otro,
-           p.avaluo_terreno,
-           p.avaluo_construccion,
-           p.avaluo_global,
-           p.avaluo_agroindustrial,
-           p.avaluo_casa_patronal,
-           p.avaluo_obras_complementarias,
-           p.avaluo_total,
-           p.avaluo_exento,
-           p.moneda_avaluo_exento,
+           a.avaluo_terreno,
+           a.avaluo_construccion,
+           a.avaluo_global,
+           a.avaluo_agroindustrial,
+           a.avaluo_casa_patronal,
+           a.avaluo_obras_complementarias,
+           a.avaluo_total,
+           a.avaluo_exento,
+           a.moneda_avaluo_exento,
            p.tipo_abandono,
            p.anulacion_sobretasa,
            p.inicio_periodo_sobretasa,
@@ -220,6 +225,11 @@ begin
       join avl_catastro.predio p -- hijo
             on p.rol_cnp_padre = padre.rol_cnp
            and p.es_predio_hijo = 1
+      join avl_catastro.predio_eac e 
+            on e.rol_cnp = p.rol_cnp
+      left join avl_catastro.avaluo_predio a
+            on a.rol_cnp = p.rol_cnp
+           and sysdate between a.fecha_inicio_vigencia and coalesce(a.fecha_fin_vigencia, date '3000-01-01')
       left join avl_proceso.predio h -- hijo ya insertado (para omitir)
             on h.id_proceso = padre.id_proceso
            and h.rol_cnp = p.rol_cnp
@@ -272,8 +282,8 @@ begin
     select distinct
            pr.id_proceso,
            p.rol_cnp,
-           p.eac,
-           p.eac_base,
+           e.eac,
+           e.eac_base,
            p.cod_comuna_actual,
            p.manzana_actual,
            p.predio_actual,
@@ -296,15 +306,15 @@ begin
            p.fecha_inicio_vigencia,
            p.fecha_fin_vigencia,
            p.otro,
-           p.avaluo_terreno,
-           p.avaluo_construccion,
-           p.avaluo_global,
-           p.avaluo_agroindustrial,
-           p.avaluo_casa_patronal,
-           p.avaluo_obras_complementarias,
-           p.avaluo_total,
-           p.avaluo_exento,
-           p.moneda_avaluo_exento,
+           a.avaluo_terreno,
+           a.avaluo_construccion,
+           a.avaluo_global,
+           a.avaluo_agroindustrial,
+           a.avaluo_casa_patronal,
+           a.avaluo_obras_complementarias,
+           a.avaluo_total,
+           a.avaluo_exento,
+           a.moneda_avaluo_exento,
            p.tipo_abandono,
            p.anulacion_sobretasa,
            p.inicio_periodo_sobretasa,
@@ -315,6 +325,11 @@ begin
       join avl_catastro.predio p -- bien comun
             on p.rol_cnp = b.rol_cnp_bien_comun
            and p.es_bien_comun = 1
+      join avl_catastro.predio_eac e 
+            on e.rol_cnp = p.rol_cnp
+      left join avl_catastro.avaluo_predio a
+            on a.rol_cnp = p.rol_cnp
+           and sysdate between a.fecha_inicio_vigencia and coalesce(a.fecha_fin_vigencia, date '3000-01-01')
       left join avl_proceso.predio b0 -- bien comun ya insertado (para omitir)
             on b0.id_proceso = pr.id_proceso
            and b0.rol_cnp = p.rol_cnp
@@ -411,10 +426,18 @@ begin
            l.coef_frente_fondo,
            l.coef_guia_terreno,
            l.coef_superficie,
-           l.avaluo
+           a.avaluo
       from avl_proceso.predio p
       join avl_catastro.linea l
             on l.rol_cnp = p.rol_cnp
+      left join avl_catastro.avaluo_predio ap
+            on ap.rol_cnp = p.rol_cnp
+           and sysdate between ap.fecha_inicio_vigencia and coalesce(ap.fecha_fin_vigencia, date '3000-01-01')
+      left join avl_catastro.avaluo_linea a
+            on a.rol_cnp = p.rol_cnp
+           and a.tipo_linea = l.tipo_linea
+           and a.linea = l.linea
+           and a.fecha_inicio_vigencia = ap.fecha_inicio_vigencia
      where p.id_proceso = p_id_proceso;
 end insert_lineas;
 
