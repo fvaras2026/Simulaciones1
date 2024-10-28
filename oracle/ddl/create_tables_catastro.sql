@@ -335,6 +335,8 @@ alter table avl_catastro.avaluo_linea add cuoc_frente_fondo as
                       else 0 
                  end);
 
+grant select on avl_catastro.avaluo_linea to avl_proceso;
+
 create table avl_catastro.cuota_base (
     rol_cnp varchar2(15) not null,
     fecha_insert date default sysdate not null,

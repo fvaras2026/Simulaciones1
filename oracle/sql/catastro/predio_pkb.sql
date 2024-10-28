@@ -219,7 +219,7 @@ begin
                    );
         end if; 
     end if;
-end;
+end update_predio_retroactivo;
 
 end predio_pkg;
 /

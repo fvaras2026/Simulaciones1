@@ -39,6 +39,7 @@ create table avl_param.parametros (
     id_param_coef_distancia_camino integer,
     id_param_coef_depreciacion integer,
     id_param_coef_superficie integer,
+    id_param_comuna_exenta integer,
     id_param_datos_terreno_linea integer,
     id_param_datos_terreno_predio integer,
     id_param_factor_avaluo_global integer,
@@ -78,7 +79,18 @@ create table avl_param.predios_proceso (
     id_param integer not null,
     rol_cnp varchar2(15) not null,
     constraint prpr_pk primary key (id_param, rol_cnp),
-    constraint fk_prpr_pcmp foreign key (id_param) references avl_param.param_compuesto(id)
+    constraint prpr_pcmp_fk foreign key (id_param)
+        references avl_param.param_compuesto(id) on delete cascade
 );
 
 grant select on avl_param.predios_proceso to avl_proceso;
+
+create table avl_param.comuna_exenta (
+    id_param integer not null,
+    cod_comuna varchar2(5) not null,
+    constraint coex_pk primary key (id_param, cod_comuna),
+    constraint coex_pcmp_fk foreign key (id_param)
+        references avl_param.param_compuesto(id) on delete cascade
+);
+
+grant select on avl_param.comuna_exenta to avl_calculo;
