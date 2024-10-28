@@ -195,6 +195,21 @@ create table avl_calculo.coeficiente_predio (
 
 -- tablas de avaluo exento
 
+create table avl_calculo.exencion_coeficiente (
+    id_calculo integer not null,
+    rol_cnp varchar2(15) not null,
+    cod_exencion varchar2(5) not null,
+    ano_exencion number(4),
+    coef_exencion number(10,6) not null,
+    avaluo_total number(20) not null,
+    avaluo_exento as (coef_exencion * avaluo_total),
+    constraint exco_pk primary key (id_calculo, rol_cnp),
+    constraint exco_calc_pk foreign key (id_calculo)
+        references avl_calculo.calculo(id) on delete cascade,
+    constraint exco_pred_pk foreign key (rol_cnp) 
+        references avl_catastro.predio(rol_cnp)
+);
+
 create table avl_calculo.avaluo_exento (
     id_calculo integer not null,
     rol_cnp varchar2(15) not null,
