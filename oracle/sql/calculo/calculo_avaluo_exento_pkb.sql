@@ -90,8 +90,40 @@ procedure calcula_exencion_destino(
 ) is
 begin
     if contempla_monto_exencion(p_id_calculo) = 1 then
-        -- TODO: programar exencion destino (habitacional o agricola)
-        commit;
+        insert into avl_calculo.exencion_destino(
+               id_calculo,
+               rol_cnp,
+               cod_destino,
+               avaluo_total,
+               avaluo_exento)
+        select c.id,
+               p.rol_cnp,
+               t.cod_destino,
+               a.avaluo_total,
+               case when t.avaluo_hasta is null 
+                    then a.avaluo_total 
+                    else least(a.avaluo_total, t.avaluo_hasta) 
+               end
+          from avl_calculo.calculo c
+          join avl_param.parametros parm
+                on parm.id = c.id_parametros
+          join avl_proceso.predio p
+                on p.id_proceso = c.id_proceso
+          join avl_calculo.avaluo_total a
+                on a.id_calculo = c.id
+               and a.rol_cnp = p.rol_cnp
+          join avl_param.tasa t
+                on t.id_param = parm.id_param_tasa
+               and (t.cod_destino = p.cod_destino
+                    -- alternativas adicionales en destino habitacional
+                    or (t.cod_destino = 'H' and 
+                        p.otro like '%H%' and 
+                        a.avaluo_total <= t.avaluo_hasta) 
+                   )
+               and t.tasa = 0
+               -- condicion adicional para destino habitacional: tipo no es bien comun ni parte
+               and (t.cod_destino <> 'H' or (p.es_bien_comun = 0 and p.es_predio_hijo = 0))
+         where c.id = p_id_calculo;
     end if;
 end calcula_exencion_destino;
 

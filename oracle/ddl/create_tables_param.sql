@@ -58,6 +58,7 @@ create table avl_param.parametros (
     id_param_valor_suelo integer,
     id_param_valor_terreno integer,
     id_param_predios_confirmados integer,
+    id_param_tasa integer,
     constraint parm_pk primary key (id),
     constraint parm_reav_fk foreign key (id_reavaluo) references avl_eac.reavaluo(id)
 );
@@ -104,3 +105,16 @@ create table avl_param.comuna_exenta (
 );
 
 grant select on avl_param.comuna_exenta to avl_calculo;
+
+create table avl_param.tasa (
+    id_param integer not null,
+    cod_destino varchar2(5) not null,
+    avaluo_desde number(20) not null,
+    avaluo_hasta number(20),
+    tasa number(5,3) not null,
+    constraint tasa_pk primary key (id_param, cod_destino, avaluo_desde),
+    constraint tasa_pcmp_fk foreign key (id_param)
+        references avl_param.param_compuesto(id) on delete cascade
+);
+
+grant select on avl_param.tasa to avl_calculo;

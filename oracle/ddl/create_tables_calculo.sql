@@ -210,6 +210,19 @@ create table avl_calculo.exencion_coeficiente (
         references avl_catastro.predio(rol_cnp)
 );
 
+create table avl_calculo.exencion_destino (
+    id_calculo integer not null,
+    rol_cnp varchar2(15) not null,
+    cod_destino varchar2(5) not null,
+    avaluo_total number(20) not null,
+    avaluo_exento number(20) not null,
+    constraint exde_pk primary key (id_calculo, rol_cnp),
+    constraint exde_calc_pk foreign key (id_calculo)
+        references avl_calculo.calculo(id) on delete cascade,
+    constraint exde_pred_pk foreign key (rol_cnp) 
+        references avl_catastro.predio(rol_cnp)
+);
+
 create table avl_calculo.exencion_hijos (
     id_calculo integer not null,
     rol_cnp varchar2(15) not null,

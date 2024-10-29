@@ -69,3 +69,16 @@ create table avl_eac.reavaluo (
 grant select on avl_eac.reavaluo to avl_calculo;
 grant references on avl_eac.reavaluo to avl_param;
 grant references on avl_eac.reavaluo to avl_proceso;
+
+create table avl_eac.tasa (
+    eac number(4) not null,
+    cod_destino varchar2(5) not null,
+    avaluo_desde number(20) not null,
+    avaluo_hasta number(20),
+    tasa number(5,3) not null,
+    constraint tasa_pk primary key (eac, cod_destino, avaluo_desde),
+    constraint tasa_eac_fk foreign key (eac) 
+        references avl_eac.eac(eac) on delete cascade
+);
+
+grant select on avl_eac.tasa to avl_calculo;
