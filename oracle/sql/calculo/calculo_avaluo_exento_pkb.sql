@@ -90,6 +90,7 @@ procedure calcula_exencion_destino(
 ) is
 begin
     if contempla_monto_exencion(p_id_calculo) = 1 then
+        -- exencion destino correspondiente
         insert into avl_calculo.exencion_destino(
                id_calculo,
                rol_cnp,
@@ -121,9 +122,42 @@ begin
                         a.avaluo_total <= t.avaluo_hasta) 
                    )
                and t.tasa = 0
-               -- condicion adicional para destino habitacional: tipo no es bien comun ni parte
+               -- condicion adicional para destino habitacional: tipo no es bien comun ni hijo
                and (t.cod_destino <> 'H' or (p.es_bien_comun = 0 and p.es_predio_hijo = 0))
          where c.id = p_id_calculo;
+
+        -- exencion para todo destino
+        insert into avl_calculo.exencion_destino(
+               id_calculo,
+               rol_cnp,
+               cod_destino,
+               avaluo_total,
+               avaluo_exento)
+        select c.id,
+               p.rol_cnp,
+               t.cod_destino,
+               a.avaluo_total,
+               case when t.avaluo_hasta is null 
+                    then a.avaluo_total 
+                    else least(a.avaluo_total, t.avaluo_hasta) 
+               end
+          from avl_calculo.calculo c
+          join avl_param.parametros parm
+                on parm.id = c.id_parametros
+          join avl_proceso.predio p
+                on p.id_proceso = c.id_proceso
+          join avl_calculo.avaluo_total a
+                on a.id_calculo = c.id
+               and a.rol_cnp = p.rol_cnp
+          join avl_param.tasa t
+                on t.id_param = parm.id_param_tasa
+               and t.cod_destino = '*'
+               and t.tasa = 0
+          left join avl_calculo.exencion_destino ed
+                on ed.id_calculo = c.id
+               and ed.rol_cnp = p.rol_cnp
+         where c.id = p_id_calculo
+           and ed.id_calculo is null;
     end if;
 end calcula_exencion_destino;
 
@@ -189,8 +223,8 @@ begin
            avaluo_total,
            exencion_comuna,
            exencion_plenos_derechos,
-           exencion_destino,
            exencion_coeficiente,
+           exencion_destino,
            exencion_hijos,
            avaluo_exento)
     select c.id,
@@ -203,8 +237,8 @@ begin
                 then a.avaluo_total
                 else 0
            end,
-           0,                 -- exencion destino, por ahora 0
            ec.avaluo_exento,  -- exencion coeficiente
+           ed.avaluo_exento,  -- exencion destino
            eh.avaluo_exento,  -- exencion hijos
            least( -- asegura que el avaluo exento no supere el avaluo,
                   -- lo que puede ocurrir con el avaluo exento de lineas,
@@ -213,6 +247,7 @@ begin
                   -- se aplican sobre cada linea)
                greatest(
                    coalesce(ec.avaluo_exento, 0), -- exencion coeficiente
+                   coalesce(ed.avaluo_exento, 0), -- exencion destino
                    coalesce(eh.avaluo_exento, 0), -- exencion hijos
                    -- exencion comuna
                    case when ce.cod_comuna is null 
@@ -241,6 +276,9 @@ begin
       left join avl_calculo.exencion_coeficiente ec
             on ec.id_calculo = c.id
            and ec.rol_cnp = p.rol_cnp
+      left join avl_calculo.exencion_destino ed
+            on ed.id_calculo = c.id
+           and ed.rol_cnp = p.rol_cnp
       left join avl_calculo.exencion_hijos eh
             on eh.id_calculo = c.id
            and eh.rol_cnp = p.rol_cnp
@@ -248,6 +286,7 @@ begin
        and (ce.cod_comuna is not null                             or -- comuna exenta
             a.avaluo_total <= parm.monto_exencion_plenos_derechos or -- exencion plenos derechos
             coalesce(ec.avaluo_exento, 0) > 0                     or -- exencion coeficiente
+            coalesce(ed.avaluo_exento, 0) > 0                     or -- exencion destino
             coalesce(eh.avaluo_exento, 0) > 0                        -- exencion hijos
            );
 end totaliza_avaluo_exento;
