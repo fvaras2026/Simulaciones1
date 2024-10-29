@@ -5,8 +5,10 @@ procedure calcula_avaluo_exento(
 ) is
 begin
     calcula_monto_exencion(p_id_calculo);
-    calcula_exencion_comuna(p_id_calculo);
+    calcula_exencion_coeficiente(p_id_calculo);
     calcula_exencion_destino(p_id_calculo);
+    calcula_exencion_hijos(p_id_calculo);
+    totaliza_avaluo_exento(p_id_calculo);
     commit;
     -- TODO: agregar calculo de exencion lineas (para agricola)
 end calcula_avaluo_exento;
@@ -83,46 +85,6 @@ begin
        and eps0.codigo is null; -- no hay eps0 mejor que eps => eps es el mejor (max coeficiente)
 end calcula_exencion_coeficiente;
 
-procedure calcula_exencion_comuna(
-    p_id_calculo integer 
-) is
-begin
-    insert into avl_calculo.avaluo_exento(
-           id_calculo,
-           rol_cnp,
-           avaluo_total,
-           exencion_comuna,
-           avaluo_exento)
-    select c.id,
-           p.rol_cnp,
-           a.avaluo_total,
-           case when ce.cod_comuna is null then 0 else a.avaluo_total end,
-           least( -- asegura que el avaluo exento no supere el avaluo,
-                  -- lo que puede ocurrir con el avaluo exento de lineas,
-                  -- debido a diferencias en el redondeo (factor rebaja camino
-                  -- se aplica sobre la suma, en cambio las exenciones de las lineas
-                  -- se aplican sobre cada linea)
-               greatest(
-                   case when ce.cod_comuna is null then 0 else a.avaluo_total end
-               ),
-               a.avaluo_total 
-           )
-      from avl_calculo.calculo c
-      join avl_param.parametros parm
-            on parm.id = c.id_parametros
-      join avl_proceso.predio p
-            on p.id_proceso = c.id_proceso
-      join avl_calculo.avaluo_total a
-            on a.id_calculo = c.id
-           and a.rol_cnp = p.rol_cnp
-      left join avl_param.comuna_exenta ce
-            on ce.id_param = parm.id_param_comuna_exenta
-           and ce.cod_comuna = p.cod_comuna_cnp
-     where c.id = p_id_calculo
-       and (ce.cod_comuna is not null -- or -- comuna exenta
-           );
-end calcula_exencion_comuna;
-
 procedure calcula_exencion_destino(
     p_id_calculo integer 
 ) is
@@ -172,33 +134,6 @@ begin
 end calcula_exencion_lineas;
 */
 
-procedure calcula_exencion_plenos_derechos(
-    p_id_calculo integer 
-) is
-begin
-    insert into avl_calculo.exencion_plenos_derechos(
-           id_calculo,
-           rol_cnp,
-           avaluo_total,
-           avaluo_exento)
-    select c.id,
-           p.rol_cnp,
-           a.avaluo_total,
-           a.avaluo_total
-      from avl_calculo.calculo c
-      join avl_param.parametros parm
-            on parm.id = c.id_parametros
-      join avl_proceso.predio p
-            on p.id_proceso = c.id_proceso
-           and p.es_bien_comun = 0
-           and p.es_predio_hijo = 0
-      join avl_calculo.avaluo_total a
-            on a.id_calculo = c.id
-           and a.rol_cnp = p.rol_cnp
-     where c.id = p_id_calculo
-       and a.avaluo_total <= parm.monto_exencion_plenos_derechos;
-end calcula_exencion_plenos_derechos;
-
 procedure calcula_monto_exencion(
     p_id_calculo integer 
 ) is
@@ -211,6 +146,79 @@ begin
         commit;
     end if;
 end calcula_monto_exencion;
+
+procedure totaliza_avaluo_exento(
+    p_id_calculo integer 
+) is
+begin
+    insert into avl_calculo.avaluo_exento(
+           id_calculo,
+           rol_cnp,
+           avaluo_total,
+           exencion_comuna,
+           exencion_plenos_derechos,
+           exencion_destino,
+           exencion_coeficiente,
+           exencion_hijos,
+           avaluo_exento)
+    select c.id,
+           p.rol_cnp,
+           a.avaluo_total,
+           -- exencion comuna
+           case when ce.cod_comuna is null then 0 else a.avaluo_total end,
+           -- exencion plenos derechos
+           case when a.avaluo_total <= parm.monto_exencion_plenos_derechos
+                then a.avaluo_total
+                else 0
+           end,
+           0,                 -- exencion destino, por ahora 0
+           ec.avaluo_exento,  -- exencion coeficiente
+           eh.avaluo_exento,  -- exencion hijos
+           least( -- asegura que el avaluo exento no supere el avaluo,
+                  -- lo que puede ocurrir con el avaluo exento de lineas,
+                  -- debido a diferencias en el redondeo (factor rebaja camino
+                  -- se aplica sobre la suma, en cambio las exenciones de las lineas
+                  -- se aplican sobre cada linea)
+               greatest(
+                   coalesce(ec.avaluo_exento, 0), -- exencion coeficiente
+                   coalesce(eh.avaluo_exento, 0), -- exencion hijos
+                   -- exencion comuna
+                   case when ce.cod_comuna is null 
+                        then 0 
+                        else a.avaluo_total 
+                   end,
+                   -- exencion plenos derechos
+                   case when a.avaluo_total <= parm.monto_exencion_plenos_derechos
+                        then a.avaluo_total
+                        else 0
+                   end
+               ),
+               a.avaluo_total 
+           )
+      from avl_calculo.calculo c
+      join avl_param.parametros parm
+            on parm.id = c.id_parametros
+      join avl_proceso.predio p
+            on p.id_proceso = c.id_proceso
+      join avl_calculo.avaluo_total a
+            on a.id_calculo = c.id
+           and a.rol_cnp = p.rol_cnp
+      left join avl_param.comuna_exenta ce
+            on ce.id_param = parm.id_param_comuna_exenta
+           and ce.cod_comuna = p.cod_comuna_cnp
+      left join avl_calculo.exencion_coeficiente ec
+            on ec.id_calculo = c.id
+           and ec.rol_cnp = p.rol_cnp
+      left join avl_calculo.exencion_hijos eh
+            on eh.id_calculo = c.id
+           and eh.rol_cnp = p.rol_cnp
+     where c.id = p_id_calculo
+       and (ce.cod_comuna is not null                             or -- comuna exenta
+            a.avaluo_total <= parm.monto_exencion_plenos_derechos or -- exencion plenos derechos
+            coalesce(ec.avaluo_exento, 0) > 0                     or -- exencion coeficiente
+            coalesce(eh.avaluo_exento, 0) > 0                        -- exencion hijos
+           );
+end totaliza_avaluo_exento;
 
 end calculo_avaluo_exento_pkg;
 /

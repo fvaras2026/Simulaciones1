@@ -8,10 +8,6 @@ create or replace package avl_calculo.calculo_avaluo_exento_pkg as
         p_id_calculo integer 
     );
 
-    procedure calcula_exencion_comuna(
-        p_id_calculo integer 
-    );
-
     procedure calcula_exencion_destino(
         p_id_calculo integer 
     );
@@ -26,11 +22,11 @@ create or replace package avl_calculo.calculo_avaluo_exento_pkg as
     );
     */
 
-    procedure calcula_exencion_plenos_derechos(
+    procedure calcula_monto_exencion(
         p_id_calculo integer 
     );
 
-    procedure calcula_monto_exencion(
+    procedure totaliza_avaluo_exento(
         p_id_calculo integer 
     );
 
