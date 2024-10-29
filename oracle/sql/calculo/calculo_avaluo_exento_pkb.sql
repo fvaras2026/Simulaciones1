@@ -172,6 +172,33 @@ begin
 end calcula_exencion_lineas;
 */
 
+procedure calcula_exencion_plenos_derechos(
+    p_id_calculo integer 
+) is
+begin
+    insert into avl_calculo.exencion_plenos_derechos(
+           id_calculo,
+           rol_cnp,
+           avaluo_total,
+           avaluo_exento)
+    select c.id,
+           p.rol_cnp,
+           a.avaluo_total,
+           a.avaluo_total
+      from avl_calculo.calculo c
+      join avl_param.parametros parm
+            on parm.id = c.id_parametros
+      join avl_proceso.predio p
+            on p.id_proceso = c.id_proceso
+           and p.es_bien_comun = 0
+           and p.es_predio_hijo = 0
+      join avl_calculo.avaluo_total a
+            on a.id_calculo = c.id
+           and a.rol_cnp = p.rol_cnp
+     where c.id = p_id_calculo
+       and a.avaluo_total <= parm.monto_exencion_plenos_derechos;
+end calcula_exencion_plenos_derechos;
+
 procedure calcula_monto_exencion(
     p_id_calculo integer 
 ) is

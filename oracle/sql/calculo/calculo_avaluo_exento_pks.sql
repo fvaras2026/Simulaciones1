@@ -26,6 +26,10 @@ create or replace package avl_calculo.calculo_avaluo_exento_pkg as
     );
     */
 
+    procedure calcula_exencion_plenos_derechos(
+        p_id_calculo integer 
+    );
+
     procedure calcula_monto_exencion(
         p_id_calculo integer 
     );
