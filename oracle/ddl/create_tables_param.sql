@@ -1,3 +1,13 @@
+create table avl_param.exencion_predios (
+    codigo varchar2(5) not null,
+    nombre varchar2(50) null,
+    coeficiente number(4,2) not null,
+    exencion_dfl2 number(1) not null, 
+    constraint expr_pk primary key (codigo)
+);
+
+grant select on avl_param.exencion_predios to avl_calculo;
+
 create table avl_param.factor_avaluo_global (
     id_param integer not null,
     eac_base number(4) not null,

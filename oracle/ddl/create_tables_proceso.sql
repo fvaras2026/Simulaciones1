@@ -148,6 +148,8 @@ create table avl_proceso.exencion_predio (
 
 create index avl_proceso.idx_pprx_pprd on avl_proceso.exencion_predio(id_proceso, rol_cnp);
 
+grant select on avl_proceso.exencion_predio to avl_calculo;
+
 create table avl_proceso.linea (
     id_proceso integer not null,
     rol_cnp varchar2(15) not null,

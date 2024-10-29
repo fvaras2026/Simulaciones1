@@ -38,7 +38,8 @@ begin
            cod_exencion,
            ano_exencion,
            coef_exencion)
-    select c.id,
+    select distinct
+           c.id,
            a.rol_cnp,
            a.avaluo_total,
            ep.cod_exencion,
@@ -64,6 +65,7 @@ begin
       left join avl_proceso.exencion_predio ep0
             on ep0.id_proceso = c.id_proceso
            and ep0.rol_cnp = a.rol_cnp
+           and ep0.rowid <> ep.rowid
            and (ep0.ano_exencion is null or ep0.ano_exencion >= r.ano)
       left join avl_param.exencion_predios eps0
             on eps0.codigo = ep0.cod_exencion

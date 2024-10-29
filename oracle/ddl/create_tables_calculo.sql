@@ -202,7 +202,7 @@ create table avl_calculo.exencion_coeficiente (
     ano_exencion number(4),
     coef_exencion number(10,6) not null,
     avaluo_total number(20) not null,
-    avaluo_exento as (coef_exencion * avaluo_total),
+    avaluo_exento as (round(coef_exencion * avaluo_total)),
     constraint exco_pk primary key (id_calculo, rol_cnp),
     constraint exco_calc_pk foreign key (id_calculo)
         references avl_calculo.calculo(id) on delete cascade,
