@@ -16,6 +16,10 @@ create or replace package avl_calculo.calculo_avaluo_exento_pkg as
         p_id_calculo integer 
     );
 
+    procedure calcula_exencion_hijos(
+        p_id_calculo integer 
+    );
+
     /* TODO: agregar calculo de exencion lineas (para agricola)
     procedure calcula_exencion_lineas(
         p_id_calculo integer 

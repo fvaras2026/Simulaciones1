@@ -133,6 +133,37 @@ begin
     end if;
 end calcula_exencion_destino;
 
+procedure calcula_exencion_hijos(
+    p_id_calculo integer 
+) is
+begin
+    insert into avl_calculo.exencion_hijos(
+           id_calculo,
+           rol_cnp,
+           avaluo_total,
+           avaluo_exento)
+    select c.id,
+           p.rol_cnp,
+           sum(a.avaluo_total),
+           sum(e.avaluo_exento)
+      from avl_calculo.calculo c
+      join avl_proceso.predio p
+            on p.id_proceso = c.id_proceso
+           and p.es_predio_padre = 1
+      join avl_proceso.predio h
+            on h.id_proceso = c.id_proceso
+           and h.es_predio_hijo = 1
+           and h.rol_cnp_padre = p.rol_cnp
+      join avl_calculo.avaluo_total a
+            on a.id_calculo = c.id
+           and a.rol_cnp = h.rol_cnp
+      join avl_calculo.exencion_coeficiente e
+            on e.id_calculo = c.id
+           and e.rol_cnp = h.rol_cnp
+     where c.id = p_id_calculo
+     group by c.id, p.rol_cnp;
+end calcula_exencion_hijos;
+
 /* TODO: agregar calculo de exencion lineas (para agricola)
 procedure calcula_exencion_lineas(
     p_id_calculo integer 
