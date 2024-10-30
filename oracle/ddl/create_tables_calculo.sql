@@ -257,14 +257,14 @@ create table avl_calculo.avaluo_exento (
     exencion_hijos number(20),
     exencion_plenos_derechos number(20),
     avaluo_exento number(20) not null,
-    tipo_avaluo_exento as (
+    tipo_exencion as (
         case avaluo_exento
              when exencion_comuna          then 'COMNA'
              when exencion_destino         then 'DESTN'
              when exencion_coeficiente     then 'COEFE'
              when exencion_hijos           then 'HIJOS'
              when exencion_plenos_derechos then 'PLEDE'
-             else ''
+             else '_'
         end),
     constraint avex_pk primary key (id_calculo, rol_cnp),
     constraint avex_calc_pk foreign key (id_calculo)
@@ -272,3 +272,113 @@ create table avl_calculo.avaluo_exento (
     constraint avex_pred_pk foreign key (rol_cnp) 
         references avl_catastro.predio(rol_cnp)
 );
+
+-- tablas de giro
+
+create table avl_calculo.cuota_base (
+    -- valores ajustados a la moneda de giro
+    id_calculo integer not null,
+    rol_cnp varchar2(15) not null,
+    es_futuro decimal(1,0) not null,
+    avaluo_anterior_moneda_eac decimal(20,0),
+    avaluo_exento_anterior_moneda_eac decimal(20,0),
+    avaluo_moneda_eac decimal(20,0) not null,
+    avaluo_exento_moneda_eac decimal(20,0) not null,
+    avaluo_anterior decimal(20,0),
+    avaluo_exento_anterior decimal(20,0),
+    cuota_comparacion decimal(20,0),
+    cuota_base_calc decimal(20,0) not null,    
+    avaluo decimal(20,0) not null,
+    avaluo_exento decimal(20,0) not null,
+    piso_avaluo_tasa1 decimal(20,0) not null,
+    tasa1 decimal(5,3) not null,
+    piso_avaluo_tasa2 decimal(20,0),
+    tasa2 decimal(5,3),
+
+    parte1 decimal(20,0) not null,
+    parte2 decimal(20,0),
+
+    cuota_base decimal(20,0) as (case when es_futuro = 0 then cuota_base_calc else 0 end),
+
+    cuota_sag_calc decimal(20,0) as (
+        round(
+          (coalesce(tasa1 * parte1, 0) + coalesce(tasa2 * parte2, 0))
+          * 0.01 -- las tasas son porcentuales
+          * 0.5) -- para pasar de anual a semestral
+        ),
+
+    -- cuota_semestral llevada a par
+    cuota_sag_semestral decimal(20,0) as (
+        round(cuota_sag_calc / 2.0) * 2),
+
+    cuota_sag_anual decimal(20,0) as (
+        2 * cuota_sag_semestral),
+
+    primary key (id_proceso, rol)
+);
+
+create table avl_calculo.cuota_semestral (
+    id_proceso mediumint not null,
+    rol varchar(15) not null,
+    es_futuro decimal(1,0) not null,
+    ano_eac decimal(4,0) not null,
+    cuota decimal(3,0) not null,
+    sin_alza_gradual decimal(20,0) not null,
+    neta_calc decimal(20,0) not null,
+    adicional_calc decimal(20,0) not null,
+    sobretasa_calc decimal(20,0) not null,
+    neta_bam decimal(20,0),
+    adicional_bam decimal(20,0),
+    sobretasa_bam decimal(20,0),
+    concepto_ext varchar(1),
+
+    ano decimal(4,0) as (
+        ano_eac + truncate((cuota - 1) / 2, 0)),
+    semestre decimal(1,0) as (
+        mod(cuota - 1, 2) + 1),
+
+    bam_aplica decimal(1,0) as (
+        case
+            when cuota > 1
+                then 0
+            when neta_bam is null and adicional_bam is null and sobretasa_bam is null 
+                then 0
+            when neta_calc + adicional_calc + sobretasa_calc <=
+                 coalesce(neta_bam, 0) + coalesce(adicional_bam, 0) + coalesce(sobretasa_bam, 0) 
+                then 0
+                else 1 
+        end),
+
+    neta decimal(20,0) as (
+        case when bam_aplica = 1 then coalesce(neta_bam, 0) else neta_calc end),
+
+    adicional decimal(20,0) as (
+        case when bam_aplica = 1 then coalesce(adicional_bam, 0) else adicional_calc end),
+
+    sobretasa decimal(20,0) as (
+        case when bam_aplica = 1 then coalesce(sobretasa_bam, 0) else sobretasa_calc end),
+
+    total_sin_beneficios decimal(20,0) as (
+        sin_alza_gradual + adicional_calc + sobretasa_calc),
+
+    total decimal(20,0) as (
+        neta + adicional + sobretasa),
+
+    concepto_calc varchar(1) as (
+        case when bam_aplica = 1          then '4' -- adulto mayor
+             when total = 0               then '0' -- cuota = 0
+             when es_futuro = 1           then '1' -- sin beneficio
+             when neta < sin_alza_gradual then '2' -- alza gradual
+             else                              '1' -- sin beneficio
+        end),
+
+    concepto varchar(1) as (
+        coalesce(concepto_ext, concepto_calc)),
+
+    alza_gradual_aplica decimal(1,0) as (
+        case when concepto = '2' then 1 else 0 end),
+
+    primary key (id_proceso, rol, cuota)
+);
+
+alter table av30_simulacion.cuota_semestral add index idx_cuo_tot(id_proceso, total);

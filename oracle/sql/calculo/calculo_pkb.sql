@@ -20,6 +20,7 @@ begin
     commit;
 
     calculo_avaluo_pkg.calcula_avaluo(l_id_calculo);
+    calculo_avaluo_exento_pkg.calcula_avaluo_exento(l_id_calculo);
 end calcula;
 
 procedure insert_calculo(

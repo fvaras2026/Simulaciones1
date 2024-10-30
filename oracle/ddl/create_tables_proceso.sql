@@ -245,6 +245,58 @@ create index avl_proceso.idx_pbcm_pred on avl_proceso.bien_comun(id_proceso, rol
 
 grant select on avl_proceso.bien_comun to avl_calculo;
 
+create table avl_proceso.giro (
+    id_proceso integer not null,
+    rol_cnp varchar2(15) not null,
+    avaluo_total number(20) not null,
+    exencion_comuna number(20),
+    exencion_destino number(20),
+    exencion_hijos number(20),
+    exencion_plenos_derechos number(20),
+    cod_exencion varchar2(5),
+    ano_exencion number(4),
+    coef_exencion number(10,6),
+    exencion_coeficiente number(20),
+    tipo_exencion varchar2(5),
+    avaluo_exento number(20),
+    cuota_sin_alza_gradual number(20), -- cuota semestral
+    constraint giro_pk primary key (id_proceso, rol_cnp),
+    constraint giro_proc_pk foreign key (id_proceso)
+        references avl_proceso.proceso(id) on delete cascade
+);
+
+grant select on avl_proceso.giro to avl_calculo;
+
+create table avl_proceso.giro_actualizado (
+    id_proceso integer not null,
+    rol_cnp varchar2(15) not null,
+    avaluo_total number(20) not null,
+    exencion_comuna number(20),
+    exencion_destino number(20),
+    exencion_hijos number(20),
+    exencion_plenos_derechos number(20),
+    cod_exencion varchar2(5),
+    ano_exencion number(4),
+    coef_exencion number(10,6),
+    exencion_coeficiente number(20),
+    avaluo_exento number(20),
+    tipo_exencion as (
+        case avaluo_exento
+             when exencion_comuna          then 'COMNA'
+             when exencion_destino         then 'DESTN'
+             when exencion_coeficiente     then 'COEFE'
+             when exencion_hijos           then 'HIJOS'
+             when exencion_plenos_derechos then 'PLEDE'
+             else '_'
+        end),
+    cuota_sin_alza_gradual number(20), -- cuota semestral
+    constraint giac_pk primary key (id_proceso, rol_cnp),
+    constraint giac_proc_pk foreign key (id_proceso)
+        references avl_proceso.proceso(id) on delete cascade
+);
+
+grant select on avl_proceso.giro_actualizado to avl_calculo;
+
 -- AQUI VOY ...
 
 create table avl_proceso.tasa (

@@ -22,6 +22,15 @@ create table avl_general.exencion_predios (
 
 grant select on avl_general.exencion_predios to avl_proceso;
 
+create table avl_general.ipc (
+    moneda1 number(5) not null,
+    moneda2 number(5) not null,
+    ipc number(7,6) not null,
+    constraint ipc_pk primary key (moneda1, moneda2)
+);
+
+grant select on avl_general.ipc to avl_proceso;
+
 create table avl_general.rol_cambio_comuna (
     rol_cnp varchar2(15) not null,
     cod_comuna_cnp varchar2(5) not null,
