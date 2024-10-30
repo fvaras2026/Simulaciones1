@@ -49,3 +49,31 @@ end calcula_cuota_base;
 
 end calculo_giro_pkg;
 /
+
+/*
+verificacion cuota base:
+
+-- oracle:
+select count(*),
+       sum(es_futuro),
+       sum(avaluo_total_vigente),
+       sum(avaluo_exento_vigente),
+       sum(cuota_comparacion),
+       sum(cuota_base)
+  from avl_calculo.cuota_base
+ where id_calculo = 41;
+
+-- mysql:
+select count(*),
+       sum(cb.es_futuro),
+       sum(cb.avaluo_anterior),
+       sum(cb.avaluo_exento_anterior),
+       sum(cb.cuota_comparacion),
+       sum(cb.cuota_base)
+  from av30_proceso.proceso s
+  join av30_catastro.predio p on p.id_catastro = s.id_catastro
+  join comunas c on c.cod_comuna = p.cod_comuna
+  join av30_simulacion.cuota_base cb on cb.id_proceso = s.id and cb.rol = p.rol
+ where s.eac = '18' 
+   and s.simulacion = 4;
+*/ 
