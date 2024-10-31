@@ -11,7 +11,7 @@ begin
            avaluo_total_vigente,
            avaluo_exento_vigente,
            cuota_comparacion,
-           cuota_base_calc)
+           cuota_base)
     select c.id,
            p.rol_cnp,
            -- en EAC 13, predios con vigencia 2020 no son futuros, por eso la condicion
@@ -46,6 +46,109 @@ begin
            and ipc.moneda2 = parm.moneda_simulacion
      where c.id = p_id_calculo;
 end calcula_cuota_base;
+
+procedure calcula_cuota_sin_alza_gradual(
+    p_id_calculo integer 
+) is
+begin
+    -- TODO: ver si hay que omitir futuros
+
+    -- calculo con tasa asociada a destino
+    insert into avl_calculo.cuota_sin_alza_gradual (
+           id_calculo,
+           rol_cnp,
+           avaluo_total,
+           avaluo_exento,
+           cuota_trimestral)
+    select c.id,
+           p.rol_cnp,
+           a.avaluo_total,
+           e.avaluo_exento,
+           sum((case when t.avaluo_hasta is null
+                     then a.avaluo_total
+                     else least(a.avaluo_total, t.avaluo_hasta)
+                end
+                - greatest(t.avaluo_desde, coalesce(e.avaluo_exento, 0)) 
+               ) 
+               * t.tasa 
+               * 0.01) -- tasas son porcentajes
+           * 0.25      -- cuota trimestral
+      from avl_calculo.calculo c
+      join avl_param.parametros parm
+            on parm.id = c.id_parametros
+      join avl_proceso.predio p 
+            on p.id_proceso = c.id_proceso
+           and p.es_bien_comun = 0
+           and p.es_predio_hijo = 0 
+      join avl_calculo.avaluo_total a 
+            on a.id_calculo = c.id
+           and a.rol_cnp = p.rol_cnp
+      left join avl_calculo.avaluo_exento e 
+            on e.id_calculo = c.id
+           and e.rol_cnp = p.rol_cnp
+      join avl_param.tasa t 
+            on t.id_param = parm.id_param_tasa
+           and t.cod_destino = p.cod_destino 
+           and t.avaluo_desde < a.avaluo_total
+           and (t.avaluo_hasta is null or t.avaluo_hasta < coalesce(e.avaluo_exento, 0))
+           and t.tasa > 0
+     where c.id = p_id_calculo
+       and a.avaluo_total > coalesce(e.avaluo_exento, 0)
+     group by c.id,
+           p.rol_cnp,
+           a.avaluo_total,
+           e.avaluo_exento;
+
+    -- calculo con tasa default, para predios con destinos sin tasas particularees
+    insert into avl_calculo.cuota_sin_alza_gradual (
+           id_calculo,
+           rol_cnp,
+           avaluo_total,
+           avaluo_exento,
+           cuota_trimestral)
+    select c.id,
+           p.rol_cnp,
+           a.avaluo_total,
+           e.avaluo_exento,
+           sum((case when t.avaluo_hasta is null
+                     then a.avaluo_total
+                     else least(a.avaluo_total, t.avaluo_hasta)
+                end
+                - greatest(t.avaluo_desde, coalesce(e.avaluo_exento, 0)) 
+               ) 
+               * t.tasa 
+               * 0.01) -- tasas son porcentajes
+           * 0.25      -- cuota trimestral
+      from avl_calculo.calculo c
+      join avl_param.parametros parm
+            on parm.id = c.id_parametros
+      join avl_proceso.predio p 
+            on p.id_proceso = c.id_proceso
+           and p.es_bien_comun = 0
+           and p.es_predio_hijo = 0 
+      join avl_calculo.avaluo_total a 
+            on a.id_calculo = c.id
+           and a.rol_cnp = p.rol_cnp
+      left join avl_calculo.avaluo_exento e 
+            on e.id_calculo = c.id
+           and e.rol_cnp = p.rol_cnp
+      join avl_param.tasa t 
+            on t.id_param = parm.id_param_tasa
+           and t.cod_destino = '*'
+           and t.avaluo_desde < a.avaluo_total
+           and (t.avaluo_hasta is null or t.avaluo_hasta < coalesce(e.avaluo_exento, 0))
+           and t.tasa > 0
+      left join avl_calculo.cuota_sin_alza_gradual sag
+            on sag.id_calculo = c.id
+           and sag.rol_cnp = p.rol_cnp
+     where c.id = p_id_calculo
+       and a.avaluo_total > coalesce(e.avaluo_exento, 0)
+       and sag.rol_cnp is null
+     group by c.id,
+           p.rol_cnp,
+           a.avaluo_total,
+           e.avaluo_exento;
+end calcula_cuota_sin_alza_gradual;
 
 end calculo_giro_pkg;
 /

@@ -279,43 +279,37 @@ create table avl_calculo.cuota_base (
     -- valores ajustados a la moneda de giro
     id_calculo integer not null,
     rol_cnp varchar2(15) not null,
-    es_futuro decimal(1,0) not null,
-    avaluo_anterior_moneda_eac decimal(20,0),
-    avaluo_exento_anterior_moneda_eac decimal(20,0),
-    avaluo_moneda_eac decimal(20,0) not null,
-    avaluo_exento_moneda_eac decimal(20,0) not null,
-    avaluo_anterior decimal(20,0),
-    avaluo_exento_anterior decimal(20,0),
-    cuota_comparacion decimal(20,0),
-    cuota_base_calc decimal(20,0) not null,    
-    avaluo decimal(20,0) not null,
-    avaluo_exento decimal(20,0) not null,
-    piso_avaluo_tasa1 decimal(20,0) not null,
-    tasa1 decimal(5,3) not null,
-    piso_avaluo_tasa2 decimal(20,0),
-    tasa2 decimal(5,3),
-
-    parte1 decimal(20,0) not null,
-    parte2 decimal(20,0),
-
-    cuota_base decimal(20,0) as (case when es_futuro = 0 then cuota_base_calc else 0 end),
-
-    cuota_sag_calc decimal(20,0) as (
-        round(
-          (coalesce(tasa1 * parte1, 0) + coalesce(tasa2 * parte2, 0))
-          * 0.01 -- las tasas son porcentuales
-          * 0.5) -- para pasar de anual a semestral
-        ),
-
-    -- cuota_semestral llevada a par
-    cuota_sag_semestral decimal(20,0) as (
-        round(cuota_sag_calc / 2.0) * 2),
-
-    cuota_sag_anual decimal(20,0) as (
-        2 * cuota_sag_semestral),
-
-    primary key (id_proceso, rol)
+    es_futuro number(1,0) not null,
+    avaluo_total_vigente number(20),
+    avaluo_exento_vigente number(20),
+    cuota_comparacion number(20),
+    cuota_base number(20) not null,    
+    -- cuota_base_calc number(20) not null,    
+    -- cuota_base as (case when es_futuro = 0 then cuota_base_calc else 0 end),
+    constraint cuba_pk primary key (id_calculo, rol_cnp),
+    constraint cuba_calc_pk foreign key (id_calculo)
+        references avl_calculo.calculo(id) on delete cascade,
+    constraint cuba_pred_pk foreign key (rol_cnp) 
+        references avl_catastro.predio(rol_cnp)
 );
+
+create table avl_calculo.cuota_sin_alza_gradual (
+    -- valores ajustados a la moneda de giro
+    id_calculo integer not null,
+    rol_cnp varchar2(15) not null,
+    avaluo_total number(20),
+    avaluo_exento number(20),
+    cuota_trimestral number(20),
+    cuota_semestral as (cuota_trimestral * 2),
+    cuota_anual     as (cuota_trimestral * 4),
+    constraint csag_pk primary key (id_calculo, rol_cnp),
+    constraint csag_calc_pk foreign key (id_calculo)
+        references avl_calculo.calculo(id) on delete cascade,
+    constraint csag_pred_pk foreign key (rol_cnp) 
+        references avl_catastro.predio(rol_cnp)
+);
+
+-- aqui vamos...
 
 create table avl_calculo.cuota_semestral (
     id_proceso mediumint not null,

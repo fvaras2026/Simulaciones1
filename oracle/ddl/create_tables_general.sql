@@ -29,7 +29,7 @@ create table avl_general.ipc (
     constraint ipc_pk primary key (moneda1, moneda2)
 );
 
-grant select on avl_general.ipc to avl_proceso;
+grant select on avl_general.ipc to avl_calculo;
 
 create table avl_general.rol_cambio_comuna (
     rol_cnp varchar2(15) not null,

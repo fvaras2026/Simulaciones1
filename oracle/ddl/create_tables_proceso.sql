@@ -118,6 +118,8 @@ alter table avl_proceso.predio add tipo_sne_carta as (
              when 'PL'  then 3
              else            0
         end);
+alter table avl_proceso.predio add ano_inicio_vigencia as (extract(year from fecha_inicio_vigencia));
+alter table avl_proceso.predio add ano_fin_vigencia as (extract(year from fecha_fin_vigencia));
 
 create index avl_proceso.idx_pprd_cmna on avl_proceso.predio(cod_comuna_actual);
 create index avl_proceso.idx_pprd_mnza on avl_proceso.predio(cod_comuna_actual, manzana_actual);
