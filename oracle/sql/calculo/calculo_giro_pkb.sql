@@ -62,18 +62,30 @@ begin
            cuota_trimestral)
     select c.id,
            p.rol_cnp,
-           a.avaluo_total,
-           e.avaluo_exento,
+           coalesce(ipc.ipc, 1) * a.avaluo_total,
+           coalesce(ipc.ipc, 1) * e.avaluo_exento,
+           round( -- por ahora estamos redondeando en cuota semestral y trimestral,
+                  -- por compatibilidad con version mysql
            sum((case when t.avaluo_hasta is null
-                     then a.avaluo_total
-                     else least(a.avaluo_total, t.avaluo_hasta)
+                     then round(coalesce(ipc.ipc, 1) * a.avaluo_total)
+                     else least(round(coalesce(ipc.ipc, 1) * a.avaluo_total), t.avaluo_hasta)
                 end
-                - greatest(t.avaluo_desde, coalesce(e.avaluo_exento, 0)) 
+                - greatest(t.avaluo_desde, coalesce(round(coalesce(ipc.ipc, 1) * e.avaluo_exento), 0)) 
                ) 
                * t.tasa 
                * 0.01) -- tasas son porcentajes
-           * 0.25      -- cuota trimestral
+           -- * 0.25      -- cuota trimestral (por ahora redondeamos en la cuota semestral
+                          --                   y luego nuevamente, en la trimestral,
+                          --                   por compatibilidad con version mysql)
+           * 0.5) -- cuota semestral 
+           * 0.5  -- cuota trimestral
       from avl_calculo.calculo c
+      join avl_proceso.proceso pr 
+            on pr.id = c.id_proceso
+      join avl_eac.reavaluo r
+            on r.id = pr.id_reavaluo
+      join avl_eac.eac eac 
+            on eac.eac = r.eac
       join avl_param.parametros parm
             on parm.id = c.id_parametros
       join avl_proceso.predio p 
@@ -86,6 +98,9 @@ begin
       left join avl_calculo.avaluo_exento e 
             on e.id_calculo = c.id
            and e.rol_cnp = p.rol_cnp
+      left join avl_general.ipc ipc 
+            on ipc.moneda1 = eac.moneda
+           and ipc.moneda2 = parm.moneda_simulacion
       join avl_param.tasa t 
             on t.id_param = parm.id_param_tasa
            and t.cod_destino = p.cod_destino 
@@ -96,8 +111,8 @@ begin
        and a.avaluo_total > coalesce(e.avaluo_exento, 0)
      group by c.id,
            p.rol_cnp,
-           a.avaluo_total,
-           e.avaluo_exento;
+           coalesce(ipc.ipc, 1) * a.avaluo_total,
+           coalesce(ipc.ipc, 1) * e.avaluo_exento;
 
     -- calculo con tasa default, para predios con destinos sin tasas particularees
     insert into avl_calculo.cuota_sin_alza_gradual (
@@ -108,18 +123,30 @@ begin
            cuota_trimestral)
     select c.id,
            p.rol_cnp,
-           a.avaluo_total,
-           e.avaluo_exento,
+           coalesce(ipc.ipc, 1) * a.avaluo_total,
+           coalesce(ipc.ipc, 1) * e.avaluo_exento,
+           round( -- por ahora estamos redondeando en cuota semestral y trimestral,
+                  -- por compatibilidad con version mysql
            sum((case when t.avaluo_hasta is null
-                     then a.avaluo_total
-                     else least(a.avaluo_total, t.avaluo_hasta)
+                     then round(coalesce(ipc.ipc, 1) * a.avaluo_total)
+                     else least(round(coalesce(ipc.ipc, 1) * a.avaluo_total), t.avaluo_hasta)
                 end
-                - greatest(t.avaluo_desde, coalesce(e.avaluo_exento, 0)) 
+                - greatest(t.avaluo_desde, coalesce(round(coalesce(ipc.ipc, 1) * e.avaluo_exento), 0)) 
                ) 
                * t.tasa 
                * 0.01) -- tasas son porcentajes
-           * 0.25      -- cuota trimestral
+           -- * 0.25      -- cuota trimestral (por ahora redondeamos en la cuota semestral
+                          --                   y luego nuevamente, en la trimestral,
+                          --                   por compatibilidad con version mysql)
+           * 0.5) -- cuota semestral 
+           * 0.5  -- cuota trimestral
       from avl_calculo.calculo c
+      join avl_proceso.proceso pr 
+            on pr.id = c.id_proceso
+      join avl_eac.reavaluo r
+            on r.id = pr.id_reavaluo
+      join avl_eac.eac eac 
+            on eac.eac = r.eac
       join avl_param.parametros parm
             on parm.id = c.id_parametros
       join avl_proceso.predio p 
@@ -132,6 +159,9 @@ begin
       left join avl_calculo.avaluo_exento e 
             on e.id_calculo = c.id
            and e.rol_cnp = p.rol_cnp
+      left join avl_general.ipc ipc 
+            on ipc.moneda1 = eac.moneda
+           and ipc.moneda2 = parm.moneda_simulacion
       join avl_param.tasa t 
             on t.id_param = parm.id_param_tasa
            and t.cod_destino = '*'
@@ -146,8 +176,8 @@ begin
        and sag.rol_cnp is null
      group by c.id,
            p.rol_cnp,
-           a.avaluo_total,
-           e.avaluo_exento;
+           coalesce(ipc.ipc, 1) * a.avaluo_total,
+           coalesce(ipc.ipc, 1) * e.avaluo_exento;
 end calcula_cuota_sin_alza_gradual;
 
 end calculo_giro_pkg;
