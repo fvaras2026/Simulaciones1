@@ -313,11 +313,22 @@ create table avl_calculo.cuota_neta (
     id_calculo integer not null,
     rol_cnp varchar2(15) not null,
     num_cuota number(3) not null,
-    cuota_neta number(20) not null,
+    monto number(20) not null,
     constraint cnet_pk primary key (id_calculo, rol_cnp, num_cuota),
     constraint cnet_calc_pk foreign key (id_calculo)
         references avl_calculo.calculo(id) on delete cascade,
     constraint cnet_pred_pk foreign key (rol_cnp) 
+        references avl_catastro.predio(rol_cnp)
+);
+
+create table avl_calculo.cuota_adicional_025 (
+    id_calculo integer not null,
+    rol_cnp varchar2(15) not null,
+    monto number(20) not null,
+    constraint cadi_pk primary key (id_calculo, rol_cnp),
+    constraint cadi_calc_pk foreign key (id_calculo)
+        references avl_calculo.calculo(id) on delete cascade,
+    constraint cadi_pred_pk foreign key (rol_cnp) 
         references avl_catastro.predio(rol_cnp)
 );
 

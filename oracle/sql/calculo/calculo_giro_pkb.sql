@@ -1,5 +1,34 @@
 create or replace package body avl_calculo.calculo_giro_pkg as
 
+-- AT (avaluo total) = {SIM_PREDIO.AVALUO_TOTAL_ANTERIOR, SIM_PREDIO.AVALUO_TOTAL}
+-- AE (avaluo exento) = {SIM_PREDIO.AVALUO_EXENTO_ANTERIOR_AJUSTADO, SIM_PREDIO.AVALUO_EXENTO} (confirmar ajustado)
+-- AC (avaluo cambio tasa) = {SIMULACION.AVALUO_CAMBIO_TASA_ANTERIOR, SIMULACION.AVALUO_CAMBIO_TASA_PROYECTADO}
+-- T1 (tasa menor) = {EAC_BASE.TASA_MENOR, SIMULACION.TASA_MENOR} (se sobre-escribe con TASA_COMUNA.TASA, si comuna en TASA_COMUNA)
+-- T2 (tasa mayor) = {EAC_BASE.TASA_MAYOR, SIMULACION.TASA_MAYOR} (se sobre-escribe con TASA_COMUNA.TASA, si comuna en TASA_COMUNA)
+-- CN (contribucion neta anual) habitacional = T1 * max(0, min(AT, AC) - AE) + T2 * max(0, AT - max(AE, AC))
+-- CN (contribucion neta anual) no habitacional = T2 * (AT - AE) (para predios no habitacionales, se utiliza una tasa unica, registrada en  {EAC_BASE.TASA_MAYOR, SIMULACION.TASA_MAYOR})
+-- SIM_PREDIO.CUOTA_COMPARACION = CN(AC anterior, AT anterior, AE anterior ajustado, tasas anteriores) / 2 (la division por 2 es para obtener una cuota semestral)
+-- SIM_PREDIO.cuotas = max(CUOTA_COMPARACION, SIMULACION.cuotas_MINIMA)
+-- SIM_PREDIO.CUOTA_SIN_BENEF_ALZA_GRADUAL= CN(AC simulacion, AT simulacion, AE simulacion, tasas simulacion) / 2
+-- SIM_CONTRIBUCION.CONTRIBUCION_NETA (considerando beneficio de alza gradual):
+--    CN[1] = min(SIM_PREDIO.CUOTA_SIN_BENEF_ALZA_GRADUAL, SIM_PREDIO.cuotas * 1.25)
+--    CN[n (2..8)] = min(SIM_PREDIO.CUOTA_SIN_BENEF_ALZA_GRADUAL, CN[n-1] * 1.1)
+-- Para destinos no habitacionales, 8 semestres:
+--    SIM_CONTRIBUCION.CONTRIBUCION_ADICIONAL = (SIM_PREDIO.AVALUO_TOTAL - SIM_PREDIO.AVALUO_EXENTO) * 0.00025 / 2
+-- Para destinos habitacionales, 8 semestres:
+--    SIM_CONTRIBUCION.CONTRIBUCION_ADICIONAL = max(0, SIM_PREDIO.AVALUO_TOTAL - max(SIM_PREDIO.AVALUO_EXENTO, SIMULACION.AVALUO_CAMBIO_TASA)) * 0.00025 / 2
+-- Para predios en SOBRETASA_PREDIO, 8 semestres:
+--    SIM_CONTRIBUCION.CONTRIBUCION_SOBRETASA = SIM_PREDIO.CUOTA_SIN_BENEF_ALZA_GRADUAL
+-- Se registra SIM_CONTRIBUCION.*_BAM a partir de datos en BENEFICIO_ADULTO_MAYOR, y se toma valores minimos correspondientes, cuando existan datos BAM
+-- Se registra SIM_CONTRIBUCION.CONTRIBUCION_TOTAL = min(CONTRIBUCION_NETA, CONTRIBUCION_NETA_BAM) 
+--                                                 + min(CONTRIBUCION_ADICIONAL, CONTRIBUCION_ADICIONAL_BAM) 
+--                                                 + min(CONTRIBUCION_SOBRETASA, CONTRIBUCION_SOBRETASA_BAM)
+    
+-- eac                | tasa menor | tasa mayor | cambio tasa | exencion habitacional | exencion pleno derecho
+--  11                |      0.933 |      1.088 |             |            36.845.717 |                199.931
+--  12 (eriazo - sne) |          X |      1.131 |                                    
+--  14                |      0.933 |      1.088 | 131.591.830 |            47.360.490 |                199.931
+
 procedure calcula_cuota_base(
     p_id_calculo integer 
 ) is
@@ -190,7 +219,7 @@ begin
            id_calculo,
            rol_cnp,
            num_cuota,
-           cuota_neta)
+           monto)
     select c.id,
            cb.rol_cnp,
            1,
@@ -232,11 +261,11 @@ begin
                id_calculo,
                rol_cnp,
                num_cuota,
-               cuota_neta)
+               monto)
         select c.id,
                cb.rol_cnp,
                cn.num_cuota + 1,
-               round(least(round(cn.cuota_neta * (1 + eac.max_incremento_cuota_n)), 
+               round(least(round(cn.monto * (1 + eac.max_incremento_cuota_n)), 
                            cs.cuota_semestral) 
                      / 2) 
                * 2
@@ -261,6 +290,63 @@ begin
         l_num_cuota := l_num_cuota + 1;
     end loop;
 end calcula_cuota_neta;
+
+procedure calcula_cuota_adicional_025(
+    p_id_calculo integer 
+) is
+    l_incluye_adicional_025 integer;
+    l_cambio_tasa_habitacional number(20);
+begin
+    select s.incluye_adicional_025
+      into l_incluye_adicional_025
+      from avl_calculo.calculo c
+      join avl_proceso.proceso pr 
+            on pr.id = c.id_proceso
+      join avl_eac.reavaluo r 
+            on r.id = pr.id_reavaluo
+      join avl_eac.serie s 
+            on s.codigo = r.cod_serie
+     where c.id = p_id_calculo;
+
+    if l_incluye_adicional_025 = 1 then
+        select max(t.avaluo_desde)
+          into l_cambio_tasa_habitacional
+          from avl_calculo.calculo c
+          join avl_param.parametros parm 
+                on parm.id = c.id_parametros
+          join avl_param.tasa t
+                on t.id_param = parm.id_param_tasa
+               and t.cod_destino = 'H'
+         where c.id = p_id_calculo;
+
+        insert into avl_calculo.cuota_adicional_025(
+               id_calculo,
+               rol_cnp,
+               monto)
+        select c.id,
+               cs.rol_cnp,
+               round(
+                   round(
+                        0.00025               -- factor contribucion adicional
+                        * greatest(cs.avaluo_total 
+                                   - greatest(coalesce(cs.avaluo_exento, 0),
+                                              case when p.cod_destino = 'H'
+                                                   then coalesce(l_cambio_tasa_habitacional, 0)
+                                                   else 0
+                                              end
+                                             ), 
+                                   0)
+                        / 2)                  -- obtiene cuota semestral
+                   / 2) * 2                   -- redondea a par superior
+          from avl_calculo.calculo c
+          join avl_proceso.predio p 
+                on p.id_proceso = c.id_proceso
+          join avl_calculo.cuota_sin_alza_gradual cs
+                on cs.id_calculo = c.id
+               and cs.rol_cnp = p.rol_cnp
+         where c.id = p_id_calculo;
+    end if;
+end calcula_cuota_adicional_025;
 
 end calculo_giro_pkg;
 /
