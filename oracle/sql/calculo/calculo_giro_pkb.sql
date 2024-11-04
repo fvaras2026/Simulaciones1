@@ -180,6 +180,88 @@ begin
            coalesce(ipc.ipc, 1) * e.avaluo_exento;
 end calcula_cuota_sin_alza_gradual;
 
+procedure calcula_cuota_neta(
+    p_id_calculo integer 
+) is
+    l_num_cuotas integer;
+    l_num_cuota integer;
+begin
+    insert into avl_calculo.cuota_neta(
+           id_calculo,
+           rol_cnp,
+           num_cuota,
+           cuota_neta)
+    select c.id,
+           cb.rol_cnp,
+           1,
+           case when cb.es_futuro = 1
+                then cs.cuota_semestral
+                else round(least(cs.cuota_semestral, 
+                                 round(cb.cuota_base * (1 + eac.max_incremento_cuota_1))) 
+                           / 2) 
+                     * 2
+           end
+      from avl_calculo.calculo c
+      join avl_proceso.proceso pr
+            on pr.id = c.id_proceso
+      join avl_eac.reavaluo r 
+            on r.id = pr.id_reavaluo
+      join avl_eac.eac eac
+            on eac.eac = r.eac
+      join avl_calculo.cuota_base cb 
+            on cb.id_calculo = c.id
+      join avl_calculo.cuota_sin_alza_gradual cs
+            on cs.id_calculo = c.id
+           and cs.rol_cnp = cb.rol_cnp
+     where c.id = p_id_calculo;
+
+    select s.numero_cuotas
+      into l_num_cuotas
+      from avl_calculo.calculo c
+      join avl_proceso.proceso pr 
+            on pr.id = c.id_proceso
+      join avl_eac.reavaluo r 
+            on r.id = pr.id_reavaluo
+      join avl_eac.serie s 
+            on s.codigo = r.cod_serie
+     where c.id = p_id_calculo;
+
+    l_num_cuota := 2;
+    while l_num_cuota <= l_num_cuotas loop
+        insert into avl_calculo.cuota_neta(
+               id_calculo,
+               rol_cnp,
+               num_cuota,
+               cuota_neta)
+        select c.id,
+               cb.rol_cnp,
+               cn.num_cuota + 1,
+               round(least(round(cn.cuota_neta * (1 + eac.max_incremento_cuota_n)), 
+                           cs.cuota_semestral) 
+                     / 2) 
+               * 2
+          from avl_calculo.calculo c
+          join avl_proceso.proceso pr
+                on pr.id = c.id_proceso
+          join avl_eac.reavaluo r 
+                on r.id = pr.id_reavaluo
+          join avl_eac.eac eac
+                on eac.eac = r.eac
+          join avl_calculo.cuota_base cb 
+                on cb.id_calculo = c.id
+          join avl_calculo.cuota_sin_alza_gradual cs
+                on cs.id_calculo = c.id
+               and cs.rol_cnp = cb.rol_cnp
+          join avl_calculo.cuota_neta cn
+                on cn.id_calculo = c.id
+               and cn.rol_cnp = cb.rol_cnp
+               and cn.num_cuota = l_num_cuota - 1
+         where c.id = p_id_calculo;
+
+        l_num_cuota := l_num_cuota + 1;
+    end loop;
+end calcula_cuota_neta;
+
 end calculo_giro_pkg;
 /
 

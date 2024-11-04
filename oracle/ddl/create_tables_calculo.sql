@@ -309,70 +309,65 @@ create table avl_calculo.cuota_sin_alza_gradual (
         references avl_catastro.predio(rol_cnp)
 );
 
--- aqui vamos...
+create table avl_calculo.cuota_neta (
+    id_calculo integer not null,
+    rol_cnp varchar2(15) not null,
+    num_cuota number(3) not null,
+    cuota_neta number(20) not null,
+    constraint cnet_pk primary key (id_calculo, rol_cnp, num_cuota),
+    constraint cnet_calc_pk foreign key (id_calculo)
+        references avl_calculo.calculo(id) on delete cascade,
+    constraint cnet_pred_pk foreign key (rol_cnp) 
+        references avl_catastro.predio(rol_cnp)
+);
+
+-- aqui vamos
 
 create table avl_calculo.cuota_semestral (
-    id_proceso mediumint not null,
-    rol varchar(15) not null,
-    es_futuro decimal(1,0) not null,
-    ano_eac decimal(4,0) not null,
-    cuota decimal(3,0) not null,
-    sin_alza_gradual decimal(20,0) not null,
-    neta_calc decimal(20,0) not null,
-    adicional_calc decimal(20,0) not null,
-    sobretasa_calc decimal(20,0) not null,
-    neta_bam decimal(20,0),
-    adicional_bam decimal(20,0),
-    sobretasa_bam decimal(20,0),
-    concepto_ext varchar(1),
-
-    ano decimal(4,0) as (
-        ano_eac + truncate((cuota - 1) / 2, 0)),
-    semestre decimal(1,0) as (
-        mod(cuota - 1, 2) + 1),
-
-    bam_aplica decimal(1,0) as (
+    id_calculo integer not null,
+    rol_cnp varchar2(15) not null,
+    es_futuro number(1) not null,
+    ano_eac number(4) not null,
+    num_cuota number(3) not null,
+    sin_alza_gradual number(20) not null,
+    neta_calc number(20) not null,
+    adicional_calc number(20) not null,
+    sobretasa_calc number(20) not null,
+    neta_bam number(20),
+    adicional_bam number(20),
+    sobretasa_bam number(20),
+    ano        as (ano_eac + truncate((num_cuota - 1) / 2, 0)),
+    semestre   as (mod(num_cuota - 1, 2) + 1),
+    bam_aplica as (
         case
-            when cuota > 1
-                then 0
+            when num_cuota > 1
+                 then 0
             when neta_bam is null and adicional_bam is null and sobretasa_bam is null 
-                then 0
+                 then 0
             when neta_calc + adicional_calc + sobretasa_calc <=
                  coalesce(neta_bam, 0) + coalesce(adicional_bam, 0) + coalesce(sobretasa_bam, 0) 
-                then 0
-                else 1 
+                 then 0
+                 else 1 
         end),
-
-    neta decimal(20,0) as (
-        case when bam_aplica = 1 then coalesce(neta_bam, 0) else neta_calc end),
-
-    adicional decimal(20,0) as (
-        case when bam_aplica = 1 then coalesce(adicional_bam, 0) else adicional_calc end),
-
-    sobretasa decimal(20,0) as (
-        case when bam_aplica = 1 then coalesce(sobretasa_bam, 0) else sobretasa_calc end),
-
-    total_sin_beneficios decimal(20,0) as (
-        sin_alza_gradual + adicional_calc + sobretasa_calc),
-
-    total decimal(20,0) as (
-        neta + adicional + sobretasa),
-
-    concepto_calc varchar(1) as (
+    neta as (case when bam_aplica = 1 then coalesce(neta_bam, 0) else neta_calc end),
+    adicional as (case when bam_aplica = 1 then coalesce(adicional_bam, 0) else adicional_calc end),
+    sobretasa as (case when bam_aplica = 1 then coalesce(sobretasa_bam, 0) else sobretasa_calc end),
+    total_sin_beneficios as (sin_alza_gradual + adicional_calc + sobretasa_calc),
+    total                as (neta + adicional + sobretasa),
+    concepto as (
         case when bam_aplica = 1          then '4' -- adulto mayor
              when total = 0               then '0' -- cuota = 0
              when es_futuro = 1           then '1' -- sin beneficio
              when neta < sin_alza_gradual then '2' -- alza gradual
              else                              '1' -- sin beneficio
         end),
-
-    concepto varchar(1) as (
-        coalesce(concepto_ext, concepto_calc)),
-
-    alza_gradual_aplica decimal(1,0) as (
-        case when concepto = '2' then 1 else 0 end),
-
-    primary key (id_proceso, rol, cuota)
+    alza_gradual_aplica as (case when concepto = '2' then 1 else 0 end),
+    constraint csem_pk primary key (id_calculo, rol_cnp, num_cuota),
+    constraint csem_calc_pk foreign key (id_calculo)
+        references avl_calculo.calculo(id) on delete cascade,
+    constraint csem_pred_pk foreign key (rol_cnp) 
+        references avl_catastro.predio(rol_cnp)
 );
 
-alter table av30_simulacion.cuota_semestral add index idx_cuo_tot(id_proceso, total);
+-- por que este indice?
+-- create index avl_catastro.idx_csem on avl_calculo.cuota_semestral(id_calculo, total);
