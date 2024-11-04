@@ -348,6 +348,66 @@ begin
     end if;
 end calcula_cuota_adicional_025;
 
+procedure calcula_sobretasa(
+    p_id_calculo integer 
+) is
+    l_incluye_sobretasa integer;
+begin
+    select s.incluye_sobretasa
+      into l_incluye_sobretasa
+      from avl_calculo.calculo c
+      join avl_proceso.proceso pr 
+            on pr.id = c.id_proceso
+      join avl_eac.reavaluo r 
+            on r.id = pr.id_reavaluo
+      join avl_eac.serie s 
+            on s.codigo = r.cod_serie
+     where c.id = p_id_calculo;
+
+    if l_incluye_sobretasa = 1 then
+    insert into avl_calculo.cuota_sobretasa(
+           id_calculo,
+           rol_cnp,
+           monto)
+    select c.id,
+           p.rol_cnp,
+           cs.cuota_semestral
+      from avl_calculo.calculo c
+      join avl_proceso.proceso pr 
+            on pr.id = c.id_proceso
+      join avl_eac.reavaluo r 
+            on r.id = pr.id_reavaluo
+      join avl_param.parametros parm 
+            on parm.id = c.id_parametros
+      join avl_proceso.predio p
+            on p.id_proceso = c.id_proceso
+      join avl_calculo.cuota_sin_alza_gradual cs
+            on cs.id_calculo = c.id
+           and cs.rol_cnp = p.rol_cnp
+      left join avl_param.predio_sin_sobretasa pss
+            on pss.id_param = parm.id_param_predio_sin_sobretasa
+           and pss.rol_cnp = p.rol_cnp
+      left join avl_param.ubicacion u
+            on u.id_param = parm.id_param_ubicacion
+           and u.rol_cnp = p.rol_cnp
+     where c.id = p_id_calculo
+       and p.es_sne = 1
+       and pss.rol_cnp is null
+       and coalesce(u.cod_ubicacion, p.cod_ubicacion) = 'U'
+       and not ((coalesce(p.anulacion_sobretasa, '_') like '%T%' or
+                 coalesce(p.anulacion_sobretasa, '_') like '%U%'
+                ) 
+                and (p.es_bien_comun = 1 or coalesce(p.tiene_bien_comun, 0) = 1)
+               ) 
+       and not ((coalesce(p.tipo_abandono, '_') like '%F%' or
+                 coalesce(p.tipo_abandono, '_') like '%S%'
+                ) 
+                and (coalesce(p.fin_periodo_sobretasa, 0) = 0 or 
+                     p.fin_periodo_sobretasa >= r.ano * 10 + 1) -- TODO: confirmar, flexibilizar el semestre!!
+               );
+    end if;
+end calcula_sobretasa;
+
 end calculo_giro_pkg;
 /
 

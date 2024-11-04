@@ -332,6 +332,17 @@ create table avl_calculo.cuota_adicional_025 (
         references avl_catastro.predio(rol_cnp)
 );
 
+create table avl_calculo.cuota_sobretasa (
+    id_calculo integer not null,
+    rol_cnp varchar2(15) not null,
+    monto number(20) not null,
+    constraint csts_pk primary key (id_calculo, rol_cnp),
+    constraint csts_calc_pk foreign key (id_calculo)
+        references avl_calculo.calculo(id) on delete cascade,
+    constraint csts_pred_pk foreign key (rol_cnp) 
+        references avl_catastro.predio(rol_cnp)
+);
+
 -- aqui vamos
 
 create table avl_calculo.cuota_semestral (

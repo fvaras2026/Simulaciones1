@@ -41,7 +41,7 @@ procedure insert_predios(
     p_id_proceso integer
 ) is
 begin
-    -- insert predios indicados en predios_proceso
+    -- insert predios indicados en predio_proceso
     insert into avl_proceso.predio(
            id_proceso,
            rol_cnp,
@@ -127,9 +127,9 @@ begin
       from avl_proceso.proceso pr
       join avl_param.param_compuesto pa
             on pa.id_reavaluo = pr.id_reavaluo
-           and pa.nombre = 'predios_proceso'
+           and pa.nombre = 'predio_proceso'
            and pa.activo = 1
-      join avl_param.predios_proceso pp 
+      join avl_param.predio_proceso pp 
             on pp.id_param = pa.id
       join avl_catastro.predio p
             on p.rol_cnp = pp.rol_cnp

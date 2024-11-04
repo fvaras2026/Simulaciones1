@@ -45,6 +45,7 @@ create table avl_param.parametros (
     cuota_base_minima number(8) not null,
     cuota_vigente_minima number(8),
     -- referencias a parametros compuestos
+    id_param_bam integer,
     id_param_coef_altura integer,
     id_param_coef_distancia_camino integer,
     id_param_coef_depreciacion integer,
@@ -58,6 +59,8 @@ create table avl_param.parametros (
     id_param_valor_suelo integer,
     id_param_valor_terreno integer,
     id_param_predios_confirmados integer,
+    id_param_predio_sin_sobretasa integer,
+    id_param_ubicacion integer,
     id_param_tasa integer,
     constraint parm_pk primary key (id),
     constraint parm_reav_fk foreign key (id_reavaluo) references avl_eac.reavaluo(id)
@@ -86,7 +89,7 @@ grant references on avl_param.param_compuesto to avl_param_construccion;
 grant references on avl_param.param_compuesto to avl_param_terreno;
 grant references, select on avl_param.param_compuesto to avl_proceso;
 
-create table avl_param.predios_proceso (
+create table avl_param.predio_proceso (
     id_param integer not null,
     rol_cnp varchar2(15) not null,
     constraint prpr_pk primary key (id_param, rol_cnp),
@@ -94,7 +97,28 @@ create table avl_param.predios_proceso (
         references avl_param.param_compuesto(id) on delete cascade
 );
 
-grant select on avl_param.predios_proceso to avl_proceso;
+grant select on avl_param.predio_proceso to avl_proceso;
+
+create table avl_param.predio_sin_sobretasa (
+    id_param integer not null,
+    rol_cnp varchar2(15) not null,
+    constraint prss_pk primary key (id_param, rol_cnp),
+    constraint prss_pcmp_fk foreign key (id_param)
+        references avl_param.param_compuesto(id) on delete cascade
+);
+
+grant select on avl_param.predio_sin_sobretasa to avl_calculo;
+
+create table avl_param.ubicacion (
+    id_param integer not null,
+    rol_cnp varchar2(15) not null,
+    cod_ubicacion varchar2(5) check (cod_ubicacion is null or cod_ubicacion in ('E','R','U')),
+    constraint prub_pk primary key (id_param, rol_cnp),
+    constraint prub_pcmp_fk foreign key (id_param)
+        references avl_param.param_compuesto(id) on delete cascade
+);
+
+grant select on avl_param.ubicacion to avl_calculo;
 
 create table avl_param.comuna_exenta (
     id_param integer not null,
