@@ -341,7 +341,10 @@ class Totales:
 
         sql = '''select count(*)
                    from av30_proceso.proceso s
-                   join av30_simulacion.cuota_semestral c on c.id_proceso = s.id and c.cuota = 1
+                   join av30_simulacion.cuota_semestral c 
+                         on c.id_proceso = s.id 
+                        and c.cuota = 1 
+                        and coalesce(c.es_futuro, 0) = 0
                   where s.id = %s
               '''
         cursor.execute(sql, (id_simulacion, ))

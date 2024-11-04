@@ -32,7 +32,7 @@ select s.id,
        pp.factor_construccion,
        s.tasa,
        count(*) num_predios,
-       sum(case when csag.cuota_sin_alza_gradual > 0 then 1 else 0 end) cnt_afectos_vig,
+       sum(case when c01.total > 0 then 1 else 0 end) cnt_afectos_vig,
        sum(case when cs1.total > 0 then 1 else 0 end) cnt_afectos_sim,
        sum(round(coalesce(ipc_sim.factor_actualizacion, 1.0) *
            p.avaluo_terreno)) avaluo_terreno_vig,
@@ -72,18 +72,20 @@ select s.id,
         on sr.id_proceso = s.id
   left join av30_simulacion.predio_avaluo spa on spa.id_proceso = s.id_avaluo and spa.rol = p.rol
   left join av30_simulacion.predio_avaluo_exento spe on spe.id_proceso = s.id_avaluo and spe.rol = p.rol
-  left join av30_catastro.catastro_cuota_sag ccs
-        on ccs.id_catastro = s.id_catastro 
-       and ccs.activo = 1
-  left join av30_catastro.cuota_sag csag
-        on csag.id_catastro_cuota_sag = ccs.id
-       and csag.rol = p.rol
+  left join av30_catastro.catastro_cuota cc
+        on cc.id_catastro = s.id_catastro
+       and cc.activo = 1
+  left join av30_catastro.cuota c01
+        on c01.id_catastro_cuota = cc.id
+       and c01.rol = p.rol
+       and c01.num_cuota = 1
   left join av30_simulacion.cuota_base cb
         on cb.id_proceso = s.id
        and cb.rol = p.rol
   left join av30_simulacion.cuota_semestral cs1
         on cs1.id_proceso = s.id
        and cs1.rol = p.rol
+       and coalesce(cs1.es_futuro, 0) = 0  
        and cs1.cuota = 1
   left join av30_general.cambio_moneda ipc_av_ex_vigente
         on ipc_av_ex_vigente.moneda1 = p.moneda_avaluo_exento_dw
