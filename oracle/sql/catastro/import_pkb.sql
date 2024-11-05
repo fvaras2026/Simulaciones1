@@ -33,8 +33,12 @@ begin
            fecha_fin_vigencia,
            piso_maximo,
            otro,
+           /* TODO: revisar!!!
            tipo_abandono,
            anulacion_sobretasa,
+           */
+           anulacion_sobretasa,
+           tipo_abandono,
            inicio_periodo_sobretasa,
            fin_periodo_sobretasa) 
     select distinct
