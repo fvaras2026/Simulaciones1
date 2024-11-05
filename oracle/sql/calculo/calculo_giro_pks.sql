@@ -12,11 +12,11 @@ create or replace package avl_calculo.calculo_giro_pkg as
         p_id_calculo integer 
     );
 
-    procedure calcula_cuota_adicional_025(
+    procedure calcula_sobretasa_100(
         p_id_calculo integer 
     );
 
-    procedure calcula_sobretasa(
+    procedure calcula_sobretasa_025(
         p_id_calculo integer 
     );
 

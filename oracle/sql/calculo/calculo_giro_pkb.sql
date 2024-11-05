@@ -291,14 +291,14 @@ begin
     end loop;
 end calcula_cuota_neta;
 
-procedure calcula_cuota_adicional_025(
+procedure calcula_sobretasa_025(
     p_id_calculo integer 
 ) is
-    l_incluye_adicional_025 integer;
+    l_incluye_sobretasa_025 integer;
     l_cambio_tasa_habitacional number(20);
 begin
-    select s.incluye_adicional_025
-      into l_incluye_adicional_025
+    select s.incluye_sobretasa_025
+      into l_incluye_sobretasa_025
       from avl_calculo.calculo c
       join avl_proceso.proceso pr 
             on pr.id = c.id_proceso
@@ -308,7 +308,7 @@ begin
             on s.codigo = r.cod_serie
      where c.id = p_id_calculo;
 
-    if l_incluye_adicional_025 = 1 then
+    if l_incluye_sobretasa_025 = 1 then
         select max(t.avaluo_desde)
           into l_cambio_tasa_habitacional
           from avl_calculo.calculo c
@@ -319,7 +319,7 @@ begin
                and t.cod_destino = 'H'
          where c.id = p_id_calculo;
 
-        insert into avl_calculo.cuota_adicional_025(
+        insert into avl_calculo.cuota_sobretasa_025(
                id_calculo,
                rol_cnp,
                monto)
@@ -346,15 +346,15 @@ begin
                and cs.rol_cnp = p.rol_cnp
          where c.id = p_id_calculo;
     end if;
-end calcula_cuota_adicional_025;
+end calcula_sobretasa_025;
 
-procedure calcula_sobretasa(
+procedure calcula_sobretasa_100(
     p_id_calculo integer 
 ) is
-    l_incluye_sobretasa integer;
+    l_incluye_sobretasa_100 integer;
 begin
-    select s.incluye_sobretasa
-      into l_incluye_sobretasa
+    select s.incluye_sobretasa_100
+      into l_incluye_sobretasa_100
       from avl_calculo.calculo c
       join avl_proceso.proceso pr 
             on pr.id = c.id_proceso
@@ -364,8 +364,8 @@ begin
             on s.codigo = r.cod_serie
      where c.id = p_id_calculo;
 
-    if l_incluye_sobretasa = 1 then
-        insert into avl_calculo.cuota_sobretasa(
+    if l_incluye_sobretasa_100 = 1 then
+        insert into avl_calculo.cuota_sobretasa_100(
                id_calculo,
                rol_cnp,
                monto)
@@ -406,7 +406,7 @@ begin
                          p.fin_periodo_sobretasa >= r.ano * 10 + 1) -- TODO: confirmar, flexibilizar el semestre!!
                    );
     end if;
-end calcula_sobretasa;
+end calcula_sobretasa_100;
 
 procedure genera_cuotas_semestrales(
     p_id_calculo integer 
@@ -457,10 +457,10 @@ begin
             on cn.id_calculo = c.id 
            and cn.rol_cnp = p.rol_cnp
            and cn.num_cuota = 1
-      left join avl_calculo.cuota_sobretasa cs100 
+      left join avl_calculo.cuota_sobretasa_100 cs100 
             on cs100.id_calculo = c.id 
            and cs100.rol_cnp = p.rol_cnp
-      left join avl_calculo.cuota_adicional_025 cs025 
+      left join avl_calculo.cuota_sobretasa_025 cs025 
             on cs025.id_calculo = c.id 
            and cs025.rol_cnp = p.rol_cnp
       join avl_param.bam bam
@@ -512,10 +512,10 @@ begin
       join avl_calculo.cuota_neta cn 
             on cn.id_calculo = c.id 
            and cn.rol_cnp = p.rol_cnp
-      left join avl_calculo.cuota_sobretasa cs100 
+      left join avl_calculo.cuota_sobretasa_100 cs100 
             on cs100.id_calculo = c.id 
            and cs100.rol_cnp = p.rol_cnp
-      left join avl_calculo.cuota_adicional_025 cs025 
+      left join avl_calculo.cuota_sobretasa_025 cs025 
             on cs025.id_calculo = c.id 
            and cs025.rol_cnp = p.rol_cnp
       left join avl_calculo.cuota_semestral cs

@@ -9,8 +9,8 @@ create table avl_eac.serie (
     procesa_suelo number(1) not null check (procesa_suelo in (0,1)),
     procesa_terreno number(1) not null check (procesa_terreno in (0,1)),
     contempla_monto_exencion number(1) not null check (contempla_monto_exencion in (0,1)),
-    incluye_sobretasa number(1) not null check (incluye_sobretasa in (0,1)),
-    incluye_adicional_025 number(1) not null check (incluye_adicional_025 in (0,1)),
+    incluye_sobretasa_100 number(1) not null check (incluye_sobretasa_100 in (0,1)),
+    incluye_sobretasa_025 number(1) not null check (incluye_sobretasa_025 in (0,1)),
     constraint srie_pk primary key (codigo),
     constraint srie_srie_fk foreign key (cod_serie_base) references avl_eac.serie(codigo)
 );
