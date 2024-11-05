@@ -260,8 +260,8 @@ create table avl_proceso.giro (
     coef_exencion number(10,6),
     exencion_coeficiente number(20),
     tipo_exencion varchar2(5),
-    avaluo_exento number(20),
-    cuota_sin_alza_gradual number(20), -- cuota semestral
+    avaluo_exento number(20) not null,
+    cuota_sin_alza_gradual number(20) not null, -- cuota semestral
     constraint giro_pk primary key (id_proceso, rol_cnp),
     constraint giro_proc_pk foreign key (id_proceso)
         references avl_proceso.proceso(id) on delete cascade
@@ -281,7 +281,7 @@ create table avl_proceso.giro_actualizado (
     ano_exencion number(4),
     coef_exencion number(10,6),
     exencion_coeficiente number(20),
-    avaluo_exento number(20),
+    avaluo_exento number(20) not null,
     tipo_exencion as (
         case avaluo_exento
              when exencion_comuna          then 'COMNA'
@@ -291,7 +291,7 @@ create table avl_proceso.giro_actualizado (
              when exencion_plenos_derechos then 'PLEDE'
              else '_'
         end),
-    cuota_sin_alza_gradual number(20), -- cuota semestral
+    cuota_sin_alza_gradual number(20) not null, -- cuota semestral
     constraint giac_pk primary key (id_proceso, rol_cnp),
     constraint giac_proc_pk foreign key (id_proceso)
         references avl_proceso.proceso(id) on delete cascade

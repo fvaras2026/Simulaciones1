@@ -49,10 +49,11 @@ begin
                else 0 
            end as es_futuro,
            -- avaluo vigente y cuota comparacion, moneda simulacion (giro)
-           coalesce(ipc.ipc, 1) * g.avaluo_total,
-           coalesce(ipc.ipc, 1) * coalesce(g.avaluo_exento, 0),
-           coalesce(ipc.ipc, 1) * coalesce(g.cuota_sin_alza_gradual, 0),
-           greatest(coalesce(ipc.ipc, 1) * coalesce(g.cuota_sin_alza_gradual, 0),
+           coalesce(ipc.ipc, 1) * coalesce(ga.avaluo_total, g.avaluo_total),
+           coalesce(ipc.ipc, 1) * coalesce(ga.avaluo_exento, g.avaluo_exento),
+           coalesce(ipc.ipc, 1) * coalesce(ga.cuota_sin_alza_gradual, g.cuota_sin_alza_gradual),
+           greatest(coalesce(ipc.ipc, 1) 
+                    * coalesce(ga.cuota_sin_alza_gradual, g.cuota_sin_alza_gradual),
                     coalesce(parm.cuota_base_minima, 0))
       from avl_calculo.calculo c
       join avl_param.parametros parm
@@ -70,6 +71,9 @@ begin
       join avl_proceso.giro g
             on g.id_proceso = c.id_proceso
            and g.rol_cnp = p.rol_cnp
+      left join avl_proceso.giro_actualizado ga
+            on ga.id_proceso = c.id_proceso
+           and ga.rol_cnp = p.rol_cnp
       left join avl_general.ipc ipc -- IPC desde moneda EAC a moneda giro
             on ipc.moneda1 = eac.moneda
            and ipc.moneda2 = parm.moneda_simulacion
