@@ -99,6 +99,19 @@ create table avl_param.predio_proceso (
 
 grant select on avl_param.predio_proceso to avl_proceso;
 
+create table avl_param.bam (
+    id_param integer not null,
+    rol_cnp varchar2(15) not null,
+    cuota_neta number(20) not null,
+    sobretasa_100 number(20) not null,
+    sobretasa_025 number(20) not null,
+    constraint pbam_pk primary key (id_param, rol_cnp),
+    constraint pbam_pcmp_fk foreign key (id_param)
+        references avl_param.param_compuesto(id) on delete cascade
+);
+
+grant select on avl_param.bam to avl_calculo;
+
 create table avl_param.predio_sin_sobretasa (
     id_param integer not null,
     rol_cnp varchar2(15) not null,

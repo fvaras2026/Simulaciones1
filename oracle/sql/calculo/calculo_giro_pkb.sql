@@ -365,48 +365,166 @@ begin
      where c.id = p_id_calculo;
 
     if l_incluye_sobretasa = 1 then
-    insert into avl_calculo.cuota_sobretasa(
+        insert into avl_calculo.cuota_sobretasa(
+               id_calculo,
+               rol_cnp,
+               monto)
+        select c.id,
+               p.rol_cnp,
+               cs.cuota_semestral
+          from avl_calculo.calculo c
+          join avl_proceso.proceso pr 
+                on pr.id = c.id_proceso
+          join avl_eac.reavaluo r 
+                on r.id = pr.id_reavaluo
+          join avl_param.parametros parm 
+                on parm.id = c.id_parametros
+          join avl_proceso.predio p
+                on p.id_proceso = c.id_proceso
+          join avl_calculo.cuota_sin_alza_gradual cs
+                on cs.id_calculo = c.id
+               and cs.rol_cnp = p.rol_cnp
+          left join avl_param.predio_sin_sobretasa pss
+                on pss.id_param = parm.id_param_predio_sin_sobretasa
+               and pss.rol_cnp = p.rol_cnp
+          left join avl_param.ubicacion u
+                on u.id_param = parm.id_param_ubicacion
+               and u.rol_cnp = p.rol_cnp
+         where c.id = p_id_calculo
+           and p.es_sne = 1
+           and pss.rol_cnp is null
+           and coalesce(u.cod_ubicacion, p.cod_ubicacion) = 'U'
+           and not ((coalesce(p.anulacion_sobretasa, '_') like '%T%' or
+                     coalesce(p.anulacion_sobretasa, '_') like '%U%'
+                    ) 
+                    and (p.es_bien_comun = 1 or coalesce(p.tiene_bien_comun, 0) = 1)
+                   ) 
+           and not ((coalesce(p.tipo_abandono, '_') like '%F%' or
+                     coalesce(p.tipo_abandono, '_') like '%S%'
+                    ) 
+                    and (coalesce(p.fin_periodo_sobretasa, 0) = 0 or 
+                         p.fin_periodo_sobretasa >= r.ano * 10 + 1) -- TODO: confirmar, flexibilizar el semestre!!
+                   );
+    end if;
+end calcula_sobretasa;
+
+procedure genera_cuotas_semestrales(
+    p_id_calculo integer 
+) is
+begin
+    -- casos adulto mayor
+    insert into avl_calculo.cuota_semestral(
            id_calculo,
            rol_cnp,
-           monto)
+           es_futuro,
+           ano_eac,
+           num_cuota,
+           beneficio,
+           cuota_neta_calc,
+           sobretasa_100_calc,
+           sobretasa_025_calc,
+           cuota_neta,
+           sobretasa_100,
+           sobretasa_025)
     select c.id,
-           p.rol_cnp,
-           cs.cuota_semestral
+           cb.rol_cnp,
+           cb.es_futuro,
+           r.ano,
+           cn.num_cuota,
+           'AM', -- beneficio adulto mayor
+           csag.cuota_semestral,
+           coalesce(cs100.monto, 0),
+           coalesce(cs025.monto, 0),
+           bam.cuota_neta,
+           bam.sobretasa_100,
+           bam.sobretasa_025
       from avl_calculo.calculo c
       join avl_proceso.proceso pr 
-            on pr.id = c.id_proceso
+            on pr.id = c.id_proceso 
       join avl_eac.reavaluo r 
             on r.id = pr.id_reavaluo
       join avl_param.parametros parm 
             on parm.id = c.id_parametros
-      join avl_proceso.predio p
+      join avl_proceso.predio p 
             on p.id_proceso = c.id_proceso
-      join avl_calculo.cuota_sin_alza_gradual cs
-            on cs.id_calculo = c.id
-           and cs.rol_cnp = p.rol_cnp
-      left join avl_param.predio_sin_sobretasa pss
-            on pss.id_param = parm.id_param_predio_sin_sobretasa
-           and pss.rol_cnp = p.rol_cnp
-      left join avl_param.ubicacion u
-            on u.id_param = parm.id_param_ubicacion
-           and u.rol_cnp = p.rol_cnp
+      join avl_calculo.cuota_base cb
+            on cb.id_calculo = c.id
+           and cb.rol_cnp = p.rol_cnp
+      join avl_calculo.cuota_sin_alza_gradual csag
+            on csag.id_calculo = c.id
+           and csag.rol_cnp = p.rol_cnp
+      join avl_calculo.cuota_neta cn 
+            on cn.id_calculo = c.id 
+           and cn.rol_cnp = p.rol_cnp
+           and cn.num_cuota = 1
+      left join avl_calculo.cuota_sobretasa cs100 
+            on cs100.id_calculo = c.id 
+           and cs100.rol_cnp = p.rol_cnp
+      left join avl_calculo.cuota_adicional_025 cs025 
+            on cs025.id_calculo = c.id 
+           and cs025.rol_cnp = p.rol_cnp
+      join avl_param.bam bam
+            on bam.id_param = parm.id_param_bam
+           and bam.rol_cnp = p.rol_cnp
      where c.id = p_id_calculo
-       and p.es_sne = 1
-       and pss.rol_cnp is null
-       and coalesce(u.cod_ubicacion, p.cod_ubicacion) = 'U'
-       and not ((coalesce(p.anulacion_sobretasa, '_') like '%T%' or
-                 coalesce(p.anulacion_sobretasa, '_') like '%U%'
-                ) 
-                and (p.es_bien_comun = 1 or coalesce(p.tiene_bien_comun, 0) = 1)
-               ) 
-       and not ((coalesce(p.tipo_abandono, '_') like '%F%' or
-                 coalesce(p.tipo_abandono, '_') like '%S%'
-                ) 
-                and (coalesce(p.fin_periodo_sobretasa, 0) = 0 or 
-                     p.fin_periodo_sobretasa >= r.ano * 10 + 1) -- TODO: confirmar, flexibilizar el semestre!!
-               );
-    end if;
-end calcula_sobretasa;
+       and bam.cuota_neta + bam.sobretasa_100 + bam.sobretasa_025
+           < cn.monto + coalesce(cs100.monto, 0) + coalesce(cs025.monto, 0);
+
+    -- casos no adulto mayor
+    insert into avl_calculo.cuota_semestral(
+           id_calculo,
+           rol_cnp,
+           es_futuro,
+           ano_eac,
+           num_cuota,
+           beneficio,
+           cuota_neta_calc,
+           sobretasa_100_calc,
+           sobretasa_025_calc,
+           cuota_neta,
+           sobretasa_100,
+           sobretasa_025)
+    select c.id,
+           cb.rol_cnp,
+           cb.es_futuro,
+           r.ano,
+           cn.num_cuota,
+           case when cn.monto < csag.cuota_semestral then 'AG' else 'SB' end,
+           csag.cuota_semestral,
+           coalesce(cs100.monto, 0),
+           coalesce(cs025.monto, 0),
+           cn.monto,
+           coalesce(cs100.monto, 0),
+           coalesce(cs025.monto, 0)
+      from avl_calculo.calculo c
+      join avl_proceso.proceso pr 
+            on pr.id = c.id_proceso 
+      join avl_eac.reavaluo r 
+            on r.id = pr.id_reavaluo
+      join avl_proceso.predio p 
+            on p.id_proceso = c.id_proceso
+      join avl_calculo.cuota_base cb
+            on cb.id_calculo = c.id
+           and cb.rol_cnp = p.rol_cnp
+      join avl_calculo.cuota_sin_alza_gradual csag
+            on csag.id_calculo = c.id
+           and csag.rol_cnp = p.rol_cnp
+      join avl_calculo.cuota_neta cn 
+            on cn.id_calculo = c.id 
+           and cn.rol_cnp = p.rol_cnp
+      left join avl_calculo.cuota_sobretasa cs100 
+            on cs100.id_calculo = c.id 
+           and cs100.rol_cnp = p.rol_cnp
+      left join avl_calculo.cuota_adicional_025 cs025 
+            on cs025.id_calculo = c.id 
+           and cs025.rol_cnp = p.rol_cnp
+      left join avl_calculo.cuota_semestral cs
+            on cs.id_calculo = c.id 
+           and cs.rol_cnp = p.rol_cnp
+           and cs.num_cuota = cn.num_cuota
+     where c.id = p_id_calculo
+       and cs.rol_cnp is null;
+end genera_cuotas_semestrales;
 
 end calculo_giro_pkg;
 /

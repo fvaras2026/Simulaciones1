@@ -20,5 +20,9 @@ create or replace package avl_calculo.calculo_giro_pkg as
         p_id_calculo integer 
     );
 
+    procedure genera_cuotas_semestrales(
+        p_id_calculo integer 
+    );
+
 end calculo_giro_pkg;
 /

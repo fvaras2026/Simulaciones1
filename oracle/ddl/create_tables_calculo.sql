@@ -343,6 +343,29 @@ create table avl_calculo.cuota_sobretasa (
         references avl_catastro.predio(rol_cnp)
 );
 
+create table avl_calculo.cuota_semestral (
+    id_calculo integer not null,
+    rol_cnp varchar2(15) not null,
+    es_futuro number(1) not null,
+    ano_eac number(4) not null,
+    num_cuota number(3) not null,
+    beneficio varchar2(2) not null,
+    cuota_neta_calc number(20) not null,
+    sobretasa_100_calc number(20),
+    sobretasa_025_calc number(20),
+    cuota_neta number(20) not null,
+    sobretasa_100 number(20),
+    sobretasa_025 number(20),
+    constraint csem_pk primary key (id_calculo, rol_cnp, num_cuota),
+    constraint csem_calc_pk foreign key (id_calculo)
+        references avl_calculo.calculo(id) on delete cascade,
+    constraint csem_pred_pk foreign key (rol_cnp) 
+        references avl_catastro.predio(rol_cnp)
+);
+
+    ano        as (ano_eac + truncate((num_cuota - 1) / 2, 0)),
+    semestre   as (mod(num_cuota - 1, 2) + 1),
+
 -- aqui vamos
 
 create table avl_calculo.cuota_semestral (
