@@ -3297,3 +3297,67 @@ update av30_param_terreno.datos_terreno_predio
  where cast(cod_excepcion as unsigned) < 10
    and length(cod_excepcion) = 2
    and substr(cod_excepcion, 1, 1) <> '0';
+
+-- 22/10/2024:
+
+-- predios omitidos sim 7
+select 'comuna',
+       'cod_comuna',
+       'manzana',
+       'num_predio',
+       'rol_cnp'
+ union all
+select * from (
+select distinct 
+       c.nombre comuna,
+       p.cod_comuna,
+       p.manzana,
+       p.num_predio,
+       p.rol
+  from av30_proceso.proceso s
+  join av30_catastro.predio p on p.id_catastro = s.id_catastro 
+  join av30_general.comuna c on c.codigo = p.cod_comuna 
+  join av30_param_predio.sne sne on sne.id_param = s.id_param_sne and sne.rol = p.rol
+  join av30_catastro.linea l on l.id_catastro = s.id_catastro and l.rol = p.rol and l.tipo_terreno = 1
+  join av30_simulacion.predio_avaluo sp on sp.id_proceso = s.id and sp.rol = p.rol
+  left join av30_param_terreno.datos_terreno_predio dtp on dtp.id_param = s.id_param_datos_terreno_predio and dtp.rol = p.rol
+  left join av30_param_terreno.datos_terreno_linea dtl on dtl.id_param = s.id_param_datos_terreno_linea and dtl.rol = p.rol
+ where s.eac = '18'
+   and s.simulacion = 7
+   and dtp.id_param is null
+   and dtl.id_param is null
+ order by c.nombre, p.rol) t
+  into outfile 'E:/Reavaluo_SNE_2023/REAV_SNE_2025/varios/omitidos.csv' 
+fields terminated by ';' 
+ lines terminated by '\n';
+
+select 'comuna',
+       'cod_comuna',
+       'manzana',
+       'num_predio',
+       'rol_cnp',
+       'area_homogenea'
+ union all
+select * from (
+select distinct 
+       c.nombre comuna,
+       p.cod_comuna,
+       p.manzana,
+       p.num_predio,
+       p.rol,
+       l.cod_ah 
+  from av30_proceso.proceso s
+  join av30_catastro.predio p on p.id_catastro = s.id_catastro 
+  join av30_general.comuna c on c.codigo = p.cod_comuna 
+  join av30_param_predio.sne sne on sne.id_param = s.id_param_sne and sne.rol = p.rol
+  join av30_simulacion.predio_avaluo sp on sp.id_proceso = s.id and sp.rol = p.rol
+  join av30_simulacion.linea l on l.id_proceso = s.id and l.rol = p.rol and l.tipo_terreno = 1
+  left join av30_param_terreno.valor_terreno v on v.id_param = s.id_param_valor_terreno and v.cod_comuna = p.cod_comuna and v.cod_ah = l.cod_ah
+ where s.eac = '18'
+   and s.simulacion = 7
+   and l.cod_ah is not null
+   and v.id_param is null
+ order by c.nombre, p.rol) t
+  into outfile 'E:/Reavaluo_SNE_2023/REAV_SNE_2025/varios/ah_sin_valor.csv' 
+fields terminated by ';' 
+ lines terminated by '\n';
