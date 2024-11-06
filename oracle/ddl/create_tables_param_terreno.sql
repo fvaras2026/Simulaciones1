@@ -32,8 +32,13 @@ create table avl_param_terreno.datos_terreno_predio (
     rol_cnp varchar2(15) not null,
     area_homogenea varchar2(6),
     cod_caso_excepcional varchar2(5),
-    coef_caso_excepcional number(4,2),
+    coef_caso_excepcional__ number(4,2),
     coef_guia_terreno number(4,2),
+    coef_caso_excepcional as (case when to_number(cod_caso_excepcional) = 0 
+                                    and coef_caso_excepcional__ = 0 
+                                   then 1 
+                                   else coef_caso_excepcional__ 
+                              end),
     constraint dtpr_pk primary key (id_param, rol_cnp),
     constraint dtpr_pcmp foreign key (id_param) 
         references avl_param.param_compuesto(id) on delete cascade
@@ -48,8 +53,13 @@ create table avl_param_terreno.datos_terreno_linea (
     linea number(4,0),
     area_homogenea varchar2(6),
     cod_caso_excepcional varchar2(5),
-    coef_caso_excepcional number(4,2),
+    coef_caso_excepcional__ number(4,2),
     coef_guia_terreno number(4,2),
+    coef_caso_excepcional as (case when to_number(cod_caso_excepcional) = 0 
+                                    and coef_caso_excepcional__ = 0 
+                                   then 1 
+                                   else coef_caso_excepcional__ 
+                              end),
     constraint dtli_pk primary key (id_param, rol_cnp, linea),
     constraint dtli_pcmp_fk foreign key (id_param) 
         references avl_param.param_compuesto(id) on delete cascade
