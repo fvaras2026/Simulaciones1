@@ -1,5 +1,3 @@
-use avaluo30;
-
 -- reav_ins_lineas: insert lineas (simulacion reavaluo)
 
 delimiter ;
@@ -8,7 +6,7 @@ drop procedure if exists avaluo30.reav_ins_lineas;
 delimiter //
 create 
 -- definer = jnavarro 
-procedure reav_ins_lineas(
+procedure avaluo30.reav_ins_lineas(
     p_id_proceso int,
     p_cod_comuna varchar(5)
 )
@@ -60,7 +58,10 @@ begin
            end factor_ah,
            case when coalesce(pp.usa_datos_catastro, s.usa_datos_catastro) = 1 
                 then case when l.factor_excepcion = 0 then 1 else l.factor_excepcion end
-                else coalesce(dlt_lin.factor_excepcion, dlt_pre.factor_excepcion)
+                else coalesce(case when convert(dlt_lin.cod_excepcion, decimal(2)) = 0 and dlt_lin.factor_excepcion = 0 
+                                   then 1 else dlt_lin.factor_excepcion end,
+                              case when convert(dlt_pre.cod_excepcion, decimal(2)) = 0 and dlt_pre.factor_excepcion = 0 
+                                   then 1 else dlt_pre.factor_excepcion end)
            end factor_excepcion,
            case when coalesce(pp.usa_datos_catastro, s.usa_datos_catastro) = 1 
                 then l.factor_guia_terreno
