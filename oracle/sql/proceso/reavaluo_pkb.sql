@@ -25,15 +25,20 @@ procedure insert_proceso(
     p_id_proceso out integer
 ) is
    l_id_reavaluo int; 
+   l_id_param_predio_proceso int;
 begin
-    select r.id
-      into l_id_reavaluo
+    select r.id, pa.id
+      into l_id_reavaluo, l_id_param_predio_proceso
       from avl_eac.reavaluo r
+      join avl_param.param_compuesto pa
+            on pa.id_reavaluo = r.id
+           and pa.nombre = 'predio_proceso'
+           and pa.activo = 1
      where r.ano = p_ano
        and r.cod_serie = p_cod_serie;
 
-    insert into avl_proceso.proceso(tipo, id_reavaluo)
-    values('reavaluo', l_id_reavaluo)
+    insert into avl_proceso.proceso(tipo, id_reavaluo, id_param_predio_proceso)
+    values('reavaluo', l_id_reavaluo, l_id_param_predio_proceso)
     returning id into p_id_proceso;
 end insert_proceso;
 
