@@ -58,7 +58,7 @@ create table avl_param.parametros (
     id_param_valor_construccion integer,
     id_param_valor_suelo integer,
     id_param_valor_terreno integer,
-    id_param_predios_confirmados integer,
+    id_param_predio_confirmado integer,
     id_param_predio_sin_sobretasa integer,
     id_param_ubicacion integer,
     id_param_tasa integer,

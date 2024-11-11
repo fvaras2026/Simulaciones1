@@ -184,6 +184,9 @@ begin
             on parm.id = c.id_parametros
       join avl_proceso.predio p
             on p.id_proceso = c.id_proceso
+      left join avl_param.predio_confirmado pc
+            on pc.id_param = parm.id_param_predio_confirmado
+           and pc.rol_cnp = p.rol_cnp
       left join avl_param.factor_avaluo_global fag
             on fag.id_param = parm.id_param_factor_avaluo_global
            and fag.eac_base = p.eac_base
@@ -196,7 +199,10 @@ begin
       left join avl_calculo.avaluo_hijos avh
             on avh.id_calculo = c.id
            and avh.rol_cnp = p.rol_cnp
-     where c.id = p_id_calculo;
+     where c.id = p_id_calculo
+       and (parm.id_param_predio_confirmado is null -- no hay predios confirmados -> todos validos
+            or pc.rol_cnp is not null               -- predio esta confirmado
+           );
 end calcula_avaluo_total;
 
 end calculo_avaluo_pkg;
