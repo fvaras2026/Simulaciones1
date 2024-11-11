@@ -45,6 +45,17 @@ begin
     delete from av30_simulacion_ext.predio_terreno where id_proceso = p_id_proceso;
     commit;
     
+    delete from av30_simulacion_ext.simulacion_resumen where id_proceso = p_id_proceso;
+    commit;
+
+    delete av30_proceso.simulacion_sas
+      from av30_proceso.simulacion_sas
+      join av30_proceso.proceso s
+            on s.eac = simulacion_sas.eac
+           and s.simulacion = simulacion_sas.simulacion
+     where s.id = p_id_proceso;
+    commit;
+
     -- delete from av30_proceso.proceso where id = p_id_proceso;
     update av30_proceso.proceso set eliminado = 1 where id = p_id_proceso;
     commit;
