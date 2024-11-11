@@ -321,7 +321,7 @@ create table avl_calculo.cuota_neta (
         references avl_catastro.predio(rol_cnp)
 );
 
-create table avl_calculo.cuota_adicional_025 (
+create table avl_calculo.cuota_sobretasa_025 (
     id_calculo integer not null,
     rol_cnp varchar2(15) not null,
     monto number(20) not null,
@@ -332,7 +332,7 @@ create table avl_calculo.cuota_adicional_025 (
         references avl_catastro.predio(rol_cnp)
 );
 
-create table avl_calculo.cuota_sobretasa (
+create table avl_calculo.cuota_sobretasa_100 (
     id_calculo integer not null,
     rol_cnp varchar2(15) not null,
     monto number(20) not null,
@@ -351,11 +351,11 @@ create table avl_calculo.cuota_semestral (
     num_cuota number(3) not null,
     beneficio varchar2(2) not null,
     cuota_neta_calc number(20) not null,
-    sobretasa_100_calc number(20),
-    sobretasa_025_calc number(20),
+    sobretasa_100_calc number(20) not null,
+    sobretasa_025_calc number(20) not null,
     cuota_neta number(20) not null,
-    sobretasa_100 number(20),
-    sobretasa_025 number(20),
+    sobretasa_100 number(20) not null,
+    sobretasa_025 number(20) not null,
     constraint csem_pk primary key (id_calculo, rol_cnp, num_cuota),
     constraint csem_calc_pk foreign key (id_calculo)
         references avl_calculo.calculo(id) on delete cascade,
@@ -363,8 +363,14 @@ create table avl_calculo.cuota_semestral (
         references avl_catastro.predio(rol_cnp)
 );
 
-    ano        as (ano_eac + truncate((num_cuota - 1) / 2, 0)),
-    semestre   as (mod(num_cuota - 1, 2) + 1),
+alter table avl_calculo.cuota_semestral add
+    ano as (ano_eac + trunc((num_cuota - 1) / 2, 0));
+alter table avl_calculo.cuota_semestral add
+    semestre as (mod(num_cuota - 1, 2) + 1);
+alter table avl_calculo.cuota_semestral add
+    cuota_total_sin_beneficios as (cuota_neta_calc + sobretasa_100_calc + sobretasa_025_calc);
+alter table avl_calculo.cuota_semestral add
+    cuota_total as (cuota_neta + sobretasa_100 + sobretasa_025);
 
 -- aqui vamos
 
