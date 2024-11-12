@@ -4,11 +4,11 @@ create or replace package avl_calculo.calculo_avaluo_exento_vigente_pkg as
         p_id_calculo integer 
     );
 
-    /*
     procedure calcula_exencion_coeficiente(
         p_id_calculo integer 
     );
 
+    /*
     procedure calcula_exencion_destino(
         p_id_calculo integer 
     );
