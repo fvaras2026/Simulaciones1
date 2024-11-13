@@ -64,12 +64,12 @@ begin
       join avl_param.exencion_predios eps
             on eps.codigo = ep.cod_exencion
            and (eps.exencion_dfl2 = 0 or p.cod_destino = 'H')        -- descarta exenciones dfl2 para predios no habitacionales 
-      left join avl_proceso.exencion_predio ep0
+      left join avl_proceso.exencion_predio ep0                      -- para determinar que se escoge mejor exencion 
             on ep0.id_proceso = c.id_proceso
            and ep0.rol_cnp = a.rol_cnp
            and ep0.rowid <> ep.rowid
            and (ep0.ano_exencion is null or ep0.ano_exencion >= r.ano)
-      left join avl_param.exencion_predios eps0
+      left join avl_param.exencion_predios eps0                      -- para determinar que se escoge mejor exencion 
             on eps0.codigo = ep0.cod_exencion
            and (eps0.exencion_dfl2 = 0 or p.cod_destino = 'H')
            and (eps0.coeficiente > eps.coeficiente 

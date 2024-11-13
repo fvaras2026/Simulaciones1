@@ -32,6 +32,11 @@ begin
             on p.id = c.id_proceso
       join avl_eac.reavaluo r 
             on r.id = p.id_reavaluo
+      -- join con avl_proceso.giro es necesario para tener avaluo_total,
+      -- implica que tiene que existir no solo para predios afectos,
+      -- sino tambien para exentos, dado que un predio exento por caso especial
+      -- podria perder la exencion por vencimiento,
+      -- y por lo tanto debe entrar en el conjunto
       join avl_proceso.giro g 
             on g.id_proceso = c.id_proceso
       join avl_proceso.exencion_predio ep
@@ -233,13 +238,37 @@ begin
     end if;
 end calcula_exencion_destino;
 
-/*
 procedure calcula_exencion_hijos(
     p_id_calculo integer 
 ) is
 begin
+    merge into avl_calculo.giro_vigente_actualizado g
+    using (
+        select c.id id_calculo,
+               p.rol_cnp,
+               sum(e.avaluo_exento) avaluo_exento
+          from avl_calculo.calculo c
+          join avl_proceso.predio p
+                on p.id_proceso = c.id_proceso
+               and p.es_predio_padre = 1
+          join avl_calculo.giro_vigente_actualizado g
+                on g.id_calculo = c.id
+               and g.rol_cnp = p.rol_cnp 
+          join avl_proceso.predio h
+                on h.id_proceso = c.id_proceso
+               and h.es_predio_hijo = 1
+               and h.rol_cnp_padre = p.rol_cnp
+          join avl_calculo.giro_vigente_actualizado e
+                on e.id_calculo = c.id
+               and e.rol_cnp = h.rol_cnp
+         where c.id = p_id_calculo
+         group by c.id, p.rol_cnp) s
+       on (g.id_calculo = s.id_calculo and g.rol_cnp = s.rol_cnp)
+     when matched then 
+          update set g.exencion_hijos = s.avaluo_exento;
 end calcula_exencion_hijos;
 
+/*
 procedure totaliza_avaluo_exento(
     p_id_calculo integer 
 ) is
