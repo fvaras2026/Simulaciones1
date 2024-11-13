@@ -294,7 +294,7 @@ create table avl_calculo.giro_vigente_actualizado (
              when avaluo_exento > 0 and avaluo_exento = exencion_plenos_derechos then 'PLEDE'
              else '_'
         end),
-    cuota_sin_alza_gradual number(20) not null, -- cuota semestral
+    cuota_sin_alza_gradual number(20), -- cuota semestral
     constraint giva_pk primary key (id_calculo, rol_cnp),
     constraint giva_proc_pk foreign key (id_calculo)
         references avl_proceso.proceso(id) on delete cascade

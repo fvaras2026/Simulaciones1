@@ -20,13 +20,11 @@ begin
            id_calculo,
            rol_cnp,
            avaluo_total,
-           avaluo_exento,
-           cuota_sin_alza_gradual) 
+           avaluo_exento) 
     select c.id,
            g.rol_cnp,
            g.avaluo_total,
-           0, -- avaluo exento, por calcular
-           0  -- cuota sin alza gradual, por calcular
+           0  -- avaluo exento, por calcular
       from avl_calculo.calculo c
       join avl_proceso.proceso p 
             on p.id = c.id_proceso
@@ -322,6 +320,127 @@ begin
                                    g.avaluo_total)
      where g.id_calculo = p_id_calculo;
 end totaliza_avaluo_exento;
+
+procedure calcula_cuota_sin_alza_gradual(
+    p_id_calculo integer 
+) is
+    -- l_ipc number;
+begin
+    /*
+    select min(ipc.ipc)
+      into l_ipc
+      from avl_calculo.calculo c
+      join avl_param.parametros parm 
+            on parm.id = c.id_parametros
+      join avl_proceso.proceso pr 
+            on pr.id = c.id_proceso 
+      join avl_eac.reavaluo r 
+            on r.id = pr.id_reavaluo
+      left join avl_general.ipc ipc 
+            on ipc.moneda1 = r.moneda 
+           and ipc.moneda2 = parm.moneda_simulacion
+     where c.id = p_id_calculo;
+
+    update avl_calculo.giro_vigente_actualizado g
+       set g.avaluo_total_reajustado  = coalesce(l_ipc, 1) * g.avaluo_total,
+           g.avaluo_exento_reajustado = coalesce(l_ipc, 1) * g.avaluo_exento
+     where g.id_calculo = p_id_calculo;
+    */
+
+    merge into avl_calculo.giro_vigente_actualizado g
+    using (
+        select c.id id_calculo,
+               p.rol_cnp,
+               round(
+               round( -- por ahora estamos redondeando en cuota semestral y trimestral,
+                      -- por compatibilidad con version mysql
+               sum((case when t.avaluo_hasta is null
+                         -- then g.avaluo_total_reajustado
+                         then g.avaluo_total
+                         -- else least(g.avaluo_total_reajustado, t.avaluo_hasta)
+                         else least(g.avaluo_total, t.avaluo_hasta)
+                    end
+                    -- - greatest(t.avaluo_desde, g.avaluo_exento_reajustado) 
+                    - greatest(t.avaluo_desde, g.avaluo_exento) 
+                   ) 
+                   * t.tasa 
+                   * 0.01) -- tasas son porcentajes
+               -- * 0.25      -- cuota trimestral (por ahora redondeamos en la cuota semestral
+                              --                   y luego nuevamente, en la trimestral,
+                              --                   por compatibilidad con version mysql)
+               * 0.5) -- cuota semestral 
+               * 0.5) -- cuota trimestral
+               * 2 as cuota_semestral
+          from avl_calculo.calculo c
+          join avl_param.parametros parm
+                on parm.id = c.id_parametros
+          join avl_proceso.predio p
+                on p.id_proceso = c.id_proceso
+          join avl_calculo.giro_vigente_actualizado g
+                on g.id_calculo = c.id
+               and g.rol_cnp = p.rol_cnp
+          join avl_param.tasa t 
+                on t.id_param = parm.id_param_tasa
+               and t.cod_destino = p.cod_destino 
+               -- and t.avaluo_desde < g.avaluo_total_reajustado
+               and t.avaluo_desde < g.avaluo_total
+               -- and (t.avaluo_hasta is null or g.avaluo_exento_reajustado < t.avaluo_hasta)
+               and (t.avaluo_hasta is null or g.avaluo_exento < t.avaluo_hasta)
+               and t.tasa > 0
+         where c.id = p_id_calculo
+         group by c.id, p.rol_cnp) s
+       on (g.id_calculo = s.id_calculo and g.rol_cnp = s.rol_cnp)
+     when matched then 
+          update set g.cuota_sin_alza_gradual = s.cuota_semestral;
+
+    -- calculo con tasa default, para predios con destinos sin tasas particularees
+    merge into avl_calculo.giro_vigente_actualizado g
+    using (
+        select c.id id_calculo,
+               p.rol_cnp,
+               round(
+               round( -- por ahora estamos redondeando en cuota semestral y trimestral,
+                      -- por compatibilidad con version mysql
+               sum((case when t.avaluo_hasta is null
+                         -- then g.avaluo_total_reajustado
+                         then g.avaluo_total
+                         -- else least(g.avaluo_total_reajustado, t.avaluo_hasta)
+                         else least(g.avaluo_total, t.avaluo_hasta)
+                    end
+                    -- - greatest(t.avaluo_desde, g.avaluo_exento_reajustado) 
+                    - greatest(t.avaluo_desde, g.avaluo_exento) 
+                   ) 
+                   * t.tasa 
+                   * 0.01) -- tasas son porcentajes
+               -- * 0.25      -- cuota trimestral (por ahora redondeamos en la cuota semestral
+                              --                   y luego nuevamente, en la trimestral,
+                              --                   por compatibilidad con version mysql)
+               * 0.5) -- cuota semestral 
+               * 0.5) -- cuota trimestral
+               * 2 as cuota_semestral
+          from avl_calculo.calculo c
+          join avl_param.parametros parm
+                on parm.id = c.id_parametros
+          join avl_proceso.predio p 
+                on p.id_proceso = c.id_proceso
+          join avl_calculo.giro_vigente_actualizado g
+                on g.id_calculo = c.id
+               and g.rol_cnp = p.rol_cnp
+          join avl_param.tasa t 
+                on t.id_param = parm.id_param_tasa
+               and t.cod_destino = '*'
+               -- and t.avaluo_desde < g.avaluo_total_reajustado
+               and t.avaluo_desde < g.avaluo_total
+               -- and (t.avaluo_hasta is null or g.avaluo_exento_reajustado < t.avaluo_hasta)
+               and (t.avaluo_hasta is null or g.avaluo_exento < t.avaluo_hasta)
+               and t.tasa > 0
+         where c.id = p_id_calculo
+         group by c.id, p.rol_cnp) s
+       on (g.id_calculo = s.id_calculo and g.rol_cnp = s.rol_cnp)
+     when matched then 
+          update set g.cuota_sin_alza_gradual = s.cuota_semestral
+           where g.cuota_sin_alza_gradual is null;
+end calcula_cuota_sin_alza_gradual;
 
 end calculo_avaluo_exento_vigente_pkg;
 /
