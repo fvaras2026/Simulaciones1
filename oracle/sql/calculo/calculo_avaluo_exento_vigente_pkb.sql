@@ -32,7 +32,7 @@ begin
             on p.id = c.id_proceso
       join avl_eac.reavaluo r 
             on r.id = p.id_reavaluo
-      -- join con avl_proceso.giro es necesario para tener avaluo_total,
+      -- ojo: join con avl_proceso.giro es necesario para tener avaluo_total,
       -- implica que tiene que existir no solo para predios afectos,
       -- sino tambien para exentos, dado que un predio exento por caso especial
       -- podria perder la exencion por vencimiento,
@@ -173,6 +173,32 @@ begin
               g.exencion_coeficiente = s.coeficiente * g.avaluo_total;
 end calcula_exencion_coeficiente;
 
+procedure calcula_exencion_comuna(
+    p_id_calculo integer 
+) is
+begin
+    merge into avl_calculo.giro_vigente_actualizado g
+    using (
+        select c.id id_calculo,
+               p.rol_cnp
+          from avl_calculo.calculo c
+          join avl_param.parametros parm
+                on parm.id = c.id_parametros
+          join avl_proceso.predio p
+                on p.id_proceso = c.id_proceso
+          join avl_calculo.giro_vigente_actualizado g
+                on g.id_calculo = c.id
+               and g.rol_cnp = p.rol_cnp 
+          join avl_param.comuna_exenta ce
+                on ce.id_param = parm.id_param_comuna_exenta
+               and ce.cod_comuna = p.cod_comuna_actual
+         where c.id = p_id_calculo
+         group by c.id, p.rol_cnp) s
+       on (g.id_calculo = s.id_calculo and g.rol_cnp = s.rol_cnp)
+     when matched then 
+          update set g.exencion_comuna = g.avaluo_total;
+end calcula_exencion_comuna;
+
 procedure calcula_exencion_destino(
     p_id_calculo integer 
 ) is
@@ -273,6 +299,69 @@ procedure totaliza_avaluo_exento(
     p_id_calculo integer 
 ) is
 begin
+    insert into avl_calculo.avaluo_exento(
+           id_calculo,
+           rol_cnp,
+           avaluo_total,
+           exencion_comuna,
+           exencion_plenos_derechos,
+           exencion_coeficiente,
+           exencion_destino,
+           exencion_hijos,
+           avaluo_exento)
+
+    merge into avl_calculo.giro_vigente_actualizado g
+    using (
+        select c.id,
+               p.rol_cnp,
+               a.avaluo_total,
+               -- exencion comuna
+               case when ce.cod_comuna is null then 0 else a.avaluo_total end,
+               -- exencion plenos derechos
+               case when a.avaluo_total <= parm.monto_exencion_plenos_derechos
+                    then a.avaluo_total
+                    else 0
+               end,
+               ec.avaluo_exento,  -- exencion coeficiente
+               ed.avaluo_exento,  -- exencion destino
+               eh.avaluo_exento,  -- exencion hijos
+               least( -- asegura que el avaluo exento no supere el avaluo,
+                      -- lo que puede ocurrir con el avaluo exento de lineas,
+                      -- debido a diferencias en el redondeo (factor rebaja camino
+                      -- se aplica sobre la suma, en cambio las exenciones de las lineas
+                      -- se aplican sobre cada linea)
+                   greatest(
+                       coalesce(ec.avaluo_exento, 0), -- exencion coeficiente
+                       coalesce(ed.avaluo_exento, 0), -- exencion destino
+                       coalesce(eh.avaluo_exento, 0), -- exencion hijos
+                       -- exencion comuna
+                       case when ce.cod_comuna is null 
+                            then 0 
+                            else a.avaluo_total 
+                       end,
+                       -- exencion plenos derechos
+                       case when a.avaluo_total <= parm.monto_exencion_plenos_derechos
+                            then a.avaluo_total
+                            else 0
+                       end
+                   ),
+                   a.avaluo_total 
+               )
+          from avl_calculo.calculo c
+          join avl_param.parametros parm
+                on parm.id = c.id_parametros
+          join avl_proceso.predio p
+                on p.id_proceso = c.id_proceso
+          join avl_calculo.giro_vigente_actualizado g
+                on g.id_calculo = c.id
+               and g.rol_cnp = p.rol_cnp 
+          left join avl_param.comuna_exenta ce
+                on ce.id_param = parm.id_param_comuna_exenta
+               and ce.cod_comuna = p.cod_comuna_cnp
+         where c.id = p_id_calculo) s
+       on (g.id_calculo = s.id_calculo and g.rol_cnp = s.rol_cnp)
+     when matched then 
+          update set g.exencion_hijos = s.avaluo_exento;
 end totaliza_avaluo_exento;
 */
 

@@ -266,7 +266,7 @@ begin
            and a.rol_cnp = p.rol_cnp
       left join avl_param.comuna_exenta ce
             on ce.id_param = parm.id_param_comuna_exenta
-           and ce.cod_comuna = p.cod_comuna_cnp
+           and ce.cod_comuna = p.cod_comuna_actual
       left join avl_calculo.exencion_coeficiente ec
             on ec.id_calculo = c.id
            and ec.rol_cnp = p.rol_cnp
