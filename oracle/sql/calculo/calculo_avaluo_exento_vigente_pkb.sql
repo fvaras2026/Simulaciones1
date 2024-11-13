@@ -119,8 +119,7 @@ begin
     using (
         select distinct
                c.id id_calculo,
-               a.rol_cnp,
-               a.avaluo_total,
+               p.rol_cnp,
                ep.cod_exencion,
                ep.ano_exencion,
                eps.coeficiente
@@ -134,22 +133,19 @@ begin
           join avl_calculo.giro_vigente_actualizado g
                 on g.id_calculo = c.id
                and g.rol_cnp = p.rol_cnp 
-          join avl_calculo.avaluo_total a
-                on a.id_calculo = c.id
-               and a.rol_cnp = p.rol_cnp
           join avl_proceso.exencion_predio ep
                 on ep.id_proceso = c.id_proceso
-               and ep.rol_cnp = a.rol_cnp
+               and ep.rol_cnp = p.rol_cnp
                and (ep.ano_exencion is null or ep.ano_exencion >= r.ano) -- descarta exenciones vencidas
           join avl_param.exencion_predios eps
                 on eps.codigo = ep.cod_exencion
                and (eps.exencion_dfl2 = 0 or p.cod_destino = 'H')        -- descarta exenciones dfl2 para predios no habitacionales 
-          left join avl_proceso.exencion_predio ep0
+          left join avl_proceso.exencion_predio ep0                      -- para determinar que se escoge mejor exencion 
                 on ep0.id_proceso = c.id_proceso
-               and ep0.rol_cnp = a.rol_cnp
+               and ep0.rol_cnp = p.rol_cnp
                and ep0.rowid <> ep.rowid
                and (ep0.ano_exencion is null or ep0.ano_exencion >= r.ano)
-          left join avl_param.exencion_predios eps0
+          left join avl_param.exencion_predios eps0                      -- para determinar que se escoge mejor exencion 
                 on eps0.codigo = ep0.cod_exencion
                and (eps0.exencion_dfl2 = 0 or p.cod_destino = 'H')
                and (eps0.coeficiente > eps.coeficiente 
@@ -164,26 +160,91 @@ begin
          where c.id = p_id_calculo
            and eps0.codigo is null) s
        on (g.id_calculo = s.id_calculo and g.rol_cnp = s.rol_cnp)
-     when matched then update set 
-          g.cod_exencion = s.cod_exencion,
-          g.ano_exencion = s.ano_exencion,
-          g.coef_exencion = s.coeficiente,
-          g.exencion_coeficiente = s.coeficiente * g.avaluo_total
-     ;
+     when matched then 
+          update set 
+              g.cod_exencion = s.cod_exencion,
+              g.ano_exencion = s.ano_exencion,
+              g.coef_exencion = s.coeficiente,
+              g.exencion_coeficiente = s.coeficiente * g.avaluo_total;
 end calcula_exencion_coeficiente;
 
-/*
 procedure calcula_exencion_destino(
     p_id_calculo integer 
-);
+) is
+begin
+    if avl_calculo.calculo_avaluo_exento_pkg.contempla_monto_exencion(p_id_calculo) = 1 then
+        -- exencion destino correspondiente
+        merge into avl_calculo.giro_vigente_actualizado g
+        using (
+            select c.id id_calculo,
+                   p.rol_cnp,
+                   t.avaluo_hasta monto_exencion
+              from avl_calculo.calculo c
+              join avl_param.parametros parm
+                    on parm.id = c.id_parametros
+              join avl_proceso.predio p
+                    on p.id_proceso = c.id_proceso
+              join avl_calculo.giro_vigente_actualizado g
+                    on g.id_calculo = c.id
+                   and g.rol_cnp = p.rol_cnp 
+              join avl_param.tasa t
+                    on t.id_param = parm.id_param_tasa
+                   and (t.cod_destino = p.cod_destino
+                        -- alternativas adicionales en destino habitacional
+                        or (t.cod_destino = 'H' and 
+                            p.otro like '%H%' and 
+                            g.avaluo_total <= t.avaluo_hasta) 
+                       )
+                   and t.tasa = 0
+                   -- condicion adicional para destino habitacional: tipo no es bien comun ni hijo
+                   and (t.cod_destino <> 'H' or (p.es_bien_comun = 0 and p.es_predio_hijo = 0))
+             where c.id = p_id_calculo) s
+           on (g.id_calculo = s.id_calculo and g.rol_cnp = s.rol_cnp)
+         when matched then 
+              update set g.exencion_destino = least(g.avaluo_total, s.monto_exencion);
 
+        -- exencion para todo destino
+        merge into avl_calculo.giro_vigente_actualizado g
+        using (
+            select c.id id_calculo,
+                   p.rol_cnp,
+                   t.avaluo_hasta monto_exencion
+              from avl_calculo.calculo c
+              join avl_param.parametros parm
+                    on parm.id = c.id_parametros
+              join avl_proceso.predio p
+                    on p.id_proceso = c.id_proceso
+              join avl_calculo.giro_vigente_actualizado g
+                    on g.id_calculo = c.id
+                   and g.rol_cnp = p.rol_cnp 
+              join avl_param.tasa t
+                    on t.id_param = parm.id_param_tasa
+                   and t.cod_destino = '*'
+                   and t.tasa = 0
+              left join avl_calculo.exencion_destino ed
+                    on ed.id_calculo = c.id
+                   and ed.rol_cnp = p.rol_cnp
+             where c.id = p_id_calculo
+               and ed.id_calculo is null) s
+           on (g.id_calculo = s.id_calculo and g.rol_cnp = s.rol_cnp)
+         when matched then 
+              update set g.exencion_destino = least(g.avaluo_total, s.monto_exencion)
+               where g.exencion_destino is null; -- aplica solo si no hay exencion para destino particular
+    end if;
+end calcula_exencion_destino;
+
+/*
 procedure calcula_exencion_hijos(
     p_id_calculo integer 
-);
+) is
+begin
+end calcula_exencion_hijos;
 
 procedure totaliza_avaluo_exento(
     p_id_calculo integer 
-);
+) is
+begin
+end totaliza_avaluo_exento;
 */
 
 end calculo_avaluo_exento_vigente_pkg;

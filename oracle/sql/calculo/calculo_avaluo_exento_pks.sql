@@ -26,6 +26,10 @@ create or replace package avl_calculo.calculo_avaluo_exento_pkg as
         p_id_calculo integer 
     );
 
+    function contempla_monto_exencion(
+        p_id_calculo integer 
+    ) return integer;
+
     procedure totaliza_avaluo_exento(
         p_id_calculo integer 
     );

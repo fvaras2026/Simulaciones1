@@ -101,10 +101,7 @@ begin
                p.rol_cnp,
                t.cod_destino,
                a.avaluo_total,
-               case when t.avaluo_hasta is null 
-                    then a.avaluo_total 
-                    else least(a.avaluo_total, t.avaluo_hasta) 
-               end
+               least(a.avaluo_total, t.avaluo_hasta) 
           from avl_calculo.calculo c
           join avl_param.parametros parm
                 on parm.id = c.id_parametros
@@ -137,10 +134,7 @@ begin
                p.rol_cnp,
                t.cod_destino,
                a.avaluo_total,
-               case when t.avaluo_hasta is null 
-                    then a.avaluo_total 
-                    else least(a.avaluo_total, t.avaluo_hasta) 
-               end
+               least(a.avaluo_total, t.avaluo_hasta) 
           from avl_calculo.calculo c
           join avl_param.parametros parm
                 on parm.id = c.id_parametros
