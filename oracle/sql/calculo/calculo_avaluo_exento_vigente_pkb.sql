@@ -294,6 +294,20 @@ begin
           update set g.exencion_hijos = s.avaluo_exento;
 end calcula_exencion_hijos;
 
+procedure calcula_exencion_plenos_derechos(
+    p_id_calculo integer 
+) is
+begin
+    update avl_calculo.giro_vigente_actualizado g
+       set g.exencion_plenos_derechos = g.avaluo_total
+     where g.id_calculo = p_id_calculo 
+       and exists(select 1
+                    from avl_calculo.calculo c
+                    join avl_param.parametros parm
+                          on parm.id = c.id_parametros
+                   where g.avaluo_total <= parm.monto_exencion_plenos_derechos);
+end calcula_exencion_plenos_derechos;
+
 /*
 procedure totaliza_avaluo_exento(
     p_id_calculo integer 
