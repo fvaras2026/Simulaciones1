@@ -12,6 +12,9 @@ drop table if exists avl_proceso.tipo_serie cascade;
 
 -- create tables
 
+-- las tablas de avl_proceso registran montos en la moneda del EAC
+-- (no la del reavaluo, que puede corresponder a un ano posterior)
+
 create sequence avl_proceso.seq_proceso;
 
 create table avl_proceso.proceso (
@@ -139,10 +142,10 @@ create table avl_proceso.exencion_predio (
     rol_cnp varchar2(15) not null, 
     cod_exencion varchar2(5) not null,
     ano_exencion number(4) not null,
-    factor_exencion decimal(10,6) not null,
-    fecha_insercion date default sysdate not null,
-    fecha_creacion date default sysdate not null,
-    fecha_modificacion date,
+    factor_exencion number(10,6) not null,
+    fecha_inicio_estado date default sysdate not null,
+    fecha_insert date default sysdate not null,
+    fecha_update date,
     constraint pprx_pk primary key (id_proceso, rol_cnp, cod_exencion, ano_exencion),
     constraint pprx_pprd_fk foreign key (id_proceso, rol_cnp) 
         references avl_proceso.predio(id_proceso, rol_cnp) on delete cascade
@@ -268,36 +271,6 @@ create table avl_proceso.giro (
 );
 
 grant select on avl_proceso.giro to avl_calculo;
-
-create table avl_proceso.giro_actualizado (
-    id_proceso integer not null,
-    rol_cnp varchar2(15) not null,
-    avaluo_total number(20) not null,
-    exencion_comuna number(20),
-    exencion_destino number(20),
-    exencion_hijos number(20),
-    exencion_plenos_derechos number(20),
-    cod_exencion varchar2(5),
-    ano_exencion number(4),
-    coef_exencion number(10,6),
-    exencion_coeficiente number(20),
-    avaluo_exento number(20) not null,
-    tipo_exencion as (
-        case avaluo_exento
-             when exencion_comuna          then 'COMNA'
-             when exencion_destino         then 'DESTN'
-             when exencion_coeficiente     then 'COEFE'
-             when exencion_hijos           then 'HIJOS'
-             when exencion_plenos_derechos then 'PLEDE'
-             else '_'
-        end),
-    cuota_sin_alza_gradual number(20) not null, -- cuota semestral
-    constraint giac_pk primary key (id_proceso, rol_cnp),
-    constraint giac_proc_pk foreign key (id_proceso)
-        references avl_proceso.proceso(id) on delete cascade
-);
-
-grant select on avl_proceso.giro_actualizado to avl_calculo;
 
 -- AQUI VOY ...
 

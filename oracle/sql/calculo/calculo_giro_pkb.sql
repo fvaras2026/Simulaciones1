@@ -71,8 +71,8 @@ begin
       join avl_proceso.giro g
             on g.id_proceso = c.id_proceso
            and g.rol_cnp = p.rol_cnp
-      left join avl_proceso.giro_actualizado ga
-            on ga.id_proceso = c.id_proceso
+      left join avl_calculo.giro_vigente_actualizado ga
+            on ga.id_calculo = c.id
            and ga.rol_cnp = p.rol_cnp
       left join avl_general.ipc ipc -- IPC desde moneda EAC a moneda giro
             on ipc.moneda1 = eac.moneda
@@ -138,7 +138,7 @@ begin
             on t.id_param = parm.id_param_tasa
            and t.cod_destino = p.cod_destino 
            and t.avaluo_desde < a.avaluo_total
-           and (t.avaluo_hasta is null or t.avaluo_hasta < coalesce(e.avaluo_exento, 0))
+           and (t.avaluo_hasta is null or coalesce(e.avaluo_exento, 0) < t.avaluo_hasta)
            and t.tasa > 0
      where c.id = p_id_calculo
        and a.avaluo_total > coalesce(e.avaluo_exento, 0)
@@ -199,7 +199,7 @@ begin
             on t.id_param = parm.id_param_tasa
            and t.cod_destino = '*'
            and t.avaluo_desde < a.avaluo_total
-           and (t.avaluo_hasta is null or t.avaluo_hasta < coalesce(e.avaluo_exento, 0))
+           and (t.avaluo_hasta is null or coalesce(e.avaluo_exento, 0) < t.avaluo_hasta)
            and t.tasa > 0
       left join avl_calculo.cuota_sin_alza_gradual sag
             on sag.id_calculo = c.id

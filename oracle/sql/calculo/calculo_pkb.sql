@@ -35,10 +35,14 @@ procedure insert_calculo(
     l_id_parametros integer;
 begin
     if p_es_simulacion = 1 then
-        select coalesce(max(simulacion), 0) + 1
+        select coalesce(max(c.simulacion), 0) + 1
           into l_simulacion
-          from avl_calculo.calculo
-         where id_proceso = p_id_proceso;
+          from avl_proceso.proceso p
+          join avl_proceso.proceso ph -- procesos 'hermanos', dependientes del mismo reavaluo
+                on ph.id_reavaluo = p.id_reavaluo
+          join avl_calculo.calculo c  -- considera calculos del reavaluo (diferentes procesos)
+                on c.id_proceso = ph.id
+         where p.id = p_id_proceso;
     end if;
 
     l_id_parametros := p_id_parametros;

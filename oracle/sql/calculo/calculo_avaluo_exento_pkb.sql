@@ -64,12 +64,12 @@ begin
       join avl_param.exencion_predios eps
             on eps.codigo = ep.cod_exencion
            and (eps.exencion_dfl2 = 0 or p.cod_destino = 'H')        -- descarta exenciones dfl2 para predios no habitacionales 
-      left join avl_proceso.exencion_predio ep0
+      left join avl_proceso.exencion_predio ep0                      -- para determinar que se escoge mejor exencion 
             on ep0.id_proceso = c.id_proceso
            and ep0.rol_cnp = a.rol_cnp
            and ep0.rowid <> ep.rowid
            and (ep0.ano_exencion is null or ep0.ano_exencion >= r.ano)
-      left join avl_param.exencion_predios eps0
+      left join avl_param.exencion_predios eps0                      -- para determinar que se escoge mejor exencion 
             on eps0.codigo = ep0.cod_exencion
            and (eps0.exencion_dfl2 = 0 or p.cod_destino = 'H')
            and (eps0.coeficiente > eps.coeficiente 
@@ -101,10 +101,7 @@ begin
                p.rol_cnp,
                t.cod_destino,
                a.avaluo_total,
-               case when t.avaluo_hasta is null 
-                    then a.avaluo_total 
-                    else least(a.avaluo_total, t.avaluo_hasta) 
-               end
+               least(a.avaluo_total, t.avaluo_hasta) 
           from avl_calculo.calculo c
           join avl_param.parametros parm
                 on parm.id = c.id_parametros
@@ -137,10 +134,7 @@ begin
                p.rol_cnp,
                t.cod_destino,
                a.avaluo_total,
-               case when t.avaluo_hasta is null 
-                    then a.avaluo_total 
-                    else least(a.avaluo_total, t.avaluo_hasta) 
-               end
+               least(a.avaluo_total, t.avaluo_hasta) 
           from avl_calculo.calculo c
           join avl_param.parametros parm
                 on parm.id = c.id_parametros
@@ -272,7 +266,7 @@ begin
            and a.rol_cnp = p.rol_cnp
       left join avl_param.comuna_exenta ce
             on ce.id_param = parm.id_param_comuna_exenta
-           and ce.cod_comuna = p.cod_comuna_cnp
+           and ce.cod_comuna = p.cod_comuna_actual
       left join avl_calculo.exencion_coeficiente ec
             on ec.id_calculo = c.id
            and ec.rol_cnp = p.rol_cnp

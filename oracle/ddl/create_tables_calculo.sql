@@ -273,6 +273,33 @@ create table avl_calculo.avaluo_exento (
         references avl_catastro.predio(rol_cnp)
 );
 
+create table avl_calculo.giro_vigente_actualizado (
+    id_calculo integer not null,
+    rol_cnp varchar2(15) not null,
+    avaluo_total number(20) not null,
+    exencion_comuna number(20),
+    exencion_destino number(20),
+    exencion_hijos number(20),
+    exencion_plenos_derechos number(20),
+    cod_exencion varchar2(5),
+    ano_exencion number(4),
+    coef_exencion number(10,6),
+    exencion_coeficiente number(20),
+    avaluo_exento number(20) not null,
+    tipo_exencion as (
+        case when avaluo_exento > 0 and avaluo_exento = exencion_comuna          then 'COMNA'
+             when avaluo_exento > 0 and avaluo_exento = exencion_destino         then 'DESTN'
+             when avaluo_exento > 0 and avaluo_exento = exencion_coeficiente     then 'COEFE'
+             when avaluo_exento > 0 and avaluo_exento = exencion_hijos           then 'HIJOS'
+             when avaluo_exento > 0 and avaluo_exento = exencion_plenos_derechos then 'PLEDE'
+             else '_'
+        end),
+    cuota_sin_alza_gradual number(20), -- cuota semestral
+    constraint giva_pk primary key (id_calculo, rol_cnp),
+    constraint giva_proc_pk foreign key (id_calculo)
+        references avl_proceso.proceso(id) on delete cascade
+);
+
 -- tablas de giro
 
 create table avl_calculo.cuota_base (
