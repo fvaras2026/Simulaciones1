@@ -1,7 +1,7 @@
 truncate table av30_stage.bien_comun;
 
 -- load data infile 'import/bienes_comunes.csv'
-load data infile 'E:/REAV_SNE_2024/PLANOS_CATASTRO_BBRR/BBRR_BIENES_COMUNES.csv'
+load data infile 'E:/Reavaluo_SNE_2023/REAV_SNE_2025/catastro/BBRR_BIENES_COMUNES.csv'
 into table av30_stage.bien_comun
 character set latin1
 fields terminated by '|' optionally enclosed by '"'
