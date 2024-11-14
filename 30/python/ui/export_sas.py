@@ -15,6 +15,15 @@ def exporta_a_sas(cursor, simulaciones, log=win_main.tkprintln):
     log(f'Archivos para SAS generados en carpeta {reav_config.dir_export_sas}')
 
 def _do_exporta_a_sas(cursor, simulaciones, log=win_main.tkprintln):
+    exportador = crea_exportador_sas(simulaciones, log=log)
+    exporta_sas_simulaciones(   cursor, simulaciones, exportador, log) # archivo de simulaciones
+    exporta_sas_predios(        cursor, simulaciones, exportador, log) # archivo de predios
+    exporta_sas_lineas(         cursor, simulaciones, exportador, log) # archivo de lineas
+    exporta_sas_predios_vig_sim(cursor, simulaciones, exportador, log) # archivo de predios vigente/simulacion
+    exporta_sas_lineas_vig_sim( cursor, simulaciones, exportador, log) # archivo de lineas vigente/simulacion
+
+    '''
+    # version antigua
     # archivo de simulaciones
     _procesa_sql(cursor, 
                  dao_export_sas.SQL_EXPORT_SAS_SIMULACIONES, 
@@ -49,12 +58,38 @@ def _do_exporta_a_sas(cursor, simulaciones, log=win_main.tkprintln):
                  simulaciones, 
                  'lineas_vig_sim.csv',
                  log=log)
+    '''
+
+def crea_exportador_sas(simulaciones, log=win_main.tkprintln):
+    return Exportador(reav_config.dir_export_sas, simulaciones, log=log)
 
 def exporta_sas_simulaciones(cursor, simulaciones, exportador=None, log=win_main.tkprintln):
     if not exportador:
-        exportador = Exportador(reav_config.dir_export_sas, simulaciones, log=log)
-    exportador.exporta_archivo(cursor, dao_export_sas.SQL_EXPORT_SAS_SIMULACIONES, '_simulaciones.csv')
+        exportador = crea_exportador_sas(simulaciones, log=log)
+    exportador.exporta_archivo(cursor, dao_export_sas.SQL_EXPORT_SAS_SIMULACIONES, 'simulaciones.csv')
 
+def exporta_sas_predios(cursor, simulaciones, exportador=None, log=win_main.tkprintln):
+    if not exportador:
+        exportador = crea_exportador_sas(simulaciones, log=log)
+    exportador.exporta_archivo(cursor, dao_export_sas.SQL_EXPORT_SAS_PREDIOS, 'predios.csv')
+
+def exporta_sas_lineas(cursor, simulaciones, exportador=None, log=win_main.tkprintln):
+    if not exportador:
+        exportador = crea_exportador_sas(simulaciones, log=log)
+    exportador.exporta_archivo(cursor, dao_export_sas.SQL_EXPORT_SAS_LINEAS, 'lineas.csv')
+
+def exporta_sas_predios_vig_sim(cursor, simulaciones, exportador=None, log=win_main.tkprintln):
+    if not exportador:
+        exportador = crea_exportador_sas(simulaciones, log=log)
+    exportador.exporta_archivo(cursor, dao_export_sas.SQL_EXPORT_SAS_PREDIOS_VIGENTES_SIMULACION, 'predios_vig_sim.csv')
+
+def exporta_sas_lineas_vig_sim(cursor, simulaciones, exportador=None, log=win_main.tkprintln):
+    if not exportador:
+        exportador = crea_exportador_sas(simulaciones, log=log)
+    exportador.exporta_archivo(cursor, dao_export_sas.SQL_EXPORT_SAS_LINEAS_VIGENTES_SIMULACION, 'lineas_vig_sim.csv')
+
+'''
+# version antigua
 def _procesa_sql(cursor, sql, simulaciones, archivo, log=win_main.tkprintln):
     log(f'Exportando archivo {archivo}...')
 
@@ -85,6 +120,7 @@ def _procesa_sql(cursor, sql, simulaciones, archivo, log=win_main.tkprintln):
 
     # print(sql)
     cursor.execute(sql)
+'''
 
 if __name__ == '__main__':
     from bd.bd_connection import get_connection
@@ -92,4 +128,4 @@ if __name__ == '__main__':
         with connection.cursor() as cursor:
             # _procesa_sql(cursor, dao_export_sas.SQL_EXPORT_SAS_PREDIOS, [1], 'predios.csv', log=print)
             # _do_exporta_a_sas(cursor, [1, 2], log=print)
-            exporta_sas_simulaciones(cursor, [1, 2], log=print)
+            exporta_sas_predios(cursor, 9, log=print)
