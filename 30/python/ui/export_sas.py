@@ -2,6 +2,7 @@ import pathlib
 import string
 
 import busy_cursor
+from exportador import Exportador
 import reav_config
 import win_main
 
@@ -49,6 +50,11 @@ def _do_exporta_a_sas(cursor, simulaciones, log=win_main.tkprintln):
                  'lineas_vig_sim.csv',
                  log=log)
 
+def exporta_sas_simulaciones(cursor, simulaciones, exportador=None, log=win_main.tkprintln):
+    if not exportador:
+        exportador = Exportador(reav_config.dir_export_sas, simulaciones, log=log)
+    exportador.exporta_archivo(cursor, dao_export_sas.SQL_EXPORT_SAS_SIMULACIONES, '_simulaciones.csv')
+
 def _procesa_sql(cursor, sql, simulaciones, archivo, log=win_main.tkprintln):
     log(f'Exportando archivo {archivo}...')
 
@@ -85,4 +91,5 @@ if __name__ == '__main__':
     with get_connection() as connection:
         with connection.cursor() as cursor:
             # _procesa_sql(cursor, dao_export_sas.SQL_EXPORT_SAS_PREDIOS, [1], 'predios.csv', log=print)
-            _do_exporta_a_sas(cursor, [1, 2], log=print)
+            # _do_exporta_a_sas(cursor, [1, 2], log=print)
+            exporta_sas_simulaciones(cursor, [1, 2], log=print)
