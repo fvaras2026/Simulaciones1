@@ -167,3 +167,16 @@ insert into av30_param_predio.sne(id_param, rol)
 select distinct 218, coalesce(rcc.rol_cnp, s.rol)
   from av30_stage.sne s
   left join av30_general.rol_cambio_comuna rcc on rcc.rol_actual = s.rol;
+
+-- 13/11/2024:
+
+-- carga de catastro (asumo por ahora que moneda de giro es 2024/2, por revisar)
+call cat_insert('18', date'2024-11-13', 20242, 20242, 'catastro SNE 13-nov-2024');
+
+insert into av30_proceso.param_compuesto(nombre, fecha_creacion, eac, activo, descripcion)
+values ('sne', current_date(), '18', 0, 'sne para EAC 18, simulacion 11');
+
+insert into av30_param_predio.sne(id_param, rol)
+select distinct 222, coalesce(rcc.rol_cnp, s.rol)
+  from av30_stage.sne s
+  left join av30_general.rol_cambio_comuna rcc on rcc.rol_actual = s.rol;
