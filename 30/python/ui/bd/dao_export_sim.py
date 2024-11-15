@@ -1,7 +1,3 @@
-import os
-import pathlib
-import string
-
 SQL_EXPORT_MAEBCM = r'''
 select 'eac',
        'comuna_cnp',

@@ -1,0 +1,75 @@
+import busy_cursor
+import reav_config
+import win_main
+
+from bd import dao_export_sdti
+from bd import dao_simulacion
+from exportador import Exportador
+
+def exporta_sdti(cursor, simulacion, log=win_main.tkprintln):
+    with busy_cursor.BusyCursor():
+        _do_exporta_sdti(cursor, simulacion, log=log)
+
+def _do_exporta_sdti(cursor, simulacion, log=win_main.tkprintln):
+    log(f'Exportando archivos de simulación {simulacion} en carpeta {reav_config.dir_export_sdti}...')
+
+    # archivos con avaluo y contribuciones
+    exportador = crea_exportador_sdti(simulacion, log=log)
+    exporta_sdti_bienes_comunes(     cursor, simulacion, exportador, log) # archivo de bienes comunes
+    exporta_sdti_cartas_1(           cursor, simulacion, exportador, log) # archivo de cartas (1)
+    exporta_sdti_cartas_2(           cursor, simulacion, exportador, log) # archivo de cartas (2)
+    exporta_sdti_lineas_construccion(cursor, simulacion, exportador, log) # archivo de lineas de construccion
+    exporta_sdti_lineas_suelo(       cursor, simulacion, exportador, log) # archivo de lineas de construccion
+    exporta_sdti_lineas_terreno(     cursor, simulacion, exportador, log) # archivo de lineas de construccion
+    exporta_sdti_padres_hijos(       cursor, simulacion, exportador, log) # archivo de lineas de construccion
+
+    log(f'Archivos de simulación generados en carpeta {reav_config.dir_export_sdti}')
+
+def crea_exportador_sdti(simulacion, log=win_main.tkprintln):
+    return Exportador(reav_config.dir_export_sdti, simulacion, crea_carpeta_simulacion=True, log=log)
+
+def exporta_sdti_bienes_comunes(cursor, simulacion, exportador=None, log=win_main.tkprintln):
+    if not exportador:
+        exportador = crea_exportador_sdti(simulacion, log=log)
+    exportador.exporta_archivo(cursor, dao_export_sdti.SQL_EXPORT_BIENES_COMUNES, 'BRTMPCARBC.txt')
+
+def exporta_sdti_cartas_1(cursor, simulacion, exportador=None, log=win_main.tkprintln):
+    if not exportador:
+        exportador = crea_exportador_sdti(simulacion, log=log)
+    exportador.exporta_archivo(cursor, dao_export_sdti.SQL_EXPORT_CARTAS_1, 'BRTMPCARE1.txt')
+
+def exporta_sdti_cartas_2(cursor, simulacion, exportador=None, log=win_main.tkprintln):
+    if not exportador:
+        exportador = crea_exportador_sdti(simulacion, log=log)
+    exportador.exporta_archivo(cursor, dao_export_sdti.SQL_EXPORT_CARTAS_2, 'BRTMPCARE2.txt')
+
+def exporta_sdti_lineas_construccion(cursor, simulacion, exportador=None, log=win_main.tkprintln):
+    if not exportador:
+        exportador = crea_exportador_sdti(simulacion, log=log)
+    exportador.exporta_archivo(cursor, dao_export_sdti.SQL_EXPORT_LINEAS_CONSTRUCCION, 'BRTMPCARLC.txt')
+
+def exporta_sdti_lineas_suelo(cursor, simulacion, exportador=None, log=win_main.tkprintln):
+    if dao_simulacion.contempla_proceso_suelo(cursor, reav_config.eac, simulacion):
+        if not exportador:
+            exportador = crea_exportador_sdti(simulacion, log=log)
+        exportador.exporta_archivo(cursor, dao_export_sdti.SQL_EXPORT_LINEAS_SUELO, 'BRTMPCARLS.txt')
+
+def exporta_sdti_lineas_terreno(cursor, simulacion, exportador=None, log=win_main.tkprintln):
+    if dao_simulacion.contempla_proceso_terreno(cursor, reav_config.eac, simulacion):
+        if not exportador:
+            exportador = crea_exportador_sdti(simulacion, log=log)
+        exportador.exporta_archivo(cursor, dao_export_sdti.SQL_EXPORT_LINEAS_TERRENO, 'BRTMPCARLT.txt')
+
+def exporta_sdti_padres_hijos(cursor, simulacion, exportador=None, log=win_main.tkprintln):
+    if not exportador:
+        exportador = crea_exportador_sdti(simulacion, log=log)
+    exportador.exporta_archivo(cursor, dao_export_sdti.SQL_EXPORT_PADRES_HIJOS, 'BRTMPCARPH.txt')
+
+
+if __name__ == '__main__':
+    from bd.bd_connection import get_connection
+    import sys
+
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            _do_exporta_sdti(cursor, int(sys.argv[1]), log=print)

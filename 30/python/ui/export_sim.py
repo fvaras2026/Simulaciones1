@@ -2,7 +2,7 @@ import busy_cursor
 import reav_config
 import win_main
 
-from bd import dao_export_simulacion
+from bd import dao_export_sim
 from exportador import Exportador
 
 def exporta_sim(cursor, simulacion, log=win_main.tkprintln):
@@ -32,38 +32,38 @@ def _do_exporta_sim(cursor, simulacion, log=win_main.tkprintln):
     dao_export_simulacion.export_simpreeac(cursor, reav_config, simulacion, log=win_main.tkprintln)
     '''
 
-def crea_exportador_sim(simulaciones, log=win_main.tkprintln):
-    return Exportador(reav_config.dir_export_sim, simulaciones, crea_carpeta_simulacion=True, log=log)
+def crea_exportador_sim(simulacion, log=win_main.tkprintln):
+    return Exportador(reav_config.dir_export_sim, simulacion, crea_carpeta_simulacion=True, log=log)
 
 def exporta_sim_maebcm(cursor, simulaciones, exportador=None, log=win_main.tkprintln):
     if not exportador:
         exportador = crea_exportador_sim(simulaciones, log=log)
-    exportador.exporta_archivo(cursor, dao_export_simulacion.SQL_EXPORT_MAEBCM, 'maebcm.csv')
+    exportador.exporta_archivo(cursor, dao_export_sim.SQL_EXPORT_MAEBCM, 'maebcm.csv')
 
-def exporta_sim_maecontot(cursor, simulaciones, exportador=None, log=win_main.tkprintln):
+def exporta_sim_maecontot(cursor, simulacion, exportador=None, log=win_main.tkprintln):
     if not exportador:
-        exportador = crea_exportador_sim(simulaciones, log=log)
-    exportador.exporta_archivo(cursor, dao_export_simulacion.SQL_EXPORT_MAECONTOT, 'maecontot.csv')
+        exportador = crea_exportador_sim(simulacion, log=log)
+    exportador.exporta_archivo(cursor, dao_export_sim.SQL_EXPORT_MAECONTOT, 'maecontot.csv')
 
-def exporta_sim_maelinpre(cursor, simulaciones, exportador=None, log=win_main.tkprintln):
+def exporta_sim_maelinpre(cursor, simulacion, exportador=None, log=win_main.tkprintln):
     if not exportador:
-        exportador = crea_exportador_sim(simulaciones, log=log)
-    exportador.exporta_archivo(cursor, dao_export_simulacion.SQL_EXPORT_MAELINPRE, 'maelinpre.csv')
+        exportador = crea_exportador_sim(simulacion, log=log)
+    exportador.exporta_archivo(cursor, dao_export_sim.SQL_EXPORT_MAELINPRE, 'maelinpre.csv')
 
-def exporta_sim_maepreeac(cursor, simulaciones, exportador=None, log=win_main.tkprintln):
+def exporta_sim_maepreeac(cursor, simulacion, exportador=None, log=win_main.tkprintln):
     if not exportador:
-        exportador = crea_exportador_sim(simulaciones, log=log)
-    exportador.exporta_archivo(cursor, dao_export_simulacion.SQL_EXPORT_MAEPREEAC, 'maepreeac.csv')
+        exportador = crea_exportador_sim(simulacion, log=log)
+    exportador.exporta_archivo(cursor, dao_export_sim.SQL_EXPORT_MAEPREEAC, 'maepreeac.csv')
 
-def exporta_sim_simlinpre(cursor, simulaciones, exportador=None, log=win_main.tkprintln):
+def exporta_sim_simlinpre(cursor, simulacion, exportador=None, log=win_main.tkprintln):
     if not exportador:
-        exportador = crea_exportador_sim(simulaciones, log=log)
-    exportador.exporta_archivo(cursor, dao_export_simulacion.SQL_EXPORT_SIMLINPRE, 'simlinpre.csv')
+        exportador = crea_exportador_sim(simulacion, log=log)
+    exportador.exporta_archivo(cursor, dao_export_sim.SQL_EXPORT_SIMLINPRE, 'simlinpre.csv')
 
-def exporta_sim_simpreeac(cursor, simulaciones, exportador=None, log=win_main.tkprintln):
+def exporta_sim_simpreeac(cursor, simulacion, exportador=None, log=win_main.tkprintln):
     if not exportador:
-        exportador = crea_exportador_sim(simulaciones, log=log)
-    exportador.exporta_archivo(cursor, dao_export_simulacion.SQL_EXPORT_SIMPREEAC, 'simpreeac.csv')
+        exportador = crea_exportador_sim(simulacion, log=log)
+    exportador.exporta_archivo(cursor, dao_export_sim.SQL_EXPORT_SIMPREEAC, 'simpreeac.csv')
 
 
 if __name__ == '__main__':
