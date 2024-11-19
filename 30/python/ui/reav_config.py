@@ -7,6 +7,9 @@ dir_export_sim='Z:/Reavaluo_SNE_2023/REAV_SNE_2025/sim'
 # directorio donde generar archivos para SAS
 dir_export_sas='Z:/Reavaluo_SNE_2023/REAV_SNE_2025/sas'
 
+# directorio donde generar archivos para la Subdireccion de Tecnologia
+dir_export_sdti='Z:/Reavaluo_SNE_2023/REAV_SNE_2025/sdti'
+
 # directorio con vista desde servidor (BD) (traducir para BD)
 dir_servidor_vista_servidor='E:/Reavaluo_SNE_2023/REAV_SNE_2025'
 

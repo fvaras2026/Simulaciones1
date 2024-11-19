@@ -1,8 +1,4 @@
-import os
-import pathlib
-import string
-
-_SQL_EXPORT_MAEBCM = r'''
+SQL_EXPORT_MAEBCM = r'''
 select 'eac',
        'comuna_cnp',
        'manzana_cnp',
@@ -50,7 +46,7 @@ fields terminated by '|'
  lines terminated by '\n'
 '''
 
-_SQL_EXPORT_MAECONTOT = r'''
+SQL_EXPORT_MAECONTOT = r'''
 select 'comuna_actual',
        'manzana_actual',
        'predio_actual',
@@ -275,7 +271,7 @@ fields terminated by '|'
  lines terminated by '\n'
 '''
 
-_SQL_EXPORT_MAELINPRE = r'''
+SQL_EXPORT_MAELINPRE = r'''
 select 'comuna_cnp',
        'manzana_cnp',
        'predio_cnp',
@@ -374,7 +370,7 @@ fields terminated by '|'
  lines terminated by '\n'
 '''
 
-_SQL_EXPORT_MAEPREEAC = r'''
+SQL_EXPORT_MAEPREEAC = r'''
 select 'comuna_cnp',
        'manzana_cnp',
        'predio_cnp',
@@ -490,7 +486,7 @@ fields terminated by '|'
  lines terminated by '\n'
 '''
 
-_SQL_EXPORT_SIMLINPRE = r'''
+SQL_EXPORT_SIMLINPRE = r'''
 select 'comuna_cnp',
        'manzana_cnp',
        'predio_cnp',
@@ -607,7 +603,7 @@ fields terminated by '|'
  lines terminated by '\n'
 '''
 
-_SQL_EXPORT_SIMPREEAC = r'''
+SQL_EXPORT_SIMPREEAC = r'''
 select 'comuna_cnp',
        'manzana_cnp',
        'predio_cnp',
@@ -743,6 +739,8 @@ fields terminated by '|'
  lines terminated by '\n'
 '''
 
+'''
+# antiguo
 def _procesa_sql(cursor, config, sql, simulacion, archivo, log=print):
     log(f'Exportando archivo {archivo}...')
 
@@ -773,19 +771,20 @@ def _procesa_sql(cursor, config, sql, simulacion, archivo, log=print):
     cursor.execute(sql)
 
 def export_maebcm(cursor, config, simulacion, log=print):
-    _procesa_sql(cursor, config, _SQL_EXPORT_MAEBCM, simulacion, 'maebcm.csv', log)
+    _procesa_sql(cursor, config, SQL_EXPORT_MAEBCM, simulacion, 'maebcm.csv', log)
 
 def export_maecontot(cursor, config, simulacion, log=print):
-    _procesa_sql(cursor, config, _SQL_EXPORT_MAECONTOT, simulacion, 'maecontot.csv', log)
+    _procesa_sql(cursor, config, SQL_EXPORT_MAECONTOT, simulacion, 'maecontot.csv', log)
 
 def export_maelinpre(cursor, config, simulacion, log=print):
-    _procesa_sql(cursor, config, _SQL_EXPORT_MAELINPRE, simulacion, 'maelinpre.csv', log)
+    _procesa_sql(cursor, config, SQL_EXPORT_MAELINPRE, simulacion, 'maelinpre.csv', log)
 
 def export_maepreeac(cursor, config, simulacion, log=print):
-    _procesa_sql(cursor, config, _SQL_EXPORT_MAEPREEAC, simulacion, 'maepreeac.csv', log)
+    _procesa_sql(cursor, config, SQL_EXPORT_MAEPREEAC, simulacion, 'maepreeac.csv', log)
 
 def export_simlinpre(cursor, config, simulacion, log=print):
-    _procesa_sql(cursor, config, _SQL_EXPORT_SIMLINPRE, simulacion, 'simlinpre.csv', log)
+    _procesa_sql(cursor, config, SQL_EXPORT_SIMLINPRE, simulacion, 'simlinpre.csv', log)
 
 def export_simpreeac(cursor, config, simulacion, log=print):
-    _procesa_sql(cursor, config, _SQL_EXPORT_SIMPREEAC, simulacion, 'simpreeac.csv', log)
+    _procesa_sql(cursor, config, SQL_EXPORT_SIMPREEAC, simulacion, 'simpreeac.csv', log)
+'''

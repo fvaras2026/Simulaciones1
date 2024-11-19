@@ -264,7 +264,7 @@ values (
 
 def insert_param_proceso(cursor, **param):
     '''
-            valores = {'nombre':                          p_nombre_param, 
+             valores = {'nombre':                          p_nombre_param, 
                         'eac':                             reav_config.eac,
                         'factor_terreno':                  factor_terreno,
                         'factor_construccion':             factor_construccion,
@@ -276,16 +276,45 @@ def insert_param_proceso(cursor, **param):
                         'moneda_cuota_base_minima':        param_ultima_simulacion['moneda_cuota_base_minima'],
                         'cuota_vigente_minima':            param_ultima_simulacion['cuota_vigente_minima'],
                         'moneda_cuota_vigente_minima':     param_ultima_simulacion['moneda_cuota_vigente_minima'],
-                        }
+                       }
     '''
     cursor.execute(_SQL_INSERT_PARAM_PROCESO, param)
+
+_SQL_SIM_CONTEMPLA_PROCESO_SUELO = r'''
+select ts.procesa_suelo
+  from av30_proceso.proceso s
+  join av30_proceso.eac eac 
+        on eac.eac = s.eac
+  join av30_proceso.tipo_serie ts 
+        on ts.codigo = eac.serie 
+       and ts.detalle = eac.detalle 
+ where s.eac = %(eac)s
+   and s.simulacion =  %(simulacion)s
+'''
+
+def contempla_proceso_suelo(cursor, eac, simulacion):
+    cursor.execute(_SQL_SIM_CONTEMPLA_PROCESO_SUELO, {'eac': eac, 'simulacion': simulacion})
+    return cursor.fetchone()[0] == 1
+
+_SQL_SIM_CONTEMPLA_PROCESO_TERRENO = r'''
+select ts.procesa_terreno
+  from av30_proceso.proceso s
+  join av30_proceso.eac eac 
+        on eac.eac = s.eac
+  join av30_proceso.tipo_serie ts 
+        on ts.codigo = eac.serie 
+       and ts.detalle = eac.detalle 
+ where s.eac = %(eac)s
+   and s.simulacion =  %(simulacion)s
+'''
+
+def contempla_proceso_terreno(cursor, eac, simulacion):
+    cursor.execute(_SQL_SIM_CONTEMPLA_PROCESO_TERRENO, {'eac': eac, 'simulacion': simulacion})
+    return cursor.fetchone()[0] == 1
+
 
 if __name__ == '__main__':
     import bd_connection
     with bd_connection.get_connection() as connection:
         with connection.cursor() as cursor:
-            # for s in get_simulaciones(connection, cursor, '18'):
-            #     print(s)
-            d = get_param_simulacion(cursor, '18')
-            for i in d.items():
-                print(f'{i[0]}: {i[1]}')
+            print(contempla_proceso_terreno(cursor, '18', 9))
