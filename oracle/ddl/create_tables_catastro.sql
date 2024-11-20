@@ -162,9 +162,9 @@ create table avl_catastro.bien_comun (
     fecha_inicio_vigencia date,
     fecha_fin_vigencia date,
     fecha_inicio_estado date,
-    constraint bcmn_pk primary key (rol_cnp_predio, rol_cnp_bien_comun),
-    constraint bcmn_pred_pr_fk foreign key (rol_cnp_predio) references avl_catastro.predio(rol_cnp),
-    constraint bcmn_pred_bc_fk foreign key (rol_cnp_bien_comun) references avl_catastro.predio(rol_cnp)
+    constraint bcmn_pk primary key (rol_cnp_predio, rol_cnp_bien_comun)
+    -- constraint bcmn_pred_pr_fk foreign key (rol_cnp_predio) references avl_catastro.predio(rol_cnp),
+    -- constraint bcmn_pred_bc_fk foreign key (rol_cnp_bien_comun) references avl_catastro.predio(rol_cnp)
 );
 
 create index avl_catastro.idx_bcmn_pred on avl_catastro.bien_comun(rol_cnp_predio);

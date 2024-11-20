@@ -84,11 +84,10 @@ begin
            p.peac_causal_apli_stasa,
            p.peac_cas_ini_ano * 10 + p.peac_cas_ini_sem,
            p.peac_cas_ter_ano * 10 + p.peac_cas_ter_sem
-      from avl_stage.predio p
-      left join avl_stage.predio p0
+      from admin.bbrr_predio_eac p
+      left join admin.bbrr_predio_eac p0
             on p0.rol = p.rol
-           and (p0.peac_eacs_codigo > p.peac_eacs_codigo or 
-                (p0.peac_eacs_codigo = p.peac_eacs_codigo and p0.fecha_registro > p.fecha_registro))
+           and p0.peac_eacs_codigo > p.peac_eacs_codigo
      where p0.rol is null;
 
     -- EAC predios
@@ -111,11 +110,10 @@ begin
                              'YYYY-MM-DD')
            end as fecha_inicio,
            l_hoy     -- TODO: si se trae desde DW, deberia venir con fecha de creacion
-      from avl_stage.predio p
-      left join avl_stage.predio p0
+      from admin.bbrr_predio_eac p
+      left join admin.bbrr_predio_eac p0
             on p0.rol = p.rol
-           and (p0.peac_eacs_codigo > p.peac_eacs_codigo or 
-                (p0.peac_eacs_codigo = p.peac_eacs_codigo and p0.fecha_registro > p.fecha_registro))
+           and p0.peac_eacs_codigo > p.peac_eacs_codigo
      where p0.rol is null;
 
     -- avaluo predios
@@ -207,11 +205,10 @@ begin
            p.peac_causal_apli_stasa,
            p.peac_cas_ini_ano * 10 + p.peac_cas_ini_sem,
            p.peac_cas_ter_ano * 10 + p.peac_cas_ter_sem
-      from avl_stage.predio p
-      left join avl_stage.predio p0
+      from admin.bbrr_predio_eac p
+      left join admin.bbrr_predio_eac p0
             on p0.rol = p.rol
-           and (p0.peac_eacs_codigo > p.peac_eacs_codigo or 
-                (p0.peac_eacs_codigo = p.peac_eacs_codigo and p0.fecha_registro > p.fecha_registro))
+           and p0.peac_eacs_codigo > p.peac_eacs_codigo
      where p0.rol is null;
 
     commit;
@@ -227,7 +224,7 @@ begin
            lpad(p.peac_tiex_codigo1, 3, '0'),
            p.peac_agno_term_exencion1,
            sysdate   -- TODO: si se trae desde DW, deberia venir con fecha de creacion
-      from avl_stage.predio p
+      from admin.bbrr_predio_eac p
      where p.peac_tiex_codigo1 is not null;
 
     commit;
@@ -243,7 +240,7 @@ begin
            lpad(p.peac_tiex_codigo2, 3, '0'),
            p.peac_agno_term_exencion2,
            sysdate   -- TODO: si se trae desde DW, deberia venir con fecha de creacion
-      from avl_stage.predio p
+      from admin.bbrr_predio_eac p
       left join avl_catastro.exencion_predio e
             on e.rol_cnp = p.rol
            and e.cod_exencion = lpad(p.peac_tiex_codigo2, 3, '0')
@@ -318,15 +315,14 @@ begin
            l.lp_coef_guia,
            l.lp_aj_superf
            -- l.lp_coes_codigo,
-      from avl_stage.linea l
+      from admin.bbrr_maestro_lineas l
       join avl_catastro.predio p
             on p.rol_cnp = l.rol
-      left join avl_stage.linea l0
+      left join admin.bbrr_maestro_lineas l0
             on l0.rol = l.rol
            and l0.lp_tipo_linea = l.lp_tipo_linea
            and l0.lp_numero = l.lp_numero
-           and (l0.peac_eacs_codigo > l.peac_eacs_codigo or 
-                (l0.peac_eacs_codigo = l.peac_eacs_codigo and l0.fecha_registro > l.fecha_registro))
+           and l0.peac_eacs_codigo > l.peac_eacs_codigo
      where l0.rol is null;
 
     -- avaluo lineas
@@ -391,15 +387,14 @@ begin
            l.lp_aj_superf,
            -- l.lp_coes_codigo,
            l.lp_avaluo_total
-      from avl_stage.linea l
+      from admin.bbrr_maestro_lineas l
       join avl_catastro.predio p
             on p.rol_cnp = l.rol
-      left join avl_stage.linea l0
+      left join admin.bbrr_maestro_lineas l0
             on l0.rol = l.rol
            and l0.lp_tipo_linea = l.lp_tipo_linea
            and l0.lp_numero = l.lp_numero
-           and (l0.peac_eacs_codigo > l.peac_eacs_codigo or 
-                (l0.peac_eacs_codigo = l.peac_eacs_codigo and l0.fecha_registro > l.fecha_registro))
+           and l0.peac_eacs_codigo > l.peac_eacs_codigo
      where l0.rol is null;
 end import_lineas;
 
@@ -420,10 +415,10 @@ begin
            p.fecha_inicio,
            bc.pb_coef_prorrateo
       from avl_catastro.predio_eac p
-      join avl_stage.bien_comun bc
+      join admin.bbrr_bienes_comunes bc
             on bc.rol = p.rol_cnp
            and bc.peac_eacs_codigo = p.eac_base
-      left join avl_stage.bien_comun bc0
+      left join admin.bbrr_bienes_comunes bc0
             on bc0.rol = bc.rol
            and bc0.rol_bc = bc.rol_bc 
            and (bc0.peac_eacs_codigo > bc.peac_eacs_codigo or 
@@ -451,7 +446,7 @@ begin
            g.adicional_sem,
            g.sobretasa_sem,
            coalesce(g.neta_sem, 0) + coalesce(g.sobretasa_sem, 0) + coalesce(g.adicional_sem, 0)
-      from avl_stage.giro g
+      from admin.bbrr_giro_semestral g
       join avl_catastro.predio p 
             on p.rol_cnp = g.rol;
 end import_giro;
