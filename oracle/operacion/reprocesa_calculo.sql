@@ -1,3 +1,14 @@
+truncate table avl_calculo.cuota_base;
+truncate table avl_calculo.cuota_neta;
+truncate table avl_calculo.cuota_semestral;
+truncate table avl_calculo.cuota_sin_alza_gradual;
+truncate table avl_calculo.cuota_sobretasa_025;
+truncate table avl_calculo.cuota_sobretasa_100;
+truncate table avl_calculo.exencion_coeficiente;
+truncate table avl_calculo.exencion_destino;
+truncate table avl_calculo.exencion_hijos;
+truncate table avl_calculo.giro_vigente_actualizado;
+truncate table avl_calculo.avaluo_exento;
 truncate table avl_calculo.avaluo_total;
 truncate table avl_calculo.avaluo_hijos;
 truncate table avl_calculo.avaluo_bienes_comunes;
