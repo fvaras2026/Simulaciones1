@@ -15,5 +15,5 @@ alter user avl_general            quota 100M on data;
 alter user avl_param              quota 100M on data;
 alter user avl_param_construccion quota 100M on data;
 alter user avl_param_terreno      quota 100M on data;
-alter user avl_proceso            quota 100M on data;
+alter user avl_proceso            quota 1G   on data;
 alter user avl_stage              quota 100M on data;

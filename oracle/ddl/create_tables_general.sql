@@ -46,6 +46,8 @@ create table avl_general.rol_cambio_comuna (
 create index avl_general.idx_rcco_ract on avl_general.rol_cambio_comuna(rol_actual);
 create index avl_general.idx_rcco_rcnp on avl_general.rol_cambio_comuna(cod_comuna_cnp, manzana_cnp, predio_cnp);
 
+grant select on avl_general.rol_cambio_comuna to avl_param;
+
 -- AQUI VOY ...
 
 create table avl_general.cambio_moneda (

@@ -41,6 +41,7 @@ create table avl_proceso.proceso (
 create index avl_proceso.idx_proc_ravl on avl_proceso.proceso(id_reavaluo);
 
 grant references, select on avl_proceso.proceso to avl_calculo;
+grant select on avl_proceso.proceso to avl_param;
 
 create table avl_proceso.historia_proceso (
     id_proceso integer not null,
@@ -136,6 +137,7 @@ create index avl_proceso.idx_pprd_tipc on avl_proceso.predio(tipo, cod_comuna_cn
 create index avl_proceso.idx_pprd_eacb on avl_proceso.predio(eac_base);
 
 grant select on avl_proceso.predio to avl_calculo;
+grant select on avl_proceso.predio to avl_param;
 
 create table avl_proceso.exencion_predio (
     id_proceso integer not null,
@@ -240,8 +242,8 @@ create table avl_proceso.bien_comun (
     constraint pbcm_pk primary key (id_proceso, rol_cnp_predio, rol_cnp_bien_comun),
     constraint pbcm_pred_pr_fk foreign key (id_proceso, rol_cnp_predio) 
         references avl_proceso.predio(id_proceso, rol_cnp) on delete cascade,
-    constraint pbcm_pred_bc_fk foreign key (id_proceso, rol_cnp_bien_comun) 
-        references avl_proceso.predio(id_proceso, rol_cnp),
+    -- constraint pbcm_pred_bc_fk foreign key (id_proceso, rol_cnp_bien_comun) 
+    --     references avl_proceso.predio(id_proceso, rol_cnp),
     constraint pbcm_bcmn_fk foreign key (rol_cnp_predio, rol_cnp_bien_comun) 
         references avl_catastro.bien_comun(rol_cnp_predio, rol_cnp_bien_comun)
 );

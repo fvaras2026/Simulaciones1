@@ -225,6 +225,20 @@ grant select on admin.bbrr_giro_semestral to avl_catastro;
 create index admin.idx_giro_cmn on admin.bbrr_giro_semestral(comuna);
 create index admin.idx_giro_rol on admin.bbrr_giro_semestral(rol);
 
+create table admin.datos_terreno_predio (
+    datos varchar2(31),
+    -- columnas calculadas
+    rol                   as (          substr(datos,  1, 15)),
+    area_homogenea        as (          substr(datos, 16,  6)),
+    coef_guia_terreno     as (to_number(substr(datos, 22,  4)) / 100.0),
+    coef_caso_excepcional as (to_number(substr(datos, 26,  4)) / 100.0),
+    cod_caso_excepcional  as (          substr(datos, 30,  2))
+);
+
+create index admin.idx_dtpr on admin.datos_terreno_predio(rol);
+
+grant select on admin.datos_terreno_predio to avl_param;
+
 -- AQUI VOY ...
 
 create table av30_stage.predio_ext (
@@ -273,6 +287,15 @@ create table av30_stage.predio_ext (
 );
 
 alter table av30_stage.predio_ext add index idx_stgprx_rol(rol);
+
+create table av30_stage.datos_terreno_predio (
+    rol varchar2(15) not null,
+    cod_ah varchar2(6),
+    cod_excepcion varchar2(5),
+    factor_excepcion number(4,2),
+    factor_guia_terreno number(4,2),
+    primary key (rol)
+);
 
 ----
 create table av30_stage.datos_terreno_predio (

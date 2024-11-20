@@ -4,7 +4,7 @@ procedure crea_proceso_reavaluo(
     p_ano integer,
     p_cod_serie varchar2
 ) is
-   l_id_proceso int; 
+    l_id_proceso int; 
 begin
     insert_proceso(p_ano, p_cod_serie, l_id_proceso);
     commit;
@@ -24,8 +24,8 @@ procedure insert_proceso(
     p_cod_serie varchar2,
     p_id_proceso out integer
 ) is
-   l_id_reavaluo int; 
-   l_id_param_predio_proceso int;
+    l_id_reavaluo int; 
+    l_id_param_predio_proceso int;
 begin
     select r.id, pa.id
       into l_id_reavaluo, l_id_param_predio_proceso

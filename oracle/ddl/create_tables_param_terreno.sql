@@ -45,6 +45,7 @@ create table avl_param_terreno.datos_terreno_predio (
 );
 
 grant select on avl_param_terreno.datos_terreno_predio to avl_calculo;
+grant insert on avl_param_terreno.datos_terreno_predio to avl_param;
 
 -- estructura de datos de terreno lineas, detalle
 create table avl_param_terreno.datos_terreno_linea (
