@@ -1,8 +1,29 @@
 create or replace package avl_proceso.reavaluo_pkg as
-    procedure crea_proceso_reavaluo(p_ano integer, p_cod_serie varchar2);
-    procedure insert_bienes_comunes(p_id_proceso integer);
-    procedure insert_lineas(p_id_proceso integer);
-    procedure insert_predios(p_id_proceso integer);
-    procedure insert_proceso(p_ano integer, p_cod_serie varchar2, p_id_proceso out integer);
+
+    procedure crea_proceso_reavaluo(
+        p_ano int, 
+        p_cod_serie varchar2,
+        p_importa_predios int default 0
+    );
+
+    procedure insert_bienes_comunes(
+        p_id_proceso int
+    );
+
+    procedure insert_lineas(
+        p_id_proceso int
+    );
+
+    procedure insert_predios(
+        p_id_proceso int
+    );
+
+    procedure insert_proceso(
+        p_ano int, 
+        p_cod_serie varchar2, 
+        p_importa_predios int,
+        p_id_proceso out int
+    );
+
 end reavaluo_pkg;
 /

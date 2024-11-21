@@ -1,12 +1,13 @@
 create or replace package body avl_proceso.reavaluo_pkg as
 
 procedure crea_proceso_reavaluo(
-    p_ano integer,
-    p_cod_serie varchar2
+    p_ano int,
+    p_cod_serie varchar2,
+    p_importa_predios int default 0
 ) is
     l_id_proceso int; 
 begin
-    insert_proceso(p_ano, p_cod_serie, l_id_proceso);
+    insert_proceso(p_ano, p_cod_serie, p_importa_predios, l_id_proceso);
     commit;
     
     insert_predios(l_id_proceso);
@@ -20,22 +21,31 @@ begin
 end crea_proceso_reavaluo;
 
 procedure insert_proceso(
-    p_ano integer,
+    p_ano int,
     p_cod_serie varchar2,
-    p_id_proceso out integer
+    p_importa_predios int,
+    p_id_proceso out int
 ) is
     l_id_reavaluo int; 
     l_id_param_predio_proceso int;
 begin
-    select r.id, pa.id
-      into l_id_reavaluo, l_id_param_predio_proceso
+    select r.id
+      into l_id_reavaluo
       from avl_eac.reavaluo r
-      join avl_param.param_compuesto pa
-            on pa.id_reavaluo = r.id
-           and pa.nombre = 'predio_proceso'
-           and pa.activo = 1
      where r.ano = p_ano
        and r.cod_serie = p_cod_serie;
+
+    if p_importa_predios = 1 then
+        avl_param.crea_param_pkg.crea_param_predios_proceso(
+            p_id_reavaluo => l_id_reavaluo);
+    end if;
+
+    select pa.id
+      into l_id_param_predio_proceso
+      from avl_param.param_compuesto pa
+     where pa.id_reavaluo = l_id_reavaluo
+       and pa.nombre = 'predio_proceso'
+       and pa.activo = 1;
 
     insert into avl_proceso.proceso(tipo, id_reavaluo, id_param_predio_proceso)
     values('reavaluo', l_id_reavaluo, l_id_param_predio_proceso)
@@ -43,7 +53,7 @@ begin
 end insert_proceso;
 
 procedure insert_predios(
-    p_id_proceso integer
+    p_id_proceso int
 ) is
 begin
     -- insert predios indicados en predio_proceso
@@ -130,7 +140,7 @@ begin
            p.inicio_periodo_sobretasa,
            p.fin_periodo_sobretasa
       from avl_proceso.proceso pr
-      join avl_param.predio_proceso pp 
+      join avl_param.predio pp 
             on pp.id_param = pr.id_param_predio_proceso
       join avl_catastro.predio p
             on p.rol_cnp = pp.rol_cnp
@@ -358,7 +368,7 @@ begin
 end insert_predios;
 
 procedure insert_lineas(
-    p_id_proceso integer
+    p_id_proceso int
 ) is
 begin
     insert into avl_proceso.linea (
@@ -443,7 +453,7 @@ begin
 end insert_lineas;
 
 procedure insert_bienes_comunes(
-    p_id_proceso integer
+    p_id_proceso int
 ) is
 begin
     insert into avl_proceso.bien_comun (

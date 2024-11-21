@@ -1,19 +1,24 @@
 create or replace package body avl_param.crea_param_pkg as
 
 procedure crea_cabecera_param_compuesto(
-    p_id_proceso integer,
     p_nombre varchar2,
-    p_id_ref integer default null,
+    p_id_reavaluo int default null,
+    p_id_proceso int default null,
+    p_id_ref int default null,
     p_descripcion varchar2 default null,
-    p_set_activo integer default 1,
-    p_id_param out integer
+    p_set_activo int default 1,
+    p_id_param out int
 ) is 
     l_id_reavaluo int;
 begin
-    select id_reavaluo
-      into l_id_reavaluo
-      from avl_proceso.proceso 
-     where id = p_id_proceso;
+    if p_id_reavaluo is not null then
+        l_id_reavaluo := p_id_reavaluo;
+    else
+        select id_reavaluo
+          into l_id_reavaluo
+          from avl_proceso.proceso 
+         where id = p_id_proceso;
+    end if;
 
     -- se inserta cabecera de parametros
     insert into avl_param.param_compuesto(
@@ -42,18 +47,20 @@ begin
 end crea_cabecera_param_compuesto;
 
 procedure crea_param_predios(
-    p_id_proceso integer,
     p_nombre varchar2,
-    p_id_ref integer default null,
+    p_id_reavaluo int default null,
+    p_id_proceso int default null,
+    p_id_ref int default null,
     p_descripcion varchar2 default null,
-    p_set_activo integer default 1,
-    p_completa_bc_hijos integer default 1
+    p_set_activo int default 1,
+    p_completa_bc_hijos int default 1
 ) is 
     l_id_param int; 
 begin
     crea_cabecera_param_compuesto(
-        p_id_proceso,
         p_nombre,
+        p_id_reavaluo,
+        p_id_proceso,
         p_id_ref,
         p_descripcion,
         p_set_activo,
@@ -143,30 +150,34 @@ begin
 end crea_param_predios;
 
 procedure crea_param_predios_proceso(
-    p_id_proceso integer,
-    p_id_ref integer default null,
+    p_id_reavaluo int default null,
+    p_id_proceso int default null,
+    p_id_ref int default null,
     p_descripcion varchar2 default null,
-    p_set_activo integer default 1
+    p_set_activo int default 1
 ) is 
 begin
     crea_param_predios(
-        p_id_proceso,
         'predio_proceso',
+        p_id_reavaluo,
+        p_id_proceso,
         p_id_ref,
         p_descripcion,
         p_set_activo);
 end crea_param_predios_proceso;
 
 procedure crea_param_predios_confirmados(
-    p_id_proceso integer,
-    p_id_ref integer default null,
+    p_id_reavaluo int default null,
+    p_id_proceso int default null,
+    p_id_ref int default null,
     p_descripcion varchar2 default null,
-    p_set_activo integer default 1
+    p_set_activo int default 1
 ) is 
 begin
     crea_param_predios(
-        p_id_proceso,
         'predio_confirmado',
+        p_id_reavaluo,
+        p_id_proceso,
         p_id_ref,
         p_descripcion,
         p_set_activo);

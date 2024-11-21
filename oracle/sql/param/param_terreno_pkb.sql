@@ -6,38 +6,16 @@ procedure crea_param_datos_terreno_predio(
     p_descripcion varchar2 default null,
     p_set_activo integer default 1
 ) is 
-    l_id_reavaluo int;
     l_id_param int; 
 begin
-    select id_reavaluo
-      into l_id_reavaluo
-      from avl_proceso.proceso 
-     where id = p_id_proceso;
-
-    -- se inserta cabecera de parametros
-    insert into avl_param.param_compuesto(
-        nombre, 
-        id_reavaluo, 
-        id_ref,
-        activo,
-        descripcion)
-    values(
+    avl_param.crea_param_pkg.crea_cabecera_param_compuesto(
         'datos_terreno_predio', 
-        l_id_reavaluo, 
+        null, -- p_id_reavaluo (se entrega p_id_proceso en lugar de p_id_reavaluo)
+        p_id_proceso,
         p_id_ref,
-        case when p_set_activo = 1 then 1 else 0 end,
-        p_descripcion)
-    returning id into l_id_param;
-
-    -- se desactivan otros parametros si corresponde
-    if p_set_activo = 1 then
-        update avl_param.param_compuesto 
-           set activo = 0
-         where id_reavaluo = l_id_reavaluo 
-           and nombre = 'datos_terreno_predio'
-           and activo = 1
-           and id <> l_id_param;
-    end if;
+        p_descripcion,
+        p_set_activo,
+        l_id_param);
 
     -- se copian datos desde stage
     insert into avl_param_terreno.datos_terreno_predio(
