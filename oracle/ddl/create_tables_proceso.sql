@@ -251,6 +251,7 @@ create table avl_proceso.bien_comun (
 create index avl_proceso.idx_pbcm_pred on avl_proceso.bien_comun(id_proceso, rol_cnp_predio);
 
 grant select on avl_proceso.bien_comun to avl_calculo;
+grant select on avl_proceso.bien_comun to avl_param;
 
 create table avl_proceso.giro (
     id_proceso integer not null,

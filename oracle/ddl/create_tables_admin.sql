@@ -239,6 +239,17 @@ create index admin.idx_dtpr on admin.datos_terreno_predio(rol);
 
 grant select on admin.datos_terreno_predio to avl_param;
 
+create table admin.predio (
+    comuna varchar2(5),
+    manzana varchar2(5),
+    predio varchar2(5),
+    rol as (lpad(comuna, 5, '0') || 
+            lpad(manzana, 5, '0') || 
+            lpad(predio, 5, '0'))
+);
+
+grant select on admin.predio to avl_param;
+
 -- AQUI VOY ...
 
 create table av30_stage.predio_ext (

@@ -88,7 +88,7 @@ create table avl_param.param_compuesto (
 grant references, select on avl_param.param_compuesto to avl_param_construccion;
 grant references, select on avl_param.param_compuesto to avl_proceso;
 
-create table avl_param.predio_proceso (
+create table avl_param.predio (
     id_param integer not null,
     rol_cnp varchar2(15) not null,
     constraint prpr_pk primary key (id_param, rol_cnp),
@@ -96,7 +96,7 @@ create table avl_param.predio_proceso (
         references avl_param.param_compuesto(id) on delete cascade
 );
 
-grant select on avl_param.predio_proceso to avl_proceso;
+grant select on avl_param.predio to avl_proceso;
 
 create table avl_param.bam (
     id_param integer not null,

@@ -75,6 +75,7 @@ create index avl_catastro.idx_pred_tipc on avl_catastro.predio(tipo, cod_comuna_
 create index avl_catastro.idx_pred_eacb on avl_catastro.predio(eac_base);
 
 grant references, select on avl_catastro.predio to avl_calculo;
+grant select on avl_catastro.predio to avl_param;
 grant references, select on avl_catastro.predio to avl_proceso;
 
 create table avl_catastro.linea (
@@ -169,6 +170,7 @@ create table avl_catastro.bien_comun (
 
 create index avl_catastro.idx_bcmn_pred on avl_catastro.bien_comun(rol_cnp_predio);
 
+grant select on avl_catastro.bien_comun to avl_param;
 grant references, select on avl_catastro.bien_comun to avl_proceso;
 
 -- catastro valorizado
