@@ -25,6 +25,7 @@ create table avl_param_terreno.coef_superficie (
 );
 
 grant select on avl_param_terreno.coef_superficie to avl_calculo;
+grant select, insert on avl_param_terreno.coef_superficie to avl_param;
 
 -- estructura de datos de terreno predios, detalle
 create table avl_param_terreno.datos_terreno_predio (

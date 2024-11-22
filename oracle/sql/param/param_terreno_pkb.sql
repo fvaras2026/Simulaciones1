@@ -1,5 +1,43 @@
 create or replace package body avl_param.crea_param_terreno_pkg as
 
+procedure crea_param_coef_superficie(
+    p_id_proceso integer,
+    p_id_ref integer default null,
+    p_descripcion varchar2 default null,
+    p_set_activo integer default 1
+) is 
+    l_id_param int; 
+begin
+    avl_param.crea_param_pkg.crea_cabecera_param_compuesto(
+        'coef_superficie', 
+        null, -- p_id_reavaluo (se entrega p_id_proceso en lugar de p_id_reavaluo)
+        p_id_proceso,
+        p_id_ref,
+        p_descripcion,
+        p_set_activo,
+        l_id_param);
+
+    -- se copian datos desde stage
+    insert into avl_param_terreno.coef_superficie(
+           id_param,
+           cod_comuna,
+           area_homogenea,
+           superficie_desde,
+           superficie_hasta,
+           coeficiente
+           )
+    select l_id_param,
+           lpad(comuna, 5, '0'),
+           area_homogenea,
+           superficie_desde,
+           superficie_hasta,
+           coeficiente
+      from admin.coef_superficie;
+
+    commit;
+
+end crea_param_coef_superficie;
+
 procedure crea_param_datos_terreno_linea(
     p_id_proceso integer,
     p_id_ref integer default null,

@@ -225,6 +225,16 @@ grant select on admin.bbrr_giro_semestral to avl_catastro;
 create index admin.idx_giro_cmn on admin.bbrr_giro_semestral(comuna);
 create index admin.idx_giro_rol on admin.bbrr_giro_semestral(rol);
 
+create table admin.coef_superficie (
+    comuna varchar2(5),
+    area_homogenea varchar2(6),
+    superficie_desde number(9),
+    superficie_hasta number(9),
+    coeficiente number(5,2)
+);
+
+grant select on admin.coef_superficie to avl_param;
+
 create table admin.datos_terreno_predio (
     datos varchar2(31),
     -- columnas calculadas
