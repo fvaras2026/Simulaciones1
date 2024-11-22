@@ -1,3 +1,4 @@
+-- procedimiento utilitario, por eso esta fuera de paquete, ver si se justifica
 create or replace procedure avl_param.copia_parametros(
     p_id_parametros integer,
     p_descripcion varchar2 default null,

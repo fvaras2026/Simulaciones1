@@ -32,6 +32,7 @@ procedure insert_calculo(
     p_es_simulacion integer default 0
 ) is
     l_simulacion integer;
+    l_parametros avl_param.parametros%rowtype;
     l_id_parametros integer;
 begin
     if p_es_simulacion = 1 then
@@ -45,15 +46,13 @@ begin
          where p.id = p_id_proceso;
     end if;
 
-    l_id_parametros := p_id_parametros;
-    if l_id_parametros is null then
-        select pa.id
-          into l_id_parametros
-          from avl_proceso.proceso pr
-          join avl_param.parametros pa
-                on pa.id_reavaluo = pr.id_reavaluo
-               and pa.activo = 1
-         where pr.id = p_id_proceso;
+    if p_id_parametros is null then
+        avl_param.crea_param_pkg.get_parametros_activos(
+            p_id_proceso    => p_id_proceso,
+            p_descripcion   => p_descripcion,
+            p_id_parametros => l_id_parametros);
+    else
+        l_id_parametros := p_id_parametros;
     end if;
 
     insert into avl_calculo.calculo(

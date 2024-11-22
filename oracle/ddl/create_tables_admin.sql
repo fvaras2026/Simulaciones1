@@ -278,6 +278,14 @@ create table admin.predio (
 
 grant select on admin.predio to avl_param;
 
+create table admin.valor_terreno (
+    comuna varchar2(5),
+    area_homogenea varchar2(6),
+    valor number(20,4)
+);
+
+grant select on admin.valor_terreno to avl_param;
+
 -- AQUI VOY ...
 
 create table av30_stage.predio_ext (

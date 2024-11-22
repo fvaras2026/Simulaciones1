@@ -50,7 +50,7 @@ oracle:
 select count(*),
        sum(c.superficie_desde),
        sum(c.superficie_hasta),
-       sum(coeficiente)
+       sum(c.coeficiente)
   from avl_eac.reavaluo r
   join avl_param.param_compuesto pc 
         on pc.id_reavaluo = r.id
@@ -114,6 +114,29 @@ select count(*),
        and pc.activo = 1
   join avl_param_terreno.datos_terreno_predio d
         on d.id_param = pc.id
+ where r.cod_serie = 'SNE'
+   and r.ano = 2025;
+
+** verificacion de valor_terreno:
+
+mysql:
+select count(*),
+       sum(d.valor)
+  from av30_proceso.proceso s
+  join av30_param_terreno.valor_terreno d on d.id_param = s.id_param_valor_terreno
+ where s.eac = '18'
+   and s.simulacion = 12;
+
+oracle:
+select count(*),
+       sum(c.valor)
+  from avl_eac.reavaluo r
+  join avl_param.param_compuesto pc 
+        on pc.id_reavaluo = r.id
+       and pc.nombre = 'valor_terreno'
+       and pc.activo = 1
+  join avl_param_terreno.valor_terreno c
+        on c.id_param = pc.id
  where r.cod_serie = 'SNE'
    and r.ano = 2025;
 */

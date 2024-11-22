@@ -189,5 +189,87 @@ begin
         p_set_activo);
 end crea_param_predios_confirmados;
 
+procedure get_parametros_activos(
+    p_id_proceso int,
+    p_id_parametros out int,
+    p_descripcion varchar2 default null
+) is 
+    l_parametros avl_param.parametros%rowtype;
+begin
+    select parm.id
+      into p_id_parametros
+      from avl_proceso.proceso pr
+      join avl_param.parametros parm
+            on parm.id_reavaluo = pr.id_reavaluo
+           and parm.activo = 1
+      join avl_param.param_compuesto cs
+            on cs.id = parm.id_param_coef_superficie
+           and cs.activo = 1
+      join avl_param.param_compuesto dtl
+            on dtl.id = parm.id_param_datos_terreno_linea
+           and dtl.activo = 1
+      join avl_param.param_compuesto dtp
+            on dtp.id = parm.id_param_datos_terreno_predio
+           and dtp.activo = 1
+      join avl_param.param_compuesto vt
+            on vt.id = parm.id_param_valor_terreno
+           and vt.activo = 1
+     where pr.id = p_id_proceso;
+
+exception when no_data_found then
+    -- obtenemos parametros activos 
+    select parm.*
+      into l_parametros
+      from avl_proceso.proceso pr
+      join avl_param.parametros parm
+            on parm.id_reavaluo = pr.id_reavaluo
+           and parm.activo = 1
+     where pr.id = p_id_proceso;
+
+    -- desactivamos parametros actuales
+    update avl_param.parametros
+       set activo = 0
+     where id = l_parametros.id;
+
+    -- se copia el conjunto de parametros
+    if p_descripcion is not null then
+        l_parametros.descripcion := p_descripcion;
+    end if;
+
+    select avl_param.seq_param_compuesto.nextval,
+           cs.id,
+           dtl.id,
+           dtp.id,
+           vt.id
+      into l_parametros.id,
+           l_parametros.id_param_coef_superficie,
+           l_parametros.id_param_datos_terreno_linea,
+           l_parametros.id_param_datos_terreno_predio,
+           l_parametros.id_param_valor_terreno
+      from avl_proceso.proceso pr 
+      join avl_param.param_compuesto cs
+            on cs.id_reavaluo = pr.id_reavaluo
+           and cs.nombre = 'coef_superficie'
+           and cs.activo = 1
+      join avl_param.param_compuesto dtl
+            on dtl.id_reavaluo = pr.id_reavaluo
+           and dtl.nombre = 'datos_terreno_linea'
+           and dtl.activo = 1
+      join avl_param.param_compuesto dtp
+            on dtp.id_reavaluo = pr.id_reavaluo
+           and dtp.nombre = 'datos_terreno_predio'
+           and dtp.activo = 1
+      join avl_param.param_compuesto vt
+            on vt.id_reavaluo = pr.id_reavaluo
+           and vt.nombre = 'valor_terreno'
+           and vt.activo = 1
+     where pr.id = p_id_proceso;
+
+    insert into avl_param.parametros
+    values l_parametros;
+     
+    p_id_parametros := l_parametros.id;
+end get_parametros_activos;
+
 end crea_param_pkg;
 /

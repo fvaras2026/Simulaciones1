@@ -28,7 +28,14 @@ create or replace package avl_param.crea_param_pkg as
         p_set_activo int default 1
     );
 
+    procedure get_parametros_activos(
+        p_id_proceso int,
+        p_id_parametros out int,
+        p_descripcion varchar2 default null
+    );
+
 end crea_param_pkg;
 /
 
+grant execute on avl_param.crea_param_pkg to avl_calculo;
 grant execute on avl_param.crea_param_pkg to avl_proceso;
