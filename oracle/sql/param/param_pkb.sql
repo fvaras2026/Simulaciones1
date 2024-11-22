@@ -5,6 +5,8 @@ procedure crea_cabecera_param_compuesto(
     p_id_reavaluo int default null,
     p_id_proceso int default null,
     p_id_ref int default null,
+    p_tipo_moneda_montos varchar2 default null,
+    p_moneda_montos int default null,
     p_descripcion varchar2 default null,
     p_set_activo int default 1,
     p_id_param out int
@@ -25,12 +27,16 @@ begin
         nombre, 
         id_reavaluo, 
         id_ref,
+        tipo_moneda_montos,
+        moneda_montos,
         activo,
         descripcion)
     values(
         p_nombre,
         l_id_reavaluo, 
         p_id_ref,
+        p_tipo_moneda_montos,
+        p_moneda_montos,
         case when p_set_activo = 1 then 1 else 0 end,
         p_descripcion)
     returning id into p_id_param;
@@ -58,13 +64,13 @@ procedure crea_param_predios(
     l_id_param int; 
 begin
     crea_cabecera_param_compuesto(
-        p_nombre,
-        p_id_reavaluo,
-        p_id_proceso,
-        p_id_ref,
-        p_descripcion,
-        p_set_activo,
-        l_id_param);
+        p_nombre      => p_nombre,
+        p_id_reavaluo => p_id_reavaluo,
+        p_id_proceso  => p_id_proceso,
+        p_id_ref      => p_id_ref,
+        p_descripcion => p_descripcion,
+        p_set_activo  => p_set_activo,
+        p_id_param    => l_id_param);
 
     -- se copian datos desde stage
     insert into avl_param.predio(

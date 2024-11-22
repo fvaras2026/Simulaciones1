@@ -1,24 +1,33 @@
 create or replace package avl_param.crea_param_terreno_pkg as
 
     procedure crea_param_coef_superficie(
-        p_id_proceso integer,
-        p_id_ref integer default null,
+        p_id_proceso int,
+        p_id_ref int default null,
         p_descripcion varchar2 default null,
-        p_set_activo integer default 1
+        p_set_activo int default 1
     );
 
     procedure crea_param_datos_terreno_linea(
-        p_id_proceso integer,
-        p_id_ref integer default null,
+        p_id_proceso int,
+        p_id_ref int default null,
         p_descripcion varchar2 default null,
-        p_set_activo integer default 1
+        p_set_activo int default 1
     );
 
     procedure crea_param_datos_terreno_predio(
-        p_id_proceso integer,
-        p_id_ref integer default null,
+        p_id_proceso int,
+        p_id_ref int default null,
         p_descripcion varchar2 default null,
-        p_set_activo integer default 1
+        p_set_activo int default 1
+    );
+
+    procedure crea_param_valor_terreno(
+        p_id_proceso int,
+        p_tipo_moneda_montos varchar2,
+        p_moneda_montos int,
+        p_id_ref int default null,
+        p_descripcion varchar2 default null,
+        p_set_activo int default 1
     );
 
 end crea_param_terreno_pkg;

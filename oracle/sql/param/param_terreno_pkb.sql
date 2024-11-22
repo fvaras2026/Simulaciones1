@@ -1,21 +1,20 @@
 create or replace package body avl_param.crea_param_terreno_pkg as
 
 procedure crea_param_coef_superficie(
-    p_id_proceso integer,
-    p_id_ref integer default null,
+    p_id_proceso int,
+    p_id_ref int default null,
     p_descripcion varchar2 default null,
-    p_set_activo integer default 1
+    p_set_activo int default 1
 ) is 
     l_id_param int; 
 begin
     avl_param.crea_param_pkg.crea_cabecera_param_compuesto(
-        'coef_superficie', 
-        null, -- p_id_reavaluo (se entrega p_id_proceso en lugar de p_id_reavaluo)
-        p_id_proceso,
-        p_id_ref,
-        p_descripcion,
-        p_set_activo,
-        l_id_param);
+        p_nombre      => 'coef_superficie', 
+        p_id_proceso  => p_id_proceso,
+        p_id_ref      => p_id_ref,
+        p_descripcion => p_descripcion,
+        p_set_activo  => p_set_activo,
+        p_id_param    => l_id_param);
 
     -- se copian datos desde stage
     insert into avl_param_terreno.coef_superficie(
@@ -39,21 +38,20 @@ begin
 end crea_param_coef_superficie;
 
 procedure crea_param_datos_terreno_linea(
-    p_id_proceso integer,
-    p_id_ref integer default null,
+    p_id_proceso int,
+    p_id_ref int default null,
     p_descripcion varchar2 default null,
-    p_set_activo integer default 1
+    p_set_activo int default 1
 ) is 
     l_id_param int; 
 begin
     avl_param.crea_param_pkg.crea_cabecera_param_compuesto(
-        'datos_terreno_linea', 
-        null, -- p_id_reavaluo (se entrega p_id_proceso en lugar de p_id_reavaluo)
-        p_id_proceso,
-        p_id_ref,
-        p_descripcion,
-        p_set_activo,
-        l_id_param);
+        p_nombre      => 'datos_terreno_linea', 
+        p_id_proceso  => p_id_proceso,
+        p_id_ref      => p_id_ref,
+        p_descripcion => p_descripcion,
+        p_set_activo  => p_set_activo,
+        p_id_param    => l_id_param);
 
     -- se copian datos desde stage
     insert into avl_param_terreno.datos_terreno_linea(
@@ -84,21 +82,20 @@ begin
 end crea_param_datos_terreno_linea;
 
 procedure crea_param_datos_terreno_predio(
-    p_id_proceso integer,
-    p_id_ref integer default null,
+    p_id_proceso int,
+    p_id_ref int default null,
     p_descripcion varchar2 default null,
-    p_set_activo integer default 1
+    p_set_activo int default 1
 ) is 
     l_id_param int; 
 begin
     avl_param.crea_param_pkg.crea_cabecera_param_compuesto(
-        'datos_terreno_predio', 
-        null, -- p_id_reavaluo (se entrega p_id_proceso en lugar de p_id_reavaluo)
-        p_id_proceso,
-        p_id_ref,
-        p_descripcion,
-        p_set_activo,
-        l_id_param);
+        p_nombre      => 'datos_terreno_predio', 
+        p_id_proceso  => p_id_proceso,
+        p_id_ref      => p_id_ref,
+        p_descripcion => p_descripcion,
+        p_set_activo  => p_set_activo,
+        p_id_param    => l_id_param);
 
     -- se copian datos desde stage
     insert into avl_param_terreno.datos_terreno_predio(
@@ -125,6 +122,43 @@ begin
     commit;
 
 end crea_param_datos_terreno_predio;
+
+procedure crea_param_valor_terreno(
+    p_id_proceso int,
+    p_tipo_moneda_montos varchar2,
+    p_moneda_montos int,
+    p_id_ref int default null,
+    p_descripcion varchar2 default null,
+    p_set_activo int default 1
+) is 
+    l_id_param int; 
+begin
+    avl_param.crea_param_pkg.crea_cabecera_param_compuesto(
+        p_nombre             => 'valor_terreno', 
+        p_id_proceso         => p_id_proceso,
+        p_id_ref             => p_id_ref,
+        p_tipo_moneda_montos => p_tipo_moneda_montos,
+        p_moneda_montos      => p_moneda_montos,
+        p_descripcion        => p_descripcion,
+        p_set_activo         => p_set_activo,
+        p_id_param           => l_id_param);
+
+    -- se copian datos desde stage
+    insert into avl_param_terreno.valor_terreno(
+           id_param,
+           cod_comuna,
+           area_homogenea,
+           valor
+           )
+    select l_id_param,
+           lpad(comuna, 5, '0'),
+           area_homogenea,
+           valor
+      from admin.valor_terreno;
+
+    commit;
+
+end crea_param_valor_terreno;
 
 end crea_param_terreno_pkg;
 /

@@ -5,6 +5,8 @@ create or replace package avl_param.crea_param_pkg as
         p_id_reavaluo int default null,
         p_id_proceso int default null,
         p_id_ref int default null,
+        p_tipo_moneda_montos varchar2 default null,
+        p_moneda_montos int default null,
         p_descripcion varchar2 default null,
         p_set_activo int default 1,
         p_id_param out int

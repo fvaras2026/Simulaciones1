@@ -83,3 +83,4 @@ create table avl_param_terreno.valor_terreno (
 create index avl_param_terreno.idx_vate_pcmp on avl_param_terreno.valor_terreno(id_param);
 
 grant select on avl_param_terreno.valor_terreno to avl_calculo;
+grant select, insert on avl_param_terreno.valor_terreno to avl_param;
