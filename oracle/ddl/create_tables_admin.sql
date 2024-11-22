@@ -239,6 +239,24 @@ create index admin.idx_dtpr on admin.datos_terreno_predio(rol);
 
 grant select on admin.datos_terreno_predio to avl_param;
 
+create table admin.datos_terreno_linea (
+    comuna varchar2(15),
+    manzana varchar2(15),
+    predio varchar2(15),
+    linea number(4),
+    area_homogenea varchar2(6),
+    cod_caso_excepcional varchar2(5),
+    coef_caso_excepcional number(4,2),
+    coef_guia_terreno number(4,2),
+    rol as (lpad(comuna, 5, '0') || 
+            lpad(manzana, 5, '0') || 
+            lpad(predio, 5, '0'))
+);
+
+create index admin.idx_dtln on admin.datos_terreno_linea(rol);
+
+grant select on admin.datos_terreno_linea to avl_param;
+
 create table admin.predio (
     comuna varchar2(5),
     manzana varchar2(5),

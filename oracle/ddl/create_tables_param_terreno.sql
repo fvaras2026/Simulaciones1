@@ -67,6 +67,7 @@ create table avl_param_terreno.datos_terreno_linea (
 );
 
 grant select on avl_param_terreno.datos_terreno_linea to avl_calculo;
+grant select, insert on avl_param_terreno.datos_terreno_linea to avl_param;
 
 create table avl_param_terreno.valor_terreno (
     id_param integer default -1 not null,
