@@ -71,7 +71,7 @@ grant references, select on avl_param.parametros to avl_calculo;
 create sequence avl_param.seq_param_compuesto;
 
 create table avl_param.param_compuesto (
-    id integer default avl_param.seq_parametros.nextval not null,
+    id integer default avl_param.seq_param_compuesto.nextval not null,
     nombre varchar2(50) not null,
     fecha_creacion date default sysdate not null,
     id_reavaluo integer not null,
@@ -85,6 +85,7 @@ create table avl_param.param_compuesto (
     constraint fk_pcmp_pcmp foreign key (id_ref) references avl_param.param_compuesto(id)
 );
 
+grant select on avl_param.param_compuesto to avl_calculo;
 grant references, select on avl_param.param_compuesto to avl_param_construccion;
 grant references, select on avl_param.param_compuesto to avl_proceso;
 
