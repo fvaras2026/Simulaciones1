@@ -68,7 +68,7 @@ select count(*),
        sum(d.factor_excepcion),
        sum(d.factor_guia_terreno)
   from av30_proceso.proceso s
-  join av30_param_terreno.datos_terreno_linea d on d.id_param = s.id_param_datos_linea
+  join av30_param_terreno.datos_terreno_linea d on d.id_param = s.id_param_datos_terreno_linea
   join av30_param_predio.sne sne on sne.id_param = s.id_param_sne and sne.rol = d.rol
   left join avaluo30.predio_omitido po on po.rol = d.rol
  where s.eac = '18'

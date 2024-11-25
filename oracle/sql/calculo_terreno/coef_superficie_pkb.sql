@@ -68,7 +68,7 @@ begin
                    and dtl.linea = l.linea
               join avl_param_terreno.coef_superficie f
                     on f.id_param = parm.id_param_coef_superficie
-                   and f.cod_comuna = p.cod_comuna_cnp
+                   and f.cod_comuna = p.cod_comuna_actual
                    and f.area_homogenea = coalesce(dtl.area_homogenea, 
                                                    dtp.area_homogenea,
                                                    l.area_homogenea)

@@ -41,6 +41,6 @@ select l.tipo_linea,
  where c.id = 81
  group by 
        l.tipo_linea,
-       l.cod_coeficiente,
+       l.cod_coeficiente
  order by 1, 2;
 */
