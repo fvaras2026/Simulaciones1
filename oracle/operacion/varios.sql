@@ -27,3 +27,14 @@ using avl_general.rol_cambio_comuna rcc
   set p.cod_comuna_actual = substr(rcc.rol_actual, 1, 5),
       p.manzana_actual = substr(rcc.rol_actual, 6, 5),
       p.predio_actual = substr(rcc.rol_actual, 11, 5);
+
+-- actualizacion proceso.superficie_hijos,
+-- luego de haber registrado la informacion en catastro
+merge into avl_proceso.predio p
+using avl_catastro.predio pc
+   on (p.rol_cnp = pc.rol_cnp)
+ when matched then update
+  set p.superficie_hijos = pc.superficie_hijos,
+      p.superficie_agregada = pc.superficie_agregada
+where pc.superficie_hijos > 0
+  and p.superficie_hijos is null; 

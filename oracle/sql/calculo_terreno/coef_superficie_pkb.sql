@@ -70,8 +70,7 @@ begin
                     on f.id_param = parm.id_param_coef_superficie
                    and f.cod_comuna = p.cod_comuna_actual
                    and f.area_homogenea = coalesce(dtl.area_homogenea, 
-                                                   dtp.area_homogenea,
-                                                   l.area_homogenea)
+                                                   dtp.area_homogenea)
                    and f.superficie_desde <= p.superficie_agregada
              where c.id = p_id_calculo
              group by l.rol_cnp, 
