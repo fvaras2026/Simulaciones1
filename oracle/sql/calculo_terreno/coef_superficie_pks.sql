@@ -41,6 +41,22 @@ select count(*),
    and po.rol is null;
 
 oracle:
+select count(*),
+       sum(l.coef_altura) altura,
+       sum(l.coef_area_homogenea) ah,
+       sum(l.coef_corrector_terreno) corrector_terreno,
+       sum(l.coef_caso_excepcional) caso_excepcional,
+       sum(l.coef_frente_fondo) ff,
+       sum(l.coef_guia_terreno) guia_terreno,
+       sum(l.coef_superficie) coef_superficie
+  from avl_calculo.calculo c
+  join avl_proceso.predio p
+        on p.id_proceso = c.id_proceso
+  join avl_calculo.linea_terreno l
+        on l.id_calculo = c.id
+       and l.rol_cnp = p.rol_cnp
+ where c.id = 109
+ order by 1;
 
 ** verificacion de coeficientes por comuna:
 

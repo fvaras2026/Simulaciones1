@@ -61,7 +61,7 @@ begin
       left join avl_param_terreno.coef_altura cal -- coef altura configurado a nivel de area homogenea
             on cal.id_param = parm.id_param_coef_altura
            and cal.cod_comuna = p.cod_comuna_actual -- TODO: confirmar uso comuna actual y no cnp
-           and cal.area_homogenea = l.area_homogenea
+           and cal.area_homogenea = coalesce(dtl.area_homogenea, dtp.area_homogenea)
            and cal.piso_desde <= coalesce(p.piso_maximo, 0) 
            and (cal.piso_hasta is null or coalesce(p.piso_maximo, 0) <= cal.piso_hasta)
       left join avl_calculo.coeficiente_linea cff
