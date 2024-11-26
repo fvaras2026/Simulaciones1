@@ -226,10 +226,13 @@ select count(*),
        sum(a.avaluo_construccion_no_patronal)
   from av30_proceso.proceso s
   join av30_catastro.predio p on p.id_catastro = s.id_catastro
-  join comunas c on c.cod_comuna = p.cod_comuna
+  join av30_param_predio.sne sne on sne.id_param = s.id_param_sne and sne.rol = p.rol
+  -- join comunas c on c.cod_comuna = p.cod_comuna
   join av30_simulacion.predio_avaluo_lineas a on a.id_proceso = s.id and a.rol = p.rol
+  left join avaluo30.predio_omitido po on po.rol = p.rol
  where s.eac = '18'
-   and s.simulacion = 4;
+   and s.simulacion = 12
+   and po.rol is null;
 
 -- avaluo bienes comunes:
 -- orcl:
@@ -244,9 +247,12 @@ select count(*),
        sum(a.avaluo)
   from av30_proceso.proceso s
   join av30_catastro.predio p on p.id_catastro = s.id_catastro
-  join comunas c on c.cod_comuna = p.cod_comuna
+  join av30_param_predio.sne sne on sne.id_param = s.id_param_sne and sne.rol = p.rol
+  -- join comunas c on c.cod_comuna = p.cod_comuna
   join av30_simulacion.predio_avaluo_bc a on a.id_proceso = s.id and a.rol = p.rol
   join av30_simulacion.predio_avaluo pa on pa.id_proceso = s.id and pa.rol = a.rol
+  left join avaluo30.predio_omitido po on po.rol = p.rol
  where s.eac = '18'
-   and s.simulacion = 4;
+   and s.simulacion = 12
+   and po.rol is null;
  */
