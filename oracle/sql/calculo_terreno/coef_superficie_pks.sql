@@ -17,6 +17,34 @@ end coef_superficie_pkg;
 ** verificacion de coeficientes:
 
 mysql:
+select count(*),
+       sum(l.factor_altura) altura,
+       sum(l.factor_ah) ah,
+       sum(l.factor_corrector_terreno) corrector_terreno,
+       sum(l.factor_excepcion) caso_excepcional,
+       sum(l.factor_frente_fondo) ff,
+       sum(l.factor_guia_terreno) guia_terreno,
+       sum(l.factor_superficie) coef_superficie
+  from av30_proceso.proceso s
+  join av30_catastro.predio p
+        on p.id_catastro = s.id_catastro 
+  join av30_param_predio.sne sne 
+        on sne.id_param = s.id_param_sne 
+       and sne.rol = p.rol
+  join av30_simulacion.linea_terreno l
+        on l.id_proceso = s.id
+       and l.rol = p.rol
+  left join avaluo30.predio_omitido po 
+        on po.rol = p.rol
+ where s.eac = '18'
+   and s.simulacion = 12
+   and po.rol is null;
+
+oracle:
+
+** verificacion de coeficientes por comuna:
+
+mysql:
 select lf.cod_factor,
        lf.tipo,
        count(*),
