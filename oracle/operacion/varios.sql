@@ -38,3 +38,20 @@ using avl_catastro.predio pc
       p.superficie_agregada = pc.superficie_agregada
 where pc.superficie_hijos > 0
   and p.superficie_hijos is null; 
+
+-- 26/11/2025:
+-- actualizacion proceso.superficie construccion/terreno/agregada
+merge into avl_proceso.predio p
+using avl_catastro.predio pc
+   on (p.rol_cnp = pc.rol_cnp)
+ when matched then update
+  set p.superficie_construccion = pc.superficie_construccion,
+      p.superficie_agregada = pc.superficie_agregada
+where coalesce(p.superficie_construccion, 0) <> coalesce(pc.superficie_construccion, 0);
+merge into avl_proceso.predio p
+using avl_catastro.predio pc
+   on (p.rol_cnp = pc.rol_cnp)
+ when matched then update
+  set p.superficie_terreno = pc.superficie_terreno,
+      p.superficie_agregada = pc.superficie_agregada
+where coalesce(p.superficie_terreno, 0) <> coalesce(pc.superficie_terreno, 0);
