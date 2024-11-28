@@ -4,7 +4,7 @@ from win_carga_parametros_result import *
 from bd import dao_param_predio
 from bd.bd_connection import get_connection
 
-_DO_CARGA = False
+_DO_CARGA = True
 
 def carga_predios_sne():
     with get_connection() as connection:

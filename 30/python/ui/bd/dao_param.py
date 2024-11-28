@@ -150,8 +150,8 @@ class DaoComparaParam:
                          condicion_llaves_iguales=self.get_condicion_llaves_iguales('v1', 'v2'),
                          condicion_valores_iguales=self.get_condicion_valores_iguales('v1', 'v2'),
         )
-        print('**** count')
-        print(sql)
+        # print('**** count')
+        # print(sql)
         cursor.execute(sql, (id_param_1, id_param_2))
         row = cursor.fetchone()
         return (row[0], row[1] - row[0])
@@ -164,8 +164,8 @@ class DaoComparaParam:
                          condicion_llaves_iguales=self.get_condicion_llaves_iguales('v1', 'v2'),
                          condicion_valores_distintos=self.get_condicion_valores_distintos('v1', 'v2'),
         )
-        print('**** modificados')
-        print(sql)
+        # print('**** modificados')
+        # print(sql)
         cursor.execute(sql, 
                        {'id_param_viejo': id_param_viejo, 
                         'id_param_nuevo': id_param_nuevo})

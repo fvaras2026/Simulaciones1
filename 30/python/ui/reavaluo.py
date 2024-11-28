@@ -4,9 +4,10 @@ import tkinter as tk
 import traceback
 
 import carga_catastro
-import carga_param_construccion
 import carga_param_predio
+import carga_param_construccion
 import carga_param_terreno
+import carga_param_giro
 import reav_config
 import win_main
 import win_procesa_simulacion
@@ -107,6 +108,13 @@ if __name__ == '__main__':
         command=carga_param_predio.carga_ubicacion
     )
 
+    # menu parametros giro
+    param_giro_menu = tk.Menu(menubar, tearoff=False)
+    param_giro_menu.add_command(
+        label='Predios sin sobretasa...',
+        command=carga_param_giro.carga_predios_sin_sobretasa
+    )
+
     # menu simulaciones
     simulacion_menu = tk.Menu(menubar, tearoff=False)
     simulacion_menu.add_command(
@@ -126,6 +134,7 @@ if __name__ == '__main__':
     param_menu.add_cascade(menu=param_terreno_menu, label='De terreno')
     param_menu.add_cascade(menu=param_construccion_menu, label='De construcción')
     param_menu.add_cascade(menu=param_predios_menu, label='De predios')
+    param_menu.add_cascade(menu=param_giro_menu, label='De giro')
 
     menubar.add_cascade(menu=catastro_menu, label='Catastro')
     menubar.add_cascade(menu=param_menu, label='Parámetros')
