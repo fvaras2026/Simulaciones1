@@ -2,33 +2,70 @@ import carga_parametros
 from win_carga_parametros_result import *
 
 from bd import dao_param_predio
+from bd.bd_connection import get_connection
+
+_DO_CARGA = False
 
 def carga_predios_sne():
-    carga_param = carga_parametros.CargaParametros(
-                                       'sne',
-                                       titulo_archivo='predios SNE', 
-                                       sql_insert_archivo=dao_param_predio.SQL_PREDIO_SNE_INSERT_ARCHIVO,
-    )
-    result = carga_param.procesa()
-    # result = (46, 47)
-    if result:
-        win_carga_parametros_result(
-            titulo='Predios SNE', 
-            result=result, 
-            tabla_param='av30_param_predio.sne', 
-            nombre_param='sne')
+    with get_connection() as connection:
+        carga_param = carga_parametros.CargaParametros(
+                            connection,
+                            'sne',
+                            titulo_archivo='predios SNE', 
+                            sql_insert_archivo=dao_param_predio.SQL_PREDIO_SNE_INSERT_ARCHIVO,
+        )
+        result = carga_param.procesa()
+        # result = (46, 47)
+        if result:
+            win_carga_parametros_result(
+                titulo='Predios SNE', 
+                result=result, 
+                tabla_param='av30_param_predio.sne', 
+                nombre_param='sne')
 
+        connection.commit()
+
+def carga_predios_descartados():
+    with get_connection() as connection:
+        if _DO_CARGA:
+            carga_param = carga_parametros.CargaParametros(
+                                connection,
+                                'sne',
+                                titulo_archivo='predios descartados', 
+                                tabla_stage='av30_stage.predio_descartado',
+                                sql_insert_archivo=dao_param_predio.SQL_PREDIO_DESCARTADO_INSERT_ARCHIVO,
+                                sql_post_insert_archivo=dao_param_predio.SQL_PREDIO_DESCARTADO_INSERT_PARAM,
+            )
+            result = carga_param.procesa()
+
+        else:
+            # para ver estadisticas mientras omitimos SQL:
+            result = ('predios_descartados.csv', 222, 242)
+
+        if result:
+            win_carga_parametros_result(
+                titulo='Predios SNE', 
+                result=result, 
+                tabla_param='av30_param_predio.sne', 
+                nombre_param='sne')
+
+        connection.commit()
+    
 def carga_ubicacion():
-    carga_param = carga_parametros.CargaParametros(
-                                       'ubicacion',
-                                       titulo_archivo='ubicación', 
-                                       sql_insert_archivo=dao_param_predio.SQL_UBICACION_INSERT_ARCHIVO,
-    )
-    result = carga_param.procesa()
-    # result = (46, 47)
-    if result:
-        win_carga_parametros_result(
-            titulo='Ubicación', 
-            result=result, 
-            tabla_param='av30_param_predio.ubicacion', 
-            nombre_param='ubicacion')
+    with get_connection() as connection:
+        carga_param = carga_parametros.CargaParametros(
+                            connection,
+                            'ubicacion',
+                            titulo_archivo='ubicación', 
+                            sql_insert_archivo=dao_param_predio.SQL_UBICACION_INSERT_ARCHIVO,
+        )
+        result = carga_param.procesa()
+        # result = (46, 47)
+        if result:
+            win_carga_parametros_result(
+                titulo='Ubicación', 
+                result=result, 
+                tabla_param='av30_param_predio.ubicacion', 
+                nombre_param='ubicacion')
+
+        connection.commit()

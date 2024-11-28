@@ -268,6 +268,10 @@ create table av30_stage.predio_ext (
 
 alter table av30_stage.predio_ext add index idx_stgprx_rol(rol);
 
+create table av30_stage.predio_descartado (
+    rol varchar(15) not null
+);
+
 ----
 
 create table av30_stage.predio_sim (
