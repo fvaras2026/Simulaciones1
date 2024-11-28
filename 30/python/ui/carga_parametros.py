@@ -17,12 +17,14 @@ _do_sql = True
 
 class CargaParametros:
     def __init__(self, 
+                 connection,
                  nombre_param=None,
                  titulo_archivo=None,
                  tabla_stage=None, 
                  sql_insert_archivo=None,
                  sql_post_insert_archivo=None,
                  moneda_montos=None) -> None:
+        self._connection = connection
         self._nombre_param = nombre_param
         self._titulo_archivo = titulo_archivo
         self._tabla_stage = tabla_stage
@@ -60,32 +62,29 @@ class CargaParametros:
         return fp.name
 
     def procesa_archivo_servidor(self, filepath):
-        with get_connection() as connection:
-            with connection.cursor() as cursor:
-                id_param = None
-                if self._nombre_param:
-                    id_param_vigente = self.get_id_param_vigente(cursor)
-                    self.desactiva_param_vigente(cursor, id_param_vigente)
-                    id_param = self.insert_cabecera_param(cursor)
+        with self._connection.cursor() as cursor:
+            id_param = None
+            if self._nombre_param:
+                id_param_vigente = self.get_id_param_vigente(cursor)
+                id_param = self.insert_cabecera_param(cursor)
 
-                self.truncate_stage(cursor)
+            self.truncate_stage(cursor)
 
-                std_filepath = filepath.replace('\\', '/')
-                std_filepath = std_filepath.replace(reav_config.dir_servidor, 
-                                                    reav_config.dir_servidor_vista_servidor)
-                self.insert_archivo(cursor, std_filepath, id_param)
-                os.remove(filepath)
+            std_filepath = filepath.replace('\\', '/')
+            std_filepath = std_filepath.replace(reav_config.dir_servidor, 
+                                                reav_config.dir_servidor_vista_servidor)
+            self.insert_archivo(cursor, std_filepath, id_param)
+            os.remove(filepath)
 
-                # post insert archivo:
-                # - copia datos desde stage a modelo
-                # - reemplaza rol actual por rol CNP
-                # - ...
-                self.post_insert_archivo(cursor, id_param)
+            # post insert archivo:
+            # - copia datos desde stage a modelo
+            # - reemplaza rol actual por rol CNP
+            # - ...
+            self.post_insert_archivo(cursor, id_param)
 
-                connection.commit()
-
-                if self._nombre_param:
-                    return (id_param_vigente, id_param)
+            if self._nombre_param:
+                self.desactiva_param_vigente(cursor, id_param_vigente)
+                return (id_param_vigente, id_param)
 
     def truncate_stage(self, cursor):
         if self._tabla_stage:
@@ -144,7 +143,8 @@ class CargaParametros:
                 cursor.execute(sql)
 
 class ResultadoCargaParametros:
-    def __init__(self, tabla_param, llave, valores, id_param_1, id_param_2=None):
+    def __init__(self, connection, tabla_param, llave, valores, id_param_1, id_param_2=None):
+        self.connection = connection
         self.tabla_param = tabla_param
         self.llave = llave
         self.valores = valores
@@ -160,23 +160,22 @@ class ResultadoCargaParametros:
         self.crea_resumen()
 
     def crea_resumen(self):
-        with get_connection() as connection:
-            with connection.cursor() as cursor, busy_cursor.BusyCursor():
-                if self.id_param_viejo:
-                    self.param_viejo = self.get_info(cursor, self.id_param_viejo)
-                self.param_nuevo = self.get_info(cursor, self.id_param_nuevo)
+        with self.connection.cursor() as cursor, busy_cursor.BusyCursor():
+            if self.id_param_viejo:
+                self.param_viejo = self.get_info(cursor, self.id_param_viejo)
+            self.param_nuevo = self.get_info(cursor, self.id_param_nuevo)
 
-                self.num_registros_eliminados = 0
-                self.num_registros_agregados = self.param_nuevo['num_registros']
-                self.num_registros_iguales = 0
-                self.num_registros_modificados = 0
-                if self.id_param_viejo:
-                    self.num_registros_eliminados = self.get_diferencia_count(cursor, self.id_param_viejo, self.id_param_nuevo)
-                    self.num_registros_agregados  = self.get_diferencia_count(cursor, self.id_param_nuevo, self.id_param_viejo)
-                    self.num_registros_iguales, self.num_registros_modificados = self.get_iguales_distintos_count(cursor)
-                    self.registros_modificados = self.get_registros_modificados(cursor)
-                    self.registros_eliminados = self.get_registros_diferencia(cursor, self.id_param_viejo, self.id_param_nuevo)
-                    self.registros_agregados = self.get_registros_diferencia(cursor, self.id_param_nuevo, self.id_param_viejo)
+            self.num_registros_eliminados = 0
+            self.num_registros_agregados = self.param_nuevo['num_registros']
+            self.num_registros_iguales = 0
+            self.num_registros_modificados = 0
+            if self.id_param_viejo:
+                self.num_registros_eliminados = self.get_diferencia_count(cursor, self.id_param_viejo, self.id_param_nuevo)
+                self.num_registros_agregados  = self.get_diferencia_count(cursor, self.id_param_nuevo, self.id_param_viejo)
+                self.num_registros_iguales, self.num_registros_modificados = self.get_iguales_distintos_count(cursor)
+                self.registros_modificados = self.get_registros_modificados(cursor)
+                self.registros_eliminados = self.get_registros_diferencia(cursor, self.id_param_viejo, self.id_param_nuevo)
+                self.registros_agregados = self.get_registros_diferencia(cursor, self.id_param_nuevo, self.id_param_viejo)
 
         if self.num_registros_eliminados is None:
             self.num_registros_eliminados = 0
@@ -206,5 +205,7 @@ class ResultadoCargaParametros:
 
 
 def carga_archivo(carpeta, archivo, tabla_stage, sql):
-    carga_param = CargaParametros(tabla_stage=tabla_stage, sql_insert_archivo=sql)
-    carga_param.procesa_archivo(os.sep.join([carpeta, archivo]))
+    with get_connection() as connection:
+        carga_param = CargaParametros(connection, tabla_stage=tabla_stage, sql_insert_archivo=sql)
+        carga_param.procesa_archivo(os.sep.join([carpeta, archivo]))
+        connection.commit()

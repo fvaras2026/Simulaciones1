@@ -99,6 +99,10 @@ if __name__ == '__main__':
         command=carga_param_predio.carga_predios_sne
     )
     param_predios_menu.add_command(
+        label='Predios descartados...',
+        command=carga_param_predio.carga_predios_descartados
+    )
+    param_predios_menu.add_command(
         label='Ubicación...',
         command=carga_param_predio.carga_ubicacion
     )
