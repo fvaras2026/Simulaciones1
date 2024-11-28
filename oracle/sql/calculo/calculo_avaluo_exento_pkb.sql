@@ -277,6 +277,7 @@ begin
             on eh.id_calculo = c.id
            and eh.rol_cnp = p.rol_cnp
      where c.id = p_id_calculo
+       and a.avaluo_total > 0
        and (ce.cod_comuna is not null                             or -- comuna exenta
             a.avaluo_total <= parm.monto_exencion_plenos_derechos or -- exencion plenos derechos
             coalesce(ec.avaluo_exento, 0) > 0                     or -- exencion coeficiente
