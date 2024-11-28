@@ -65,18 +65,20 @@ def add_tabla_resumen(frame, result_carga_param):
 
 def add_tabla_eliminados(frame, result_carga_param, alias, format, anchor):
     label = 'Registros eliminados ({:,}):'.format(result_carga_param.num_registros_eliminados)
-    add_tabla_agergados_eliminados(frame, result_carga_param, alias, format, anchor, label, result_carga_param.registros_eliminados)
+    add_tabla_agregados_eliminados(frame, result_carga_param, alias, format, anchor, label, result_carga_param.registros_eliminados)
 
 def add_tabla_agregados(frame, result_carga_param, alias, format, anchor):
     label = 'Registros agregados ({:,}):'.format(result_carga_param.num_registros_agregados)
-    add_tabla_agergados_eliminados(frame, result_carga_param, alias, format, anchor, label, result_carga_param.registros_agregados)
+    add_tabla_agregados_eliminados(frame, result_carga_param, alias, format, anchor, label, result_carga_param.registros_agregados)
 
-def add_tabla_agergados_eliminados(frame, result_carga_param, alias, format, anchor, label, registros):
+def add_tabla_agregados_eliminados(frame, result_carga_param, alias, format, anchor, label, registros):
     ttk.Label(frame, text=label).pack(anchor='w')
-    columns_bd = result_carga_param.llave + result_carga_param.valores
+    columns_bd = result_carga_param.llave
     columns = [alias[l] if alias and alias.get(l) else l for l in result_carga_param.llave]
-    for v in result_carga_param.valores:
-        columns.append(alias[v] if alias and alias.get(v) else v)
+    if result_carga_param.valores:
+        columns_bd += result_carga_param.valores
+        for v in result_carga_param.valores:
+            columns.append(alias[v] if alias and alias.get(v) else v)
     tvframe = tk.Frame(frame)
     tvframe.pack(anchor=tk.W)
     tree = ttk.Treeview(tvframe, 
@@ -119,11 +121,12 @@ def add_tabla_modificados(frame, result_carga_param, alias, format, anchor):
     ttk.Label(frame, text=label).pack(anchor='w')
     columns_bd = [l for l in result_carga_param.llave]
     columns = [alias[l] if alias and alias.get(l) else l for l in result_carga_param.llave]
-    for v in result_carga_param.valores:
-        columns_bd.append(v)
-        columns.append(f'{alias[v] if alias and alias.get(v) else v} (anterior)')
-        columns_bd.append(v)
-        columns.append(f'{alias[v] if alias and alias.get(v) else v} (nuevo)')
+    if result_carga_param.valores:
+        for v in result_carga_param.valores:
+            columns_bd.append(v)
+            columns.append(f'{alias[v] if alias and alias.get(v) else v} (anterior)')
+            columns_bd.append(v)
+            columns.append(f'{alias[v] if alias and alias.get(v) else v} (nuevo)')
     tvframe = tk.Frame(frame)
     tvframe.pack(anchor=tk.W)
     tree = ttk.Treeview(tvframe, 

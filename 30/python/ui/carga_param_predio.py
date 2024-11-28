@@ -1,4 +1,4 @@
-import carga_parametros
+from carga_parametros import *
 from win_carga_parametros_result import *
 
 from bd import dao_param_predio
@@ -8,7 +8,7 @@ _DO_CARGA = False
 
 def carga_predios_sne():
     with get_connection() as connection:
-        carga_param = carga_parametros.CargaParametros(
+        carga_param = CargaParametros(
                             connection,
                             'sne',
                             titulo_archivo='predios SNE', 
@@ -28,7 +28,7 @@ def carga_predios_sne():
 def carga_predios_descartados():
     with get_connection() as connection:
         if _DO_CARGA:
-            carga_param = carga_parametros.CargaParametros(
+            carga_param = CargaParametros(
                                 connection,
                                 'sne',
                                 titulo_archivo='predios descartados', 
@@ -44,16 +44,23 @@ def carga_predios_descartados():
 
         if result:
             win_carga_parametros_result(
-                titulo='Predios SNE', 
-                result=result, 
-                tabla_param='av30_param_predio.sne', 
-                nombre_param='sne')
+                'Predios descartados', 
+                result[0],
+                ResultadoCargaParametros(
+                    connection,
+                    tabla_param = 'av30_param_predio.sne', 
+                    llave = ('rol', ),
+                    valores = None,
+                    id_param_1 = result[1], 
+                    id_param_2 = result[2]),
+                alias  = {'rol': 'rol'},
+                )
 
         connection.commit()
     
 def carga_ubicacion():
     with get_connection() as connection:
-        carga_param = carga_parametros.CargaParametros(
+        carga_param = CargaParametros(
                             connection,
                             'ubicacion',
                             titulo_archivo='ubicación', 

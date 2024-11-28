@@ -272,6 +272,8 @@ create table av30_stage.predio_descartado (
     rol varchar(15) not null
 );
 
+alter table av30_stage.predio_descartado add index idx_prde(rol);
+
 ----
 
 create table av30_stage.predio_sim (

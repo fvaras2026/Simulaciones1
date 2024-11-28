@@ -132,10 +132,10 @@ select {llaves}, {valores}
 '''
 
 class DaoComparaParam:
-    def __init__(self, tabla_param, llave, valores):
+    def __init__(self, tabla_param, llave, valores=None):
         self.tabla_param = tabla_param
         self.llave = llave
-        self.valores = valores
+        self.valores = valores if valores else llave
 
     def get_diferencia_count(self, cursor, id_param_1, id_param_2):
         sql = _SQL_GET_DIFERENCIA_COUNT
@@ -187,6 +187,8 @@ class DaoComparaParam:
         return self.get_condicion_columnas(tabla1, tabla2, self.llave, '=')
 
     def get_condicion_valores_iguales(self, tabla1, tabla2):
+        if not self.valores:
+            return self.get_condicion_llaves_iguales(tabla1, tabla2)
         return self.get_condicion_columnas(tabla1, tabla2, self.valores, '<=>')
 
     # cambiar esto: valores distintos = count - iguales
