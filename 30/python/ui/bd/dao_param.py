@@ -93,7 +93,7 @@ select sum(case when {condicion_valores_iguales} then 1 else 0 end) as iguales,
         on p2.id = %s 
   join {tabla_param} v1
         on v1.id_param = coalesce(p1.id_ref, p1.id)
-  join {tabla_param} v2 
+  left join {tabla_param} v2 
         on v2.id_param = coalesce(p2.id_ref, p2.id)
        and {condicion_llaves_iguales}
  where p1.id = %s
