@@ -71,6 +71,14 @@ def get_info_param(cursor, tabla_param, id_param):
     columnas = ['id', 'fecha_creacion', 'descripcion', 'num_registros']
     return {t[0]: t[1] for t in zip(columnas, row)}
 
+_SQL_GET_COUNT = r'''
+select count(*)
+  from av30_proceso.param_compuesto p
+  join {tabla_param} v
+        on v.id_param = coalesce(p.id_ref, p.id)
+ where p.id = %s
+'''
+
 _SQL_GET_DIFERENCIA_COUNT = r'''
 select count(*)
   from av30_proceso.param_compuesto p1
@@ -137,6 +145,15 @@ class DaoComparaParam:
         self.llave = llave
         self.valores = valores if valores else llave
 
+    def get_count(self, cursor, id_param):
+        sql = _SQL_GET_COUNT
+        sql = sql.format(tabla_param=self.tabla_param)
+        print('**** count')
+        print(sql)
+        cursor.execute(sql, (id_param, ))
+        row = cursor.fetchone()
+        return (row[0])
+
     def get_diferencia_count(self, cursor, id_param_1, id_param_2):
         sql = _SQL_GET_DIFERENCIA_COUNT
         sql = sql.format(tabla_param=self.tabla_param,
@@ -144,17 +161,17 @@ class DaoComparaParam:
         cursor.execute(sql, {'id_param_1': id_param_1, 'id_param_2': id_param_2})
         return cursor.fetchone()[0]
 
-    def get_iguales_distintos_count(self, cursor, id_param_1, id_param_2):
+    def get_iguales_todos_count(self, cursor, id_param_1, id_param_2):
         sql = _SQL_GET_IGUALES_TODOS_COUNT
         sql = sql.format(tabla_param=self.tabla_param,
                          condicion_llaves_iguales=self.get_condicion_llaves_iguales('v1', 'v2'),
                          condicion_valores_iguales=self.get_condicion_valores_iguales('v1', 'v2'),
         )
-        # print('**** count')
-        # print(sql)
+        print('**** count')
+        print(sql)
         cursor.execute(sql, (id_param_1, id_param_2))
         row = cursor.fetchone()
-        return (row[0], row[1] - row[0])
+        return (row[0], row[1])
 
     def get_registros_modificados(self, cursor, id_param_viejo, id_param_nuevo):
         sql = _SQL_GET_REGISTROS_MODIFICADOS

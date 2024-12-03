@@ -1,3 +1,4 @@
+import busy_cursor
 from carga_parametros import *
 from win_carga_parametros_result import *
 
@@ -7,7 +8,7 @@ from bd.bd_connection import get_connection
 _DO_CARGA = True
 
 def carga_predios_sin_sobretasa():
-    with get_connection() as connection:
+    with get_connection() as connection, busy_cursor.BusyCursor():
         if _DO_CARGA:
             carga_param = CargaParametros(
                                 connection,
@@ -19,7 +20,7 @@ def carga_predios_sin_sobretasa():
 
         else:
             # para ver estadisticas mientras omitimos SQL:
-            result = ('predios_sin_sobretasa.csv', 222, 242)
+            result = ('predios_sin_sobretasa.csv', 59, 254)
 
         if result:
             win_carga_parametros_result(
@@ -36,3 +37,14 @@ def carga_predios_sin_sobretasa():
                 )
 
         connection.commit()
+
+if __name__ == '__main__':
+    with get_connection() as connection:
+        r = ResultadoCargaParametros(
+            connection,
+            tabla_param = 'av30_param_giro.sin_sobretasa', 
+            llave = ('rol', ),
+            valores = None,
+            id_param_1 = 59, 
+            id_param_2 = 254)
+        r.print_resumen()

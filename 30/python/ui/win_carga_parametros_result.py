@@ -27,7 +27,7 @@ def add_tabla_resumen(frame, result_carga_param):
                '# reg iguales':      {'width': 100, 'anchor': tk.E},
                '# reg eliminados':   {'width': 100, 'anchor': tk.E},
                '# reg agregados':    {'width': 100, 'anchor': tk.E},
-               '# reg diferentes':   {'width': 100, 'anchor': tk.E},
+               '# reg modificados':  {'width': 110, 'anchor': tk.E},
               }
     param = []
     if result_carga_param.id_param_viejo:

@@ -1,4 +1,5 @@
 import reav_config
+import busy_cursor
 from carga_parametros import *
 from win_carga_parametros_result import *
 
@@ -8,7 +9,7 @@ from bd.bd_connection import get_connection
 _DO_CARGA = True
 
 def carga_datos_terreno_lineas():
-    with get_connection() as connection:
+    with get_connection() as connection, busy_cursor.BusyCursor():
         if _DO_CARGA:
             carga_param = CargaParametros(
                             connection,
@@ -55,7 +56,7 @@ def carga_datos_terreno_lineas():
         connection.commit()
 
 def carga_datos_terreno_predios():
-    with get_connection() as connection:
+    with get_connection() as connection, busy_cursor.BusyCursor():
         if _DO_CARGA:
             carga_param = CargaParametros(
                             connection,
@@ -92,7 +93,7 @@ def carga_datos_terreno_predios():
         connection.commit()
 
 def carga_factor_altura():
-    with get_connection() as connection:
+    with get_connection() as connection, busy_cursor.BusyCursor():
         carga_param = CargaParametros(
                         connection,
                         'factor_altura',
@@ -111,7 +112,7 @@ def carga_factor_altura():
         connection.commit()
 
 def carga_factor_superficie():
-    with get_connection() as connection:
+    with get_connection() as connection, busy_cursor.BusyCursor():
         if _DO_CARGA:
             carga_param = CargaParametros(
                             connection,
@@ -155,7 +156,7 @@ def carga_factor_superficie():
         connection.commit()
 
 def carga_valores_terreno():
-    with get_connection() as connection:
+    with get_connection() as connection, busy_cursor.BusyCursor():
         if _DO_CARGA:
             carga_param = CargaParametros(
                             connection,

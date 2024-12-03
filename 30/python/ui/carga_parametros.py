@@ -154,25 +154,36 @@ class ResultadoCargaParametros:
         else:
             self.id_param_viejo = None
             self.id_param_nuevo = id_param_1
+
+        self.num_registros_eliminados = None
+        self.num_registros_agregados = None
+        self.num_registros_iguales = None
+        self.num_registros_modificados = None
         
         self.dao_compara_param = dao_param.DaoComparaParam(tabla_param, llave, valores)
 
         self.crea_resumen()
 
     def crea_resumen(self):
-        with self.connection.cursor() as cursor, busy_cursor.BusyCursor():
+        with self.connection.cursor() as cursor:
             if self.id_param_viejo:
                 self.param_viejo = self.get_info(cursor, self.id_param_viejo)
             self.param_nuevo = self.get_info(cursor, self.id_param_nuevo)
 
             self.num_registros_eliminados = 0
             self.num_registros_agregados = self.param_nuevo['num_registros']
+            self.num_registros1 = 0
+            self.num_registros2 = self.num_registros_agregados
+            self.num_registros_interseccion = 0
             self.num_registros_iguales = 0
             self.num_registros_modificados = 0
             if self.id_param_viejo:
                 self.num_registros_eliminados = self.get_diferencia_count(cursor, self.id_param_viejo, self.id_param_nuevo)
                 self.num_registros_agregados  = self.get_diferencia_count(cursor, self.id_param_nuevo, self.id_param_viejo)
-                self.num_registros_iguales, self.num_registros_modificados = self.get_iguales_distintos_count(cursor)
+                self.num_registros1 = self.get_count(cursor, self.id_param_viejo)
+                self.num_registros_iguales, self.num_registros2 = self.get_iguales_todos_count(cursor)
+                self.num_registros_interseccion = self.num_registros1 - self.num_registros_eliminados
+                self.num_registros_modificados = self.num_registros_interseccion - self.num_registros_iguales
                 self.registros_modificados = self.get_registros_modificados(cursor)
                 self.registros_eliminados = self.get_registros_diferencia(cursor, self.id_param_viejo, self.id_param_nuevo)
                 self.registros_agregados = self.get_registros_diferencia(cursor, self.id_param_nuevo, self.id_param_viejo)
@@ -191,17 +202,29 @@ class ResultadoCargaParametros:
     def get_info(self, cursor, id_param):
         return dao_param.get_info_param(cursor, self.tabla_param, id_param)
 
+    def get_count(self, cursor, id_param):
+        return self.dao_compara_param.get_count(cursor, id_param)
+
     def get_diferencia_count(self, cursor, id_param_1, id_param_2):
         return self.dao_compara_param.get_diferencia_count(cursor, id_param_1, id_param_2)
 
-    def get_iguales_distintos_count(self, cursor):
-        return self.dao_compara_param.get_iguales_distintos_count(cursor, self.id_param_viejo, self.id_param_nuevo)
+    def get_iguales_todos_count(self, cursor):
+        return self.dao_compara_param.get_iguales_todos_count(cursor, self.id_param_viejo, self.id_param_nuevo)
 
     def get_registros_modificados(self, cursor):
         return self.dao_compara_param.get_registros_modificados(cursor, self.id_param_viejo, self.id_param_nuevo)
 
     def get_registros_diferencia(self, cursor, id_param_1, id_param_2):
         return self.dao_compara_param.get_registros_diferencia(cursor, id_param_1, id_param_2)
+
+    def print_resumen(self):
+        print('ResultadoCargaParametros:')
+        print(f'   1 {self.num_registros1}')
+        print(f'   2 {self.num_registros2}')
+        print(f'   - {self.num_registros_eliminados}')
+        print(f'   + {self.num_registros_agregados}')
+        print(f'   = {self.num_registros_iguales}')
+        print(f'  <> {self.num_registros_modificados}')
 
 
 def carga_archivo(carpeta, archivo, tabla_stage, sql):

@@ -1,3 +1,4 @@
+import busy_cursor
 import carga_parametros
 from win_carga_parametros_result import *
 
@@ -5,7 +6,7 @@ from bd import dao_param_construccion
 from bd.bd_connection import get_connection
 
 def carga_valores_construccion():
-    with get_connection() as connection:
+    with get_connection() as connection, busy_cursor.BusyCursor():
         carga_param = carga_parametros.CargaParametros(
                                         connection,
                                         'valor_construccion',

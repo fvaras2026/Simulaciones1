@@ -35,17 +35,18 @@ _nl = False
 
 def tkprint(s):
     global _nl
-    _out['state'] = 'normal'
-    numlines = int(_out.index('end - 1 line').split('.')[0])
-    if _nl:
-        numlines += 1
-    if numlines == _maxlines:
-        _out.delete(1.0, 2.0)
-    if _nl:
-        _out.insert('end', '\n')
-    _out.insert('end', s)
-    _out['state'] = 'disabled'
-    _nl = False
+    if _out:
+        _out['state'] = 'normal'
+        numlines = int(_out.index('end - 1 line').split('.')[0])
+        if _nl:
+            numlines += 1
+        if numlines == _maxlines:
+            _out.delete(1.0, 2.0)
+        if _nl:
+            _out.insert('end', '\n')
+        _out.insert('end', s)
+        _out['state'] = 'disabled'
+        _nl = False
 
 def tkprintln(s=None):
     global _nl
