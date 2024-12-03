@@ -227,7 +227,7 @@ begin
            -- exencion comuna
            case when ce.cod_comuna is null then 0 else a.avaluo_total end,
            -- exencion plenos derechos
-           case when a.avaluo_total <= parm.monto_exencion_plenos_derechos
+           case when round(a.avaluo_total * coalesce(ipc.ipc, 1)) <= parm.monto_exencion_plenos_derechos
                 then a.avaluo_total
                 else 0
            end,
@@ -249,7 +249,7 @@ begin
                         else a.avaluo_total 
                    end,
                    -- exencion plenos derechos
-                   case when a.avaluo_total <= parm.monto_exencion_plenos_derechos
+                   case when round(a.avaluo_total * coalesce(ipc.ipc, 1)) <= parm.monto_exencion_plenos_derechos
                         then a.avaluo_total
                         else 0
                    end
@@ -257,6 +257,8 @@ begin
                a.avaluo_total 
            )
       from avl_calculo.calculo c
+      join avl_eac.reavaluo r 
+            on r.id = c.id_reavaluo
       join avl_param.parametros parm
             on parm.id = c.id_parametros
       join avl_proceso.predio p
@@ -276,10 +278,14 @@ begin
       left join avl_calculo.exencion_hijos eh
             on eh.id_calculo = c.id
            and eh.rol_cnp = p.rol_cnp
+      left join avl_general.ipc ipc 
+            on ipc.moneda1 = r.moneda
+           and ipc.moneda2 = parm.moneda_operacion
      where c.id = p_id_calculo
        and a.avaluo_total > 0
        and (ce.cod_comuna is not null                             or -- comuna exenta
-            a.avaluo_total <= parm.monto_exencion_plenos_derechos or -- exencion plenos derechos
+            round(a.avaluo_total * coalesce(ipc.ipc, 1))
+              <= parm.monto_exencion_plenos_derechos              or -- exencion plenos derechos
             coalesce(ec.avaluo_exento, 0) > 0                     or -- exencion coeficiente
             coalesce(ed.avaluo_exento, 0) > 0                     or -- exencion destino
             coalesce(eh.avaluo_exento, 0) > 0                        -- exencion hijos

@@ -76,7 +76,7 @@ begin
            and ga.rol_cnp = p.rol_cnp
       left join avl_general.ipc ipc -- IPC desde moneda EAC a moneda giro
             on ipc.moneda1 = eac.moneda
-           and ipc.moneda2 = parm.moneda_simulacion
+           and ipc.moneda2 = parm.moneda_operacion
      where c.id = p_id_calculo;
 end calcula_cuota_base;
 
@@ -133,7 +133,7 @@ begin
            and e.rol_cnp = p.rol_cnp
       left join avl_general.ipc ipc 
             on ipc.moneda1 = eac.moneda
-           and ipc.moneda2 = parm.moneda_simulacion
+           and ipc.moneda2 = parm.moneda_operacion
       join avl_param.tasa t 
             on t.id_param = parm.id_param_tasa
            and t.cod_destino = p.cod_destino 
@@ -194,7 +194,7 @@ begin
            and e.rol_cnp = p.rol_cnp
       left join avl_general.ipc ipc 
             on ipc.moneda1 = eac.moneda
-           and ipc.moneda2 = parm.moneda_simulacion
+           and ipc.moneda2 = parm.moneda_operacion
       join avl_param.tasa t 
             on t.id_param = parm.id_param_tasa
            and t.cod_destino = '*'

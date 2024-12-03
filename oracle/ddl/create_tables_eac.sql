@@ -68,6 +68,7 @@ create table avl_eac.reavaluo (
 
 grant select on avl_eac.reavaluo to avl_calculo;
 grant select on avl_eac.reavaluo to avl_proceso;
+grant references on avl_eac.reavaluo to avl_calculo;
 grant references on avl_eac.reavaluo to avl_param;
 grant references on avl_eac.reavaluo to avl_proceso;
 

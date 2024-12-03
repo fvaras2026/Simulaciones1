@@ -2,6 +2,7 @@ create sequence avl_calculo.seq_calculo;
 
 create table avl_calculo.calculo (
     id integer default avl_calculo.seq_calculo.nextval not null,
+    id_reavaluo integer not null,
     id_proceso integer not null,
     simulacion number(5) not null,
     fecha_creacion date default sysdate not null,
@@ -17,6 +18,8 @@ create table avl_calculo.calculo (
     monto_tasa_baja_ext number(20),
     -- columnas calculadas
     constraint calc_pk primary key (id),
+    constraint calc_reav_fk foreign key (id_reavaluo) 
+        references avl_eac.reavaluo(id),
     constraint calc_proc_fk foreign key (id_proceso) 
         references avl_proceso.proceso(id),
     constraint calc_parm_fk foreign key (id_parametros) 
@@ -24,6 +27,8 @@ create table avl_calculo.calculo (
 );
 
 grant references on avl_calculo.calculo to avl_catastro;
+
+create unique index avl_calculo.idx_reav_simu on avl_calculo.calculo(id_reavaluo, simulacion);
 
 -- tablas de avaluo de lineas
 

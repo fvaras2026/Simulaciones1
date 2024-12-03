@@ -33,8 +33,14 @@ procedure insert_calculo(
 ) is
     l_simulacion integer;
     l_parametros avl_param.parametros%rowtype;
+    l_id_reavaluo integer;
     l_id_parametros integer;
 begin
+    select p.id_reavaluo
+      into l_id_reavaluo
+      from avl_proceso.proceso p
+     where p.id = p_id_proceso;
+
     if p_es_simulacion = 1 then
         select coalesce(max(c.simulacion), 0) + 1
           into l_simulacion
@@ -56,12 +62,14 @@ begin
     end if;
 
     insert into avl_calculo.calculo(
+           id_reavaluo,
            id_proceso,
            simulacion,
            fecha_creacion,
            id_parametros,
            descripcion)
     values(
+           l_id_reavaluo,
            p_id_proceso,
            l_simulacion,
            p_fecha_creacion,

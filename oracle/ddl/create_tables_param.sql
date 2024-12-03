@@ -31,7 +31,7 @@ create table avl_param.parametros (
     es_simulacion0 number(1) default 0 not null,
     factor_terreno number(5,2) default 1 not null,
     factor_construccion number(5,2) default 1 not null,
-    moneda_simulacion number(5) not null,        -- moneda para el calculo de giro (avaluo en moneda EAC)
+    moneda_operacion number(5) not null,         -- moneda para el calculo de giro (avaluo en moneda EAC)
                                                  -- semestre de la moneda a utilizar: 20231, ...
     -- montos en moneda EAC (revisar si tiene sentido indicar monedas para cada monto)
     beneficio_casa_patronal number(20),

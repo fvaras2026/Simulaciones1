@@ -301,9 +301,14 @@ begin
      where g.id_calculo = p_id_calculo 
        and exists(select 1
                     from avl_calculo.calculo c
+                    join avl_eac.reavaluo r 
+                          on r.id = c.id_reavaluo
                     join avl_param.parametros parm
                           on parm.id = c.id_parametros
-                   where g.avaluo_total <= parm.monto_exencion_plenos_derechos);
+                    left join avl_general.ipc ipc 
+                          on ipc.moneda1 = r.moneda
+                         and ipc.moneda2 = parm.moneda_operacion
+                   where round(g.avaluo_total, coalesce(ipc.ipc, 1)) <= parm.monto_exencion_plenos_derechos);
 end calcula_exencion_plenos_derechos;
 
 procedure totaliza_avaluo_exento(
@@ -338,7 +343,7 @@ begin
             on r.id = pr.id_reavaluo
       left join avl_general.ipc ipc 
             on ipc.moneda1 = r.moneda 
-           and ipc.moneda2 = parm.moneda_simulacion
+           and ipc.moneda2 = parm.moneda_operacion
      where c.id = p_id_calculo;
 
     update avl_calculo.giro_vigente_actualizado g

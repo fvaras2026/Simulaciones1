@@ -2,7 +2,7 @@ insert into avl_param.parametros(
        id_reavaluo,
        fecha_desde,
        descripcion,
-       moneda_simulacion,
+       moneda_operacion,
        monto_exencion_plenos_derechos,
        tasa,
        cuota_base_minima,
