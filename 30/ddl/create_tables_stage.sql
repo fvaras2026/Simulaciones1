@@ -525,3 +525,20 @@ create table av30_stage.simpreeac (
 
 alter table av30_stage.simpreeac add index idx_stgspre_cmn(de_cmn_cnp);
 alter table av30_stage.simpreeac add index idx_stgspre_rol(rol);
+
+create table av30_stage.nomina (
+    comuna varchar(5),
+    nombre_comuna varchar(100),
+    conara varchar(5),
+    manzana varchar(5),
+    predio varchar(5),
+    ubicacion varchar(5),
+    cambio_ubicacion varchar(100),
+    aplica_reavaluo varchar(5),
+    aplica_sobretasa varchar(5),
+    aplica_reavaluo_final varchar(5),
+    aplica_sobretasa_final varchar(5),
+    avaluo decimal(20,0),
+    sobretasa decimal(20,0),
+    rol varchar(15) as (concat(lpad(comuna, 5, '0'), lpad(manzana, 5, '0'), lpad(predio, 5, '0')))
+);
