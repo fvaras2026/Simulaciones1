@@ -1,5 +1,9 @@
 create or replace package avl_param.crea_param_pkg as
 
+    procedure activa_param_compuesto(
+        p_id_param int
+    );
+
     procedure crea_cabecera_param_compuesto(
         p_nombre varchar2,
         p_id_reavaluo int default null,
@@ -21,7 +25,20 @@ create or replace package avl_param.crea_param_pkg as
     );
 
     procedure crea_param_predios_confirmados(
-        p_id_reavaluo int default null,
+        p_id_proceso int default null,
+        p_id_ref int default null,
+        p_descripcion varchar2 default null,
+        p_set_activo int default 1
+    );
+
+    procedure crea_param_predios_descartados(
+        p_id_proceso int default null,
+        p_id_ref int default null,
+        p_descripcion varchar2 default null,
+        p_set_activo int default 1
+    );
+
+    procedure crea_param_predios_sin_sobretasa(
         p_id_proceso int default null,
         p_id_ref int default null,
         p_descripcion varchar2 default null,

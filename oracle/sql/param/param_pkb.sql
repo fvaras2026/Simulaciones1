@@ -59,6 +59,7 @@ procedure crea_param_predios(
     p_id_ref int default null,
     p_descripcion varchar2 default null,
     p_set_activo int default 1,
+    p_desde_predio_o_rol varchar2 default 'P', -- P: predio, R: rol
     p_completa_bc_hijos int default 1
 ) is 
     l_id_param int; 
@@ -73,15 +74,27 @@ begin
         p_id_param    => l_id_param);
 
     -- se copian datos desde stage
-    insert into avl_param.predio(
-           id_param,
-           rol_cnp
-           )
-    select distinct l_id_param,
-           coalesce(rcc.rol_cnp, p.rol)
-      from admin.predio p
-      left join avl_general.rol_cambio_comuna rcc 
-            on rcc.rol_actual = p.rol;
+    if p_desde_predio_o_rol = 'P' then
+        insert into avl_param.predio(
+               id_param,
+               rol_cnp
+               )
+        select distinct l_id_param,
+               coalesce(rcc.rol_cnp, p.rol)
+          from admin.predio p
+          left join avl_general.rol_cambio_comuna rcc 
+                on rcc.rol_actual = p.rol;
+    else
+        insert into avl_param.predio(
+               id_param,
+               rol_cnp
+               )
+        select distinct l_id_param,
+               coalesce(rcc.rol_cnp, p.rol)
+          from admin.rol p
+          left join avl_general.rol_cambio_comuna rcc 
+                on rcc.rol_actual = p.rol;
+    end if;
 
     if p_completa_bc_hijos = 1 then
         -- se completa con predios hijos
@@ -173,7 +186,6 @@ begin
 end crea_param_predios_proceso;
 
 procedure crea_param_predios_confirmados(
-    p_id_reavaluo int default null,
     p_id_proceso int default null,
     p_id_ref int default null,
     p_descripcion varchar2 default null,
@@ -181,13 +193,105 @@ procedure crea_param_predios_confirmados(
 ) is 
 begin
     crea_param_predios(
-        'predio_confirmado',
-        p_id_reavaluo,
-        p_id_proceso,
-        p_id_ref,
-        p_descripcion,
-        p_set_activo);
+        p_nombre      => 'predio_confirmado',
+        p_id_proceso  => p_id_proceso,
+        p_id_ref      => p_id_ref,
+        p_descripcion => p_descripcion,
+        p_set_activo  => p_set_activo);
 end crea_param_predios_confirmados;
+
+procedure crea_param_predios_descartados(
+    p_id_proceso int default null,
+    p_id_ref int default null,
+    p_descripcion varchar2 default null,
+    p_set_activo int default 1
+) is 
+    l_id_param int; 
+begin
+    crea_param_predios(
+        p_nombre             => 'predio_descartado',
+        p_id_proceso         => p_id_proceso,
+        p_id_ref             => p_id_ref,
+        p_descripcion        => p_descripcion,
+        p_set_activo         => p_set_activo,
+        p_desde_predio_o_rol => 'R');
+
+    crea_cabecera_param_compuesto(
+        p_nombre      => 'predio_confirmado',
+        p_id_proceso  => p_id_proceso,
+        p_id_ref      => p_id_ref,
+        p_descripcion => p_descripcion,
+        p_set_activo  => 0, -- se crea desactivado para que funcione el insert siguiente
+        p_id_param    => l_id_param);
+
+    insert into avl_param.predio(
+           id_param,
+           rol_cnp
+           )
+    select l_id_param,
+           p.rol_cnp
+      from avl_proceso.proceso pr
+      join avl_proceso.predio p
+            on p.id_proceso = pr.id
+      left join avl_param.param_compuesto pc
+            on pc.id_reavaluo = pr.id_reavaluo
+           and pc.nombre = 'predio_confirmado'
+           and pc.activo = 1
+      left join avl_param.predio pcp
+            on pcp.id_param = pc.id
+           and pcp.rol_cnp = p.rol_cnp
+      left join avl_param.param_compuesto pd
+            on pd.id_reavaluo = pr.id_reavaluo
+           and pd.nombre = 'predio_descartado'
+           and pd.activo = 1
+      left join avl_param.predio pdp
+            on pdp.id_param = pd.id
+           and pdp.rol_cnp = p.rol_cnp
+     where pr.id = p_id_proceso
+       and (pc.id is null or pcp.rol_cnp is not null)
+       and (pd.id is null or pdp.rol_cnp is null);
+    
+    -- se activa conjunto de predios confirmados si corresponde
+    if p_set_activo = 1 then
+        activa_param_compuesto(l_id_param);
+    end if;
+end crea_param_predios_descartados;
+
+procedure crea_param_predios_sin_sobretasa(
+    p_id_proceso int default null,
+    p_id_ref int default null,
+    p_descripcion varchar2 default null,
+    p_set_activo int default 1
+) is 
+    l_id_param int; 
+begin
+    crea_param_predios(
+        p_nombre             => 'sin_sobretasa',
+        p_id_proceso         => p_id_proceso,
+        p_id_ref             => p_id_ref,
+        p_descripcion        => p_descripcion,
+        p_set_activo         => p_set_activo,
+        p_desde_predio_o_rol => 'R');
+end crea_param_predios_sin_sobretasa;
+
+procedure activa_param_compuesto(
+    p_id_param int
+) is
+begin
+    update avl_param.param_compuesto pc
+       set pc.activo = 0
+     where pc.activo = 1
+       and exists(select 1
+                    from avl_param.param_compuesto a 
+                   where a.id = p_id_param
+                     and a.id_reavaluo = pc.id_reavaluo
+                     and a.nombre = pc.nombre
+           );
+
+    update avl_param.param_compuesto
+       set activo = 1
+     where id = p_id_param;
+end activa_param_compuesto;
 
 procedure get_parametros_activos(
     p_id_proceso int,
