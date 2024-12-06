@@ -228,8 +228,8 @@ create index admin.idx_giro_rol on admin.bbrr_giro_semestral(rol);
 create table admin.coef_superficie (
     comuna varchar2(5),
     area_homogenea varchar2(6),
-    superficie_desde number(9),
-    superficie_hasta number(9),
+    superficie_desde number(12),
+    superficie_hasta number(12),
     coeficiente number(5,2)
 );
 
@@ -277,6 +277,7 @@ create table admin.predio (
 );
 
 grant select on admin.predio to avl_param;
+grant select on admin.rol to avl_param;
 
 create table admin.rol (
     rol varchar2(15)
