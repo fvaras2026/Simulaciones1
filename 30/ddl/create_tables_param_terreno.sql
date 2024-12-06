@@ -113,8 +113,8 @@ create table av30_param_terreno.factor_superficie (
     id_param mediumint not null,
     cod_comuna varchar(5) not null,
     cod_ah varchar(6) not null,
-    superficie_desde decimal(9) not null,
-    superficie_hasta decimal(9),
+    superficie_desde decimal(12) not null,
+    superficie_hasta decimal(12),
     factor decimal(5,2) not null,
     foreign key fk_fsup_prmc(id_param) references av30_proceso.param_compuesto(id),
     primary key (id_param, cod_comuna, cod_ah, superficie_desde)
