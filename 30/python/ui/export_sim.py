@@ -72,4 +72,4 @@ if __name__ == '__main__':
         with connection.cursor() as cursor:
             # _procesa_sql(cursor, dao_export_simulacion._SQL_EXPORT_MAECONTOT, 1, 'maecontot.csv', log=print)
             # dao_export_simulacion.export_simpreeac(cursor, reav_config, 1)
-            exporta_sim_maebcm(cursor, 9, log=print)
+            exporta_sim_maecontot(cursor, 14, log=print)

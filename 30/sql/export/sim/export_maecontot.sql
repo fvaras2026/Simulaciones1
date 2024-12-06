@@ -148,6 +148,7 @@ select p.cod_comuna,
         on eac.eac = s.eac
   join av30_catastro.predio p -- predio catastro
         on p.id_proceso = s.id_catastro
+       and p.tipo in ('Ri', 'RP') 
        -- and p.ano_vigencia_desde < eac.ano
        -- and p.cod_comuna = '09204'
   join av30_simulacion.predio ps -- predio simulacion
