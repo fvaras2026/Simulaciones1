@@ -318,7 +318,12 @@ begin
       join avl_param.param_compuesto vt
             on vt.id = parm.id_param_valor_terreno
            and vt.activo = 1
-     where pr.id = p_id_proceso;
+      left join avl_param.param_compuesto pc
+            on pc.id_reavaluo = pr.id_reavaluo
+           and pc.nombre = 'predio_confirmado'
+           and pc.activo = 1
+     where pr.id = p_id_proceso
+       and (pc.id is null or pc.id = parm.id_param_predio_confirmado);
 
 exception when no_data_found then
     -- obtenemos parametros activos 
@@ -336,6 +341,7 @@ exception when no_data_found then
      where id = l_parametros.id;
 
     -- se copia el conjunto de parametros
+    l_parametros.fecha_creacion := sysdate;
     if p_descripcion is not null then
         l_parametros.descripcion := p_descripcion;
     end if;
@@ -344,12 +350,14 @@ exception when no_data_found then
            cs.id,
            dtl.id,
            dtp.id,
-           vt.id
+           vt.id,
+           pc.id
       into l_parametros.id,
            l_parametros.id_param_coef_superficie,
            l_parametros.id_param_datos_terreno_linea,
            l_parametros.id_param_datos_terreno_predio,
-           l_parametros.id_param_valor_terreno
+           l_parametros.id_param_valor_terreno,
+           l_parametros.id_param_predio_confirmado
       from avl_proceso.proceso pr 
       join avl_param.param_compuesto cs
             on cs.id_reavaluo = pr.id_reavaluo
@@ -367,6 +375,10 @@ exception when no_data_found then
             on vt.id_reavaluo = pr.id_reavaluo
            and vt.nombre = 'valor_terreno'
            and vt.activo = 1
+      left join avl_param.param_compuesto pc
+            on pc.id_reavaluo = pr.id_reavaluo
+           and pc.nombre = 'predio_confirmado'
+           and pc.activo = 1
      where pr.id = p_id_proceso;
 
     insert into avl_param.parametros
