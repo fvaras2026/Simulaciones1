@@ -388,7 +388,7 @@ begin
           join avl_calculo.cuota_sin_alza_gradual cs
                 on cs.id_calculo = c.id
                and cs.rol_cnp = p.rol_cnp
-          left join avl_param.predio_sin_sobretasa pss
+          left join avl_param.predio pss
                 on pss.id_param = parm.id_param_predio_sin_sobretasa
                and pss.rol_cnp = p.rol_cnp
           left join avl_param.ubicacion u

@@ -184,7 +184,7 @@ begin
             on parm.id = c.id_parametros
       join avl_proceso.predio p
             on p.id_proceso = c.id_proceso
-      left join avl_param.predio_confirmado pc
+      left join avl_param.predio pc
             on pc.id_param = parm.id_param_predio_confirmado
            and pc.rol_cnp = p.rol_cnp
       left join avl_param.factor_avaluo_global fag
