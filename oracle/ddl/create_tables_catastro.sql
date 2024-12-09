@@ -349,7 +349,7 @@ create table avl_catastro.cuota_base (
     fecha_inicio_vigencia date,
     fecha_fin_vigencia date,
     fecha_inicio_estado date,
-    constraint cbas_pk primary key (rol_cnp),
+    constraint cbas_pk primary key (rol_cnp, fecha_inicio_vigencia),
     constraint cbas_pred_fk foreign key (rol_cnp) references avl_catastro.predio(rol_cnp)
 );
 
@@ -366,7 +366,7 @@ create table avl_catastro.cuota_semestral (
     fecha_inicio_vigencia date,
     fecha_fin_vigencia date,
     fecha_inicio_estado date,
-    constraint csem_pk primary key (rol_cnp, numero_cuota),
+    constraint csem_pk primary key (rol_cnp, numero_cuota, fecha_inicio_vigencia),
     constraint csem_pred_fk foreign key (rol_cnp) references avl_catastro.predio(rol_cnp)
 );
 

@@ -92,7 +92,10 @@ begin
       left join admin.bbrr_predio_eac p0
             on p0.rol = p.rol
            and p0.peac_eacs_codigo > p.peac_eacs_codigo
-     where p0.rol is null;
+      left join avl_catastro.predio p00
+            on p00.rol_cnp = p.rol
+     where p0.rol is null
+       and p00.rol_cnp is null;
 
     -- EAC predios
     insert into avl_catastro.predio_eac(
@@ -118,7 +121,10 @@ begin
       left join admin.bbrr_predio_eac p0
             on p0.rol = p.rol
            and p0.peac_eacs_codigo > p.peac_eacs_codigo
-     where p0.rol is null;
+      left join avl_catastro.predio_eac p00
+            on p00.rol_cnp = p.rol
+     where p0.rol is null
+       and p00.rol_cnp is null;
 
     -- avaluo predios
     insert into avl_catastro.avaluo_predio(
@@ -213,7 +219,16 @@ begin
       left join admin.bbrr_predio_eac p0
             on p0.rol = p.rol
            and p0.peac_eacs_codigo > p.peac_eacs_codigo
-     where p0.rol is null;
+      left join avl_catastro.avaluo_predio a0
+            on a0.rol_cnp = p.rol
+           and a0.fecha_inicio_vigencia =  
+                     to_date(p.peac_peri_agno_vig_desde 
+                             || '-0' 
+                             || case when p.peac_peri_semestre_vig_desde = 1 then '1' else '7' end 
+                             || '-01',
+                             'YYYY-MM-DD')
+     where p0.rol is null
+       and a0.rol_cnp is null;
 
     commit;
 
@@ -229,7 +244,12 @@ begin
            p.peac_agno_term_exencion1,
            sysdate   -- TODO: si se trae desde DW, deberia venir con fecha de creacion
       from admin.bbrr_predio_eac p
-     where p.peac_tiex_codigo1 is not null;
+      left join avl_catastro.exencion_predio e0 
+            on e0.rol_cnp = p.rol 
+           and e0.cod_exencion = lpad(p.peac_tiex_codigo1, 3, '0')
+           and e0.ano_exencion = p.peac_agno_term_exencion1
+     where p.peac_tiex_codigo1 is not null
+       and e0.rol_cnp is null;
 
     commit;
 
@@ -245,12 +265,12 @@ begin
            p.peac_agno_term_exencion2,
            sysdate   -- TODO: si se trae desde DW, deberia venir con fecha de creacion
       from admin.bbrr_predio_eac p
-      left join avl_catastro.exencion_predio e
-            on e.rol_cnp = p.rol
-           and e.cod_exencion = lpad(p.peac_tiex_codigo2, 3, '0')
-           and e.ano_exencion = p.peac_agno_term_exencion2
+      left join avl_catastro.exencion_predio e0
+            on e0.rol_cnp = p.rol
+           and e0.cod_exencion = lpad(p.peac_tiex_codigo2, 3, '0')
+           and e0.ano_exencion = p.peac_agno_term_exencion2
      where p.peac_tiex_codigo2 is not null
-       and e.rol_cnp is null;
+       and e0.rol_cnp is null;
     
     commit;
 
@@ -327,7 +347,12 @@ begin
            and l0.lp_tipo_linea = l.lp_tipo_linea
            and l0.lp_numero = l.lp_numero
            and l0.peac_eacs_codigo > l.peac_eacs_codigo
-     where l0.rol is null;
+      left join avl_catastro.linea l00     
+            on l00.rol_cnp = l.rol
+           and l00.tipo_linea = l.lp_tipo_linea
+           and l00.linea = l.lp_numero
+     where l0.rol is null
+       and l00.rol_cnp is null;
 
     -- avaluo lineas
     insert into avl_catastro.avaluo_linea(
@@ -399,7 +424,13 @@ begin
            and l0.lp_tipo_linea = l.lp_tipo_linea
            and l0.lp_numero = l.lp_numero
            and l0.peac_eacs_codigo > l.peac_eacs_codigo
-     where l0.rol is null;
+      left join avl_catastro.avaluo_linea a0 
+            on a0.rol_cnp = l.rol
+           and a0.tipo_linea = l.lp_tipo_linea
+           and a0.linea = l.lp_numero
+           and a0.fecha_inicio_vigencia = p.fecha_inicio_vigencia
+     where l0.rol is null
+       and a0.rol_cnp is null;
 end import_lineas;
 
 procedure import_bienes_comunes is
@@ -430,7 +461,11 @@ begin
                  bc0.pb_fecha_carga_dw > bc.pb_fecha_carga_dw))
                -- OJO: duplicated!  
                -- ojo, fecha_carga_dw debe llevarse a date, por ahora no importa
-     where bc0.rol is null;
+      left join avl_catastro.bien_comun bc00
+            on bc00.rol_cnp_predio = p.rol_cnp
+           and bc00.rol_cnp_bien_comun = bc.rol_bc
+     where bc0.rol is null
+       and bc00.rol_cnp_predio is null;
 end import_bienes_comunes;
 
 procedure import_giro is
@@ -438,21 +473,38 @@ begin
     insert into avl_catastro.cuota_semestral (
            rol_cnp,
            numero_cuota,
+           fecha_inicio_vigencia,
            fecha_insert,
            monto_neto,
            monto_adicional,
            monto_sobretasa,
            monto_total)
     select g.rol,
-           1,
+           1, -- al parecer viene solo la cuota 1 en archivo de giro
+           to_date(p.peac_peri_agno_vig_desde 
+                   || '-0' 
+                   || case when p.peac_peri_semestre_vig_desde = 1 then '1' else '7' end 
+                   || '-01',
+                   'YYYY-MM-DD'),
            sysdate,  -- TODO: si se trae desde DW, deberia venir con fecha de creacion
            g.neta_sem,
            g.adicional_sem,
            g.sobretasa_sem,
            coalesce(g.neta_sem, 0) + coalesce(g.sobretasa_sem, 0) + coalesce(g.adicional_sem, 0)
       from admin.bbrr_giro_semestral g
-      join avl_catastro.predio p 
-            on p.rol_cnp = g.rol;
+      join admin.bbrr_predio_eac p
+            on p.rol = g.rol
+      join avl_catastro.predio p0 
+            on p0.rol_cnp = g.rol
+      left join avl_catastro.cuota_semestral c0
+            on c0.rol_cnp = g.rol
+           and c0.numero_cuota = 1
+           and c0.fecha_inicio_vigencia = to_date(p.peac_peri_agno_vig_desde 
+                                                  || '-0' 
+                                                  || case when p.peac_peri_semestre_vig_desde = 1 then '1' else '7' end 
+                                                  || '-01',
+                                                  'YYYY-MM-DD')
+     where c0.rol_cnp is null;
 end import_giro;
 
 end import_catastro_pkg;
