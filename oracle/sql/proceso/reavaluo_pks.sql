@@ -18,6 +18,10 @@ create or replace package avl_proceso.reavaluo_pkg as
         p_id_proceso int
     );
 
+    procedure insert_giro(
+        p_id_proceso int
+    );
+
     procedure insert_proceso(
         p_ano int, 
         p_cod_serie varchar2, 

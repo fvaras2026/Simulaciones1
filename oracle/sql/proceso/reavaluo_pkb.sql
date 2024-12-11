@@ -471,5 +471,50 @@ begin
      where p.id_proceso = p_id_proceso;
 end insert_bienes_comunes;
 
+procedure insert_giro(
+    p_id_proceso int
+) is
+begin
+    -- este calculo deberia generalizarse,
+    -- pero lo esperable es que en el futuro no se calcule sino que se lea
+    -- (es calculo de reavaluo anterior)
+    -- (sin embargo, hay que recalcular debido a exenciones que vencen) 
+    insert into avl_proceso.giro (
+           id_proceso,
+           rol_cnp,
+           avaluo_total,
+           avaluo_exento,
+           cuota_sin_alza_gradual)
+    select p_id_proceso,
+           p.rol_cnp,
+           p.avaluo_total,
+           coalesce(p.avaluo_exento, 0),
+           (p.avaluo_total - coalesce(p.avaluo_exento, 0)) * t.tasa / 200
+      from avl_proceso.proceso pr
+      join avl_eac.reavaluo r 
+            on r.id = pr.id_reavaluo
+      join avl_eac.serie s 
+            on s.codigo = r.cod_serie
+      join avl_proceso.predio p
+            on p.id_proceso = pr.id
+      join avl_eac.reavaluo rb 
+            on rb.eac = p.eac_base
+           and rb.cod_serie in (r.cod_serie, s.cod_serie_base)
+           and rb.ano < r.ano
+      join avl_eac.tasa t
+            on t.id_reavaluo = rb.id
+           and t.cod_destino = '*'
+           and t.avaluo_desde = 0 
+           and t.avaluo_hasta is null
+      left join avl_eac.reavaluo rb0
+            on rb0.eac = p.eac_base
+           and rb0.cod_serie in (r.cod_serie, s.cod_serie_base)
+           and rb0.ano < r.ano
+           and rb0.ano > rb.ano
+     where pr.id = p_id_proceso
+       and (p.es_predio_individual = 1 or p.es_predio_padre = 1)
+       and rb0.eac is null;
+end insert_giro;
+
 end reavaluo_pkg;
 /
