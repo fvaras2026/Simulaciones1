@@ -530,42 +530,42 @@ select *
 select p.cod_comuna_cnp,
        p.manzana_cnp,
        p.num_predio_cnp,
-       coalesce(p.eac_base, ' ') eac,
+       coalesce(p.eac_base, '') eac,
        case when l.tipo_terreno = 1 then 'T'
             when l.tipo_construccion = 1 then 'C'
-            else ' '
+            else ''
        end tipo_linea,
        l.num_linea,
        coalesce(a.avaluo, 0) avaluo,
-       coalesce(l.cod_clase, ' ') clase,
+       coalesce(l.cod_clase, '') clase,
        coalesce(l.calidad, 0) calidad,
        coalesce(l.ano_construccion, 0) ano_construccion,
        case when l.tipo_construccion = 1 then coalesce(a.superficie, l.superficie, 0) else 0 end superficie_construccion, -- TODO: revisar!
        coalesce(l.numero_piso, 0) pisos,
-       coalesce(lc.factor_guia_comercial, 1.00) coef_guia_comercial,
-       coalesce(lc.factor_corrector_comercial, 1.00) coef_corrector_comercial,
-       coalesce(lc.factor_otros, 1.00) coef_otros,
-       coalesce(lc.factor_depreciacion, 1.000) coef_depreciacion,
-       coalesce(l.cod_destino, ' ') destino,
-       coalesce(l.cod_condicion, ' ') condicion_especial,
-       ' ' estado_conservacion, -- TODO: revisar!
+       case when l.tipo_construccion = 0 then '' else coalesce(lc.factor_guia_comercial, 1.00) end coef_guia_comercial,
+       case when l.tipo_construccion = 0 then '' else coalesce(lc.factor_corrector_comercial, 1.00) end coef_corrector_comercial,
+       case when l.tipo_construccion = 0 then '' else coalesce(lc.factor_otros, 1.00) end coef_otros,
+       case when l.tipo_construccion = 0 then '' else coalesce(lc.factor_depreciacion, 1.000) end coef_depreciacion,
+       coalesce(l.cod_destino, '') destino,
+       case when l.tipo_construccion = 0 then '' else coalesce(l.cod_condicion, '') end condicion_especial,
+       '' estado_conservacion, -- TODO: revisar!
        case when l.tipo_terreno = 1 then coalesce(a.superficie, l.superficie, 0.00) else 0.00 end superficie_terreno, -- TODO: revisar!
        'S' tipo_linea_terreno, -- TODO: revisar!
-       l.sector,
-       coalesce(l.cod_exencion, ' '), -- TODO: revisar!
-       ' ' cod_suelo_agricola, -- TODO: revisar!
-       coalesce(lt.factor_guia_terreno, 1.00) coef_guia_terreno,
-       coalesce(lt.factor_corrector_terreno, 1.00) coef_corrector_terreno,
-       coalesce(l.frente, 0.00) frente,
-       coalesce(l.fondo, 0) fondo,
-       ' ' ind_geometria, -- TODO: revisar!
+       coalesce(l.sector, ''),
+       coalesce(l.cod_exencion, ''), -- TODO: revisar!
+       '' cod_suelo_agricola, -- TODO: revisar!
+       case when l.tipo_terreno = 0 then '' else coalesce(lt.factor_guia_terreno, 1.00) end coef_guia_terreno,
+       case when l.tipo_terreno = 0 then '' else coalesce(lt.factor_corrector_terreno, 1.00) end coef_corrector_terreno,
+       case when l.tipo_terreno = 0 then '' else coalesce(l.frente, 0.00) end frente,
+       case when l.tipo_terreno = 0 then '' else coalesce(l.fondo, 0) end fondo,
+       '' ind_geometria, -- TODO: revisar!
        0.00 coef_uso_exclusivo, -- TODO: revisar!
-       coalesce(ls.cod_ah, l.cod_ah, ' ') area_homogenea,
-       coalesce(lt.factor_superficie, 1.00) coef_superficie,
-       coalesce(lt.factor_frente_fondo, 1.00) coef_frente_fondo,
-       coalesce(lt.factor_altura, 1.00) coef_altura,
-       coalesce(lt.factor_excepcion, 1.00) coef_excepcion,
-       coalesce(ls.cod_excepcion, ' ') cod_excepcion
+       coalesce(ls.cod_ah, l.cod_ah, '') area_homogenea,
+       case when l.tipo_terreno = 0 then '' else coalesce(lt.factor_superficie, 1.00) end coef_superficie,
+       case when l.tipo_terreno = 0 then '' else coalesce(lt.factor_frente_fondo, 1.00) end coef_frente_fondo,
+       case when l.tipo_terreno = 0 then '' else coalesce(lt.factor_altura, 1.00) end coef_altura,
+       case when l.tipo_terreno = 0 then '' else coalesce(lt.factor_excepcion, 1.00) end coef_excepcion,
+       coalesce(ls.cod_excepcion, '') cod_excepcion
   from av30_proceso.proceso s
   join av30_catastro.predio p
         on p.id_catastro = s.id_catastro
@@ -585,10 +585,12 @@ select p.cod_comuna_cnp,
   left join av30_simulacion.linea_construccion lc
         on lc.id_proceso = s.id_avaluo
        and lc.rol = p.rol
+       and l.tipo_construccion = 1
        and lc.num_linea = l.num_linea
   left join av30_simulacion.linea_terreno lt
         on lt.id_proceso = s.id_avaluo
        and lt.rol = p.rol
+       and l.tipo_terreno = 1
        and lt.num_linea = l.num_linea
  where s.eac = {eac}
    and s.simulacion = {simulacion}

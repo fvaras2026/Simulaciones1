@@ -180,3 +180,25 @@ insert into av30_param_predio.sne(id_param, rol)
 select distinct 222, coalesce(rcc.rol_cnp, s.rol)
   from av30_stage.sne s
   left join av30_general.rol_cambio_comuna rcc on rcc.rol_actual = s.rol;
+
+-- 10/12/2024:
+
+update av30_proceso.tasa
+   set tasa = 1.23
+ where eac = '17'
+   and tasa = 1.137;
+
+update av30_proceso.tasas
+   set tasa1 = 1.23
+ where eac = '17'
+   and tasa1 = 1.137;
+
+update av30_proceso.tasas
+   set tasa2 = 1.23
+ where eac = '17'
+   and tasa2 = 1.137;
+
+update av30_catastro.cuota_sag cs
+  join av30_catastro.predio p on p.id_catastro = 21 and p.rol = cs.rol and p.eac_base = '15'
+   set cs.cuota_sin_alza_gradual = (cs.avaluo - coalesce(cs.avaluo_exento, 0)) * 1.23 / 200
+ where cs.id_catastro_cuota_sag = 14;
