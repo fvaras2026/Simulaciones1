@@ -82,12 +82,18 @@ def carga_ubicacion():
                             sql_insert_archivo=dao_param_predio.SQL_UBICACION_INSERT_ARCHIVO,
         )
         result = carga_param.procesa()
-        # result = (46, 47)
         if result:
             win_carga_parametros_result(
-                titulo='Ubicación', 
-                result=result, 
-                tabla_param='av30_param_predio.ubicacion', 
-                nombre_param='ubicacion')
+                'Ubicación', 
+                result[0],
+                ResultadoCargaParametros(
+                    connection,
+                    tabla_param = 'av30_param_predio.ubicacion', 
+                    llave = ('rol', ),
+                    valores = ('cod_ubicacion', ),
+                    id_param_1 = result[1], 
+                    id_param_2 = result[2]),
+                alias  = {'rol': 'rol'},
+                )
 
         connection.commit()

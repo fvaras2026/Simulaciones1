@@ -46,8 +46,11 @@ fields terminated by ';'
 lines terminated by '\n'
 ignore 1 rows
 (
-    rol,
+    @comuna,
+    @manzana,
+    @predio,
     cod_ubicacion
 )
-set id_param = {id_param}
+set id_param = {id_param},
+    rol = concat(lpad(@comuna, 5, '0'), lpad(@manzana, 5, '0'), lpad(@predio, 5, '0'))
 '''
