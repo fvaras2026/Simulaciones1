@@ -479,6 +479,9 @@ begin
     -- pero lo esperable es que en el futuro no se calcule sino que se lea
     -- (es calculo de reavaluo anterior)
     -- (sin embargo, hay que recalcular debido a exenciones que vencen) 
+
+    -- falta considerar comunas exentas, y considerar 2 tasas para destino habitacional
+
     insert into avl_proceso.giro (
            id_proceso,
            rol_cnp,

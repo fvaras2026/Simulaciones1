@@ -29,6 +29,24 @@ create or replace package body avl_calculo.calculo_giro_pkg as
 --  12 (eriazo - sne) |          X |      1.131 |                                    
 --  14                |      0.933 |      1.088 | 131.591.830 |            47.360.490 |                199.931
 
+procedure calcula_giro(
+    p_id_calculo integer 
+) is
+begin
+    calculo_giro_pkg.calcula_cuota_base(p_id_calculo);
+    commit;
+    calculo_giro_pkg.calcula_cuota_sin_alza_gradual(p_id_calculo);
+    commit;
+    calculo_giro_pkg.calcula_cuota_neta(p_id_calculo);
+    commit;
+    calculo_giro_pkg.calcula_sobretasa_100(p_id_calculo);
+    commit;
+    calculo_giro_pkg.calcula_sobretasa_025(p_id_calculo);
+    commit;
+    calculo_giro_pkg.genera_cuotas_semestrales(p_id_calculo);
+    commit;
+end calcula_giro;
+
 procedure calcula_cuota_base(
     p_id_calculo integer 
 ) is

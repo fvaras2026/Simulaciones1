@@ -1,5 +1,9 @@
 create or replace package avl_calculo.calculo_giro_pkg as
 
+    procedure calcula_giro(
+        p_id_calculo integer 
+    );
+
     procedure calcula_cuota_base(
         p_id_calculo integer 
     );

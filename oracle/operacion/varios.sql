@@ -55,3 +55,17 @@ using avl_catastro.predio pc
   set p.superficie_terreno = pc.superficie_terreno,
       p.superficie_agregada = pc.superficie_agregada
 where coalesce(p.superficie_terreno, 0) <> coalesce(pc.superficie_terreno, 0);
+
+-- 12/12/2024:
+
+call avl_proceso.reavaluo_pkg.insert_giro(101);  
+
+-- se corrigen casos de comunas exentas
+update avl_proceso.giro
+   set cuota_sin_alza_gradual = 0
+ where id_proceso = 101
+   and rol_cnp in ('123010060500588',
+                   '123010060500857',
+                   '123010061600002',
+                   '123010061600003')
+   and cuota_sin_alza_gradual > 0;

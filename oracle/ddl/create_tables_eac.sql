@@ -16,6 +16,7 @@ create table avl_eac.serie (
 );
 
 grant select on avl_eac.serie to avl_calculo;
+grant select on avl_eac.serie to avl_proceso;
 
 create table avl_eac.eac (
     eac number(4) not null,
@@ -85,3 +86,4 @@ create table avl_eac.tasa (
 );
 
 grant select on avl_eac.tasa to avl_calculo;
+grant select on avl_eac.tasa to avl_proceso;

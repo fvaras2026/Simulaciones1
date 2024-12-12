@@ -21,6 +21,7 @@ begin
 
     calculo_avaluo_pkg.calcula_avaluo(l_id_calculo);
     calculo_avaluo_exento_pkg.calcula_avaluo_exento(l_id_calculo);
+    calculo_giro_pkg.calcula_giro(l_id_calculo);
 end calcula;
 
 procedure insert_calculo(
