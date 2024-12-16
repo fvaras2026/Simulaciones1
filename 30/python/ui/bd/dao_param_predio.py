@@ -49,8 +49,9 @@ ignore 1 rows
     @comuna,
     @manzana,
     @predio,
-    cod_ubicacion
+    @cod_ubicacion
 )
 set id_param = {id_param},
-    rol = concat(lpad(@comuna, 5, '0'), lpad(@manzana, 5, '0'), lpad(@predio, 5, '0'))
+    rol = concat(lpad(@comuna, 5, '0'), lpad(@manzana, 5, '0'), lpad(@predio, 5, '0')),
+    cod_ubicacion = substr(@cod_ubicacion, 1, 1)
 '''
