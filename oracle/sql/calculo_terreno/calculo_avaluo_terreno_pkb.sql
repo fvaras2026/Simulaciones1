@@ -43,6 +43,7 @@ begin
             on parm.id = c.id_parametros
       join avl_proceso.predio p
             on p.id_proceso = c.id_proceso
+           and p.es_predio_padre = 0
       join avl_proceso.linea l
             on l.id_proceso = c.id_proceso
            and l.rol_cnp = p.rol_cnp

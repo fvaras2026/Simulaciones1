@@ -124,6 +124,7 @@ begin
       join av30_catastro.predio pre
             on pre.id_catastro = s.id_catastro
            and pre.rol = lin.rol
+           and pre.tipo <> 'RP'
            and pre.cod_comuna = p_cod_comuna 
       /*
       join av30_param_construccion.calidad cal

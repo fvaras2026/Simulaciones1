@@ -27,3 +27,13 @@ create table avaluo30.conjunto_predios(
 );
 
 alter table avaluo30.conjunto_predios add index idx_cnjprd_rol(id_conjunto, rol);
+
+create table avaluo30.revision(
+    comuna varchar(5),
+    manzana varchar(5),
+    predio varchar(5),
+    rol varchar(15) as (concat(lpad(comuna, 5, '0'), lpad(manzana, 5, '0'), lpad(predio, 5, '0'))),
+    rol_bc varchar(15),
+    descripcion varchar(100),
+    situacion varchar(100)
+);

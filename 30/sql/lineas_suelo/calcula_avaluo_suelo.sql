@@ -79,6 +79,7 @@ begin
             on e.eac = s.eac  
       join av30_catastro.predio pre
             on pre.id_catastro = s.id_catastro
+           and pre.tipo <> 'RP'
            and pre.cod_comuna = p_cod_comuna 
       join av30_simulacion.linea lin
             on lin.id_proceso = s.id

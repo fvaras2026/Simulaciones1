@@ -111,6 +111,7 @@ begin
       join av30_catastro.predio p
             on p.id_catastro = s.id_catastro
            and p.cod_comuna = p_cod_comuna
+           and p.tipo <> 'RP'
       join av30_simulacion.predio ps
             on ps.id_proceso = s.id
            and ps.rol = p.rol
