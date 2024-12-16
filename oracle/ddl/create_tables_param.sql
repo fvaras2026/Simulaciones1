@@ -60,10 +60,26 @@ create table avl_param.parametros (
     id_param_valor_terreno integer,
     id_param_predio_confirmado integer,
     id_param_predio_sin_sobretasa integer,
-    id_param_ubicacion integer,
     id_param_tasa integer,
+    id_param_ubicacion integer,
     constraint parm_pk primary key (id),
-    constraint parm_reav_fk foreign key (id_reavaluo) references avl_eac.reavaluo(id)
+    constraint parm_reav_fk foreign key (id_reavaluo) references avl_eac.reavaluo(id),
+    constraint parm_calt_fk foreign key (id_param_coef_altura) references avl_param.param_compuesto(id),
+    constraint parm_cdcm_fk foreign key (id_param_coef_distancia_camino) references avl_param.param_compuesto(id),
+    constraint parm_cdep_fk foreign key (id_param_coef_depreciacion) references avl_param.param_compuesto(id),
+    constraint parm_csup_fk foreign key (id_param_coef_superficie) references avl_param.param_compuesto(id),
+    constraint parm_cmex_fk foreign key (id_param_comuna_exenta) references avl_param.param_compuesto(id),
+    constraint parm_dtln_fk foreign key (id_param_datos_terreno_linea) references avl_param.param_compuesto(id),
+    constraint parm_dtpr_fk foreign key (id_param_datos_terreno_predio) references avl_param.param_compuesto(id),
+    constraint parm_fagl_fk foreign key (id_param_factor_avaluo_global) references avl_param.param_compuesto(id),
+    constraint parm_fcns_fk foreign key (id_param_factor_construccion) references avl_param.param_compuesto(id),
+    constraint parm_fvco_fk foreign key (id_param_valor_construccion) references avl_param.param_compuesto(id),
+    constraint parm_fvsu_fk foreign key (id_param_valor_suelo) references avl_param.param_compuesto(id),
+    constraint parm_fvte_fk foreign key (id_param_valor_terreno) references avl_param.param_compuesto(id),
+    constraint parm_prco_fk foreign key (id_param_predio_confirmado) references avl_param.param_compuesto(id),
+    constraint parm_prss_fk foreign key (id_param_predio_sin_sobretasa) references avl_param.param_compuesto(id),
+    constraint parm_tasa_fk foreign key (id_param_tasa) references avl_param.param_compuesto(id),
+    constraint parm_ubic_fk foreign key (id_param_ubicacion) references avl_param.param_compuesto(id)
 );
 
 grant references, select on avl_param.parametros to avl_calculo;
