@@ -62,7 +62,7 @@ begin
     select c.id,
            p.rol_cnp,
            -- en EAC 13, predios con vigencia 2020 no son futuros, por eso la condicion
-           case when r.ano < p.ano_inicio_vigencia
+           case when r.ano <= p.ano_inicio_vigencia
                then 1 
                else 0 
            end as es_futuro,
@@ -561,20 +561,25 @@ select count(*),
        sum(avaluo_exento_vigente),
        sum(cuota_comparacion),
        sum(cuota_base)
-  from avl_calculo.cuota_base
- where id_calculo = 41;
+  from avl_calculo.cuota_base cb
+  left join admin.predio_omitido po 
+        on po.rol_cnp = cb.rol_cnp
+       and po.eliminado = 0
+ where cb.id_calculo = 182
+   and po.rol_cnp is null;
 
 -- mysql:
 select count(*),
-       sum(cb.es_futuro),
-       sum(cb.avaluo_anterior),
-       sum(cb.avaluo_exento_anterior),
-       sum(cb.cuota_comparacion),
-       sum(cb.cuota_base)
-  from av30_proceso.proceso s
-  join av30_catastro.predio p on p.id_catastro = s.id_catastro
-  join comunas c on c.cod_comuna = p.cod_comuna
-  join av30_simulacion.cuota_base cb on cb.id_proceso = s.id and cb.rol = p.rol
- where s.eac = '18' 
-   and s.simulacion = 4;
+      sum(cb.es_futuro),
+      sum(cb.avaluo_anterior),
+      sum(cb.avaluo_exento_anterior),
+      sum(cb.cuota_comparacion),
+      sum(cb.cuota_base)
+ from av30_proceso.proceso s
+ join av30_catastro.predio p on p.id_catastro = s.id_catastro
+ join av30_simulacion.cuota_base cb on cb.id_proceso = s.id and cb.rol = p.rol
+ left join avaluo30.predio_omitido po on po.rol = p.rol and po.eliminado = 0
+where s.eac = '18'
+  and s.simulacion = 18
+  and po.rol is null;
 */ 
