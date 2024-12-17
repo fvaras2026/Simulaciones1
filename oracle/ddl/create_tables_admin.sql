@@ -283,6 +283,18 @@ create table admin.rol (
     rol varchar2(15)
 );
 
+create table admin.ubicacion (
+    comuna varchar2(5),
+    manzana varchar2(5),
+    predio varchar2(5),
+    rol as (lpad(comuna, 5, '0') || 
+            lpad(manzana, 5, '0') || 
+            lpad(predio, 5, '0')),
+    ubicacion varchar2(1)
+);
+
+grant select on admin.ubicacion to avl_param;
+
 create table admin.valor_terreno (
     comuna varchar2(5),
     area_homogenea varchar2(6),

@@ -33,8 +33,6 @@ begin
            coeficiente
       from admin.coef_superficie;
 
-    commit;
-
 end crea_param_coef_superficie;
 
 procedure crea_param_datos_terreno_linea(
@@ -77,8 +75,6 @@ begin
             on p.id_proceso = p_id_proceso 
            and p.rol_cnp = coalesce(rcc.rol_cnp, d.rol);
 
-    commit;
-
 end crea_param_datos_terreno_linea;
 
 procedure crea_param_datos_terreno_predio(
@@ -119,8 +115,6 @@ begin
             on p.id_proceso = p_id_proceso 
            and p.rol_cnp = coalesce(rcc.rol_cnp, d.rol);
 
-    commit;
-
 end crea_param_datos_terreno_predio;
 
 procedure crea_param_valor_terreno(
@@ -155,8 +149,6 @@ begin
            area_homogenea,
            valor
       from admin.valor_terreno;
-
-    commit;
 
 end crea_param_valor_terreno;
 
