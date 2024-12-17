@@ -53,7 +53,7 @@ select count(*),
   join av30_param_predio.sne sne on sne.id_param = s.id_param_sne and sne.rol = p.rol
   -- join comunas c on c.cod_comuna = p.cod_comuna
   join av30_simulacion.predio_avaluo_exento e on e.id_proceso = s.id and e.rol = p.rol
-  left join avaluo30.predio_omitido po on po.rol = p.rol
+  left join avaluo30.predio_omitido po on po.rol = p.rol and po.eliminado = 0
  where s.eac = '18'
    and s.simulacion = 12
    and po.rol is null;
@@ -65,5 +65,9 @@ select count(*),
   from avl_calculo.calculo c
   join avl_calculo.avaluo_exento e
         on e.id_calculo = c.id
- where c.id = 116;
+  left join admin.predio_omitido po 
+        on po.rol_cnp = e.rol_cnp
+       and po.eliminado = 0
+ where c.id = 116
+   and po.rol_cnp is null;
 */

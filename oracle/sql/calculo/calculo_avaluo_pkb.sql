@@ -217,8 +217,13 @@ select count(*),
        sum(a.avaluo_construccion_casa_patronal),
        sum(a.avaluo_construccion_general)
   from avl_calculo.calculo c
-  join avl_calculo.avaluo_lineas a on a.id_calculo = c.id
- where c.id = 41;
+  join avl_calculo.avaluo_lineas a 
+        on a.id_calculo = c.id
+  left join admin.predio_omitido po 
+        on po.rol_cnp = a.rol_cnp
+       and po.eliminado = 0
+ where c.id = 41
+   and po.rol_cnp is null;
 
 -- mysql:
 select count(*),

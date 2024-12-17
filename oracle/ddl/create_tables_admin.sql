@@ -303,6 +303,27 @@ create table admin.valor_terreno (
 
 grant select on admin.valor_terreno to avl_param;
 
+create table admin.linea_terreno (
+    rol_cnp varchar2(15) not null,
+    linea number(4) not null,
+    coef_altura number(5,2),
+    coef_area_homogenea number(5,2),
+    coef_corrector_terreno number(5,2),
+    coef_caso_excepcional number(5,2),
+    coef_frente_fondo number(5,2),
+    coef_guia_terreno number(5,2),
+    coef_superficie number(5,2),
+    coef_rebaja_camino number(5,2),
+    valor_unitario number(20,4) not null,
+    constraint ltpk primary key (rol_cnp, linea)
+);
+
+create table admin.predio_omitido (
+    rol_cnp varchar2(15) not null,
+    eliminado number(1) default 0,
+    primary key (rol_cnp)
+);
+
 -- AQUI VOY ...
 
 create table av30_stage.predio_ext (
