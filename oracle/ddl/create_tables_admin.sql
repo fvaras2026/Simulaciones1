@@ -324,6 +324,12 @@ create table admin.predio_omitido (
     primary key (rol_cnp)
 );
 
+create table admin.sobretasa (
+    rol_cnp varchar2(15) not null,
+    sobretasa number(20) not null,
+    primary key (rol_cnp)
+);
+
 -- AQUI VOY ...
 
 create table av30_stage.predio_ext (

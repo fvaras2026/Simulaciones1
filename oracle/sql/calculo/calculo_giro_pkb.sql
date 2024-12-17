@@ -574,7 +574,7 @@ select count(*),
       sum(cb.avaluo_anterior),
       sum(cb.avaluo_exento_anterior),
       sum(cb.cuota_comparacion),
-      sum(cb.cuota_base)
+      sum(cb.cuota_base_calc)
  from av30_proceso.proceso s
  join av30_catastro.predio p on p.id_catastro = s.id_catastro
  join av30_simulacion.cuota_base cb on cb.id_proceso = s.id and cb.rol = p.rol
@@ -582,4 +582,102 @@ select count(*),
 where s.eac = '18'
   and s.simulacion = 18
   and po.rol is null;
+
+verificacion cuota sin alza gradual:
+
+-- oracle:
+select count(*),
+       sum(c.cuota_semestral)
+  from avl_calculo.cuota_sin_alza_gradual c
+  left join admin.predio_omitido po 
+        on po.rol_cnp = c.rol_cnp
+       and po.eliminado = 0
+ where c.id_calculo = 183
+   and po.rol_cnp is null;
+
+-- mysql:
+select count(*),
+       sum(cb.es_futuro),
+       sum(cb.avaluo_anterior),
+       sum(cb.avaluo_exento_anterior),
+       sum(cb.cuota_comparacion),
+       sum(cb.cuota_base_calc),
+       sum(cb.cuota_sag_semestral)
+  from av30_proceso.proceso s
+  join av30_catastro.predio p on p.id_catastro = s.id_catastro
+  join av30_simulacion.cuota_base cb on cb.id_proceso = s.id and cb.rol = p.rol
+  left join avaluo30.predio_omitido po on po.rol = p.rol and po.eliminado = 0
+ where s.eac = '18'
+   and s.simulacion = 18
+   and po.rol is null;
+
+verificacion cuota neta:
+
+-- oracle:
+select count(*),
+       sum(c.monto)
+  from avl_calculo.cuota_neta c
+  left join admin.predio_omitido po 
+        on po.rol_cnp = c.rol_cnp
+       and po.eliminado = 0
+ where c.id_calculo = 183
+   and po.rol_cnp is null;
+
+-- mysql:
+select count(*),
+       sum(cs.neta_calc),
+       sum(cs.neta)
+  from av30_proceso.proceso s
+  join av30_catastro.predio p on p.id_catastro = s.id_catastro
+  join av30_simulacion.cuota_semestral cs on cs.id_proceso = s.id and cs.rol = p.rol
+  left join avaluo30.predio_omitido po on po.rol = p.rol and po.eliminado = 0
+ where s.eac = '18'
+   and s.simulacion = 18
+   and po.rol is null;
+
+verificacion sobretasa 0.25%:
+
+-- oracle:
+select count(*),
+       sum(c.monto)
+  from avl_calculo.cuota_sobretasa_025 c
+  left join admin.predio_omitido po 
+        on po.rol_cnp = c.rol_cnp
+       and po.eliminado = 0
+ where c.id_calculo = 183
+   and po.rol_cnp is null;
+
+-- mysql:
+select count(*),
+       sum(cs.adicional)
+  from av30_proceso.proceso s
+  join av30_catastro.predio p on p.id_catastro = s.id_catastro
+  join av30_simulacion.cuota_semestral cs on cs.id_proceso = s.id and cs.rol = p.rol and cs.cuota = 1
+  left join avaluo30.predio_omitido po on po.rol = p.rol and po.eliminado = 0
+ where s.eac = '18'
+   and s.simulacion = 18
+   and po.rol is null;
+
+verificacion sobretasa 100%:
+
+-- oracle:
+select count(*),
+       sum(c.monto)
+  from avl_calculo.cuota_sobretasa_100 c
+  left join admin.predio_omitido po 
+        on po.rol_cnp = c.rol_cnp
+       and po.eliminado = 0
+ where c.id_calculo = 183
+   and po.rol_cnp is null;
+
+-- mysql:
+select count(*),
+       sum(cs.sobretasa)
+  from av30_proceso.proceso s
+  join av30_catastro.predio p on p.id_catastro = s.id_catastro
+  join av30_simulacion.cuota_semestral cs on cs.id_proceso = s.id and cs.rol = p.rol and cs.cuota = 1
+  left join avaluo30.predio_omitido po on po.rol = p.rol and po.eliminado = 0
+ where s.eac = '18'
+   and s.simulacion = 18
+   and po.rol is null;
 */ 
