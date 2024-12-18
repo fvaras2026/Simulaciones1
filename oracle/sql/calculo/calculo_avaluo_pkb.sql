@@ -235,7 +235,7 @@ select count(*),
   join av30_param_predio.sne sne on sne.id_param = s.id_param_sne and sne.rol = p.rol
   -- join comunas c on c.cod_comuna = p.cod_comuna
   join av30_simulacion.predio_avaluo_lineas a on a.id_proceso = s.id and a.rol = p.rol
-  left join avaluo30.predio_omitido po on po.rol = p.rol
+  left join avaluo30.predio_omitido po on po.rol = p.rol and po.eliminado = 0
  where s.eac = '18'
    and s.simulacion = 12
    and po.rol is null;

@@ -96,6 +96,11 @@ begin
       join avl_param.param_compuesto vt
             on vt.id = parm.id_param_valor_terreno
            and vt.activo = 1
+      -- ojo, los predios sin sobretasa deberian ser opcionales... (left join,
+      -- habria que cambiar la logica para saber si hay que crear un nuevo registro de parametros)
+      join avl_param.param_compuesto ss
+            on ss.id = parm.id_param_predio_sin_sobretasa
+           and ss.activo = 1
       left join avl_param.param_compuesto pc
             on pc.id_reavaluo = pr.id_reavaluo
            and pc.nombre = 'predio_confirmado'
@@ -129,13 +134,15 @@ exception when no_data_found then
            dtl.id,
            dtp.id,
            vt.id,
-           pc.id
+           pc.id,
+           ss.id
       into l_parametros.id,
            l_parametros.id_param_coef_superficie,
            l_parametros.id_param_datos_terreno_linea,
            l_parametros.id_param_datos_terreno_predio,
            l_parametros.id_param_valor_terreno,
-           l_parametros.id_param_predio_confirmado
+           l_parametros.id_param_predio_confirmado,
+           l_parametros.id_param_predio_sin_sobretasa
       from avl_proceso.proceso pr 
       join avl_param.param_compuesto cs
             on cs.id_reavaluo = pr.id_reavaluo
@@ -157,6 +164,10 @@ exception when no_data_found then
             on pc.id_reavaluo = pr.id_reavaluo
            and pc.nombre = 'predio_confirmado'
            and pc.activo = 1
+      left join avl_param.param_compuesto ss
+            on ss.id_reavaluo = pr.id_reavaluo
+           and ss.nombre = 'predio_sin_sobretasa'
+           and ss.activo = 1
      where pr.id = p_id_proceso;
 
     insert into avl_param.parametros

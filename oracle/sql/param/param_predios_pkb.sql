@@ -214,7 +214,7 @@ procedure crea_param_predios_sin_sobretasa(
     l_id_param int; 
 begin
     crea_param_predios(
-        p_nombre             => 'sin_sobretasa',
+        p_nombre             => 'predio_sin_sobretasa',
         p_id_proceso         => p_id_proceso,
         p_id_ref             => p_id_ref,
         p_descripcion        => p_descripcion,
