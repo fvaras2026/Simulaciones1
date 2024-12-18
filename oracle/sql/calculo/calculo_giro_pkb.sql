@@ -680,4 +680,27 @@ select count(*),
  where s.eac = '18'
    and s.simulacion = 18
    and po.rol is null;
+
+verificacion contribuciones:
+
+-- oracle:
+select count(*),
+       sum(c.cuota_total)
+  from avl_calculo.cuota_semestral c
+  left join admin.predio_omitido po 
+        on po.rol_cnp = c.rol_cnp
+       and po.eliminado = 0
+ where c.id_calculo = 186
+   and po.rol_cnp is null;
+
+-- mysql:
+select count(*),
+       sum(cs.total)
+  from av30_proceso.proceso s
+  join av30_catastro.predio p on p.id_catastro = s.id_catastro
+  join av30_simulacion.cuota_semestral cs on cs.id_proceso = s.id and cs.rol = p.rol
+  left join avaluo30.predio_omitido po on po.rol = p.rol and po.eliminado = 0
+ where s.eac = '18'
+   and s.simulacion = 18
+   and po.rol is null; 
 */ 
