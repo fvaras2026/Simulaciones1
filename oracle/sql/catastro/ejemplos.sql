@@ -161,6 +161,7 @@ update avl_catastro.predio
        fecha_inicio_estado = date '2010-01-01'
  where rol_cnp = '011015555555556';
 
+-- modificacion 2010 (antigua!!!)
 call avl_catastro.predio_pkg.update_predio_retroactivo(
      p_rol_cnp            => '011015555555556',
      p_fecha_modificacion => date '2010-01-01',
