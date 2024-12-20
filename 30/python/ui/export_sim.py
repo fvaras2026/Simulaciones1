@@ -22,16 +22,6 @@ def _do_exporta_sim(cursor, simulacion, log=win_main.tkprintln):
     exporta_sim_simlinpre(cursor, simulacion, exportador, log) # archivo de lineas simulacion
     exporta_sim_simpreeac(cursor, simulacion, exportador, log) # archivo de predios simulacion
 
-    '''
-    # antiguo
-    dao_export_simulacion.export_maebcm(   cursor, reav_config, simulacion, log=win_main.tkprintln)
-    dao_export_simulacion.export_maecontot(cursor, reav_config, simulacion, log=win_main.tkprintln)
-    dao_export_simulacion.export_maelinpre(cursor, reav_config, simulacion, log=win_main.tkprintln)
-    dao_export_simulacion.export_maepreeac(cursor, reav_config, simulacion, log=win_main.tkprintln)
-    dao_export_simulacion.export_simlinpre(cursor, reav_config, simulacion, log=win_main.tkprintln)
-    dao_export_simulacion.export_simpreeac(cursor, reav_config, simulacion, log=win_main.tkprintln)
-    '''
-
 def crea_exportador_sim(simulacion, log=win_main.tkprintln):
     return Exportador(reav_config.dir_export_sim, simulacion, crea_carpeta_simulacion=True, log=log)
 
@@ -67,9 +57,38 @@ def exporta_sim_simpreeac(cursor, simulacion, exportador=None, log=win_main.tkpr
 
 
 if __name__ == '__main__':
+    import sys
     from bd.bd_connection import get_connection
+
+    try:
+        simulacion = int(sys.argv[1])
+    except:
+        print(f'uso: python {sys.argv[0]} <simulación> [archivo1, archivo2, ...]')
+
+    archivos = sys.argv[2:]
+
+    print('simulación:', simulacion)
+    print('archivos:', archivos)
+
     with get_connection() as connection:
         with connection.cursor() as cursor:
-            # _procesa_sql(cursor, dao_export_simulacion._SQL_EXPORT_MAECONTOT, 1, 'maecontot.csv', log=print)
-            # dao_export_simulacion.export_simpreeac(cursor, reav_config, 1)
-            exporta_sim_maecontot(cursor, 14, log=print)
+            if (archivos):
+                exportador = crea_exportador_sim(simulacion, log=print)
+                for archivo in archivos:
+                    match archivo:
+                        case 'maebcm':
+                            exporta_sim_maebcm(cursor, simulacion, exportador, log=print)
+                        case 'maecontot':
+                            exporta_sim_maecontot(cursor, simulacion, exportador, log=print)
+                        case 'maelinpre':
+                            exporta_sim_maelinpre(cursor, simulacion, exportador, log=print)
+                        case 'maepreeac':
+                            exporta_sim_maepreeac(cursor, simulacion, exportador, log=print)
+                        case 'simlinpre':
+                            exporta_sim_simlinpre(cursor, simulacion, exportador, log=print)
+                        case 'simpreeac':
+                            exporta_sim_simpreeac(cursor, simulacion, exportador, log=print)
+                        case _:
+                            print(f'archivo {archivo} inválido')
+            else:
+                _do_exporta_sim(cursor, simulacion, log=print)

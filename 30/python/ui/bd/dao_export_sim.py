@@ -357,6 +357,11 @@ select p.cod_comuna_cnp,
   join av30_catastro.linea l
         on l.id_catastro = s.id_catastro
        and l.rol = p.rol
+  join av30_simulacion.linea ls
+        on ls.id_proceso = s.id_avaluo
+       and ls.rol = p.rol
+       and ls.tipo = l.tipo
+       and ls.num_linea = l.num_linea
  where s.eac = {eac}
    and s.simulacion = {simulacion}
  order by
@@ -461,6 +466,9 @@ select p.cod_comuna_cnp,
   from av30_proceso.proceso s
   join av30_catastro.predio p
         on p.id_catastro = s.id_catastro
+  join av30_simulacion.predio ps
+        on ps.id_proceso = s.id_avaluo
+       and ps.rol = p.rol
   left join av30_catastro_ext.predio pe
         on pe.id_catastro = s.id_catastro
        and pe.rol = p.rol
