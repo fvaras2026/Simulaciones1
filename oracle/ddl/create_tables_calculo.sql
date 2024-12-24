@@ -5,7 +5,7 @@ create table avl_calculo.calculo (
     id_reavaluo integer not null,
     id_proceso integer not null,
     simulacion number(5) not null,
-    fecha_creacion date default sysdate not null,
+    fecha_insert date default sysdate not null,
     id_parametros integer not null,
     es_final number(1) default 0 not null,
     descripcion varchar2(100),
@@ -301,8 +301,8 @@ create table avl_calculo.giro_vigente_actualizado (
         end),
     cuota_sin_alza_gradual number(20), -- cuota semestral
     constraint giva_pk primary key (id_calculo, rol_cnp),
-    constraint giva_proc_pk foreign key (id_calculo)
-        references avl_proceso.proceso(id) on delete cascade
+    constraint giva_calc_pk foreign key (id_calculo)
+        references avl_calculo.calculo(id) on delete cascade
 );
 
 -- tablas de giro

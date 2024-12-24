@@ -341,14 +341,10 @@ grant select on avl_catastro.avaluo_linea to avl_proceso;
 
 create table avl_catastro.cuota_base (
     rol_cnp varchar2(15) not null,
-    fecha_insert date default sysdate not null,
-    fecha_update date,
+    fecha_inicio_vigencia date,
     cuota_comparacion number(20),
     cuota_base number(20),
     cuota_sin_alza_gradual number(20),
-    fecha_inicio_vigencia date,
-    fecha_fin_vigencia date,
-    fecha_inicio_estado date,
     constraint cbas_pk primary key (rol_cnp, fecha_inicio_vigencia),
     constraint cbas_pred_fk foreign key (rol_cnp) references avl_catastro.predio(rol_cnp)
 );
@@ -356,16 +352,12 @@ create table avl_catastro.cuota_base (
 create table avl_catastro.cuota_semestral (
     rol_cnp varchar2(15) not null,
     numero_cuota number(2) not null,
-    fecha_insert date default sysdate not null,
-    fecha_update date,
+    fecha_inicio_vigencia date,
     concepto_giro varchar2(1),
     monto_neto number(20),
     monto_adicional number(20),
     monto_sobretasa number(20),
     monto_total number(20),
-    fecha_inicio_vigencia date,
-    fecha_fin_vigencia date,
-    fecha_inicio_estado date,
     constraint csem_pk primary key (rol_cnp, numero_cuota, fecha_inicio_vigencia),
     constraint csem_pred_fk foreign key (rol_cnp) references avl_catastro.predio(rol_cnp)
 );
