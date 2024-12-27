@@ -353,3 +353,57 @@ select comuna,
   into outfile 'E:/Reavaluo_SNE_2023/REAV_SNE_2025/varios/errores_bc.csv' 
 fields terminated by ';' 
  lines terminated by '\n';
+
+create table avaluo30.predio_aumenta_avaluo
+(
+    rol varchar(15) not null,
+    recode varchar(100),
+    es_sne varchar(10),
+    comuna int,
+    manzana int,
+    predio int,
+    mue_existe varchar(10),
+    eac int,
+    monto_muestra decimal(20),
+    valor decimal(20),
+    avaluo_total decimal(20),
+    dif_porcentual decimal(20,10),
+    observaciones varchar(100),
+    rel_porcentual decimal(20,10),
+    serie varchar(5),
+    ubicacion varchar(5),
+    destino varchar(5)
+);
+
+load data infile 'E:/Reavaluo_SNE_2023/REAV_SNE_2025/varios/detalle_sne_muestras2.csv'
+into table avaluo30.predio_aumenta_avaluo
+character set utf8
+fields terminated by ';'
+lines terminated by '\n'
+ignore 1 rows (
+    rol,
+    recode,
+    es_sne,
+    comuna,
+    manzana,
+    predio,
+    mue_existe,
+    eac,
+    monto_muestra,
+    valor,
+    avaluo_total,
+    @dif_porcentual,
+    observaciones,
+    rel_porcentual,
+    serie,
+    ubicacion,
+    destino
+) set
+   dif_porcentual = case when @dif_porcentual = '' then null else @dif_porcentual end;
+
+create table avaluo30.aumento_avaluo
+select distinct *
+  from avaluo30.predio_aumenta_avaluo;
+
+delete from avaluo30.aumento_avaluo
+ where avaluo_total < valor;
