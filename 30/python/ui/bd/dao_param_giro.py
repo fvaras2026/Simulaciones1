@@ -11,5 +11,7 @@ ignore 1 rows
     @predio
 )
 set id_param = {id_param},
-    rol = concat(lpad(@comuna, 5, '0'), lpad(@manzana, 5, '0'), lpad(@predio, 5, '0'))
+    rol = concat(lpad(@comuna,  5, '0'), 
+                 lpad(@manzana, 5, '0'), 
+                 lpad(replace(@predio, '\r', ''), 5, '0'))
 '''
