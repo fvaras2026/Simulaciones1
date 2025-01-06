@@ -18,10 +18,12 @@ def _do_exporta_sdti(cursor, simulacion, log=win_main.tkprintln):
     exporta_sdti_bienes_comunes(     cursor, simulacion, exportador, log) # archivo de bienes comunes
     exporta_sdti_cartas_1(           cursor, simulacion, exportador, log) # archivo de cartas (1)
     exporta_sdti_cartas_2(           cursor, simulacion, exportador, log) # archivo de cartas (2)
+    exporta_sdti_giro(               cursor, simulacion, exportador, log) # archivo de contribuciones
     exporta_sdti_lineas_construccion(cursor, simulacion, exportador, log) # archivo de lineas de construccion
-    exporta_sdti_lineas_suelo(       cursor, simulacion, exportador, log) # archivo de lineas de construccion
-    exporta_sdti_lineas_terreno(     cursor, simulacion, exportador, log) # archivo de lineas de construccion
-    exporta_sdti_padres_hijos(       cursor, simulacion, exportador, log) # archivo de lineas de construccion
+    exporta_sdti_lineas_suelo(       cursor, simulacion, exportador, log) # archivo de lineas de suelo
+    exporta_sdti_lineas_terreno(     cursor, simulacion, exportador, log) # archivo de lineas de terreno
+    exporta_sdti_padres_hijos(       cursor, simulacion, exportador, log) # archivo de padres e hijos
+    exporta_sdti_rol_cobro(          cursor, simulacion, exportador, log) # archivo de rol de cobro
 
     log(f'Archivos de simulación generados en carpeta {reav_config.dir_export_sdti}')
 
@@ -42,6 +44,11 @@ def exporta_sdti_cartas_2(cursor, simulacion, exportador=None, log=win_main.tkpr
     if not exportador:
         exportador = crea_exportador_sdti(simulacion, log=log)
     exportador.exporta_archivo(cursor, dao_export_sdti.SQL_EXPORT_CARTAS_2, 'BRTMPCARE2.txt')
+
+def exporta_sdti_giro(cursor, simulacion, exportador=None, log=win_main.tkprintln):
+    if not exportador:
+        exportador = crea_exportador_sdti(simulacion, log=log)
+    exportador.exporta_archivo(cursor, dao_export_sdti.SQL_EXPORT_GIRO, 'BRTMPCARCO.txt')
 
 def exporta_sdti_lineas_construccion(cursor, simulacion, exportador=None, log=win_main.tkprintln):
     if not exportador:
@@ -65,6 +72,10 @@ def exporta_sdti_padres_hijos(cursor, simulacion, exportador=None, log=win_main.
         exportador = crea_exportador_sdti(simulacion, log=log)
     exportador.exporta_archivo(cursor, dao_export_sdti.SQL_EXPORT_PADRES_HIJOS, 'BRTMPCARPH.txt')
 
+def exporta_sdti_rol_cobro(cursor, simulacion, exportador=None, log=win_main.tkprintln):
+    if not exportador:
+        exportador = crea_exportador_sdti(simulacion, log=log)
+    exportador.exporta_archivo(cursor, dao_export_sdti.SQL_EXPORT_ROL_COBRO, 'REA_ROLCOBRO.txt')
 
 if __name__ == '__main__':
     from bd.bd_connection import get_connection

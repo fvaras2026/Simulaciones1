@@ -496,6 +496,41 @@ fields terminated by '|'
  lines terminated by '\n'
 '''
 
+SQL_EXPORT_GIRO = r'''
+select concat(
+         p.rol,
+         lpad(cast(coalesce(cs.cuota, 1) + 9 as char), 3, '0'),                   -- correl
+         cast(coalesce(cs.cuota, 1) as char),                                     -- orden_rol
+         case when coalesce(cs.cuota, 1) mod 2 = 1 then '1 Y 2' else '3 Y 4' end, -- glosa
+         eac.ano + floor((coalesce(cs.cuota, 1) - 1) / 2),                        -- ano cuota
+         lpad(cast(coalesce(round(cs.neta      / 2.0), 0) as char), 13, '0'),     -- neta
+         lpad(cast(coalesce(round(cs.adicional / 2.0), 0) as char), 13, '0'),     -- sobretasa bfiscal
+         lpad(cast(coalesce(round(cs.sobretasa / 2.0), 0) as char), 13, '0'),     -- sobretasa
+         lpad(cast(coalesce(round(cs.total     / 2.0), 0) as char), 13, '0')      -- cuota
+       )
+  from av30_proceso.proceso s
+  join av30_proceso.eac 
+        on eac.eac = s.eac
+  join av30_catastro.predio p
+        on p.id_catastro = s.id_catastro
+  left join av30_simulacion.cuota_semestral cs1 -- cuota 1, para tomar de aca la indicacion de alza gradual
+        on cs1.id_proceso = s.id
+       and cs1.rol = p.rol
+       and cs1.cuota = 1
+  left join av30_simulacion.cuota_semestral cs
+        on cs.id_proceso = s.id
+       and cs.rol = p.rol
+       and (cs.cuota = 1 or
+            (coalesce(p.ano_vigencia_desde, 0) <= coalesce(eac.ano, 3000) and cs1.alza_gradual_aplica = 1) -- cuotas 2 en adelante, solo se exportan cuando hay alza gradual
+           ) 
+ where s.eac = {eac}
+   and s.simulacion = {simulacion}
+ order by p.rol, cs.cuota
+  into outfile '{directorio}/{archivo}' 
+fields terminated by '|' 
+ lines terminated by '\n'
+'''
+
 SQL_EXPORT_LINEAS_CONSTRUCCION = r'''
 select concat(
            lin.rol,
@@ -699,6 +734,56 @@ select prc.rol_padre,
        round(coalesce(cam.factor_actualizacion, 1) * ave.avaluo_exento)
  order by prc.rol_padre,
        prc.rol) data
+  into outfile '{directorio}/{archivo}' 
+fields terminated by '|' 
+ lines terminated by '\n'
+'''
+
+SQL_EXPORT_ROL_COBRO = r'''
+select prc.cod_comuna,
+       prc.manzana,
+       prc.num_predio,
+       rpad(substr(coalesce(trim(coalesce(dir.direccion, prc.direccion)), ' '), 1, 60), 60, ' ') direccion,
+       coalesce(prc.cod_destino, ' ') destino,
+       coalesce(pre.cod_ubicacion, ' ') ubicacion,
+       lpad(cast(round(coalesce(ipc.factor_actualizacion, 1) * coalesce(ava.avaluo, 0)) as char), 15, '0') avaluo,
+       lpad(cast(round(coalesce(ipc.factor_actualizacion, 1) * coalesce(ave.avaluo_exento, 0)) as char), 15, '0') avaluo_exento,
+       lpad(cast(coalesce(round(cnt.total / 2.0), 0) as char), 15, '0') cuota1,
+       lpad(cast(coalesce(round(cnt.total_sin_beneficios / 2.0), 0) as char), 15, '0') sin_alza_gradual,
+       cast(coalesce(cnt.alza_gradual_aplica, 0) as char) as alza_gradual,
+       '' as dummy -- para agregar un pipe al final
+  from av30_proceso.proceso s
+  left join av30_proceso.param_proceso pp
+        on pp.id = s.id_param_proceso
+  join av30_proceso.proceso sav -- proceso avaluo
+        on sav.id = coalesce(s.id_avaluo, s.id)
+  join av30_proceso.eac eac
+        on eac.eac = sav.eac
+  join av30_catastro.predio prc
+        on prc.id_catastro = s.id_catastro
+       and prc.tipo in ('RI', 'RP')
+       -- and prc.ano_vigencia_desde < eac.ano
+  left join av30_catastro.direccion dir
+        on dir.rol = prc.rol
+  join av30_simulacion.predio pre -- predio anterior (catastro)
+        on pre.id_proceso = sav.id
+       and pre.rol = prc.rol
+  left join av30_simulacion.cuota_semestral cnt -- contribuciones simulacion
+        on cnt.id_proceso = s.id
+       and cnt.rol = prc.rol
+       and cnt.cuota = 1
+  left join av30_simulacion.predio_avaluo ava
+        on ava.id_proceso = sav.id
+       and ava.rol = prc.rol 
+  left join av30_simulacion.predio_avaluo_exento ave
+        on ave.id_proceso = sav.id
+       and ave.rol = prc.rol 
+  left join av30_general.cambio_moneda ipc -- cambio moneda desde eac destino a moneda actual
+        on ipc.moneda1 = eac.moneda
+       and ipc.moneda2 = coalesce(pp.moneda_simulacion, sav.moneda_simulacion)
+ where s.eac = {eac}
+   and s.simulacion = {simulacion}
+ order by 1, 2, 3
   into outfile '{directorio}/{archivo}' 
 fields terminated by '|' 
  lines terminated by '\n'
