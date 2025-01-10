@@ -1,0 +1,62 @@
+delimiter ;
+
+drop procedure if exists avaluo30.copia_param_proceso;
+
+delimiter //
+create 
+-- definer = jnavarro 
+procedure avaluo30.copia_param_proceso(
+    p_id int
+) modifies sql data
+begin
+    insert into av30_proceso.param_proceso(
+           nombre,
+           eac,
+           es_simulacion0,
+           factor_terreno,
+           factor_construccion,
+           ano_proceso,
+           moneda_simulacion,
+           beneficio_casa_patronal,
+           moneda_beneficio_casa_patronal,
+           monto_exencion,
+           moneda_monto_exencion,
+           monto_tasa_baja,
+           moneda_monto_tasa_baja,
+           exencion_plenos_derechos,
+           moneda_exencion_plenos_derechos,
+           cuota_vigente_minima,
+           moneda_cuota_vigente_minima,
+           cuota_base_minima,
+           moneda_cuota_base_minima,
+           usa_datos_catastro,
+           calcula_factor_frente_fondo)
+    select nombre,
+           eac,
+           es_simulacion0,
+           factor_terreno,
+           factor_construccion,
+           ano_proceso,
+           moneda_simulacion,
+           beneficio_casa_patronal,
+           moneda_beneficio_casa_patronal,
+           monto_exencion,
+           moneda_monto_exencion,
+           monto_tasa_baja,
+           moneda_monto_tasa_baja,
+           exencion_plenos_derechos,
+           moneda_exencion_plenos_derechos,
+           cuota_vigente_minima,
+           moneda_cuota_vigente_minima,
+           cuota_base_minima,
+           moneda_cuota_base_minima,
+           usa_datos_catastro,
+           calcula_factor_frente_fondo
+      from av30_proceso.param_proceso p
+     where p.id = p_id or p_id = 0
+     order by p.id desc 
+     limit 1;
+end;
+//
+
+delimiter ;
