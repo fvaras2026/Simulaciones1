@@ -1,6 +1,7 @@
 **/.project
 **/.dbeaver/*
 **/.DS_Store
+**/*.code-workspace
 **/*.pyc
 **/*.sln
 **/*.swp

@@ -788,3 +788,147 @@ select prc.cod_comuna,
 fields terminated by '|' 
  lines terminated by '\n'
 '''
+
+SQL_EXPORT_SIMLINPRE = r'''
+select concat(
+           p.rol,
+           eac.eac_negocio,
+           case when l.tipo_terreno = 1 then 'T'
+                when l.tipo_construccion = 1 then 'C'
+                else ' '
+           end,
+           lpad(l.num_linea, 4, '0'),
+           lpad(coalesce(a.avaluo, 0), 15, 0),
+           lpad(cast(case when l.tipo_construccion = 1 then round(coalesce(lc.factor_depreciacion, 1) * 1000) else 0 end as char), 4, '0'),
+           case when eac.serie = 'A' 
+               then concat(
+                        lpad(coalesce(l.sector, '0'), 2, '0'),
+                        rpad(case when l.tipo_terreno = 1 then coalesce(l.cod_clase, ' ') else ' ' end, 3, ' ')
+                    )
+               else ''
+           end,
+           case when eac.serie = 'N'
+               then concat(
+                        lpad(cast(case when l.tipo_terreno = 1 then round(coalesce(lt.factor_guia_terreno, 1) * 100) else 0 end as char), 4, '0'),
+                        lpad(cast(case when l.tipo_terreno = 1 then round(coalesce(lt.factor_corrector_terreno, 1) * 100) else 0 end as char), 4, '0'),
+                        lpad(coalesce(ls.cod_ah, ' '), 6, ' '),
+                        lpad(cast(case when l.tipo_terreno = 1 then round(coalesce(lt.factor_superficie, 1) * 100) else 0 end as char), 3, '0'),
+                        case when l.tipo_terreno = 1 then '100' else '000' end, -- factor frente fondo
+                        lpad(cast(case when l.tipo_terreno = 1 then round(coalesce(lt.factor_altura, 1) * 100) else 0 end as char), 3, '0'),
+                        lpad(cast(case when l.tipo_terreno = 1 then round(coalesce(lt.factor_excepcion, 1) * 100) else 0 end as char), 3, '0'),
+                        lpad(coalesce(ls.cod_excepcion, '0'), 2, '0'),
+                        lpad(cast(case when l.tipo_terreno = 1 then round(coalesce(l.frente, 0) * 100) else 0 end as char), 6, '0')
+                    )
+               else ''
+           end
+       )
+  from av30_proceso.proceso s
+  join av30_proceso.eac eac 
+        on eac.eac = s.eac
+  join av30_catastro.predio p
+        on p.id_catastro = s.id_catastro 
+  join av30_catastro.linea l
+        on l.id_catastro = s.id_catastro 
+       and l.rol = p.rol
+  join av30_simulacion.linea ls
+        on ls.id_proceso = s.id_avaluo 
+       and ls.rol = p.rol
+       and ls.tipo = l.tipo
+       and ls.num_linea = l.num_linea
+  join av30_simulacion.linea_avaluo a
+        on a.id_proceso = s.id_avaluo 
+       and a.rol = p.rol
+       and a.tipo = l.tipo 
+       and a.num_linea = l.num_linea
+  left join av30_simulacion.linea_construccion lc 
+        on l.tipo_construccion = 1
+       and lc.id_proceso = s.id_avaluo 
+       and lc.rol = p.rol
+       and lc.num_linea = l.num_linea
+  left join av30_simulacion.linea_terreno lt
+        on l.tipo_terreno = 1
+       and lt.id_proceso = s.id_avaluo 
+       and lt.rol = p.rol
+       and lt.num_linea = l.num_linea
+ where s.eac = {eac}
+   and s.simulacion = {simulacion}
+ order by 1
+  into outfile '{directorio}/{archivo}' 
+fields terminated by '|' 
+ lines terminated by '\n'
+'''
+
+SQL_EXPORT_SIMPREEAC = r'''
+select concat(
+           p.rol,
+           eac.eac_negocio,
+           eac.ano,
+           '1', -- semestre fin vigencia
+           lpad(coalesce(a.avaluo, 0), 15, 0),
+           lpad(coalesce(e.avaluo_exento, 0), 15, 0),
+           case when e.avaluo_exento = t.avaluo_hasta or (e.avaluo_exento < t.avaluo_hasta and e.avaluo_exento = a.avaluo) then '3'
+                when ef.cod_exencion is null            then '0'
+                when e.avaluo_exento = 0                then '0'
+                when ef.cod_exencion = pe1.cod_exencion then '1'
+                when ef.cod_exencion = pe2.cod_exencion then '2'
+                else '0'
+           end,
+           lpad(cast(coalesce(a.avaluo_terreno, 0) as char), 15, '0'),
+           lpad(cast(coalesce(a.avaluo_construccion, 0) as char), 15, '0'),
+           s.moneda_simulacion,
+           case when eac.serie = 'A' 
+               -- TODO: revisar, tal vez falte actualizar beneficio_casa_patronal por IPC
+               then lpad(cast(least(coalesce(pp.beneficio_casa_patronal, s.beneficio_casa_patronal, 0), coalesce(al.avaluo_construccion_patronal, 0)) as char), 8, '0')
+               else ''
+           end,
+           case when eac.serie = 'N'
+               then concat(
+                        lpad(cast(coalesce(a.avaluo_global, 0) as char), 15, '0'),
+                        coalesce(ps.cod_ubicacion, ' '),
+                        case when p.tipo = 'PA' then eac.eac_negocio else '00' end
+                    )
+               else ''
+           end
+       )
+  from av30_proceso.proceso s
+  join av30_proceso.param_proceso pp
+        on pp.id = s.id_param_proceso
+  join av30_proceso.eac eac 
+        on eac.eac = s.eac
+  left join av30_param_giro.tramo_tasa t
+        on t.id_param = s.id_param_tasa
+       and t.cod_comuna is null 
+       and t.cod_destino is null
+       and t.tasa_ref = 0
+  join av30_catastro.predio p 
+        on p.id_catastro = s.id_catastro
+  left join av30_catastro.predio_exencion pe1
+        on pe1.id_catastro = s.id_catastro
+       and pe1.rol = p.rol
+       and pe1.numero = 1
+  left join av30_catastro.predio_exencion pe2
+        on pe2.id_catastro = s.id_catastro
+       and pe2.rol = p.rol
+       and pe2.numero = 2
+  join av30_simulacion.predio ps
+        on ps.id_proceso = s.id_avaluo
+       and ps.rol = p.rol
+  join av30_simulacion.predio_avaluo a
+        on a.id_proceso = s.id_avaluo
+       and a.rol = p.rol
+  left join av30_simulacion.predio_avaluo_lineas al
+        on al.id_proceso = s.id_avaluo
+       and al.rol = p.rol
+  left join av30_simulacion.predio_avaluo_exento e 
+        on e.id_proceso = s.id_avaluo
+       and e.rol = p.rol
+  left join av30_simulacion.predio_exencion_factor ef
+        on ef.id_proceso = s.id_avaluo
+       and ef.rol = p.rol
+ where s.eac = {eac}
+   and s.simulacion = {simulacion}
+ order by p.rol
+  into outfile '{directorio}/{archivo}' 
+fields terminated by '|' 
+ lines terminated by '\n'
+'''

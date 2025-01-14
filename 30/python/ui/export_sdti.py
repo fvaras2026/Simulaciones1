@@ -15,6 +15,7 @@ def _do_exporta_sdti(cursor, simulacion, log=win_main.tkprintln):
 
     # archivos con avaluo y contribuciones
     exportador = crea_exportador_sdti(simulacion, log=log)
+    '''
     exporta_sdti_bienes_comunes(     cursor, simulacion, exportador, log) # archivo de bienes comunes
     exporta_sdti_cartas_1(           cursor, simulacion, exportador, log) # archivo de cartas (1)
     exporta_sdti_cartas_2(           cursor, simulacion, exportador, log) # archivo de cartas (2)
@@ -24,6 +25,9 @@ def _do_exporta_sdti(cursor, simulacion, log=win_main.tkprintln):
     exporta_sdti_lineas_terreno(     cursor, simulacion, exportador, log) # archivo de lineas de terreno
     exporta_sdti_padres_hijos(       cursor, simulacion, exportador, log) # archivo de padres e hijos
     exporta_sdti_rol_cobro(          cursor, simulacion, exportador, log) # archivo de rol de cobro
+    '''
+    exporta_sdti_simlinpre(          cursor, simulacion, exportador, log) # archivo de lineas
+    exporta_sdti_simpreeac(          cursor, simulacion, exportador, log) # archivo de predios
 
     log(f'Archivos de simulación generados en carpeta {reav_config.dir_export_sdti}')
 
@@ -76,6 +80,16 @@ def exporta_sdti_rol_cobro(cursor, simulacion, exportador=None, log=win_main.tkp
     if not exportador:
         exportador = crea_exportador_sdti(simulacion, log=log)
     exportador.exporta_archivo(cursor, dao_export_sdti.SQL_EXPORT_ROL_COBRO, 'REA_ROLCOBRO.txt')
+
+def exporta_sdti_simlinpre(cursor, simulacion, exportador=None, log=win_main.tkprintln):
+    if not exportador:
+        exportador = crea_exportador_sdti(simulacion, log=log)
+    exportador.exporta_archivo(cursor, dao_export_sdti.SQL_EXPORT_SIMLINPRE, 'simlinpre.txt')
+
+def exporta_sdti_simpreeac(cursor, simulacion, exportador=None, log=win_main.tkprintln):
+    if not exportador:
+        exportador = crea_exportador_sdti(simulacion, log=log)
+    exportador.exporta_archivo(cursor, dao_export_sdti.SQL_EXPORT_SIMPREEAC, 'simpreeac.txt')
 
 if __name__ == '__main__':
     from bd.bd_connection import get_connection
