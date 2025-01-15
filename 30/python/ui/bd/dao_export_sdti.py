@@ -875,7 +875,7 @@ select concat(
            end,
            lpad(cast(coalesce(a.avaluo_terreno, 0) as char), 15, '0'),
            lpad(cast(coalesce(a.avaluo_construccion, 0) as char), 15, '0'),
-           s.moneda_simulacion,
+           pp.moneda_simulacion,
            case when eac.serie = 'A' 
                -- TODO: revisar, tal vez falte actualizar beneficio_casa_patronal por IPC
                then lpad(cast(least(coalesce(pp.beneficio_casa_patronal, s.beneficio_casa_patronal, 0), coalesce(al.avaluo_construccion_patronal, 0)) as char), 8, '0')

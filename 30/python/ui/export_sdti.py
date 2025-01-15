@@ -15,7 +15,6 @@ def _do_exporta_sdti(cursor, simulacion, log=win_main.tkprintln):
 
     # archivos con avaluo y contribuciones
     exportador = crea_exportador_sdti(simulacion, log=log)
-    '''
     exporta_sdti_bienes_comunes(     cursor, simulacion, exportador, log) # archivo de bienes comunes
     exporta_sdti_cartas_1(           cursor, simulacion, exportador, log) # archivo de cartas (1)
     exporta_sdti_cartas_2(           cursor, simulacion, exportador, log) # archivo de cartas (2)
@@ -25,7 +24,6 @@ def _do_exporta_sdti(cursor, simulacion, log=win_main.tkprintln):
     exporta_sdti_lineas_terreno(     cursor, simulacion, exportador, log) # archivo de lineas de terreno
     exporta_sdti_padres_hijos(       cursor, simulacion, exportador, log) # archivo de padres e hijos
     exporta_sdti_rol_cobro(          cursor, simulacion, exportador, log) # archivo de rol de cobro
-    '''
     exporta_sdti_simlinpre(          cursor, simulacion, exportador, log) # archivo de lineas
     exporta_sdti_simpreeac(          cursor, simulacion, exportador, log) # archivo de predios
 
@@ -92,9 +90,48 @@ def exporta_sdti_simpreeac(cursor, simulacion, exportador=None, log=win_main.tkp
     exportador.exporta_archivo(cursor, dao_export_sdti.SQL_EXPORT_SIMPREEAC, 'simpreeac.txt')
 
 if __name__ == '__main__':
-    from bd.bd_connection import get_connection
     import sys
+    from bd.bd_connection import get_connection
+
+    try:
+        simulacion = int(sys.argv[1])
+    except:
+        print(f'uso: python {sys.argv[0]} <simulación> [archivo1, archivo2, ...]')
+
+    archivos = sys.argv[2:]
+
+    print('simulación:', simulacion)
+    print('archivos:', archivos)
 
     with get_connection() as connection:
         with connection.cursor() as cursor:
-            _do_exporta_sdti(cursor, int(sys.argv[1]), log=print)
+            if (archivos):
+                exportador = crea_exportador_sdti(simulacion, log=print)
+                for archivo in archivos:
+                    match archivo:
+                        case 'bc':
+                            exporta_sdti_bienes_comunes(     cursor, simulacion, exportador, log=print)
+                        case 'c1':
+                            exporta_sdti_cartas_1(           cursor, simulacion, exportador, log=print)
+                        case 'c2':
+                            exporta_sdti_cartas_2(           cursor, simulacion, exportador, log=print)
+                        case 'giro':
+                            exporta_sdti_giro(               cursor, simulacion, exportador, log=print)
+                        case 'lc':
+                            exporta_sdti_lineas_construccion(cursor, simulacion, exportador, log=print)
+                        case 'ls':
+                            exporta_sdti_lineas_suelo(       cursor, simulacion, exportador, log=print)
+                        case 'lt':
+                            exporta_sdti_lineas_terreno(     cursor, simulacion, exportador, log=print)
+                        case 'ph':
+                            exporta_sdti_padres_hijos(       cursor, simulacion, exportador, log=print)
+                        case 'rc':
+                            exporta_sdti_rol_cobro(          cursor, simulacion, exportador, log=print)
+                        case 'slp':
+                            exporta_sdti_simlinpre(          cursor, simulacion, exportador, log=print)
+                        case 'spe':
+                            exporta_sdti_simpreeac(          cursor, simulacion, exportador, log=print)
+                        case _:
+                            print(f'archivo {archivo} inválido')
+            else:
+                _do_exporta_sdti(cursor, simulacion, log=print)
