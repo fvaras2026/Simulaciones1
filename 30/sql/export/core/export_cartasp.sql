@@ -40,7 +40,7 @@ select concat(
            lpad(cast(round(coalesce(cam.factor_actualizacion, 1) * coalesce(a.avaluo, 0)) - 
                      round(coalesce(cam.factor_actualizacion, 1) * coalesce(e.avaluo_exento, 0)) 
                 as char), 15, '0'),
-           lpad(cast(coalesce(round(sag.cuota_semestral / 2.0), 0) as char), 12, '0'),
+           lpad(cast(coalesce(round(sag.cuota_sag_semestral / 2.0), 0) as char), 12, '0'),
            lpad(cast(coalesce(round(cs1.total_sin_beneficios / 2.0), 0) as char), 12, '0'),
            -- periodo 1
            case when coalesce(cs1.total, 0) > 0
@@ -180,7 +180,7 @@ select concat(
            end, 
            cast(coalesce(tsc.tipo_sne_carta, prc.tipo_sne_carta) as char)
        ) data
-  from avaluo30.v_ultima_simulacion sco
+  from av30_proceso.proceso sco
   join av30_proceso.param_proceso pp
         on pp.id = sco.id_param_proceso
   join av30_proceso.proceso sav -- proceso avaluo
@@ -193,7 +193,7 @@ select concat(
        -- para filtrar por comuna
        -- and pre.cod_comuna = '01101'
   join av30_catastro.predio prc -- predio anterior (catastro)
-        on prc.id_proceso = sco.id_catastro
+        on prc.id_catastro = sco.id_catastro
        and prc.rol = pre.rol
        and prc.tipo in ('RI', 'RP')
   join av30_simulacion.predio_avaluo a
@@ -204,7 +204,8 @@ select concat(
        and avl.rol = prc.rol
   join av30_general.comuna cmn
         on cmn.codigo = pre.cod_comuna
-  left join av30_simulacion.cuota_sag sag
+  -- left join av30_simulacion.cuota_sag sag
+  left join av30_simulacion.cuota_base sag
         on sag.id_proceso = sco.id
        and sag.rol = pre.rol
   left join av30_simulacion.cuota_semestral cs1
@@ -239,8 +240,11 @@ select concat(
         on cs8.id_proceso = sco.id
        and cs8.rol = pre.rol
        and cs8.cuota = 8
+  left join av30_catastro.catastro_cuota cc0
+         on cc0.id_catastro = sco.id_catastro
+        and cc0.activo = 1
   left join av30_catastro.cuota ct0
-        on ct0.id_proceso = sco.id_catastro
+        on ct0.id_catastro_cuota = cc0.id
        and ct0.rol = pre.rol
        and ct0.num_cuota = 1
   left join av30_simulacion.predio_avaluo_exento e
@@ -266,11 +270,12 @@ select concat(
   left join av30_general.cambio_moneda ipc_bcp -- cambio moneda beneficio casa patronal a moneda actual
         on ipc_bcp.moneda1 = pp.moneda_beneficio_casa_patronal
        and ipc_bcp.moneda2 = pp.moneda_simulacion
- -- where sco.id = 334
+ where sco.eac = '18'
+   and sco.simulacion = 36
  -- where pre.ano_vigencia_desde < eac.ano -- no futuro
  --    or cnt.es_afecto = 0                -- exento
  --    or cnt.tiene_sobretasa              -- con sobretasa
  order by prc.rol_actual
-  into outfile 'E:/REAV_SNE_2024/core/cartas_print.txt' 
+  into outfile 'E:/Reavaluo_SNE_2023/REAV_SNE_2025/sdti/36/cartas_print.txt' 
 fields terminated by '|' 
  lines terminated by '\n';
