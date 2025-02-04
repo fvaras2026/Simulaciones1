@@ -407,3 +407,20 @@ select distinct *
 
 delete from avaluo30.aumento_avaluo
  where avaluo_total < valor;
+
+-- 15/01/2025:
+
+update av30_simulacion.linea
+   set cod_excepcion = lpad(replace(cod_excepcion, '\r', ''), 2, '0')
+ where id_proceso = 503
+   and locate('\r', cod_excepcion) > 0;
+
+update av30_param_terreno.datos_terreno_predio
+   set cod_excepcion = lpad(replace(cod_excepcion, '\r', ''), 2, '0')
+ where id_param = 304
+   and locate('\r', cod_excepcion) > 0;
+
+update av30_param_terreno.datos_terreno_linea
+   set cod_excepcion = lpad(replace(cod_excepcion, '\r', ''), 2, '0')
+ where id_param = 310
+   and locate('\r', cod_excepcion) > 0;
