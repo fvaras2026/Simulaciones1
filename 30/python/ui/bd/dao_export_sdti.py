@@ -50,7 +50,16 @@ select concat(
            coalesce(prc.rut_propietario_dv, '0'),
            lpad(cast(round(coalesce(cam.factor_actualizacion, 1) * coalesce(a.avaluo, 0)) as char), 15, '0'),
            car.tipo_carta,
-           lpad(cast(coalesce(round(cb.cuota_sag_semestral / 2.0), 0) as char), 13, '0'),
+           lpad(cast(round((coalesce(case when cs.bam_aplica = 1
+                                          then cs.neta_bam
+                                          else cb.cuota_sag_semestral
+                                     end, 
+                                     0) +
+                            coalesce(cs.adicional, 0) +
+                            coalesce(cs.sobretasa, 0)
+                           ) / 2.0
+                          ) as char
+                    ), 13, '0'),
            rpad(case when eac.serie = 'A' then coalesce(tcm.nombre2, ' ') else ' ' end, 25, ' '),                            -- tipo camino
            lpad(cast(case when eac.serie = 'A' then coalesce(round(prc.distancia_a_camino), 0) else 0 end as char), 3, '0'), -- distancia a camino
            lpad(cast(round(case when eac.serie = 'A' then 1 - coalesce(fc.factor, 1) else 0 end * 100) as char), 4, '0')     -- % rebaja por distancia a camino
@@ -89,6 +98,10 @@ select concat(
   left join av30_simulacion.cuota_base cb
         on cb.id_proceso = s.id
        and cb.rol = prc.rol
+  left join av30_simulacion.cuota_semestral cs
+        on cs.id_proceso = s.id
+       and cs.rol = prc.rol
+       and cs.cuota = 1
   left join av30_general.cambio_moneda cam -- cambio moneda desde eac destino a moneda actual
         on cam.moneda1 = eac.moneda
        and cam.moneda2 = coalesce(pp.moneda_simulacion, sav.moneda_simulacion)
