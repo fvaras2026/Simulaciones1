@@ -274,10 +274,7 @@ select prc.rol,
        end as tipo_sne,
        prc.avaluo as avaluo_vigente,
        -- av30_catastro.cuota esta en moneda actual, por ahora no es necesario IPC, ordenar esto!
-       case when can.total >= pp.cuota_vigente_minima * coalesce(ipc_cvm.factor_actualizacion, 1) 
-            then can.total 
-            else 0 
-       end as monto_cuota_vigente, 
+       can.total as monto_cuota_vigente, -- anteriormente se consideraba un valor minimo
        ava.avaluo_terreno,
        case when prc.tipo = 'RI' then avl.avaluo_construccion_patronal
             when prc.tipo = 'RP' then 0
@@ -290,7 +287,7 @@ select prc.rol,
        ava.avaluo_bienes_comunes,
        ava.avaluo, 
        ave.avaluo_exento,
-       case when cs1.total >= pp.cuota_vigente_minima * coalesce(ipc_cvm.factor_actualizacion, 1)
+       case when cs1.total > 0 -- anteriormente se comparaba con un valor minimo
             then 1
             else 0
        end as afecto,
@@ -526,6 +523,9 @@ select concat(
         on eac.eac = s.eac
   join av30_catastro.predio p
         on p.id_catastro = s.id_catastro
+  join av30_simulacion.predio ps
+        on ps.id_proceso = s.id_avaluo
+       and ps.rol = p.rol
   left join av30_simulacion.cuota_semestral cs1 -- cuota 1, para tomar de aca la indicacion de alza gradual
         on cs1.id_proceso = s.id
        and cs1.rol = p.rol
