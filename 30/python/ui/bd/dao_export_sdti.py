@@ -580,17 +580,17 @@ select concat(
   join av30_catastro.linea lin
         on lin.id_catastro = sav.id_catastro
        and lin.tipo_construccion = 1
-  left join av30_general.clase_definicion cld
-        on cld.cod_clase = lin.cod_clase
-  left join av30_simulacion.linea_construccion lic
+  join av30_simulacion.linea_construccion lic
         on lic.id_proceso = sav.id
        and lic.rol = lin.rol
        and lic.num_linea = lin.num_linea
-  left join av30_simulacion.linea_avaluo ava
+  join av30_simulacion.linea_avaluo ava
         on ava.id_proceso = sav.id
        and ava.rol = lin.rol
        and ava.tipo = lin.tipo
        and ava.num_linea = lin.num_linea
+  left join av30_general.clase_definicion cld
+        on cld.cod_clase = lin.cod_clase
   left join av30_general.cambio_moneda cam -- cambio moneda desde eac destino a moneda actual
         on cam.moneda1 = eac.moneda
        and cam.moneda2 = coalesce(pp.moneda_simulacion, sav.moneda_simulacion)
@@ -622,6 +622,9 @@ select concat(
         on eac.eac = s.eac
   join av30_catastro.predio p
         on p.id_catastro = s.id_catastro
+  join av30_simulacion.predio ps
+        on ps.id_proceso = s.id_avaluo
+       and ps.rol = p.rol
   join av30_catastro.linea l
         on l.id_catastro = s.id_catastro 
        and l.rol = p.rol
