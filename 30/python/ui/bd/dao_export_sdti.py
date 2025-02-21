@@ -89,8 +89,12 @@ select concat(
         on pro.rol = prc.rol
   left join av30_general.destino dst
         on dst.codigo = prc.cod_destino
+  -- left join av30_param_suelo.tipo_camino tcm 
+  --       on tcm.codigo = prc.tipo_camino 
+  left join av30_param_suelo.tipo_camino_map tcmm
+        on tcmm.codigo1 = prc.tipo_camino 
   left join av30_param_suelo.tipo_camino tcm 
-        on tcm.codigo = prc.tipo_camino 
+        on tcm.codigo = tcmm.codigo2 
   left join av30_simulacion.predio_factor fc
         on fc.id_proceso = s.id_avaluo
        and fc.rol = pre.rol 
@@ -151,8 +155,12 @@ select concat(
         on cmn.codigo = par.cod_comuna
   left join av30_general.destino dst
         on dst.codigo = par.cod_destino
+  -- left join av30_param_suelo.tipo_camino tc 
+  --       on tc.codigo = prc.tipo_camino 
+  left join av30_param_suelo.tipo_camino_map tcmm
+        on tcmm.codigo1 = prc.tipo_camino 
   left join av30_param_suelo.tipo_camino tc 
-        on tc.codigo = prc.tipo_camino 
+        on tc.codigo = tcmm.codigo2 
   left join av30_simulacion.predio_factor fc
         on fc.id_proceso = s.id_avaluo
        and fc.rol = prc.rol 
@@ -202,8 +210,12 @@ select concat(
         on cmn.codigo = prc.cod_comuna
   left join av30_general.destino dst
         on dst.codigo = prc.cod_destino
+  -- left join av30_param_suelo.tipo_camino tc 
+  --       on tc.codigo = prc.tipo_camino 
+  left join av30_param_suelo.tipo_camino_map tcmm
+        on tcmm.codigo1 = prc.tipo_camino 
   left join av30_param_suelo.tipo_camino tc 
-        on tc.codigo = prc.tipo_camino 
+        on tc.codigo = tcmm.codigo2 
   left join av30_simulacion.predio_factor fc
         on fc.id_proceso = s.id_avaluo
        and fc.rol = prc.rol 
