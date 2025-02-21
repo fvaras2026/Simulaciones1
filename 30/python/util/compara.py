@@ -5,6 +5,7 @@ def reduce(s, a, b):
 
 if __name__ == '__main__':
     linea = 0
+    diferencias = 0
     with open(sys.argv[1]) as f1, open(sys.argv[2]) as f2:
         while True:
             l1 = f1.readline()
@@ -19,4 +20,7 @@ if __name__ == '__main__':
                 print(f'diferencia en linea {linea}:')
                 print(r1[:-1])
                 print(r2[:-1])
+                diferencias += 1
                 # break
+    print(f'lineas: {linea}')
+    print(f'diferencias: {diferencias}')
