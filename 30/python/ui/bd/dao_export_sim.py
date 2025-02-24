@@ -139,7 +139,8 @@ select p.cod_comuna,
               -- or round(round(coalesce(c.total, 0) * coalesce(ipc1.factor_actualizacion, 1)) * coalesce(ipc2.factor_actualizacion, 1)) <= 2734
               -- TODO: multiplicar c.total por IPC entre moneda_giro_vigente y moneda_simulacion
               -- TODO: reemplazar 2734 por parametro, actualizado por IPC
-              or coalesce(c.total, 0) <= 2734
+              -- or coalesce(c.total, 0) <= 2734
+              or coalesce(c.total, 0) <= 0 -- por ahora, no hay valor minimo en SNE 2025
             then 0 
             -- else round(round(coalesce(c.total, 0) * coalesce(ipc1.factor_actualizacion, 1)) * coalesce(ipc2.factor_actualizacion, 1))
               -- TODO: multiplicar por IPC entre moneda_giro_vigente y moneda_simulacion
