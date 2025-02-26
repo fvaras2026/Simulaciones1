@@ -14,6 +14,7 @@ dir_export_sdti='V:/REAV_SNE_2025/sdti'
 dir_servidor_vista_servidor='E:/Reavaluo_SNE_2023/REAV_SNE_2025'
 
 # por ahora config, en el futuro deberia seleccionarse
+# eac = '16' # agricola 2024
 eac = '18' # SNE 2025
 
 # por ahora config, en el futuro debe ingresarse

@@ -62,7 +62,7 @@ select concat(
                     ), 13, '0'),
            rpad(case when eac.serie = 'A' then coalesce(tcm.nombre2, ' ') else ' ' end, 25, ' '),                            -- tipo camino
            lpad(cast(case when eac.serie = 'A' then coalesce(round(prc.distancia_a_camino), 0) else 0 end as char), 3, '0'), -- distancia a camino
-           lpad(cast(round(case when eac.serie = 'A' then 1 - coalesce(fc.factor, 1) else 0 end * 100) as char), 4, '0')     -- % rebaja por distancia a camino
+           lpad(cast(round(case when eac.serie = 'A' then 1 - coalesce(fc.factor, 1) else 0 end * 10000) as char), 4, '0')     -- % rebaja por distancia a camino
        ) data
   from av30_proceso.proceso s
   left join av30_proceso.param_proceso pp 
@@ -132,7 +132,7 @@ select concat(
            lpad('0', 13, '0'),
            rpad(case when eac.serie = 'A' then coalesce(tc.nombre2, ' ') else ' ' end, 25, ' '),                             -- tipo camino
            lpad(cast(case when eac.serie = 'A' then coalesce(round(prc.distancia_a_camino), 0) else 0 end as char), 3, '0'), -- distancia a camino
-           lpad(cast(round(case when eac.serie = 'A' then 1 - coalesce(fc.factor, 1) else 0 end * 100) as char), 4, '0')     -- % rebaja por distancia a camino
+           lpad(cast(round(case when eac.serie = 'A' then 1 - coalesce(fc.factor, 1) else 0 end * 10000) as char), 4, '0')     -- % rebaja por distancia a camino
        ) data
   from av30_proceso.proceso s
   left join av30_proceso.param_proceso pp 
@@ -191,7 +191,7 @@ select concat(
            lpad('0', 13, '0'),
            rpad(case when eac.serie = 'A' then coalesce(tc.nombre2, ' ') else ' ' end, 25, ' '),                             -- tipo camino
            lpad(cast(case when eac.serie = 'A' then coalesce(round(prc.distancia_a_camino), 0) else 0 end as char), 3, '0'), -- distancia a camino
-           lpad(cast(round(case when eac.serie = 'A' then 1 - coalesce(fc.factor, 1) else 0 end * 100) as char), 4, '0')     -- % rebaja por distancia a camino
+           lpad(cast(round(case when eac.serie = 'A' then 1 - coalesce(fc.factor, 1) else 0 end * 10000) as char), 4, '0')     -- % rebaja por distancia a camino
        ) data
   from av30_proceso.proceso s
   left join av30_proceso.param_proceso pp 
