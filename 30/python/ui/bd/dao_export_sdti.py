@@ -150,7 +150,7 @@ select concat(
        and par.rol_padre = prc.rol
   join av30_simulacion.predio_avaluo ava
         on ava.id_proceso = sav.id
-       and ava.rol = prc.rol
+       and ava.rol = par.rol
   join av30_general.comuna cmn
         on cmn.codigo = par.cod_comuna
   left join av30_general.destino dst
@@ -163,7 +163,7 @@ select concat(
         on tc.codigo = tcmm.codigo2 
   left join av30_simulacion.predio_factor fc
         on fc.id_proceso = s.id_avaluo
-       and fc.rol = prc.rol 
+       and fc.rol = par.rol 
        and fc.cod_factor = 'RECAM'
   left join av30_general.cambio_moneda cam -- cambio moneda desde eac destino a moneda actual
         on cam.moneda1 = eac.moneda
