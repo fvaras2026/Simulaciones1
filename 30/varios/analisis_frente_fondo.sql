@@ -17,7 +17,7 @@ pasos:
 
 fase2, corrigiendo contribuciones:
 1. crear tabla con rol, datos principales
-2. creat tabla predios_con_ff, situacion, ingresar los descartes
+2. creat tabla predios_con_ff, situacion, ingresar los descartes.
 */
 
 -- analisis sensibilidad eliminacion frente fondo
