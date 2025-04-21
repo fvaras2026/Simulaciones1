@@ -8,6 +8,7 @@ import carga_param_predio
 import carga_param_construccion
 import carga_param_terreno
 import carga_param_giro
+import config
 import reav_config
 import win_main
 import win_procesa_simulacion
@@ -41,7 +42,16 @@ if __name__ == '__main__':
 
     win_main.init(win)
 
+    reav_config.set_data(win)
+
     menubar = tk.Menu()
+
+    # menu configuracion
+    config_menu = tk.Menu(menubar, tearoff=False)
+    config_menu.add_command(
+        label='Seleccionar reavalúo...',
+        command=config.seleccionar_reavaluo
+    )
 
     # menu catastro
     catastro_menu = tk.Menu(menubar, tearoff=False)
@@ -136,6 +146,7 @@ if __name__ == '__main__':
     param_menu.add_cascade(menu=param_predios_menu, label='De predios')
     param_menu.add_cascade(menu=param_giro_menu, label='De giro')
 
+    menubar.add_cascade(menu=config_menu, label='Configuración')
     menubar.add_cascade(menu=catastro_menu, label='Catastro')
     menubar.add_cascade(menu=param_menu, label='Parámetros')
     menubar.add_cascade(menu=simulacion_menu, label='Simulación')

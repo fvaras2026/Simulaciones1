@@ -1,4 +1,3 @@
-import datetime
 from tkinter import filedialog
 
 import busy_cursor
@@ -19,10 +18,10 @@ def carga_catastro():
         with (connection.cursor() as cursor, busy_cursor.BusyCursor()):
             cursor.callproc('avaluo30.cat_insert',          # procedimiento
                             ('18',                          # EAC
-                            '2024-07-24 00:00:00',         # fecha catastro
-                            20241,                         # moneda giro
-                            20241,                         # moneda simulacion
-                            'catastro SNE 24-jul-2024',    # nombre catastro
+                             '2024-07-24 00:00:00',         # fecha catastro
+                             20241,                         # moneda giro
+                             20241,                         # moneda simulacion
+                             'catastro SNE 24-jul-2024',    # nombre catastro
                             )
             ) 
 
