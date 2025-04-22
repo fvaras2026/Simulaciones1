@@ -292,8 +292,8 @@ ignore 1 rows
     pnb_agno_vigencia,
     pnb_sem_vigencia,
     @pnb_fojas_cbr,
-    pnb_numero_cbr,
-    pnb_agno_cbr,
+    @pnb_numero_cbr,
+    @pnb_agno_cbr,
     @pnb_fecha_cbr,
     @pnb_comu_codigo_postal,
     @pnb_cod_postal_postal,
@@ -324,6 +324,8 @@ ignore 1 rows
     pnb_fecha_carga_dw
 )
 set pnb_fojas_cbr = nullif(@pnb_fojas_cbr, ''),
+    pnb_numero_cbr = nullif(@pnb_numero_cbr, ''),
+    pnb_agno_cbr = nullif(@pnb_agno_cbr, ''),
     pnb_fecha_cbr = nullif(@pnb_fecha_cbr, ''),
     pnb_comu_codigo_postal = nullif(@pnb_comu_codigo_postal, ''),
     pnb_cod_postal_postal = nullif(@pnb_cod_postal_postal, ''),

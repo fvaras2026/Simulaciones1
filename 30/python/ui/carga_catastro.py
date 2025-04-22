@@ -8,22 +8,30 @@ from bd import dao_catastro
 
 def carga_catastro():
     filepath = filedialog.askdirectory(title='Seleccione carpeta catastro')
-    carga_catastro_predios(filepath)
+    print('cargando tablas stage de catastro desde ' + filepath + '...')
+    print('cargando bienes comunes...')
     carga_catastro_bienes_comunes(filepath)
+    print('cargando predios...')
+    carga_catastro_predios(filepath)
+    print('cargando líneas...')
     carga_catastro_lineas(filepath)    
+    print('cargando cuotas...')
     carga_catastro_giro(filepath)    
+    print('catastro cargado en stage')
 
     # TODO: obtener estos datos de un form!
     with get_connection() as connection:
         with (connection.cursor() as cursor, busy_cursor.BusyCursor()):
+            print('cargando catastro en esquema av30_catastro...')
             cursor.callproc('avaluo30.cat_insert',          # procedimiento
-                            ('18',                          # EAC
-                             '2024-07-24 00:00:00',         # fecha catastro
-                             20241,                         # moneda giro
-                             20241,                         # moneda simulacion
-                             'catastro SNE 24-jul-2024',    # nombre catastro
+                            ('19',                          # EAC
+                             '2025-04-22 00:00:00',         # fecha catastro
+                             20251,                         # moneda giro
+                             20251,                         # moneda simulacion
+                             'catastro no agrícola 22-abr-2025',    # nombre catastro
                             )
             ) 
+            print('catastro cargado en esquema av30_catastro')
 
 def carga_catastro_bienes_comunes(dir_catastro):
     carga_parametros.carga_archivo(carpeta=dir_catastro,
