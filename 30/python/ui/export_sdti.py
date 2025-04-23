@@ -90,9 +90,12 @@ def exporta_sdti_simpreeac(cursor, simulacion, exportador=None, log=win_main.tkp
     exportador.exporta_archivo(cursor, dao_export_sdti.SQL_EXPORT_SIMPREEAC, 'simpreeac.txt')
 
 if __name__ == '__main__':
+    import argparse
     import sys
     from bd.bd_connection import get_connection
 
+    parser = argparse.ArgumentParser()
+    
     try:
         simulacion = int(sys.argv[1])
     except:
