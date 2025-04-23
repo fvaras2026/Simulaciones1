@@ -34,6 +34,9 @@ create table av30_stage.bien_comun (
     periodo mediumint
 );
 
+alter table av30_stage.bien_comun add index idx_stgbcm_rol(rol, eac);
+alter table av30_stage.bien_comun add index idx_stgbcm_rbc(rol, rol_bc);
+
 create table av30_stage.giro (
     comuna_actual varchar(5),
     manzana_actual varchar(5),

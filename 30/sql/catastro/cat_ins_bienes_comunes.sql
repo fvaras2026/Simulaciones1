@@ -69,7 +69,8 @@ begin
            rol_bien_comun,
            factor_prorrateo
            )
-    select p.id_catastro,
+    select distinct
+           p.id_catastro,
            p.rol,
            bc.rol_bc,
            bc.factor_prorrateo
