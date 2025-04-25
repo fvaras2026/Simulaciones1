@@ -70,6 +70,8 @@ if __name__ == '__main__':
     print('simulación:', simulacion)
     print('archivos:', archivos)
 
+    reav_config.set_data()
+
     with get_connection() as connection:
         with connection.cursor() as cursor:
             if (archivos):

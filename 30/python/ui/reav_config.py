@@ -31,14 +31,15 @@ reavaluos = [
     {'reavaluo': '2026 no agrícola', 'eac': '19', 'dir': 'REAV_2026',          'moneda_terreno': 20251}, # 20261 cuando se tenga
 ]
 
-def set_data(root):
+def set_data(root=None):
     global dir_servidor, dir_export_sim, dir_export_sas, dir_export_sdti
     global dir_servidor_vista_servidor
     global moneda_valores_terreno
     reavaluo = [r for r in reavaluos if r['eac'] == eac]
     if reavaluo:
         reavaluo = reavaluo[0]
-        root.title('Simulación reavalúo ' + reavaluo['reavaluo'])
+        if root:
+            root.title('Simulación reavalúo ' + reavaluo['reavaluo'])
         dir_servidor = f'{_dir_local_base}/{reavaluo['dir']}'
         dir_export_sim = f'{dir_servidor}/sim'
         dir_export_sas = f'{dir_servidor}/sas'
