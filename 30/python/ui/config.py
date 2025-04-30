@@ -49,4 +49,4 @@ def seleccionar_reavaluo():
     root = win_main.win()
     dialog = SeleccionReavaluo(root)
     if dialog.reavaluo:
-        reav_config.set_reavaluo(root, dialog.reavaluo)
+        reav_config.set_reavaluo(dialog.reavaluo, root)

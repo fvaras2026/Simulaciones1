@@ -95,14 +95,45 @@ if __name__ == '__main__':
     from bd.bd_connection import get_connection
 
     parser = argparse.ArgumentParser()
+    parser.add_argument(
+        '-a', '--agno',
+        type=int,
+        default=2026,
+        choices=(2025, 2026),
+        help='año operación (default: 2026)'
+    )
+    parser.add_argument(
+        '-s', '--simulacion',
+        type=int,
+        help='simulación'
+    )
+    parser.add_argument(
+        'archivos',
+        nargs='*'
+    )
     
+    args = parser.parse_args()
+
+    reavaluos = {
+        2025: '2025 SNE',
+        2026: '2026 no agrícola'
+    }
+
+    '''
     try:
         simulacion = int(sys.argv[1])
     except:
         print(f'uso: python {sys.argv[0]} <simulación> [archivo1, archivo2, ...]')
 
     archivos = sys.argv[2:]
+    '''
 
+    agno = args.agno
+    simulacion = args.simulacion
+    archivos = args.archivos
+
+    reav_config.set_reavaluo(reavaluos[agno])
+    print('EAC:', reav_config.eac)
     print('simulación:', simulacion)
     print('archivos:', archivos)
 
