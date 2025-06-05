@@ -57,7 +57,7 @@ def set_data(root=None):
         print('moneda_valores_terreno:', moneda_valores_terreno)
         '''
 
-def set_reavaluo(root, reavaluo):
+def set_reavaluo(reavaluo, root=None):
     global eac
     dict = [r for r in reavaluos if r['reavaluo'] == reavaluo]
     if dict:
