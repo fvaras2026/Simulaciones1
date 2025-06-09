@@ -23,8 +23,8 @@ begin
     declare l_cod_comuna varchar(5);
     declare l_done int default false;
     declare l_cur_comuna cursor for
-     select codigo
-       from av30_general.comuna
+     select cod_comuna
+       from av30_general.comuna_proceso
       order by 1;
     declare continue handler for not found set l_done = true;
 

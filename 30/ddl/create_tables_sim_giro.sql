@@ -35,8 +35,23 @@ create table av30_simulacion.cuota_base (
     piso_avaluo_tasa2 decimal(20,0),
     tasa2 decimal(5,3),
 
-    parte1 decimal(20,0) not null,
-    parte2 decimal(20,0),
+    -- parte1 decimal(20,0) not null,
+    -- parte2 decimal(20,0),
+
+    -- si piso_avaluo_tasa2 is null -> parte1 = max(0, avaluo_total - max(avaluo_exento, piso_avaluo_tasa1))
+    parte1 decimal(20,0) as (
+        greatest(0,
+                 least(avaluo, coalesce(piso_avaluo_tasa2, avaluo))
+                 - greatest(coalesce(avaluo_exento, 0), coalesce(piso_avaluo_tasa1, 0))
+        )
+    ),
+    parte2 decimal(20,0) as (
+        -- si piso_avaluo_tasa2 is null -> parte2 = max(0, avaluo_total - avaluo_total) = 0
+        greatest(0,
+                 avaluo
+                 - greatest(coalesce(avaluo_exento, 0), coalesce(piso_avaluo_tasa2, avaluo))
+        )
+    ),
 
     cuota_base decimal(20,0) as (case when es_futuro = 0 then cuota_base_calc else 0 end),
 
@@ -44,15 +59,18 @@ create table av30_simulacion.cuota_base (
         round(
           (coalesce(tasa1 * parte1, 0) + coalesce(tasa2 * parte2, 0))
           * 0.01 -- las tasas son porcentuales
-          * 0.5) -- para pasar de anual a semestral
-        ),
+          * 0.5  -- para pasar de anual a semestral
+        )
+    ),
 
     -- cuota_semestral llevada a par
     cuota_sag_semestral decimal(20,0) as (
-        round(cuota_sag_calc / 2.0) * 2),
+        round(cuota_sag_calc / 2.0) * 2
+    ),
 
     cuota_sag_anual decimal(20,0) as (
-        2 * cuota_sag_semestral),
+        2 * cuota_sag_semestral
+    ),
 
     primary key (id_proceso, rol)
 );
