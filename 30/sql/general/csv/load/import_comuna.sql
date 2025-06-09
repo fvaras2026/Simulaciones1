@@ -1,9 +1,9 @@
-truncate table avaluo30.comuna;
+truncate table av30_general.comuna;
 
-load data infile 'import/general/comunas.csv'
+load data infile '/Users/Shared/comuna.csv'
 into table av30_general.comuna
 character set utf8
-fields terminated by ';' optionally enclosed by '"'
+fields terminated by '|' optionally enclosed by '"'
 lines terminated by '\n'
 ignore 1 rows
 (

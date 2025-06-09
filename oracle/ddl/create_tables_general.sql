@@ -107,8 +107,14 @@ create table avl_general.exencion (
     codigo varchar2(5) not null,
     nombre varchar2(50) null,
     factor number(4,2) not null,
-    factor_bak number(4,2),
     exencion_dfl2 number(1,0) not null, 
+    primary key (codigo)
+);
+
+create table avl_general.exencion_lineas (
+    codigo varchar2(5) not null,
+    nombre varchar2(50) null,
+    factor number(4,2) not null,
     primary key (codigo)
 );
 

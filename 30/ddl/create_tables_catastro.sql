@@ -230,8 +230,7 @@ create table av30_catastro.catastro_cuota_sag (
     moneda decimal(5,0) not null, -- moneda de cuotas SAG (parece coincidir con moneda EAC...)
     nombre varchar(100),
     activo decimal(1,0) not null,
-    primary key (id),
-    unique (id_catastro, moneda_ajuste)
+    primary key (id)
 );
 
 -- datos de catastro llevados a moneda EAC de procesamiento

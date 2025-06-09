@@ -1,9 +1,9 @@
-truncate table avaluo30.rol_cambio_comuna;
+truncate table av30_general.rol_cambio_comuna;
 
-load data infile 'import/general/roles_cambio_comuna.csv'
+load data infile '/Users/Shared/rol_cambio_comuna.csv'
 into table av30_general.rol_cambio_comuna
 character set utf8
-fields terminated by ';'
+fields terminated by '|'
 lines terminated by '\n'
 ignore 1 rows
 (
