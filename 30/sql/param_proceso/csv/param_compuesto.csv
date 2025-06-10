@@ -26,3 +26,150 @@ id|nombre|fecha_creacion|eac|id_ref|activo|descripcion|tipo_moneda_montos|moneda
 34|damnificado|2024-03-05 18:57:28|17||1|damnificado por incendios quinta región verano 2024||
 35|tipo_sne_carta|2024-03-20 14:46:53|16||1|modificacion columna tipo_sne en BRTMPCARE2.txt||
 36|tipo_sne_carta|2024-03-20 14:46:56|17||1|modificacion columna tipo_sne en BRTMPCARE2.txt||
+48|factor_avaluo_global|2024-07-15 16:36:04|18|1|1|factor_avaluo_global para EAC 18, simulacion 0||
+49|factor_construccion|2024-07-15 16:36:04|18|3|1|factor_construccion para EAC 18, simulacion 0||
+50|factor_depreciacion|2024-07-15 16:36:04|18|7|1|factor_depreciacion para EAC 18, simulacion 0||
+51|valor_construccion|2024-07-15 16:36:04|18|12|1|valor_construccion para EAC 18, simulacion 0|$|20221
+52|datos_terreno_predio|2024-07-15 16:36:04|18|17|0|datos_terreno_predio para EAC 18, simulacion 0||
+53|datos_terreno_linea|2024-07-15 16:36:04|18|18|0|datos_terreno_linea para EAC 18, simulacion 0||
+54|factor_altura|2024-07-15 16:36:04|18|19|1|factor_altura para EAC 18, simulacion 0||
+55|factor_superficie|2024-07-15 16:36:04|18|20|0|factor_superficie para EAC 18, simulacion 0||
+56|valor_terreno|2024-07-15 16:36:04|18|21|0|valor_terreno para EAC 18, simulacion 0|$|20221
+57|tasa|2024-07-15 16:36:04|18|23|1|tasa para EAC 18, simulacion 0||20221
+58|bam|2024-07-15 16:36:04|18|25|0|bam para EAC 18, simulacion 0||
+59|sin_sobretasa|2024-07-15 16:36:04|18|27|0|sin_sobretasa para EAC 18, simulacion 0||
+60|sne|2024-07-15 16:36:04|18|30|0|sne para EAC 18, simulacion 0||
+61|ubicacion|2024-07-15 16:36:04|18|32|0|ubicacion para EAC 18, simulacion 0||
+62|damnificado|2024-07-15 16:36:04|18|34|1|damnificado para EAC 18, simulacion 0||
+63|tipo_sne_carta|2024-07-15 16:36:04|18|36|1|tipo_sne_carta para EAC 18, simulacion 0||
+114|factor_superficie|2024-08-05 12:00:33|18||0|factor_superficie||
+115|valor_terreno|2024-08-07 10:10:41|18||0|valor_terreno|$|20221
+116|sne|2024-08-09 12:13:48|18||0|sne para EAC 18, simulacion 0||
+172|datos_terreno_predio|2024-09-05 11:59:01|18||0|datos_terreno_predio||
+177|datos_terreno_linea|2024-09-05 12:38:55|18||0|datos_terreno_linea||
+178|valor_terreno|2024-09-05 12:39:48|18||0|valor_terreno|$|20221
+179|factor_superficie|2024-09-05 12:42:04|18||0|factor_superficie||
+183|datos_terreno_predio|2024-09-12 11:35:13|18||0|datos_terreno_predio||
+184|datos_terreno_linea|2024-09-12 11:40:35|18||0|datos_terreno_linea||
+185|valor_terreno|2024-09-12 11:41:27|18||0|valor_terreno|$|20221
+186|factor_superficie|2024-09-12 11:43:56|18||0|factor_superficie||
+187|datos_terreno_predio|2024-09-26 12:53:29|18||0|datos_terreno_predio||
+188|datos_terreno_linea|2024-09-26 13:01:59|18||0|datos_terreno_linea||
+189|datos_terreno_linea|2024-09-26 13:01:59|18||0|datos_terreno_linea||
+190|factor_superficie|2024-09-26 13:04:12|18||0|factor_superficie||
+191|valor_terreno|2024-09-26 13:05:17|18||0|valor_terreno|$|20221
+192|datos_terreno_predio|2024-10-03 15:36:54|18||0|datos_terreno_predio||
+193|datos_terreno_linea|2024-10-03 15:41:27|18||0|datos_terreno_linea||
+194|factor_superficie|2024-10-03 15:42:07|18||0|factor_superficie||
+195|valor_terreno|2024-10-03 15:42:35|18||0|valor_terreno|$|20221
+197|factor_superficie|2024-10-08 15:37:59|18||0|factor_superficie||
+198|datos_terreno_predio|2024-10-10 15:36:21|18||0|datos_terreno_predio||
+199|datos_terreno_linea|2024-10-10 15:42:34|18||0|datos_terreno_linea||
+200|factor_superficie|2024-10-10 15:43:23|18||0|factor_superficie||
+201|valor_terreno|2024-10-10 15:43:54|18||0|valor_terreno|$|20221
+202|sne|2024-10-15 09:57:11|18||0|sne para EAC 18, simulacion 7||
+203|datos_terreno_predio|2024-10-17 16:24:10|18||0|datos_terreno_predio||
+204|factor_superficie|2024-10-17 16:31:28|18||0|factor_superficie||
+205|valor_terreno|2024-10-17 16:33:31|18||0|valor_terreno|$|20221
+206|datos_terreno_predio|2024-10-24 12:47:01|18||0|datos_terreno_predio||
+207|datos_terreno_predio|2024-10-24 12:54:24|18||0|datos_terreno_predio||
+208|factor_superficie|2024-10-24 12:57:45|18||0|factor_superficie||
+209|valor_terreno|2024-10-24 12:58:34|18||0|valor_terreno|$|20221
+210|valor_terreno|2024-10-24 13:17:09|18||0|valor_terreno|$|20221
+211|datos_terreno_predio|2024-10-30 18:03:56|18||0|datos_terreno_predio||
+212|datos_terreno_predio|2024-10-30 18:13:28|18||0|datos_terreno_predio||
+213|factor_superficie|2024-10-30 18:16:53|18||0|factor_superficie||
+214|valor_terreno|2024-10-30 18:18:47|18||0|valor_terreno|$|20221
+215|factor_superficie|2024-11-05 12:07:58|18||0|factor_superficie||
+216|datos_terreno_predio|2024-11-05 12:13:24|18||0|datos_terreno_predio||
+217|valor_terreno|2024-11-05 12:16:51|18||0|valor_terreno|$|20221
+218|sne|2024-11-07 00:00:00|18||0|sne para EAC 18, simulacion 10||
+219|datos_terreno_predio|2024-11-07 13:17:23|18||0|datos_terreno_predio||
+220|valor_terreno|2024-11-07 13:28:11|18||0|valor_terreno|$|20221
+221|factor_superficie|2024-11-07 13:30:30|18||0|factor_superficie||
+222|sne|2024-11-13 00:00:00|18||0|sne para EAC 18, simulacion 11||
+223|datos_terreno_predio|2024-11-14 12:25:47|18||0|datos_terreno_predio||
+224|datos_terreno_linea|2024-11-14 12:54:56|18||0|datos_terreno_linea||
+225|valor_terreno|2024-11-14 12:57:07|18||0|valor_terreno|$|20221
+226|factor_superficie|2024-11-14 12:58:24|18||0|factor_superficie||
+227|datos_terreno_predio|2024-11-20 10:08:58|18||0|datos_terreno_predio||
+228|datos_terreno_predio|2024-11-21 10:17:32|18||0|datos_terreno_predio||
+230|sne|2024-11-21 10:55:11|18||0|revision||
+231|datos_terreno_linea|2024-11-21 11:01:24|18||0|datos_terreno_linea||
+232|factor_superficie|2024-11-21 11:02:39|18||0|factor_superficie||
+233|valor_terreno|2024-11-21 11:04:16|18||0|valor_terreno|$|20221
+234|datos_terreno_predio|2024-11-22 13:33:33|18||0|datos_terreno_predio||
+235|valor_terreno|2024-11-22 13:38:52|18||0|valor_terreno|$|20221
+236|predio_descartado|2024-11-28 11:17:09|18||0|predio_descartado||
+237|predio_descartado|2024-11-28 11:20:30|18||1|predio_descartado||
+242|sne|2024-11-28 12:51:55|18||0|sne||
+248|datos_terreno_predio|2024-11-28 17:32:58|18||0|datos_terreno_predio||
+249|datos_terreno_linea|2024-11-28 17:37:52|18||0|datos_terreno_linea||
+250|factor_superficie|2024-11-28 17:38:32|18||0|factor_superficie||
+252|valor_terreno|2024-11-28 17:47:48|18||0|valor_terreno|$|20221
+253|sne|2024-12-03 15:58:05|18||0|sne||
+254|sin_sobretasa|2024-12-03 16:04:51|18||0|sin_sobretasa||
+255|datos_terreno_predio|2024-12-04 12:04:18|18||0|datos_terreno_predio||
+256|datos_terreno_linea|2024-12-04 12:14:01|18||0|datos_terreno_linea||
+257|valor_terreno|2024-12-04 12:29:38|18||0|valor_terreno|$|20221
+258|datos_terreno_predio|2024-12-06 09:54:51|18||0|datos_terreno_predio||
+266|factor_superficie|2024-12-06 11:35:05|18||0|factor_superficie||
+267|valor_terreno|2024-12-06 11:41:32|18||0|valor_terreno|$|20221
+268|datos_terreno_linea|2024-12-06 11:41:52|18||0|datos_terreno_linea||
+273|datos_terreno_linea|2024-12-10 12:22:47|18||0|datos_terreno_linea||
+274|datos_terreno_predio|2024-12-10 12:28:55|18||0|datos_terreno_predio||
+275|factor_superficie|2024-12-10 12:37:15|18||0|factor_superficie||
+276|valor_terreno|2024-12-10 12:37:30|18||0|valor_terreno|$|20221
+277|datos_terreno_predio|2024-12-11 15:52:16|18||0|datos_terreno_predio||
+278|datos_terreno_linea|2024-12-11 15:58:03|18||0|datos_terreno_linea||
+279|ubicacion|2024-12-12 15:56:28|18||1|ubicacion||
+280|sin_sobretasa|2024-12-12 16:07:12|18||0|sin_sobretasa||
+281|datos_terreno_predio|2024-12-16 13:59:27|18||0|datos_terreno_predio||
+282|bam|2024-12-16 14:51:25|18||1|||
+283|valor_terreno|2024-12-16 15:10:18|18||0|valor_terreno|$|20221
+284|datos_terreno_linea|2024-12-16 16:19:55|18||0|datos_terreno_linea||
+285|factor_superficie|2024-12-16 16:23:16|18||0|factor_superficie||
+286|datos_terreno_linea|2024-12-17 15:44:48|18||0|datos_terreno_linea||
+287|datos_terreno_predio|2024-12-18 10:31:34|18||0|datos_terreno_predio||
+288|datos_terreno_linea|2024-12-18 10:38:50|18||0|datos_terreno_linea||
+289|factor_superficie|2024-12-18 10:41:21|18||0|factor_superficie||
+290|valor_terreno|2024-12-18 10:44:47|18||0|valor_terreno|$|20221
+291|sne|2024-12-26 12:24:51|18||0|se agregan 17 predios que faltaban||
+292|datos_terreno_predio|2024-12-26 13:43:05|18||0|datos_terreno_predio||
+293|datos_terreno_linea|2024-12-26 13:49:52|18||0|datos_terreno_linea||
+294|valor_terreno|2024-12-26 13:50:10|18||0|valor_terreno|$|20221
+295|factor_superficie|2024-12-26 13:50:23|18||0|factor_superficie||
+297|sin_sobretasa|2024-12-27 11:57:57|18||0|sin_sobretasa||
+298|datos_terreno_predio|2025-01-02 10:54:06|18||0|datos_terreno_predio||
+299|datos_terreno_linea|2025-01-02 11:13:14|18||0|datos_terreno_linea||
+300|factor_superficie|2025-01-02 11:13:55|18||1|factor_superficie||
+301|valor_terreno|2025-01-02 11:14:08|18||0|valor_terreno|$|20221
+303|sne|2025-01-06 15:50:14|18||0|sne||
+304|datos_terreno_predio|2025-01-09 12:26:42|18||1|datos_terreno_predio||
+305|datos_terreno_linea|2025-01-09 12:34:48|18||0|datos_terreno_linea||
+306|sne|2025-01-14 11:40:01|18||1|sne||
+308|datos_terreno_linea|2025-01-14 11:44:28|18||0|datos_terreno_linea||
+309|datos_terreno_linea|2025-01-14 15:25:50|18||0|datos_terreno_linea||
+310|datos_terreno_linea|2025-01-14 15:27:25|18||1|datos_terreno_linea||
+311|sin_sobretasa|2025-02-24 11:47:22|18||1|sin_sobretasa||
+313|valor_terreno|2025-04-15 16:59:30|18||1|valor_terreno|$|20221
+345|factor_avaluo_global|2025-04-23 17:41:37|19|1|1|||
+346|factor_construccion|2025-04-23 17:41:37|19|3|1|||
+347|factor_depreciacion|2025-04-23 17:41:37|19|7|1|||
+348|valor_construccion|2025-04-23 17:41:37|19|12|1||$|20251
+349|factor_altura|2025-04-23 17:41:37|19|19|1|||
+350|tasa|2025-04-23 17:41:37|19|23|1|||20251
+351|damnificado|2025-04-23 17:41:37|19|34|1|||
+352|tipo_sne_carta|2025-04-23 17:41:37|19|36|1|||
+353|predio_descartado|2025-04-23 17:41:37|19|237|1|||
+354|ubicacion|2025-04-23 17:41:37|19|279|1|||
+355|bam|2025-04-23 17:41:37|19|282|1|||
+356|factor_superficie|2025-04-23 17:41:37|19|300|0|||
+357|datos_terreno_predio|2025-04-23 17:41:37|19|304|0|||
+358|sne|2025-04-23 17:41:37|19|306|1|||
+359|datos_terreno_linea|2025-04-23 17:41:37|19|310|1|||
+360|sin_sobretasa|2025-04-23 17:41:37|19|311|1|||
+361|valor_terreno|2025-04-23 17:41:37|19|313|0||$|20251
+376|datos_terreno_predio|2025-05-22 08:56:21|19||1|datos_terreno_predio||
+377|valor_terreno|2025-05-22 10:56:32|19||1|valor_terreno|$|20251
+381|factor_superficie|2025-05-23 16:13:30|19||1|factor_superficie||

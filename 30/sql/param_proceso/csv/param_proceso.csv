@@ -1,5 +1,8 @@
 id|nombre|eac|es_simulacion0|usa_datos_catastro|factor_terreno|factor_construccion|calcula_factor_frente_fondo|ano_proceso|moneda_simulacion|beneficio_casa_patronal|moneda_beneficio_casa_patronal|monto_exencion|moneda_monto_exencion|exencion_plenos_derechos|moneda_exencion_plenos_derechos|monto_tasa_baja|moneda_monto_tasa_baja|cuota_base_minima|moneda_cuota_base_minima|cuota_vigente_minima|moneda_cuota_vigente_minima
-1|AGR|16|0|0|1.00|1.00|0||20241|12464545|20241|45138468|20241|||||17658.00|20241|2735.00|20241
-2|SNE|17|0|0|1.00|1.00|0||20241|||||246304|20241|||17658.00|20241|2735.00|20241
-3|SNE sin exención plenos derechos|17|0|0|1.00|1.00|0||20241|||||||||17658.00|20241|2735.00|20241
-4|AGR con calculo de monto exento|16|0|0|1.00|1.00|0||20241|12464545|20241|||||||17658.00|20241|2735.00|20241
+1|AGR 2024|16|0|0|1.00|1.00|0||20241|12464545|20241|45138468|20241|||||17658.00|20241|2735.00|20241
+2|SNE 2024|17|0|0|1.00|1.00|0||20241|||||246304|20241|||17658.00|20241|2735.00|20241
+3|SNE 2024 sin exención plenos derechos|17|0|0|1.00|1.00|0||20241|||||||||17658.00|20241|2735.00|20241
+4|AGR 2024 con calculo de monto exento|16|0|0|1.00|1.00|0||20241|12464545|20241|||||||17658.00|20241|2735.00|20241
+5|SNE 2025, sim 0|18|1|1|1.00|1.00|0|2024|20241|||||246304|20241|||17658.00|20241|2735.00|20241
+14|SNE 2025, sim 33|18|0|0|1.00|1.00|0|2025|20251|||||257512|20251|||18461.00|20251|23076.00|20251
+17|NAG 2026, sim inicial|19|0|0|1.00|1.00|0|2025|20251|||58040754||257512|20251|207288380||18461.00|20251|23076.00|20251
