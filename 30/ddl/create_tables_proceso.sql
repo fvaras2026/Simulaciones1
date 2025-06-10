@@ -50,29 +50,13 @@ create table av30_proceso.uso_coeficiente (
     primary key (coeficiente, serie, detalle)
 );
 
-create table av30_proceso.tasa (
+create table av30_proceso.tasas_eac (
     eac varchar(10) not null,
-    cod_comuna varchar(5),
-    cod_destino varchar(5),
+    cod_destino varchar(5) not null,
     avaluo_desde decimal(20,0) not null,
     avaluo_hasta decimal(20,0),
     tasa decimal(5,3) not null,
-    unique (eac, cod_comuna, cod_destino, avaluo_desde)
-);
-
--- tabla desnormalizada, asume 3 rangos (y 2 tasas, min y max):
---   0       <= avaluo < avaluo1: tasa = 0
---   avaluo1 <= avaluo < avaluo2: tasa = tasa1 (min)
---   avaluo2 <= avaluo:           tasa = tasa2 (max)
-create table av30_proceso.tasas (
-    eac varchar(10) not null,
-    cod_comuna varchar(5),
-    cod_destino varchar(5),
-    avaluo1 decimal(20,0) not null,
-    tasa1 decimal(5,3) not null,
-    avaluo2 decimal(20,0),
-    tasa2 decimal(5,3),
-    unique (eac, cod_comuna, cod_destino)
+    primary key (eac, cod_destino, avaluo_desde)
 );
 
 create table av30_proceso.param_proceso (
