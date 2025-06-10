@@ -173,3 +173,4 @@ id|nombre|fecha_creacion|eac|id_ref|activo|descripcion|tipo_moneda_montos|moneda
 376|datos_terreno_predio|2025-05-22 08:56:21|19||1|datos_terreno_predio||
 377|valor_terreno|2025-05-22 10:56:32|19||1|valor_terreno|$|20251
 381|factor_superficie|2025-05-23 16:13:30|19||1|factor_superficie||
+382|tasa|2025-06-10 17:41:02|19||1|tasa para EAC 19, simulacion 0||20251

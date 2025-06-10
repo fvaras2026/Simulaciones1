@@ -48,6 +48,17 @@ create table av30_param_giro.sin_sobretasa_predio (
     primary key (id_param, rol)
 );
 
+create table av30_param_giro.tasas (
+    id_param mediumint not null,
+    cod_destino varchar(5) not null,
+    avaluo_desde decimal(20,0) not null,
+    avaluo_hasta decimal(20,0),
+    tasa decimal(5,3) not null,
+    foreign key fk_tasa_prmc(id_param) references av30_proceso.param_compuesto(id),
+    primary key (id_param, cod_destino, avaluo_desde)
+);
+
+/*
 create table av30_param_giro.tramo_tasa (
     id_param mediumint not null,
     cod_comuna varchar(5),
@@ -79,6 +90,7 @@ create table av30_param_giro.tasas
     tasa2 decimal(5,3),
     primary key (id_proceso, cod_comuna, cod_destino)
 );
+*/
 
 /*
 alter table beneficio_adulto_mayor 
