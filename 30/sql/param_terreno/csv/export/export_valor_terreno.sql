@@ -1,10 +1,12 @@
-select 'cod_comuna',
+select 'id_param',
+       'cod_comuna',
        'cod_ah',
        'valor'
  union all
 select *
   from (
-select v.cod_comuna,
+select v.id_param,
+       v.cod_comuna,
        v.cod_ah,
        -- valor
        cast(v.valor as decimal(10, 0)) valor
@@ -12,7 +14,7 @@ select v.cod_comuna,
   join av30_proceso.proceso s 
         on s.id_param_valor_terreno = v.id_param
        and s.es_final = 1
- order by v.cod_comuna, v.cod_ah) t
+ order by v.id_param, v.cod_comuna, v.cod_ah) t
   into outfile 'E:/Reavaluo_SNE_2023/REAV_2026/varios/valor_terreno.csv' 
 fields terminated by '|' 
  lines terminated by '\n';
