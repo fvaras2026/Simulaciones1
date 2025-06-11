@@ -19,5 +19,5 @@ select f.id_param,
        and s.es_final = 1
  order by f.id_param, f.cod_comuna, f.cod_ah, f.superficie_desde) t
   into outfile 'E:/Reavaluo_SNE_2023/REAV_2026/varios/factor_superficie.csv' 
-fields terminated by ';' 
+fields terminated by '|' 
  lines terminated by '\n';
