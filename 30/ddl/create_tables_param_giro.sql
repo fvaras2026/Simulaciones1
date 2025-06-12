@@ -22,7 +22,7 @@ create table av30_param_giro.beneficio_adulto_mayor (
 );
 */
 
-create table av30_param_giro.bam_predio (
+create table av30_param_giro.bam (
     id_param mediumint not null,
     rol varchar(15) not null,
     contribucion_neta decimal(20,0) not null,
@@ -41,7 +41,7 @@ create table av30_param_giro.sin_sobretasa (
 );
 */
 
-create table av30_param_giro.sin_sobretasa_predio (
+create table av30_param_giro.sin_sobretasa (
     id_param mediumint not null,
     rol varchar(15) not null,
     foreign key fk_ssts_prmc(id_param) references av30_proceso.param_compuesto(id),
