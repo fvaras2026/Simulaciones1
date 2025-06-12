@@ -199,7 +199,7 @@ begin
             on e.eac = s.eac
      where s.id = p_id_proceso;
 
-    l_factor := avaluo30.factor_depreciacion_ano(p_id_proceso, p_rol, p_num_linea, l_ano_depreciacion);
+    set l_factor = avaluo30.factor_depreciacion_ano(p_id_proceso, p_rol, p_num_linea, l_ano_depreciacion);
     return l_factor;
 end;
 //
