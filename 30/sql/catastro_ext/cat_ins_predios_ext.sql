@@ -1,13 +1,11 @@
-use avaluo30;
-
 delimiter ;
-drop procedure if exists cat_ins_predios_ext;
-drop procedure if exists cat_ins_predios_ext_pais;
+drop procedure if exists avaluo30.cat_ins_predios_ext;
+drop procedure if exists avaluo30.cat_ins_predios_ext_pais;
 
 delimiter //
 create 
 -- definer = jnavarro 
-procedure cat_ins_predios_ext_pais(
+procedure avaluo30.cat_ins_predios_ext_pais(
     p_id_catastro int
 )
 modifies sql data
@@ -16,16 +14,16 @@ begin
     declare l_cod_comuna varchar(5);
     declare l_done int default false;
     declare l_cur_comuna cursor for
-     select codigo
-       from av30_general.comuna
-      order by codigo;
+     select cod_comuna
+       from av30_general.comuna_proceso
+      order by 1;
     declare continue handler for not found set l_done = true;
 
-    if tarea_cerrada(p_id_catastro, '0', 'cat_ins_predios_ext_pais') then
+    if avaluo30.tarea_cerrada(p_id_catastro, '0', 'cat_ins_predios_ext_pais') then
         leave proc_label;
     end if;
 
-    call inicia_reinicia_tarea(p_id_catastro, '0', 'cat_ins_predios_ext_pais');
+    call avaluo30.inicia_reinicia_tarea(p_id_catastro, '0', 'cat_ins_predios_ext_pais');
 
     open l_cur_comuna;
     read_loop: loop
@@ -34,35 +32,31 @@ begin
             leave read_loop;
         end if;
 
-        if not comuna_por_procesar(l_cod_comuna) then
-            iterate read_loop;
-        end if;
-
-        call cat_ins_predios_ext(p_id_catastro, l_cod_comuna);
+        call avaluo30.cat_ins_predios_ext(p_id_catastro, l_cod_comuna);
         commit;
     end loop;
     
     close l_cur_comuna;
 
-    call cierra_tarea(p_id_catastro, '0', 'cat_ins_predios_ext_pais');
+    call avaluo30.cierra_tarea(p_id_catastro, '0', 'cat_ins_predios_ext_pais');
     commit;
 end;
 //
 
 create 
 -- definer = jnavarro 
-procedure cat_ins_predios_ext(
+procedure avaluo30.cat_ins_predios_ext(
     p_id_catastro int,
     p_cod_comuna_cnp varchar(5)
 )
 modifies sql data
 proc_label:
 begin
-    if tarea_cerrada(p_id_catastro, p_cod_comuna_cnp, 'cat_ins_predios_ext') then
+    if avaluo30.tarea_cerrada(p_id_catastro, p_cod_comuna_cnp, 'cat_ins_predios_ext') then
         leave proc_label;
     end if;
 
-    call inicia_reinicia_tarea(p_id_catastro, p_cod_comuna_cnp, 'cat_ins_predios_ext');
+    call avaluo30.inicia_reinicia_tarea(p_id_catastro, p_cod_comuna_cnp, 'cat_ins_predios_ext');
 
     insert into av30_catastro_ext.predio(
            id_catastro,
@@ -174,7 +168,7 @@ begin
      where pe.id_catastro = p_id_catastro;
     */
 
-    call cierra_tarea(p_id_catastro, p_cod_comuna_cnp, 'cat_ins_predios_ext');
+    call avaluo30.cierra_tarea(p_id_catastro, p_cod_comuna_cnp, 'cat_ins_predios_ext');
 end;
 //
 

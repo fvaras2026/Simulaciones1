@@ -1,9 +1,7 @@
-use avaluo30;
-
 delimiter ;
-drop procedure if exists cat_correcciones;
-drop procedure if exists cat_correcciones_agricola_2024;
-drop procedure if exists cat_correcciones_sne_2024;
+drop procedure if exists avaluo30.cat_correcciones;
+drop procedure if exists avaluo30.cat_correcciones_agricola_2024;
+drop procedure if exists avaluo30.cat_correcciones_sne_2024;
 
 delimiter //
 
@@ -11,7 +9,7 @@ delimiter //
 
 create 
 -- definer = jnavarro 
-procedure cat_correcciones(
+procedure avaluo30.cat_correcciones(
     p_id_catastro int
 ) modifies sql data
 begin
@@ -40,7 +38,7 @@ end;
 
 create 
 -- definer = jnavarro 
-procedure cat_correcciones_agricola_2024(
+procedure avaluo30.cat_correcciones_agricola_2024(
     p_id_catastro int
 ) modifies sql data
 begin
@@ -132,7 +130,7 @@ end;
 
 create 
 -- definer = jnavarro 
-procedure cat_correcciones_sne_2024(
+procedure avaluo30.cat_correcciones_sne_2024(
     p_id_catastro int
 ) modifies sql data
 begin

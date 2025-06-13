@@ -1,13 +1,11 @@
-use avaluo30;
-
 delimiter ;
-drop procedure if exists cat_ins_lineas;
-drop procedure if exists cat_ins_lineas_pais;
+drop procedure if exists avaluo30.cat_ins_lineas;
+drop procedure if exists avaluo30.cat_ins_lineas_pais;
 
 delimiter //
 create 
 -- definer = jnavarro 
-procedure cat_ins_lineas_pais(
+procedure avaluo30.cat_ins_lineas_pais(
     p_id_catastro int
 )
 modifies sql data
@@ -16,16 +14,16 @@ begin
     declare l_cod_comuna varchar(5);
     declare l_done int default false;
     declare l_cur_comuna cursor for
-     select codigo
-       from av30_general.comuna
-      order by codigo;
+     select cod_comuna
+       from av30_general.comuna_proceso
+      order by 1;
     declare continue handler for not found set l_done = true;
 
-    if tarea_cerrada(p_id_catastro, '0', 'cat_ins_lineas_pais') then
+    if avaluo30.tarea_cerrada(p_id_catastro, '0', 'cat_ins_lineas_pais') then
         leave proc_label;
     end if;
 
-    call inicia_tarea(p_id_catastro, '0', 'cat_ins_lineas_pais');
+    call avaluo30.inicia_tarea(p_id_catastro, '0', 'cat_ins_lineas_pais');
 
     open l_cur_comuna;
     read_loop: loop
@@ -34,34 +32,30 @@ begin
             leave read_loop;
         end if;
 
-        if not comuna_por_procesar(l_cod_comuna) then
-            iterate read_loop;
-        end if;
-
-        call cat_ins_lineas(p_id_catastro, l_cod_comuna);
+        call avaluo30.cat_ins_lineas(p_id_catastro, l_cod_comuna);
         commit;
     end loop;
     
     close l_cur_comuna;
 
-    call cierra_tarea(p_id_catastro, '0', 'cat_ins_lineas_pais');
+    call avaluo30.cierra_tarea(p_id_catastro, '0', 'cat_ins_lineas_pais');
 end;
 //
 
 create 
 -- definer = jnavarro 
-procedure cat_ins_lineas(
+procedure avaluo30.cat_ins_lineas(
     p_id_catastro int,
     p_cod_comuna varchar(5)
 )
 modifies sql data
 proc_label:
 begin
-    if tarea_cerrada(p_id_catastro, p_cod_comuna, 'cat_ins_lineas') then
+    if avaluo30.tarea_cerrada(p_id_catastro, p_cod_comuna, 'cat_ins_lineas') then
         leave proc_label;
     end if;
 
-    call inicia_tarea(p_id_catastro, p_cod_comuna, 'cat_ins_lineas');
+    call avaluo30.inicia_tarea(p_id_catastro, p_cod_comuna, 'cat_ins_lineas');
 
     insert into av30_catastro.linea(
            id_catastro,
@@ -135,7 +129,7 @@ begin
      where l.comuna = p_cod_comuna
        and l0.rol is null;
 
-    call cierra_tarea(p_id_catastro, p_cod_comuna, 'cat_ins_lineas');
+    call avaluo30.cierra_tarea(p_id_catastro, p_cod_comuna, 'cat_ins_lineas');
 end;
 //
 

@@ -1,13 +1,11 @@
-use avaluo30;
-
 delimiter ;
-drop procedure if exists cat_ins_bienes_comunes;
-drop procedure if exists cat_ins_bienes_comunes_pais;
+drop procedure if exists avaluo30.cat_ins_bienes_comunes;
+drop procedure if exists avaluo30.cat_ins_bienes_comunes_pais;
 
 delimiter //
 create 
 -- definer = jnavarro 
-procedure cat_ins_bienes_comunes_pais(
+procedure avaluo30.cat_ins_bienes_comunes_pais(
     p_id_catastro int
 )
 modifies sql data
@@ -16,16 +14,16 @@ begin
     declare l_cod_comuna varchar(5);
     declare l_done int default false;
     declare l_cur_comuna cursor for
-     select codigo
-       from av30_general.comuna
+     select cod_comuna
+       from av30_general.comuna_proceso
       order by 1;
     declare continue handler for not found set l_done = true;
 
-    if tarea_cerrada(p_id_catastro, '0', 'cat_ins_bienes_comunes_pais') then
+    if avaluo30.tarea_cerrada(p_id_catastro, '0', 'cat_ins_bienes_comunes_pais') then
         leave proc_label;
     end if;
 
-    call inicia_tarea(p_id_catastro, '0', 'cat_ins_bienes_comunes_pais');
+    call avaluo30.inicia_tarea(p_id_catastro, '0', 'cat_ins_bienes_comunes_pais');
 
     open l_cur_comuna;
     read_loop: loop
@@ -34,34 +32,30 @@ begin
             leave read_loop;
         end if;
 
-        if not comuna_por_procesar(l_cod_comuna) then
-            iterate read_loop;
-        end if;
-
-        call cat_ins_bienes_comunes(p_id_catastro, l_cod_comuna);
+        call avaluo30.cat_ins_bienes_comunes(p_id_catastro, l_cod_comuna);
         commit;
     end loop;
     
     close l_cur_comuna;
 
-    call cierra_tarea(p_id_catastro, '0', 'cat_ins_bienes_comunes_pais');
+    call avaluo30.cierra_tarea(p_id_catastro, '0', 'cat_ins_bienes_comunes_pais');
 end;
 //
 
 create 
 -- definer = jnavarro 
-procedure cat_ins_bienes_comunes(
+procedure avaluo30.cat_ins_bienes_comunes(
     p_id_catastro int,
     p_cod_comuna varchar(5)
 )
 modifies sql data
 proc_label:
 begin
-    if tarea_cerrada(p_id_catastro, p_cod_comuna, 'cat_ins_bienes_comunes') then
+    if avaluo30.tarea_cerrada(p_id_catastro, p_cod_comuna, 'cat_ins_bienes_comunes') then
         leave proc_label;
     end if;
 
-    call inicia_tarea(p_id_catastro, p_cod_comuna, 'cat_ins_bienes_comunes');
+    call avaluo30.inicia_tarea(p_id_catastro, p_cod_comuna, 'cat_ins_bienes_comunes');
 
     insert into av30_catastro.bien_comun(
            id_catastro,
@@ -87,7 +81,7 @@ begin
        and p.cod_comuna = p_cod_comuna
        and bc0.rol is null;
 
-    call cierra_tarea(p_id_catastro, p_cod_comuna, 'cat_ins_bienes_comunes');
+    call avaluo30.cierra_tarea(p_id_catastro, p_cod_comuna, 'cat_ins_bienes_comunes');
 end;
 //
 

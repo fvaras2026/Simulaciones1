@@ -229,6 +229,18 @@ create table av30_proceso.factor_avaluo_global (
     primary key (id_param, eac_base)
 );
 
+create table avaluo30.tarea (
+    id int not null auto_increment,
+    id_proceso mediumint not null,
+    cod_comuna varchar(5) not null,
+    tarea varchar(500) not null,
+    inicio datetime(3) not null,
+    fin datetime(3),
+    duracion int as (round(timestampdiff(microsecond, inicio, fin) / 1000)),
+    primary key (id),
+    unique (id_proceso, cod_comuna, tarea)
+);
+
 /*
 create table proceso_tasa (
     id_proceso mediumint not null default -1,

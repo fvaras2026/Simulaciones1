@@ -1,5 +1,3 @@
-use avaluo30;
-
 delimiter ;
 drop function if exists avaluo30.avaluo_vigente;
 drop function if exists avaluo30.avaluo_exento_vigente;
