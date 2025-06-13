@@ -1,3 +1,12 @@
+-- En principio, eliminar esta funcion,
+-- basada en el modelo de recorrer la tabla general de comunas,
+-- y preguntar si corresponde la iteracion, invocando a esta funcion,
+-- que maneja el filtro.
+
+-- Se reemplaza por una nueva version que al comenzar el proceso
+-- registra las comunas a procesar en una nueva tabla av30_general.comuna_proceso,
+-- y la iteracion se realiza sobre esta tabla.
+
 use avaluo30;
 
 delimiter ;

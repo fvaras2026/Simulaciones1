@@ -1,14 +1,12 @@
-use avaluo30;
-
 delimiter ;
-drop procedure if exists cat_ins_contribuciones;
-drop procedure if exists cat_ins_contribuciones_base;
-drop procedure if exists cat_ins_contribuciones_pais;
+drop procedure if exists avaluo30.cat_ins_contribuciones;
+drop procedure if exists avaluo30.cat_ins_contribuciones_base;
+drop procedure if exists avaluo30.cat_ins_contribuciones_pais;
 
 delimiter //
 create 
 -- definer = jnavarro 
-procedure cat_ins_contribuciones_pais(
+procedure avaluo30.cat_ins_contribuciones_pais(
     p_id_catastro int,
     p_moneda_original decimal(5,0),
     p_moneda decimal(5,0)
@@ -19,18 +17,18 @@ begin
     declare l_cod_comuna varchar(5);
     declare l_done int default false;
     declare l_cur_comuna cursor for
-     select codigo
-       from av30_general.comuna
+     select cod_comuna
+       from av30_general.comuna_proceso
       order by 1;
     declare continue handler for not found set l_done = true;
 
-    if tarea_cerrada(p_id_catastro, '0', 'cat_ins_contribuciones_pais') then
+    if avaluo30.tarea_cerrada(p_id_catastro, '0', 'cat_ins_contribuciones_pais') then
         leave proc_label;
     end if;
 
-    call inicia_reinicia_tarea(p_id_catastro, '0', 'cat_ins_contribuciones_pais');
+    call avaluo30.inicia_reinicia_tarea(p_id_catastro, '0', 'cat_ins_contribuciones_pais');
 
-    call cat_ins_contribuciones_base(p_id_catastro, p_moneda_original, p_moneda);
+    call avaluo30.cat_ins_contribuciones_base(p_id_catastro, p_moneda_original, p_moneda);
 
     open l_cur_comuna;
     read_loop: loop
@@ -39,24 +37,20 @@ begin
             leave read_loop;
         end if;
 
-        if not comuna_por_procesar(l_cod_comuna) then
-            iterate read_loop;
-        end if;
-
-        call cat_ins_contribuciones(p_id_catastro, l_cod_comuna);
+        call avaluo30.cat_ins_contribuciones(p_id_catastro, l_cod_comuna);
         commit;
     end loop;
     
     close l_cur_comuna;
 
-    call cierra_tarea(p_id_catastro, '0', 'cat_ins_contribuciones_pais');
+    call avaluo30.cierra_tarea(p_id_catastro, '0', 'cat_ins_contribuciones_pais');
     commit;
 end;
 //
 
 create 
 -- definer = jnavarro 
-procedure cat_ins_contribuciones_base(
+procedure avaluo30.cat_ins_contribuciones_base(
     p_id_catastro int,
     p_moneda_original decimal(5,0),
     p_moneda decimal(5,0)
@@ -64,11 +58,11 @@ procedure cat_ins_contribuciones_base(
 modifies sql data
 proc_label:
 begin
-    if tarea_cerrada(p_id_catastro, '0', 'cat_ins_contribuciones_base') then
+    if avaluo30.tarea_cerrada(p_id_catastro, '0', 'cat_ins_contribuciones_base') then
         leave proc_label;
     end if;
 
-    call inicia_tarea(p_id_catastro, '0', 'cat_ins_contribuciones_base');
+    call avaluo30.inicia_tarea(p_id_catastro, '0', 'cat_ins_contribuciones_base');
 
     -- el calculo que se esta realizando pasa a ser el activo,
     -- los anteriores, si hubiera, quedan inactivos
@@ -88,24 +82,24 @@ begin
            p_moneda,
            1);
 
-    call cierra_tarea(p_id_catastro, '0', 'cat_ins_contribuciones_base');
+    call avaluo30.cierra_tarea(p_id_catastro, '0', 'cat_ins_contribuciones_base');
 end;
 //
 
 create 
 -- definer = jnavarro 
-procedure cat_ins_contribuciones(
+procedure avaluo30.cat_ins_contribuciones(
     p_id_catastro int,
     p_cod_comuna varchar(5)
 )
 modifies sql data
 proc_label:
 begin
-    if tarea_cerrada(p_id_catastro, p_cod_comuna, 'cat_ins_contribuciones') then
+    if avaluo30.tarea_cerrada(p_id_catastro, p_cod_comuna, 'cat_ins_contribuciones') then
         leave proc_label;
     end if;
 
-    call inicia_reinicia_tarea(p_id_catastro, p_cod_comuna, 'cat_ins_contribuciones');
+    call avaluo30.inicia_reinicia_tarea(p_id_catastro, p_cod_comuna, 'cat_ins_contribuciones');
 
     insert into av30_catastro.cuota (
            id_catastro_cuota,
@@ -133,7 +127,7 @@ begin
      where c.id_catastro = p_id_catastro
        and c.activo = 1;
 
-    call cierra_tarea(p_id_catastro, p_cod_comuna, 'cat_ins_contribuciones');
+    call avaluo30.cierra_tarea(p_id_catastro, p_cod_comuna, 'cat_ins_contribuciones');
 end;
 //
 
