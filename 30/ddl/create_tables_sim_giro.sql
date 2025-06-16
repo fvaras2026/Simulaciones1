@@ -18,15 +18,20 @@ create table av30_simulacion.cuota_base (
     rol varchar(15) not null,        -- rol cnp
     es_futuro decimal(1,0) not null,
 
+    /*
     avaluo_anterior_moneda_eac decimal(20,0),
     avaluo_exento_anterior_moneda_eac decimal(20,0),
     avaluo_moneda_eac decimal(20,0) not null,
     avaluo_exento_moneda_eac decimal(20,0) not null,
+    */
 
     avaluo_anterior decimal(20,0),
     avaluo_exento_anterior decimal(20,0),
     cuota_comparacion decimal(20,0),
     cuota_base_calc decimal(20,0) not null,    
+    cuota_base decimal(20,0) as (case when es_futuro = 0 then cuota_base_calc else 0 end),
+
+    /*
     avaluo decimal(20,0) not null,
     avaluo_exento decimal(20,0) not null,
 
@@ -53,8 +58,6 @@ create table av30_simulacion.cuota_base (
         )
     ),
 
-    cuota_base decimal(20,0) as (case when es_futuro = 0 then cuota_base_calc else 0 end),
-
     cuota_sag_calc decimal(20,0) as (
         round(
           (coalesce(tasa1 * parte1, 0) + coalesce(tasa2 * parte2, 0))
@@ -71,39 +74,22 @@ create table av30_simulacion.cuota_base (
     cuota_sag_anual decimal(20,0) as (
         2 * cuota_sag_semestral
     ),
+    */
 
     primary key (id_proceso, rol)
 );
 
-/*
 create table av30_simulacion.cuota_sag (
     id_proceso mediumint not null,
     rol varchar(15) not null,        -- rol cnp
-
-    -- valores ajustados a la moneda de giro
-    parte1 decimal(20,0) not null,
-    parte2 decimal(20,0),
-
-    tasa1 decimal(5,3) not null,
-    tasa2 decimal(5,3),
-
-    cuota_semestral_calc decimal(20,0) as (
-        round(
-          (coalesce(tasa1 * parte1, 0) + coalesce(tasa2 * parte2, 0))
-          * 0.01 -- las tasas son porcentuales
-          * 0.5) -- para pasar de anual a semestral
-        ),
-
-    -- cuota_semestral llevada a par
+    avaluo decimal(20,0) not null,
+    avaluo_exento decimal(20,0) not null,
+    cuota_trimestral decimal(20,0) not null,
     cuota_semestral decimal(20,0) as (
-        round(cuota_semestral_calc / 2.0) * 2),
-
-    cuota_anual decimal(20,0) as (
-        2 * cuota_semestral),
-
+        cuota_trimestral * 2
+    ),
     primary key (id_proceso, rol)
 );
-*/
 
 create table av30_simulacion.cuota_semestral (
     id_proceso mediumint not null,

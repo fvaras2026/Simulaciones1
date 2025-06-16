@@ -62,31 +62,37 @@ begin
            rol,
            tipo,
            cod_comuna,
-           cod_ubicacion
-           )
-    select r.id,
+           cod_ubicacion,
+           es_futuro
+    )
+    select s.id,
            p.rol,
            p.tipo,
            p.cod_comuna,
-           coalesce(u.cod_ubicacion, p.cod_ubicacion)
-      from av30_proceso.proceso r -- simulacion reavaluo
+           coalesce(u.cod_ubicacion, p.cod_ubicacion),
+           case when e.ano < p.ano_vigencia_desde or 
+                     (e.ano <= p.ano_vigencia_desde and pp.es_simulacion0 = 0)
+               then 1 
+               else 0 
+           end
+      from av30_proceso.proceso s -- simulacion reavaluo
+      join av30_proceso.param_proceso pp 
+            on pp.id = s.id_param_proceso
       join av30_proceso.eac e
-            on e.eac = r.eac
+            on e.eac = s.eac
       join av30_catastro.predio p
-            on p.id_catastro = r.id_catastro
+            on p.id_catastro = s.id_catastro
            and coalesce(p.eliminado, 0) = 0
            and p.cod_comuna = p_cod_comuna
            and p.tipo <> 'PA'
       left join av30_param_predio.sne sne
-            -- on sne.id_proceso = r.id
-            on sne.id_param = r.id_param_sne
+            on sne.id_param = s.id_param_sne
            and sne.rol = p.rol
       left join av30_param_predio.ubicacion u
-            -- on u.id_proceso = r.id
-            on u.id_param = r.id_param_ubicacion
+            on u.id_param = s.id_param_ubicacion
            and u.rol = p.rol_actual
-            
-     where r.id = p_id_proceso
+
+     where s.id = p_id_proceso
        -- si el reavaluo es solo de SNE, solo copiamos predios
        -- que se encuentren en brtmpnosne.txt
        and (e.procesa_solo_sne = 0 or p.rol = sne.rol)
@@ -113,28 +119,34 @@ begin
            rol,
            tipo,
            cod_comuna,
-           cod_ubicacion
-           )
-    select r.id,
+           cod_ubicacion,
+           es_futuro
+    )
+    select s.id,
            p.rol,
            p.tipo,
            p.cod_comuna,
-           coalesce(u.cod_ubicacion, p.cod_ubicacion)
-      from av30_proceso.proceso r -- simulacion reavaluo
+           coalesce(u.cod_ubicacion, p.cod_ubicacion),
+           case when e.ano < p.ano_vigencia_desde or 
+                     (e.ano <= p.ano_vigencia_desde and pp.es_simulacion0 = 0)
+               then 1 
+               else 0 
+           end as es_futuro
+      from av30_proceso.proceso s -- simulacion reavaluo
+      join av30_proceso.param_proceso pp
+            on pp.id = s.id_param_proceso
       join av30_proceso.eac e
-            on e.eac = r.eac
+            on e.eac = s.eac
       join av30_catastro.predio p
-            on p.id_catastro = r.id_catastro
+            on p.id_catastro = s.id_catastro
            and coalesce(p.eliminado, 0) = 0
            and p.cod_comuna = p_cod_comuna
            and p.tipo = 'PA'
       left join av30_param_predio.sne sne
-            -- on sne.id_proceso = r.id
-            on sne.id_param = r.id_param_sne
+            on sne.id_param = s.id_param_sne
            and sne.rol = p.rol_padre
       left join av30_param_predio.ubicacion u
-            -- on u.id_proceso = r.id
-            on u.id_param = r.id_param_ubicacion
+            on u.id_param = s.id_param_ubicacion
            and u.rol = p.rol_actual
 /*
       -- para cargar el avaluo exento anterior desde stg_contribucion,
@@ -144,7 +156,7 @@ begin
            -- por ahora omitimos el avaluo exento de stg_contribucion
            and 1 = 2
 */
-     where r.id = p_id_proceso
+     where s.id = p_id_proceso
        -- si el reavaluo es solo de SNE, solo copiamos predios
        -- que se encuentren en brtmpnosne.txt  
        and (e.procesa_solo_sne = 0 or p.rol_padre = sne.rol)

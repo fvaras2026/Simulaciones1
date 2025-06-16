@@ -114,23 +114,20 @@ begin
            x.avaluo_construccion,
            x.avaluo,
            x.avaluo_exento,
-           round(
-               round(sum(0.01
-                       * 0.5
-                       * t.tasa 
-                       * (least(
-                              x.avaluo,
-                              coalesce(round(t.avaluo_hasta * ipc_eac), x.avaluo)
-                          )
-                          - 
-                          greatest(
-                              round(t.avaluo_desde * ipc_eac),
-                              x.avaluo_exento
-                          )
-                         ) 
-               )) 
-               / 2) * 2 -- se divide por 2 para cuota trimestral, se redondea, 
-                        -- y se multiplica por 2 para semestral
+           round(sum(0.01
+                   * 0.5
+                   * t.tasa 
+                   * (least(
+                          x.avaluo,
+                          coalesce(round(t.avaluo_hasta * ipc_eac), x.avaluo)
+                      )
+                      - 
+                      greatest(
+                          round(t.avaluo_desde * ipc_eac),
+                          x.avaluo_exento
+                      )
+                     ) 
+           )) 
       from (
            select c.id as id_catastro_cuota_sag,
                   p.rol,

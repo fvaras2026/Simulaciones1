@@ -43,27 +43,27 @@ begin
            l.rol,
            l.tipo,
            l.num_linea,
-           case when coalesce(pp.usa_datos_catastro, s.usa_datos_catastro) = 1 
+           case when pp.usa_datos_catastro = 1 
                 then l.cod_ah 
                 else coalesce(dlt_lin.cod_ah, dlt_pre.cod_ah)
            end cod_ah,
            coalesce(f.frente, l.frente),
-           case when coalesce(pp.usa_datos_catastro, s.usa_datos_catastro) = 1 
+           case when pp.usa_datos_catastro = 1 
                 then l.cod_excepcion
                 else coalesce(dlt_lin.cod_excepcion, dlt_pre.cod_excepcion)
            end cod_excepcion,
-           case when coalesce(pp.usa_datos_catastro, s.usa_datos_catastro) = 1 
+           case when pp.usa_datos_catastro = 1 
                 then l.factor_altura
                 else fal_aho.factor
            end factor_ah,
-           case when coalesce(pp.usa_datos_catastro, s.usa_datos_catastro) = 1 
+           case when pp.usa_datos_catastro = 1 
                 then case when l.factor_excepcion = 0 then 1 else l.factor_excepcion end
                 else coalesce(case when convert(dlt_lin.cod_excepcion, decimal(2)) = 0 and dlt_lin.factor_excepcion = 0 
                                    then 1 else dlt_lin.factor_excepcion end,
                               case when convert(dlt_pre.cod_excepcion, decimal(2)) = 0 and dlt_pre.factor_excepcion = 0 
                                    then 1 else dlt_pre.factor_excepcion end)
            end factor_excepcion,
-           case when coalesce(pp.usa_datos_catastro, s.usa_datos_catastro) = 1 
+           case when pp.usa_datos_catastro = 1 
                 then l.factor_guia_terreno
                 else coalesce(dlt_lin.factor_guia_terreno, dlt_pre.factor_guia_terreno)
            end factor_guia_terreno,

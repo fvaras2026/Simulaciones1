@@ -45,18 +45,9 @@ begin
     select ts.procesa_suelo,
            ts.procesa_terreno,
            -- coalesce(pp.calcula_factor_frente_fondo, s.calcula_factor_frente_fondo),
-           case when pp.id is not null 
-               then case when pp.monto_exencion is null then 1 else 0 end
-               else s.calcula_montos_exencion 
-           end,
-           case when pp.id is not null 
-               then case when coalesce(s.tasa, 0) > 0 then 1 else 0 end
-               else s.calcula_contribuciones
-           end,
-           case when pp.id is not null 
-               then pp.ano_proceso
-               else s.ano_depreciacion
-           end
+           case when pp.monto_exencion is null then 1 else 0 end,
+           case when coalesce(s.tasa, 0) > 0 then 1 else 0 end,
+           pp.ano_proceso
       into l_procesa_suelo,
            l_procesa_terreno,
            -- l_calcula_factor_frente_fondo,
@@ -108,9 +99,11 @@ begin
 
         -- calcula factores de terreno
         if l_procesa_terreno = 1 then
+            /*
             if l_calcula_factor_frente_fondo <> 0 then
                 call calcula_factor_frente_fondo(p_id_proceso, l_cod_comuna);
             end if;
+            */
             call calcula_factor_superficie(      p_id_proceso, l_cod_comuna);
             call calcula_avaluo_terreno(         p_id_proceso, l_cod_comuna);
         end if;
@@ -181,7 +174,10 @@ begin
     -- se registran las tasas por comuna y destino
     -- (debe hacerse despues del calculo de montos de exencion,
     -- que modifica los puntos de cambio de tasa)
-    call registra_tasas(p_id_proceso);
+    -- call registra_tasas(p_id_proceso);
+    -- TODO: registrar tasas en tabla av30_param_giro.tasas
+    --       a partir de parametros (usando monto exencion calculado,
+    --       si corresponde)
 
     -- calculo de avaluo exento y contribuciones por comuna
     set l_done := false;
@@ -205,7 +201,8 @@ begin
 
         -- calcula avaluo exento predios
         call calcula_exencion_linea(     p_id_proceso, l_cod_comuna);
-        call calcula_exencion_comuna(    p_id_proceso, l_cod_comuna);
+        -- TODO: pendiente, reponer exencion comuna!
+        -- call calcula_exencion_comuna(    p_id_proceso, l_cod_comuna);
         call calcula_exencion_destino(   p_id_proceso, l_cod_comuna);
         call calcula_exencion_factor(    p_id_proceso, l_cod_comuna);
         call calcula_exencion_partes(    p_id_proceso, l_cod_comuna);
@@ -215,7 +212,7 @@ begin
         -- calcula contribuciones
         if l_calcula_contribuciones = 1 then
             call calcula_cuota_base(     p_id_proceso, l_cod_comuna);
-            -- call calcula_cuota_sag(      p_id_proceso, l_cod_comuna);
+            call calcula_cuota_sag(      p_id_proceso, l_cod_comuna);
             call calcula_cuota_semestral(p_id_proceso, l_cod_comuna);
             call registra_tipo_carta(    p_id_proceso, l_cod_comuna);
         end if;

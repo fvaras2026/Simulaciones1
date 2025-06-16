@@ -70,7 +70,7 @@ begin
            coalesce(avl.avaluo_terreno, 0),
            coalesce(avl.avaluo_construccion_no_patronal, 0)
            + greatest(coalesce(avl.avaluo_construccion_patronal, 0)
-                      - coalesce(pp.beneficio_casa_patronal, s.beneficio_casa_patronal, 0)
+                      - coalesce(pp.beneficio_casa_patronal, 0)
                         * coalesce(cam.factor_actualizacion, 1)   -- ajuste hacia adelante
                         / coalesce(camd.factor_actualizacion, 1), -- ajuste hacia atras
                       0),
@@ -83,7 +83,7 @@ begin
            coalesce(avl.avaluo_terreno, 0)
            + coalesce(avl.avaluo_construccion_no_patronal, 0)
            + greatest(coalesce(avl.avaluo_construccion_patronal, 0)
-                      - coalesce(pp.beneficio_casa_patronal, s.beneficio_casa_patronal, 0)
+                      - coalesce(pp.beneficio_casa_patronal, 0)
                         * coalesce(cam.factor_actualizacion, 1)   -- ajuste hacia adelante
                         / coalesce(camd.factor_actualizacion, 1), -- ajuste hacia atras
                       0)
@@ -130,9 +130,10 @@ begin
            and camd.moneda2 = case when pp.beneficio_casa_patronal is not null then pp.moneda_beneficio_casa_patronal else s.moneda_construccion end
 
      where s.id = p_id_proceso
-     -- TODO: revisar!!! el group by esta malo, es insuficiente!!!
-     group by s.id,
-           ps.rol;
+     -- TODO: revisar!!! el group by esta malo, es insuficiente!!! pero parece que no corresponde...
+     -- group by s.id,
+     --       ps.rol
+           ;
 
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_avaluo_total');
 end;

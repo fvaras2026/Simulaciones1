@@ -312,48 +312,22 @@ begin
            id_proceso,
            rol,
            es_futuro,
-           avaluo_anterior_moneda_eac,
-           avaluo_exento_anterior_moneda_eac,
-           avaluo_moneda_eac,
-           avaluo_exento_moneda_eac,
            avaluo_anterior,
            avaluo_exento_anterior,
            cuota_comparacion,
-           cuota_base_calc,
-           avaluo,
-           avaluo_exento,
-           piso_avaluo_tasa1,
-           tasa1,
-           piso_avaluo_tasa2,
-           tasa2
+           cuota_base_calc
     )
     select s.id as id_proceso,
            p.rol,
-           -- en EAC 13, predios con vigencia 2020 no son futuros, por eso la condicion
-           case when (e.ano <= p.ano_vigencia_desde and (s.es_simulacion0 = 0 or coalesce(pp.es_simulacion0, 0) = 0)) or e.ano < p.ano_vigencia_desde 
-               then 1 
-               else 0 
-           end as es_futuro,
-           -- avaluo vigente y simulado, moneda eac destino
-           sag.avaluo as avaluo_anterior_moneda_eac,
-           coalesce(sag.avaluo_exento, 0) as avaluo_exento_anterior_moneda_eac,
-           a.avaluo as avaluo_moneda_eac,
-           coalesce(ae.avaluo_exento, 0) as avaluo_exento_moneda_eac,
+           ps.es_futuro,
            -- avaluo vigente y cuota comparacion, moneda simulacion (giro)
-           sag.avaluo                     * l_ipc_eac as avaluo_anterior,
+           coalesce(sag.avaluo, 0)        * l_ipc_eac as avaluo_anterior,
+           -- TODO: revisar, el avaluo exento anterior puede estar en diferentes monedas!
            coalesce(sag.avaluo_exento, 0) * l_ipc_eac as avaluo_exento_anterior,
            coalesce(sag.cuota_sin_alza_gradual, 0)          * l_ipc_eac as cuota_comparacion,
            greatest(coalesce(sag.cuota_sin_alza_gradual, 0) * l_ipc_eac,
-                    l_cuota_base_minima) as cuota_base_calc,
-           a.avaluo                      * l_ipc_eac as avaluo,
-           coalesce(ae.avaluo_exento, 0) * l_ipc_eac as avaluo_exento,
-           t.avaluo1 as piso_avaluo_tasa1,
-           t.tasa1,
-           t.avaluo2 as piso_avaluo_tasa2,
-           t.tasa2
+                    l_cuota_base_minima) as cuota_base_calc
       from av30_proceso.proceso s
-      left join av30_proceso.param_proceso pp
-            on pp.id = s.id_param_proceso
       join av30_catastro.catastro sc
             on sc.id = s.id_catastro
       join av30_catastro.predio p
@@ -365,18 +339,9 @@ begin
       join av30_catastro.cuota_sag sag
             on sag.id_catastro_cuota_sag = ccs.id
            and sag.rol = p.rol
-      join av30_simulacion.predio_avaluo a
-            on a.id_proceso = s.id_avaluo
-           and a.rol = p.rol
-      join av30_proceso.eac e
-            on e.eac = s.eac
-      join av30_param_giro.tasas t
-            on t.id_proceso = s.id
-           and t.cod_comuna = p.cod_comuna
-           and t.cod_destino = p.cod_destino
-      left join av30_simulacion.predio_avaluo_exento ae
-            on ae.id_proceso = s.id_avaluo
-           and ae.rol = p.rol
+      join av30_simulacion.predio ps
+            on ps.id_proceso = s.id_avaluo
+           and ps.rol = p.rol
      where s.id = p_id_proceso;
  
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_base');

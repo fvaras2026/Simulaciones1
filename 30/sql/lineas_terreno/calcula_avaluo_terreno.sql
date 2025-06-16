@@ -89,7 +89,7 @@ begin
            -- aho.valor_pesos
            vah.valor
                -- * coalesce(aho.factor, 1) -- pendiente reponer factor AH
-               * coalesce(pp.factor_terreno, s.factor_terreno, 1)
+               * coalesce(pp.factor_terreno, 1)
                * coalesce(cam.factor_actualizacion, 1)   -- ajuste hacia adelante
                / coalesce(camd.factor_actualizacion, 1)  -- ajuste hacia atras
              as valor_unitario

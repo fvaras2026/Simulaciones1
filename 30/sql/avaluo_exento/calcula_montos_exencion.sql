@@ -50,7 +50,7 @@ begin
       join av30_catastro.predio p
             on p.id_catastro = s.id_catastro
            and p.tipo not in ('BC', 'PA')
-           and (p.ano_vigencia_desde < eac.ano or (p.ano_vigencia_desde <= eac.ano and (s.es_simulacion0 = 1 or coalesce(pp.es_simulacion0, 0) = 1)))
+           and (p.ano_vigencia_desde < eac.ano or (p.ano_vigencia_desde <= eac.ano and coalesce(pp.es_simulacion0, 0) = 1))
       join av30_proceso.eac eab
             on eab.eac = p.eac_base 
       join av30_simulacion.predio_avaluo a

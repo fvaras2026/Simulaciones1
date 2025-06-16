@@ -26,6 +26,7 @@ create table av30_simulacion.predio (
     tipo varchar(5) not null,
     cod_comuna varchar(5) not null,  -- comuna actual
     cod_ubicacion varchar(5) check (cod_ubicacion is null or cod_ubicacion in ('E','R','U')) comment 'R (rural), U (urbana), E (extension urbana)',
+    es_futuro decimal(1,0) not null,
     primary key (id_proceso, rol)
 );
 

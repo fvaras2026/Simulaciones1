@@ -80,8 +80,8 @@ begin
             on def.moneda1 = eac.moneda
            and def.moneda2 = pp.moneda_exencion_plenos_derechos
      where s.id = p_id_proceso
-       and a.avaluo <= coalesce(pp.exencion_plenos_derechos * coalesce(inf.factor_actualizacion, 1) / coalesce(def.factor_actualizacion, 1), 
-                                s.exencion_plenos_derechos);
+       and a.avaluo <= pp.exencion_plenos_derechos * coalesce(inf.factor_actualizacion, 1) 
+                     / coalesce(def.factor_actualizacion, 1);
 
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_exencion_plena');   
 end;

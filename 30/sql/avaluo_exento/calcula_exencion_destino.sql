@@ -50,6 +50,7 @@ begin
 
     call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_exencion_destino');
 
+    /*
     insert into av30_simulacion.predio_exencion_destino(
            id_proceso,
            rol,
@@ -84,6 +85,79 @@ begin
            -- condicion adicional para destino habitacional: tipo no es bien comun ni parte
            and (t.cod_destino <> 'H' or p.tipo not in ('BC', 'PA'))
      where s.id = p_id_proceso;
+    */
+
+    call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_exencion_destino, predios habitacionales');
+
+    -- predios habitacionales
+    insert into av30_simulacion.predio_exencion_destino(
+           id_proceso,
+           rol,
+           avaluo,
+           cod_destino,
+           tasa,
+           avaluo_exento)
+    select s.id,
+           p.rol,
+           a.avaluo,
+           t.cod_destino,
+           0 as tasa,
+           least(a.avaluo, coalesce(t.avaluo_hasta, a.avaluo))
+      from av30_proceso.proceso s
+      join av30_catastro.predio p
+            on p.id_catastro = s.id_catastro
+           and p.cod_comuna = p_cod_comuna
+      join av30_simulacion.predio_avaluo a
+            on a.id_proceso = s.id
+           and a.rol = p.rol
+      join av30_param_giro.tasas t
+            on t.id_param = s.id_param_tasa
+           and t.tasa = 0
+           and t.cod_destino = 'H'
+     where s.id = p_id_proceso
+       -- predio con destino habitacional
+       and (p.cod_destino = 'H' or (p.otro like '%H%' and a.avaluo <= t.avaluo_hasta)) 
+       -- condicion adicional para destino habitacional: tipo no es bien comun ni parte
+       and p.tipo not in ('BC', 'PA');
+    
+    call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_exencion_destino, predios habitacionales');
+
+    call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_exencion_destino, predios no habitacionales');
+
+    -- predios no habitacionales
+    insert into av30_simulacion.predio_exencion_destino(
+           id_proceso,
+           rol,
+           avaluo,
+           cod_destino,
+           tasa,
+           avaluo_exento)
+    select s.id,
+           p.rol,
+           a.avaluo,
+           t.cod_destino,
+           0 as tasa,
+           least(a.avaluo, coalesce(t.avaluo_hasta, a.avaluo))
+      from av30_proceso.proceso s
+      join av30_catastro.predio p
+            on p.id_catastro = s.id_catastro
+           and p.cod_comuna = p_cod_comuna
+           -- predio con destino no habitacional
+           and p.cod_destino <> 'H'
+      join av30_simulacion.predio_avaluo a
+            on a.id_proceso = s.id
+           and a.rol = p.rol
+      join av30_param_giro.tasas t
+            on t.id_param = s.id_param_tasa
+           and t.tasa = 0
+           and t.cod_destino = '*'
+      left join av30_simulacion.predio_exencion_destino e
+            on e.id_proceso = s.id
+           and e.rol = p.rol
+     where s.id = p_id_proceso
+       and e.rol is null;
+
+    call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_exencion_destino, predios no habitacionales');
 
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_exencion_destino');   
 end;

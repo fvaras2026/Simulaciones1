@@ -97,34 +97,146 @@ begin
 
     call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_sag');
 
+    call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_sag, predios habitacionales');
+
     insert into av30_simulacion.cuota_sag(
            id_proceso,
            rol,
-           parte1,
-           parte2,
-           tasa1,
-           tasa2)
+           avaluo,
+           avaluo_exento,
+           cuota_trimestral
+    )
     select s.id,
            p.rol,
-           -- si piso_avaluo_tasa2 is null -> parte1 = max(0, avaluo_total - max(avaluo_exento, piso_avaluo_tasa1))
-           greatest(0,
-                    least(g.avaluo, coalesce(g.piso_avaluo_tasa2, g.avaluo))
-                    - greatest(coalesce(g.avaluo_exento, 0), coalesce(g.piso_avaluo_tasa1, 0))),
-           -- si piso_avaluo_tasa2 is null -> parte2 = max(0, avaluo_total - avaluo_total) = 0
-           greatest(0,
-                    g.avaluo
-                    - greatest(coalesce(g.avaluo_exento, 0), coalesce(g.piso_avaluo_tasa2, g.avaluo))),
-           g.tasa1,
-           g.tasa2
+           a.avaluo,
+           coalesce(e.avaluo_exento, 0),
+           round(sum(0.01 -- tasas son porcentuales
+                   * t.tasa 
+                   * (least(
+                          a.avaluo,
+                          coalesce(round(t.avaluo_hasta), a.avaluo)
+                      )
+                      - 
+                      greatest(
+                          round(t.avaluo_desde),
+                          coalesce(e.avaluo_exento, 0)
+                      )
+                     ) -- fin de diferencia: a.avaluo - greatest(t.avaluo_desde, e.avaluo_exento)
+                 ) -- fin de sum
+                 -- el calculo de IPC pasa a ejecutarse luego del calculo de la cuota
+                 -- * coalesce(ipc.factor_actualizacion, 1)
+                 * 0.25 -- cuota trimestral
+           ) -- fin de round
       from av30_proceso.proceso s
-      join av30_simulacion.predio p
-            on p.id_proceso = s.id_avaluo
+      join av30_proceso.param_proceso pp 
+            on pp.id = s.id_param_proceso
+      join av30_proceso.eac eac 
+            on eac.eac = s.eac
+      join av30_catastro.predio p
+            on p.id_catastro = s.id_catastro
            and p.cod_comuna = p_cod_comuna 
-      join av30_simulacion.cuota_base g
-            on g.id_proceso = s.id
-           and g.rol = p.rol
-     where s.id = p_id_proceso;
+           -- predio con destino habitacional
+           and (p.cod_destino = 'H' or (p.otro like '%H%')) -- and a.avaluo <= t.avaluo_hasta)) TODO: confirmar
+                                                            -- que la condicion avaluo < t.avaluo_hasta no va,
+                                                            -- solo corresponde para el calculo de exencion
+           -- condicion adicional para destino habitacional: tipo no es bien comun ni parte
+           and p.tipo not in ('BC', 'PA')
+      join av30_simulacion.predio_avaluo a
+            on a.id_proceso = s.id_avaluo
+           and a.rol = p.rol
+      left join av30_simulacion.predio_avaluo_exento e
+            on e.id_proceso = s.id_avaluo
+           and e.rol = p.rol
+      join av30_param_giro.tasas t
+            on t.id_param = s.id_param_tasa
+           -- esta condicion permite tratar conjuntamente predios habitacionales y no habitacionales, 
+           -- conversar con AGaray para ver si las particularidades siguientes son necesarias
+           -- (ellas son las que impiden usar el codigo generico) 
+           -- and (t.cod_destino = p.cod_destino or (t.cod_destino = '*' and p.cod_destino <> 'H'))
+           and t.cod_destino = 'H'
+           and t.tasa > 0
+           and (t.avaluo_desde < a.avaluo)
+           and (t.avaluo_hasta is null or coalesce(e.avaluo_exento, 0) < t.avaluo_hasta)
+      -- el calculo de IPC pasa a ejecutarse luego del calculo de la cuota
+      -- left join av30_general.cambio_moneda ipc
+      --       on ipc.moneda1 = eac.moneda
+      --      and ipc.moneda2 = pp.moneda_simulacion
+     where s.id = p_id_proceso
+       and a.avaluo > coalesce(e.avaluo_exento, 0)
+     group by 1, 2, 3, 4;
     
+    call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_sag, predios habitacionales');
+
+    call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_sag, predios no habitacionales');
+
+    insert into av30_simulacion.cuota_sag(
+           id_proceso,
+           rol,
+           avaluo,
+           avaluo_exento,
+           cuota_trimestral
+    )
+    select s.id,
+           p.rol,
+           a.avaluo,
+           coalesce(e.avaluo_exento, 0),
+           round(sum(0.01 -- tasas son porcentuales
+                   * t.tasa 
+                   * (least(
+                          a.avaluo,
+                          coalesce(round(t.avaluo_hasta), a.avaluo)
+                      )
+                      - 
+                      greatest(
+                          round(t.avaluo_desde),
+                          coalesce(e.avaluo_exento, 0)
+                      )
+                     ) -- fin de diferencia: a.avaluo - greatest(t.avaluo_desde, e.avaluo_exento)
+                 ) -- fin de sum
+                 -- el calculo de IPC pasa a ejecutarse luego del calculo de la cuota
+                 -- * coalesce(ipc.factor_actualizacion, 1)
+                 * 0.25 -- cuota trimestral
+           ) -- fin de round
+      from av30_proceso.proceso s
+      join av30_proceso.param_proceso pp 
+            on pp.id = s.id_param_proceso
+      join av30_proceso.eac eac 
+            on eac.eac = s.eac
+      join av30_catastro.predio p
+            on p.id_catastro = s.id_catastro
+           and p.cod_comuna = p_cod_comuna 
+           and p.cod_destino <> 'H'
+      join av30_simulacion.predio_avaluo a
+            on a.id_proceso = s.id_avaluo
+           and a.rol = p.rol
+      left join av30_simulacion.predio_avaluo_exento e
+            on e.id_proceso = s.id_avaluo
+           and e.rol = p.rol
+      join av30_param_giro.tasas t
+            on t.id_param = s.id_param_tasa
+           -- esta condicion permite tratar conjuntamente predios habitacionales y no habitacionales, 
+           -- conversar con AGaray para ver si las particularidades siguientes son necesarias
+           -- (ellas son las que impiden usar el codigo generico) 
+           -- and (t.cod_destino = p.cod_destino or (t.cod_destino = '*' and p.cod_destino <> 'H'))
+           and t.cod_destino = '*'
+           -- predio con destino no habitacional
+           and t.tasa > 0
+           and (t.avaluo_desde < a.avaluo)
+           and (t.avaluo_hasta is null or coalesce(e.avaluo_exento, 0) < t.avaluo_hasta)
+      -- el calculo de IPC pasa a ejecutarse luego del calculo de la cuota
+      -- left join av30_general.cambio_moneda ipc
+      --       on ipc.moneda1 = eac.moneda
+      --      and ipc.moneda2 = pp.moneda_simulacion
+      left join av30_simulacion.cuota_sag sag
+            on sag.id_proceso = s.id
+           and sag.rol = p.rol
+     where s.id = p_id_proceso
+       and a.avaluo > coalesce(e.avaluo_exento, 0)
+       and sag.rol is null
+     group by 1, 2, 3, 4;
+    
+    call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_sag, predios no habitacionales');
+
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_sag');
 end;
 //

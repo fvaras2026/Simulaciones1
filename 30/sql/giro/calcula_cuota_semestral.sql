@@ -94,6 +94,7 @@ begin
     declare l_cuota int;
     declare l_incluye_sobretasa int;
     declare l_incluye_adicional_025 int;
+    declare l_cambio_tasa_habitacional int;
     declare l_num_cuotas int;
 
     if tarea_cerrada(p_id_proceso, p_cod_comuna, 'calcula_cuota_semestral') then
@@ -116,6 +117,14 @@ begin
            and t.detalle = coalesce(e.detalle, '')
      where s.id = p_id_proceso;
     
+    select coalesce(max(t.avaluo_desde), 0)
+      into l_cambio_tasa_habitacional
+      from av30_proceso.proceso s
+      join av30_param_giro.tasas t
+            on t.id_param = s.id_param_tasa
+	       and t.cod_destino = 'H'
+     where s.id = p_id_proceso;
+
     call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_semestral 1');
 
     insert into av30_simulacion.cuota_semestral(
@@ -133,18 +142,17 @@ begin
            sobretasa_bam)
     select s.id,
            p.rol,
-           cb.es_futuro,
+           p.es_futuro,
            e.ano,
            1,
            
            -- cuota sin alza gradual
-           cb.cuota_sag_semestral,
+           sag.cuota_semestral,
            
            -- contribucion neta calculada
-           case when cb.es_futuro = 1
-                then round(cb.cuota_sag_semestral / 2) * 2
-                -- else round(least(sag.cuota_semestral, round(cb.cuota_base * 1.25)) / 2) * 2
-                else round(least(cb.cuota_sag_semestral, round(cb.cuota_base * (1 + e.max_incremento_cuota_1))) / 2) * 2
+           case when p.es_futuro = 1
+                then sag.cuota_semestral
+                else round(least(sag.cuota_semestral, round(cb.cuota_base * (1 + e.max_incremento_cuota_1))))
            end,
            
            -- contribucion adicional calculada
@@ -154,7 +162,17 @@ begin
                    round(
                        round(
                             0.00025               -- factor contribucion adicional
-                            * greatest(0, cb.avaluo - greatest(cb.avaluo_exento, coalesce(cb.piso_avaluo_tasa2, 0)))
+                            * greatest(
+                                sag.avaluo 
+                                - greatest(
+                                    sag.avaluo_exento, 
+                                    case when pc.cod_destino = 'H'
+                                        then l_cambio_tasa_habitacional
+                                        else 0
+                                    end
+                                  ),
+                                0                 -- por si avaluo < monto cambio tasa
+                              )
                             / 2)                  -- obtiene cuota semestral
                        / 2) * 2                   -- redondea a par superior
                end,
@@ -174,7 +192,7 @@ begin
                           and (coalesce(pc.fin_periodo, 0) = 0 or pc.fin_periodo >= e.ano * 10 + 1) -- TODO: confirmar, flexibilizar el semestre!!
                          )
                  and l_incluye_sobretasa = 1
-               then round(cb.cuota_sag_semestral / 2) * 2
+               then sag.cuota_semestral
                else 0
            end,
 
@@ -195,11 +213,9 @@ begin
       join av30_simulacion.cuota_base cb
             on cb.id_proceso = s.id
            and cb.rol = p.rol 
-      /*
       join av30_simulacion.cuota_sag sag
             on sag.id_proceso = s.id
            and sag.rol = p.rol 
-      */
       left join av30_param_giro.bam bam
             on bam.id_param = s.id_param_bam
            and bam.rol = pc.rol

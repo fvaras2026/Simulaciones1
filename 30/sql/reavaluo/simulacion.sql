@@ -10,7 +10,7 @@ drop procedure if exists avaluo30.sim_procesa;
 
 /*
 call avaluo30.sim_main(
-    '2026, sim inicial',
+    'NAG 2026, sim inicial',
     1.23,
     'catastro',
     'simulacion',
@@ -95,8 +95,7 @@ begin
             on s0.tipo = 'simulacion'
            and s0.eac = s.eac
            and s0.simulacion = 0
-       set s.simulacion = 0,
-           s.es_simulacion0 = 1
+       set s.simulacion = 0
      where s.id = p_id_proceso
        and s0.id is null;
 

@@ -51,8 +51,8 @@ create table av30_param_giro.sin_sobretasa (
 create table av30_param_giro.tasas (
     id_param mediumint not null,
     cod_destino varchar(5) not null,
-    avaluo_desde decimal(20,0) not null,
-    avaluo_hasta decimal(20,0),
+    avaluo_desde decimal(20,0) not null, -- moneda EAC (que puede diferir de moneda simulacion)
+    avaluo_hasta decimal(20,0),          -- moneda EAC (que puede diferir de moneda simulacion)
     tasa decimal(5,3) not null,
     foreign key fk_tasa_prmc(id_param) references av30_proceso.param_compuesto(id),
     primary key (id_param, cod_destino, avaluo_desde)

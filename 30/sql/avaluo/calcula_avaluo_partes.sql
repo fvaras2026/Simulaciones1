@@ -65,7 +65,7 @@ begin
            sum(av.avaluo_terreno),
            sum(coalesce(av.avaluo_construccion_no_patronal, 0)
                + greatest(coalesce(av.avaluo_construccion_patronal, 0)
-                          - coalesce(pp.beneficio_casa_patronal, s.beneficio_casa_patronal, 0)
+                          - coalesce(pp.beneficio_casa_patronal, 0)
                             * coalesce(cam.factor_actualizacion, 1)   -- ajuste hacia adelante
                             / coalesce(camd.factor_actualizacion, 1), -- ajuste hacia atras
                           0))
