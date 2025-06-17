@@ -159,7 +159,7 @@ begin
            and lic.tipo = lin.tipo
            and lic.num_linea = lin.num_linea
            and lic.ano_construccion < coalesce(p_ano_depreciacion, e.ano)
-           and lic.ano_construccion > 0
+           -- and lic.ano_construccion > 0
            -- clases P y W (piscinas y pavimento) no se deprecian, segun anexo 3
            and lic.cod_clase not in ('P', 'W')
       join av30_catastro.predio pre
