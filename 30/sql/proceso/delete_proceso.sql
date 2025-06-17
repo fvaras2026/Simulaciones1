@@ -10,8 +10,6 @@ procedure delete_proceso(
     p_id_proceso int
 ) modifies sql data
 begin
-    delete from av30_param_giro.tasas where id_proceso = p_id_proceso;
-
     delete from av30_simulacion.cuota_semestral where id_proceso = p_id_proceso;
     delete from av30_simulacion.cuota_base where id_proceso = p_id_proceso;
     commit;
