@@ -334,14 +334,14 @@ begin
             on p.id_catastro = s.id_catastro
            and p.cod_comuna = p_cod_comuna
            and p.tipo not in ('BC', 'PA')
-      join av30_catastro.catastro_cuota_sag ccs
-            on ccs.id_catastro = s.id_catastro
-      join av30_catastro.cuota_sag sag
-            on sag.id_catastro_cuota_sag = ccs.id
-           and sag.rol = p.rol
       join av30_simulacion.predio ps
             on ps.id_proceso = s.id_avaluo
            and ps.rol = p.rol
+      join av30_catastro.catastro_cuota_sag ccs
+            on ccs.id_catastro = s.id_catastro
+      left join av30_catastro.cuota_sag sag
+            on sag.id_catastro_cuota_sag = ccs.id
+           and sag.rol = p.rol
      where s.id = p_id_proceso;
  
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_base');
