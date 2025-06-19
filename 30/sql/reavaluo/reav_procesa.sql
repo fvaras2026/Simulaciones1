@@ -44,13 +44,13 @@ begin
     
     select ts.procesa_suelo,
            ts.procesa_terreno,
-           -- coalesce(pp.calcula_factor_frente_fondo, s.calcula_factor_frente_fondo),
+           pp.calcula_factor_frente_fondo,
            case when pp.monto_exencion is null then 1 else 0 end,
            case when coalesce(s.tasa, 0) > 0 then 1 else 0 end,
            pp.ano_proceso
       into l_procesa_suelo,
            l_procesa_terreno,
-           -- l_calcula_factor_frente_fondo,
+           l_calcula_factor_frente_fondo,
            l_calcula_montos_exencion,
            l_calcula_contribuciones,
            l_ano_depreciacion
@@ -99,11 +99,9 @@ begin
 
         -- calcula factores de terreno
         if l_procesa_terreno = 1 then
-            /*
             if l_calcula_factor_frente_fondo <> 0 then
                 call calcula_factor_frente_fondo(p_id_proceso, l_cod_comuna);
             end if;
-            */
             call calcula_factor_superficie(      p_id_proceso, l_cod_comuna);
             call calcula_avaluo_terreno(         p_id_proceso, l_cod_comuna);
         end if;

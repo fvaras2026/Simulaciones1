@@ -80,7 +80,10 @@ begin
                                                             coalesce(fff.factor, 1) * coalesce(fsu.factor, 1))
            end as factor_corrector_terreno,
            lin.factor_excepcion,
-           fff.factor as factor_frente_fondo,
+           case when pp.usa_datos_catastro = 1 
+                then lic.factor_frente_fondo
+                else fff.factor 
+           end as factor_frente_fondo,
            lin.factor_guia_terreno,
            fsu.factor as factor_superficie,
 
@@ -95,7 +98,7 @@ begin
              as valor_unitario
 
       from av30_proceso.proceso s
-      left join av30_proceso.param_proceso pp
+      join av30_proceso.param_proceso pp
             on pp.id = s.id_param_proceso
       join av30_proceso.eac e
             on e.eac = s.eac  
