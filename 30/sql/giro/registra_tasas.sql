@@ -17,6 +17,7 @@ begin
 
     call inicia_tarea(p_id_proceso, '0', 'registra_tasas');
 
+    /*
     -- tasas de comunas exentas
     insert into av30_param_giro.tasas(
            id_proceso,
@@ -37,6 +38,7 @@ begin
             on t.id_param = s.id_param_tasa
            and t.cod_comuna = c.codigo
            and t.cod_destino is null;
+    */
 
     -- tasas de destinos particulares
     insert into av30_param_giro.tasas(
