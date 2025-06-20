@@ -78,13 +78,6 @@ begin
         p_id_proceso
     );
 
-    call avaluo30.crea_comuna_proceso(
-        p_cod_direccion_regional,
-        p_cod_comuna
-    );
-
-    call avaluo30.sim_procesa(p_id_proceso);
-
     -- TODO: llevar esto a procedimiento
     -- set simulacion 0 si corresponde
     update av30_proceso.proceso s
@@ -98,6 +91,15 @@ begin
        set s.simulacion = 0
      where s.id = p_id_proceso
        and s0.id is null;
+
+    commit;
+
+    call avaluo30.crea_comuna_proceso(
+        p_cod_direccion_regional,
+        p_cod_comuna
+    );
+
+    call avaluo30.sim_procesa(p_id_proceso);
 
     commit;
 end;
@@ -175,9 +177,11 @@ begin
            id_param_factor_distancia_camino,
            id_param_valor_suelo,
            -- param terreno
+           id_param_area_homogenea,
            id_param_datos_terreno_predio,
            id_param_datos_terreno_linea,
            id_param_factor_altura,
+           id_param_factor_frente_fondo,
            id_param_factor_superficie,
            id_param_frente,
            id_param_valor_terreno,
@@ -217,9 +221,11 @@ begin
            coalesce(fdc.id_ref, fdc.id),
            coalesce(vsu.id_ref, vsu.id),
            -- param terreno
+           coalesce(aho.id_ref, aho.id),
            coalesce(dtp.id_ref, dtp.id),
            coalesce(dtl.id_ref, dtl.id),
            coalesce(fal.id_ref, fal.id),
+           coalesce(fff.id_ref, fff.id),
            coalesce(fsu.id_ref, fsu.id),
            coalesce(frn.id_ref, frn.id),
            coalesce(vte.id_ref, vte.id),
@@ -263,6 +269,10 @@ begin
            and vsu.eac = pp.eac 
            and vsu.activo = 1
       -- param terreno
+      left join av30_proceso.param_compuesto aho
+            on aho.nombre = 'area_homogenea' 
+           and aho.eac = pp.eac 
+           and aho.activo = 1
       left join av30_proceso.param_compuesto dtp
             on dtp.nombre = 'datos_terreno_predio' 
            and dtp.eac = pp.eac 
@@ -275,6 +285,10 @@ begin
             on fal.nombre = 'factor_altura' 
            and fal.eac = pp.eac 
            and fal.activo = 1
+      left join av30_proceso.param_compuesto fff
+            on fff.nombre = 'factor_frente_fondo' 
+           and fff.eac = pp.eac 
+           and fff.activo = 1
       left join av30_proceso.param_compuesto fsu
             on fsu.nombre = 'factor_superficie' 
            and fsu.eac = pp.eac 

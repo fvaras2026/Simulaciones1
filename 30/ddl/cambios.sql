@@ -3361,3 +3361,65 @@ select distinct
   into outfile 'E:/Reavaluo_SNE_2023/REAV_SNE_2025/varios/ah_sin_valor.csv' 
 fields terminated by ';' 
  lines terminated by '\n';
+
+-- 19 jun 2025
+
+alter table av30_proceso.eac add eac_base varchar(10);
+update av30_proceso.eac set eac_base = '13' where eac = '16';
+update av30_proceso.eac set eac_base = '14' where eac in ('15', '17', '18', '19');
+
+insert into av30_proceso.param_compuesto(
+    nombre,
+    fecha_creacion,
+    eac,
+    activo
+) values ( 
+    'area_homogenea',
+    now(),
+    '14',
+    1
+);
+
+insert into av30_proceso.param_compuesto(
+    nombre,
+    fecha_creacion,
+    eac,
+    id_ref,
+    activo,
+    descripcion
+) values ( 
+    'area_homogenea',
+    now(),
+    '19',
+    389,
+    1,
+    'area homogenea EAC 14, para sim 0'
+);
+
+create table av30_param_terreno.area_homogenea (
+    id_param mediumint not null,
+    cod_comuna varchar(5) not null,
+    cod_ah varchar(6) not null,
+    superficie_minima decimal(12,2) not null,
+    superficie_maxima decimal(12,2) not null,
+    foreign key fk_arho_prmc(id_param) references av30_proceso.param_compuesto(id),
+    primary key (id_param, cod_comuna, cod_ah)
+);
+
+load data infile '/Users/Shared/ah_2022.csv'
+into table av30_param_terreno.area_homogenea
+character set latin1
+fields terminated by ',' optionally enclosed by '"'
+lines terminated by '\n'
+ignore 1 rows
+(
+    cod_comuna,
+    cod_ah,
+    superficie_minima,
+    superficie_maxima,
+    @factor
+)
+set id_param = 389;
+
+alter table av30_proceso.proceso add id_param_factor_frente_fondo mediumint;
+alter table av30_proceso.proceso add id_param_area_homogenea mediumint;

@@ -77,20 +77,11 @@ begin
            case when coalesce(lin.factor_excepcion, 1) > 1 
                 then coalesce(lin.factor_altura, 1) * coalesce(lin.factor_excepcion, 1)
                 else coalesce(lin.factor_altura, 1) * least(coalesce(lin.factor_excepcion, 1), 
-                                                            -- coalesce(fff.factor, 1) 
-                                                            coalesce(
-                                                                case when pp.usa_datos_catastro = 1 
-                                                                     then lic.factor_frente_fondo
-                                                                     else fff.factor 
-                                                                end, 1
-                                                            )
+                                                            coalesce(fff.factor, 1) 
                                                             * coalesce(fsu.factor, 1))
            end as factor_corrector_terreno,
            lin.factor_excepcion,
-           case when pp.usa_datos_catastro = 1 
-                then lic.factor_frente_fondo
-                else fff.factor 
-           end as factor_frente_fondo,
+           fff.factor as factor_frente_fondo,
            lin.factor_guia_terreno,
            fsu.factor as factor_superficie,
 

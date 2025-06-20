@@ -29,6 +29,7 @@ create table av30_proceso.tipo_serie (
 create table av30_proceso.eac (
     eac varchar(10) not null,
     eac_negocio varchar(10) not null,
+    eac_base varchar(10),
     serie varchar(1) not null check (serie in ('A','N')) comment 'A (agricola), N (no agricola)',
     detalle varchar(10),
     ano decimal(4,0) not null,
@@ -135,9 +136,11 @@ create table av30_proceso.proceso (
     id_param_valor_suelo mediumint,                -- valores de suelo por comuna, sector y clase
 
     -- parametros terreno (no agricola)
+    id_param_area_homogenea mediumint,             -- areas homogeneas
     id_param_datos_terreno_predio mediumint,       -- datos de terreno a nivel de predio
     id_param_datos_terreno_linea mediumint,        -- datos de terreno a nivel de linea
     id_param_factor_altura mediumint,              -- factor de altura, por comuna, area homogenea, y tramo de piso
+    id_param_factor_frente_fondo mediumint,        -- factor frente-fondo, por rango de cuociente
     id_param_factor_superficie mediumint,          -- factor de superficie, por comuna, area homogenea, y tramo de superficie
     id_param_frente mediumint,                     -- frente de terreno
     id_param_valor_terreno mediumint,              -- valores de terreno por comuna y area homogenea

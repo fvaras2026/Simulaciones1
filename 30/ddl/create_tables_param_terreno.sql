@@ -41,6 +41,16 @@ alter table av30_param_terreno.datos_linea add index idx_datlit_sim(id_proceso);
 alter table av30_param_terreno.datos_linea add index idx_datlit_aho(id_proceso, cod_comuna, cod_ah);
 */
 
+create table av30_param_terreno.area_homogenea (
+    id_param mediumint not null,
+    cod_comuna varchar(5) not null,
+    cod_ah varchar(6) not null,
+    superficie_minima decimal(12,2) not null,
+    superficie_maxima decimal(12,2) not null,
+    foreign key fk_arho_prmc(id_param) references av30_proceso.param_compuesto(id),
+    primary key (id_param, cod_comuna, cod_ah)
+);
+
 -- estructura de datos de terreno predios, detalle
 create table av30_param_terreno.datos_terreno_predio (
     id_param mediumint not null,
@@ -96,18 +106,6 @@ create table av30_param_terreno.factor_frente_fondo (
     foreign key fk_ffrf_prmc(id_param) references av30_proceso.param_compuesto(id),
     primary key (id_param, cuociente_desde)
 );
-
-/*
-create table av30_param_terreno.factor_superficie (
-    id_proceso mediumint not null default -1,
-    cod_comuna varchar(5) not null,
-    cod_ah varchar(6) not null,
-    superficie_desde decimal(9) not null,
-    superficie_hasta decimal(9),
-    factor decimal(5,2) not null,
-    primary key (id_proceso, cod_comuna, cod_ah, superficie_desde)
-);
-*/
 
 -- estructura de factor superficie
 create table av30_param_terreno.factor_superficie (
