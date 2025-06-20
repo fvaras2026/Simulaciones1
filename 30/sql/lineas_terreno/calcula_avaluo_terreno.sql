@@ -77,7 +77,14 @@ begin
            case when coalesce(lin.factor_excepcion, 1) > 1 
                 then coalesce(lin.factor_altura, 1) * coalesce(lin.factor_excepcion, 1)
                 else coalesce(lin.factor_altura, 1) * least(coalesce(lin.factor_excepcion, 1), 
-                                                            coalesce(fff.factor, 1) * coalesce(fsu.factor, 1))
+                                                            -- coalesce(fff.factor, 1) 
+                                                            coalesce(
+                                                                case when pp.usa_datos_catastro = 1 
+                                                                     then lic.factor_frente_fondo
+                                                                     else fff.factor 
+                                                                end, 1
+                                                            )
+                                                            * coalesce(fsu.factor, 1))
            end as factor_corrector_terreno,
            lin.factor_excepcion,
            case when pp.usa_datos_catastro = 1 
@@ -100,21 +107,19 @@ begin
       from av30_proceso.proceso s
       join av30_proceso.param_proceso pp
             on pp.id = s.id_param_proceso
-      join av30_proceso.eac e
-            on e.eac = s.eac  
-      join av30_simulacion.linea lin
-            on lin.id_proceso = s.id
-           and lin.tipo_terreno = 1
-      join av30_catastro.linea lic
-            on lic.id_catastro = s.id_catastro
-           and lic.rol = lin.rol
-           and lic.tipo = lin.tipo
-           and lic.num_linea = lin.num_linea
       join av30_catastro.predio pre
             on pre.id_catastro = s.id_catastro
-           and pre.rol = lin.rol
            and pre.tipo <> 'RP'
            and pre.cod_comuna = p_cod_comuna 
+      join av30_catastro.linea lic
+            on lic.id_catastro = s.id_catastro
+           and lic.rol = pre.rol
+           and lic.tipo_terreno = 1
+      join av30_simulacion.linea lin
+            on lin.id_proceso = s.id
+           and lin.rol = pre.rol
+           and lin.tipo = lic.tipo
+           and lin.num_linea = lic.num_linea
       /*
       join av30_param_terreno.area_homogenea aho
             on aho.id_proceso = s.id
@@ -125,19 +130,24 @@ begin
             on vte.id = s.id_param_valor_terreno
       join av30_param_terreno.valor_terreno vah
             on vah.id_param = s.id_param_valor_terreno
-           and vah.cod_comuna = pre.cod_comuna
+           and vah.cod_comuna = p_cod_comuna
            and vah.cod_ah = lin.cod_ah
+      join av30_proceso.eac e
+            on e.eac = case when pp.es_simulacion0 = 0
+                            then s.eac
+                            else pre.eac_base
+                       end
       left join av30_simulacion.linea_factor fff
             on fff.id_proceso = s.id
-           and fff.rol = lin.rol
-           and fff.tipo = lin.tipo
-           and fff.num_linea = lin.num_linea
+           and fff.rol = pre.rol
+           and fff.tipo = lic.tipo
+           and fff.num_linea = lic.num_linea
            and fff.cod_factor = 'FREFO'
       left join av30_simulacion.linea_factor fsu
             on fsu.id_proceso = s.id
-           and fsu.rol = lin.rol
-           and fsu.tipo = lin.tipo
-           and fsu.num_linea = lin.num_linea
+           and fsu.rol = pre.rol
+           and fsu.tipo = lic.tipo
+           and fsu.num_linea = lic.num_linea
            and fsu.cod_factor = 'SUPER'
       -- actualizacion valor a moneda EAC
       left join av30_general.cambio_moneda cam
@@ -183,28 +193,33 @@ begin
                )
 
       from av30_proceso.proceso s
-      join av30_proceso.eac e
-            on e.eac = s.eac  
-      join av30_simulacion.linea lin
-            on lin.id_proceso = s.id
-           and lin.tipo_terreno = 1
-      join av30_catastro.linea lic
-            on lic.id_catastro = s.id_catastro
-           and lic.rol = lin.rol
-           and lic.tipo = lin.tipo
-           and lic.num_linea = lin.num_linea
+      join av30_proceso.param_proceso pp
+            on pp.id = s.id_param_proceso
       join av30_catastro.predio pre
             on pre.id_catastro = s.id_catastro
-           and pre.rol = lin.rol
            and pre.cod_comuna = p_cod_comuna 
+      join av30_catastro.linea lic
+            on lic.id_catastro = s.id_catastro
+           and lic.rol = pre.rol
+           and lic.tipo_terreno = 1
+      join av30_simulacion.linea lin
+            on lin.id_proceso = s.id
+           and lin.rol = pre.rol
+           and lin.tipo = lic.tipo
+           and lin.num_linea = lic.num_linea
       join av30_simulacion.linea_terreno lit
             on lit.id_proceso = s.id
-           and lit.rol = lin.rol
-           and lit.num_linea = lin.num_linea
+           and lit.rol = pre.rol
+           and lit.num_linea = lic.num_linea
 
       -- actualizacion valor a moneda EAC
       join av30_proceso.param_compuesto vte
             on vte.id = s.id_param_valor_terreno
+      join av30_proceso.eac e
+            on e.eac = case when pp.es_simulacion0 = 0
+                            then s.eac
+                            else pre.eac_base
+                       end
       left join av30_general.cambio_moneda cam
             -- on cam.moneda1 = s.moneda_terreno
             on cam.moneda1 = vte.moneda_montos

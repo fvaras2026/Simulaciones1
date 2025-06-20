@@ -88,15 +88,16 @@ create table av30_param_terreno.factor_altura (
     primary key (id_param, cod_comuna, cod_ah, piso_desde)
 );
 
-/*
 create table av30_param_terreno.factor_frente_fondo (
-    id_proceso mediumint not null default -1,
+    id_param mediumint not null,
     cuociente_desde decimal(8,3) not null,
     cuociente_hasta decimal(8,3),
     factor decimal(5,2) not null,
-    primary key (id_proceso, cuociente_desde)
+    foreign key fk_ffrf_prmc(id_param) references av30_proceso.param_compuesto(id),
+    primary key (id_param, cuociente_desde)
 );
 
+/*
 create table av30_param_terreno.factor_superficie (
     id_proceso mediumint not null default -1,
     cod_comuna varchar(5) not null,
