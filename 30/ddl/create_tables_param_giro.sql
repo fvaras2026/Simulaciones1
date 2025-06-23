@@ -41,6 +41,15 @@ create table av30_param_giro.sin_sobretasa (
 );
 */
 
+-- TODO: llevar despues esta tabla a un esquema av30_param,
+--       junto a otras tablas (ver la version oracle)
+create table av30_param_giro.comuna_exenta (
+    id_param mediumint not null,
+    cod_comuna varchar(5) not null,
+    foreign key fk_coex_prmc(id_param) references av30_proceso.param_compuesto(id),
+    primary key (id_param, cod_comuna)
+);
+
 create table av30_param_giro.sin_sobretasa (
     id_param mediumint not null,
     rol varchar(15) not null,

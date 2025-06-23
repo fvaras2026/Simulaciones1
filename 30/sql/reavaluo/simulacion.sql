@@ -197,6 +197,7 @@ begin
            id_param_tipo_sne_carta,
            id_param_ubicacion,
            -- param giro
+           id_param_comuna_exenta,
            id_param_tasa,
            id_param_bam,
            id_param_sin_sobretasa,
@@ -241,6 +242,7 @@ begin
            coalesce(tsc.id_ref, tsc.id),
            coalesce(ubi.id_ref, ubi.id),
            -- param giro
+           coalesce(cex.id_ref, cex.id),
            coalesce(tas.id_ref, tas.id),
            coalesce(bam.id_ref, bam.id),
            coalesce(sst.id_ref, sst.id),
@@ -340,6 +342,10 @@ begin
            and ubi.eac = pp.eac 
            and ubi.activo = 1
       -- param giro
+      left join av30_proceso.param_compuesto cex
+            on cex.nombre = 'comuna_exenta' 
+           and cex.eac = pp.eac 
+           and cex.activo = 1
       left join av30_proceso.param_compuesto bam
             on bam.nombre = 'bam' 
            and bam.eac = pp.eac 

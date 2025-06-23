@@ -76,13 +76,6 @@ create table avl_general.clase_definicion (
     primary key (cod_clase)
 );
 
-create table avl_general.comuna (
-    codigo varchar2(5) not null,
-    nombre varchar2(100) not null,
-    cod_direccion_regional varchar2(5) not null,
-    primary key (codigo)
-);
-
 create table avl_general.condicion_construccion (
     codigo varchar2(5) not null,
     nombre varchar2(50),

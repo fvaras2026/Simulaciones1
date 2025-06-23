@@ -38,6 +38,8 @@ begin
 end;
 //
 
+-- TODO: calculo de exencion plena puede pasar a ser un join en calculo avaluo exento,
+--       como en version Oracle
 create 
 -- definer = jnavarro 
 procedure calcula_exencion_plena(

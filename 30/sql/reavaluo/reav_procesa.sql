@@ -199,11 +199,11 @@ begin
 
         -- calcula avaluo exento predios
         call calcula_exencion_linea(     p_id_proceso, l_cod_comuna);
-        -- TODO: pendiente, reponer exencion comuna!
-        -- call calcula_exencion_comuna(    p_id_proceso, l_cod_comuna);
         call calcula_exencion_destino(   p_id_proceso, l_cod_comuna);
         call calcula_exencion_factor(    p_id_proceso, l_cod_comuna);
         call calcula_exencion_partes(    p_id_proceso, l_cod_comuna);
+        -- TODO: calculo de exencion plena puede pasar a ser un join en calculo avaluo exento,
+        --       como en version Oracle
         call calcula_exencion_plena(     p_id_proceso, l_cod_comuna);
         call calcula_avaluo_exento(      p_id_proceso, l_cod_comuna);
 

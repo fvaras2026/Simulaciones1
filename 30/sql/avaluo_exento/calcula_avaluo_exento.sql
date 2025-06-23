@@ -54,8 +54,8 @@ begin
            id_proceso,
            rol,
            avaluo_exento,
-           avaluo_exento_linea,
            avaluo_exento_comuna,
+           avaluo_exento_linea,
            avaluo_exento_destino,
            avaluo_exento_factor,
            avaluo_exento_partes,
@@ -70,17 +70,18 @@ begin
                   -- se aplica sobre la suma, en cambio las exenciones de las lineas
                   -- se aplican sobre cada linea)
                greatest(
-                   coalesce(ec.avaluo_exento,  0),
+                   case when ce.cod_comuna is null then 0 else a.avaluo end,
                    coalesce(ed.avaluo_exento,  0),
-                   coalesce(ef.avaluo_exento, 0),
+                   coalesce(ef.avaluo_exento,  0),
                    coalesce(el.avaluo_exento,  0),
                    coalesce(epa.avaluo_exento, 0),
                    coalesce(epd.avaluo_exento, 0)),
                a.avaluo 
            ),
 
+           -- exencion comuna
+           case when ce.cod_comuna is null then 0 else a.avaluo end,
            el.avaluo_exento,
-           ec.avaluo_exento,
            ed.avaluo_exento,
            ef.avaluo_exento,
            epa.avaluo_exento,
@@ -92,12 +93,12 @@ begin
       join av30_simulacion.predio_avaluo a
             on a.id_proceso = s.id
            and a.rol = p.rol
+      left join av30_param_giro.comuna_exenta ce
+            on ce.id_param = s.id_param_comuna_exenta
+           and ce.cod_comuna = p.cod_comuna
       left join av30_simulacion.predio_exencion_linea el
             on el.id_proceso = s.id
            and el.rol = p.rol 
-      left join av30_simulacion.predio_exencion_comuna ec
-            on ec.id_proceso = s.id
-           and ec.rol = p.rol 
       left join (select id_proceso,
                         rol,
                         max(avaluo_exento) avaluo_exento
@@ -117,7 +118,7 @@ begin
            and epd.rol = p.rol 
      where s.id = p_id_proceso
        and greatest(
-             coalesce(ec.avaluo_exento,  0),
+             case when ce.cod_comuna is null then 0 else a.avaluo end,
              coalesce(ed.avaluo_exento,  0),
              coalesce(ef.avaluo_exento,  0),
              coalesce(el.avaluo_exento,  0),
