@@ -10,6 +10,13 @@ create table avaluo30.dif_sim0_avaluo_linea (
     unique (id_proceso, rol, tipo_linea, num_linea, diferencia)
 );
 
+create table avaluo30.dif_sim0_avaluo_predio (
+    id_proceso mediumint not null,
+    rol varchar(15) not null,
+    diferencia varchar(100) not null,
+    primary key (id_proceso, rol, diferencia)
+);
+
 /*
 create table avaluo30.diferencia(
     id_proceso mediumint not null,

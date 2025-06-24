@@ -159,6 +159,7 @@ create table av30_proceso.proceso (
     id_param_ubicacion mediumint,                  -- cambios de ubicacion en predios
 
     -- parametros giro
+    id_param_comuna_exenta mediumint,              -- comunas exentas
     id_param_tasa mediumint not null,              -- estructura de tasas por comuna y destino
     id_param_bam mediumint,                        -- predios con beneficio adulto mayor
     id_param_sin_sobretasa mediumint,              -- predios sin sobretasa

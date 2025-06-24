@@ -115,3 +115,9 @@ lines terminated by '\n'
     valor
 )
 set id_param = 395;
+
+-- TODO: corregir carga de catastro! fondo 0 => null!
+update av30_catastro.linea
+   set fondo_ext = null
+ where tipo_terreno = 1
+   and fondo_ext = 0;
