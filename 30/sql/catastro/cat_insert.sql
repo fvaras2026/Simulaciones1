@@ -93,10 +93,6 @@ begin
             leave comuna_loop_2;
         end if;
 
-        if not avaluo30.comuna_por_procesar(l_cod_comuna) then
-            iterate comuna_loop_2;
-        end if;
-
         if avaluo30.tarea_cerrada(l_id_catastro, l_cod_comuna, 'cat_insert, update comuna') then
             iterate comuna_loop_2;
         end if;
@@ -220,10 +216,6 @@ begin
             leave comuna_loop;
         end if;
 
-        if not comuna_por_procesar(l_cod_comuna) then
-            iterate comuna_loop;
-        end if;
-
         if tarea_cerrada(p_id_proceso, l_cod_comuna, 'cat_insert, insert comuna') then
             iterate comuna_loop;
         end if;
@@ -251,10 +243,6 @@ begin
         fetch l_cur_comuna into l_cod_comuna;
         if l_done then
             leave comuna_loop_2;
-        end if;
-
-        if not comuna_por_procesar(l_cod_comuna) then
-            iterate comuna_loop_2;
         end if;
 
         if tarea_cerrada(p_id_proceso, l_cod_comuna, 'cat_insert, update comuna') then

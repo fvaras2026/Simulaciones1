@@ -111,8 +111,6 @@ begin
            as valor_unitario
 
       from av30_proceso.proceso s
-      join av30_proceso.eac e
-            on e.eac = s.eac  
       join av30_simulacion.linea lin
             on lin.id_proceso = s.id
            and lin.tipo_construccion = 1
@@ -146,6 +144,13 @@ begin
            and fde.cod_factor = 'DEPRE'
 
       -- actualizacion valor UF a moneda EAC
+      join av30_proceso.param_proceso pp
+            on pp.id = s.id_param_proceso
+      join av30_proceso.eac e
+            on e.eac = case when pp.es_simulacion0 = 0
+                            then s.eac
+                            else pre.eac_base
+                       end
       left join av30_general.cambio_moneda cam
             -- on cam.moneda1 = s.moneda_construccion
             on cam.moneda1 = vco.moneda_montos
@@ -196,10 +201,8 @@ begin
                * coalesce(lco.factor_otros, 1)
 
       from av30_proceso.proceso s
-      left join av30_proceso.param_proceso pp
+      join av30_proceso.param_proceso pp
             on pp.id = s.id_param_proceso
-      join av30_proceso.eac e
-            on e.eac = s.eac  
       join av30_proceso.param_compuesto vco
             on vco.id = s.id_param_valor_construccion
       join av30_simulacion.linea lin
@@ -219,7 +222,12 @@ begin
            and lco.rol = lin.rol
            and lco.num_linea = lin.num_linea
 
-            -- actualizacion valor UF a moneda EAC
+      -- actualizacion valor UF a moneda EAC
+      join av30_proceso.eac e
+            on e.eac = case when pp.es_simulacion0 = 0
+                            then s.eac
+                            else pre.eac_base
+                       end
       left join av30_general.cambio_moneda cam
             -- on cam.moneda1 = s.moneda_construccion
             on cam.moneda1 = vco.moneda_montos

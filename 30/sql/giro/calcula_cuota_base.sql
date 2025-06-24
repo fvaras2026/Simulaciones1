@@ -37,10 +37,6 @@ begin
             leave read_loop;
         end if;
 
-        if not comuna_por_procesar(l_cod_comuna) then
-            iterate read_loop;
-        end if;
-
         call calcula_cuota_base(p_id_proceso, l_cod_comuna);
         commit;
     end loop;

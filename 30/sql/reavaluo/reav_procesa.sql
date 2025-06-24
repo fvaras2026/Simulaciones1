@@ -47,7 +47,10 @@ begin
            pp.calcula_factor_frente_fondo,
            case when pp.monto_exencion is null then 1 else 0 end,
            case when coalesce(s.tasa, 0) > 0 then 1 else 0 end,
-           pp.ano_proceso
+           case when pp.es_simulacion0 = 0
+                then pp.ano_proceso
+                else eb.ano
+           end
       into l_procesa_suelo,
            l_procesa_terreno,
            l_calcula_factor_frente_fondo,
@@ -62,6 +65,8 @@ begin
       join av30_proceso.tipo_serie ts
             on ts.codigo = e.serie
            and ts.detalle = coalesce(e.detalle, '')
+      left join av30_proceso.eac eb
+            on eb.eac = e.eac_base
      where s.id = p_id_proceso;
 
     set l_calcula_factor_frente_fondo := avaluo30.coeficiente_a_evaluar(p_id_proceso, 'FREFO');
@@ -72,10 +77,6 @@ begin
         fetch l_cur_comuna into l_cod_comuna;
         if l_done then
             leave avaluo_lineas_loop;
-        end if;
-
-        if not comuna_por_procesar(l_cod_comuna) then
-            iterate avaluo_lineas_loop;
         end if;
 
         if tarea_cerrada(p_id_proceso, l_cod_comuna, 'reav_procesa, calculo avaluo lineas comuna') then
@@ -125,10 +126,6 @@ begin
         fetch l_cur_comuna into l_cod_comuna;
         if l_done then
             leave avaluo_predios_loop;
-        end if;
-
-        if not comuna_por_procesar(l_cod_comuna) then
-            iterate avaluo_predios_loop;
         end if;
 
         if tarea_cerrada(p_id_proceso, l_cod_comuna, 'reav_procesa, calculo avaluo predios comuna') then
@@ -184,10 +181,6 @@ begin
         fetch l_cur_comuna into l_cod_comuna;
         if l_done then
             leave contribuciones_loop;
-        end if;
-
-        if not comuna_por_procesar(l_cod_comuna) then
-            iterate contribuciones_loop;
         end if;
 
         if tarea_cerrada(p_id_proceso, l_cod_comuna, 'reav_procesa, calculo contribuciones comuna') then

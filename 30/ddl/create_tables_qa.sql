@@ -1,6 +1,16 @@
 /* drop tables */
 -- drop table if exists avaluo30.diferencia cascade;
 
+create table avaluo30.dif_sim0_avaluo_linea (
+    id_proceso mediumint not null,
+    rol varchar(15) not null,
+    tipo_linea varchar(5),
+    num_linea decimal(4,0),
+    diferencia varchar(100),
+    unique (id_proceso, rol, tipo_linea, num_linea, diferencia)
+);
+
+/*
 create table avaluo30.diferencia(
     id_proceso mediumint not null,
     rol varchar(15) not null,
@@ -37,3 +47,4 @@ create table avaluo30.revision(
     descripcion varchar(100),
     situacion varchar(100)
 );
+*/

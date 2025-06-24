@@ -38,10 +38,6 @@ begin
             leave read_loop;
         end if;
 
-        if not comuna_por_procesar(l_cod_comuna) then
-            iterate read_loop;
-        end if;
-
         call calcula_factor_depreciacion(p_id_proceso, l_ano_depreciacion, l_cod_comuna);
         commit;
     end loop;
