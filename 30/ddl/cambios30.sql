@@ -54,7 +54,127 @@ insert into av30_param_giro.comuna_exenta(id_param, cod_comuna) values (392, '12
 
 alter table av30_proceso.proceso add id_param_comuna_exenta mediumint;
 
-load data infile '/Users/Shared/factor_depreciacion_eac14.csv'
+-- 19 jun 2025
+
+alter table av30_proceso.eac add eac_base varchar(10);
+update av30_proceso.eac set eac_base = '13' where eac = '16';
+update av30_proceso.eac set eac_base = '14' where eac in ('15', '17', '18', '19');
+
+insert into av30_proceso.param_compuesto(
+    nombre,
+    fecha_creacion,
+    eac,
+    activo
+) values ( 
+    'area_homogenea',
+    now(),
+    '14',
+    1
+);
+
+insert into av30_proceso.param_compuesto(
+    nombre,
+    fecha_creacion,
+    eac,
+    id_ref,
+    activo,
+    descripcion
+) values ( 
+    'area_homogenea',
+    now(),
+    '19',
+    384,
+    1,
+    'area homogenea EAC 14, para sim 0'
+);
+
+create table av30_param_terreno.area_homogenea (
+    id_param mediumint not null,
+    cod_comuna varchar(5) not null,
+    cod_ah varchar(6) not null,
+    superficie_minima decimal(12,2) not null,
+    superficie_maxima decimal(12,2) not null,
+    foreign key fk_arho_prmc(id_param) references av30_proceso.param_compuesto(id),
+    primary key (id_param, cod_comuna, cod_ah)
+);
+
+load data infile 'E:/Reavaluo_SNE_2023/REAV_2026/param/ah_2022.csv'
+into table av30_param_terreno.area_homogenea
+character set latin1
+fields terminated by ',' optionally enclosed by '"'
+lines terminated by '\n'
+ignore 1 rows
+(
+    cod_comuna,
+    cod_ah,
+    superficie_minima,
+    superficie_maxima,
+    @factor
+)
+set id_param = 384;
+
+alter table av30_proceso.proceso add id_param_factor_frente_fondo mediumint;
+alter table av30_proceso.proceso add id_param_area_homogenea mediumint;
+
+insert into av30_proceso.param_compuesto(
+    nombre,
+    fecha_creacion,
+    eac,
+    activo
+) values ( 
+    'tasa',
+    now(),
+    '14',
+    1
+);
+
+insert into av30_proceso.param_compuesto(
+    nombre,
+    fecha_creacion,
+    eac,
+    id_ref,
+    activo,
+    descripcion
+) values ( 
+    'tasa',
+    now(),
+    '19',
+    386,
+    1,
+    'tasas 14, para sim 0'
+);
+
+load data infile 'E:/Reavaluo_SNE_2023/REAV_2026/param/tasas.csv'
+into table av30_param_giro.tasas
+character set latin1
+fields terminated by ';' optionally enclosed by '"'
+lines terminated by '\n'
+ignore 1 rows
+(
+    cod_destino,
+    avaluo_desde,
+    @avaluo_hasta,
+    tasa
+)
+set id_param = 386,
+    avaluo_hasta = nullif(@avaluo_hasta, '');
+
+load data infile 'E:/Reavaluo_SNE_2023/REAV_2026/param/factor_superficie_eac14.csv'
+into table av30_param_terreno.factor_superficie
+character set latin1
+fields terminated by ';' optionally enclosed by '"'
+lines terminated by '\n'
+(
+    cod_comuna,
+    cod_ah,
+    superficie_desde,
+    @superficie_hasta,
+    factor
+)
+set id_param = 392,
+    superficie_hasta = nullif(@superficie_hasta, '');
+
+load data infile 'E:/Reavaluo_SNE_2023/REAV_2026/param/factor_depreciacion_eac14.csv'
 into table av30_param_construccion.factor_depreciacion
 character set latin1
 fields terminated by ';' optionally enclosed by '"'
@@ -64,7 +184,7 @@ lines terminated by '\n'
     depreciacion,
     max_depreciacion
 )
-set id_param = 393;
+set id_param = 394;
 
 insert into av30_proceso.param_compuesto(
     nombre,
@@ -104,7 +224,19 @@ update av30_proceso.param_compuesto
    and nombre = 'valor_construccion'
    and id < 395;
 
-load data infile '/Users/Shared/valor_construccion_eac14.csv'
+load data infile 'E:/Reavaluo_SNE_2023/REAV_2026/param/valor_terreno_eac14.csv'
+into table av30_param_terreno.valor_terreno
+character set latin1
+fields terminated by ';' optionally enclosed by '"'
+lines terminated by '\n'
+(
+    cod_comuna,
+    cod_ah,
+    valor
+)
+set id_param = 396;
+
+load data infile 'E:/Reavaluo_SNE_2023/REAV_2026/param/valor_construccion_eac14.csv'
 into table av30_param_construccion.valor_construccion
 character set latin1
 fields terminated by ';' optionally enclosed by '"'
@@ -114,7 +246,7 @@ lines terminated by '\n'
     calidad,
     valor
 )
-set id_param = 395;
+set id_param = 398;
 
 -- TODO: corregir carga de catastro! fondo 0 => null!
 update av30_catastro.linea

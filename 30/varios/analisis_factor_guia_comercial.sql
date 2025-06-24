@@ -58,3 +58,50 @@ alter table av30_catastro.gui_predio
 
 alter table av30_catastro.gui_predio
   add primary key (rol);
+
+-- parentesis con lineas EAC 16 para Belen e Issis
+select p.cod_comuna_cnp,
+       p.manzana_cnp,
+       p.num_predio_cnp,
+       l.num_linea,
+       l.sector,
+       l.cod_clase
+  from av30_proceso.proceso s
+  join av30_catastro.predio p
+        on p.id_catastro = s.id_catastro
+  join av30_catastro.linea l 
+        on l.id_catastro = s.id_catastro
+       and l.rol = p.rol
+       and l.tipo_terreno = 1
+ where s.eac = '16'
+   and s.es_final = 1
+ order by 1, 2, 3, 4
+  into outfile 'E:/Reavaluo_SNE_2023/REAV_2026/varios/lineas_suelo_eac16.csv' 
+fields terminated by ';' 
+ lines terminated by '\n';
+
+-- revision para chequear que el calculo de cuota neta se esta realizando correctamente,
+-- el resultado no es el esperado, la division entre la cuota del catastro (que puede estar actualizada por IPC)
+-- y la cuota neta calculada es 1.1565 en los 20 casos de este query, se ve bien por la consistencia,
+-- pero no encuentro ningun valor de IPC igual a 1.1565
+select p.rol,
+       p.avaluo,
+       p.avaluo_exento_dw,
+       cu.neta,
+       round((p.avaluo - p.avaluo_exento_dw) * 1.042 * 0.01 * 0.5) as cuota_neta_calc,
+       cu.neta / round((p.avaluo - p.avaluo_exento_dw) * 1.1042 * 0.01 * 0.5) as divv
+  from av30_catastro.gui_predio gp
+  join av30_catastro.catastro c
+        on c.eac = '19'
+  join av30_catastro.predio p
+        on p.id_catastro = c.id
+       and p.rol = gp.rol
+  join av30_catastro.catastro_cuota cc 
+        on cc.id_catastro = c.id
+       and cc.activo = 1
+  join av30_catastro.cuota cu
+        on cu.id_catastro_cuota = cc.id
+       and cu.rol = p.rol
+       and cu.num_cuota = 1
+ where p.avaluo > p.avaluo_exento_dw
+ limit 20;
