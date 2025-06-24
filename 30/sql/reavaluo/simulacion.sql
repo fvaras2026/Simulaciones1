@@ -395,16 +395,9 @@ begin
             leave predios_loop;
         end if;
 
-        if tarea_cerrada(p_id_proceso, l_cod_comuna, 'sim_procesa, insert predios comuna') then
-            iterate predios_loop;
-        end if;
-
         start transaction;
-        call avaluo30.inicia_tarea(p_id_proceso, l_cod_comuna, 'sim_procesa, insert predios comuna');
-
         -- insert datos desde catastro
         call avaluo30.reav_ins_predios(p_id_proceso, l_cod_comuna);
-        call avaluo30.cierra_tarea(p_id_proceso, l_cod_comuna, 'sim_procesa, insert predios comuna');
         commit;
     end loop;
     close l_cur_comuna;
@@ -418,17 +411,9 @@ begin
             leave comuna_loop;
         end if;
 
-        if tarea_cerrada(p_id_proceso, l_cod_comuna, 'sim_procesa, insert lineas comuna') then
-            iterate comuna_loop;
-        end if;
-
         start transaction;
-        call avaluo30.inicia_tarea(p_id_proceso, l_cod_comuna, 'sim_procesa, insert lineas comuna');
-
         -- insert datos desde catastro
         call avaluo30.reav_ins_lineas(p_id_proceso, l_cod_comuna);
-
-        call avaluo30.cierra_tarea(p_id_proceso, l_cod_comuna, 'sim_procesa, insert lineas comuna');
         commit;
     end loop;
     close l_cur_comuna;

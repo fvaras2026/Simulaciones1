@@ -87,11 +87,9 @@ begin
 
     declare l_cuota int;
 
-    if tarea_cerrada(p_id_proceso, p_cod_comuna, 'calcula_cuota_sag') then
+    if tarea_cerrada(p_id_proceso, p_cod_comuna, 'calcula_cuota_sag, predios habitacionales') then
         leave proc_label;
     end if;
-
-    call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_sag');
 
     call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_sag, predios habitacionales');
 
@@ -232,8 +230,6 @@ begin
      group by 1, 2, 3, 4;
     
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_sag, predios no habitacionales');
-
-    call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_sag');
 end;
 //
 

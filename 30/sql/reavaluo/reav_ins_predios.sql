@@ -47,14 +47,12 @@ procedure reav_ins_predios(
 modifies sql data
 proc_label:
 begin
-    if tarea_cerrada(p_id_proceso, p_cod_comuna, 'reav_ins_predios') then
+    -- insert predios omitiendo hijos (que se procesan en insert siguiente)
+ 
+    if tarea_cerrada(p_id_proceso, p_cod_comuna, 'reav_ins_predios, insert 1') then
         leave proc_label;
     end if;
 
-    call inicia_tarea(p_id_proceso, p_cod_comuna, 'reav_ins_predios');
-
-    -- insert predios omitiendo hijos (que se procesan en insert siguiente)
-    
     call inicia_tarea(p_id_proceso, p_cod_comuna, 'reav_ins_predios, insert 1');
 
     insert into av30_simulacion.predio(
@@ -173,8 +171,6 @@ begin
        ;
 
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'reav_ins_predios, insert 2');
-
-    call cierra_tarea(p_id_proceso, p_cod_comuna, 'reav_ins_predios');
 end;
 //
 

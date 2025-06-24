@@ -44,12 +44,6 @@ procedure calcula_exencion_destino(
 ) modifies sql data
 proc_label:
 begin
-    if tarea_cerrada(p_id_proceso, p_cod_comuna, 'calcula_exencion_destino') then
-        leave proc_label;
-    end if;
-
-    call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_exencion_destino');
-
     /*
     insert into av30_simulacion.predio_exencion_destino(
            id_proceso,
@@ -86,6 +80,10 @@ begin
            and (t.cod_destino <> 'H' or p.tipo not in ('BC', 'PA'))
      where s.id = p_id_proceso;
     */
+
+    if tarea_cerrada(p_id_proceso, p_cod_comuna, 'calcula_exencion_destino, predios habitacionales') then
+        leave proc_label;
+    end if;
 
     call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_exencion_destino, predios habitacionales');
 
@@ -158,8 +156,6 @@ begin
        and e.rol is null;
 
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_exencion_destino, predios no habitacionales');
-
-    call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_exencion_destino');   
 end;
 //
 

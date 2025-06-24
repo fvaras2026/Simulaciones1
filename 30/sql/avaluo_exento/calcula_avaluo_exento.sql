@@ -91,30 +91,25 @@ begin
             on p.id_catastro = s.id_catastro
            and p.cod_comuna = p_cod_comuna
       join av30_simulacion.predio_avaluo a
-            on a.id_proceso = s.id
+            on a.id_proceso = p_id_proceso
            and a.rol = p.rol
       left join av30_param_giro.comuna_exenta ce
             on ce.id_param = s.id_param_comuna_exenta
            and ce.cod_comuna = p.cod_comuna
       left join av30_simulacion.predio_exencion_linea el
-            on el.id_proceso = s.id
+            on el.id_proceso = p_id_proceso
            and el.rol = p.rol 
-      left join (select id_proceso,
-                        rol,
-                        max(avaluo_exento) avaluo_exento
-                   from av30_simulacion.predio_exencion_destino
-                  where id_proceso = p_id_proceso
-                  group by 1, 2) ed
-            on ed.id_proceso = s.id
+      left join av30_simulacion.predio_exencion_destino ed
+            on ed.id_proceso = p_id_proceso
            and ed.rol = p.rol 
       left join av30_simulacion.predio_exencion_factor ef
-            on ef.id_proceso = s.id
+            on ef.id_proceso = p_id_proceso
            and ef.rol = p.rol 
       left join av30_simulacion.predio_exencion_partes epa
-            on epa.id_proceso = s.id
+            on epa.id_proceso = p_id_proceso
            and epa.rol = p.rol 
       left join av30_simulacion.predio_exencion_plena epd
-            on epd.id_proceso = s.id
+            on epd.id_proceso = p_id_proceso
            and epd.rol = p.rol 
      where s.id = p_id_proceso
        and greatest(

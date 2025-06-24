@@ -93,11 +93,11 @@ begin
     declare l_cambio_tasa_habitacional int;
     declare l_num_cuotas int;
 
-    if tarea_cerrada(p_id_proceso, p_cod_comuna, 'calcula_cuota_semestral') then
+    if tarea_cerrada(p_id_proceso, p_cod_comuna, 'calcula_cuota_semestral 1') then
         leave proc_label;
     end if;
 
-    call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_semestral');
+    call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_semestral 1');
 
     select t.num_cuotas,
            t.incluye_sobretasa,
@@ -120,8 +120,6 @@ begin
             on t.id_param = s.id_param_tasa
 	       and t.cod_destino = 'H'
      where s.id = p_id_proceso;
-
-    call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_semestral 1');
 
     insert into av30_simulacion.cuota_semestral(
            id_proceso,
@@ -272,8 +270,6 @@ begin
 
         set l_cuota = l_cuota + 1;
     end while;
-
-    call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_semestral');
 end;
 //
 

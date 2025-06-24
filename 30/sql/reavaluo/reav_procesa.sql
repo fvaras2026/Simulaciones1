@@ -79,12 +79,7 @@ begin
             leave avaluo_lineas_loop;
         end if;
 
-        if tarea_cerrada(p_id_proceso, l_cod_comuna, 'reav_procesa, calculo avaluo lineas comuna') then
-            iterate avaluo_lineas_loop;
-        end if;
-
         start transaction;
-        call inicia_tarea(p_id_proceso, l_cod_comuna, 'reav_procesa, calculo avaluo lineas comuna');
 
         -- TODO: incorporar determinacion de tipo SNE
         --       (es parte de la simulacion y no de la carga de catastro, pq hace uso de la ubicacion,
@@ -110,8 +105,6 @@ begin
         -- calcula factores de construccion
         call calcula_factor_depreciacion(    p_id_proceso, l_ano_depreciacion, l_cod_comuna);
         call calcula_avaluo_construccion(    p_id_proceso, l_cod_comuna);
-        
-        call cierra_tarea(p_id_proceso, l_cod_comuna, 'reav_procesa, calculo avaluo lineas comuna');
         commit;
     end loop;
     close l_cur_comuna;
@@ -128,19 +121,11 @@ begin
             leave avaluo_predios_loop;
         end if;
 
-        if tarea_cerrada(p_id_proceso, l_cod_comuna, 'reav_procesa, calculo avaluo predios comuna') then
-            iterate avaluo_predios_loop;
-        end if;
-
         start transaction;
-        call inicia_tarea(p_id_proceso, l_cod_comuna, 'reav_procesa, calculo avaluo predios comuna');
-
         call calcula_avaluo_lineas(p_id_proceso, l_procesa_suelo, l_procesa_terreno, l_cod_comuna);
         call calcula_avaluo_bc(    p_id_proceso, l_cod_comuna);
         call calcula_avaluo_partes(p_id_proceso, l_cod_comuna);
         call calcula_avaluo_total( p_id_proceso, l_cod_comuna);
-
-        call cierra_tarea(p_id_proceso, l_cod_comuna, 'reav_procesa, calculo avaluo predios comuna');
         commit;
     end loop;
     close l_cur_comuna;
@@ -183,13 +168,7 @@ begin
             leave contribuciones_loop;
         end if;
 
-        if tarea_cerrada(p_id_proceso, l_cod_comuna, 'reav_procesa, calculo contribuciones comuna') then
-            iterate contribuciones_loop;
-        end if;
-
         start transaction;
-        call inicia_tarea(p_id_proceso, l_cod_comuna, 'reav_procesa, calculo contribuciones comuna');
-
         -- calcula avaluo exento predios
         call calcula_exencion_linea(     p_id_proceso, l_cod_comuna);
         call calcula_exencion_destino(   p_id_proceso, l_cod_comuna);
@@ -217,8 +196,6 @@ begin
         -- call registra_ah_predios_comuna(         p_id_proceso, l_cod_comuna);
         -- call registra_factores_predios_comuna(   p_id_proceso, l_cod_comuna);
         -- call registra_bien_comun_predios_comuna( p_id_proceso, l_cod_comuna);
-
-        call cierra_tarea(p_id_proceso, l_cod_comuna, 'reav_procesa, calculo contribuciones comuna');
         commit;
     end loop;
     close l_cur_comuna;
