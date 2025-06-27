@@ -66,7 +66,6 @@ begin
            id_proceso,
            rol,
            num_linea,
-
            -- factores construccion
            factor_comuna,
            factor_condicion,
@@ -74,21 +73,17 @@ begin
            factor_depreciacion,
            factor_guia_comercial,
            factor_otros,
-
            -- avaluo
            valor_unitario)
-
     select s.id,
            lin.rol,
            lin.num_linea,
-
            lin.factor_comuna,
            lin.factor_condicion,
            lin.factor_corrector_comercial,
            fde.factor as factor_depreciacion,
            lin.factor_guia_comercial,
            lic.factor_otros,
-
            -- version que replica calculo informatica (incluye ajuste en este punto, es raro)
            -- round(round(
            --     case when s.tipo_moneda_construccion = 'UF' then cal.valor_uf * s.monto_uf else cal.valor_pesos end
@@ -109,27 +104,20 @@ begin
              * coalesce(cam.factor_actualizacion, 1)    -- ajuste hacia adelante
              / coalesce(camd.factor_actualizacion, 1))  -- ajuste hacia atras
            as valor_unitario
-
       from av30_proceso.proceso s
       join av30_simulacion.linea lin
             on lin.id_proceso = s.id
            and lin.tipo_construccion = 1
-      join av30_catastro.linea lic
-            on lic.id_catastro = s.id_catastro
-           and lic.rol = lin.rol
-           and lic.tipo = lin.tipo
-           and lic.num_linea = lin.num_linea
       join av30_catastro.predio pre
             on pre.id_catastro = s.id_catastro
            and pre.rol = lin.rol
            and pre.tipo <> 'RP'
            and pre.cod_comuna = p_cod_comuna 
-      /*
-      join av30_param_construccion.calidad cal
-            on cal.id_proceso = s.id
-           and cal.cod_clase = lic.cod_clase
-           and cal.calidad = lic.calidad
-      */
+      join av30_catastro.linea lic
+            on lic.id_catastro = s.id_catastro
+           and lic.rol = lin.rol
+           and lic.tipo = lin.tipo
+           and lic.num_linea = lin.num_linea
       join av30_proceso.param_compuesto vco
             on vco.id = s.id_param_valor_construccion
       join av30_param_construccion.valor_construccion vcc
@@ -142,7 +130,6 @@ begin
            and fde.tipo = lin.tipo
            and fde.num_linea = lin.num_linea
            and fde.cod_factor = 'DEPRE'
-
       -- actualizacion valor UF a moneda EAC
       join av30_proceso.param_proceso pp
             on pp.id = s.id_param_proceso
@@ -159,7 +146,6 @@ begin
             on camd.moneda1 = e.moneda
            -- and camd.moneda2 = s.moneda_construccion
            and camd.moneda2 = vco.moneda_montos
-
      where s.id = p_id_proceso;
 
     insert into av30_simulacion.linea_avaluo(
@@ -168,27 +154,22 @@ begin
            tipo,
            num_linea,
            superficie,
-
            -- avaluo
            valor_unitario,
            -- avaluo_calc,
            factor_actualizacion, -- ojo, el valor unitario ya incluye esta actualizacion
            avaluo)
-
     select s.id,
            lin.rol,
            lin.tipo,
            lin.num_linea,
            lic.superficie,
-
            -- valor unitario
            -- lco.valor_unitario * coalesce(s.factor_construccion, 1),
            lco.valor_unitario * coalesce(pp.factor_construccion, 1),
-
            -- IPC
            coalesce(cam.factor_actualizacion, 1)     -- ajuste hacia adelante
            / coalesce(camd.factor_actualizacion, 1), -- ajuste hacia atras
-
            -- avaluo
            -- round(lco.valor_unitario * coalesce(s.factor_construccion, 1))
            round(lco.valor_unitario * coalesce(pp.factor_construccion, 1))
@@ -199,7 +180,6 @@ begin
                * coalesce(lco.factor_depreciacion, 1)
                * coalesce(lco.factor_guia_comercial, 1)
                * coalesce(lco.factor_otros, 1)
-
       from av30_proceso.proceso s
       join av30_proceso.param_proceso pp
             on pp.id = s.id_param_proceso
@@ -208,20 +188,19 @@ begin
       join av30_simulacion.linea lin
             on lin.id_proceso = s.id
            and lin.tipo_construccion = 1
+      join av30_catastro.predio pre
+            on pre.id_catastro = s.id_catastro
+           and pre.rol = lin.rol
+           and pre.cod_comuna = p_cod_comuna 
       join av30_catastro.linea lic
             on lic.id_catastro = s.id_catastro
            and lic.rol = lin.rol
            and lic.tipo = lin.tipo
            and lic.num_linea = lin.num_linea
-      join av30_catastro.predio pre
-            on pre.id_catastro = s.id_catastro
-           and pre.rol = lin.rol
-           and pre.cod_comuna = p_cod_comuna 
       join av30_simulacion.linea_construccion lco
             on lco.id_proceso = s.id
            and lco.rol = lin.rol
            and lco.num_linea = lin.num_linea
-
       -- actualizacion valor UF a moneda EAC
       join av30_proceso.eac e
             on e.eac = case when pp.es_simulacion0 = 0
@@ -236,7 +215,6 @@ begin
             on camd.moneda1 = e.moneda
            -- and camd.moneda2 = s.moneda_construccion
            and camd.moneda2 = vco.moneda_montos
-
      where s.id = p_id_proceso;
 
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_avaluo_construccion');

@@ -216,11 +216,11 @@ def get_param_simulacion(cursor, eac):
     d['ano_proceso']                     = int(param[3])
     d['moneda_simulacion']               = int(param[4])
     d['exencion_plenos_derechos']        = int(param[5])
-    d['moneda_exencion_plenos_derechos'] = int(param[6])
+    d['moneda_exencion_plenos_derechos'] = int(param[6]) if param[6] else None
     d['cuota_base_minima']               = int(param[7])
-    d['moneda_cuota_base_minima']        = int(param[8])
+    d['moneda_cuota_base_minima']        = int(param[8]) if param[8] else None
     d['cuota_vigente_minima']            = int(param[9])
-    d['moneda_cuota_vigente_minima']     = int(param[10])
+    d['moneda_cuota_vigente_minima']     = int(param[10]) if param[10] else None
     d['tasa']                            = tasa[0]
 
     return d

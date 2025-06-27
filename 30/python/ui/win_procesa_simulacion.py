@@ -147,7 +147,7 @@ class Simulacion(tk.Frame):
             # t = threading.Thread(target=_print_output, args=(id_tarea, ), daemon=True)
             # t.start()
 
-            args = cursor.callproc('avaluo30.simula',  # procedimiento
+            args = cursor.callproc('avaluo30.simulacion',  # procedimiento
                                     [p_nombre_param,
                                     tasa,
                                     descripcion,
