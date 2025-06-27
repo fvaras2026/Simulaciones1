@@ -253,3 +253,12 @@ update av30_catastro.linea
    set fondo_ext = null
  where tipo_terreno = 1
    and fondo_ext = 0;
+
+-- 27/jun/2025
+
+alter table av30_proceso.param_proceso add ano_depreciacion decimal(4,0);
+
+insert into av30_param_proceso(..., ano_depreciacion, ...)
+select ..., 2026, ...
+  from av30_proceso.param_proceso
+ where id = ...;

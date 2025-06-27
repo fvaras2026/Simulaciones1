@@ -47,8 +47,8 @@ begin
            pp.calcula_factor_frente_fondo,
            case when pp.monto_exencion is null then 1 else 0 end,
            case when coalesce(s.tasa, 0) > 0 then 1 else 0 end,
-           case when pp.es_simulacion0 = 0
-                then pp.ano_proceso
+           case when pp.ano_depreciacion is not null then pp.ano_depreciacion
+                when pp.es_simulacion0 = 0 then pp.ano_proceso
                 else eb.ano
            end
       into l_procesa_suelo,
