@@ -28,10 +28,11 @@ select s.id as id_simulacion,
        s.simulacion,
        eac.eac_negocio,
        s.descripcion as nombre_simulacion,
-       ta.avaluo1,
-       ta.tasa1,
-       coalesce(ta.avaluo2, '') as avaluo2,
-       coalesce(ta.tasa2, '') as tasa2,
+       coalesce(th1.avaluo_desde, '') monto_exencion_habitacional,
+       coalesce(th1.tasa, '') tasa_tramo1,
+       coalesce(th2.avaluo_desde, '') monto_cambio_tasa,
+       coalesce(th2.tasa, '') tasa_tramo2,
+       -- coalesce(tnh.tasa, '') tasa_no_habitacional,
        pp.factor_terreno as ajuste_terreno,
        pp.factor_construccion as ajuste_construccion,
        -- TODO: revisar actualizacion beneficio casa patronal!
@@ -52,10 +53,19 @@ select s.id as id_simulacion,
         on eac.eac = s.eac
   join av30_proceso.param_proceso pp
         on pp.id = s.id_param_proceso
-  join av30_param_giro.tasas ta
-        on ta.id_proceso = s.id 
-       and ta.cod_comuna = '01101' -- comuna cualquiera, no exenta
-       and ta.cod_destino = 'P'    -- destino cualquiera
+  left join av30_param_giro.tasas th1
+        on th1.id_param = s.id_param_tasa
+       and th1.cod_destino = 'H'
+       and th1.tasa > 0
+       and th1.avaluo_hasta is not null
+  left join av30_param_giro.tasas th2
+        on th2.id_param = s.id_param_tasa
+       and th2.cod_destino = 'H'
+       and th2.tasa > 0
+       and th2.avaluo_hasta is null
+  left join av30_param_giro.tasas tnh
+        on tnh.id_param = s.id_param_tasa
+       and tnh.cod_destino = '*'
   left join av30_general.cambio_moneda ipc_eac_sim
         on ipc_eac_sim.moneda1 = eac.moneda
        and ipc_eac_sim.moneda2 = pp.moneda_simulacion

@@ -262,3 +262,53 @@ insert into av30_param_proceso(..., ano_depreciacion, ...)
 select ..., 2026, ...
   from av30_proceso.param_proceso
  where id = ...;
+
+-- 30/06
+
+load data infile 'E:/Reavaluo_SNE_2023/REAV_2026/param/04/nuevos_valores_construcciones_al_2022_1.csv'
+into table av30_param_construccion.valor_construccion
+character set latin1
+fields terminated by '|' optionally enclosed by '"'
+lines terminated by '\n'
+ignore 1 rows
+(
+    cod_clase,
+    calidad,
+    valor
+)
+set id_param = 400;
+
+insert into av30_proceso.param_compuesto(
+    nombre,
+    fecha_creacion,
+    eac,
+    descripcion,
+    activo
+) values (
+    'factor_construccion',
+    now(),
+    '19',
+    'factor 0.6 para todos',
+    1
+);
+
+insert into av30_param_construccion.factor_construccion(
+       id_param,
+       cod_grupo_comunas,
+       factor
+) values (
+       401,
+       '01',
+       0.6
+);
+
+-- todas las comunas en grupo 01
+insert into av30_param_construccion.factor_construccion_grupo_comunas(
+       id_param,
+       cod_comuna,
+       cod_grupo_comunas
+)
+select 401,
+       codigo,
+       '01'
+  from av30_general.comuna;

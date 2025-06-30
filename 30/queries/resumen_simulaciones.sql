@@ -10,7 +10,6 @@ select s.simulacion,
        sum(p.avaluo_construccion),
        sum(p.avaluo),
        sum(p.avaluo_exento_dw),
-       0,
        sum(a.avaluo_terreno),
        sum(a.avaluo_construccion),
        sum(a.avaluo_bienes_comunes),
@@ -38,6 +37,8 @@ select s.simulacion,
   left join av30_simulacion.predio_avaluo_exento ae
         on ae.id_proceso = s.id_avaluo 
        and ae.rol = p.rol
- where s.id >= 611
+ where s.id >= 600
+   and s.eac = '19'
+   and s.simulacion >= 0
  group by 1, 2, 3, 4, 5, 6, 7
  order by s.id;
