@@ -165,9 +165,11 @@ class Simulacion(tk.Frame):
 
         self.presenta_totales(cursor, id_simulacion)
 
-        export_sim.exporta_sim(cursor, self.totales.simulacion)
+        # TODO: reponer exportacion
 
-        self.presenta_exportacion(cursor)
+        # export_sim.exporta_sim(cursor, self.totales.simulacion)
+
+        # self.presenta_exportacion(cursor)
 
     def presenta_totales(self, cursor, id_simulacion):        
         win_main.tkprintln('Obteniendo resumen simulación...')
