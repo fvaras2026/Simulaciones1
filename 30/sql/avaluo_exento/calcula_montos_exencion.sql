@@ -67,12 +67,11 @@ begin
     call inicia_tarea(p_id_proceso, '0', 'calcula_montos_exencion, update proceso[monto_exencion,ipc,avaluo_vigente,avaluo_simulado]');
 
     update av30_proceso.proceso s
-      join av30_param_giro.tramo_tasa t
+      left join av30_param_giro.tasas t 
             on t.id_param = s.id_param_tasa
-           and t.cod_comuna is null
-           and t.cod_destino is null
-           and t.tasa_ref = 0
-       set s.monto_exencion_base = t.avaluo_hasta,
+           and t.cod_destino = '*'
+           and t.tasa = 0
+       set s.monto_exencion_base = coalesce(t.avaluo_hasta, 0),
            s.ipc_eac_base = l_ipc,
            s.avaluo_vigente = l_avaluo_vigente,
            s.avaluo_simulado = l_avaluo_simulado
