@@ -56,13 +56,18 @@ select s.id,
        coalesce(
        sum(round(coalesce(ipc_sim.factor_actualizacion, 1.0) *
            spa.avaluo_bienes_comunes)), 0) avaluo_bienes_comunes_sim,
+       coalesce(
        sum(round(coalesce(ipc_sim.factor_actualizacion, 1.0) *
-           spa.avaluo)) avaluo_total_sim,
+           spa.avaluo)), 0) avaluo_total_sim,
+       coalesce(
        sum(round(coalesce(ipc_sim.factor_actualizacion, 1.0) *
-           spe.avaluo_exento)) avaluo_exento_sim,
-       sum(cb.cuota_comparacion) cuota_comparacion,
-       sum(cs1.neta) cuota_neta_1,
-       sum(case when cs1.concepto = '2' then 1 else 0 end) cnt_alza_gradual
+           spe.avaluo_exento)), 0) avaluo_exento_sim,
+       coalesce(
+       sum(cb.cuota_comparacion), 0) cuota_comparacion,
+       coalesce(
+       sum(cs1.neta), 0) cuota_neta_1,
+       coalesce(
+       sum(case when cs1.concepto = '2' then 1 else 0 end), 0) cnt_alza_gradual
   from av30_proceso.proceso s
   join av30_proceso.eac eac on eac.eac = s.eac
   join av30_proceso.param_proceso pp on pp.id = s.id_param_proceso 
