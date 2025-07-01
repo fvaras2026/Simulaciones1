@@ -210,16 +210,17 @@ def get_param_simulacion(cursor, eac):
     tasa = cursor.fetchone()
 
     d = {}
+    # TODO: mejorar programacion!
     d['nombre']                          = param[0]
     d['factor_terreno']                  = param[1]
     d['factor_construccion']             = param[2]
-    d['ano_proceso']                     = int(param[3])
-    d['moneda_simulacion']               = int(param[4])
-    d['exencion_plenos_derechos']        = int(param[5])
+    d['ano_proceso']                     = int(param[3]) if param[3] else None
+    d['moneda_simulacion']               = int(param[4]) if param[4] else None
+    d['exencion_plenos_derechos']        = int(param[5]) if param[5] else None
     d['moneda_exencion_plenos_derechos'] = int(param[6]) if param[6] else None
-    d['cuota_base_minima']               = int(param[7])
+    d['cuota_base_minima']               = int(param[7]) if param[7] else None
     d['moneda_cuota_base_minima']        = int(param[8]) if param[8] else None
-    d['cuota_vigente_minima']            = int(param[9])
+    d['cuota_vigente_minima']            = int(param[9]) if param[9] else None
     d['moneda_cuota_vigente_minima']     = int(param[10]) if param[10] else None
     d['tasa']                            = tasa[0]
 
