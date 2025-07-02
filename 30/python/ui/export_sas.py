@@ -1,6 +1,3 @@
-import pathlib
-import string
-
 import busy_cursor
 from exportador import Exportador
 import reav_config
@@ -124,8 +121,9 @@ def _procesa_sql(cursor, sql, simulaciones, archivo, log=win_main.tkprintln):
 
 if __name__ == '__main__':
     from bd.bd_connection import get_connection
+    reav_config.set_data()
     with get_connection() as connection:
         with connection.cursor() as cursor:
             # _procesa_sql(cursor, dao_export_sas.SQL_EXPORT_SAS_PREDIOS, [1], 'predios.csv', log=print)
             # _do_exporta_a_sas(cursor, [1, 2], log=print)
-            exporta_sas_predios(cursor, 9, log=print)
+            exporta_sas_lineas(cursor, [3, 4], log=print)

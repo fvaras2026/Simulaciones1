@@ -295,16 +295,10 @@ select s.id as id_simulacion,
        coalesce(ef.cod_exencion, ''),
        coalesce(ef.ano_exencion, ''),
        coalesce(ef.factor_exencion, ''),
-       coalesce(case when tc0.eac is not null then tc0.tasa1
-                     when td0.eac is not null then td0.tasa1
-                     else                          t0.tasa1
-                end, ''),
-       coalesce(case when tc0.eac is not null then tc0.tasa2
-                     when td0.eac is not null then td0.tasa2
-                     else                          t0.tasa2
-                end, ''),
-       coalesce(t.tasa1, ''),
-       coalesce(t.tasa2, ''),
+       case when p.cod_destino = 'H' then tvh1.tasa else tv1.tasa end as tasa_vigente_1,
+       case when p.cod_destino = 'H' then tvh2.tasa else tv2.tasa end as tasa_vigente_2,
+       case when p.cod_destino = 'H' then  th1.tasa else  t1.tasa end as tasa_1,
+       case when p.cod_destino = 'H' then  th2.tasa else  t2.tasa end as tasa_2,
        case when p.ano_vigencia_desde <= eac.ano then coalesce(p.avaluo_terreno, 0) else 0 end,
        case when p.ano_vigencia_desde <= eac.ano then coalesce(p.avaluo_construccion, 0) else 0 end,
        case when p.ano_vigencia_desde <= eac.ano then coalesce(p.avaluo, 0) else 0 end,
@@ -337,7 +331,7 @@ select s.id as id_simulacion,
        coalesce(case when coalesce(cs1.es_futuro, 0) = 0 then c01.total else 0 end, ''),
        coalesce(case when coalesce(cs1.es_futuro, 0) = 0 then cbs.cuota_comparacion else 0 end, ''),
        coalesce(case when coalesce(cs1.es_futuro, 0) = 0 then cbs.cuota_base else 0 end, ''),
-       coalesce(case when coalesce(cs1.es_futuro, 0) = 0 then cbs.cuota_sag_semestral else 0 end, ''),
+       coalesce(case when coalesce(cs1.es_futuro, 0) = 0 then cs.cuota_semestral else 0 end, ''),
        coalesce(cs1.neta, ''),
        coalesce(cs1.adicional, ''),
        coalesce(cs1.sobretasa, ''),
@@ -414,7 +408,7 @@ select s.id as id_simulacion,
         on pse.id_proceso = ps.id_proceso
        and pse.rol = p.rol
   left join av30_general.caso_excepcional cex
-        on cex.codigo = pe.cod_excepcion
+        on cex.codigo = '0'  -- TODO: reponer pe.cod_excepcion en lugar de 0
   left join av30_catastro.bien_comun bc1
         on bc1.id_catastro = s.id_catastro
        and bc1.rol_predio = p.rol
@@ -445,25 +439,52 @@ select s.id as id_simulacion,
        and bc2p.rol_predio = p.rol
        and bc2p.rol_bien_comun <> bc1.rol_bien_comun
        and bc2p.rol_bien_comun < bc2.rol_bien_comun
-  left join av30_proceso.tasas tc0
-        on tc0.eac = s.eac
-       and tc0.cod_comuna = p.cod_comuna
-       and tc0.cod_destino is null
-  left join av30_proceso.tasas td0
-        on td0.eac = s.eac
-       and td0.cod_comuna is null
-       and td0.cod_destino = p.cod_destino
-  left join av30_proceso.tasas t0
-        on t0.eac = s.eac
-       and t0.cod_comuna is null
-       and t0.cod_destino is null
-  left join av30_param_giro.tasas t
-        on t.id_proceso = s.id 
-       and t.cod_comuna = p.cod_comuna
-       and t.cod_destino = p.cod_destino
+  left join av30_proceso.tasas_eac tv1
+        on tv1.eac = p.eac_base
+       and tv1.cod_destino = '*'
+       and tv1.tasa > 0
+       and tv1.avaluo_hasta is not null
+  left join av30_proceso.tasas_eac tvh1
+        on tvh1.eac = p.eac_base
+       and tvh1.cod_destino = 'H'
+       and tvh1.tasa > 0
+       and tvh1.avaluo_hasta is not null
+  left join av30_proceso.tasas_eac tv2
+        on tv2.eac = p.eac_base
+       and tv2.cod_destino = '*'
+       and tv2.tasa > 0
+       and tv2.avaluo_hasta is null
+  left join av30_proceso.tasas_eac tvh2
+        on tvh2.eac = p.eac_base
+       and tvh2.cod_destino = 'H'
+       and tvh2.tasa > 0
+       and tvh2.avaluo_hasta is null
+  left join av30_param_giro.tasas t1
+        on t1.id_param = s.id_param_tasa
+       and t1.cod_destino = '*'
+       and t1.tasa > 0
+       and t1.avaluo_hasta is not null
+  left join av30_param_giro.tasas th1
+        on th1.id_param = s.id_param_tasa
+       and th1.cod_destino = 'H'
+       and th1.tasa > 0
+       and th1.avaluo_hasta is not null
+  left join av30_param_giro.tasas th2
+        on th2.id_param = s.id_param_tasa
+       and th2.cod_destino = 'H'
+       and th2.tasa > 0
+       and th2.avaluo_hasta is null
+  left join av30_param_giro.tasas t2
+        on t2.id_param = s.id_param_tasa
+       and t2.cod_destino = '*'
+       and t2.tasa > 0
+       and t2.avaluo_hasta is null
   left join av30_simulacion.cuota_base cbs
         on cbs.id_proceso = s.id
        and cbs.rol = p.rol
+  left join av30_simulacion.cuota_sag cs
+        on cs.id_proceso = s.id
+       and cs.rol = p.rol
   left join av30_simulacion.cuota_semestral cs1
         on cs1.id_proceso = s.id
        and cs1.rol = p.rol
@@ -679,7 +700,7 @@ select s.id as id_simulacion,
        pa.avaluo as avaluo_predio,
        coalesce(case when coalesce(cs1.es_futuro, 0) = 0 then c01.total else 0 end, '') cuota_anterior,
        coalesce(case when coalesce(cs1.es_futuro, 0) = 0 then cbs.cuota_comparacion else 0 end, '') cuota_comparacion,
-       coalesce(case when coalesce(cs1.es_futuro, 0) = 0 then cbs.cuota_sag_semestral else 0 end, '') cuota_sin_alza_gradual,
+       coalesce(case when coalesce(cs1.es_futuro, 0) = 0 then cs.cuota_semestral else 0 end, '') cuota_sin_alza_gradual,
        coalesce(cs1.total, '') cuota1,
        coalesce(ipc.factor_actualizacion, 1.0) as ipc_hasta_eac
   from av30_proceso.proceso s
@@ -718,6 +739,9 @@ select s.id as id_simulacion,
   left join av30_simulacion.cuota_base cbs
         on cbs.id_proceso = s.id
        and cbs.rol = p.rol
+  left join av30_simulacion.cuota_sag cs
+        on cs.id_proceso = s.id
+       and cs.rol = p.rol
   left join av30_simulacion.cuota_semestral cs1
         on cs1.id_proceso = s.id
        and cs1.rol = p.rol
@@ -805,7 +829,8 @@ select s.id as id_simulacion,
        cmn.nombre as comuna,
        dre.nombre as direccion_regional,
        pe.sector,
-       coalesce(pe.cod_ah, '') cod_ah,
+       -- coalesce(pe.cod_ah, '') cod_ah,
+       '' as cod_ah,
        coalesce(p.manzana, ''),
        coalesce(dep.nombre, '') destino,
        coalesce(p.cod_ubicacion, '') ubicacion,
@@ -842,7 +867,7 @@ select s.id as id_simulacion,
         on pe.id_catastro = s.id_catastro
        and pe.rol = p.rol
   left join av30_general.caso_excepcional cex 
-        on cex.codigo = pe.cod_excepcion
+        on cex.codigo = '0' -- pe.cod_excepcion
   left join av30_general.cambio_moneda ipc -- cambio moneda desde eac vigente a eac simulacion
         on ipc.moneda1 = eab.moneda
        and ipc.moneda2 = eac.moneda
@@ -863,7 +888,8 @@ select s.id as id_simulacion,
        cmn.nombre as comuna,
        dre.nombre as direccion_regional,
        pe.sector,
-       coalesce(pe.cod_ah, '') cod_ah,
+       -- coalesce(pe.cod_ah, '') cod_ah,
+       '' as cod_ah,
        coalesce(p.manzana, ''),
        coalesce(dep.nombre, '') destino,
        coalesce(p.cod_ubicacion, '') ubicacion,
@@ -900,7 +926,7 @@ select s.id as id_simulacion,
         on pe.id_catastro = s.id_catastro
        and pe.rol = p.rol
   left join av30_general.caso_excepcional cex 
-        on cex.codigo = pe.cod_excepcion
+        on cex.codigo = '0' -- pe.cod_excepcion
   left join av30_general.cambio_moneda ipc -- cambio moneda desde eac vigente a eac simulacion
         on ipc.moneda1 = eab.moneda
        and ipc.moneda2 = eac.moneda
@@ -921,7 +947,8 @@ select s.id as id_simulacion,
        cmn.nombre as comuna,
        dre.nombre as direccion_regional,
        pe.sector,
-       coalesce(pe.cod_ah, '') cod_ah,
+       -- coalesce(pe.cod_ah, '') cod_ah,
+       '' as cod_ah,
        coalesce(p.manzana, ''),
        coalesce(dep.nombre, '') destino,
        coalesce(p.cod_ubicacion, '') ubicacion,
@@ -961,7 +988,7 @@ select s.id as id_simulacion,
         on pe.id_catastro = s.id_catastro
        and pe.rol = p.rol
   left join av30_general.caso_excepcional cex 
-        on cex.codigo = pe.cod_excepcion
+        on cex.codigo = '0' -- pe.cod_excepcion
   left join av30_general.cambio_moneda ipc -- cambio moneda desde eac vigente a eac simulacion
         on ipc.moneda1 = eab.moneda
        and ipc.moneda2 = eac.moneda
@@ -982,7 +1009,8 @@ select s.id as id_simulacion,
        cmn.nombre as comuna,
        dre.nombre as direccion_regional,
        pe.sector,
-       coalesce(pe.cod_ah, '') cod_ah,
+       -- coalesce(pe.cod_ah, '') cod_ah,
+       '' as cod_ah,
        coalesce(p.manzana, ''),
        coalesce(dep.nombre, '') destino,
        coalesce(p.cod_ubicacion, '') ubicacion,
@@ -1021,7 +1049,7 @@ select s.id as id_simulacion,
         on pe.id_catastro = s.id_catastro
        and pe.rol = p.rol
   left join av30_general.caso_excepcional cex 
-        on cex.codigo = pe.cod_excepcion
+        on cex.codigo = '0' -- pe.cod_excepcion
   left join av30_general.cambio_moneda ipc -- cambio moneda desde eac vigente a eac simulacion
         on ipc.moneda1 = eab.moneda
        and ipc.moneda2 = eac.moneda
@@ -1042,7 +1070,8 @@ select s.id as id_simulacion,
        cmn.nombre as comuna,
        dre.nombre as direccion_regional,
        pe.sector,
-       coalesce(pse.cod_ah, '') cod_ah,
+       -- coalesce(pse.cod_ah, '') cod_ah,
+       '' as cod_ah,
        coalesce(p.manzana, ''),
        coalesce(d.nombre, '') destino,
        coalesce(ps.cod_ubicacion, '') ubicacion,
@@ -1094,7 +1123,7 @@ select s.id as id_simulacion,
         on pse.id_proceso = ps.id_proceso
        and pse.rol = p.rol
   left join av30_general.caso_excepcional cex
-        on cex.codigo = pe.cod_excepcion
+        on cex.codigo = '0' -- pe.cod_excepcion
   left join av30_general.cambio_moneda ipc -- cambio moneda desde eac base a eac
         on ipc.moneda1 = eab.moneda
        and ipc.moneda2 = eac.moneda
@@ -1114,7 +1143,8 @@ select s.id as id_simulacion,
        cmn.nombre as comuna,
        dre.nombre as direccion_regional,
        pe.sector,
-       coalesce(pse.cod_ah, '') cod_ah,
+       -- coalesce(pse.cod_ah, '') cod_ah,
+       '' as cod_ah,
        coalesce(p.manzana, ''),
        coalesce(d.nombre, '') destino,
        coalesce(ps.cod_ubicacion, '') ubicacion,
@@ -1166,7 +1196,7 @@ select s.id as id_simulacion,
         on pse.id_proceso = ps.id_proceso
        and pse.rol = p.rol
   left join av30_general.caso_excepcional cex
-        on cex.codigo = pe.cod_excepcion
+        on cex.codigo = '0' -- pe.cod_excepcion
   left join av30_general.cambio_moneda ipc -- cambio moneda desde eac base a eac
         on ipc.moneda1 = eab.moneda
        and ipc.moneda2 = eac.moneda
@@ -1186,7 +1216,8 @@ select s.id as id_simulacion,
        cmn.nombre as comuna,
        dre.nombre as direccion_regional,
        pe.sector,
-       coalesce(pse.cod_ah, '') cod_ah,
+       -- coalesce(pse.cod_ah, '') cod_ah,
+       '' as cod_ah,
        coalesce(p.manzana, ''),
        coalesce(d.nombre, '') destino,
        coalesce(ps.cod_ubicacion, '') ubicacion,
@@ -1238,7 +1269,7 @@ select s.id as id_simulacion,
         on pse.id_proceso = ps.id_proceso
        and pse.rol = p.rol
   left join av30_general.caso_excepcional cex
-        on cex.codigo = pe.cod_excepcion
+        on cex.codigo = '0' -- pe.cod_excepcion
   left join av30_general.cambio_moneda ipc -- cambio moneda desde eac base a eac
         on ipc.moneda1 = eab.moneda
        and ipc.moneda2 = eac.moneda
@@ -1258,7 +1289,8 @@ select s.id as id_simulacion,
        cmn.nombre as comuna,
        dre.nombre as direccion_regional,
        pe.sector,
-       coalesce(pse.cod_ah, '') cod_ah,
+       -- coalesce(pse.cod_ah, '') cod_ah,
+       '' as cod_ah,
        coalesce(p.manzana, ''),
        coalesce(d.nombre, '') destino,
        coalesce(ps.cod_ubicacion, '') ubicacion,
@@ -1310,7 +1342,7 @@ select s.id as id_simulacion,
         on pse.id_proceso = ps.id_proceso
        and pse.rol = p.rol
   left join av30_general.caso_excepcional cex
-        on cex.codigo = pe.cod_excepcion
+        on cex.codigo = '0' -- pe.cod_excepcion
   left join av30_general.cambio_moneda ipc -- cambio moneda desde eac base a eac
         on ipc.moneda1 = eab.moneda
        and ipc.moneda2 = eac.moneda
@@ -1367,7 +1399,8 @@ select s.id as id_simulacion,
        cmn.nombre as comuna,
        dre.nombre as direccion_regional,
        pe.sector,
-       coalesce(pe.cod_ah, '') cod_ah,
+       -- coalesce(pe.cod_ah, '') cod_ah,
+       '' as cod_ah,
        coalesce(p.manzana, ''),
        coalesce(dep.nombre, '') destino,
        coalesce(p.cod_ubicacion, '') ubicacion,
@@ -1404,7 +1437,7 @@ select s.id as id_simulacion,
         on pe.id_catastro = s.id_catastro
        and pe.rol = p.rol
   left join av30_general.caso_excepcional cex 
-        on cex.codigo = pe.cod_excepcion
+        on cex.codigo = '0' -- pe.cod_excepcion
   left join av30_general.cambio_moneda ipc -- cambio moneda desde eac vigente a eac simulacion
         on ipc.moneda1 = eab.moneda
        and ipc.moneda2 = eac.moneda
@@ -1427,7 +1460,8 @@ select s.id as id_simulacion,
        cmn.nombre as comuna,
        dre.nombre as direccion_regional,
        pe.sector,
-       coalesce(pe.cod_ah, '') cod_ah,
+       -- coalesce(pe.cod_ah, '') cod_ah,
+       '' as cod_ah,
        coalesce(p.manzana, ''),
        coalesce(dep.nombre, '') destino,
        coalesce(p.cod_ubicacion, '') ubicacion,
@@ -1464,7 +1498,7 @@ select s.id as id_simulacion,
         on pe.id_catastro = s.id_catastro
        and pe.rol = p.rol
   left join av30_general.caso_excepcional cex 
-        on cex.codigo = pe.cod_excepcion
+        on cex.codigo = '0' -- pe.cod_excepcion
   left join av30_general.cambio_moneda ipc -- cambio moneda desde eac vigente a eac simulacion
         on ipc.moneda1 = eab.moneda
        and ipc.moneda2 = eac.moneda
@@ -1487,7 +1521,8 @@ select s.id as id_simulacion,
        cmn.nombre as comuna,
        dre.nombre as direccion_regional,
        pe.sector,
-       coalesce(pse.cod_ah, '') cod_ah,
+       -- coalesce(pse.cod_ah, '') cod_ah,
+       '' as cod_ah,
        coalesce(p.manzana, ''),
        coalesce(d.nombre, '') destino,
        coalesce(ps.cod_ubicacion, '') ubicacion,
@@ -1538,7 +1573,7 @@ select s.id as id_simulacion,
         on pse.id_proceso = ps.id_proceso
        and pse.rol = p.rol
   left join av30_general.caso_excepcional cex
-        on cex.codigo = pe.cod_excepcion
+        on cex.codigo = '0' -- pe.cod_excepcion
   left join av30_general.cambio_moneda ipc -- cambio moneda desde eac base a eac
         on ipc.moneda1 = eab.moneda
        and ipc.moneda2 = eac.moneda
@@ -1560,7 +1595,8 @@ select s.id as id_simulacion,
        cmn.nombre as comuna,
        dre.nombre as direccion_regional,
        pe.sector,
-       coalesce(pse.cod_ah, '') cod_ah,
+       -- coalesce(pse.cod_ah, '') cod_ah,
+       '' as cod_ah,
        coalesce(p.manzana, ''),
        coalesce(d.nombre, '') destino,
        coalesce(ps.cod_ubicacion, '') ubicacion,
@@ -1611,7 +1647,7 @@ select s.id as id_simulacion,
         on pse.id_proceso = ps.id_proceso
        and pse.rol = p.rol
   left join av30_general.caso_excepcional cex
-        on cex.codigo = pe.cod_excepcion
+        on cex.codigo = '0' -- pe.cod_excepcion
   left join av30_general.cambio_moneda ipc -- cambio moneda desde eac base a eac
         on ipc.moneda1 = eab.moneda
        and ipc.moneda2 = eac.moneda
