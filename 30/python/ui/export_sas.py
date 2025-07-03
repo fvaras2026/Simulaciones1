@@ -134,11 +134,11 @@ if __name__ == '__main__':
 
     parser = argparse.ArgumentParser()
     parser.add_argument('simulacion', type=int, nargs='+')
-    parser.add_argument('-s', '--simulaciones', action='store_true')
-    parser.add_argument('-p', '--predios', action='store_true')
-    parser.add_argument('-l', '--lineas', action='store_true')
-    parser.add_argument('-P', '--predios_vig_sim', action='store_true')
-    parser.add_argument('-L', '--lineas_vig_sim', action='store_true')
+    parser.add_argument('-s', '--simulaciones',    action='store_true', help='simulaciones.csv')
+    parser.add_argument('-p', '--predios',         action='store_true', help='predios.csv')
+    parser.add_argument('-l', '--lineas',          action='store_true', help='lineas.csv')
+    parser.add_argument('-P', '--predios_vig_sim', action='store_true', help='predios_vig_sim.csv')
+    parser.add_argument('-L', '--lineas_vig_sim',  action='store_true', help='lineas_vig_sim.csv')
     args = parser.parse_args()
     if (not (args.simulaciones or 
              args.predios or 
