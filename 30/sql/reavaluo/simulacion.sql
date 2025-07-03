@@ -189,6 +189,7 @@ begin
            id_param_factor_comercial,
            id_param_factor_construccion,
            id_param_factor_depreciacion,
+           id_param_factor_pisos,
            id_param_valor_construccion,
            -- param predio
            id_param_damnificado,
@@ -234,6 +235,7 @@ begin
            coalesce(fco.id_ref, fco.id), -- factor comercial
            coalesce(fcc.id_ref, fcc.id), -- factor construccion
            coalesce(fdp.id_ref, fdp.id), -- factor depreciacion
+           coalesce(fpi.id_ref, fpi.id), -- factor pisos
            coalesce(vco.id_ref, vco.id), -- valores construccion
            -- param predio
            coalesce(dam.id_ref, dam.id),
@@ -316,6 +318,10 @@ begin
             on fdp.nombre = 'factor_depreciacion' 
            and fdp.eac = pp.eac 
            and fdp.activo = 1
+      left join av30_proceso.param_compuesto fpi
+            on fpi.nombre = 'factor_pisos' 
+           and fpi.eac = pp.eac 
+           and fpi.activo = 1
       join av30_proceso.param_compuesto vco
             on vco.nombre = 'valor_construccion' 
            and vco.eac = pp.eac 

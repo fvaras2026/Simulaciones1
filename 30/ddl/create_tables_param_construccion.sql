@@ -72,6 +72,18 @@ create table av30_param_construccion.factor_depreciacion (
     primary key (id_param, cod_clase)
 );
 
+-- estructura de factores de pisos
+create table av30_param_construccion.factor_pisos (
+    id_param mediumint not null,
+    cod_clase varchar(5) not null,
+    calidad decimal(2,0) not null,
+    piso_desde decimal(3,0) not null,
+    piso_hasta decimal(3,0),
+    factor decimal(5,2) not null,
+    foreign key fk_fpis_prmc(id_param) references av30_proceso.param_compuesto(id),
+    primary key (id_param, cod_clase, calidad, piso_desde)
+);
+
 -- estructura de valores de construccion asociados a clase y calidad: valores por clase y calidad
 create table av30_param_construccion.valor_construccion (
     id_param mediumint not null,

@@ -73,6 +73,7 @@ begin
            factor_depreciacion,
            factor_guia_comercial,
            factor_otros,
+           factor_pisos,
            -- avaluo
            valor_unitario)
     select s.id,
@@ -84,6 +85,7 @@ begin
            fde.factor as factor_depreciacion,
            lin.factor_guia_comercial,
            lic.factor_otros,
+           fpi.factor as factor_pisos,
            -- version que replica calculo informatica (incluye ajuste en este punto, es raro)
            -- round(round(
            --     case when s.tipo_moneda_construccion = 'UF' then cal.valor_uf * s.monto_uf else cal.valor_pesos end
@@ -130,6 +132,12 @@ begin
            and fde.tipo = lin.tipo
            and fde.num_linea = lin.num_linea
            and fde.cod_factor = 'DEPRE'
+      left join av30_simulacion.linea_factor fpi
+            on fpi.id_proceso = s.id
+           and fpi.rol = lin.rol
+           and fpi.tipo = lin.tipo
+           and fpi.num_linea = lin.num_linea
+           and fpi.cod_factor = 'PISOS'
       -- actualizacion valor UF a moneda EAC
       join av30_proceso.param_proceso pp
             on pp.id = s.id_param_proceso
@@ -180,6 +188,7 @@ begin
                * coalesce(lco.factor_depreciacion, 1)
                * coalesce(lco.factor_guia_comercial, 1)
                * coalesce(lco.factor_otros, 1)
+               * coalesce(lco.factor_pisos, 1)
       from av30_proceso.proceso s
       join av30_proceso.param_proceso pp
             on pp.id = s.id_param_proceso

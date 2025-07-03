@@ -1,0 +1,125 @@
+delimiter ;
+drop procedure if exists avaluo30.calcula_factor_pisos_pais;
+drop procedure if exists avaluo30.calcula_factor_pisos;
+drop function if exists avaluo30.factor_pisos;
+
+delimiter //
+
+create 
+-- definer = jnavarro 
+procedure calcula_factor_pisos_pais(
+    p_id_proceso int
+) modifies sql data
+begin
+    declare l_cod_comuna varchar(5);
+    declare l_done int default false;
+    declare l_cur_comuna cursor for
+     select codigo
+       from av30_general.comuna
+      order by 1;
+    declare continue handler for not found set l_done = true;
+
+    open l_cur_comuna;
+    read_loop: 
+    loop
+        fetch l_cur_comuna into l_cod_comuna;
+        if l_done then
+            leave read_loop;
+        end if;
+
+        call calcula_factor_pisos(p_id_proceso, l_cod_comuna);
+        commit;
+    end loop;
+    
+    close l_cur_comuna;
+end;
+//
+
+-- no se esta usando, el factor altura se esta cargando al crear las lineas, en reav_ins_lineas
+create 
+-- definer = jnavarro 
+procedure calcula_factor_pisos(
+    p_id_proceso int,
+    p_cod_comuna varchar(5)
+) modifies sql data
+proc_label:
+begin
+    if tarea_cerrada(p_id_proceso, p_cod_comuna, 'calcula_factor_pisos') then
+        leave proc_label;
+    end if;
+
+    call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_factor_pisos');
+
+    insert into av30_simulacion.linea_factor (
+           id_proceso,
+           rol,
+           tipo,
+           num_linea,
+           cod_factor,
+           factor_calc)
+    select s.id,
+           lin.rol,
+           lin.tipo,
+           lin.num_linea,
+           'PISOS',
+           round(fpi.factor, 2)
+      from av30_proceso.proceso s
+      join av30_simulacion.linea lin
+            on lin.id_proceso = s.id
+           and lin.tipo_construccion = 1
+      join av30_catastro.linea lic
+            on lic.id_catastro = s.id_catastro
+           and lic.rol = lin.rol
+           and lic.tipo = lin.tipo
+           and lic.num_linea = lin.num_linea
+      join av30_catastro.predio pre
+            on pre.id_catastro = s.id_catastro
+           and pre.rol = lin.rol
+           and pre.cod_comuna = p_cod_comuna 
+      join av30_param_construccion.factor_pisos fpi -- factor de altura configurado a nivel de area homogenea
+            -- on fal_aho.id_proceso = s.id
+            on fpi.id_param = s.id_param_factor_pisos
+           and fpi.cod_clase = lic.cod_clase
+           and fpi.calidad = lic.calidad
+           and fpi.piso_desde <= coalesce(pre.piso_maximo, 0) 
+           and (fpi.piso_hasta is null or coalesce(pre.piso_maximo, 0) <= fpi.piso_hasta)
+     where s.id = p_id_proceso;
+
+    call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_factor_pisos');
+end;
+//
+
+create 
+-- definer = jnavarro 
+function factor_pisos(
+    p_id_proceso int,
+    p_rol varchar(15),
+    p_linea int
+) returns decimal(5,2) deterministic
+begin
+    declare l_factor decimal(5,2);
+
+    select fpi.factor
+      into l_factor
+      from av30_proceso.proceso s
+      join av30_catastro.predio p
+            on p.id_catastro = s.id_catastro
+           and p.rol = p_rol 
+      join av30_catastro.linea l
+            on l.id_catastro = s.id_catastro
+           and l.rol = p_rol
+           and l.tipo_construccion = 1
+           and l.num_linea = p_linea
+      join av30_param_terreno.factor_pisos fpi -- factor de altura configurado a nivel de area homogenea
+            on fpi.id_proceso = s.id
+           and fpi.cod_clase = l.cod_clase
+           and fpi.calidad = l.calidad
+           and fpi.piso_desde <= coalesce(p.piso_maximo, 0)
+           and (fpi.piso_hasta is null or coalesce(p.piso_maximo, 0) <= fpi.piso_hasta)
+     where s.id = p_id_proceso;
+
+    return l_factor;
+end;
+//
+
+delimiter ;

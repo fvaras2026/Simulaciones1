@@ -312,3 +312,20 @@ select 401,
        codigo,
        '01'
   from av30_general.comuna;
+
+-- 03/07/2025:
+
+create table av30_param_construccion.factor_pisos (
+    id_param mediumint not null,
+    cod_clase varchar(5) not null,
+    calidad decimal(2,0) not null,
+    piso_desde decimal(3,0) not null,
+    piso_hasta decimal(3,0),
+    factor decimal(5,2) not null,
+    foreign key fk_fpis_prmc(id_param) references av30_proceso.param_compuesto(id),
+    primary key (id_param, cod_clase, calidad, piso_desde)
+);
+
+alter table av30_proceso.proceso add id_param_factor_pisos mediumint;
+
+alter table av30_simulacion.linea_construccion add factor_pisos decimal(6,2);
