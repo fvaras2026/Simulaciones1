@@ -56,11 +56,34 @@ begin
     --                    * FACTOR_OTROS
     --   SIM_LINEA.AVALUO es una columna calculada
 
+    declare l_inflacion decimal(10,6);
+    declare l_deflacion decimal(10,6);
+
     if tarea_cerrada(p_id_proceso, p_cod_comuna, 'calcula_avaluo_construccion') then
         leave proc_label;
     end if;
 
     call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_avaluo_construccion');
+
+    select coalesce(infl.factor_actualizacion, 1),
+           coalesce(defl.factor_actualizacion, 1)
+      into l_inflacion,
+           l_deflacion
+      from av30_proceso.proceso s
+      join av30_proceso.param_proceso pp
+            on pp.id = s.id_param_proceso
+      join av30_proceso.eac e
+            on e.eac = s.eac
+      left join av30_proceso.eac eb
+            on eb.eac = s.eac_base
+           and pp.es_simulacion0 = 1
+      left join av30_general.cambio_moneda infl -- inflacion
+            on infl.moneda1 = vco.moneda_montos
+           and infl.moneda2 = coalesce(eb.moneda, e.moneda)
+      left join av30_general.cambio_moneda defl -- deflacion
+            on defl.moneda1 = coalesce(eb.moneda, e.moneda)
+           and defl.moneda2 = vco.moneda_montos
+     where s.id = p_id_proceso;
 
     insert into av30_simulacion.linea_construccion(
            id_proceso,
@@ -103,8 +126,10 @@ begin
            */
            round(
                vcc.valor -- TODO: reincorporar soporte de UF, si se justifica hacia adelante
-             * coalesce(cam.factor_actualizacion, 1)    -- ajuste hacia adelante
-             / coalesce(camd.factor_actualizacion, 1))  -- ajuste hacia atras
+             -- * coalesce(cam.factor_actualizacion, 1)    -- ajuste hacia adelante
+             * l_inflacion
+             -- / coalesce(camd.factor_actualizacion, 1))  -- ajuste hacia atras
+             / l_deflacion)
            as valor_unitario
       from av30_proceso.proceso s
       join av30_simulacion.linea lin
@@ -138,6 +163,7 @@ begin
            and fpi.tipo = lin.tipo
            and fpi.num_linea = lin.num_linea
            and fpi.cod_factor = 'PISOS'
+      /*
       -- actualizacion valor UF a moneda EAC
       join av30_proceso.param_proceso pp
             on pp.id = s.id_param_proceso
@@ -154,6 +180,7 @@ begin
             on camd.moneda1 = e.moneda
            -- and camd.moneda2 = s.moneda_construccion
            and camd.moneda2 = vco.moneda_montos
+      */
      where s.id = p_id_proceso;
 
     insert into av30_simulacion.linea_avaluo(
@@ -176,8 +203,9 @@ begin
            -- lco.valor_unitario * coalesce(s.factor_construccion, 1),
            lco.valor_unitario * coalesce(pp.factor_construccion, 1),
            -- IPC
-           coalesce(cam.factor_actualizacion, 1)     -- ajuste hacia adelante
-           / coalesce(camd.factor_actualizacion, 1), -- ajuste hacia atras
+           -- coalesce(cam.factor_actualizacion, 1)     -- ajuste hacia adelante
+           -- / coalesce(camd.factor_actualizacion, 1), -- ajuste hacia atras
+           l_inflacion / l_deflacion,
            -- avaluo
            -- round(lco.valor_unitario * coalesce(s.factor_construccion, 1))
            round(lco.valor_unitario * coalesce(pp.factor_construccion, 1))
@@ -210,6 +238,7 @@ begin
             on lco.id_proceso = s.id
            and lco.rol = lin.rol
            and lco.num_linea = lin.num_linea
+      /*
       -- actualizacion valor UF a moneda EAC
       join av30_proceso.eac e
             on e.eac = case when pp.es_simulacion0 = 0
@@ -224,6 +253,7 @@ begin
             on camd.moneda1 = e.moneda
            -- and camd.moneda2 = s.moneda_construccion
            and camd.moneda2 = vco.moneda_montos
+      */
      where s.id = p_id_proceso;
 
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_avaluo_construccion');
