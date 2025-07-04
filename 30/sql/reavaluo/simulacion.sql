@@ -166,6 +166,128 @@ procedure avaluo30.sim_crea_proceso(
     out p_id_proceso int
 ) modifies sql data
 begin
+    declare l_count_procesos int;
+
+    select count(*)
+      into l_count_procesos
+      from av30_proceso.param_proceso pp 
+      left join av30_proceso.param_compuesto fag
+            on fag.nombre = 'factor_avaluo_global' 
+           and fag.eac = pp.eac 
+           and fag.activo = 1
+      -- param suelo
+      left join av30_proceso.param_compuesto fdc
+            on fdc.nombre = 'factor_distancia_camino' 
+           and fdc.eac = pp.eac 
+           and fdc.activo = 1
+      left join av30_proceso.param_compuesto vsu
+            on vsu.nombre = 'valor_suelo' 
+           and vsu.eac = pp.eac 
+           and vsu.activo = 1
+      -- param terreno
+      left join av30_proceso.param_compuesto aho
+            on aho.nombre = 'area_homogenea' 
+           and aho.eac = pp.eac 
+           and aho.activo = 1
+      left join av30_proceso.param_compuesto dtp
+            on dtp.nombre = 'datos_terreno_predio' 
+           and dtp.eac = pp.eac 
+           and dtp.activo = 1
+      left join av30_proceso.param_compuesto dtl
+            on dtl.nombre = 'datos_terreno_linea' 
+           and dtl.eac = pp.eac 
+           and dtl.activo = 1
+      left join av30_proceso.param_compuesto fal
+            on fal.nombre = 'factor_altura' 
+           and fal.eac = pp.eac 
+           and fal.activo = 1
+      left join av30_proceso.param_compuesto fff
+            on fff.nombre = 'factor_frente_fondo' 
+           and fff.eac = pp.eac 
+           and fff.activo = 1
+      left join av30_proceso.param_compuesto fsu
+            on fsu.nombre = 'factor_superficie' 
+           and fsu.eac = pp.eac 
+           and fsu.activo = 1
+      left join av30_proceso.param_compuesto frn
+            on frn.nombre = 'frente' 
+           and frn.eac = pp.eac 
+           and frn.activo = 1
+      left join av30_proceso.param_compuesto vte
+            on vte.nombre = 'valor_terreno' 
+           and vte.eac = pp.eac 
+           and vte.activo = 1
+      -- param construccion
+      left join av30_proceso.param_compuesto fco
+            on fco.nombre = 'factor_comercial' 
+           and fco.eac = pp.eac 
+           and fco.activo = 1
+      left join av30_proceso.param_compuesto fcc
+            on fcc.nombre = 'factor_construccion' 
+           and fcc.eac = pp.eac 
+           and fcc.activo = 1
+      left join av30_proceso.param_compuesto fdp
+            on fdp.nombre = 'factor_depreciacion' 
+           and fdp.eac = pp.eac 
+           and fdp.activo = 1
+      left join av30_proceso.param_compuesto fpi
+            on fpi.nombre = 'factor_pisos' 
+           and fpi.eac = pp.eac 
+           and fpi.activo = 1
+      join av30_proceso.param_compuesto vco
+            on vco.nombre = 'valor_construccion' 
+           and vco.eac = pp.eac 
+           and vco.activo = 1
+      -- param predios
+      left join av30_proceso.param_compuesto dam
+            on dam.nombre = 'damnificado' 
+           and dam.eac = pp.eac 
+           and dam.activo = 1
+      left join av30_proceso.param_compuesto dfl
+            on dfl.nombre = 'dfl2' 
+           and dfl.eac = pp.eac 
+           and dfl.activo = 1
+      left join av30_proceso.param_compuesto sne
+            on sne.nombre = 'sne' 
+           and sne.eac = pp.eac 
+           and sne.activo = 1
+      left join av30_proceso.param_compuesto tsc
+            on tsc.nombre = 'tipo_sne_carta' 
+           and tsc.eac = pp.eac 
+           and tsc.activo = 1
+      left join av30_proceso.param_compuesto ubi
+            on ubi.nombre = 'ubicacion' 
+           and ubi.eac = pp.eac 
+           and ubi.activo = 1
+      -- param giro
+      left join av30_proceso.param_compuesto cex
+            on cex.nombre = 'comuna_exenta' 
+           and cex.eac = pp.eac 
+           and cex.activo = 1
+      left join av30_proceso.param_compuesto bam
+            on bam.nombre = 'bam' 
+           and bam.eac = pp.eac 
+           and bam.activo = 1
+      left join av30_proceso.param_compuesto sst
+            on sst.nombre = 'sin_sobretasa' 
+           and sst.eac = pp.eac 
+           and sst.activo = 1
+      join av30_proceso.param_compuesto tas
+            on tas.nombre = 'tasa' 
+           and tas.eac = pp.eac 
+           and tas.activo = 1
+     where pp.nombre = p_nombre_parametros;
+
+    if coalesce(l_count_procesos, 0) = 0 then 
+        signal sqlstate '45000'
+           set message_text = 'no hay parametros con el nombre indicado!';
+    end if;
+
+    if l_count_procesos > 1 then 
+        signal sqlstate '45000'
+           set message_text = 'hay mas de una combinacion de parametros para el nombre indicado!';
+    end if;
+
     insert into av30_proceso.proceso(
            eac,
            simulacion,

@@ -72,10 +72,12 @@ begin
       from av30_proceso.proceso s
       join av30_proceso.param_proceso pp
             on pp.id = s.id_param_proceso
+      join av30_proceso.param_compuesto vco
+            on vco.id = s.id_param_valor_construccion
       join av30_proceso.eac e
             on e.eac = s.eac
       left join av30_proceso.eac eb
-            on eb.eac = s.eac_base
+            on eb.eac = e.eac_base
            and pp.es_simulacion0 = 1
       left join av30_general.cambio_moneda infl -- inflacion
             on infl.moneda1 = vco.moneda_montos
