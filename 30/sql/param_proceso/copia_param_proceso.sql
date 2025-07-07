@@ -33,7 +33,8 @@ begin
            usa_condicion_especial_construccion,
            usa_factor_altura,
            usa_factor_guia_terreno,
-           calcula_factor_frente_fondo)
+           calcula_factor_frente_fondo,
+           ano_depreciacion)
     select nombre,
            eac,
            es_simulacion0,
@@ -57,7 +58,8 @@ begin
            usa_condicion_especial_construccion,
            usa_factor_altura,
            usa_factor_guia_terreno,
-           calcula_factor_frente_fondo
+           calcula_factor_frente_fondo,
+           ano_depreciacion
       from av30_proceso.param_proceso p
      where p.id = p_id or p_id = 0
      order by p.id desc 
