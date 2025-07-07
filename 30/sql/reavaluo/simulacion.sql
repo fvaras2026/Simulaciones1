@@ -2,10 +2,12 @@ delimiter ;
 
 drop procedure if exists avaluo30.simulacion;
 drop procedure if exists avaluo30.sim_main;
+drop procedure if exists avaluo30.sim_repite;
 drop function  if exists avaluo30.sim_get_catastro;
 drop function  if exists avaluo30.sim_get_simulacion;
 drop procedure if exists avaluo30.sim_crea_proceso;
 drop procedure if exists avaluo30.sim_crea_comuna_proceso;
+drop procedure if exists avaluo30.sim_copia_proceso;
 drop procedure if exists avaluo30.sim_procesa;
 
 /*
@@ -100,6 +102,39 @@ begin
     );
 
     call avaluo30.sim_procesa(p_id_proceso);
+
+    commit;
+end;
+//
+
+create 
+-- definer = jnavarro
+procedure avaluo30.sim_repite(
+    p_id_proceso int,
+    p_cod_direccion_regional varchar(5),
+    p_cod_comuna varchar(5),
+    p_id_proceso_creado int
+) modifies sql data
+begin
+    declare l_id_proceso int;
+
+    set autocommit = 0;
+
+    call avaluo30.sim_copia_proceso(
+        p_id_proceso,
+        l_id_proceso
+    );
+
+    set p_id_proceso_creado = l_id_proceso;
+
+    commit;
+
+    call avaluo30.crea_comuna_proceso(
+        p_cod_direccion_regional,
+        p_cod_comuna
+    );
+
+    call avaluo30.sim_procesa(l_id_proceso);
 
     commit;
 end;
@@ -494,6 +529,103 @@ begin
        set id_avaluo = id
      where id = p_id_proceso
        and id_avaluo = -1;
+end;
+//
+
+create 
+-- definer = jnavarro
+procedure avaluo30.sim_copia_proceso(
+    p_id_proceso int,
+    out p_id_proceso_creado int
+) modifies sql data
+begin
+    insert into av30_proceso.proceso(
+           eac,
+           simulacion,
+           id_param_proceso,
+           tasa,
+           tasa_baja,
+           id_param_factor_avaluo_global,
+           id_param_factor_distancia_camino,
+           id_param_valor_suelo,
+           id_param_area_homogenea,
+           id_param_datos_terreno_predio,
+           id_param_datos_terreno_linea,
+           id_param_factor_altura,
+           id_param_factor_frente_fondo,
+           id_param_factor_superficie,
+           id_param_frente,
+           id_param_valor_terreno,
+           id_param_factor_comercial,
+           id_param_factor_construccion,
+           id_param_factor_depreciacion,
+           id_param_factor_pisos,
+           id_param_valor_construccion,
+           id_param_damnificado,
+           id_param_dfl2,
+           id_param_sne,
+           id_param_tipo_sne_carta,
+           id_param_ubicacion,
+           id_param_comuna_exenta,
+           id_param_tasa,
+           id_param_bam,
+           id_param_sin_sobretasa,
+           id_catastro,
+           id_avaluo,
+           id_test_base,
+           id_test,
+           tipo,
+           es_final,
+           descripcion,
+           moneda_construccion,
+           moneda_terreno
+    )
+    select s.eac,
+           (select max(p.simulacion) + 1
+              from av30_proceso.proceso p
+             where p.eac = s.eac
+               and p.tipo = s.tipo) simulacion,
+           s.id_param_proceso,
+           s.tasa,
+           s.tasa_baja,
+           s.id_param_factor_avaluo_global,
+           s.id_param_factor_distancia_camino,
+           s.id_param_valor_suelo,
+           s.id_param_area_homogenea,
+           s.id_param_datos_terreno_predio,
+           s.id_param_datos_terreno_linea,
+           s.id_param_factor_altura,
+           s.id_param_factor_frente_fondo,
+           s.id_param_factor_superficie,
+           s.id_param_frente,
+           s.id_param_valor_terreno,
+           s.id_param_factor_comercial,
+           s.id_param_factor_construccion,
+           s.id_param_factor_depreciacion,
+           s.id_param_factor_pisos,
+           s.id_param_valor_construccion,
+           s.id_param_damnificado,
+           s.id_param_dfl2,
+           s.id_param_sne,
+           s.id_param_tipo_sne_carta,
+           s.id_param_ubicacion,
+           s.id_param_comuna_exenta,
+           s.id_param_tasa,
+           s.id_param_bam,
+           s.id_param_sin_sobretasa,
+           s.id_catastro,
+           s.id_avaluo,
+           s.id_test_base,
+           s.id_test,
+           s.tipo,
+           s.es_final,
+           s.descripcion,
+           s.moneda_construccion,
+           s.moneda_terreno
+      from av30_proceso.proceso s
+     where s.id = p_id_proceso;
+
+    set p_id_proceso_creado := last_insert_id();
 end;
 //
 
