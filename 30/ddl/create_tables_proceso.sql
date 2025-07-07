@@ -96,6 +96,8 @@ create table av30_proceso.param_proceso (
     moneda_cuota_base_minima decimal(5,0),        -- si null, -> moneda simulacion
 
     usa_datos_catastro decimal(1,0) not null default 0,
+    usa_condicion_especial_construccion decimal(1,0),
+    usa_factor_guia_terreno decimal(1,0),
     calcula_factor_frente_fondo decimal(1,0) not null default 0,
 
     primary key (id)

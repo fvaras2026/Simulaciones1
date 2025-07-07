@@ -329,3 +329,10 @@ create table av30_param_construccion.factor_pisos (
 alter table av30_proceso.proceso add id_param_factor_pisos mediumint;
 
 alter table av30_simulacion.linea_construccion add factor_pisos decimal(6,2);
+
+-- 07/07/2025:
+
+alter table av30_proceso.param_proceso
+    add usa_condicion_especial_construccion decimal(1,0),
+    add usa_factor_altura decimal(1,0),
+    add usa_factor_guia_terreno decimal(1,0);

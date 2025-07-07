@@ -50,3 +50,8 @@ select id,
   into outfile 'E:/Reavaluo_SNE_2023/REAV_AGRICOLA_2024/param/param_proceso.csv' 
 fields terminated by '|' 
  lines terminated by '\n';
+
+-- ojo, faltan al menos las siguientes columnas:
+-- - usa_condicion_especial_construccion
+-- - usa_factor_altura
+-- - usa_factor_guia_terreno

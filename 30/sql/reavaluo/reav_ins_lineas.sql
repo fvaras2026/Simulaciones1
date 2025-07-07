@@ -52,13 +52,13 @@ begin
                 then l.cod_excepcion
                 else coalesce(dlt_lin.cod_excepcion, dlt_pre.cod_excepcion)
            end cod_excepcion,
-           /*
-           case when pp.usa_datos_catastro = 1 
-                then l.factor_altura
-                else fal_aho.factor
-           end factor_ah,
-           */
-           1, -- por ahora omito factor altura...
+           case when pp.usa_factor_altura = 1
+                then case when pp.usa_datos_catastro = 1 
+                          then l.factor_altura
+                          else fal_aho.factor
+                     end
+                else 1
+           end factor_altura,
            case when pp.usa_datos_catastro = 1 
                 then case when l.factor_excepcion = 0 then 1 else l.factor_excepcion end
                 else coalesce(case when convert(dlt_lin.cod_excepcion, decimal(2)) = 0 and dlt_lin.factor_excepcion = 0 
@@ -66,9 +66,12 @@ begin
                               case when convert(dlt_pre.cod_excepcion, decimal(2)) = 0 and dlt_pre.factor_excepcion = 0 
                                    then 1 else dlt_pre.factor_excepcion end)
            end factor_excepcion,
-           case when pp.usa_datos_catastro = 1 
-                then l.factor_guia_terreno
-                else coalesce(dlt_lin.factor_guia_terreno, dlt_pre.factor_guia_terreno)
+           case when pp.usa_factor_guia_terreno = 1
+                then case when pp.usa_datos_catastro = 1 
+                          then l.factor_guia_terreno
+                          else coalesce(dlt_lin.factor_guia_terreno, dlt_pre.factor_guia_terreno)
+                     end
+                else 1
            end factor_guia_terreno,
            -- coalesce(fco_lin.factor_guia, fco_pre.factor_guia, fco_man.factor_guia, fco_com.factor_guia),
            coalesce(fco_lin.factor_guia, fco_pre.factor_guia),
@@ -83,8 +86,10 @@ begin
            --      then l.factor_condicion
            --      else coc.factor
            -- end factor_condicion
-           coc.factor  -- lo tomamos desde parametros, al parecer el dato no esta en el DW
-
+           case when pp.usa_condicion_especial_construccion = 1
+                then coc.factor  -- lo tomamos desde parametros, al parecer el dato no esta en el DW
+                else 1
+           end
       from av30_proceso.proceso s
       left join av30_proceso.param_proceso pp
             on pp.id = s.id_param_proceso

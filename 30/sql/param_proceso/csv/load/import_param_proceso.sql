@@ -40,3 +40,8 @@ ignore 1 rows
     monto_tasa_baja = nullif(@monto_tasa_baja, ''),
     moneda_monto_tasa_baja = nullif(@moneda_monto_tasa_baja, '');
 commit;
+
+-- ojo, faltan al menos las siguientes columnas:
+-- - usa_condicion_especial_construccion
+-- - usa_factor_altura
+-- - usa_factor_guia_terreno

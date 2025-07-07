@@ -30,6 +30,9 @@ begin
            cuota_base_minima,
            moneda_cuota_base_minima,
            usa_datos_catastro,
+           usa_condicion_especial_construccion,
+           usa_factor_altura,
+           usa_factor_guia_terreno,
            calcula_factor_frente_fondo)
     select nombre,
            eac,
@@ -51,6 +54,9 @@ begin
            cuota_base_minima,
            moneda_cuota_base_minima,
            usa_datos_catastro,
+           usa_condicion_especial_construccion,
+           usa_factor_altura,
+           usa_factor_guia_terreno,
            calcula_factor_frente_fondo
       from av30_proceso.param_proceso p
      where p.id = p_id or p_id = 0
