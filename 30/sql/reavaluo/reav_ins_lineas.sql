@@ -52,10 +52,13 @@ begin
                 then l.cod_excepcion
                 else coalesce(dlt_lin.cod_excepcion, dlt_pre.cod_excepcion)
            end cod_excepcion,
+           /*
            case when pp.usa_datos_catastro = 1 
                 then l.factor_altura
                 else fal_aho.factor
            end factor_ah,
+           */
+           1, -- por ahora omito factor altura...
            case when pp.usa_datos_catastro = 1 
                 then case when l.factor_excepcion = 0 then 1 else l.factor_excepcion end
                 else coalesce(case when convert(dlt_lin.cod_excepcion, decimal(2)) = 0 and dlt_lin.factor_excepcion = 0 
