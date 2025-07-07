@@ -6,7 +6,6 @@ drop procedure if exists avaluo30.sim_repite;
 drop function  if exists avaluo30.sim_get_catastro;
 drop function  if exists avaluo30.sim_get_simulacion;
 drop procedure if exists avaluo30.sim_crea_proceso;
-drop procedure if exists avaluo30.sim_crea_comuna_proceso;
 drop procedure if exists avaluo30.sim_copia_proceso;
 drop procedure if exists avaluo30.sim_procesa;
 
@@ -577,8 +576,7 @@ begin
            tipo,
            es_final,
            descripcion,
-           moneda_construccion,
-           moneda_terreno
+           fecha_proceso
     )
     select s.eac,
            (select max(p.simulacion) + 1
@@ -620,8 +618,7 @@ begin
            s.tipo,
            s.es_final,
            s.descripcion,
-           s.moneda_construccion,
-           s.moneda_terreno
+           sysdate()
       from av30_proceso.proceso s
      where s.id = p_id_proceso;
 
