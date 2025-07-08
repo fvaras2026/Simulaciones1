@@ -1,3 +1,10 @@
+-- esto no se por que esta,
+-- lo comento en lugar de eliminarlo...
+
+-- el procedimiento cat_ins_predios_ext esta en
+-- la carpeta catastro_ext
+
+/*
 use avaluo30;
 
 delimiter ;
@@ -138,3 +145,4 @@ end;
 //
 
 delimiter ;
+*/

@@ -128,12 +128,15 @@ begin
            */
            round(
                vcc.valor -- TODO: reincorporar soporte de UF, si se justifica hacia adelante
+             * coalesce(pp.factor_construccion, 1)
              -- * coalesce(cam.factor_actualizacion, 1)    -- ajuste hacia adelante
              * l_inflacion
              -- / coalesce(camd.factor_actualizacion, 1))  -- ajuste hacia atras
              / l_deflacion)
            as valor_unitario
       from av30_proceso.proceso s
+      join av30_proceso.param_proceso pp
+            on pp.id = s.id_param_proceso
       join av30_simulacion.linea lin
             on lin.id_proceso = s.id
            and lin.tipo_construccion = 1
@@ -203,14 +206,14 @@ begin
            lic.superficie,
            -- valor unitario
            -- lco.valor_unitario * coalesce(s.factor_construccion, 1),
-           lco.valor_unitario * coalesce(pp.factor_construccion, 1),
+           lco.valor_unitario,
            -- IPC
            -- coalesce(cam.factor_actualizacion, 1)     -- ajuste hacia adelante
            -- / coalesce(camd.factor_actualizacion, 1), -- ajuste hacia atras
            l_inflacion / l_deflacion,
            -- avaluo
            -- round(lco.valor_unitario * coalesce(s.factor_construccion, 1))
-           round(lco.valor_unitario * coalesce(pp.factor_construccion, 1))
+           round(lco.valor_unitario
                * lic.superficie 
                * coalesce(lco.factor_comuna, 1)
                * coalesce(lco.factor_condicion, 1)
@@ -219,6 +222,7 @@ begin
                * coalesce(lco.factor_guia_comercial, 1)
                * coalesce(lco.factor_otros, 1)
                * coalesce(lco.factor_pisos, 1)
+           )
       from av30_proceso.proceso s
       join av30_proceso.param_proceso pp
             on pp.id = s.id_param_proceso

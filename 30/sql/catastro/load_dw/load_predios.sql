@@ -4,6 +4,13 @@ truncate table av30_stage.predio;
 -- tuve que eliminar caracteres '\' del archivo BBRR_PREDIO_EAC.csv
 -- para poder cargarlo
 
+-- script python para limpiar caracteres '\'
+with open('original.csv', 'r', encoding='utf-8') as infile, \
+     open('cleaned.csv', 'w', encoding='utf-8') as outfile:
+    for line in infile:
+        outfile.write(line.replace('\\', '/'))
+
+
 -- load data infile 'import/catastro/BBRR_PREDIO_EAC.csv'
 load data infile 'E:/Reavaluo_SNE_2023/REAV_SNE_2025/catastro/BBRR_PREDIO_EAC.csv'
 into table av30_stage.predio

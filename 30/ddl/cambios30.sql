@@ -336,3 +336,79 @@ alter table av30_proceso.param_proceso
     add usa_condicion_especial_construccion decimal(1,0),
     add usa_factor_altura decimal(1,0),
     add usa_factor_guia_terreno decimal(1,0);
+
+-- 08/07/2025:
+
+insert into av30_proceso.param_compuesto(
+    nombre,
+    eac,
+    fecha_creacion,
+    activo,
+    descripcion,
+    tipo_moneda_montos,
+    moneda_montos
+) values (
+    'valor_terreno',
+    '19',
+    now(),
+    1,
+    'valores terreno EAC 14, para sim 0, sin factor',
+    '$',
+    20251
+);
+
+update av30_proceso.param_compuesto
+   set activo = 0
+ where eac = '19'
+   and nombre = 'valor_terreno'
+   and id = 388;
+
+insert into av30_param_terreno.valor_terreno (
+       id_param,
+       cod_comuna,
+       cod_ah,
+       valor
+)
+select 397,
+       cod_comuna,
+       cod_ah,
+       round(valor / 0.6)
+  from av30_param_terreno.valor_terreno 
+ where id_param = 387;
+
+insert into av30_proceso.param_compuesto(
+    nombre,
+    eac,
+    fecha_creacion,
+    activo,
+    descripcion,
+    tipo_moneda_montos,
+    moneda_montos
+) values (
+    'valor_construccion',
+    '19',
+    now(),
+    1,
+    'valores construccion EAC 14, para sim 0, sin factor',
+    '$',
+    20251
+);
+
+update av30_proceso.param_compuesto
+   set activo = 0
+ where eac = '19'
+   and nombre = 'valor_construccion'
+   and id = 396;
+
+insert into av30_param_construccion.valor_construccion (
+       id_param,
+       cod_clase,
+       calidad,
+       valor
+)
+select 398,
+       cod_clase,
+       calidad,
+       round(valor * 1.2)
+  from av30_param_construccion.valor_construccion
+ where id_param = 395;

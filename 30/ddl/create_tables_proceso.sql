@@ -69,8 +69,8 @@ create table av30_proceso.param_proceso (
   
     es_simulacion0 decimal(1,0) not null default 0,
 
-    factor_terreno decimal(5,2) not null default 1,
-    factor_construccion decimal(5,2) not null default 1,
+    factor_terreno decimal(6,4) not null default 1,
+    factor_construccion decimal(6,4) not null default 1,
 
     ano_proceso decimal(4,0),
     ano_depreciacion decimal(4,0),

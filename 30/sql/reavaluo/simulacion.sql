@@ -1,6 +1,8 @@
 delimiter ;
 
 drop procedure if exists avaluo30.simulacion;
+drop procedure if exists avaluo30.sim_pais;
+drop procedure if exists avaluo30.sim_comuna;
 drop procedure if exists avaluo30.sim_main;
 drop procedure if exists avaluo30.sim_repite;
 drop function  if exists avaluo30.sim_get_catastro;
@@ -25,23 +27,50 @@ delimiter //
 
 create 
 -- definer = jnavarro
-procedure avaluo30.simulacion(
+procedure avaluo30.sim_pais(
     p_nombre_parametros varchar(100),
     p_tasa decimal(5,3),
     p_descripcion varchar(100),
     out p_id_proceso int
 ) modifies sql data
 begin
-    -- TODO: agregar drop table comuna_proceso,
-    --       para mantener lo que hay se debe invocar directamente a sim_main
+    call avaluo30.crea_comuna_proceso(
+        null, -- p_cod_direccion_regional,
+        null  -- p_cod_comuna
+    );
 
     call avaluo30.sim_main(
         p_nombre_parametros,
         p_tasa,
         'catastro',
         'simulacion',
-        null, -- cod direccion regional
-        null, -- cod comuna
+        p_descripcion,
+        p_id_proceso
+    );
+end;
+//
+
+create 
+-- definer = jnavarro
+procedure avaluo30.sim_comuna(
+    p_nombre_parametros varchar(100),
+    p_tasa decimal(5,3),
+    p_cod_direccion_regional varchar(5),
+    p_cod_comuna varchar(5),
+    p_descripcion varchar(100),
+    out p_id_proceso int
+) modifies sql data
+begin
+    call avaluo30.crea_comuna_proceso(
+        p_cod_direccion_regional,
+        p_cod_comuna
+    );
+
+    call avaluo30.sim_main(
+        p_nombre_parametros,
+        p_tasa,
+        'catastro',
+        'simulacion',
         p_descripcion,
         p_id_proceso
     );
@@ -55,8 +84,6 @@ procedure avaluo30.sim_main(
     p_tasa decimal(5,3),
     p_tipo_catastro varchar(10),
     p_tipo_simulacion varchar(50),
-    p_cod_direccion_regional varchar(5),
-    p_cod_comuna varchar(5),
     p_descripcion varchar(100),
     out p_id_proceso int
 ) modifies sql data
@@ -95,11 +122,6 @@ begin
 
     commit;
 
-    call avaluo30.crea_comuna_proceso(
-        p_cod_direccion_regional,
-        p_cod_comuna
-    );
-
     call avaluo30.sim_procesa(p_id_proceso);
 
     commit;
@@ -110,8 +132,8 @@ create
 -- definer = jnavarro
 procedure avaluo30.sim_repite(
     p_id_proceso int,
-    p_cod_direccion_regional varchar(5),
-    p_cod_comuna varchar(5),
+    -- p_cod_direccion_regional varchar(5),
+    -- p_cod_comuna varchar(5),
     p_id_proceso_creado int
 ) modifies sql data
 begin
@@ -128,10 +150,10 @@ begin
 
     commit;
 
-    call avaluo30.crea_comuna_proceso(
-        p_cod_direccion_regional,
-        p_cod_comuna
-    );
+    -- call avaluo30.crea_comuna_proceso(
+        -- p_cod_direccion_regional,
+        -- p_cod_comuna
+    -- );
 
     call avaluo30.sim_procesa(l_id_proceso);
 

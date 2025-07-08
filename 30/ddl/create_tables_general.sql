@@ -64,6 +64,11 @@ create table av30_general.comuna (
     primary key (codigo)
 );
 
+create table av30_general.comuna_proceso (
+    cod_comuna varchar(5) not null,
+    primary key (cod_comuna)
+);
+
 create table av30_general.condicion_construccion (
     codigo varchar(5) not null,
     nombre varchar(50),
