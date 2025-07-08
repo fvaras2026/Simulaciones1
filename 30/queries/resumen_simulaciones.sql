@@ -14,8 +14,7 @@ select s.simulacion,
        sum(a.avaluo_construccion),
        sum(a.avaluo_bienes_comunes),
        sum(a.avaluo_global),
-       sum(a.avaluo),
-       sum(ae.avaluo_exento)
+       sum(a.avaluo)
   from av30_proceso.proceso s
   join av30_proceso.param_proceso pp 
         on pp.id = s.id_param_proceso
@@ -42,3 +41,20 @@ select s.simulacion,
    and s.simulacion >= 0
  group by 1, 2, 3, 4, 5, 6, 7
  order by s.id;
+
+select s.id,
+       s.fecha_proceso,
+       s.simulacion,
+       s.descripcion,
+       pp.nombre param_proceso,
+       s.id_param_proceso,
+       s.id_param_factor_altura,
+       s.id_param_factor_construccion,
+       s.id_param_factor_frente_fondo,
+       s.id_param_valor_construccion,
+       pp.ano_depreciacion 
+  from av30_proceso.proceso s
+  join av30_proceso.param_proceso pp on pp.id = s.id_param_proceso
+ where s.eac = '19'
+   and (s.simulacion >= 0)
+ order by 2;
