@@ -74,6 +74,7 @@ select p.rol,
  where abs(p.avaluo - a.avaluo) <= 1000
    and abs(p.avaluo_exento_dw / coalesce(ipc.factor_actualizacion, 1) - coalesce(e.avaluo_exento, 0)) > 1000;
 
+-- parametros utilizados
 select s.id,
        s.fecha_proceso,
        s.simulacion,
@@ -90,3 +91,41 @@ select s.id,
  where s.eac = '19'
    and (s.simulacion >= 0)
  order by 2;
+
+-- factores utilizados
+select s.simulacion,
+       count(*),
+       sum(case when l.tipo_terreno      = 1 then 1 else 0 end) count_t,
+       sum(case when l.tipo_construccion = 1 then 1 else 0 end) count_c,
+       -- factores terreno
+       sum(case when lt.factor_ah           <> 1 then lt.factor_ah else 0 end)           fah,
+       sum(case when lt.factor_altura       <> 1 then lt.factor_altura else 0 end)       fal,
+       sum(case when lt.factor_frente_fondo <> 1 then lt.factor_frente_fondo else 0 end) fff,
+       sum(lt.valor_unitario) vut,
+       -- factores construccion
+       sum(case when lc.factor_comuna       <> 1 then lc.factor_comuna else 0 end)       fconstr,
+       sum(case when lc.factor_condicion    <> 1 then lc.factor_condicion else 0 end)    fcond,
+       sum(case when lc.factor_depreciacion <> 1 then lc.factor_depreciacion else 0 end) fdepr,
+       sum(lc.valor_unitario) vuc
+  from av30_proceso.proceso s
+  join av30_catastro.predio p 
+        on p.id_catastro = s.id_catastro
+  join av30_general.comuna_proceso cp 
+        on cp.cod_comuna = p.cod_comuna
+  join av30_catastro.linea l 
+        on l.id_catastro = s.id_catastro
+       and l.rol = p.rol
+  left join av30_simulacion.linea_construccion lc 
+        on lc.id_proceso = s.id_avaluo
+       and lc.rol = p.rol 
+       and l.tipo_construccion = 1
+       and lc.num_linea = l.num_linea
+  left join av30_simulacion.linea_terreno lt
+        on lt.id_proceso = s.id_avaluo
+       and lt.rol = p.rol 
+       and l.tipo_terreno = 1
+       and lt.num_linea = l.num_linea
+ where s.eac = '19'
+   and s.simulacion in (0, 3, 6, 13)
+ group by 1
+ order by s.simulacion;
