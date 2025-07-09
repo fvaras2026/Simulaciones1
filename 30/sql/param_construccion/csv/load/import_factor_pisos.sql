@@ -7,10 +7,9 @@ ignore 1 rows
 (
     cod_clase,
     calidad,
-    pisos_desde,
-    @pisos_hasta,
+    piso_desde,
+    @piso_hasta,
     factor
 ) set
     id_param = ?,
-    pisos_hasta = nullif(@pisos_hasta, '');
-commit;
+    piso_hasta = nullif(@piso_hasta, '');

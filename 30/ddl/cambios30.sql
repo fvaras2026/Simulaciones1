@@ -412,3 +412,107 @@ select 398,
        round(valor * 1.2)
   from av30_param_construccion.valor_construccion
  where id_param = 395;
+
+-- para simulaciones Jose:
+
+insert av30_proceso.param_compuesto(
+       nombre,
+       fecha_creacion,
+       eac,
+       activo,
+       descripcion,
+       tipo_moneda_montos
+) values (
+       'valor_terreno',
+       now(),
+       '19',
+       1,
+       'valores terreno las condes',
+       '$'
+);
+
+update av30_proceso.param_compuesto
+   set activo = 0
+ where id = 397
+   and nombre = 'valor_terreno';
+
+load data infile 'E:/Reavaluo_SNE_2023/REAV_2026/param/11/valores_homologados_las_condes.csv'
+into table av30_param_terreno.valor_terreno
+character set utf8
+fields terminated by ';' optionally enclosed by '"'
+lines terminated by '\n'
+ignore 1 rows
+(
+    cod_comuna,
+    cod_ah,
+    valor
+) set id_param = 407;
+
+insert av30_proceso.param_compuesto(
+       nombre,
+       fecha_creacion,
+       eac,
+       activo,
+       descripcion
+) values (
+       'factor_pisos',
+       now(),
+       '19',
+       1,
+       'factores 2.5 y 3'
+);
+
+load data infile 'E:/Reavaluo_SNE_2023/REAV_2026/param/12/factor_construccion_SIM_12y13.txt'
+into table av30_param_construccion.factor_pisos
+character set utf8
+fields terminated by ';' optionally enclosed by '"'
+lines terminated by '\n'
+ignore 1 rows
+(
+    cod_clase,
+    calidad,
+    piso_desde,
+    @piso_hasta,
+    factor
+) set
+    id_param = 408,
+    piso_hasta = nullif(@piso_hasta, '');
+
+-- 09/07/2025:
+
+insert into av30_proceso.param_compuesto (
+       nombre,
+       fecha_creacion,
+       eac,
+       activo,
+       descripcion, 
+       moneda_montos
+) values (
+       'tasa',
+       now(),
+       '19',
+       1,
+       'tasas EAC 14, para sim 0',
+       20221
+);
+
+update av30_proceso.param_compuesto pc 
+   set activo = 0
+ where eac = '19'
+   and nombre = 'tasa'
+   and id = 387;
+
+insert into av30_param_giro.tasas(
+       id_param,
+       cod_destino,
+       avaluo_desde,
+       avaluo_hasta,
+       tasa
+)
+select 409,
+       cod_destino,
+       avaluo_desde,
+       avaluo_hasta,
+       tasa
+  from av30_proceso.tasas_eac 
+ where eac = '14';

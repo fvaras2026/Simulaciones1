@@ -1,6 +1,5 @@
 delimiter ;
 
-drop procedure if exists avaluo30.simulacion;
 drop procedure if exists avaluo30.sim_pais;
 drop procedure if exists avaluo30.sim_comuna;
 drop procedure if exists avaluo30.sim_main;
@@ -204,7 +203,8 @@ begin
       join av30_proceso.proceso s
             on s.tipo = p_tipo_simulacion
            and s.eac = pp.eac
-     where pp.nombre = p_nombre_parametros;
+     where pp.nombre = p_nombre_parametros
+       and s.simulacion < 1000; -- las simulaciones >= 1000 son un espacio para otras simulaciones
 
     return l_simulacion;
 end;

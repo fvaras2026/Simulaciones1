@@ -20,7 +20,8 @@ select 'id_simulacion',
        'avaluo_simulacion',
        'cuota_comparacion',
        'cuota_1',
-       'cuota_2'
+       'cuota_2',
+       'es_simulacion0'
  union all
 select *
   from (
@@ -47,7 +48,8 @@ select s.id as id_simulacion,
        t.avaluo_simulacion,
        t.cuota_comparacion,
        t.cuota_1,
-       t.cuota_2
+       t.cuota_2,
+       pp.es_simulacion0
   from av30_proceso.proceso s
   join av30_proceso.eac eac
         on eac.eac = s.eac
@@ -88,7 +90,7 @@ select s.id as id_simulacion,
                 on p.id_catastro = s.id_catastro
                and p.ano_vigencia_desde < eac.ano -- vigente (no futuro)
                and p.tipo not in ('PA', 'BC') 
-               -- and p.cod_comuna = '15108'
+               and p.cod_comuna = '15108'
           join av30_proceso.eac eab -- eac base (origen)
                 on eab.eac = p.eac_base
           join av30_simulacion.predio_avaluo a
@@ -372,7 +374,7 @@ select s.id as id_simulacion,
         on eac.eac = s.eac
   join av30_catastro.predio p -- predio catastro
         on p.id_catastro = s.id_catastro
-       -- and p.cod_comuna = '15108'
+       and p.cod_comuna = '15108'
   join av30_simulacion.predio ps
         on ps.id_proceso = s.id_avaluo
        and ps.rol = p.rol
@@ -710,7 +712,7 @@ select s.id as id_simulacion,
         on eac.eac = s.eac
   join av30_catastro.predio p
         on p.id_catastro = s.id_catastro
-       -- and p.cod_comuna = '15108'
+       and p.cod_comuna = '15108'
   join av30_proceso.eac eab -- eac anterior
         on eab.eac = p.eac_base
   join av30_catastro.linea l
@@ -855,7 +857,7 @@ select s.id as id_simulacion,
         on eac.eac = s.eac
   join av30_catastro.predio p -- predio catastro
         on p.id_catastro = s.id_catastro
-       -- and p.cod_comuna = '15108'
+       and p.cod_comuna = '15108'
   join av30_proceso.eac eab -- eac base (origen)
         on eab.eac = p.eac_base
   join av30_simulacion.predio_avaluo a
@@ -915,7 +917,7 @@ select s.id as id_simulacion,
         on eac.eac = s.eac
   join av30_catastro.predio p -- predio catastro
         on p.id_catastro = s.id_catastro
-       -- and p.cod_comuna = '15108'
+       and p.cod_comuna = '15108'
   join av30_proceso.eac eab -- eac base (origen)
         on eab.eac = p.eac_base
   join av30_simulacion.predio_avaluo a
@@ -975,7 +977,7 @@ select s.id as id_simulacion,
         on eac.eac = s.eac
   join av30_catastro.predio p -- predio catastro
         on p.id_catastro = s.id_catastro
-       -- and p.cod_comuna = '15108'
+       and p.cod_comuna = '15108'
   join av30_proceso.eac eab -- eac base (origen)
         on eab.eac = p.eac_base
   left join av30_proceso.factor_avaluo_global fag
@@ -1040,7 +1042,7 @@ select s.id as id_simulacion,
         on eac.eac = s.eac
   join av30_catastro.predio p -- predio catastro
         on p.id_catastro = s.id_catastro
-       -- and p.cod_comuna = '15108'
+       and p.cod_comuna = '15108'
   join av30_proceso.eac eab -- eac base (origen)
         on eab.eac = p.eac_base
   join av30_simulacion.predio_avaluo a
@@ -1100,7 +1102,7 @@ select s.id as id_simulacion,
         on eac.eac = s.eac
   join av30_catastro.predio p -- predio catastro
         on p.id_catastro = s.id_catastro
-       -- and p.cod_comuna = '15108'
+       and p.cod_comuna = '15108'
   join av30_simulacion.predio ps
         on ps.id_proceso = s.id_avaluo
        and ps.rol = p.rol
@@ -1174,7 +1176,7 @@ select s.id as id_simulacion,
         on eac.eac = s.eac
   join av30_catastro.predio p -- predio catastro
         on p.id_catastro = s.id_catastro
-       -- and p.cod_comuna = '15108'
+       and p.cod_comuna = '15108'
   join av30_simulacion.predio ps
         on ps.id_proceso = s.id_avaluo
        and ps.rol = p.rol
@@ -1248,7 +1250,7 @@ select s.id as id_simulacion,
         on eac.eac = s.eac
   join av30_catastro.predio p -- predio catastro
         on p.id_catastro = s.id_catastro
-       -- and p.cod_comuna = '15108'
+       and p.cod_comuna = '15108'
   join av30_simulacion.predio ps
         on ps.id_proceso = s.id_avaluo
        and ps.rol = p.rol
@@ -1322,7 +1324,7 @@ select s.id as id_simulacion,
         on eac.eac = s.eac
   join av30_catastro.predio p -- predio catastro
         on p.id_catastro = s.id_catastro
-       -- and p.cod_comuna = '15108'
+       and p.cod_comuna = '15108'
   join av30_simulacion.predio ps
         on ps.id_proceso = s.id_avaluo
        and ps.rol = p.rol
@@ -1432,7 +1434,7 @@ select s.id as id_simulacion,
         on eac.eac = s.eac
   join av30_catastro.predio p -- predio catastro
         on p.id_catastro = s.id_catastro
-       -- and p.cod_comuna = '15108'
+       and p.cod_comuna = '15108'
   join av30_catastro.linea l
         on l.id_catastro = s.id_catastro
        and l.rol = p.rol
@@ -1494,7 +1496,7 @@ select s.id as id_simulacion,
         on eac.eac = s.eac
   join av30_catastro.predio p -- predio catastro
         on p.id_catastro = s.id_catastro
-       -- and p.cod_comuna = '15108'
+       and p.cod_comuna = '15108'
   join av30_catastro.linea l
         on l.id_catastro = s.id_catastro
        and l.rol = p.rol
@@ -1556,7 +1558,7 @@ select s.id as id_simulacion,
         on eac.eac = s.eac
   join av30_catastro.predio p -- predio catastro
         on p.id_catastro = s.id_catastro
-       -- and p.cod_comuna = '15108'
+       and p.cod_comuna = '15108'
   join av30_catastro.linea l
         on l.id_catastro = s.id_catastro
        and l.rol = p.rol
@@ -1631,7 +1633,7 @@ select s.id as id_simulacion,
         on eac.eac = s.eac
   join av30_catastro.predio p -- predio catastro
         on p.id_catastro = s.id_catastro
-       -- and p.cod_comuna = '15108'
+       and p.cod_comuna = '15108'
   join av30_catastro.linea l
         on l.id_catastro = s.id_catastro
        and l.rol = p.rol
