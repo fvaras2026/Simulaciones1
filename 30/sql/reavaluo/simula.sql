@@ -51,7 +51,8 @@ begin
       join av30_proceso.param_proceso pp 
             on pp.nombre = p_nombre_parametros
            and c.eac = pp.eac
-     where c.tipo = p_tipo_catastro;
+     where c.tipo = p_tipo_catastro
+       and c.activo = 1;
 
     if l_id_catastro is null then
         signal sqlstate '45000' 

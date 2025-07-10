@@ -39,40 +39,11 @@ select s.simulacion,
        and ae.rol = p.rol
   left join av30_general.cambio_moneda ipc 
         on ipc.moneda1 = 20221 
-	   and ipc.moneda2 = p.moneda_avaluo_exento_dw
+       and ipc.moneda2 = p.moneda_avaluo_exento_dw
  where s.eac = '19'
    and s.simulacion >= 0
  group by 1, 2, 3, 4, 5, 6, 7
  order by s.simulacion;
-
--- diferencias en avaluo exento
-select count(*)
-/*
-select p.rol,
-       p.tipo,
-       p.cod_destino,
-       p.avaluo,
-       a.avaluo,
-       p.avaluo_exento_dw,
-       round(p.avaluo_exento_dw / coalesce(ipc.factor_actualizacion, 1)) avaluo_exento_ajustado,
-       e.avaluo_exento,
-       p.moneda_avaluo_exento_dw
-       */
-  from av30_proceso.proceso s
-  join av30_catastro.predio p 
-        on p.id_catastro = s.id_catastro
-  join av30_simulacion.predio_avaluo a
-        on a.id_proceso = s.id_avaluo 
-	   and a.rol = p.rol
-  left join av30_simulacion.predio_avaluo_exento e
-        on e.id_proceso = s.id_avaluo
-       and e.rol = p.rol
-  left join av30_general.cambio_moneda ipc 
-        on ipc.moneda1 = 20221 
-	   and ipc.moneda2 = p.moneda_avaluo_exento_dw
- -- where p.tipo in ('RI', 'RP')
- where abs(p.avaluo - a.avaluo) <= 1000
-   and abs(p.avaluo_exento_dw / coalesce(ipc.factor_actualizacion, 1) - coalesce(e.avaluo_exento, 0)) > 1000;
 
 -- parametros utilizados
 select s.id,
@@ -129,3 +100,123 @@ select s.simulacion,
    and s.simulacion in (0, 3, 6, 13)
  group by 1
  order by s.simulacion;
+
+ -- diferencias en avaluo
+select s.simulacion,
+       count(*)
+/*
+select p.rol,
+       p.tipo,
+       p.cod_destino,
+       p.avaluo,
+       a.avaluo,
+       p.avaluo_exento_dw,
+       round(p.avaluo_exento_dw / coalesce(ipc.factor_actualizacion, 1)) avaluo_exento_ajustado,
+       e.avaluo_exento,
+       p.moneda_avaluo_exento_dw
+       */
+  from av30_proceso.proceso s
+  join av30_catastro.predio p 
+        on p.id_catastro = s.id_catastro
+  join av30_simulacion.predio_avaluo a
+        on a.id_proceso = s.id_avaluo 
+	   and a.rol = p.rol
+  /* left join av30_simulacion.predio_avaluo_exento e
+        on e.id_proceso = s.id_avaluo
+       and e.rol = p.rol
+  left join av30_general.cambio_moneda ipc 
+        on ipc.moneda1 = 20221 
+	   and ipc.moneda2 = p.moneda_avaluo_exento_dw
+  */
+ -- where p.tipo in ('RI', 'RP')
+ where abs(p.avaluo - a.avaluo) > 100000
+ group by 1
+ order by 1;
+
+-- diferencias en avaluo exento
+select s.simulacion,
+       count(*)
+/*
+select p.rol,
+       p.tipo,
+       p.cod_destino,
+       p.avaluo,
+       a.avaluo,
+       p.avaluo_exento_dw,
+       round(p.avaluo_exento_dw / coalesce(ipc.factor_actualizacion, 1)) avaluo_exento_ajustado,
+       e.avaluo_exento,
+       p.moneda_avaluo_exento_dw
+       */
+  from av30_proceso.proceso s
+  join av30_catastro.predio p 
+        on p.id_catastro = s.id_catastro
+  join av30_simulacion.predio_avaluo a
+        on a.id_proceso = s.id_avaluo 
+	   and a.rol = p.rol
+  left join av30_simulacion.predio_avaluo_exento e
+        on e.id_proceso = s.id_avaluo
+       and e.rol = p.rol
+  left join av30_general.cambio_moneda ipc 
+        on ipc.moneda1 = 20221 
+       and ipc.moneda2 = p.moneda_avaluo_exento_dw
+ -- where p.tipo in ('RI', 'RP')
+ where abs(p.avaluo - a.avaluo) <= 100000
+   and abs(p.avaluo_exento_dw / coalesce(ipc.factor_actualizacion, 1) - coalesce(e.avaluo_exento, 0)) > 100000
+ group by 1
+ order by 1;
+
+-- cuotas
+select s.simulacion,
+       cc.id,
+       c.neta,
+       c.sobretasa,
+       c.adicional,
+       c.total,
+       round(c.total / coalesce(ipc.factor_actualizacion, 1)) cuota_vigente_ajustada,
+       cs.total cuota_simulacion
+  from av30_proceso.proceso s
+  join av30_catastro.catastro_cuota cc 
+        on cc.id_catastro = s.id_catastro
+  join av30_catastro.cuota c 
+        on c.id_catastro_cuota = cc.id
+       and c.num_cuota = 1 
+  join av30_simulacion.cuota_semestral cs 
+        on cs.id_proceso = s.id_avaluo 
+	   and cs.rol = c.rol
+       and cs.cuota = c.num_cuota
+  left join av30_general.cambio_moneda ipc 
+        on ipc.moneda1 = 20221 
+       and ipc.moneda2 = cc.moneda
+ where s.simulacion = 0
+ limit 20;
+
+-- diferencias en cuotas
+select s.simulacion,
+       count(*)
+  from av30_proceso.proceso s
+  join av30_catastro.predio p 
+        on p.id_catastro = s.id_catastro
+  join av30_simulacion.predio_avaluo a
+        on a.id_proceso = s.id_avaluo 
+	   and a.rol = p.rol
+  join av30_catastro.catastro_cuota cc 
+        on cc.id_catastro = s.id_catastro
+  join av30_catastro.cuota c 
+        on c.id_catastro_cuota = cc.id
+       and c.rol = p.rol
+       and c.num_cuota = 1 
+  left join av30_simulacion.predio_avaluo_exento e
+        on e.id_proceso = s.id_avaluo
+       and e.rol = p.rol
+  left join av30_simulacion.cuota_semestral cs 
+        on cs.id_proceso = s.id_avaluo 
+       and cs.rol = p.rol
+       and cs.cuota = c.num_cuota
+  left join av30_general.cambio_moneda ipc 
+        on ipc.moneda1 = 20221 
+       and ipc.moneda2 = cc.moneda
+ where abs(p.avaluo - a.avaluo) <= 100000
+   and abs(p.avaluo_exento_dw / coalesce(ipc.factor_actualizacion, 1) - coalesce(e.avaluo_exento, 0)) <= 100000
+   and abs(round(c.total / coalesce(ipc.factor_actualizacion, 1)) - cs.total) > 1000
+ group by 1
+ order by 1;
