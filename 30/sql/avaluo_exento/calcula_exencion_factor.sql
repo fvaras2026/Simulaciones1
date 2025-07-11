@@ -50,20 +50,18 @@ begin
 
     call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_exencion_factor');
 
-
     insert into av30_simulacion.predio_exencion_factores(
            id_proceso,
            rol,
            cod_exencion,
            ano_exencion,
            factor_exencion)
-
     select distinct
            s.id,
            p0.rol,
            pe.cod_exencion,
            pe.ano_exencion,
-           ex.factor
+           ex.factor * coalesce(dfl2.fraccion_dfl2, 1) 
       from av30_proceso.proceso s
       join av30_proceso.param_proceso pp 
             on pp.id = s.id_param_proceso 
@@ -84,6 +82,10 @@ begin
            -- and (pe.ano_exencion is null or pe.ano_exencion >= coalesce(pp.ano_proceso, e.ano)) -- descarta exenciones vencidas
            and (pe.ano_exencion is null or pe.ano_exencion >= e.ano) -- descarta exenciones vencidas
            and (ex.exencion_dfl2 = 0 or p0.cod_destino = 'H')        -- descarta exenciones dfl2 para predios no habitacionales 
+      left join av30_param_predio.dfl2 dfl2 
+            on dfl2.id_param = s.id_param_dfl2 
+           and dfl2.rol = p0.rol
+           and ex.exencion_dfl2 = 1
      where s.id = p_id_proceso;
 
     insert into av30_simulacion.predio_exencion_factor(
