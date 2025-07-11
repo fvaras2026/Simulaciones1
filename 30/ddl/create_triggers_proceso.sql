@@ -101,6 +101,18 @@ before update on av30_proceso.param_compuesto
            ) then
                call av30_proceso.check_param_compuesto_no_usado(old.id);
         end if;
+
+        -- no resulta, probar si es posible llevar esto a un trigger after
+        -- Error Code: 1442. Can't update table 'param_compuesto' in stored function/trigger because it is already used by statement which invoked this stored function/trigger.	0.0047 sec
+        /*
+        if new.activo = 1 then
+            update av30_proceso.param_compuesto pc
+               set activo = 0
+             where pc.eac = new.eac
+               and pc.nombre = new.nombre
+               and pc.activo = 1;
+        end if;
+        */
     end;
 //
 

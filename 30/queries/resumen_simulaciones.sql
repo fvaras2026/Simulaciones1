@@ -10,15 +10,19 @@ select s.simulacion,
        sum(p.avaluo_construccion),
        sum(p.avaluo),
        sum(round(p.avaluo_exento_dw / coalesce(ipc.factor_actualizacion, 1))) avaluo_exento_ajustado,
+       sum(round(c.total / coalesce(ipcc.factor_actualizacion, 1))) cuota1_vigente,
        sum(a.avaluo_terreno),
        sum(a.avaluo_construccion),
        sum(a.avaluo_bienes_comunes),
        sum(a.avaluo_global),
        sum(a.avaluo),
-       sum(ae.avaluo_exento)
+       sum(ae.avaluo_exento),
+       sum(cs.total) cuota1_sim
   from av30_proceso.proceso s
   join av30_proceso.param_proceso pp 
         on pp.id = s.id_param_proceso
+  join av30_catastro.catastro_cuota cc 
+        on cc.id_catastro = s.id_catastro
   join av30_proceso.eac e 
         on e.eac = s.eac
   join av30_proceso.eac eb 
@@ -37,9 +41,20 @@ select s.simulacion,
   left join av30_simulacion.predio_avaluo_exento ae
         on ae.id_proceso = s.id_avaluo 
        and ae.rol = p.rol
+  left join av30_catastro.cuota c 
+        on c.id_catastro_cuota = cc.id
+	   and c.rol = p.rol
+       and c.num_cuota = 1 
+  left join av30_simulacion.cuota_semestral cs 
+        on cs.id_proceso = s.id_avaluo 
+	   and cs.rol = p.rol
+       and cs.cuota = c.num_cuota
   left join av30_general.cambio_moneda ipc 
         on ipc.moneda1 = 20221 
        and ipc.moneda2 = p.moneda_avaluo_exento_dw
+  left join av30_general.cambio_moneda ipcc
+        on ipcc.moneda1 = 20221 
+       and ipcc.moneda2 = cc.moneda
  where s.eac = '19'
    and s.simulacion >= 0
  group by 1, 2, 3, 4, 5, 6, 7
@@ -133,6 +148,38 @@ select p.rol,
  group by 1
  order by 1;
 
+select c.nombre,
+       p.rol,
+       case p.tipo when 'RP' then 'padre'
+                   when 'PA' then 'hijo'
+                   when 'BC' then 'bien común'
+                   else case when p.tiene_bien_comun = 1 
+                             then 'copropiedad'
+                             else 'individual'
+						end
+       end,
+       p.rol_padre,
+       p.avaluo_terreno,
+       p.avaluo_construccion,
+       p.avaluo,
+       a.avaluo_terreno,
+       a.avaluo_construccion,
+       a.avaluo_bienes_comunes,
+       a.avaluo_global,
+       a.avaluo
+  from av30_proceso.proceso s
+  join av30_catastro.predio p 
+        on p.id_catastro = s.id_catastro
+  join av30_general.comuna c 
+        on c.codigo = p.cod_comuna
+  join av30_simulacion.predio_avaluo a
+        on a.id_proceso = s.id_avaluo 
+	   and a.rol = p.rol
+ where s.simulacion = 0
+   and abs(p.avaluo - a.avaluo) > 100000
+ order by abs(p.avaluo - a.avaluo) desc, p.rol
+ limit 100;
+
 -- diferencias en avaluo exento
 select s.simulacion,
        count(*)
@@ -164,6 +211,45 @@ select p.rol,
    and abs(p.avaluo_exento_dw / coalesce(ipc.factor_actualizacion, 1) - coalesce(e.avaluo_exento, 0)) > 100000
  group by 1
  order by 1;
+
+select c.nombre,
+       p.rol,
+       case p.tipo when 'RP' then 'padre'
+                   when 'PA' then 'hijo'
+                   when 'BC' then 'bien común'
+                   else case when p.tiene_bien_comun = 1 
+                             then 'copropiedad'
+                             else 'individual'
+						end
+       end,
+       p.avaluo as avaluo_vigente,
+       p.avaluo_exento_dw / coalesce(ipc.factor_actualizacion, 1) as avaluo_exento_vigente,
+       a.avaluo,
+       e.avaluo_exento,
+       case e.tipo_avaluo_exento when 'PARTE' then 'padre-hijos'
+                                 when 'DESTN' then 'exención habitacional'
+                                 when 'FACTR' then 'exención particular (cod exención)'
+                                 else e.tipo_avaluo_exento
+       end
+  from av30_proceso.proceso s
+  join av30_catastro.predio p 
+        on p.id_catastro = s.id_catastro
+  join av30_general.comuna c 
+        on c.codigo = p.cod_comuna
+  join av30_simulacion.predio_avaluo a
+        on a.id_proceso = s.id_avaluo 
+	   and a.rol = p.rol
+  left join av30_simulacion.predio_avaluo_exento e
+        on e.id_proceso = s.id_avaluo
+       and e.rol = p.rol
+  left join av30_general.cambio_moneda ipc 
+        on ipc.moneda1 = 20221 
+       and ipc.moneda2 = p.moneda_avaluo_exento_dw
+ where s.simulacion = 0
+   and abs(p.avaluo - a.avaluo) <= 100000
+   and abs(p.avaluo_exento_dw / coalesce(ipc.factor_actualizacion, 1) - coalesce(e.avaluo_exento, 0)) > 100000
+ order by abs(p.avaluo_exento_dw / coalesce(ipc.factor_actualizacion, 1) - coalesce(e.avaluo_exento, 0)) desc, p.rol
+ limit 1000;
 
 -- cuotas
 select s.simulacion,
@@ -220,3 +306,61 @@ select s.simulacion,
    and abs(round(c.total / coalesce(ipc.factor_actualizacion, 1)) - cs.total) > 1000
  group by 1
  order by 1;
+
+select c.nombre,
+       p.rol,
+       case p.tipo when 'RP' then 'padre'
+                   when 'PA' then 'hijo'
+                   when 'BC' then 'bien común'
+                   else case when p.tiene_bien_comun = 1 
+                             then 'copropiedad'
+                             else 'individual'
+						end
+       end,
+       p.cod_destino,
+       p.avaluo as avaluo_vigente,
+       p.avaluo_exento_dw / coalesce(ipc.factor_actualizacion, 1) as avaluo_exento_vigente,
+       round(c.neta / coalesce(ipc.factor_actualizacion, 1)) neta1_vigente,
+       round(c.adicional / coalesce(ipc.factor_actualizacion, 1)) adicional1_vigente,
+       round(c.sobretasa / coalesce(ipc.factor_actualizacion, 1)) sobretasa1_vigente,
+       round(c.total / coalesce(ipc.factor_actualizacion, 1)) cuota1_vigente,
+       a.avaluo,
+       e.avaluo_exento,
+       sag.cuota_semestral,
+       cs.neta,
+       cs.adicional,
+       cs.sobretasa,
+       cs.total cuota1_simulacion
+  from av30_proceso.proceso s
+  join av30_catastro.predio p 
+        on p.id_catastro = s.id_catastro
+  join av30_general.comuna c 
+        on c.codigo = p.cod_comuna
+  join av30_simulacion.predio_avaluo a
+        on a.id_proceso = s.id_avaluo 
+	   and a.rol = p.rol
+  join av30_catastro.catastro_cuota cc 
+        on cc.id_catastro = s.id_catastro
+  join av30_catastro.cuota c 
+        on c.id_catastro_cuota = cc.id
+       and c.rol = p.rol
+       and c.num_cuota = 1 
+  left join av30_simulacion.predio_avaluo_exento e
+        on e.id_proceso = s.id_avaluo
+       and e.rol = p.rol
+  left join av30_simulacion.cuota_sag sag
+        on sag.id_proceso = s.id_avaluo 
+       and sag.rol = p.rol
+  left join av30_simulacion.cuota_semestral cs 
+        on cs.id_proceso = s.id_avaluo 
+       and cs.rol = p.rol
+       and cs.cuota = c.num_cuota
+  left join av30_general.cambio_moneda ipc 
+        on ipc.moneda1 = 20221 
+       and ipc.moneda2 = cc.moneda
+ where s.simulacion = 0
+   and abs(p.avaluo - a.avaluo) <= 100000
+   and abs(p.avaluo_exento_dw / coalesce(ipc.factor_actualizacion, 1) - coalesce(e.avaluo_exento, 0)) <= 100000
+   and abs(round(c.total / coalesce(ipc.factor_actualizacion, 1)) - cs.total) > 10000
+ order by abs(round(c.total / coalesce(ipc.factor_actualizacion, 1)) - cs.total) desc
+ limit 1000;

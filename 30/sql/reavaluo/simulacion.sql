@@ -133,7 +133,7 @@ procedure avaluo30.sim_repite(
     p_id_proceso int,
     -- p_cod_direccion_regional varchar(5),
     -- p_cod_comuna varchar(5),
-    p_id_proceso_creado int
+    out p_id_proceso_creado int
 ) modifies sql data
 begin
     declare l_id_proceso int;

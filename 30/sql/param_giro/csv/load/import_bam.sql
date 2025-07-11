@@ -1,5 +1,3 @@
-truncate table av30_param_giro.bam;
-
 load data infile '/Users/Shared/bam.csv'
 into table av30_param_giro.bam
 character set utf8
@@ -13,4 +11,3 @@ ignore 1 rows
     contribucion_adicional,
     contribucion_sobretasa
 );
-commit;

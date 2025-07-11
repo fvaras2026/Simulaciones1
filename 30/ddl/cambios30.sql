@@ -516,3 +516,63 @@ select 409,
        tasa
   from av30_proceso.tasas_eac 
  where eac = '14';
+
+-- 10/07/2025:
+
+insert into av30_proceso.param_compuesto(
+    nombre,
+    fecha_creacion,
+    eac,
+    activo,
+    descripcion
+) values (
+    'bam',
+    now(),
+    '19',
+    1,
+    'BAM para sim 0'
+);
+
+-- import de archivo bam.txt
+
+insert into av30_proceso.param_compuesto(
+    nombre,
+    fecha_creacion,
+    eac,
+    activo,
+    descripcion
+) values (
+    'dfl2',
+    now(),
+    '19',
+    1,
+    'DFL/2 para sim 0'
+);
+
+-- import de archivo dfl2.txt
+
+insert into av30_proceso.param_compuesto(
+    nombre,
+    fecha_creacion,
+    eac,
+    activo,
+    descripcion
+) values (
+    'sne',
+    now(),
+    '19',
+    1,
+    'SNE para sim 0 (predios en EAC 15)'
+);
+
+-- insertamos predios EAC 15 como SNE
+insert into av30_param_predio.sne(
+       id_param,
+       rol)
+select 401,
+       p.rol
+  from av30_proceso.proceso s
+  join av30_catastro.predio p 
+        on p.id_catastro = s.id_catastro
+       and p.eac_base = '15' 
+ where s.simulacion = 1;
