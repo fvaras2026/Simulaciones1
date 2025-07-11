@@ -78,10 +78,11 @@ begin
            and pe.rol = p0.rol
       join av30_general.exencion ex
             on ex.codigo = pe.cod_exencion
-           -- TODO: analizar si tiene mas sentido considerar pp.ano_proceso...
-           -- and (pe.ano_exencion is null or pe.ano_exencion >= coalesce(pp.ano_proceso, e.ano)) -- descarta exenciones vencidas
-           and (pe.ano_exencion is null or pe.ano_exencion >= e.ano) -- descarta exenciones vencidas
-           and (ex.exencion_dfl2 = 0 or p0.cod_destino = 'H')        -- descarta exenciones dfl2 para predios no habitacionales 
+           -- TODO: analizar si tiene mas sentido considerar pp.ano_proceso en general...
+           -- descarta exenciones vencidas
+           and case when pp.es_simulacion0 = 0 then e.ano else pp.ano_proceso end <= coalesce(pe.ano_exencion, 3000)
+           -- descarta exenciones dfl2 para predios no habitacionales 
+           and (ex.exencion_dfl2 = 0 or p0.cod_destino = 'H')
       left join av30_param_predio.dfl2 dfl2 
             on dfl2.id_param = s.id_param_dfl2 
            and dfl2.rol = p0.rol
