@@ -88,7 +88,7 @@ begin
            -- solo soportamos montos en $
            -- case when s.tipo_moneda_terreno = 'UF' then aho.valor_uf * s.monto_uf else aho.valor_pesos end
            -- aho.valor_pesos
-           vah.valor
+           coalesce(v15.valor, vah.valor)
                -- * coalesce(aho.factor, 1) -- pendiente reponer factor AH
                * coalesce(pp.factor_terreno, 1)
                * coalesce(cam.factor_actualizacion, 1)   -- ajuste hacia adelante
@@ -123,6 +123,15 @@ begin
             on vah.id_param = s.id_param_valor_terreno
            and vah.cod_comuna = p_cod_comuna
            and vah.cod_ah = lin.cod_ah
+      -- se incorpora lo siguiente para simulacion 0,
+      -- en duro, para no afectar estructura de datos
+      -- por caso particular
+      left join av30_param_terreno.valor_terreno v15
+            on pp.es_simulacion0 = 1
+           and pre.eac_base = '18' -- EAC 15 (id=18) 
+           and v15.id_param = 301  -- valores terreno EAC 15
+           and v15.cod_comuna = p_cod_comuna
+           and v15.cod_ah = lin.cod_ah
       join av30_proceso.eac e
             on e.eac = case when pp.es_simulacion0 = 0
                             then s.eac
