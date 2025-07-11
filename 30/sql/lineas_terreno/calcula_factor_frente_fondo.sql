@@ -77,6 +77,8 @@ begin
            'FREFO',
            round(fff.factor, 2)
       from av30_proceso.proceso s
+      join av30_proceso.param_proceso pp
+            on pp.id = s.id_param_proceso
       join av30_simulacion.linea lin
             on lin.id_proceso = s.id
            and lin.tipo_terreno = 1
@@ -93,6 +95,13 @@ begin
            and pre.rol = lin.rol
            and pre.tipo not in ('BC', 'PA', 'RP')
            and pre.tiene_bien_comun is null
+	  join av30_proceso.eac eac
+            on eac.eac = case when pp.es_simulacion0 = 0 then pp.eac else pre.eac_base end
+      join av30_proceso.uso_coeficiente uc 
+            on uc.coeficiente = 'FREFO' 
+           and uc.serie in ('*', eac.serie)
+           and uc.detalle in ('*', eac.detalle)
+           and eac.ano <= coalesce(uc.ano_fin, 3000) 
       join av30_param_terreno.factor_frente_fondo fff
             on fff.id_param = s.id_param_factor_frente_fondo
            and fff.cuociente_desde <= lic.cuoc_frente_fondo
