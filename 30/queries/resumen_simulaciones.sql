@@ -158,6 +158,8 @@ select c.nombre,
                              else 'individual'
 						end
        end,
+       p.eac_base,
+       p.cod_destino,
        p.rol_padre,
        p.avaluo_terreno,
        p.avaluo_construccion,
@@ -167,18 +169,40 @@ select c.nombre,
        a.avaluo_bienes_comunes,
        a.avaluo_global,
        a.avaluo
+       -- l.tipo,
+       -- l.num_linea,
+       -- l.avaluo,
+       -- la.avaluo,
+       -- l.factor_frente_fondo,
+       -- lt.factor_frente_fondo,
+       -- l.factor_corrector_terreno,
+       -- lt.factor_corrector_terreno,
+       -- l.factor_superficie,
+       -- lt.factor_superficie
   from av30_proceso.proceso s
   join av30_catastro.predio p 
         on p.id_catastro = s.id_catastro
+  /*
+       and p.rol = '151080275000006' 
+  join av30_catastro.linea l
+        on l.id_catastro = s.id_catastro
+	   and l.rol = p.rol */
   join av30_general.comuna c 
         on c.codigo = p.cod_comuna
   join av30_simulacion.predio_avaluo a
         on a.id_proceso = s.id_avaluo 
 	   and a.rol = p.rol
+  /*
+  join av30_simulacion.linea_terreno lt
+        on lt.id_proceso = s.id_avaluo
+	   and lt.rol = p.rol
+  join av30_simulacion.linea_avaluo la
+        on la.id_proceso = s.id_avaluo
+	   and la.rol = p.rol */
  where s.simulacion = 0
    and abs(p.avaluo - a.avaluo) > 100000
  order by abs(p.avaluo - a.avaluo) desc, p.rol
- limit 100;
+ limit 1000;
 
 -- diferencias en avaluo exento
 select s.simulacion,
@@ -222,6 +246,8 @@ select c.nombre,
                              else 'individual'
 						end
        end,
+       p.eac_base,
+       p.cod_destino,
        p.avaluo as avaluo_vigente,
        p.avaluo_exento_dw / coalesce(ipc.factor_actualizacion, 1) as avaluo_exento_vigente,
        a.avaluo,
@@ -317,6 +343,7 @@ select c.nombre,
                              else 'individual'
 						end
        end,
+       p.eac_base,
        p.cod_destino,
        p.avaluo as avaluo_vigente,
        p.avaluo_exento_dw / coalesce(ipc.factor_actualizacion, 1) as avaluo_exento_vigente,

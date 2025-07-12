@@ -193,14 +193,24 @@ begin
            a.avaluo,
            coalesce(e.avaluo_exento, 0),
            round(sum(0.01 -- tasas son porcentuales
-                   * t.tasa 
+                   * case when pp.es_simulacion0 = 0 
+                          then t.tasa 
+                          else te.tasa 
+                     end 
                    * (least(
                           a.avaluo,
-                          coalesce(round(t.avaluo_hasta), a.avaluo)
+                          coalesce(case when pp.es_simulacion0 = 0 
+                                        then t.avaluo_hasta
+                                        else te.avaluo_hasta
+                                   end, 
+                                   a.avaluo)
                       )
                       - 
                       greatest(
-                          round(t.avaluo_desde),
+                          case when pp.es_simulacion0 = 0 
+                               then t.avaluo_desde
+                               else te.avaluo_desde
+                          end,
                           coalesce(e.avaluo_exento, 0)
                       )
                      ) -- fin de diferencia: a.avaluo - greatest(t.avaluo_desde, e.avaluo_exento)
@@ -224,8 +234,9 @@ begin
       left join av30_simulacion.predio_avaluo_exento e
             on e.id_proceso = s.id_avaluo
            and e.rol = p.rol
-      join av30_param_giro.tasas t
-            on t.id_param = s.id_param_tasa
+      left join av30_param_giro.tasas t
+            on pp.es_simulacion0 = 0 
+           and t.id_param = s.id_param_tasa
            -- esta condicion permite tratar conjuntamente predios habitacionales y no habitacionales, 
            -- conversar con AGaray para ver si las particularidades siguientes son necesarias
            -- (ellas son las que impiden usar el codigo generico) 
@@ -235,6 +246,13 @@ begin
            and t.tasa > 0
            and (t.avaluo_desde < a.avaluo)
            and (t.avaluo_hasta is null or coalesce(e.avaluo_exento, 0) < t.avaluo_hasta)
+      left join av30_proceso.tasas_eac te
+            on pp.es_simulacion0 = 1 
+           and te.eac = p.eac_base
+           and te.cod_destino = '*'
+           and te.tasa > 0
+           and (te.avaluo_desde < a.avaluo)
+           and (te.avaluo_hasta is null or coalesce(e.avaluo_exento, 0) < te.avaluo_hasta)
       -- el calculo de IPC pasa a ejecutarse luego del calculo de la cuota
       -- left join av30_general.cambio_moneda ipc
       --       on ipc.moneda1 = eac.moneda

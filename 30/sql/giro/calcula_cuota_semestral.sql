@@ -146,7 +146,13 @@ begin
            -- contribucion neta calculada
            case when p.es_futuro = 1
                 then sag.cuota_semestral
-                else round(least(sag.cuota_semestral, round(cb.cuota_base * (1 + e.max_incremento_cuota_1))))
+                else round(least(sag.cuota_semestral, 
+                                 round(cb.cuota_base * (1 + e.max_incremento_cuota_1)),
+                                 case when pp.es_simulacion0 = 1
+                                      then round(coalesce(c.neta, 0) / coalesce(ipc.factor_actualizacion, 1)) 
+                                      else 999999999999999999999 -- este operando solo aplica para sim0
+                                 end
+                                ))
            end,
            
            -- contribucion adicional calculada
@@ -186,6 +192,9 @@ begin
                           and (coalesce(pc.fin_periodo, 0) = 0 or pc.fin_periodo >= e.ano * 10 + 1) -- TODO: confirmar, flexibilizar el semestre!!
                          )
                  and l_incluye_sobretasa = 1
+                 -- en sim 0, consideramos sobretasa si es que en cuota vigente hay sobretasa
+                 -- (dado que no contamos con lista de predios excluidos de sobretasa)
+                 and (pp.es_simulacion0 = 0 or c.sobretasa > 0)
                then sag.cuota_semestral
                else 0
            end,
@@ -196,11 +205,13 @@ begin
            bam.contribucion_sobretasa
 
       from av30_proceso.proceso s
-      join av30_proceso.eac e
-            on e.eac = s.eac
+      join av30_proceso.param_proceso pp
+            on pp.id = s.id_param_proceso
       join av30_catastro.predio pc
             on pc.id_catastro = s.id_catastro
            and pc.cod_comuna = p_cod_comuna
+      join av30_proceso.eac e
+            on e.eac = case when pp.es_simulacion0 = 0 then s.eac else pc.eac_base end
       join av30_simulacion.predio p
             on p.id_proceso = s.id_avaluo
            and p.rol = pc.rol 
@@ -219,6 +230,19 @@ begin
       left join av30_param_giro.sin_sobretasa n
             on n.id_param = s.id_param_sin_sobretasa
            and n.rol = pc.rol
+      left join av30_catastro.catastro_cuota cc 
+            on pp.es_simulacion0 = 1
+           and cc.id_catastro = s.id_catastro
+           and cc.activo = 1
+      left join av30_catastro.cuota c 
+            on pp.es_simulacion0 = 1
+           and c.id_catastro_cuota = cc.id
+           and c.rol = p.rol
+           and c.num_cuota = 1 
+      left join av30_general.cambio_moneda ipc 
+            on pp.es_simulacion0 = 1
+           and ipc.moneda1 = e.moneda
+           and ipc.moneda2 = cc.moneda
 
      where s.id = p_id_proceso;
 

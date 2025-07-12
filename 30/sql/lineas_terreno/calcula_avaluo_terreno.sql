@@ -50,6 +50,8 @@ begin
 
     call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_avaluo_terreno');
 
+    -- TODO: sacar la inflacion a un query separado,
+    --       como se hace en la construccion
     insert into av30_simulacion.linea_terreno(
            id_proceso,
            rol,
@@ -126,6 +128,9 @@ begin
       -- se incorpora lo siguiente para simulacion 0,
       -- en duro, para no afectar estructura de datos
       -- por caso particular
+      -- TODO: lo que habria que hacer, tanto en terreno como en construccion,
+      --       es tomar los datos de tablas definitivas, en caso de sim 0
+      --       (a la manera de las tasas)
       left join av30_param_terreno.valor_terreno v15
             on pp.es_simulacion0 = 1
            and pre.eac_base = '18' -- EAC 15 (id=18) 
