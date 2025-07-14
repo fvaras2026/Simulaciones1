@@ -161,6 +161,13 @@ create table av30_simulacion.predio_exencion_comuna (
     primary key (id_proceso, rol)
 );
 
+create table av30_simulacion.predio_exencion_factor_dfl2_500 (
+    id_proceso mediumint not null,
+    rol varchar(15) not null,        -- rol cnp
+    factor decimal(10,8) not null,
+    primary key (id_proceso, rol)
+);
+
 create table av30_simulacion.predio_exencion_destino (
     id_proceso mediumint not null,
     rol varchar(15) not null,        -- rol cnp

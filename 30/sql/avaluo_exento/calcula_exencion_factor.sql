@@ -61,7 +61,9 @@ begin
            p0.rol,
            pe.cod_exencion,
            pe.ano_exencion,
-           ex.factor * coalesce(dfl2.fraccion_dfl2, 1) 
+           ex.factor 
+           * coalesce(dfl2.fraccion_dfl2, 1) -- fraccion DFL/2 configurado en archivo param
+           * coalesce(d500.factor, 1)        -- factor debido a que superficie predio > 500
       from av30_proceso.proceso s
       join av30_proceso.param_proceso pp 
             on pp.id = s.id_param_proceso 
@@ -71,7 +73,7 @@ begin
             on p0.id_catastro = s.id_catastro
            and p0.cod_comuna = p_cod_comuna
       join av30_simulacion.predio p
-            on p.id_proceso = s.id
+            on p.id_proceso = s.id_avaluo
            and p.rol = p0.rol
       join av30_catastro.predio_exencion pe
             on pe.id_catastro = s.id_catastro
@@ -86,6 +88,10 @@ begin
       left join av30_param_predio.dfl2 dfl2 
             on dfl2.id_param = s.id_param_dfl2 
            and dfl2.rol = p0.rol
+           and ex.exencion_dfl2 = 1
+      left join av30_simulacion.predio_exencion_factor_dfl2_500 d500
+            on d500.id_proceso = s.id_avaluo
+           and d500.rol = p0.rol
            and ex.exencion_dfl2 = 1
      where s.id = p_id_proceso;
 

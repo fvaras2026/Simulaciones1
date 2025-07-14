@@ -116,6 +116,54 @@ select s.simulacion,
  group by 1
  order by s.simulacion;
 
+-- diferencias en avaluo terreno
+select a.avaluo - l.avaluo,
+       count(*)
+  from av30_proceso.proceso s
+  join av30_catastro.linea l
+        on l.id_catastro = s.id_catastro
+       and l.tipo_terreno = 1
+  join av30_simulacion.linea_avaluo a
+        on a.id_proceso = s.id_avaluo 
+       and a.rol = l.rol
+       and a.tipo = l.tipo
+       and a.num_linea = l.num_linea
+ where s.simulacion = 0
+ group by 1
+ order by 2 desc, 1
+ limit 1000;
+
+-- diferencias en avaluo construccion
+select a.avaluo - l.avaluo,
+       count(*)
+  from av30_proceso.proceso s
+  join av30_catastro.linea l
+        on l.id_catastro = s.id_catastro
+       and l.tipo_construccion = 1
+  join av30_simulacion.linea_avaluo a
+        on a.id_proceso = s.id_avaluo 
+       and a.rol = l.rol
+       and a.tipo = l.tipo
+       and a.num_linea = l.num_linea
+ where s.simulacion = 0
+ group by 1
+ order by 2 desc, 1
+ limit 1000;
+
+-- diferencias en avaluo
+select a.avaluo - p.avaluo,
+       count(*)
+  from av30_proceso.proceso s
+  join av30_catastro.predio p 
+        on p.id_catastro = s.id_catastro
+  join av30_simulacion.predio_avaluo a
+        on a.id_proceso = s.id_avaluo 
+       and a.rol = p.rol
+ where s.simulacion = 0
+ group by 1
+ order by 2 desc, 1 
+ limit 1000;
+
  -- diferencias en avaluo
 select s.simulacion,
        count(*)
@@ -255,6 +303,7 @@ select c.nombre,
        case e.tipo_avaluo_exento when 'PARTE' then 'padre-hijos'
                                  when 'DESTN' then 'exención habitacional'
                                  when 'FACTR' then 'exención particular (cod exención)'
+                                 when 'PLEDE' then 'exención plenos derechos'
                                  else e.tipo_avaluo_exento
        end
   from av30_proceso.proceso s
@@ -273,9 +322,44 @@ select c.nombre,
        and ipc.moneda2 = p.moneda_avaluo_exento_dw
  where s.simulacion = 0
    and abs(p.avaluo - a.avaluo) <= 100000
-   and abs(p.avaluo_exento_dw / coalesce(ipc.factor_actualizacion, 1) - coalesce(e.avaluo_exento, 0)) > 100000
+   and abs(p.avaluo_exento_dw / coalesce(ipc.factor_actualizacion, 1) 
+           - coalesce(e.avaluo_exento, 0)
+          ) > 2000
+   and abs(p.avaluo
+           - p.avaluo_exento_dw / coalesce(ipc.factor_actualizacion, 1) 
+           - a.avaluo
+           + coalesce(e.avaluo_exento, 0)
+          ) > 2000
  order by abs(p.avaluo_exento_dw / coalesce(ipc.factor_actualizacion, 1) - coalesce(e.avaluo_exento, 0)) desc, p.rol
  limit 1000;
+
+-- exenciones DFL/2 con superficie > 500
+select p.rol,
+       p.tipo,
+       p.superficie,
+       p.superficie_agregada,
+       a.avaluo_terreno,
+       a.avaluo_construccion,
+       a.avaluo,
+       (a.avaluo_terreno * 500 / p.superficie_agregada + a.avaluo_construccion)
+                                * 50 
+                                / a.avaluo 
+                                / 100 -- valor es %
+	   as factor,
+       (a.avaluo_terreno * 500 / p.superficie_agregada + a.avaluo_construccion)
+                                * 50 
+                                / a.avaluo 
+                                / 100 -- valor es %
+       * a.avaluo
+       as avaluo_exento
+  from av30_proceso.proceso s
+  join av30_catastro.predio p
+        on p.id_catastro = s.id_catastro
+       and p.rol in ('151080242100047', '151080069200106', '151080243500583')
+  join av30_simulacion.predio_avaluo a
+        on a.id_proceso = s.id_avaluo
+       and a.rol = p.rol
+ where s.simulacion = 0;
 
 -- cuotas
 select s.simulacion,

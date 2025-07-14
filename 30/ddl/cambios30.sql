@@ -576,3 +576,54 @@ select 401,
         on p.id_catastro = s.id_catastro
        and p.eac_base = '15' 
  where s.simulacion = 1;
+
+-- 11/07/2025:
+
+-- predios padre sin avaluo exento
+select c.nombre,
+       p.rol,
+       /*
+       case p.tipo when 'RP' then 'padre'
+                   when 'PA' then 'hijo'
+                   when 'BC' then 'bien común'
+                   else case when p.tiene_bien_comun = 1 
+                             then 'copropiedad'
+                             else 'individual'
+						end
+       end,
+       */
+       p.cod_destino,
+       p.avaluo as avaluo_vigente,
+       p.avaluo_exento_dw / coalesce(ipc.factor_actualizacion, 1) as avaluo_exento_vigente,
+       a.avaluo,
+       e.avaluo_exento /*,
+       case e.tipo_avaluo_exento when 'PARTE' then 'padre-hijos'
+                                 when 'DESTN' then 'exención habitacional'
+                                 when 'FACTR' then 'exención particular (cod exención)'
+                                 else e.tipo_avaluo_exento
+       end */
+  from av30_proceso.proceso s
+  join av30_catastro.predio p 
+        on p.id_catastro = s.id_catastro
+  join av30_general.comuna c 
+        on c.codigo = p.cod_comuna
+  join av30_simulacion.predio_avaluo a
+        on a.id_proceso = s.id_avaluo 
+	   and a.rol = p.rol
+  left join av30_simulacion.predio_avaluo_exento e
+        on e.id_proceso = s.id_avaluo
+       and e.rol = p.rol
+  left join av30_general.cambio_moneda ipc 
+        on ipc.moneda1 = 20221 
+       and ipc.moneda2 = p.moneda_avaluo_exento_dw
+ where s.simulacion = 0
+   and abs(p.avaluo - a.avaluo) <= 100000
+   -- and abs(p.avaluo_exento_dw / coalesce(ipc.factor_actualizacion, 1) - coalesce(e.avaluo_exento, 0)) > 100000
+and e.avaluo_exento - p.avaluo_exento_dw / coalesce(ipc.factor_actualizacion, 1) > 50000
+and e.tipo_avaluo_exento = 'PARTE'
+ -- order by abs(p.avaluo_exento_dw / coalesce(ipc.factor_actualizacion, 1) - coalesce(e.avaluo_exento, 0)) desc, p.rol
+order by 1, 2
+ limit 1000
+  into outfile '/Users/Shared/padres_sin_avaluo_exento.csv' 
+fields terminated by ';' 
+ lines terminated by '\n';

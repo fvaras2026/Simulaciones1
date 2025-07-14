@@ -1,5 +1,3 @@
-use avaluo30;
-
 -- reav_procesa: procesa reavaluo (sobre una base creada previamente)
 
 delimiter ;
@@ -8,7 +6,7 @@ drop procedure if exists avaluo30.reav_procesa;
 delimiter //
 create 
 -- definer = jnavarro
-procedure reav_procesa(
+procedure avaluo30.reav_procesa(
     p_id_proceso int
 ) modifies sql data
 proc_label:
@@ -35,11 +33,11 @@ begin
     -- por ahora, para poder invocar reav_procesa
     update tarea set fin = null where id_proceso = p_id_proceso and tarea = 'reav_procesa';
     
-    if tarea_cerrada(p_id_proceso, '0', 'reav_procesa') then
+    if avaluo30.tarea_cerrada(p_id_proceso, '0', 'reav_procesa') then
         leave proc_label;
     end if;
 
-    call inicia_reinicia_tarea(p_id_proceso, '0', 'reav_procesa');
+    call avaluo30.inicia_reinicia_tarea(p_id_proceso, '0', 'reav_procesa');
     commit;
     
     select ts.procesa_suelo,
@@ -89,23 +87,23 @@ begin
 
         -- calcula factores de suelo
         if l_procesa_suelo = 1 then
-            call calcula_factor_distancia_camino(p_id_proceso, l_cod_comuna);
-            call calcula_avaluo_suelo(           p_id_proceso, l_cod_comuna);
+            call avaluo30.calcula_factor_distancia_camino(p_id_proceso, l_cod_comuna);
+            call avaluo30.calcula_avaluo_suelo(           p_id_proceso, l_cod_comuna);
         end if;
 
         -- calcula factores de terreno
         if l_procesa_terreno = 1 then
             if l_calcula_factor_frente_fondo <> 0 then
-                call calcula_factor_frente_fondo(p_id_proceso, l_cod_comuna);
+                call avaluo30.calcula_factor_frente_fondo(p_id_proceso, l_cod_comuna);
             end if;
-            call calcula_factor_superficie(      p_id_proceso, l_cod_comuna);
-            call calcula_avaluo_terreno(         p_id_proceso, l_cod_comuna);
+            call avaluo30.calcula_factor_superficie(      p_id_proceso, l_cod_comuna);
+            call avaluo30.calcula_avaluo_terreno(         p_id_proceso, l_cod_comuna);
         end if;
 
         -- calcula factores de construccion
-        call calcula_factor_depreciacion(p_id_proceso, l_ano_depreciacion, l_cod_comuna);
-        call calcula_factor_pisos(       p_id_proceso, l_cod_comuna);
-        call calcula_avaluo_construccion(p_id_proceso, l_cod_comuna);
+        call avaluo30.calcula_factor_depreciacion(p_id_proceso, l_ano_depreciacion, l_cod_comuna);
+        call avaluo30.calcula_factor_pisos(       p_id_proceso, l_cod_comuna);
+        call avaluo30.calcula_avaluo_construccion(p_id_proceso, l_cod_comuna);
         commit;
     end loop;
     close l_cur_comuna;
@@ -123,10 +121,10 @@ begin
         end if;
 
         start transaction;
-        call calcula_avaluo_lineas(p_id_proceso, l_procesa_suelo, l_procesa_terreno, l_cod_comuna);
-        call calcula_avaluo_bc(    p_id_proceso, l_cod_comuna);
-        call calcula_avaluo_partes(p_id_proceso, l_cod_comuna);
-        call calcula_avaluo_total( p_id_proceso, l_cod_comuna);
+        call avaluo30.calcula_avaluo_lineas(p_id_proceso, l_procesa_suelo, l_procesa_terreno, l_cod_comuna);
+        call avaluo30.calcula_avaluo_bc(    p_id_proceso, l_cod_comuna);
+        call avaluo30.calcula_avaluo_partes(p_id_proceso, l_cod_comuna);
+        call avaluo30.calcula_avaluo_total( p_id_proceso, l_cod_comuna);
         commit;
     end loop;
     close l_cur_comuna;
@@ -134,7 +132,7 @@ begin
     -- calculo de montos exento y de cambio de tasa
     start transaction;
     if l_calcula_montos_exencion = 1 then
-        call calcula_montos_exencion(p_id_proceso);
+        call avaluo30.calcula_montos_exencion(p_id_proceso);
     else
         update av30_proceso.proceso s
           join av30_proceso.eac eac
@@ -171,21 +169,22 @@ begin
 
         start transaction;
         -- calcula avaluo exento predios
-        call calcula_exencion_linea(     p_id_proceso, l_cod_comuna);
-        call calcula_exencion_destino(   p_id_proceso, l_cod_comuna);
-        call calcula_exencion_factor(    p_id_proceso, l_cod_comuna);
-        call calcula_exencion_partes(    p_id_proceso, l_cod_comuna);
+        call avaluo30.calcula_exencion_linea(          p_id_proceso, l_cod_comuna);
+        call avaluo30.calcula_exencion_destino(        p_id_proceso, l_cod_comuna);
+        call avaluo30.calcula_exencion_factor_dfl2_500(p_id_proceso, l_cod_comuna);
+        call avaluo30.calcula_exencion_factor(         p_id_proceso, l_cod_comuna);
+        call avaluo30.calcula_exencion_partes(         p_id_proceso, l_cod_comuna);
         -- TODO: calculo de exencion plena puede pasar a ser un join en calculo avaluo exento,
         --       como en version Oracle
-        call calcula_exencion_plena(     p_id_proceso, l_cod_comuna);
-        call calcula_avaluo_exento(      p_id_proceso, l_cod_comuna);
+        call avaluo30.calcula_exencion_plena(          p_id_proceso, l_cod_comuna);
+        call avaluo30.calcula_avaluo_exento(           p_id_proceso, l_cod_comuna);
 
         -- calcula contribuciones
         if l_calcula_contribuciones = 1 then
-            call calcula_cuota_base(     p_id_proceso, l_cod_comuna);
-            call calcula_cuota_sag(      p_id_proceso, l_cod_comuna);
-            call calcula_cuota_semestral(p_id_proceso, l_cod_comuna);
-            call registra_tipo_carta(    p_id_proceso, l_cod_comuna);
+            call avaluo30.calcula_cuota_base(          p_id_proceso, l_cod_comuna);
+            call avaluo30.calcula_cuota_sag(           p_id_proceso, l_cod_comuna);
+            call avaluo30.calcula_cuota_semestral(     p_id_proceso, l_cod_comuna);
+            call avaluo30.registra_tipo_carta(         p_id_proceso, l_cod_comuna);
         end if;
 
         -- completa informacion de predios para reportes SAS
@@ -202,9 +201,9 @@ begin
     close l_cur_comuna;
 
     start transaction;
-    call cierra_tarea(p_id_proceso, '0', 'reav_procesa');
-    call inicia_tarea(p_id_proceso, '0', 'simulacion finalizada');
-    call cierra_tarea(p_id_proceso, '0', 'simulacion finalizada');
+    call avaluo30.cierra_tarea(p_id_proceso, '0', 'reav_procesa');
+    call avaluo30.inicia_tarea(p_id_proceso, '0', 'simulacion finalizada');
+    call avaluo30.cierra_tarea(p_id_proceso, '0', 'simulacion finalizada');
     commit;
 end;
 //
