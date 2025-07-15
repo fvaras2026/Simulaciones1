@@ -21,6 +21,7 @@ carpetas = [
     'reavaluo',
     'simulacion_ext',
     'test',
+    'verificacion',
 ]
 
 for c in carpetas:
