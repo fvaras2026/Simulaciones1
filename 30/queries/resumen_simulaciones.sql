@@ -475,3 +475,309 @@ select c.nombre,
    and abs(round(c.total / coalesce(ipc.factor_actualizacion, 1)) - cs.total) > 10000
  order by abs(round(c.total / coalesce(ipc.factor_actualizacion, 1)) - cs.total) desc
  limit 1000;
+
+-- cantidad de lineas de terreno (total, con diferencias)
+select count(*)
+  from av30_proceso.proceso s 
+  join av30_catastro.linea l 
+        on l.id_catastro = s.id_catastro 
+       and l.tipo_terreno = 1
+  join av30_simulacion.linea_avaluo a 
+        on a.id_proceso = s.id_avaluo 
+       and a.rol = l.rol
+       and a.tipo = l.tipo
+       and a.num_linea = l.num_linea
+ where s.simulacion = 0
+   -- and coalesce(l.avaluo, 0) <> coalesce(a.avaluo, 0)
+   -- and abs(coalesce(l.avaluo, 0) - coalesce(a.avaluo, 0)) > 20
+   ;
+
+-- cantidad de lineas de construccion (total, con diferencias)
+select count(*)
+  from av30_proceso.proceso s 
+  join av30_catastro.linea l 
+        on l.id_catastro = s.id_catastro 
+       and l.tipo_construccion = 1
+  join av30_simulacion.linea_avaluo a 
+        on a.id_proceso = s.id_avaluo 
+       and a.rol = l.rol
+       and a.tipo = l.tipo
+       and a.num_linea = l.num_linea
+ where s.simulacion = 0
+   -- and coalesce(l.avaluo, 0) <> coalesce(a.avaluo, 0)
+   -- and abs(coalesce(l.avaluo, 0) - coalesce(a.avaluo, 0)) > 20
+   ;
+
+-- cantidad de predios (total, con diferencias)
+select count(*)
+  from av30_proceso.proceso s 
+  join av30_catastro.predio p
+        on p.id_catastro = s.id_catastro 
+  join av30_simulacion.predio_avaluo a 
+        on a.id_proceso = s.id_avaluo 
+       and a.rol = p.rol
+ where s.simulacion = 0
+   -- and coalesce(p.avaluo, 0) <> coalesce(a.avaluo, 0)
+   -- and abs(coalesce(p.avaluo, 0) - coalesce(a.avaluo, 0)) > 20
+   ;
+
+-- diferencias factor frente fondo (SQL para ver diferencias en cualquier factor)
+select count(*)
+       /* p.rol,
+       p.eac_base,
+       l.factor_frente_fondo,
+       t.factor_frente_fondo,
+       l.factor_corrector_terreno,
+       t.factor_corrector_terreno */
+  from av30_proceso.proceso s 
+  join av30_catastro.predio p
+        on p.id_catastro = s.id_catastro
+  join av30_catastro.linea l 
+        on l.id_catastro = s.id_catastro
+       and l.rol = p.rol 
+       and l.tipo_terreno = 1
+  join av30_simulacion.linea_avaluo a 
+        on a.id_proceso = s.id_avaluo 
+	   and a.rol = l.rol
+       and a.tipo = l.tipo
+       and a.num_linea = l.num_linea
+  join av30_simulacion.linea_terreno t
+        on t.id_proceso = s.id_avaluo
+	   and t.rol = l.rol
+       and t.num_linea = l.num_linea
+       and coalesce(t.factor_frente_fondo, 1) <> l.factor_frente_fondo
+ where s.simulacion = 0
+   -- and coalesce(l.avaluo, 0) <> coalesce(a.avaluo, 0)
+   -- and abs(coalesce(l.avaluo, 0) - coalesce(a.avaluo, 0)) > 20
+   ;
+
+-- diferencias factor frente fondo (SQL para ver diferencias en cualquier factor)
+select count(*)
+       /* p.rol,
+       p.eac_base,
+       l.factor_frente_fondo,
+       t.factor_frente_fondo,
+       l.factor_corrector_terreno,
+       t.factor_corrector_terreno */
+  from av30_proceso.proceso s 
+  join av30_catastro.predio p
+        on p.id_catastro = s.id_catastro
+  join av30_catastro.linea l 
+        on l.id_catastro = s.id_catastro
+       and l.rol = p.rol 
+       and l.tipo_construccion = 1
+  join av30_simulacion.linea_avaluo a 
+        on a.id_proceso = s.id_avaluo 
+       and a.rol = l.rol
+       and a.tipo = l.tipo
+       and a.num_linea = l.num_linea
+  join av30_simulacion.linea_construccion c
+        on c.id_proceso = s.id_avaluo
+       and c.rol = l.rol
+       and c.num_linea = l.num_linea
+       and coalesce(c.factor_depreciacion, 1) <> l.factor_depreciacion
+ where s.simulacion = 0
+   -- and coalesce(l.avaluo, 0) <> coalesce(a.avaluo, 0)
+   -- and abs(coalesce(l.avaluo, 0) - coalesce(a.avaluo, 0)) > 20
+   ;
+
+insert into dif_avaluo_terreno(
+       rol,
+       linea,
+       avaluo_vigente,
+       avaluo_simulacion)
+select p.rol,
+       l.num_linea,
+       l.avaluo,
+       a.avaluo
+  from av30_proceso.proceso s 
+  join av30_catastro.predio p
+        on p.id_catastro = s.id_catastro
+  join av30_catastro.linea l 
+        on l.id_catastro = s.id_catastro
+       and l.rol = p.rol 
+       and l.tipo_terreno = 1
+  join av30_simulacion.linea_avaluo a 
+        on a.id_proceso = s.id_avaluo 
+       and a.rol = l.rol
+       and a.tipo = l.tipo
+       and a.num_linea = l.num_linea
+ where s.simulacion = 0
+   and abs(coalesce(l.avaluo, 0) - coalesce(a.avaluo, 0)) > 20;
+
+update dif_avaluo_terreno d
+  join av30_proceso.proceso s 
+        on s.simulacion = 0
+  join av30_catastro.predio p
+        on p.id_catastro = s.id_catastro
+       and p.rol = d.rol 
+  join av30_catastro.linea l 
+        on l.id_catastro = s.id_catastro
+       and l.rol = p.rol 
+       and l.tipo_terreno = 1
+  join av30_simulacion.linea_terreno t
+        on t.id_proceso = s.id_avaluo
+	   and t.rol = l.rol
+       and t.num_linea = l.num_linea
+       and coalesce(t.factor_frente_fondo, 1) <> coalesce(l.factor_frente_fondo, 1)
+   set d.analisis = 'diferencia en coef frente fondo';
+
+update dif_avaluo_terreno d
+  join av30_proceso.proceso s 
+        on s.simulacion = 0
+  join av30_catastro.predio p
+        on p.id_catastro = s.id_catastro
+       and p.rol = d.rol 
+  join av30_catastro.linea l 
+        on l.id_catastro = s.id_catastro
+       and l.rol = p.rol 
+       and l.tipo_terreno = 1
+  join av30_simulacion.linea_terreno t
+        on t.id_proceso = s.id_avaluo
+       and t.rol = l.rol
+       and t.num_linea = l.num_linea
+       and coalesce(t.factor_superficie, 1) <> coalesce(l.factor_superficie, 1)
+   set d.analisis = 'diferencia en coef superficie'
+ where d.analisis is null;
+
+insert into dif_avaluo_construccion(
+       rol,
+       linea,
+       avaluo_vigente,
+       avaluo_simulacion)
+select p.rol,
+       l.num_linea,
+       l.avaluo,
+       a.avaluo
+  from av30_proceso.proceso s 
+  join av30_catastro.predio p
+        on p.id_catastro = s.id_catastro
+  join av30_catastro.linea l 
+        on l.id_catastro = s.id_catastro
+       and l.rol = p.rol 
+       and l.tipo_construccion = 1
+  join av30_simulacion.linea_avaluo a 
+        on a.id_proceso = s.id_avaluo 
+       and a.rol = l.rol
+       and a.tipo = l.tipo
+       and a.num_linea = l.num_linea
+ where s.simulacion = 0
+   and abs(coalesce(l.avaluo, 0) - coalesce(a.avaluo, 0)) > 20;
+
+update dif_avaluo_construccion d
+  join av30_proceso.proceso s 
+        on s.simulacion = 0
+  join av30_catastro.predio p
+        on p.id_catastro = s.id_catastro
+       and p.rol = d.rol 
+  join av30_catastro.linea l 
+        on l.id_catastro = s.id_catastro
+       and l.rol = p.rol 
+       and l.tipo_terreno = 1
+  join av30_simulacion.linea_construccion t
+        on t.id_proceso = s.id_avaluo
+       and t.rol = l.rol
+       and t.num_linea = l.num_linea
+       and coalesce(t.factor_depreciacion, 1) <> coalesce(l.factor_depreciacion, 1)
+   set d.analisis = 'diferencia en coef depreciacion'
+ where d.analisis is null;
+
+insert into dif_avaluo_predio(
+    rol,
+    avaluo_vigente,
+    avaluo_simulacion)
+select p.rol,
+       p.avaluo,
+       a.avaluo
+  from av30_proceso.proceso s 
+  join av30_catastro.predio p
+        on p.id_catastro = s.id_catastro
+  join av30_simulacion.predio_avaluo a 
+        on a.id_proceso = s.id_avaluo 
+	   and a.rol = p.rol
+ where s.simulacion = 0
+   and abs(coalesce(p.avaluo, 0) - coalesce(a.avaluo, 0)) > 20;
+
+update dif_avaluo_predio d
+  join av30_proceso.proceso s 
+        on s.simulacion = 0
+  join av30_catastro.predio p
+        on p.id_catastro = s.id_catastro
+       and p.rol = d.rol 
+  join dif_avaluo_terreno t
+        on t.rol = d.rol
+  join dif_avaluo_construccion c
+        on c.rol = d.rol
+   set d.analisis = 'diferencia en terreno y construccion'
+ where d.analisis is null;
+
+update dif_avaluo_predio d
+  join av30_proceso.proceso s 
+        on s.simulacion = 0
+  join av30_catastro.predio p
+        on p.id_catastro = s.id_catastro
+       and p.rol = d.rol 
+  join dif_avaluo_terreno t
+        on t.rol = d.rol
+  join dif_avaluo_construccion c
+        on c.rol = d.rol
+   set d.analisis = 'diferencia en terreno y construccion'
+ where d.analisis is null;
+
+update dif_avaluo_predio d
+  join av30_proceso.proceso s 
+        on s.simulacion = 0
+  join av30_catastro.predio p
+        on p.id_catastro = s.id_catastro
+       and p.rol = d.rol 
+  join dif_avaluo_terreno t
+        on t.rol = d.rol
+   set d.analisis = 'diferencia en terreno'
+ where d.analisis is null;
+
+update dif_avaluo_predio d
+  join av30_proceso.proceso s 
+        on s.simulacion = 0
+  join av30_catastro.predio p
+        on p.id_catastro = s.id_catastro
+       and p.rol = d.rol 
+  join dif_avaluo_construccion t
+        on t.rol = d.rol
+   set d.analisis = 'diferencia en construccion'
+ where d.analisis is null;
+
+update dif_avaluo_predio d
+  join av30_catastro.predio p
+        on p.id_catastro = 12
+       and p.rol = d.rol
+   set d.tipo = p.tipo,
+       d.tiene_bien_comun = p.tiene_bien_comun,
+       d.rol_padre = p.rol_padre;
+
+update dif_avaluo_predio d
+  join av30_proceso.proceso s 
+        on s.simulacion = 0
+  join av30_simulacion.predio_avaluo a 
+        on a.id_proceso = s.id_avaluo
+       and a.rol = d.rol 
+   set d.analisis = 'participacion en bien comun dividida por 100'
+ where d.analisis is null
+   and d.tiene_bien_comun = 1
+   and d.avaluo_vigente > d.avaluo_simulacion
+   and (d.avaluo_vigente - d.avaluo_simulacion) / a.avaluo_bienes_comunes between 98 and 100;
+
+update dif_avaluo_predio d
+  join dif_avaluo_predio h
+        on h.rol_padre = d.rol
+   set d.analisis = 'padre con hijo con diferencia'
+ where d.analisis is null
+   and d.tipo = 'RP';
+
+-- para ver situacion:
+select tipo,
+       tiene_bien_comun,
+       analisis,
+       count(*)
+  from dif_avaluo_predio
+ group by 1, 2, 3
+ order by 1, 2, 3;
