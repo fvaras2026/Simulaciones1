@@ -74,9 +74,15 @@ begin
                 else 1
            end factor_guia_terreno,
            -- coalesce(fco_lin.factor_guia, fco_pre.factor_guia, fco_man.factor_guia, fco_com.factor_guia),
-           coalesce(fco_lin.factor_guia, fco_pre.factor_guia),
+           case when pp.usa_datos_catastro = 1 
+                then l.factor_guia_comercial
+                else coalesce(fco_lin.factor_guia, fco_pre.factor_guia)
+           end,
            -- coalesce(fco_lin.factor_corrector, fco_pre.factor_corrector, fco_man.factor_corrector, fco_com.factor_corrector),
-           coalesce(fco_lin.factor_corrector, fco_pre.factor_corrector),
+           case when pp.usa_datos_catastro = 1 
+                then l.factor_corrector_comercial
+                else coalesce(fco_lin.factor_corrector, fco_pre.factor_corrector)
+           end,
            -- case when s.usa_datos_catastro = 1 
            --      then l.factor_comuna
            --      else gco.factor
