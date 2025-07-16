@@ -15,10 +15,12 @@ begin
             on p.id_catastro = s.id_catastro
            and p.rol = d.rol 
       join av30_verificacion.sim0_dif_avaluo_terreno t
-            on t.rol = d.rol
+            on t.id_proceso = d.id_proceso 
+           and t.rol = d.rol
            and t.analisis like 'diferencia en coef corrector terreno%' 
       join av30_verificacion.sim0_dif_avaluo_construccion c
-            on c.rol = d.rol
+            on c.id_proceso = d.id_proceso 
+           and c.rol = d.rol
        set d.analisis = 'diferencia en terreno y construccion'
      where d.id_proceso = p_id_proceso
        and d.analisis is null;
@@ -32,7 +34,8 @@ begin
             on p.id_catastro = s.id_catastro
            and p.rol = d.rol 
       join av30_verificacion.sim0_dif_avaluo_terreno t
-            on t.rol = d.rol
+            on t.id_proceso = d.id_proceso 
+           and t.rol = d.rol
            and t.analisis like 'diferencia en coef corrector terreno%' 
        set d.analisis = 'diferencia en terreno'
      where d.id_proceso = p_id_proceso
@@ -47,7 +50,8 @@ begin
             on p.id_catastro = s.id_catastro
            and p.rol = d.rol 
       join av30_verificacion.sim0_dif_avaluo_construccion c
-            on c.rol = d.rol
+            on c.id_proceso = d.id_proceso 
+           and c.rol = d.rol
        set d.analisis = 'diferencia en construccion'
      where d.id_proceso = p_id_proceso
        and d.analisis is null;

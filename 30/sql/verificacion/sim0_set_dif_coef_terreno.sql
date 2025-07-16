@@ -20,7 +20,7 @@ begin
            and l.tipo_terreno = 1
       join av30_simulacion.linea_terreno t
             on t.id_proceso = s.id_avaluo
-	       and t.rol = l.rol
+           and t.rol = l.rol
            and t.num_linea = l.num_linea
            and coalesce(t.factor_frente_fondo, 1) <> coalesce(l.factor_frente_fondo, 1)
        set d.analisis = 'diferencia en coef frente fondo'
@@ -40,7 +40,7 @@ begin
            and l.tipo_terreno = 1
       join av30_simulacion.linea_terreno t
             on t.id_proceso = s.id_avaluo
-	       and t.rol = l.rol
+           and t.rol = l.rol
            and t.num_linea = l.num_linea
            and coalesce(t.factor_superficie, 1) <> coalesce(l.factor_superficie, 1)
        set d.analisis = case when d.analisis is null 
@@ -63,7 +63,7 @@ begin
            and l.tipo_terreno = 1
       join av30_simulacion.linea_terreno t
             on t.id_proceso = s.id_avaluo
-	       and t.rol = l.rol
+           and t.rol = l.rol
            and t.num_linea = l.num_linea
            and coalesce(t.factor_corrector_terreno, 1) <> coalesce(l.factor_corrector_terreno, 1)
        set d.analisis = case when d.analisis is null 
