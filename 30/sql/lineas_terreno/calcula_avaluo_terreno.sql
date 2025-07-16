@@ -121,10 +121,11 @@ begin
       */
       join av30_proceso.param_compuesto vte
             on vte.id = s.id_param_valor_terreno
-      join av30_param_terreno.valor_terreno vah
+      left join av30_param_terreno.valor_terreno vah
             on vah.id_param = s.id_param_valor_terreno
            and vah.cod_comuna = p_cod_comuna
            and vah.cod_ah = lin.cod_ah
+           and (pp.es_simulacion0 = 0 or pre.eac_base = '14')
       -- se incorpora lo siguiente para simulacion 0,
       -- en duro, para no afectar estructura de datos
       -- por caso particular
@@ -133,7 +134,7 @@ begin
       --       (a la manera de las tasas)
       left join av30_param_terreno.valor_terreno v15
             on pp.es_simulacion0 = 1
-           and pre.eac_base = '18' -- EAC 15 (id=18) 
+           and pre.eac_base = '15' -- EAC 15 (id=18) 
            and v15.id_param = 301  -- valores terreno EAC 15
            and v15.cod_comuna = p_cod_comuna
            and v15.cod_ah = lin.cod_ah

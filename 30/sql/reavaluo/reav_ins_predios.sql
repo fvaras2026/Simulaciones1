@@ -42,7 +42,8 @@ create
 -- definer = jnavarro 
 procedure reav_ins_predios(
     p_id_proceso int,
-    p_cod_comuna varchar(5)
+    p_cod_comuna varchar(5),
+    p_rol varchar(15)
 )
 modifies sql data
 proc_label:
@@ -82,6 +83,7 @@ begin
             on p.id_catastro = s.id_catastro
            and coalesce(p.eliminado, 0) = 0
            and p.cod_comuna = p_cod_comuna
+           and (p.rol = p_rol or p_rol is null)
            and p.tipo <> 'PA'
       left join av30_param_predio.sne sne
             on sne.id_param = s.id_param_sne
@@ -139,6 +141,7 @@ begin
             on p.id_catastro = s.id_catastro
            and coalesce(p.eliminado, 0) = 0
            and p.cod_comuna = p_cod_comuna
+           and (p.rol_padre = p_rol or p_rol is null)
            and p.tipo = 'PA'
       left join av30_param_predio.sne sne
             on sne.id_param = s.id_param_sne
@@ -169,6 +172,8 @@ begin
            '082060702000004'
        ) */
        ;
+
+    -- TODO: si p_rol no null, agregar bienes comunes asociados a rol
 
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'reav_ins_predios, insert 2');
 end;

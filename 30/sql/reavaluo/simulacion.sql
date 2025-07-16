@@ -2,6 +2,7 @@ delimiter ;
 
 drop procedure if exists avaluo30.sim_pais;
 drop procedure if exists avaluo30.sim_comuna;
+drop procedure if exists avaluo30.sim_predio;
 drop procedure if exists avaluo30.sim_main;
 drop procedure if exists avaluo30.sim_repite;
 drop function  if exists avaluo30.sim_get_catastro;
@@ -19,6 +20,7 @@ call avaluo30.sim_main(
     null, -- p_cod_direccion_regional
     '01101',
     '2026, sim 6',
+    null, -- p_rol
     @p_id_proceso);
 */
 
@@ -44,6 +46,7 @@ begin
         'catastro',
         'simulacion',
         p_descripcion,
+        null, -- p_rol
         p_id_proceso
     );
 end;
@@ -71,6 +74,34 @@ begin
         'catastro',
         'simulacion',
         p_descripcion,
+        null, -- p_rol
+        p_id_proceso
+    );
+end;
+//
+
+create 
+-- definer = jnavarro
+procedure avaluo30.sim_predio(
+    p_nombre_parametros varchar(100),
+    p_tasa decimal(5,3),
+    p_descripcion varchar(100),
+    p_rol varchar(15),
+    out p_id_proceso int
+) modifies sql data
+begin
+    call avaluo30.crea_comuna_proceso(
+        null,               -- direccion regional
+        substr(p_rol, 1, 5) -- comuna
+    );
+
+    call avaluo30.sim_main(
+        p_nombre_parametros,
+        p_tasa,
+        'catastro',
+        'simulacion',
+        p_descripcion,
+        p_rol,
         p_id_proceso
     );
 end;
@@ -84,6 +115,7 @@ procedure avaluo30.sim_main(
     p_tipo_catastro varchar(10),
     p_tipo_simulacion varchar(50),
     p_descripcion varchar(100),
+    p_rol varchar(15),
     out p_id_proceso int
 ) modifies sql data
 begin
@@ -121,7 +153,7 @@ begin
 
     commit;
 
-    call avaluo30.sim_procesa(p_id_proceso);
+    call avaluo30.sim_procesa(p_id_proceso, p_rol);
 
     commit;
 end;
@@ -651,7 +683,8 @@ end;
 create 
 -- definer = jnavarro
 procedure avaluo30.sim_procesa(
-    p_id_proceso int
+    p_id_proceso int,
+    p_rol varchar(15)
 ) modifies sql data
 begin
     declare l_cod_comuna varchar(5);
@@ -676,7 +709,7 @@ begin
 
         start transaction;
         -- insert datos desde catastro
-        call avaluo30.reav_ins_predios(p_id_proceso, l_cod_comuna);
+        call avaluo30.reav_ins_predios(p_id_proceso, l_cod_comuna, p_rol);
         commit;
     end loop;
     close l_cur_comuna;
