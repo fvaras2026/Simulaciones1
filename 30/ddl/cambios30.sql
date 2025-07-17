@@ -627,3 +627,45 @@ order by 1, 2
   into outfile '/Users/Shared/padres_sin_avaluo_exento.csv' 
 fields terminated by ';' 
  lines terminated by '\n';
+
+-- 16/07/2025:
+
+-- valores terreno y construccion EAC
+
+insert into av30_proceso.valor_terreno_eac (
+       eac,
+       cod_comuna,
+       cod_ah,
+       valor)
+select '14',
+       cod_comuna,
+       cod_ah,
+       valor
+  from av30_param_terreno.valor_terreno
+ where id_param = 387;
+
+insert into av30_proceso.valor_terreno_eac (
+       eac,
+       cod_comuna,
+       cod_ah,
+       valor)
+select '15',
+       cod_comuna,
+       cod_ah,
+       valor
+  from av30_param_terreno.valor_terreno
+ where id_param = 301;
+
+insert into av30_proceso.valor_construccion_eac (
+       eac,
+       cod_clase,
+       calidad,
+       valor)
+select '14',
+       cod_clase,
+       calidad,
+       valor
+  from av30_param_construccion.valor_construccion
+ where id_param = 395;
+
+-- faltan valores construccion EAC 15

@@ -773,6 +773,39 @@ update dif_avaluo_predio d
  where d.analisis is null
    and d.tipo = 'RP';
 
+update dif_avaluo_predio d
+  join av30_proceso.proceso s
+        on s.simulacion = 0
+  join av30_simulacion.predio_avaluo a
+        on a.id_proceso = s.id_avaluo
+       and a.rol = d.rol
+   set d.analisis = 'avaluo catastro no contempla bien comun'
+ where d.analisis is null
+   and d.tiene_bien_comun = 1
+   and d.avaluo_simulacion > d.avaluo_vigente
+   and (d.avaluo_simulacion - d.avaluo_vigente) / a.avaluo_bienes_comunes between 0.99 and 1.01;
+
+update dif_avaluo_predio d
+  join av30_proceso.proceso s
+        on s.simulacion = 0
+  join av30_catastro.predio p
+        on p.id_catastro = s.id_catastro
+       and p.rol = d.rol
+  join av30_simulacion.predio_avaluo a
+        on a.id_proceso = s.id_avaluo
+       and a.rol = d.rol
+  left join av30_catastro.bien_comun bc 
+        on bc.id_catastro = s.id_catastro
+       and bc.rol_predio = d.rol
+   set d.analisis = 'participacion en bien comun no esta disponible'
+ where d.analisis is null
+   and p.tiene_bien_comun = 1
+   and p.avaluo > a.avaluo
+   and abs(p.avaluo_construccion - a.avaluo_lineas_construccion) < 1000
+   and abs(p.avaluo_terreno - a.avaluo_lineas_terreno) < 1000
+   and coalesce(a.avaluo_bienes_comunes, 0) = 0
+   and bc.id_catastro is null;
+
 -- para ver situacion:
 select tipo,
        tiene_bien_comun,

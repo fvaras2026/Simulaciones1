@@ -90,7 +90,7 @@ begin
            -- solo soportamos montos en $
            -- case when s.tipo_moneda_terreno = 'UF' then aho.valor_uf * s.monto_uf else aho.valor_pesos end
            -- aho.valor_pesos
-           coalesce(v15.valor, vah.valor)
+           coalesce(case when pp.es_simulacion0 = 0 then vah.valor else vs0.valor end, 0)
                -- * coalesce(aho.factor, 1) -- pendiente reponer factor AH
                * coalesce(pp.factor_terreno, 1)
                * coalesce(cam.factor_actualizacion, 1)   -- ajuste hacia adelante
@@ -125,19 +125,18 @@ begin
             on vah.id_param = s.id_param_valor_terreno
            and vah.cod_comuna = p_cod_comuna
            and vah.cod_ah = lin.cod_ah
-           and (pp.es_simulacion0 = 0 or pre.eac_base = '14')
+           and pp.es_simulacion0 = 0
       -- se incorpora lo siguiente para simulacion 0,
       -- en duro, para no afectar estructura de datos
       -- por caso particular
       -- TODO: lo que habria que hacer, tanto en terreno como en construccion,
       --       es tomar los datos de tablas definitivas, en caso de sim 0
       --       (a la manera de las tasas)
-      left join av30_param_terreno.valor_terreno v15
-            on pp.es_simulacion0 = 1
-           and pre.eac_base = '15' -- EAC 15 (id=18) 
-           and v15.id_param = 301  -- valores terreno EAC 15
-           and v15.cod_comuna = p_cod_comuna
-           and v15.cod_ah = lin.cod_ah
+      left join av30_proceso.valor_terreno_eac vs0
+            on vs0.eac = pre.eac_base
+           and vs0.cod_comuna = p_cod_comuna
+           and vs0.cod_ah = lin.cod_ah
+           and pp.es_simulacion0 = 1
       join av30_proceso.eac e
             on e.eac = case when pp.es_simulacion0 = 0
                             then s.eac

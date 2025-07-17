@@ -60,6 +60,22 @@ create table av30_proceso.tasas_eac (
     primary key (eac, cod_destino, avaluo_desde)
 );
 
+create table av30_proceso.valor_terreno_eac (
+    eac varchar(10) not null,
+    cod_comuna varchar(5) not null,
+    cod_ah varchar(6) not null,
+    valor decimal(20,4) not null,
+    primary key (eac, cod_comuna, cod_ah)
+);
+
+create table av30_proceso.valor_construccion_eac (
+    eac varchar(10) not null,
+    cod_clase varchar(5) not null,
+    calidad decimal(2,0) not null,
+    valor decimal(20,4) not null,
+    primary key (eac, cod_clase, calidad)
+);
+
 create table av30_proceso.param_proceso (
     id mediumint not null auto_increment,
 
