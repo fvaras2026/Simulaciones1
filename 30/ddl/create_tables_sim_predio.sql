@@ -112,7 +112,10 @@ create table av30_simulacion.predio_exencion_factores (
     rol varchar(15) not null,        -- rol cnp
     cod_exencion varchar(5) not null,
     ano_exencion decimal(4,0),
-    factor_exencion decimal(10,6)
+    factor_exencion decimal(10,6),
+    fraccion_dfl2 decimal(5,4),
+    factor_dfl2_500 decimal(10,8),
+    avaluo_exento decimal(20,0)
 );
 
 alter table av30_simulacion.predio_exencion_factores add index idx_pef(id_proceso, rol);
@@ -124,8 +127,9 @@ create table av30_simulacion.predio_exencion_factor (
     cod_exencion varchar(5) not null,
     ano_exencion decimal(4,0),
     factor_exencion decimal(10,6) not null,
-    avaluo_exento decimal(20,0) as (
-        factor_exencion * avaluo),
+    fraccion_dfl2 decimal(5,4),
+    factor_dfl2_500 decimal(10,8),
+    avaluo_exento decimal(20,0),
     primary key (id_proceso, rol)
 );
 

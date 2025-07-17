@@ -669,3 +669,12 @@ select '14',
  where id_param = 395;
 
 -- faltan valores construccion EAC 15
+
+-- 17/07/2025:
+
+alter table av30_simulacion.predio_exencion_factores add fraccion_dfl2 decimal(5,4);
+alter table av30_simulacion.predio_exencion_factores add avaluo_exento decimal(20,0);
+
+alter table av30_simulacion.predio_exencion_factor add fraccion_dfl2 decimal(5,4);
+alter table av30_simulacion.predio_exencion_factor drop column avaluo_exento;
+alter table av30_simulacion.predio_exencion_factor add avaluo_exento decimal(20,0);

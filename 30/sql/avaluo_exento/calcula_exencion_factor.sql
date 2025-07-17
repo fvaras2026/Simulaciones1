@@ -55,15 +55,22 @@ begin
            rol,
            cod_exencion,
            ano_exencion,
-           factor_exencion)
+           factor_exencion,
+           fraccion_dfl2,
+           factor_dfl2_500,
+           avaluo_exento)
     select distinct
            s.id,
            p0.rol,
            pe.cod_exencion,
            pe.ano_exencion,
+           ex.factor,
+           dfl2.fraccion_dfl2, -- fraccion DFL/2 configurado en archivo param
+           d500.factor,        -- factor debido a que superficie predio > 500
            ex.factor 
-           * coalesce(dfl2.fraccion_dfl2, 1) -- fraccion DFL/2 configurado en archivo param
-           * coalesce(d500.factor, 1)        -- factor debido a que superficie predio > 500
+           * coalesce(dfl2.fraccion_dfl2, 1)
+           * coalesce(d500.factor, 1)
+           * a.avaluo
       from av30_proceso.proceso s
       join av30_proceso.param_proceso pp 
             on pp.id = s.id_param_proceso 
@@ -72,9 +79,9 @@ begin
       join av30_catastro.predio p0
             on p0.id_catastro = s.id_catastro
            and p0.cod_comuna = p_cod_comuna
-      join av30_simulacion.predio p
-            on p.id_proceso = s.id_avaluo
-           and p.rol = p0.rol
+      join av30_simulacion.predio_avaluo a
+            on a.id_proceso = s.id_avaluo
+           and a.rol = p0.rol
       join av30_catastro.predio_exencion pe
             on pe.id_catastro = s.id_catastro
            and pe.rol = p0.rol
@@ -101,14 +108,20 @@ begin
            avaluo,
            cod_exencion,
            ano_exencion,
-           factor_exencion)
+           factor_exencion,
+           fraccion_dfl2,
+           factor_dfl2_500,
+           avaluo_exento)
 
     select s.id,
            p.rol,
            p.avaluo,
            pf.cod_exencion,
            pf.ano_exencion,
-           pf.factor_exencion
+           pf.factor_exencion,
+           pf.fraccion_dfl2,
+           pf.factor_dfl2_500,
+           pf.avaluo_exento
       from av30_proceso.proceso s
       join av30_catastro.predio p0
             on p0.id_catastro = s.id_catastro
@@ -122,9 +135,9 @@ begin
       left join av30_simulacion.predio_exencion_factores pf0 -- pf0 mejor que pf
             on pf0.id_proceso = s.id
            and pf0.rol = p0.rol
-           and (pf0.factor_exencion > pf.factor_exencion or
-                (pf0.factor_exencion = pf.factor_exencion and coalesce(pf0.ano_exencion, 10000) > coalesce(pf.ano_exencion, 10000)) or
-                (pf0.factor_exencion = pf.factor_exencion and coalesce(pf0.ano_exencion, 10000) = coalesce(pf.ano_exencion, 10000) and pf0.cod_exencion < pf.cod_exencion)
+           and (pf0.avaluo_exento > pf.avaluo_exento or
+                (pf0.avaluo_exento = pf.avaluo_exento and coalesce(pf0.ano_exencion, 10000) > coalesce(pf.ano_exencion, 10000)) or
+                (pf0.avaluo_exento = pf.avaluo_exento and coalesce(pf0.ano_exencion, 10000) = coalesce(pf.ano_exencion, 10000) and pf0.cod_exencion < pf.cod_exencion)
                ) 
      where s.id = p_id_proceso
        and pf0.id_proceso is null; -- no hay pf0 mejor que pf => pf es el mejor (max factor)
