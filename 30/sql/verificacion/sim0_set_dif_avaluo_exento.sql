@@ -105,6 +105,23 @@ begin
        and d.analisis is null;
 
     commit;
+
+    update av30_verificacion.sim0_dif_avaluo_exento d
+      join av30_proceso.proceso s 
+            on s.id = d.id_proceso
+      join av30_catastro.predio p 
+            on p.id_catastro = s.id_catastro
+           and p.rol = d.rol 
+      join av30_simulacion.predio_avaluo_exento e 
+            on e.id_proceso = s.id_avaluo 
+           and e.rol = d.rol 
+           and e.tipo_avaluo_exento = 'DESTN'  
+           and abs(d.avaluo_exento_simulacion - coalesce(d.avaluo_exento_vigente, 0)) < 25
+       set d.analisis = 'diferencia en monto exencion habitacional'
+     where d.id_proceso = p_id_proceso
+       and d.analisis is null;
+
+    commit;
 end;
 //
 

@@ -23,23 +23,28 @@ begin
            p.tipo,
            p.rol_padre,
            p.avaluo,
-           p.avaluo_exento,
+           p.avaluo_exento_dw / coalesce(ipc.factor_actualizacion, 1),
            a.avaluo,
            e.avaluo_exento
       from av30_proceso.proceso s 
       join av30_catastro.predio p
             on p.id_catastro = s.id_catastro
+      join av30_proceso.eac eac 
+            on eac.eac = p.eac_base
       join av30_simulacion.predio_avaluo a 
             on a.id_proceso = s.id_avaluo 
            and a.rol = p.rol
       left join av30_simulacion.predio_avaluo_exento e 
             on e.id_proceso = s.id_avaluo 
            and e.rol = p.rol
+      left join av30_general.cambio_moneda ipc 
+            on ipc.moneda1 = eac.moneda
+           and ipc.moneda2 = p.moneda_avaluo_exento_dw
      where s.id = p_id_proceso
        and abs(coalesce(p.avaluo_exento, 0) - coalesce(e.avaluo_exento, 0)) > 20
        -- dif avaluo afecto > 20
        and abs(coalesce(p.avaluo, 0) 
-               - coalesce(p.avaluo_exento, 0) 
+               - coalesce(p.avaluo_exento_dw, 0) / coalesce(ipc.factor_actualizacion, 1)
                - coalesce(a.avaluo, 0)
                + coalesce(e.avaluo_exento, 0)
            ) > 20;
