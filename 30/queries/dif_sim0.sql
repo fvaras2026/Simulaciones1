@@ -103,6 +103,9 @@ select c.nombre,
        p.cod_destino,
        p.rol_padre,
        l.num_linea,
+       l.cod_ah,
+       v14.valor,
+       v15.valor,
        l.superficie,
        t.valor_unitario,
        t.factor_guia_terreno,
@@ -132,6 +135,14 @@ select c.nombre,
         on t.id_proceso = s.id_avaluo 
        and t.rol = d.rol 
        and t.num_linea = d.linea
+  left join av30_proceso.valor_terreno_eac v14
+        on v14.eac = '14'
+       and v14.cod_comuna = l.cod_comuna_cnp
+       and v14.cod_ah = l.cod_ah 
+  left join av30_proceso.valor_terreno_eac v15
+        on v15.eac = '15'
+       and v15.cod_comuna = l.cod_comuna_cnp
+       and v15.cod_ah = l.cod_ah 
  where s.simulacion = 0
  order by abs(l.avaluo - a.avaluo) desc, p.rol
  limit 1000;
@@ -308,6 +319,85 @@ select c.nombre,
            + coalesce(e.avaluo_exento, 0)
           ) > 2000
  order by abs(p.avaluo_exento_dw / coalesce(ipc.factor_actualizacion, 1) - coalesce(e.avaluo_exento, 0)) desc, p.rol
+ limit 1000;
+
+-- diferencias en contribuciones
+select c.nombre,
+       p.rol,
+       case p.tipo when 'RP' then 'padre'
+                   when 'PA' then 'hijo'
+                   when 'BC' then 'bien común'
+                   else case when p.tiene_bien_comun = 1 
+                             then 'copropiedad'
+                             else 'individual'
+                   end
+       end,
+       p.eac_base,
+       p.cod_destino,
+       p.avaluo as avaluo_vigente,
+       p.avaluo_exento_dw / coalesce(ipc_dw.factor_actualizacion, 1) as avaluo_exento_vigente,
+       round(c.neta / coalesce(ipc.factor_actualizacion, 1)) neta1_vigente,
+       round(c.adicional / coalesce(ipc.factor_actualizacion, 1)) adicional1_vigente,
+       round(c.sobretasa / coalesce(ipc.factor_actualizacion, 1)) sobretasa1_vigente,
+       round(c.total / coalesce(ipc.factor_actualizacion, 1)) cuota1_vigente,
+       a.avaluo,
+       e.avaluo_exento,
+       sag.cuota_semestral,
+       cs.neta,
+       cs.adicional,
+       cs.sobretasa,
+       cs.total cuota1_simulacion
+  from av30_proceso.proceso s
+  join av30_catastro.predio p 
+        on p.id_catastro = s.id_catastro
+  join av30_general.comuna c 
+        on c.codigo = p.cod_comuna
+  join av30_simulacion.predio_avaluo a
+        on a.id_proceso = s.id_avaluo 
+       and a.rol = p.rol
+  join av30_catastro.catastro_cuota cc 
+        on cc.id_catastro = s.id_catastro
+  join av30_catastro.cuota c 
+        on c.id_catastro_cuota = cc.id
+       and c.rol = p.rol
+       and c.num_cuota = 1 
+  left join av30_simulacion.predio_avaluo_exento e
+        on e.id_proceso = s.id_avaluo
+       and e.rol = p.rol
+  left join av30_simulacion.cuota_sag sag
+        on sag.id_proceso = s.id_avaluo 
+       and sag.rol = p.rol
+  left join av30_simulacion.cuota_semestral cs 
+        on cs.id_proceso = s.id_avaluo 
+       and cs.rol = p.rol
+       and cs.cuota = c.num_cuota
+  left join av30_verificacion.sim0_dif_avaluo_terreno dt
+        on dt.id_proceso = s.id 
+       and dt.rol = p.rol 
+  left join av30_verificacion.sim0_dif_avaluo_construccion dc
+        on dc.id_proceso = s.id 
+       and dc.rol = p.rol 
+  left join av30_verificacion.sim0_dif_avaluo dp
+        on dp.id_proceso = s.id 
+       and dp.rol = p.rol 
+  left join av30_verificacion.sim0_dif_avaluo_exento de
+        on de.id_proceso = s.id 
+       and de.rol = p.rol 
+  left join av30_general.cambio_moneda ipc_dw 
+        on ipc_dw.moneda1 = 20221 
+       and ipc_dw.moneda2 = p.moneda_avaluo_exento_dw
+  left join av30_general.cambio_moneda ipc 
+        on ipc.moneda1 = 20221 
+       and ipc.moneda2 = cc.moneda
+ where s.simulacion = 0
+   -- and abs(p.avaluo - a.avaluo) <= 100000
+   -- and abs(p.avaluo_exento_dw / coalesce(ipc.factor_actualizacion, 1) - coalesce(e.avaluo_exento, 0)) <= 100000
+   and dp.rol is null
+   and dt.rol is null
+   and dc.rol is null
+   and de.rol is null
+   and abs(round(c.total / coalesce(ipc.factor_actualizacion, 1)) - cs.total) > 10000
+ order by abs(round(c.total / coalesce(ipc.factor_actualizacion, 1)) - cs.total) desc
  limit 1000;
 
 -- otros
