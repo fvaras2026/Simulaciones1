@@ -58,7 +58,8 @@ begin
     select distinct -- por si algun predio tiene 2 exenciones DFL/2
            p_id_proceso,
            p.rol,
-           (a.avaluo_construccion + a.avaluo_terreno * 500 / p.superficie_agregada) / a.avaluo 
+           -- (a.avaluo_construccion + a.avaluo_terreno * 500 / p.superficie_agregada) / a.avaluo 
+           (a.avaluo_construccion + a.avaluo_terreno * 500 / p.superficie) / a.avaluo 
       from av30_proceso.proceso s
       join av30_proceso.param_proceso pp 
             on pp.id = s.id_param_proceso 
