@@ -186,11 +186,18 @@ begin
                           ) 
                           and (p.tipo = 'BC' or coalesce(pc.tiene_bien_comun, 0) = 1)
                          ) 
+
+                 -- comentado el 17/07/2025:
+                 -- TODO: revisar si se debe reponer el siguiente parrafo,
+                 --       se elimino para habilitar la sobretasa en sim 0 
+                 /*
                  and not ((coalesce(pc.tipo_abandono, '_') like '%F%' or
                            coalesce(pc.tipo_abandono, '_') like '%S%'
                           ) 
                           and (coalesce(pc.fin_periodo, 0) = 0 or pc.fin_periodo >= e.ano * 10 + 1) -- TODO: confirmar, flexibilizar el semestre!!
                          )
+                 */
+
                  and l_incluye_sobretasa = 1
                  -- en sim 0, consideramos sobretasa si es que en cuota vigente hay sobretasa
                  -- (dado que no contamos con lista de predios excluidos de sobretasa)
