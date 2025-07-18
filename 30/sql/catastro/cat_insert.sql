@@ -123,6 +123,21 @@ begin
     start transaction;
     call avaluo30.cierra_tarea(l_id_catastro, '0', 'cat_insert');
     commit;
+
+    -- TODO: llevar lo siguiente a un procedimiento
+    --       que corrija lo insertado,
+    --       agregar inicia_tarea / cierra_tarea
+    update av30_catastro.predio
+       set tipo_bak = tipo,
+           tipo = 'BC',
+           tiene_bien_comun = 0
+     where id_catastro = 12
+       and cod_destino = 'K'
+       and tipo <> 'BC'
+       and tiene_bien_comun = 1
+       and cast(num_predio as unsigned) > 90000;
+
+    commit;
 end;
 //
 
