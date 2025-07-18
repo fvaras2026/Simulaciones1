@@ -90,12 +90,13 @@ begin
            -- solo soportamos montos en $
            -- case when s.tipo_moneda_terreno = 'UF' then aho.valor_uf * s.monto_uf else aho.valor_pesos end
            -- aho.valor_pesos
-           coalesce(case when pp.es_simulacion0 = 0 then vah.valor else vs0.valor end, 0)
-               -- * coalesce(aho.factor, 1) -- pendiente reponer factor AH
-               * coalesce(pp.factor_terreno, 1)
-               * coalesce(cam.factor_actualizacion, 1)   -- ajuste hacia adelante
-               / coalesce(camd.factor_actualizacion, 1)  -- ajuste hacia atras
-             as valor_unitario
+           round(
+               coalesce(case when pp.es_simulacion0 = 0 or pp.usa_valores_indicados = 1 then vah.valor else vs0.valor end, 0)
+                   -- * coalesce(aho.factor, 1) -- pendiente reponer factor AH
+                   * coalesce(pp.factor_terreno, 1)
+                   * coalesce(cam.factor_actualizacion, 1)   -- ajuste hacia adelante
+                   / coalesce(camd.factor_actualizacion, 1)  -- ajuste hacia atras
+             ) as valor_unitario
 
       from av30_proceso.proceso s
       join av30_proceso.param_proceso pp
@@ -125,7 +126,6 @@ begin
             on vah.id_param = s.id_param_valor_terreno
            and vah.cod_comuna = p_cod_comuna
            and vah.cod_ah = lin.cod_ah
-           and pp.es_simulacion0 = 0
       -- se incorpora lo siguiente para simulacion 0,
       -- en duro, para no afectar estructura de datos
       -- por caso particular
@@ -136,9 +136,8 @@ begin
             on vs0.eac = pre.eac_base
            and vs0.cod_comuna = p_cod_comuna
            and vs0.cod_ah = lin.cod_ah
-           and pp.es_simulacion0 = 1
       join av30_proceso.eac e
-            on e.eac = case when pp.es_simulacion0 = 0
+            on e.eac = case when pp.es_simulacion0 = 0 or pp.usa_valores_indicados = 1
                             then s.eac
                             else pre.eac_base
                        end

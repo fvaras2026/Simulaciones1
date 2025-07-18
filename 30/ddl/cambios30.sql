@@ -673,8 +673,26 @@ select '14',
 -- 17/07/2025:
 
 alter table av30_simulacion.predio_exencion_factores add fraccion_dfl2 decimal(5,4);
+alter table av30_simulacion.predio_exencion_factores add factor_dfl2_500 decimal(10,8);
 alter table av30_simulacion.predio_exencion_factores add avaluo_exento decimal(20,0);
 
 alter table av30_simulacion.predio_exencion_factor add fraccion_dfl2 decimal(5,4);
+alter table av30_simulacion.predio_exencion_factor add factor_dfl2_500 decimal(10,8);
 alter table av30_simulacion.predio_exencion_factor drop column avaluo_exento;
 alter table av30_simulacion.predio_exencion_factor add avaluo_exento decimal(20,0);
+
+alter table av30_catastro.predio add tipo_bak varchar(5);
+
+update av30_catastro.predio
+   set tipo_bak = tipo,
+       tipo = 'BC',
+       tiene_bien_comun = 0
+ where id_catastro = 12
+   and cod_destino = 'K'
+   and tipo <> 'BC'
+   and tiene_bien_comun = 1
+   and cast(num_predio as unsigned) > 90000;
+
+-- 18/07/2025:
+
+alter table av30_proceso.param_proceso add usa_valores_indicados decimal(1,0);

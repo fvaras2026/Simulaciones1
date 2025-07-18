@@ -134,6 +134,7 @@ create table av30_catastro.predio (
     rut_propietario varchar(20),
     eac_base varchar(10) not null,
     tipo varchar(5) not null, -- tipo in ('BC','PA','PL','RI','RP')) comment 'BC (bien comun), RI (rol individual, sin subdivision), RP (rol padre: rol con subdivision logica), PA (parte de una subdivision logica), PL (pozo lastrero)',
+    tipo_bak varchar(5),
     tipo_sne varchar(5),
     tipo_camino varchar(5),
     distancia_a_camino decimal(10,2),

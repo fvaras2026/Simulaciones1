@@ -140,7 +140,9 @@ begin
             on p.id_catastro = s.id_catastro
            and p.cod_comuna = p_cod_comuna 
            -- predio con destino habitacional
-           and (p.cod_destino = 'H' or (p.otro like '%H%')) -- and a.avaluo <= t.avaluo_hasta)) TODO: confirmar
+           and p.cod_destino = 'H'
+           -- 18/07/2025: el uso de p.otro solo aplica a la exencion, no a las tasas!
+           -- and (p.cod_destino = 'H' or (p.otro like '%H%')) -- and a.avaluo <= t.avaluo_hasta)) TODO: confirmar
                                                             -- que la condicion avaluo < t.avaluo_hasta no va,
                                                             -- solo corresponde para el calculo de exencion
            -- condicion adicional para destino habitacional: tipo no es bien comun ni parte

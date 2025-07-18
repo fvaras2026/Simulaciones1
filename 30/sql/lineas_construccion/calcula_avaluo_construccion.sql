@@ -150,6 +150,7 @@ begin
            and lic.rol = lin.rol
            and lic.tipo = lin.tipo
            and lic.num_linea = lin.num_linea
+      -- TODO: parametrizar uso de valores! como en construccion...
       join av30_proceso.param_compuesto vco
             on vco.id = s.id_param_valor_construccion
       join av30_param_construccion.valor_construccion vcc
