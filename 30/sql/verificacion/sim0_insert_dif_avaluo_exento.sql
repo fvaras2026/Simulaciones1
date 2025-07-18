@@ -41,7 +41,7 @@ begin
             on ipc.moneda1 = eac.moneda
            and ipc.moneda2 = p.moneda_avaluo_exento_dw
      where s.id = p_id_proceso
-       and abs(coalesce(p.avaluo_exento, 0) - coalesce(e.avaluo_exento, 0)) > 20
+       and abs(coalesce(p.avaluo_exento_dw, 0) / coalesce(ipc.factor_actualizacion, 1) - coalesce(e.avaluo_exento, 0)) > 20
        -- dif avaluo afecto > 20
        and abs(coalesce(p.avaluo, 0) 
                - coalesce(p.avaluo_exento_dw, 0) / coalesce(ipc.factor_actualizacion, 1)
