@@ -50,6 +50,9 @@ select s.simulacion,
         on cs.id_proceso = s.id_avaluo 
        and cs.rol = p.rol
        and cs.cuota = c.num_cuota
+  left join av30_catastro_ext.filtro_predio fp 
+        on fp.id_catastro = s.id_catastro 
+       and fp.rol = p.rol 
   left join av30_general.cambio_moneda ipc 
         on ipc.moneda1 = 20221 
        and ipc.moneda2 = p.moneda_avaluo_exento_dw
@@ -58,6 +61,7 @@ select s.simulacion,
        and ipcc.moneda2 = cc.moneda
  where s.eac = '19'
    and s.simulacion = 0
+   and fp.rol is null
  group by 1, 2, 3, 4, 5, 6, 7
  order by s.simulacion;
 
@@ -385,6 +389,9 @@ select c.nombre,
   left join av30_verificacion.sim0_dif_avaluo_exento de
         on de.id_proceso = s.id 
        and de.rol = p.rol 
+  left join av30_catastro_ext.filtro_predio fp 
+        on fp.id_catastro = s.id_catastro 
+       and fp.rol = p.rol 
   left join av30_general.cambio_moneda ipc_dw 
         on ipc_dw.moneda1 = 20221 
        and ipc_dw.moneda2 = p.moneda_avaluo_exento_dw
@@ -394,6 +401,7 @@ select c.nombre,
  where s.simulacion = 0
    -- and abs(p.avaluo - a.avaluo) <= 100000
    -- and abs(p.avaluo_exento_dw / coalesce(ipc.factor_actualizacion, 1) - coalesce(e.avaluo_exento, 0)) <= 100000
+   and fp.rol is null
    and dp.rol is null
    and dt.rol is null
    and dc.rol is null
