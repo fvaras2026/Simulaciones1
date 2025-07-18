@@ -425,7 +425,7 @@ select c.nombre,
                    else case when p.tiene_bien_comun = 1 
                              then 'copropiedad'
                              else 'individual'
-						end
+                   end
        end,
        p.eac_base,
        p.cod_destino,
@@ -449,7 +449,7 @@ select c.nombre,
         on c.codigo = p.cod_comuna
   join av30_simulacion.predio_avaluo a
         on a.id_proceso = s.id_avaluo 
-	   and a.rol = p.rol
+       and a.rol = p.rol
   join av30_catastro.catastro_cuota cc 
         on cc.id_catastro = s.id_catastro
   join av30_catastro.cuota c 
