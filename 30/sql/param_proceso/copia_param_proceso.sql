@@ -32,7 +32,9 @@ begin
            usa_datos_catastro,
            usa_condicion_especial_construccion,
            usa_factor_altura,
+           usa_factor_comercial,
            usa_factor_guia_terreno,
+           usa_valores_indicados,
            calcula_factor_frente_fondo,
            ano_depreciacion)
     select nombre,
@@ -57,7 +59,9 @@ begin
            usa_datos_catastro,
            usa_condicion_especial_construccion,
            usa_factor_altura,
+           usa_factor_comercial,
            usa_factor_guia_terreno,
+           usa_valores_indicados,
            calcula_factor_frente_fondo,
            ano_depreciacion
       from av30_proceso.param_proceso p

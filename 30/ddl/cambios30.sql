@@ -696,3 +696,13 @@ update av30_catastro.predio
 -- 18/07/2025:
 
 alter table av30_proceso.param_proceso add usa_valores_indicados decimal(1,0);
+
+-- TODO: ver como aplicar esto en cada catastro que se genere
+update av30_catastro.predio p
+   set tipo_bak = tipo,
+       tipo = 'RI' 
+ where p.id_catastro = 12
+   and p.rol = '053020002800240';
+
+-- 20/07/2025:
+alter table av30_proceso.param_proceso add usa_factor_comercial decimal(1,0);

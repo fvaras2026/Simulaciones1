@@ -34,3 +34,9 @@ create table av30_catastro_ext.predio_terreno (
     factor_superficie decimal(5,2),
     primary key (id_catastro, rol)
 );
+
+create table av30_catastro_ext.filtro_predio (
+    id_catastro mediumint not null,
+    rol varchar(15) not null,
+    primary key (id_catastro, rol)
+);
