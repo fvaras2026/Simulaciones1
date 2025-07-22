@@ -60,6 +60,8 @@ create table av30_simulacion.predio_avaluo_lineas (
 create table av30_simulacion.predio_avaluo_bc (
     id_proceso mediumint not null,
     rol varchar(15) not null,        -- rol cnp
+    avaluo_terreno decimal(20,0) not null,
+    avaluo_construccion decimal(20,0) not null,
     avaluo decimal(20,0) not null,
     primary key (id_proceso, rol)
 );
@@ -89,6 +91,8 @@ create table av30_simulacion.predio_avaluo (
     avaluo_lineas_construccion decimal(20,0) not null,
     avaluo_partes_terreno decimal(20,0),
     avaluo_partes_construccion decimal(20,0),
+    avaluo_bienes_comunes_terreno decimal(20,0),
+    avaluo_bienes_comunes_construccion decimal(20,0),
     avaluo_bienes_comunes decimal(20,0),
     avaluo_global decimal(20,0),
     factor_avaluo_global decimal(9,6),

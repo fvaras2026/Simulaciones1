@@ -14,11 +14,17 @@ select s.simulacion,
        sum(round(c.total / coalesce(ipcc.factor_actualizacion, 1))) cuota1_vigente,
        sum(a.avaluo_terreno),
        sum(a.avaluo_construccion),
+       sum(a.avaluo_bienes_comunes_terreno),
+       sum(a.avaluo_bienes_comunes_construccion),
        sum(a.avaluo_bienes_comunes),
        sum(a.avaluo_global),
        sum(a.avaluo),
        sum(ae.avaluo_exento),
-       sum(cs.total) cuota1_sim
+       sum(sag.cuota_semestral) cuota_sag,
+       sum(cs.neta) cuota1_neta,
+       sum(cs.sobretasa) cuota1_sobretasa,
+       sum(cs.adicional) cuota1_adicional,
+       sum(cs.total) cuota1_total
   from av30_proceso.proceso s
   join av30_proceso.param_proceso pp 
         on pp.id = s.id_param_proceso
@@ -46,6 +52,9 @@ select s.simulacion,
         on c.id_catastro_cuota = cc.id
        and c.rol = p.rol
        and c.num_cuota = 1 
+  left join av30_simulacion.cuota_sag sag
+        on sag.id_proceso = s.id_avaluo 
+       and sag.rol = p.rol
   left join av30_simulacion.cuota_semestral cs 
         on cs.id_proceso = s.id_avaluo 
        and cs.rol = p.rol

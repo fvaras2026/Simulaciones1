@@ -706,3 +706,44 @@ update av30_catastro.predio p
 
 -- 20/07/2025:
 alter table av30_proceso.param_proceso add usa_factor_comercial decimal(1,0);
+
+-- 22/07/2025:
+alter table av30_simulacion.predio_avaluo_bc 
+  add avaluo_terreno decimal(20,0),
+  add avaluo_construccion decimal(20,0);
+
+update av30_simulacion.predio_avaluo_bc a
+  join av30_proceso.proceso s on s.simulacion = 0
+  join (select bc.rol_predio as rol, 
+               sum(truncate(bc.factor_prorrateo * coalesce(b.avaluo_terreno, 0), 0)) as avaluo_terreno
+          from av30_proceso.proceso s
+          join av30_catastro.bien_comun bc
+                on bc.id_catastro = s.id_catastro
+          join av30_simulacion.predio_avaluo_lineas b
+                on b.id_proceso = s.id_proceso
+               and b.rol = bc.rol_bien_comun
+               and b.tipo = 'BC'
+		 where s.simulacion = 0
+		 group by 1
+       ) t on t.rol = a.rol
+   set a.avaluo_terreno = t.avaluo_terreno
+ where a.id_proceso = s.id_avaluo;
+
+update av30_simulacion.predio_avaluo_bc a
+  join av30_proceso.proceso s on s.simulacion in (0, 1, 2, 3, 4)
+   set a.avaluo_construccion = a.avaluo - coalesce(a.avaluo_terreno, 0)
+ where a.id_proceso = s.id_avaluo
+   and a.avaluo > coalesce(a.avaluo_terreno, 0);
+
+alter table av30_simulacion.predio_avaluo
+  add avaluo_bienes_comunes_terreno decimal(20,0),
+  add avaluo_bienes_comunes_construccion decimal(20,0);
+
+update av30_simulacion.predio_avaluo a
+  join av30_proceso.proceso s on s.simulacion in (0, 1, 2, 3, 4)
+  join av30_simulacion.predio_avaluo_bc bc 
+        on bc.id_proceso = s.id_avaluo 
+       and bc.rol = a.rol 
+   set a.avaluo_bienes_comunes_terreno = bc.avaluo_terreno,
+       a.avaluo_bienes_comunes_construccion = bc.avaluo_construccion
+ where a.id_proceso = s.id_avaluo;
