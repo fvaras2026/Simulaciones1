@@ -720,7 +720,7 @@ update av30_simulacion.predio_avaluo_bc a
           join av30_catastro.bien_comun bc
                 on bc.id_catastro = s.id_catastro
           join av30_simulacion.predio_avaluo_lineas b
-                on b.id_proceso = s.id_proceso
+                on b.id_proceso = s.id_avaluo
                and b.rol = bc.rol_bien_comun
                and b.tipo = 'BC'
 		 where s.simulacion = 0
