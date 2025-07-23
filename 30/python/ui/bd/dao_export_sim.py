@@ -114,9 +114,11 @@ select p.cod_comuna,
        -- esta columna es el avaluo exento ajustado, evalua si la exencion sigye siendo valida para esta simulacion, 
        -- de lo contrario la descarta y usa la de destino, u otra mejor si hubiese
        case when p.ano_vigencia_desde >= eac.ano then 0 else coalesce(cb.avaluo_exento_anterior, 0) end as avaluo_afecto_vig_ajust,
-       coalesce(cb.avaluo, 0) as avaluo_sim,
-       coalesce(cb.avaluo_exento, 0) as avaluo_exento_sim,
-       coalesce(cb.avaluo, 0) - coalesce(cb.avaluo_exento, 0) as avaluo_afecto_sim,
+       coalesce(p.avaluo, 0) as avaluo_sim,
+       -- TODO: deflactar p.avaluo_exento_dw si corresponde!
+       coalesce(p.avaluo_exento_dw, 0) as avaluo_exento_sim,
+       -- TODO: deflactar p.avaluo_exento_dw si corresponde!
+       coalesce(p.avaluo, 0) - coalesce(p.avaluo_exento_dw, 0) as avaluo_afecto_sim,
        -- TODO: revisar, falta IPC, supongo que deberia agregarse!
        case when p.ano_vigencia_desde >= eac.ano or c.total < pp.cuota_vigente_minima * coalesce(ipc3.factor_actualizacion, 1)
             then 0 
