@@ -747,3 +747,61 @@ update av30_simulacion.predio_avaluo a
    set a.avaluo_bienes_comunes_terreno = bc.avaluo_terreno,
        a.avaluo_bienes_comunes_construccion = bc.avaluo_construccion
  where a.id_proceso = s.id_avaluo;
+
+-- 23/07/2025:
+
+insert into av30_param_construccion.factor_pisos(
+       id_param,
+       cod_clase,
+       calidad,
+       piso_desde,
+       piso_hasta,
+       factor
+)
+select 402,
+       cod_clase,
+       calidad,
+       5,
+       20,
+       1.5
+  from av30_param_construccion.valor_construccion
+ where id_param = 398
+   and cod_clase = 'B';
+
+insert into av30_param_construccion.factor_pisos(
+       id_param,
+       cod_clase,
+       calidad,
+       piso_desde,
+       factor
+)
+select 402,
+       cod_clase,
+       calidad,
+       21,
+       1.8
+  from av30_param_construccion.valor_construccion
+ where id_param = 398
+   and cod_clase = 'B';
+
+load data infile '/Users/Shared/ROLES_CNP.csv'
+into table avaluo30.roles_nacional
+character set latin1
+fields terminated by ';'
+lines terminated by '\n'
+ignore 1 rows 
+(rol);
+
+select s.simulacion,
+       r.rol,
+       a.avaluo
+  from avaluo30.roles_nacional r
+  join av30_proceso.proceso s 
+        on s.simulacion in (0, 1, 2, 3, 4)
+  join av30_simulacion.predio_avaluo a
+        on a.id_proceso = s.id 
+       and a.rol = r.rol
+ order by 1, 2
+  into outfile '/Users/Shared/avaluo_simulaciones.csv'
+fields terminated by ';' 
+ lines terminated by '\n';
