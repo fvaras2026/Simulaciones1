@@ -153,6 +153,8 @@ begin
                                     end, 
                                     a.avaluo))
       from av30_proceso.proceso s
+      join av30_proceso.param_proceso pp 
+            on pp.id = s.id_param_proceso
       join av30_catastro.predio p
             on p.id_catastro = s.id_catastro
            and p.cod_comuna = p_cod_comuna

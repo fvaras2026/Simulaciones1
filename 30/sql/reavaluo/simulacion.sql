@@ -658,7 +658,8 @@ begin
            (select max(p.simulacion) + 1
               from av30_proceso.proceso p
              where p.eac = s.eac
-               and p.tipo = s.tipo) simulacion,
+               and p.tipo = s.tipo
+               and p.simulacion < 1000) simulacion,
            s.id_param_proceso,
            s.tasa,
            s.tasa_baja,
