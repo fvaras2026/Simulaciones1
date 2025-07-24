@@ -100,18 +100,30 @@ begin
            a.avaluo,
            t.cod_destino,
            0 as tasa,
-           least(a.avaluo, coalesce(t.avaluo_hasta, a.avaluo))
+           least(a.avaluo, coalesce(case when pp.es_simulacion0 = 0 
+                                         then t.avaluo_hasta
+                                         else te.avaluo_hasta
+                                    end, 
+                                    a.avaluo))
       from av30_proceso.proceso s
+      join av30_proceso.param_proceso pp 
+            on pp.id = s.id_param_proceso
       join av30_catastro.predio p
             on p.id_catastro = s.id_catastro
            and p.cod_comuna = p_cod_comuna
       join av30_simulacion.predio_avaluo a
             on a.id_proceso = s.id
            and a.rol = p.rol
-      join av30_param_giro.tasas t
-            on t.id_param = s.id_param_tasa
+      left join av30_param_giro.tasas t
+            on pp.es_simulacion0 = 0 
+           and t.id_param = s.id_param_tasa
            and t.tasa = 0
            and t.cod_destino = 'H'
+      left join av30_proceso.tasas_eac te
+            on pp.es_simulacion0 = 1 
+           and te.eac = p.eac_base
+           and te.tasa = 0
+           and te.cod_destino = 'H'
      where s.id = p_id_proceso
        -- predio con destino habitacional
        and (p.cod_destino = 'H' or (p.otro like '%H%' and a.avaluo <= t.avaluo_hasta)) 
@@ -135,7 +147,11 @@ begin
            a.avaluo,
            t.cod_destino,
            0 as tasa,
-           least(a.avaluo, coalesce(t.avaluo_hasta, a.avaluo))
+           least(a.avaluo, coalesce(case when pp.es_simulacion0 = 0 
+                                         then t.avaluo_hasta
+                                         else te.avaluo_hasta
+                                    end, 
+                                    a.avaluo))
       from av30_proceso.proceso s
       join av30_catastro.predio p
             on p.id_catastro = s.id_catastro
@@ -145,10 +161,16 @@ begin
       join av30_simulacion.predio_avaluo a
             on a.id_proceso = s.id
            and a.rol = p.rol
-      join av30_param_giro.tasas t
-            on t.id_param = s.id_param_tasa
+      left join av30_param_giro.tasas t
+            on pp.es_simulacion0 = 0 
+           and t.id_param = s.id_param_tasa
            and t.tasa = 0
            and t.cod_destino = '*'
+      left join av30_proceso.tasas_eac te
+            on pp.es_simulacion0 = 1 
+           and te.eac = p.eac_base
+           and te.tasa = 0
+           and te.cod_destino = '*'
       left join av30_simulacion.predio_exencion_destino e
             on e.id_proceso = s.id
            and e.rol = p.rol
