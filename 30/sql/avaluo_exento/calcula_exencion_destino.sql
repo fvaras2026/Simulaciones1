@@ -98,7 +98,7 @@ begin
     select s.id,
            p.rol,
            a.avaluo,
-           t.cod_destino,
+           case when pp.es_simulacion0 = 0 then t.cod_destino else te.cod_destino end, 
            0 as tasa,
            least(a.avaluo, coalesce(case when pp.es_simulacion0 = 0 
                                          then t.avaluo_hasta
