@@ -4,6 +4,9 @@ drop procedure if exists avaluo30.sim_pais;
 drop procedure if exists avaluo30.sim_comuna;
 drop procedure if exists avaluo30.sim_predio;
 drop procedure if exists avaluo30.sim_main;
+drop procedure if exists avaluo30.sim_repite_pais;
+drop procedure if exists avaluo30.sim_repite_comuna;
+drop procedure if exists avaluo30.sim_repite_predio;
 drop procedure if exists avaluo30.sim_repite;
 drop function  if exists avaluo30.sim_get_catastro;
 drop function  if exists avaluo30.sim_get_simulacion;
@@ -161,11 +164,30 @@ end;
 
 create 
 -- definer = jnavarro
+procedure avaluo30.sim_repite_predio(
+    p_id_proceso int,
+    p_rol varchar(15)
+) modifies sql data
+begin
+    call avaluo30.crea_comuna_proceso(
+        null,               -- direccion regional
+        substr(p_rol, 1, 5) -- comuna
+    );
+
+    call avaluo30.sim_repite(
+        p_id_proceso,
+        p_rol
+    );
+end;
+//
+
+create 
+-- definer = jnavarro
 procedure avaluo30.sim_repite(
     p_id_proceso int,
     -- p_cod_direccion_regional varchar(5),
     -- p_cod_comuna varchar(5),
-    out p_id_proceso_creado int
+    p_rol varchar(15)
 ) modifies sql data
 begin
     declare l_id_proceso int;
@@ -174,10 +196,9 @@ begin
 
     call avaluo30.sim_copia_proceso(
         p_id_proceso,
+        0,
         l_id_proceso
     );
-
-    set p_id_proceso_creado = l_id_proceso;
 
     commit;
 
@@ -186,7 +207,7 @@ begin
         -- p_cod_comuna
     -- );
 
-    call avaluo30.sim_procesa(l_id_proceso);
+    call avaluo30.sim_procesa(l_id_proceso, p_rol);
 
     commit;
 end;
@@ -589,6 +610,7 @@ create
 -- definer = jnavarro
 procedure avaluo30.sim_copia_proceso(
     p_id_proceso int,
+    p_mantiene_id_avaluo int,
     out p_id_proceso_creado int
 ) modifies sql data
 begin
@@ -677,6 +699,12 @@ begin
      where s.id = p_id_proceso;
 
     set p_id_proceso_creado := last_insert_id();
+
+    if coalesce(p_mantiene_id_avaluo, 0) = 0 then
+        update av30_proceso.proceso
+           set id_avaluo = p_id_proceso_creado
+         where id = p_id_proceso_creado;
+    end if;
 end;
 //
 

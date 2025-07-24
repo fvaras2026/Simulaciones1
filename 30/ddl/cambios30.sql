@@ -805,3 +805,17 @@ select s.simulacion,
   into outfile '/Users/Shared/avaluo_simulaciones.csv'
 fields terminated by ';' 
  lines terminated by '\n';
+
+select s.simulacion,
+       r.rol,
+       a.avaluo
+  from avaluo30.roles_nacional r
+  join av30_proceso.proceso s 
+        on s.simulacion = 5
+  join av30_simulacion.predio_avaluo a
+        on a.id_proceso = s.id 
+       and a.rol = r.rol
+ order by 1, 2
+  into outfile '/Users/Shared/avaluo_simulacion_5.csv'
+fields terminated by ';' 
+ lines terminated by '\n';
