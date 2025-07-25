@@ -111,7 +111,7 @@ set id_param         = {id_param},
     cod_comuna       = lpad(@cod_comuna, 5, '0'),
     superficie_desde = convert(@superficie_desde, decimal(12)),
     superficie_hasta = convert(nullif(trim(@superficie_hasta), ''), decimal(12)),
-    factor           = convert(@factor, decimal(5,2))
+    factor           = convert(@factor, decimal(8,2))
 '''
 
 SQL_VALOR_TERRENO_INSERT_ARCHIVO = r'''

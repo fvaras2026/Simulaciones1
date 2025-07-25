@@ -819,3 +819,20 @@ select s.simulacion,
   into outfile '/Users/Shared/avaluo_simulacion_5.csv'
 fields terminated by ';' 
  lines terminated by '\n';
+
+-- 24/07/2025:
+
+alter table av30_catastro.linea 
+change column factor_superficie factor_superficie decimal(8,2) null;
+
+alter table av30_catastro_ext.predio_terreno 
+change column factor_superficie factor_superficie decimal(8,2) null;
+
+alter table av30_param_terreno.factor_superficie 
+change column factor factor decimal(8,2) not null;
+
+alter table av30_simulacion.linea_terreno 
+change column factor_superficie factor_superficie decimal(8,2) null;
+
+alter table av30_simulacion_ext.predio_terreno 
+change column factor_superficie factor_superficie decimal(8,2) null;

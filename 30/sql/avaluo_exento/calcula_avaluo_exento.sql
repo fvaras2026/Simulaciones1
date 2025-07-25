@@ -28,7 +28,13 @@ begin
             leave read_loop;
         end if;
 
-        call calcula_avaluo_exento(p_id_proceso, l_cod_comuna);
+        call avaluo30.calcula_exencion_linea(          p_id_proceso, l_cod_comuna);
+        call avaluo30.calcula_exencion_destino(        p_id_proceso, l_cod_comuna);
+        call avaluo30.calcula_exencion_factor_dfl2_500(p_id_proceso, l_cod_comuna);
+        call avaluo30.calcula_exencion_factor(         p_id_proceso, l_cod_comuna);
+        call avaluo30.calcula_exencion_partes(         p_id_proceso, l_cod_comuna);
+        call avaluo30.calcula_exencion_plena(          p_id_proceso, l_cod_comuna);
+        call avaluo30.calcula_avaluo_exento(           p_id_proceso, l_cod_comuna);
         commit;
     end loop;
     

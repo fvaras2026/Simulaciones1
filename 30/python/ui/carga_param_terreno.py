@@ -123,7 +123,8 @@ def carga_factor_superficie():
             result = carga_param.procesa()
         else:
             # para ver estadisticas mientras omitimos SQL:
-            result = ('valores_terreno_prueba.csv', 194, 196)
+            # result = ('valores_terreno_prueba.csv', 194, 196)
+            result = ('Factor_ajuste_24-07-2025.txt', 411, 416)
 
         if result:
             win_carga_parametros_result(
@@ -149,7 +150,7 @@ def carga_factor_superficie():
                         },
                 format = {'superficie_desde': lambda n : '{:,}'.format(int(n)) if n else '',
                         'superficie_hasta': lambda n : '{:,}'.format(int(n)) if n else '',
-                        'factor':           lambda n : '{:,}'.format(int(n)) if n else '',
+                        'factor':           lambda n : '{:,}'.format(float(n)) if n else '',
                         }
                 )
 
