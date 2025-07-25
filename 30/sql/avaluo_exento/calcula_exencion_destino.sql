@@ -125,6 +125,7 @@ begin
            and te.tasa = 0
            and te.cod_destino = 'H'
      where s.id = p_id_proceso
+       and case when pp.es_simulacion0 = 0 then t.tasa else te.tasa end = 0
        -- predio con destino habitacional
        and (p.cod_destino = 'H' or (p.otro like '%H%' and a.avaluo <= t.avaluo_hasta)) 
        -- condicion adicional para destino habitacional: tipo no es bien comun ni parte
@@ -177,6 +178,7 @@ begin
             on e.id_proceso = s.id
            and e.rol = p.rol
      where s.id = p_id_proceso
+       and case when pp.es_simulacion0 = 0 then t.tasa else te.tasa end = 0
        and e.rol is null;
 
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_exencion_destino, predios no habitacionales');
