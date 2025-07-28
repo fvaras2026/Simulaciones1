@@ -50,7 +50,8 @@ class Simulacion(tk.Frame):
         self.add_param('Monto de exención',                    self._monto_exencion,           justify=tk.RIGHT)
         '''
         self.add_param('Monto de exención de plenos derechos', self._exencion_plenos_derechos, justify=tk.RIGHT)
-        self.add_param('Tasa',                                 self._tasa,                     justify=tk.RIGHT)
+        # retiramos la tasa mientras estamos con sim 0 (tasa es la del EAC que corresponda)
+        # self.add_param('Tasa',                                 self._tasa,                     justify=tk.RIGHT)
         self.add_param('Cuota base mínima',                    self._cuota_base_minima,        justify=tk.RIGHT)
         self.add_param('Descripción simulación',               self._descripcion_simulacion)
         self.add_param('')
@@ -147,7 +148,7 @@ class Simulacion(tk.Frame):
             # t = threading.Thread(target=_print_output, args=(id_tarea, ), daemon=True)
             # t.start()
 
-            args = cursor.callproc('avaluo30.simulacion',  # procedimiento
+            args = cursor.callproc('avaluo30.sim_pais',  # procedimiento
                                     [p_nombre_param,
                                     tasa,
                                     descripcion,
