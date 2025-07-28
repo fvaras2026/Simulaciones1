@@ -183,20 +183,23 @@ def get_simulaciones(connection, cursor, eac, as_dict=True):
     return result
 
 _SQL_SELECT_PARAM_SIMULACION = '''
-select nombre,
-       factor_terreno,
-       factor_construccion,
-       ano_proceso,
-       moneda_simulacion,
-       exencion_plenos_derechos,
-       moneda_exencion_plenos_derechos,
-       cuota_base_minima,
-       moneda_cuota_base_minima,
-       cuota_vigente_minima,
-       moneda_cuota_vigente_minima
-  from av30_proceso.param_proceso
- where eac = %s
- order by id desc 
+select pp.nombre,
+       pp.factor_terreno,
+       pp.factor_construccion,
+       pp.ano_proceso,
+       pp.moneda_simulacion,
+       pp.exencion_plenos_derechos,
+       pp.moneda_exencion_plenos_derechos,
+       pp.cuota_base_minima,
+       pp.moneda_cuota_base_minima,
+       pp.cuota_vigente_minima,
+       pp.moneda_cuota_vigente_minima
+  from av30_proceso.proceso s 
+  join av30_proceso.param_proceso pp 
+        on pp.id = s.id_param_proceso
+ where s.eac = %s
+   and s.simulacion < 1000
+ order by s.simulacion desc 
  limit 1
 '''
 
