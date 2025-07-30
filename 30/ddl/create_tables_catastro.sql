@@ -288,3 +288,9 @@ create table av30_catastro.propietario (
     propietario varchar(100),
     primary key (rol)
 );
+
+create table av30_catastro.muestra (
+    id_catastro mediumint not null,
+    rol varchar(15) not null,
+    primary key (id_catastro, rol)
+);

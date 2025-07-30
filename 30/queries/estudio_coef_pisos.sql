@@ -1,0 +1,370 @@
+-- datos Issis
+insert into avaluo30.variacion_comuna (
+    simulacion,
+    cod_comuna,
+    avaluo_vigente,
+    avaluo_simulacion,
+    cuota1_vigente,
+    cuota1_simulacion
+)
+select s.simulacion,
+       p.cod_comuna,
+       coalesce(sum(p.avaluo), 0),
+       coalesce(sum(a.avaluo), 0),
+       coalesce(sum(round(c.total / coalesce(ipcc.factor_actualizacion, 1))), 0),
+       coalesce(sum(cs.total), 0)
+  from av30_proceso.proceso s 
+  join av30_catastro.predio p 
+        on p.id_catastro = s.id_catastro 
+       and p.tipo in ('RI', 'RP')
+  join av30_simulacion.predio ps 
+        on ps.id_proceso = s.id_avaluo 
+       and ps.rol = p.rol
+       and ps.es_futuro = 0
+  join av30_catastro.catastro_cuota cc
+        on cc.id_catastro = s.id_catastro
+  join av30_simulacion.predio_avaluo a 
+        on a.id_proceso = s.id 
+       and a.rol = p.rol  
+  left join av30_catastro.cuota c 
+        on c.id_catastro_cuota = cc.id 
+       and c.rol = p.rol 
+       and c.num_cuota = 1
+  left join av30_simulacion.cuota_semestral cs 
+        on cs.id_proceso = s.id 
+       and cs.rol = p.rol 
+       and cs.cuota = 1
+  left join av30_general.cambio_moneda ipcc
+        on ipcc.moneda1 = 20221 
+       and ipcc.moneda2 = cc.moneda
+ where s.simulacion = 1
+ group by s.simulacion,
+       p.cod_comuna;
+
+-- verificacion
+select (sum(s1.avaluo_simulacion) / sum(s1.avaluo_vigente) - 1) * 100 as var_avaluo1, 
+       case when sum(s1.cuota1_vigente) > 0
+            then (sum(s1.cuota1_simulacion) / sum(s1.cuota1_vigente) - 1) * 100
+            else 0
+       end var_giro1,
+       (sum(s2.avaluo_simulacion) / sum(s2.avaluo_vigente) - 1) * 100 as var_avaluo2, 
+       case when sum(s2.cuota1_vigente) > 0
+            then (sum(s2.cuota1_simulacion) / sum(s2.cuota1_vigente) - 1) * 100
+            else 0
+       end var_giro2,
+       (sum(s3.avaluo_simulacion) / sum(s3.avaluo_vigente) - 1) * 100 as var_avaluo3, 
+       case when sum(s3.cuota1_vigente) > 0
+            then (sum(s3.cuota1_simulacion) / sum(s3.cuota1_vigente) - 1) * 100
+            else 0
+       end var_giro3,
+       (sum(s4.avaluo_simulacion) / sum(s4.avaluo_vigente) - 1) * 100 as var_avaluo4, 
+       case when sum(s4.cuota1_vigente) > 0
+            then (sum(s4.cuota1_simulacion) / sum(s4.cuota1_vigente) - 1) * 100
+            else 0
+       end var_giro4,
+       (sum(s5.avaluo_simulacion) / sum(s5.avaluo_vigente) - 1) * 100 as var_avaluo5, 
+       case when sum(s5.cuota1_vigente) > 0
+            then (sum(s5.cuota1_simulacion) / sum(s5.cuota1_vigente) - 1) * 100
+            else 0
+       end var_giro5,
+       (sum(s6.avaluo_simulacion) / sum(s6.avaluo_vigente) - 1) * 100 as var_avaluo6, 
+       case when sum(s6.cuota1_vigente) > 0
+            then (sum(s6.cuota1_simulacion) / sum(s6.cuota1_vigente) - 1) * 100
+            else 0
+       end var_giro6,
+       (sum(s7.avaluo_simulacion) / sum(s7.avaluo_vigente) - 1) * 100 as var_avaluo7, 
+       case when sum(s7.cuota1_vigente) > 0
+            then (sum(s7.cuota1_simulacion) / sum(s7.cuota1_vigente) - 1) * 100
+            else 0
+       end var_giro7,
+       (sum(s8.avaluo_simulacion) / sum(s8.avaluo_vigente) - 1) * 100 as var_avaluo8, 
+       case when sum(s8.cuota1_vigente) > 0
+            then (sum(s8.cuota1_simulacion) / sum(s8.cuota1_vigente) - 1) * 100
+            else 0
+       end var_giro8,
+       (sum(s9.avaluo_simulacion) / sum(s9.avaluo_vigente) - 1) * 100 as var_avaluo9, 
+       case when sum(s9.cuota1_vigente) > 0
+            then (sum(s9.cuota1_simulacion) / sum(s9.cuota1_vigente) - 1) * 100
+            else 0
+       end var_giro9
+  from avaluo30.variacion_comuna s1
+  join avaluo30.variacion_comuna s2
+        on s2.simulacion = 2
+       and s2.cod_comuna = s1.cod_comuna 
+  join avaluo30.variacion_comuna s3
+        on s3.simulacion = 3
+       and s3.cod_comuna = s1.cod_comuna 
+  join avaluo30.variacion_comuna s4
+        on s4.simulacion = 4
+       and s4.cod_comuna = s1.cod_comuna 
+  join avaluo30.variacion_comuna s5
+        on s5.simulacion = 5
+       and s5.cod_comuna = s1.cod_comuna 
+  join avaluo30.variacion_comuna s6
+        on s6.simulacion = 6
+       and s6.cod_comuna = s1.cod_comuna 
+  join avaluo30.variacion_comuna s7
+        on s7.simulacion = 7
+       and s7.cod_comuna = s1.cod_comuna 
+  join avaluo30.variacion_comuna s8
+        on s8.simulacion = 8
+       and s8.cod_comuna = s1.cod_comuna 
+  join avaluo30.variacion_comuna s9
+        on s9.simulacion = 9
+       and s9.cod_comuna = s1.cod_comuna 
+ where s1.simulacion = 1;
+
+-- export Issis
+select 'cod_direccion_regional',
+       'nombre_direccion_regional',
+       'conara',
+       'nombre_comuna',
+       'var_avaluo_sim1',
+       'var_giro_sim1',
+       'var_avaluo_sim2',
+       'var_giro_sim2',
+       'var_avaluo_sim3',
+       'var_giro_sim3',
+       'var_avaluo_sim4',
+       'var_giro_sim4',
+       'var_avaluo_sim5',
+       'var_giro_sim5',
+       'var_avaluo_sim6',
+       'var_giro_sim6',
+       'var_avaluo_sim7',
+       'var_giro_sim7',
+       'var_avaluo_sim8',
+       'var_giro_sim8',
+       'var_avaluo_sim9',
+       'var_giro_sim9'
+ union all (
+select dr.codigo cod_direccion_regional,
+       dr.nombre nombre_direccion_regional,
+       c.codigo conara,
+       c.nombre nombre_comuna,
+       (s1.avaluo_simulacion / s1.avaluo_vigente - 1) * 100 as var_avaluo1, 
+       case when s1.cuota1_vigente > 0
+            then (s1.cuota1_simulacion / s1.cuota1_vigente - 1) * 100
+            else 0
+       end var_giro1,
+       (s2.avaluo_simulacion / s2.avaluo_vigente - 1) * 100 as var_avaluo2, 
+       case when s2.cuota1_vigente > 0
+            then (s2.cuota1_simulacion / s2.cuota1_vigente - 1) * 100
+            else 0
+       end var_giro2,
+       (s3.avaluo_simulacion / s3.avaluo_vigente - 1) * 100 as var_avaluo3, 
+       case when s3.cuota1_vigente > 0
+            then (s3.cuota1_simulacion / s3.cuota1_vigente - 1) * 100
+            else 0
+       end var_giro3,
+       (s4.avaluo_simulacion / s4.avaluo_vigente - 1) * 100 as var_avaluo4, 
+       case when s4.cuota1_vigente > 0
+            then (s4.cuota1_simulacion / s4.cuota1_vigente - 1) * 100
+            else 0
+       end var_giro4,
+       (s5.avaluo_simulacion / s5.avaluo_vigente - 1) * 100 as var_avaluo5, 
+       case when s5.cuota1_vigente > 0
+            then (s5.cuota1_simulacion / s5.cuota1_vigente - 1) * 100
+            else 0
+       end var_giro5,
+       (s6.avaluo_simulacion / s6.avaluo_vigente - 1) * 100 as var_avaluo6, 
+       case when s6.cuota1_vigente > 0
+            then (s6.cuota1_simulacion / s6.cuota1_vigente - 1) * 100
+            else 0
+       end var_giro6,
+       (s7.avaluo_simulacion / s7.avaluo_vigente - 1) * 100 as var_avaluo7, 
+       case when s7.cuota1_vigente > 0
+            then (s7.cuota1_simulacion / s7.cuota1_vigente - 1) * 100
+            else 0
+       end var_giro7,
+       (s8.avaluo_simulacion / s8.avaluo_vigente - 1) * 100 as var_avaluo8, 
+       case when s8.cuota1_vigente > 0
+            then (s8.cuota1_simulacion / s8.cuota1_vigente - 1) * 100
+            else 0
+       end var_giro8,
+       (s9.avaluo_simulacion / s9.avaluo_vigente - 1) * 100 as var_avaluo9, 
+       case when s9.cuota1_vigente > 0
+            then (s9.cuota1_simulacion / s9.cuota1_vigente - 1) * 100
+            else 0
+       end var_giro9
+  from avaluo30.variacion_comuna s1
+  join av30_general.comuna c 
+        on c.codigo = s1.cod_comuna 
+  join av30_general.direccion_regional dr
+        on dr.codigo = c.cod_direccion_regional
+  join avaluo30.variacion_comuna s2
+        on s2.simulacion = 2
+       and s2.cod_comuna = s1.cod_comuna 
+  join avaluo30.variacion_comuna s3
+        on s3.simulacion = 3
+       and s3.cod_comuna = s1.cod_comuna 
+  join avaluo30.variacion_comuna s4
+        on s4.simulacion = 4
+       and s4.cod_comuna = s1.cod_comuna 
+  join avaluo30.variacion_comuna s5
+        on s5.simulacion = 5
+       and s5.cod_comuna = s1.cod_comuna 
+  join avaluo30.variacion_comuna s6
+        on s6.simulacion = 6
+       and s6.cod_comuna = s1.cod_comuna 
+  join avaluo30.variacion_comuna s7
+        on s7.simulacion = 7
+       and s7.cod_comuna = s1.cod_comuna 
+  join avaluo30.variacion_comuna s8
+        on s8.simulacion = 8
+       and s8.cod_comuna = s1.cod_comuna 
+  join avaluo30.variacion_comuna s9
+        on s9.simulacion = 9
+       and s9.cod_comuna = s1.cod_comuna 
+ where s1.simulacion = 1
+ order by dr.codigo, c.codigo)
+  into outfile '/Users/Shared/variacion_simulaciones.csv'
+fields terminated by ';' 
+ lines terminated by '\n';
+
+-- datos Rodrigo
+select 'simulacion',
+       'rol',
+       'avaluo_vigente',
+       'avaluo_simulacion',
+       'cuota1_vigente',
+       'cuota1_simulacion'
+ union all (
+select round(s.simulacion),
+       r.rol,
+       p.avaluo,
+       a.avaluo,
+       round(coalesce(c.total, 0) / coalesce(ipcc.factor_actualizacion, 1)),
+       coalesce(cs.total, 0)
+  from avaluo30.roles_nacional r
+  join av30_proceso.proceso s 
+        on s.simulacion in (1, 2, 3, 4, 5, 6, 7, 8, 9)
+  join av30_catastro.catastro_cuota cc
+        on cc.id_catastro = s.id_catastro
+  join av30_catastro.predio p
+        on p.id_catastro = s.id_catastro
+       and p.rol = r.rol
+  join av30_simulacion.predio_avaluo a
+        on a.id_proceso = s.id 
+       and a.rol = r.rol
+  left join av30_catastro.cuota c 
+        on c.id_catastro_cuota = cc.id 
+       and c.rol = r.rol 
+       and c.num_cuota = 1
+  left join av30_simulacion.cuota_semestral cs 
+        on cs.id_proceso = s.id 
+       and cs.rol = r.rol 
+       and cs.cuota = 1
+  left join av30_general.cambio_moneda ipcc
+        on ipcc.moneda1 = 20221 
+       and ipcc.moneda2 = cc.moneda
+ order by 1, 2)
+  into outfile '/Users/Shared/avaluo_simulaciones_01_09.csv'
+fields terminated by ';' 
+ lines terminated by '\n';
+
+-- muestra inicial de 200.000 predios
+insert into av30_catastro.muestra (
+       id_catastro,
+       rol
+)
+select c.id,
+       p.rol
+  from av30_catastro.catastro c 
+  join av30_catastro.predio p 
+        on p.id_catastro = c.id
+ where c.id = 12
+ order by rand()
+ limit 200000; 
+
+-- se completa muestra con padres que faltan
+insert into av30_catastro.muestra (
+       id_catastro,
+       rol
+)
+select distinct
+       m.id_catastro,
+       p.rol
+  from av30_catastro.muestra m
+  join av30_catastro.predio h
+        on h.id_catastro = m.id_catastro 
+       and h.rol = m.rol
+       and h.tipo = 'PA'
+  join av30_catastro.predio p
+        on p.id_catastro = m.id_catastro 
+       and p.tipo = 'RP'
+       and p.rol = h.rol_padre
+  left join av30_catastro.muestra mp
+        on mp.id_catastro = m.id_catastro 
+       and mp.rol = p.rol
+ where m.id_catastro = 12
+   and mp.rol is null; 
+
+-- se completa muestra con hijos de padres
+insert into av30_catastro.muestra (
+       id_catastro,
+       rol
+)
+select m.id_catastro,
+       h.rol
+  from av30_catastro.muestra m
+  join av30_catastro.predio p 
+        on p.id_catastro = m.id_catastro 
+       and p.rol = m.rol
+       and p.tipo = 'RP'
+  join av30_catastro.predio h
+        on h.id_catastro = m.id_catastro 
+       and h.tipo = 'PA'
+       and h.rol_padre = m.rol
+  left join av30_catastro.muestra mh
+        on mh.id_catastro = m.id_catastro 
+       and mh.rol = h.rol
+ where m.id_catastro = 12
+   and mh.rol is null; 
+
+-- se completa muestra con bienes comunes
+insert into av30_catastro.muestra (
+       id_catastro,
+       rol
+)
+select distinct
+       m.id_catastro,
+       pbc.rol
+  from av30_catastro.muestra m
+  join av30_catastro.predio p 
+        on p.id_catastro = m.id_catastro 
+       and p.rol = m.rol
+       and p.tiene_bien_comun = 1
+  join av30_catastro.bien_comun bc 
+        on bc.id_catastro = m.id_catastro 
+       and bc.rol_predio = p.rol
+  join av30_catastro.predio pbc 
+        on pbc.id_catastro = m.id_catastro 
+	   and pbc.rol = bc.rol_bien_comun
+  left join av30_catastro.muestra mbc 
+        on mbc.id_catastro = m.id_catastro 
+	   and mbc.rol = pbc.rol
+ where m.id_catastro = 12
+   and mbc.rol is null;
+
+-- se completa con comunas faltantes
+insert into av30_catastro.muestra (
+       id_catastro,
+       rol
+)
+select p.id_catastro,
+       p.rol
+  from av30_catastro.predio p
+  join av30_general.comuna c
+        on c.codigo = p.cod_comuna
+ where p.id_catastro = 12
+   and p.tipo = 'RI'
+   and not exists (
+select 1
+  from av30_catastro.muestra m
+  join av30_catastro.predio p 
+        on p.id_catastro = m.id_catastro 
+       and p.rol = m.rol
+       and p.cod_comuna = c.codigo
+ where m.id_catastro = 12)
+ limit 5;

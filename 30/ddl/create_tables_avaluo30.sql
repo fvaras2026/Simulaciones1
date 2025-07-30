@@ -27,3 +27,16 @@ create table avaluo30.rol_proceso
     procesar int,
     primary key (rol)
 );
+
+-- estudio coeficiente de pisos, equipo Giovanni
+
+-- datos agregados por comuna, requeridos por Issis
+create table avaluo30.variacion_comuna (
+    simulacion int,
+    cod_comuna varchar(5) not null,
+    avaluo_vigente decimal(20) not null,
+    avaluo_simulacion decimal(20) not null,
+    cuota1_vigente decimal(20) not null,
+    cuota1_simulacion decimal(20) not null,
+    primary key (simulacion, cod_comuna)
+);
