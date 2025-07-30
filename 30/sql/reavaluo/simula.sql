@@ -140,20 +140,6 @@ begin
         p_id_proceso
     );
 
-    -- TODO: llevar esto a procedimiento
-    -- set simulacion 0 si corresponde
-    update av30_proceso.proceso s
-      join av30_proceso.param_proceso pp
-            on pp.id = s.id_param_proceso
-           and pp.es_simulacion0 = 1
-      left join av30_proceso.proceso s0 
-            on s0.tipo = 'simulacion'
-           and s0.eac = s.eac
-           and s0.simulacion = 0
-       set s.simulacion = 0
-     where s.id = p_id_proceso
-       and s0.id is null;
-
     commit;
 
     call avaluo30.sim_procesa(p_id_proceso, p_rol);
@@ -603,6 +589,20 @@ begin
        set id_avaluo = id
      where id = p_id_proceso
        and id_avaluo = -1;
+
+    -- TODO: llevar esto a procedimiento
+    -- set simulacion 0 si corresponde
+    update av30_proceso.proceso s
+      join av30_proceso.param_proceso pp
+            on pp.id = s.id_param_proceso
+           and pp.es_simulacion0 = 1
+      left join av30_proceso.proceso s0 
+            on s0.tipo = 'simulacion'
+           and s0.eac = s.eac
+           and s0.simulacion = 0
+       set s.simulacion = 0
+     where s.id = p_id_proceso
+       and s0.id is null;
 end;
 //
 
