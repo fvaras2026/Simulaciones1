@@ -279,9 +279,9 @@ def _do_presenta_exportaciones(cursor, simulacion_procesada=None):
     def exporta():
         simulaciones = [int(s.strip()) for s in simulaciones_entry.get().split(',')]
         win_main.tkprintln(f'Exportando a SAS simulaciones {simulaciones}...')
+        export_sas.exporta_a_sas(simulaciones)
         with get_connection() as connection:
             with (connection.cursor() as cursor, busy_cursor.BusyCursor()):
-                export_sas.exporta_a_sas(cursor, simulaciones)
                 dao_simulacion_sas.set_simulaciones_sas(connection, cursor, reav_config.eac, simulaciones)
 
     ttk.Button(form, text='Exportar', command=exporta).pack(anchor=tk.W)
