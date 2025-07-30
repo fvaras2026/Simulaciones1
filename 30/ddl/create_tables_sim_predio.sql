@@ -228,6 +228,23 @@ create table av30_simulacion.predio_avaluo_exento (
     primary key (id_proceso, rol)
 );
 
+
+-- proceso de conjunto de predios
+
+create table av30_simulacion.conjunto_predios (
+    id mediumint not null auto_increment,
+    descripcion varchar(100),
+    primary key (id)
+);
+
+create table av30_simulacion.cp_predio (
+    id_conjunto_predios mediumint not null,
+    rol varchar(15) not null,
+    foreign key fk_cppr_copr(id_conjunto_predios) references av30_simulacion.conjunto_predios(id),
+    primary key (id_conjunto_predios, rol)
+);
+
+
 -- predios a considerar en la prueba
 create table prueba (
     id_proceso mediumint not null,

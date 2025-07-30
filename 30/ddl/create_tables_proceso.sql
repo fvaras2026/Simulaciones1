@@ -145,6 +145,7 @@ create table av30_proceso.proceso (
     simulacion decimal(5,1) not null default -1,
 
     id_param_proceso mediumint not null,
+    id_conjunto_predios mediumint,
 
     tasa decimal(5,3),
     tasa_baja decimal(5,3),
@@ -265,6 +266,19 @@ create table avaluo30.tarea (
     duracion int as (round(timestampdiff(microsecond, inicio, fin) / 1000)),
     primary key (id),
     unique (id_proceso, cod_comuna, tarea)
+);
+
+create table av30_proceso.conjunto_predios (
+    id mediumint not null auto_increment,
+    descripcion varchar(100),
+    primary key (id)
+);
+
+create table av30_proceso.cp_predio (
+    id_conjunto_predios mediumint not null,
+    rol varchar(15) not null,
+    foreign key fk_cppr_copr(id_conjunto_predios) references av30_proceso.conjunto_predios(id),
+    primary key (id_conjunto_predios, rol)
 );
 
 /*
