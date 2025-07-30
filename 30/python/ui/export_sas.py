@@ -1,23 +1,63 @@
 import busy_cursor
 from exportador import Exportador
 import reav_config
+import threading
 import win_main
 
 from bd import dao_export_sas
+from bd.bd_connection import get_connection
 
-def exporta_a_sas(cursor, simulaciones, log=win_main.tkprintln):
+def exporta_a_sas(simulaciones, log=win_main.tkprintln):
     log(f'Exportando archivos para SAS en carpeta {reav_config.dir_export_sas}...')
     with busy_cursor.BusyCursor():
-        _do_exporta_a_sas(cursor, simulaciones, log=log)
+        _do_exporta_a_sas(simulaciones, log=log)
     log(f'Archivos para SAS generados en carpeta {reav_config.dir_export_sas}')
 
-def _do_exporta_a_sas(cursor, simulaciones, log=win_main.tkprintln):
+def crea_exportador_sas(simulaciones, log=win_main.tkprintln):
+    return Exportador(reav_config.dir_export_sas, simulaciones, log=log)
+
+def exporta_sas_simulaciones(simulaciones=None, log=win_main.tkprintln):
     exportador = crea_exportador_sas(simulaciones, log=log)
-    exporta_sas_simulaciones(   cursor, simulaciones, exportador, log) # archivo de simulaciones
-    exporta_sas_predios(        cursor, simulaciones, exportador, log) # archivo de predios
-    exporta_sas_lineas(         cursor, simulaciones, exportador, log) # archivo de lineas
-    exporta_sas_predios_vig_sim(cursor, simulaciones, exportador, log) # archivo de predios vigente/simulacion
-    exporta_sas_lineas_vig_sim( cursor, simulaciones, exportador, log) # archivo de lineas vigente/simulacion
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            exportador.exporta_archivo(cursor, dao_export_sas.SQL_EXPORT_SAS_SIMULACIONES, 'simulaciones.csv')
+
+def exporta_sas_predios(simulaciones=None, log=win_main.tkprintln):
+    exportador = crea_exportador_sas(simulaciones, log=log)
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            exportador.exporta_archivo(cursor, dao_export_sas.SQL_EXPORT_SAS_PREDIOS, 'predios.csv')
+
+def exporta_sas_lineas(simulaciones=None, log=win_main.tkprintln):
+    exportador = crea_exportador_sas(simulaciones, log=log)
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            exportador.exporta_archivo(cursor, dao_export_sas.SQL_EXPORT_SAS_LINEAS, 'lineas.csv')
+
+def exporta_sas_predios_vig_sim(simulaciones=None, log=win_main.tkprintln):
+    exportador = crea_exportador_sas(simulaciones, log=log)
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            exportador.exporta_archivo(cursor, dao_export_sas.SQL_EXPORT_SAS_PREDIOS_VIGENTES_SIMULACION, 'predios_vig_sim.csv')
+
+def exporta_sas_lineas_vig_sim(simulaciones=None, log=win_main.tkprintln):
+    exportador = crea_exportador_sas(simulaciones, log=log)
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            exportador.exporta_archivo(cursor, dao_export_sas.SQL_EXPORT_SAS_LINEAS_VIGENTES_SIMULACION, 'lineas_vig_sim.csv')
+
+def _do_exporta_a_sas(simulaciones, log=win_main.tkprintln):
+    ess   = threading.Thread(target=exporta_sas_simulaciones,    args=(simulaciones, log)) # archivo de simulaciones
+    esp   = threading.Thread(target=exporta_sas_predios,         args=(simulaciones, log)) # archivo de predios
+    esl   = threading.Thread(target=exporta_sas_lineas,          args=(simulaciones, log)) # archivo de lineas
+    espvs = threading.Thread(target=exporta_sas_predios_vig_sim, args=(simulaciones, log)) # archivo de predios vigente/simulacion
+    eslvs = threading.Thread(target=exporta_sas_lineas_vig_sim,  args=(simulaciones, log)) # archivo de lineas vigente/simulacion
+
+    ess.start()
+    esp.start()
+    esl.start()
+    espvs.start()
+    eslvs.start()
 
     '''
     # version antigua
@@ -57,33 +97,6 @@ def _do_exporta_a_sas(cursor, simulaciones, log=win_main.tkprintln):
                  log=log)
     '''
 
-def crea_exportador_sas(simulaciones, log=win_main.tkprintln):
-    return Exportador(reav_config.dir_export_sas, simulaciones, log=log)
-
-def exporta_sas_simulaciones(cursor, simulaciones=None, exportador=None, log=win_main.tkprintln):
-    if not exportador:
-        exportador = crea_exportador_sas(simulaciones, log=log)
-    exportador.exporta_archivo(cursor, dao_export_sas.SQL_EXPORT_SAS_SIMULACIONES, 'simulaciones.csv')
-
-def exporta_sas_predios(cursor, simulaciones=None, exportador=None, log=win_main.tkprintln):
-    if not exportador:
-        exportador = crea_exportador_sas(simulaciones, log=log)
-    exportador.exporta_archivo(cursor, dao_export_sas.SQL_EXPORT_SAS_PREDIOS, 'predios.csv')
-
-def exporta_sas_lineas(cursor, simulaciones=None, exportador=None, log=win_main.tkprintln):
-    if not exportador:
-        exportador = crea_exportador_sas(simulaciones, log=log)
-    exportador.exporta_archivo(cursor, dao_export_sas.SQL_EXPORT_SAS_LINEAS, 'lineas.csv')
-
-def exporta_sas_predios_vig_sim(cursor, simulaciones=None, exportador=None, log=win_main.tkprintln):
-    if not exportador:
-        exportador = crea_exportador_sas(simulaciones, log=log)
-    exportador.exporta_archivo(cursor, dao_export_sas.SQL_EXPORT_SAS_PREDIOS_VIGENTES_SIMULACION, 'predios_vig_sim.csv')
-
-def exporta_sas_lineas_vig_sim(cursor, simulaciones=None, exportador=None, log=win_main.tkprintln):
-    if not exportador:
-        exportador = crea_exportador_sas(simulaciones, log=log)
-    exportador.exporta_archivo(cursor, dao_export_sas.SQL_EXPORT_SAS_LINEAS_VIGENTES_SIMULACION, 'lineas_vig_sim.csv')
 
 '''
 # version antigua
@@ -130,7 +143,6 @@ if __name__ == '__main__':
 
 if __name__ == '__main__':
     import argparse
-    from bd.bd_connection import get_connection
 
     parser = argparse.ArgumentParser()
     parser.add_argument('simulacion', type=int, nargs='+')
@@ -154,16 +166,13 @@ if __name__ == '__main__':
 
     reav_config.set_data()
 
-    with get_connection() as connection:
-        with connection.cursor() as cursor:
-            exportador = crea_exportador_sas(args.simulacion, log=print)
-            if args.simulaciones:
-                exporta_sas_simulaciones(cursor, exportador=exportador)
-            if args.predios:
-                exporta_sas_predios(cursor, exportador=exportador)
-            if args.lineas:
-                exporta_sas_lineas(cursor, exportador=exportador)
-            if args.predios_vig_sim:
-                exporta_sas_predios_vig_sim(cursor, exportador=exportador)
-            if args.lineas_vig_sim:
-                exporta_sas_lineas_vig_sim(cursor, exportador=exportador)
+    if args.simulaciones:
+        exporta_sas_simulaciones()
+    if args.predios:
+        exporta_sas_predios()
+    if args.lineas:
+        exporta_sas_lineas()
+    if args.predios_vig_sim:
+        exporta_sas_predios_vig_sim()
+    if args.lineas_vig_sim:
+        exporta_sas_lineas_vig_sim()
