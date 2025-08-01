@@ -122,20 +122,13 @@ procedure avaluo30.sim_main(
     out p_id_proceso int
 ) modifies sql data
 begin
-    declare l_id_catastro int;
-    declare l_simulacion int;
-
-    set l_id_catastro = avaluo30.sim_get_catastro(p_nombre_parametros, p_tipo_catastro);
-    set l_simulacion = avaluo30.sim_get_simulacion(p_nombre_parametros, p_tipo_simulacion);
-
     set autocommit = 0;
 
     call avaluo30.sim_crea_proceso(
         p_nombre_parametros,
         p_tasa,
-        l_id_catastro,
+        p_tipo_catastro,
         p_tipo_simulacion,
-        l_simulacion,
         p_descripcion,
         p_id_proceso
     );
@@ -254,14 +247,18 @@ create
 procedure avaluo30.sim_crea_proceso(
     p_nombre_parametros varchar(100),
     p_tasa decimal(5,3),
-    p_id_catastro int,
-    p_tipo_simulacion varchar(10),
-    p_simulacion int,
+    p_tipo_catastro varchar(10),
+    p_tipo_simulacion varchar(50),
     p_descripcion varchar(100),
     out p_id_proceso int
 ) modifies sql data
 begin
     declare l_count_procesos int;
+    declare l_id_catastro int;
+    declare l_simulacion int;
+
+    set l_id_catastro = avaluo30.sim_get_catastro(p_nombre_parametros, p_tipo_catastro);
+    set l_simulacion = avaluo30.sim_get_simulacion(p_nombre_parametros, p_tipo_simulacion);
 
     select count(*)
       into l_count_procesos
@@ -431,7 +428,7 @@ begin
            -- moneda_terreno
     )
     select pp.eac,
-           coalesce(p_simulacion, 0) + 1,
+           coalesce(l_simulacion, 0) + 1,
            pp.id,
            p_tasa,
            -- param proceso
@@ -466,7 +463,7 @@ begin
            coalesce(bam.id_ref, bam.id),
            coalesce(sst.id_ref, sst.id),
            -- otros
-           p_id_catastro,
+           l_id_catastro,
            -1, -- id_avaluo, se restablece luego con el id generado
            p_tipo_simulacion,
            0,  -- es_final

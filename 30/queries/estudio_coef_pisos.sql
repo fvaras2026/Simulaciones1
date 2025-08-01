@@ -263,6 +263,47 @@ select round(s.simulacion),
 fields terminated by ';' 
  lines terminated by '\n';
 
+select 'simulacion',
+       'rol',
+       'avaluo_vigente',
+       'avaluo_simulacion',
+       'cuota1_vigente',
+       'cuota1_simulacion'
+ union all (
+select round(s.simulacion),
+       p.rol,
+       p.avaluo,
+       a.avaluo,
+       round(coalesce(c.total, 0) / coalesce(ipcc.factor_actualizacion, 1)),
+       coalesce(cs.total, 0)
+  from av30_proceso.proceso s 
+  join av30_catastro.catastro_cuota cc
+        on cc.id_catastro = s.id_catastro
+  join av30_catastro.predio p
+        on p.id_catastro = s.id_catastro
+  join av30_simulacion.predio_avaluo a
+        on a.id_proceso = s.id 
+       and a.rol = p.rol
+  left join av30_catastro.cuota c 
+        on c.id_catastro_cuota = cc.id 
+       and c.rol = p.rol 
+       and c.num_cuota = 1
+  left join av30_simulacion.cuota_semestral cs 
+        on cs.id_proceso = s.id 
+       and cs.rol = p.rol 
+       and cs.cuota = 1
+  left join av30_general.cambio_moneda ipcc
+        on ipcc.moneda1 = 20221 
+       and ipcc.moneda2 = cc.moneda
+  where s.simulacion between 0 and 9
+ order by 1, 2)
+  into outfile '/Users/Shared/avaluo_simulaciones_01_09.csv'
+fields terminated by ';' 
+ lines terminated by '\n';
+
+-- lo que sigue paso de la tabla av30_catastro.muestra
+-- a av30_simulacion.cp_predio, TODO: corregir!
+
 -- muestra inicial de 200.000 predios
 insert into av30_catastro.muestra (
        id_catastro,

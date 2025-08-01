@@ -820,6 +820,39 @@ select s.simulacion,
 fields terminated by ';' 
  lines terminated by '\n';
 
+select p.tipo,
+       coalesce(p.tiene_bien_comun, 0) copropiedad,
+       case when coalesce(p.piso_maximo, 1) between  1 and  5 then 'chico'
+            when coalesce(p.piso_maximo, 1) between  6 and 15 then 'mediano'
+            when coalesce(p.piso_maximo, 1) between 16 and 30 then 'grande'
+            else 'muy grande'
+       end tamano,
+       count(*),
+       sum(case when a5.avaluo_construccion < a6.avaluo_construccion then 1 else 0 end) count5menor,
+       sum(case when a6.avaluo_construccion < a5.avaluo_construccion then 1 else 0 end) count6menor,
+       sum(a5.avaluo_construccion) avaluo5,
+       sum(a6.avaluo_construccion) avaluo6
+  from av30_proceso.proceso s5
+  join av30_proceso.proceso s6 
+        on s6.simulacion = 6
+  join av30_catastro.predio p 
+        on p.id_catastro = s5.id_catastro 
+       and p.tipo <> 'PA'
+  join av30_simulacion.predio_avaluo a5 
+        on a5.id_proceso = s5.id 
+	   and a5.rol = p.rol
+  join av30_simulacion.predio_avaluo a6
+        on a6.id_proceso = s6.id 
+	   and a6.rol = p.rol
+  left join av30_catastro_ext.filtro_predio fp 
+        on fp.id_catastro = s5.id_catastro 
+       and fp.rol = p.rol 
+ where s5.simulacion = 5
+   and a5.avaluo_construccion <> a6.avaluo_construccion
+   and fp.rol is null
+ group by 1, 2, 3
+ order by 1, 2, 3;
+
 -- 24/07/2025:
 
 alter table av30_catastro.linea 
@@ -836,3 +869,256 @@ change column factor_superficie factor_superficie decimal(8,2) null;
 
 alter table av30_simulacion_ext.predio_terreno 
 change column factor_superficie factor_superficie decimal(8,2) null;
+
+-- 30/07/2025:
+
+insert into av30_simulacion.cp_conjunto_predios(
+    descripcion
+) values (
+    'muestra para optimizacion en busqueda de coef pisos'
+);
+
+alter table av30_proceso.proceso add id_conjunto_predios mediumint;
+
+-- 31/07/2025:
+
+insert into av30_simulacion.exencion_habitacional(id_proceso)
+select id
+  from av30_proceso.proceso s
+ where s.simulacion >= 0;
+
+-- para simulacion 0,
+-- consideramos como exencion habitacional simulacion la del EAC 14 (2022),
+-- y como exencion habitacional vigente la del EAC 11 (2018),
+-- como ocurrio en la simulacion real que se esta replicando
+
+-- registramos exencion habitacional vigente = exencion habitacional EAC 11, NAG 2018, moneda 2022/1
+update av30_simulacion.exencion_habitacional
+   set exencion_habitacional_vigente = 38724849; 
+
+-- exencion habitacional sim 0 = exencion habitacional EAC 14, NAG 2022, moneda 2022/1
+update av30_simulacion.exencion_habitacional
+   set exencion_habitacional_simulacion = 47360490
+ where id_proceso = 23; 
+
+-- avaluo habitacional sim 0 = sum(avaluo vigente)
+update av30_simulacion.exencion_habitacional
+   set avaluo_habitacional_simulacion = (
+       select sum(p.avaluo)
+         from av30_proceso.proceso s
+         join av30_catastro.predio p 
+               on p.id_catastro = s.id_catastro
+              and p.ano_vigencia_desde <= 2022 
+              and p.cod_destino = 'H'
+        where s.simulacion = 0
+       )
+ where id_proceso = 23;
+
+-- avaluo habitacional vigente = avaluo habitacional sim 0 / factor
+update av30_simulacion.exencion_habitacional
+   set avaluo_habitacional_vigente = avaluo_habitacional_simulacion 
+                                   * exencion_habitacional_vigente 
+                                   / exencion_habitacional_simulacion
+ where id_proceso = 23;
+
+-- replicamos avaluo habitacional vigente para otras simulaciones
+update av30_simulacion.exencion_habitacional s
+  join av30_simulacion.exencion_habitacional s0
+        on s0.id_proceso = 23
+   set s.avaluo_habitacional_vigente = s0.avaluo_habitacional_vigente
+ where s.id_proceso in (26, 28, 29, 30, 34, 35, 37, 38, 39);
+
+-- calculamos el avaluo habitacional simulacion para simulaciones >= 1; 
+-- lo hacemos de a una por la gran cantidad de predios
+update av30_simulacion.exencion_habitacional e
+   set avaluo_habitacional_simulacion = (
+       select sum(a.avaluo)
+         from av30_proceso.proceso s
+         join av30_catastro.predio p 
+               on p.id_catastro = s.id_catastro
+              and p.ano_vigencia_desde <= 2022 
+              and p.cod_destino = 'H'
+         join av30_simulacion.predio_avaluo a 
+               on a.id_proceso = s.id 
+              and a.rol = p.rol 
+		where s.id = e.id_proceso
+       )
+ where e.id_proceso = 26;
+
+-- calculamos exencion habitacional simulacion a partir de exencion habitacional vigente,
+-- con el mismo crecimiento del avaluo habitacional
+update av30_simulacion.exencion_habitacional
+   set exencion_habitacional_simulacion = exencion_habitacional_vigente 
+                                        * avaluo_habitacional_simulacion 
+                                        / avaluo_habitacional_vigente
+ where exencion_habitacional_simulacion is null;
+
+-- analisis factor altura
+insert into avaluo30.ah_valor_altura (
+       cod_comuna,
+       cod_ah,
+       descripcion,
+       piso_desde,
+       piso_hasta,
+       factor)
+select f.cod_comuna,
+       f.cod_ah,
+       'AH con factor altura < 1',
+       f.piso_desde,
+       f.piso_hasta,
+       f.factor
+  from av30_proceso.proceso s
+  join av30_param_terreno.factor_altura f
+        on f.id_param = 19
+       and f.factor < 1
+ where s.simulacion = 0
+ order by 1, 2;
+
+create table avaluo30.tipo_predio_ah as
+select p.tipo,
+       l.cod_comuna_cnp cod_comuna,
+       coalesce(l.cod_ah, '_') cod_ah,
+       count(*) as cnt
+  from av30_proceso.proceso s
+  join av30_catastro.predio p 
+        on p.id_catastro = s.id_catastro
+  join av30_catastro.linea l 
+        on l.id_catastro = s.id_catastro
+       and l.rol = p.rol
+       and l.tipo_terreno = 1
+ where s.simulacion = 0
+ group by 1, 2, 3;
+
+alter table avaluo30.tipo_predio_ah
+  add primary key (cod_comuna, cod_ah, tipo);
+
+insert into avaluo30.ah_valor_altura (
+       cod_comuna,
+       cod_ah,
+       descripcion)
+select t1.cod_comuna,
+       t1.cod_ah,
+       'AH con BCs y nada mas'
+  from avaluo30.tipo_predio_ah t1
+  left join avaluo30.ah_valor_altura ah 
+        on ah.cod_comuna = t1.cod_comuna 
+       and ah.cod_ah = t1.cod_ah 
+ where t1.cod_ah <> '_'
+   and ah.cod_ah is null
+   and not exists (
+select 1
+  from avaluo30.tipo_predio_ah t2
+ where t2.cod_comuna = t1.cod_comuna
+   and t2.cod_ah = t1.cod_ah
+   and t2.tipo <> 'BC')
+ order by 1, 2;
+
+update avaluo30.ah_valor_altura ah
+   set num_predios_bc = (
+       select count(*)
+         from av30_proceso.proceso s 
+         join av30_catastro.predio p 
+               on p.id_catastro = s.id_catastro 
+              and p.cod_comuna = ah.cod_comuna 
+              and p.tipo = 'BC'
+		 join av30_catastro.linea l 
+               on l.id_catastro = s.id_catastro 
+              and l.rol = p.rol 
+              and l.tipo_terreno = 1
+              and l.cod_ah = ah.cod_ah
+		where s.simulacion = 0
+   );
+
+update avaluo30.ah_valor_altura ah
+   set num_predios_otros = (
+       select count(*)
+         from av30_proceso.proceso s 
+         join av30_catastro.predio p 
+               on p.id_catastro = s.id_catastro 
+              and p.cod_comuna = ah.cod_comuna 
+              and p.tipo <> 'BC'
+		 join av30_catastro.linea l 
+               on l.id_catastro = s.id_catastro 
+              and l.rol = p.rol 
+              and l.tipo_terreno = 1
+              and l.cod_ah = ah.cod_ah
+		where s.simulacion = 0
+   );
+
+-- corrige error por comuna vs comuna_cnp
+delete
+  from avaluo30.ah_valor_altura
+ where descripcion = 'AH con BCs y nada mas'
+   and num_predios_otros > 0;
+
+-- revision de factores en AH con solo BC (no deberian tener factores?)
+select ah.cod_comuna,
+       ah.cod_ah,
+       sum(case when f.factor > 1 then 1 else 0 end) factores_altos,
+       sum(case when f.factor < 1 then 1 else 0 end) factores_bajos
+  from avaluo30.ah_valor_altura ah
+  join av30_proceso.proceso s
+        on s.simulacion = 0
+  join av30_param_terreno.factor_altura f 
+        on f.id_param = s.id_param_factor_altura
+       and f.cod_comuna = ah.cod_comuna 
+       and f.cod_ah = ah.cod_ah
+ where ah.descripcion like 'AH con BC%'
+ group by 1, 2
+ order by 1, 2;
+
+-- detalle
+select f.cod_comuna,
+       f.cod_ah,
+       f.piso_desde,
+       f.piso_hasta,
+       f.factor,
+       p.rol,
+       p.tipo,
+       p.piso_maximo,
+       l.num_linea
+  from avaluo30.ah_valor_altura ah
+  join av30_proceso.proceso s
+        on s.simulacion = 0
+  join av30_param_terreno.factor_altura f 
+        on f.id_param = s.id_param_factor_altura
+       and f.cod_comuna = ah.cod_comuna 
+       and f.cod_ah = ah.cod_ah
+  join av30_catastro.predio p 
+        on p.id_catastro = s.id_catastro 
+       and p.cod_comuna = ah.cod_comuna 
+  join av30_catastro.linea l 
+        on l.id_catastro = s.id_catastro 
+	   and l.rol = p.rol
+       and l.tipo_terreno = 1
+       and l.cod_ah = ah.cod_ah
+ where ah.descripcion like 'AH con BC%'
+ order by f.cod_comuna,
+       f.cod_ah,
+       f.piso_desde,
+       p.rol,
+       l.num_linea;
+
+-- las AH con factores < 1 no deberian tener factores > 1
+select f.*
+  from avaluo30.ah_valor_altura ah
+  join av30_proceso.proceso s
+        on s.simulacion = 0
+  join av30_param_terreno.factor_altura f 
+        on f.id_param = s.id_param_factor_altura
+       and f.cod_comuna = ah.cod_comuna 
+       and f.cod_ah = ah.cod_ah
+ where ah.descripcion like 'AH con factor%'
+   and f.factor > 1;
+
+-- detalle
+select f.*
+  from av30_proceso.proceso s
+  join av30_param_terreno.factor_altura f 
+        on f.id_param = s.id_param_factor_altura
+       and ((f.cod_comuna = '03201' and f.cod_ah = 'HMB025') or
+            (f.cod_comuna = '13135' and f.cod_ah = 'XBM009'))
+ where s.simulacion = 0
+ order by f.cod_comuna,
+       f.cod_ah,
+       f.piso_desde;

@@ -228,10 +228,18 @@ create table av30_simulacion.predio_avaluo_exento (
     primary key (id_proceso, rol)
 );
 
+create table av30_simulacion.exencion_habitacional (
+    id_proceso mediumint not null,
+    avaluo_habitacional_vigente decimal(20),
+    avaluo_habitacional_simulacion decimal(20),
+    exencion_habitacional_vigente decimal(20),
+    exencion_habitacional_simulacion decimal(20),
+    primary key (id_proceso)
+);
 
 -- proceso de conjunto de predios
 
-create table av30_simulacion.conjunto_predios (
+create table av30_simulacion.cp_conjunto_predios (
     id mediumint not null auto_increment,
     descripcion varchar(100),
     primary key (id)
