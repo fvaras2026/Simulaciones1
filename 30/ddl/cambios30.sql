@@ -1112,7 +1112,11 @@ select f.*
    and f.factor > 1;
 
 -- detalle
-select f.*
+select f.cod_comuna,
+       f.cod_ah,
+       f.piso_desde,
+       f.piso_hasta,
+       f.factor
   from av30_proceso.proceso s
   join av30_param_terreno.factor_altura f 
         on f.id_param = s.id_param_factor_altura
@@ -1122,3 +1126,99 @@ select f.*
  order by f.cod_comuna,
        f.cod_ah,
        f.piso_desde;
+
+select f.cod_comuna,
+       f.cod_ah,
+       f.piso_desde,
+       f.piso_hasta,
+       f.factor
+       p.rol,
+       p.tipo,
+       p.piso_maximo,
+       l.num_linea
+  from av30_proceso.proceso s
+  join av30_param_terreno.factor_altura f 
+        on f.id_param = s.id_param_factor_altura
+       and ((f.cod_comuna = '03201' and f.cod_ah = 'HMB025') or
+            (f.cod_comuna = '13135' and f.cod_ah = 'XBM009'))
+  join av30_catastro.predio p 
+        on p.id_catastro = s.id_catastro 
+       and p.cod_comuna = ah.cod_comuna 
+  join av30_catastro.linea l 
+        on l.id_catastro = s.id_catastro 
+	   and l.rol = p.rol
+       and l.tipo_terreno = 1
+       and l.cod_ah = ah.cod_ah
+ where s.simulacion = 0
+ order by f.cod_comuna,
+       f.cod_ah,
+       f.piso_desde;
+
+create table avaluo30.ah_con_bc_y_nobc as
+select vt.cod_comuna,
+       vt.cod_ah,
+       0 as con_fa_grande
+  from av30_proceso.proceso s
+  join av30_param_terreno.valor_terreno vt 
+        on vt.id_param = s.id_param_valor_terreno
+  left join avaluo30.ah_valor_altura ah
+        on ah.cod_comuna = vt.cod_comuna
+       and ah.cod_ah = vt.cod_ah 
+ where s.simulacion = 0
+   and ah.cod_ah is null
+   and exists (
+       select 1
+         from av30_catastro.predio p 
+         join av30_catastro.linea l 
+               on l.id_catastro = p.id_catastro 
+              and l.rol = p.rol
+              and l.tipo_terreno = 1
+        where p.id_catastro = s.id_catastro
+          and p.cod_comuna = vt.cod_comuna
+          and p.tipo <> 'BC'
+          and l.cod_ah = vt.cod_ah)
+   and exists (
+       select 1
+         from av30_catastro.predio p 
+         join av30_catastro.linea l 
+               on l.id_catastro = p.id_catastro 
+              and l.rol = p.rol
+              and l.tipo_terreno = 1
+        where p.id_catastro = s.id_catastro
+          and p.cod_comuna = vt.cod_comuna
+          and p.tipo = 'BC'
+          and l.cod_ah = vt.cod_ah);
+
+-- 01/08/2025:
+
+load data infile '/Users/Shared/muestras_usadas.csv'
+into table av30_simulacion.muestra_usada
+character set latin1
+fields terminated by ';'
+lines terminated by '\n'
+ignore 1 rows
+(
+    rol,
+    tipo_muestra,
+    valor
+);
+
+insert into av30_simulacion.cp_predio(id_conjunto_predios, rol)
+select 1, p.rol
+  from av30_simulacion.muestra_usada m
+  join av30_catastro.predio p 
+        on p.id_catastro = 12
+       and p.rol = m.rol
+ where p.piso_maximo > 2
+   and not exists (
+       select 1
+         from av30_catastro.linea l 
+         join avaluo30.ah_valor_altura va 
+               on va.cod_comuna = l.cod_comuna_cnp
+              and va.cod_ah = l.cod_ah
+        where l.id_catastro = p.id_catastro 
+          and l.rol = p.rol 
+          and l.tipo_terreno = 1
+   );
+
+-- valor UF 01/01/2022: $ 30996.73

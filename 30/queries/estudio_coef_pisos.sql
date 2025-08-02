@@ -388,7 +388,7 @@ select distinct
  where m.id_catastro = 12
    and mbc.rol is null;
 
--- se completa con comunas faltantes
+-- se completa con 5 predios de comunas faltantes
 insert into av30_catastro.muestra (
        id_catastro,
        rol
