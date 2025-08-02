@@ -234,6 +234,8 @@ create table av30_simulacion.exencion_habitacional (
     avaluo_habitacional_simulacion decimal(20),
     exencion_habitacional_vigente decimal(20),
     exencion_habitacional_simulacion decimal(20),
+    foreign key fk_exha_proc(id_proceso) references av30_proceso.proceso(id)
+        on delete cascade,
     primary key (id_proceso)
 );
 
@@ -252,6 +254,12 @@ create table av30_simulacion.cp_predio (
     primary key (id_conjunto_predios, rol)
 );
 
+create table av30_simulacion.muestra_usada (
+    rol varchar(15) not null,
+    tipo_muestra varchar(1) not null,
+    valor decimal(20,4) not null,
+    primary key (rol)
+);
 
 -- predios a considerar en la prueba
 create table prueba (

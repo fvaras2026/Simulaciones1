@@ -3,6 +3,7 @@ use avaluo30;
 delimiter ;
 drop procedure if exists avaluo30.calcula_avaluo_lineas;
 drop procedure if exists avaluo30.calcula_avaluo_lineas_pais;
+drop procedure if exists avaluo30.calcula_avaluo_lineas_todo;
 
 delimiter //
 create 
@@ -133,6 +134,60 @@ begin
            and frc.cod_factor = 'RECAM';
 
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_avaluo_lineas');
+end;
+//
+
+create 
+-- definer = jnavarro 
+procedure calcula_avaluo_lineas_todo(
+    p_id_proceso int
+) modifies sql data
+proc_label:
+begin
+    -- se calcula avaluo de lineas (terreno y construccion)
+    insert into av30_simulacion.predio_avaluo_lineas(
+           id_proceso,
+           rol,
+           tipo,
+           avaluo_terreno,
+           avaluo_construccion_patronal,
+           avaluo_construccion_no_patronal)
+    select t.id_proceso,
+           t.rol,
+           t.tipo,
+           t.av_terreno * coalesce(frc.factor, 1),
+           t.av_const_pat,
+           t.av_const_no_pat
+      from (
+    select s.id as id_proceso,
+           p.rol,
+           p.tipo,
+           coalesce(sum(case when l.tipo_terreno = 1 then a.avaluo else 0 end), 0) av_terreno,
+           coalesce(sum(case when l.tipo_construccion = 1 and coalesce(l.cod_destino, '-') = 'P' then a.avaluo else 0 end), 0) av_const_pat,
+           coalesce(sum(case when l.tipo_construccion = 1 and coalesce(l.cod_destino, '-') <> 'P' then a.avaluo else 0 end), 0) av_const_no_pat
+      from av30_proceso.proceso s
+      join av30_catastro.predio p
+            on p.id_catastro = s.id_catastro
+           and p.tipo <> 'RP'
+      join av30_simulacion.predio ps
+            on ps.id_proceso = s.id
+           and ps.rol = p.rol
+      join av30_catastro.linea l
+            on l.id_catastro = s.id_catastro
+           and l.rol = p.rol
+      join av30_simulacion.linea_avaluo a
+            on a.id_proceso = s.id
+           and a.rol = p.rol
+           and a.tipo = l.tipo
+           and a.num_linea = l.num_linea
+     where s.id = p_id_proceso
+     group by s.id,
+           p.rol,
+           p.tipo) t
+      left join av30_simulacion.predio_factor frc
+            on frc.id_proceso = t.id_proceso
+           and frc.rol = t.rol
+           and frc.cod_factor = 'RECAM';
 end;
 //
 

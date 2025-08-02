@@ -4,6 +4,8 @@ drop procedure if exists avaluo30.sim_crea_conjunto_predios_num_pisos;
 
 delimiter //
 
+-- crea conjunto de predios para numero de pisos,
+-- se ejecuta una vez por numero de pisos
 create 
 -- definer = jnavarro
 procedure avaluo30.sim_crea_conjunto_predios_num_pisos(

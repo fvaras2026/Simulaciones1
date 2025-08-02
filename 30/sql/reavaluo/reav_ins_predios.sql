@@ -4,6 +4,7 @@ use avaluo30;
 
 delimiter ;
 drop procedure if exists avaluo30.reav_ins_predios;
+drop procedure if exists avaluo30.reav_ins_predios_conjunto;
 drop procedure if exists avaluo30.reav_ins_predios_pais;
 
 delimiter //
@@ -176,6 +177,99 @@ begin
     -- TODO: si p_rol no null, agregar bienes comunes asociados a rol
 
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'reav_ins_predios, insert 2');
+end;
+//
+
+create 
+-- definer = jnavarro 
+procedure reav_ins_predios_conjunto(
+    p_id_proceso int
+)
+modifies sql data
+proc_label:
+begin
+    insert into av30_simulacion.predio(
+           id_proceso,
+           rol,
+           tipo,
+           cod_comuna,
+           cod_ubicacion,
+           es_futuro
+    )
+    select s.id,
+           p.rol,
+           p.tipo,
+           p.cod_comuna,
+           coalesce(u.cod_ubicacion, p.cod_ubicacion),
+           case when e.ano < p.ano_vigencia_desde or 
+                     (e.ano <= p.ano_vigencia_desde and pp.es_simulacion0 = 0)
+               then 1 
+               else 0 
+           end
+      from av30_proceso.proceso s -- simulacion reavaluo
+      join av30_proceso.param_proceso pp 
+            on pp.id = s.id_param_proceso
+      join av30_proceso.eac e
+            on e.eac = s.eac
+      join av30_simulacion.cp_predio cp 
+            on cp.id_conjunto_predios = s.id_conjunto_predios
+      join av30_catastro.predio p
+            on p.id_catastro = s.id_catastro
+           and p.rol = cp.rol
+           and coalesce(p.eliminado, 0) = 0
+           and p.tipo <> 'PA'
+      left join av30_param_predio.sne sne
+            on sne.id_param = s.id_param_sne
+           and sne.rol = p.rol
+      left join av30_param_predio.ubicacion u
+            on u.id_param = s.id_param_ubicacion
+           and u.rol = p.rol_actual
+     where s.id = p_id_proceso
+       and (e.procesa_solo_sne = 0 or p.rol = sne.rol);
+
+    insert into av30_simulacion.predio(
+           id_proceso,
+           rol,
+           tipo,
+           cod_comuna,
+           cod_ubicacion,
+           es_futuro
+    )
+    select s.id,
+           p.rol,
+           p.tipo,
+           p.cod_comuna,
+           coalesce(u.cod_ubicacion, p.cod_ubicacion),
+           case when e.ano < p.ano_vigencia_desde or 
+                     (e.ano <= p.ano_vigencia_desde and pp.es_simulacion0 = 0)
+               then 1 
+               else 0 
+           end as es_futuro
+      from av30_proceso.proceso s -- simulacion reavaluo
+      join av30_proceso.param_proceso pp
+            on pp.id = s.id_param_proceso
+      join av30_proceso.eac e
+            on e.eac = s.eac
+      join av30_simulacion.cp_predio cp 
+            on cp.id_conjunto_predios = s.id_conjunto_predios
+      join av30_catastro.predio p
+            on p.id_catastro = s.id_catastro
+           and p.rol = cp.rol
+           and coalesce(p.eliminado, 0) = 0
+           and p.tipo = 'PA'
+      left join av30_param_predio.sne sne
+            on sne.id_param = s.id_param_sne
+           and sne.rol = p.rol_padre
+      left join av30_param_predio.ubicacion u
+            on u.id_param = s.id_param_ubicacion
+           and u.rol = p.rol_actual
+      -- si es que existe (de lo contrario, hay que ver de donde leer el dato)
+      left join avaluo20_stage.stg_contribucion cnt
+            on cnt.rol = p.rol
+           -- por ahora omitimos el avaluo exento de stg_contribucion
+           and 1 = 2
+     where s.id = p_id_proceso
+       and (e.procesa_solo_sne = 0 or p.rol_padre = sne.rol);
 end;
 //
 

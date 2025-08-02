@@ -1,6 +1,7 @@
 delimiter ;
-drop procedure if exists avaluo30.calcula_factor_pisos_pais;
 drop procedure if exists avaluo30.calcula_factor_pisos;
+drop procedure if exists avaluo30.calcula_factor_pisos_pais;
+drop procedure if exists avaluo30.calcula_factor_pisos_todo;
 drop function if exists avaluo30.factor_pisos;
 
 delimiter //
@@ -35,7 +36,6 @@ begin
 end;
 //
 
--- no se esta usando, el factor altura se esta cargando al crear las lineas, en reav_ins_lineas
 create 
 -- definer = jnavarro 
 procedure calcula_factor_pisos(
@@ -76,8 +76,7 @@ begin
             on pre.id_catastro = s.id_catastro
            and pre.rol = lin.rol
            and pre.cod_comuna = p_cod_comuna 
-      join av30_param_construccion.factor_pisos fpi -- factor de altura configurado a nivel de area homogenea
-            -- on fal_aho.id_proceso = s.id
+      join av30_param_construccion.factor_pisos fpi
             on fpi.id_param = s.id_param_factor_pisos
            and fpi.cod_clase = lic.cod_clase
            and fpi.calidad = lic.calidad
@@ -86,6 +85,48 @@ begin
      where s.id = p_id_proceso;
 
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_factor_pisos');
+end;
+//
+
+create 
+-- definer = jnavarro 
+procedure calcula_factor_pisos_todo(
+    p_id_proceso int
+) modifies sql data
+proc_label:
+begin
+    insert into av30_simulacion.linea_factor (
+           id_proceso,
+           rol,
+           tipo,
+           num_linea,
+           cod_factor,
+           factor_calc)
+    select s.id,
+           lin.rol,
+           lin.tipo,
+           lin.num_linea,
+           'PISOS',
+           round(fpi.factor, 2)
+      from av30_proceso.proceso s
+      join av30_simulacion.linea lin
+            on lin.id_proceso = s.id
+           and lin.tipo_construccion = 1
+      join av30_catastro.linea lic
+            on lic.id_catastro = s.id_catastro
+           and lic.rol = lin.rol
+           and lic.tipo = lin.tipo
+           and lic.num_linea = lin.num_linea
+      join av30_catastro.predio pre
+            on pre.id_catastro = s.id_catastro
+           and pre.rol = lin.rol
+      join av30_param_construccion.factor_pisos fpi
+            on fpi.id_param = s.id_param_factor_pisos
+           and fpi.cod_clase = lic.cod_clase
+           and fpi.calidad = lic.calidad
+           and fpi.piso_desde <= coalesce(pre.piso_maximo, 0) 
+           and (fpi.piso_hasta is null or coalesce(pre.piso_maximo, 0) <= fpi.piso_hasta)
+     where s.id = p_id_proceso;
 end;
 //
 
