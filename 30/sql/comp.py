@@ -22,6 +22,7 @@ carpetas = [
     'reavaluo',
     'simulacion_ext',
     'test',
+    'tune_param',
     'verificacion',
 ]
 

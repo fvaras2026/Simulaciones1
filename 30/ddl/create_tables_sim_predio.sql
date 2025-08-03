@@ -267,6 +267,11 @@ create table av30_simulacion.iter_tune_param (
     id_proceso int not null,
     num_pisos int not null,
     iteracion int not null,
+    factor1 decimal(5,2) not null,
+    factor2 decimal(5,2) not null,
+    factor3 decimal(5,2) not null,
+    factor4 decimal(5,2) not null,
+    factor5 decimal(5,2) not null,
     diferencia_valor_esperado decimal(20,4),
     es_optimo decimal(1),
     primary key (id_proceso)

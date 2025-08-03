@@ -59,4 +59,4 @@ if __name__ == '__main__':
                 optimiza_pisos(cursor, row[0], 'B')
             '''
             optimiza_pisos(cursor, 3, 'B')
-            optimiza_pisos(cursor, 4, 'B')
+            # optimiza_pisos(cursor, 4, 'B')
