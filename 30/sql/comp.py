@@ -14,6 +14,7 @@ carpetas = [
     'lineas_construccion',
     'lineas_suelo',
     'lineas_terreno',
+    'param_construccion',
     'param_proceso',
     'param_suelo',
     'predios',

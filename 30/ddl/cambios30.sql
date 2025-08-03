@@ -1222,3 +1222,46 @@ select 1, p.rol
    );
 
 -- valor UF 01/01/2022: $ 30996.73
+
+-- 02/08/2025:
+
+insert into av30_proceso.param_compuesto(
+       nombre,
+       fecha_creacion,
+       eac,
+       activo,
+       descripcion,
+       tipo_moneda_montos
+) values (
+       'valor_terreno',
+       now(),
+       '19',
+       1,
+       'valores terreno EAC 14, proceso inicial, sin factor',
+       'UF'
+);
+
+insert into av30_proceso.param_compuesto(
+       nombre,
+       fecha_creacion,
+       eac,
+       activo,
+       descripcion,
+       tipo_moneda_montos
+) values (
+       'valor_construccion',
+       now(),
+       '19',
+       1,
+       'valores construccion EAC 14, proceso inicial, sin factor',
+       'UF'
+);
+
+-- terreno:      397 -> 406
+-- construccion: 398 -> 407
+
+-- lo siguiente no se hizo,
+-- se proceso en $,
+-- y al optimizar se llevo el avaluo a UF para comparar con muestra
+-- call avaluo30.activa_param_compuesto(406);
+-- call avaluo30.activa_param_compuesto(407);

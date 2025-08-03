@@ -250,7 +250,9 @@ create table av30_simulacion.cp_conjunto_predios (
 create table av30_simulacion.cp_predio (
     id_conjunto_predios mediumint not null,
     rol varchar(15) not null,
-    foreign key fk_cppr_copr(id_conjunto_predios) references av30_simulacion.conjunto_predios(id),
+    foreign key fk_cppr_copr(id_conjunto_predios) 
+        references av30_simulacion.cp_conjunto_predios(id)
+        on delete cascade,
     primary key (id_conjunto_predios, rol)
 );
 
@@ -259,6 +261,24 @@ create table av30_simulacion.muestra_usada (
     tipo_muestra varchar(1) not null,
     valor decimal(20,4) not null,
     primary key (rol)
+);
+
+create table av30_simulacion.iter_tune_param (
+    id_proceso int not null,
+    num_pisos int not null,
+    iteracion int not null,
+    diferencia_valor_esperado decimal(20,4),
+    es_optimo decimal(1),
+    primary key (id_proceso)
+);
+
+create table av30_simulacion.iter_tune_param_predio (
+    id_proceso int not null,
+    rol varchar(15) not null,
+    avaluo_muestra decimal(20,4),
+    avaluo_simulacion decimal(20,4),
+    diferencia_avaluo decimal(20,4) as (avaluo_simulacion - avaluo_muestra),
+    primary key (id_proceso, rol)
 );
 
 -- predios a considerar en la prueba
