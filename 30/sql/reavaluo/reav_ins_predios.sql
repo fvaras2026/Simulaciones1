@@ -263,11 +263,6 @@ begin
       left join av30_param_predio.ubicacion u
             on u.id_param = s.id_param_ubicacion
            and u.rol = p.rol_actual
-      -- si es que existe (de lo contrario, hay que ver de donde leer el dato)
-      left join avaluo20_stage.stg_contribucion cnt
-            on cnt.rol = p.rol
-           -- por ahora omitimos el avaluo exento de stg_contribucion
-           and 1 = 2
      where s.id = p_id_proceso
        and (e.procesa_solo_sne = 0 or p.rol_padre = sne.rol);
 end;

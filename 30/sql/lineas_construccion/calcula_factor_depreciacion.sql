@@ -217,7 +217,12 @@ begin
            and lic.rol = lin.rol
            and lic.tipo = lin.tipo
            and lic.num_linea = lin.num_linea
-           and lic.ano_construccion < coalesce(p_ano_depreciacion, e.ano)
+           and lic.ano_construccion 
+               < coalesce(case when pp.ano_depreciacion is not null then pp.ano_depreciacion
+                               when pp.es_simulacion0 = 0 then pp.ano_proceso
+                               else eb.ano
+                          end, 
+                          e.ano)
            -- and lic.ano_construccion > 0
            -- clases P y W (piscinas y pavimento) no se deprecian, segun anexo 3
            and lic.cod_clase not in ('P', 'W')

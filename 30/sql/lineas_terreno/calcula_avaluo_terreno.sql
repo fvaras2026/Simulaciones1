@@ -314,7 +314,7 @@ begin
             on vte.id = s.id_param_valor_terreno
       left join av30_param_terreno.valor_terreno vah
             on vah.id_param = s.id_param_valor_terreno
-           and vah.cod_comuna = lic.cod_comuna_cnp
+           and vah.cod_comuna = pre.cod_comuna
            and vah.cod_ah = lin.cod_ah
       -- se incorpora lo siguiente para simulacion 0,
       -- en duro, para no afectar estructura de datos
@@ -324,7 +324,7 @@ begin
       --       (a la manera de las tasas)
       left join av30_proceso.valor_terreno_eac vs0
             on vs0.eac = pre.eac_base
-           and vs0.cod_comuna = lic.cod_comuna_cnp
+           and vs0.cod_comuna = pre.cod_comuna
            and vs0.cod_ah = lin.cod_ah
       join av30_proceso.eac e
             on e.eac = case when pp.es_simulacion0 = 0 or pp.usa_valores_indicados = 1

@@ -120,6 +120,8 @@ procedure avaluo30.sim_procesa_conjunto_predios(
     p_id_conjunto_predios int
 ) modifies sql data
 begin
+    set autocommit = 0;
+
     -- set proceso.id_conjunto_predios
     update av30_proceso.proceso 
        set id_conjunto_predios = p_id_conjunto_predios
