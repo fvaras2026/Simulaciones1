@@ -266,22 +266,30 @@ create table av30_simulacion.muestra_usada (
 create table av30_simulacion.iter_tune (
     id int not null auto_increment,
     num_pisos int not null,
+    id_conjunto_predios mediumint not null,
     num_iteraciones int not null,
     optimizacion varchar(100),
+    foreign key fk_ittu_copr(id_conjunto_predios) 
+        references av30_simulacion.cp_conjunto_predios(id)
+        on delete cascade,
     primary key (id)
 );
 
 create table av30_simulacion.iter_tune_param (
+    id_proceso int not null,
     id_iter_tune int not null,
     iteracion int not null,
-    id_proceso int not null,
     factor1 decimal(5,2) not null,
     factor2 decimal(5,2) not null,
     factor3 decimal(5,2) not null,
     factor4 decimal(5,2) not null,
     factor5 decimal(5,2) not null,
     diferencia_valor_esperado decimal(20,4),
+    num_predios_avaluo_cercano int,
     es_optimo decimal(1),
+    foreign key fk_itpa_ittu(id_iter_tune) 
+        references av30_simulacion.iter_tune(id)
+        on delete cascade,
     primary key (id_proceso)
 );
 

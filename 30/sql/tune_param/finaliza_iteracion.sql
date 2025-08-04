@@ -10,7 +10,7 @@ create
 -- definer = jnavarro
 procedure avaluo30.finaliza_iteracion(
     p_id_proceso int,
-    out p_diferencia_valor_esperado decimal(20,4)
+    out p_num_predios_avaluo_cercano int
 ) modifies sql data
 begin
     declare l_id_param_factor_pisos int;
@@ -33,15 +33,24 @@ begin
             on m.rol = a.rol
      where s.id = p_id_proceso;
 
-    -- obtenemos diferencia con valor esperado
-    select sum(abs(avaluo_simulacion - 0.6 * avaluo_muestra))
-      into p_diferencia_valor_esperado
-      from av30_simulacion.iter_tune_param_predio
-     where id_proceso = p_id_proceso;
+    -- obtenemos diferencia con valor esperado (calculo antiguo)
+    -- select sum(abs(ip.avaluo_simulacion - 0.6 * ip.avaluo_muestra))
+
+    select count(*)
+      into p_num_predios_avaluo_cercano
+      from av30_proceso.proceso s
+      join av30_simulacion.iter_tune_param_predio ip
+            on ip.id_proceso = s.id
+           and ip.avaluo_simulacion / ip.avaluo_muestra between 0.42 and 0.78
+      join av30_catastro.predio p 
+            on p.id_catastro = s.id_catastro
+           and p.rol = ip.rol
+           and p.tipo in ('RI', 'RP')
+     where s.id = p_id_proceso;
 
     -- registramos diferencia con valor esperado en iter_tune_param
     update av30_simulacion.iter_tune_param
-       set diferencia_valor_esperado = p_diferencia_valor_esperado
+       set num_predios_avaluo_cercano = p_num_predios_avaluo_cercano
      where id_proceso = p_id_proceso;
 
     -- limpiamos datos de procesamiento
