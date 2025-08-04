@@ -263,10 +263,18 @@ create table av30_simulacion.muestra_usada (
     primary key (rol)
 );
 
-create table av30_simulacion.iter_tune_param (
-    id_proceso int not null,
+create table av30_simulacion.iter_tune (
+    id int not null auto_increment,
     num_pisos int not null,
+    num_iteraciones int not null,
+    optimizacion varchar(100),
+    primary key (id)
+);
+
+create table av30_simulacion.iter_tune_param (
+    id_iter_tune int not null,
     iteracion int not null,
+    id_proceso int not null,
     factor1 decimal(5,2) not null,
     factor2 decimal(5,2) not null,
     factor3 decimal(5,2) not null,
@@ -282,7 +290,10 @@ create table av30_simulacion.iter_tune_param_predio (
     rol varchar(15) not null,
     avaluo_muestra decimal(20,4),
     avaluo_simulacion decimal(20,4),
-    diferencia_avaluo decimal(20,4) as (avaluo_simulacion - avaluo_muestra),
+    diferencia_avaluo decimal(20,4) as (avaluo_simulacion - 0.6 * avaluo_muestra),
+    foreign key fk_itpp_itpa(id_proceso) 
+        references av30_simulacion.iter_tune_param(id_proceso)
+        on delete cascade,
     primary key (id_proceso, rol)
 );
 
