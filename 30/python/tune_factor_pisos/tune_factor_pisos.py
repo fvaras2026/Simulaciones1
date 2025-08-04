@@ -22,17 +22,18 @@ def optimiza_pisos(cursor, num_pisos, clase):
         f4 = trial.suggest_float('f4', 1.1, 5, step=0.1)
         f5 = trial.suggest_float('f5', 1.1, 5, step=0.1)
 
-        id_proceso = simula_factor_pisos(cursor, id_conjunto_predios, num_pisos, clase, f1, f2, f3, f4, f5)
-        # return (x - 2) ** 2
+        id_proceso, diferencia_valor_esperado = simula_factor_pisos(id_conjunto_predios, 
+                                                                    num_pisos, 
+                                                                    clase, 
+                                                                    f1, f2, f3, f4, f5)
+        return diferencia_valor_esperado
 
-    # study = optuna.create_study()
-    # study.optimize(objective, n_trials=100)
-    # study.optimize(objective, n_trials=3)
+    study = optuna.create_study()
+    study.optimize(objective, n_trials=100)
 
     # por ahora:
-    id_proceso = simula_factor_pisos(cursor, id_conjunto_predios, num_pisos, clase, num_pisos * 1.2, 1.8, 2, 1.3, 1.5)
-    connection.commit()
-    print(f'proceso {id_proceso} finalizado')
+    # id_proceso, diferencia_valor_esperado = simula_factor_pisos(cursor, id_conjunto_predios, num_pisos, clase, num_pisos * 1.2, 1.8, 2, 1.3, 1.5)
+    # connection.commit()
 
 # study.best_params  # E.g. {'x': 2.002108042}
 
@@ -45,18 +46,15 @@ select distinct p.piso_maximo
   join av30_catastro.predio p 
         on p.id_catastro = c.id
        and p.rol = cp.rol
-       and p.piso_maximo between 3 and 99
+       and p.piso_maximo between 3 and 10 -- 99
  where cp.id_conjunto_predios = 1
  order by 1
 '''
 
 if __name__ == '__main__':
     with get_connection() as connection:
+        rows = None
         with connection.cursor() as cursor:
-            '''
             cursor.execute(_SQL_NUM_PISOS)
             for row in cursor.fetchall():
                 optimiza_pisos(cursor, row[0], 'B')
-            '''
-            optimiza_pisos(cursor, 3, 'B')
-            # optimiza_pisos(cursor, 4, 'B')
