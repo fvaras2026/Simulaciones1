@@ -1265,3 +1265,36 @@ insert into av30_proceso.param_compuesto(
 -- y al optimizar se llevo el avaluo a UF para comparar con muestra
 -- call avaluo30.activa_param_compuesto(406);
 -- call avaluo30.activa_param_compuesto(407);
+
+-- 04/08/2025:
+
+select t1.cod_comuna,
+       t1.cod_ah
+  from avaluo30.tipo_predio_ah t1
+ where t1.cod_ah <> '_'
+   and not exists (
+select 1
+  from avaluo30.tipo_predio_ah t2
+ where t2.cod_comuna = t1.cod_comuna
+   and t2.cod_ah = t1.cod_ah
+   and t2.tipo <> 'BC')
+   and exists (
+select 1
+  from av30_catastro.predio p
+  join av30_catastro.linea t
+        on t.id_catastro = p.id_catastro
+       and t.rol = p.rol
+       and t.tipo_terreno = 1
+       and t.cod_ah = t1.cod_ah
+  join av30_catastro.linea c
+        on c.id_catastro = p.id_catastro
+       and c.rol = p.rol
+       and c.tipo_construccion = 1
+       and c.numero_piso > 2
+ where p.id_catastro = 12
+   and p.cod_comuna = t1.cod_comuna
+   )
+ order by 1, 2
+  into outfile '/Users/Shared/ah_con_bc_3pisos.csv' 
+fields terminated by ';' 
+ lines terminated by '\n';

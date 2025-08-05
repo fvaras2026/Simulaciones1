@@ -409,3 +409,67 @@ select 1
        and p.cod_comuna = c.codigo
  where m.id_catastro = 12)
  limit 5;
+
+-- control optimizacion:
+
+-- avance
+select itu.id,
+       itu.num_pisos,
+       count(*)
+  from av30_simulacion.cp_conjunto_predios cp
+  join av30_simulacion.iter_tune itu 
+        on itu.id_conjunto_predios = cp.id
+  join av30_simulacion.iter_tune_param ipa 
+        on ipa.id_iter_tune = itu.id
+ where cp.id > 20
+ group by 1, 2
+ order by 1;
+
+-- optimizacion: factores y predios cercanos
+select ipa.iteracion,
+       ipa.factor1,
+       ipa.factor2,
+       ipa.factor3,
+       ipa.factor4,
+       ipa.factor5,
+       ipa.num_predios_avaluo_cercano
+  from av30_simulacion.iter_tune itu 
+  join av30_simulacion.iter_tune_param ipa 
+        on ipa.id_iter_tune = itu.id
+ where itu.id > 10
+   and itu.num_pisos = 9
+ order by 7 desc;
+
+-- # predios  
+select count(*)
+  from av30_simulacion.iter_tune itu 
+  join av30_simulacion.iter_tune_param ipa 
+        on ipa.id_iter_tune = itu.id
+	   and ipa.iteracion = 1
+  join av30_simulacion.iter_tune_param_predio ipp 
+        on ipp.id_proceso = ipa.id_proceso
+ where itu.id > 10
+   and itu.num_pisos = 9;
+
+-- lineas por calidad   
+select l.calidad, count(*)
+  from av30_simulacion.iter_tune itu
+  join av30_simulacion.cp_predio cp
+        on cp.id_conjunto_predios = itu.id_conjunto_predios
+  join av30_catastro.linea l
+        on l.id_catastro = 12
+       and l.rol = cp.rol
+       and l.tipo_construccion = 1
+       and l.cod_clase = 'B'
+ where itu.id > 10
+   and itu.num_pisos = 9
+ group by 1
+ order by 1;
+
+-- set optimos
+update av30_simulacion.iter_tune_param p0
+  left join av30_simulacion.iter_tune_param p1
+        on p1.id_iter_tune = p0.id_iter_tune
+       and p1.num_predios_avaluo_cercano > p0.num_predios_avaluo_cercano
+   set p0.es_optimo = 1
+ where p1.id_iter_tune is null;
