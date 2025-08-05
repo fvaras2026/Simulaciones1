@@ -59,7 +59,7 @@ begin
            p_id_proceso,
            p.rol,
            -- (a.avaluo_construccion + a.avaluo_terreno * 500 / p.superficie_agregada) / a.avaluo 
-           (a.avaluo_construccion + a.avaluo_terreno * 500 / p.superficie) / a.avaluo 
+           (coalesce(a.avaluo_construccion, 0) + coalesce(a.avaluo_terreno, 0) * 500 / p.superficie) / a.avaluo 
       from av30_proceso.proceso s
       join av30_proceso.param_proceso pp 
             on pp.id = s.id_param_proceso 
@@ -82,7 +82,9 @@ begin
             on a.id_proceso = s.id_avaluo
            and a.rol = p.rol 
      where s.id = p_id_proceso
-       and p.superficie_agregada > 500;
+       and p.superficie_agregada > 500
+       and p.superficie > 0
+       and a.avaluo > 0;
 
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_exencion_factor_dfl2_500');   
 end;

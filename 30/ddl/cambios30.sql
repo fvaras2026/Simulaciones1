@@ -855,20 +855,17 @@ select p.tipo,
 
 -- 24/07/2025:
 
-alter table av30_catastro.linea 
-change column factor_superficie factor_superficie decimal(8,2) null;
-
-alter table av30_catastro_ext.predio_terreno 
-change column factor_superficie factor_superficie decimal(8,2) null;
-
-alter table av30_param_terreno.factor_superficie 
-change column factor factor decimal(8,2) not null;
-
-alter table av30_simulacion.linea_terreno 
-change column factor_superficie factor_superficie decimal(8,2) null;
-
-alter table av30_simulacion_ext.predio_terreno 
-change column factor_superficie factor_superficie decimal(8,2) null;
+alter table av30_stage.linea_sim change column factor_superficie factor_superficie decimal(8,2) null;
+alter table av30_catastro.linea change column factor_superficie factor_superficie decimal(8,2) null;
+alter table av30_catastro_ext.predio_terreno change column factor_superficie factor_superficie decimal(8,2) null;
+alter table av30_param_terreno.factor_superficie change column factor factor decimal(8,2) not null;
+alter table av30_simulacion.linea_factor drop column factor;
+alter table av30_simulacion.linea_factor change column factor_calc factor_calc decimal(10,4) null,
+                                         change column factor_ext factor_ext decimal(10,4) null;
+alter table av30_simulacion.linea_factor add factor decimal(10,4) as (coalesce(factor_ext, factor_calc));
+alter table av30_simulacion.linea_terreno change column factor_corrector_terreno factor_corrector_terreno decimal(10,4) null,
+                                          change column factor_superficie factor_superficie decimal(8,2) null;
+alter table av30_simulacion_ext.predio_terreno change column factor_superficie factor_superficie decimal(8,2) null;
 
 -- 30/07/2025:
 
@@ -1298,3 +1295,70 @@ select 1
   into outfile '/Users/Shared/ah_con_bc_3pisos.csv' 
 fields terminated by ';' 
  lines terminated by '\n';
+
+-- 04/08/2025:
+
+insert into av30_proceso.param_proceso (
+    nombre,
+    eac,
+    es_simulacion0,
+    factor_terreno,
+    factor_construccion,
+    ano_proceso,
+    ano_depreciacion,
+    moneda_simulacion,
+    monto_exencion,
+    monto_tasa_baja,
+    exencion_plenos_derechos,
+    cuota_vigente_minima,
+    cuota_base_minima,
+    usa_datos_catastro,
+    usa_condicion_especial_construccion,
+    usa_factor_altura,
+    usa_factor_comercial,
+    usa_factor_guia_terreno,
+    usa_valores_indicados,
+    calcula_factor_frente_fondo)
+select 
+    'NAG 2026, sim 16',
+    eac,
+    0,
+    1,
+    1,
+    ano_proceso,
+    ano_depreciacion,
+    moneda_simulacion,
+    monto_exencion,
+    monto_tasa_baja,
+    exencion_plenos_derechos,
+    cuota_vigente_minima,
+    cuota_base_minima,
+    0, -- usa_datos_catastro,
+    1, -- usa_condicion_especial_construccion,
+    0,
+    0, -- usa_factor_comercial,
+    1, -- usa_factor_guia_terreno,
+    1, -- usa_valores_indicados,
+    0 -- calcula_factor_frente_fondo
+  from av30_proceso.param_proceso 
+ where id = 33;
+
+insert into av30_proceso.proceso( 
+       id_catastro,
+       eac,
+       tipo,
+       simulacion,
+       id_param_proceso,
+       descripcion,
+       es_final,
+       fecha_proceso
+) values (
+       23,
+       '19',
+       'simulacion',
+       15,
+       34,
+       'proceso auxiliar para habilitar param para sim 16',
+       0,
+       now()
+);

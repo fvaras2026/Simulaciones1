@@ -3361,4 +3361,3 @@ select distinct
   into outfile 'E:/Reavaluo_SNE_2023/REAV_SNE_2025/varios/ah_sin_valor.csv' 
 fields terminated by ';' 
  lines terminated by '\n';
-

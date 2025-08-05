@@ -268,19 +268,6 @@ create table avaluo30.tarea (
     unique (id_proceso, cod_comuna, tarea)
 );
 
-create table av30_proceso.conjunto_predios (
-    id mediumint not null auto_increment,
-    descripcion varchar(100),
-    primary key (id)
-);
-
-create table av30_proceso.cp_predio (
-    id_conjunto_predios mediumint not null,
-    rol varchar(15) not null,
-    foreign key fk_cppr_copr(id_conjunto_predios) references av30_proceso.conjunto_predios(id),
-    primary key (id_conjunto_predios, rol)
-);
-
 /*
 create table proceso_tasa (
     id_proceso mediumint not null default -1,
