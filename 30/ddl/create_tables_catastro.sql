@@ -34,6 +34,7 @@ create table av30_catastro.bien_comun (
 );
 
 alter table av30_catastro.bien_comun add index idx_biecmn_predio(id_catastro, rol_predio);
+alter table av30_catastro.bien_comun add index idx_biecmn_biecmn(id_catastro, rol_bien_comun);
 
 /*
 create table av30_catastro.giro (

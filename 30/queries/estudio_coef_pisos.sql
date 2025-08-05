@@ -473,3 +473,134 @@ update av30_simulacion.iter_tune_param p0
        and p1.num_predios_avaluo_cercano > p0.num_predios_avaluo_cercano
    set p0.es_optimo = 1
  where p1.id_iter_tune is null;
+
+select itu.num_pisos,
+       ipa.iteracion,
+       ipa.factor1,
+       ipa.factor2,
+       ipa.factor3,
+       ipa.factor4,
+       ipa.factor5,
+       ipa.num_predios_avaluo_cercano,
+       count(*)
+  from av30_simulacion.cp_conjunto_predios cp
+  join av30_simulacion.iter_tune itu 
+        on itu.id_conjunto_predios = cp.id
+  join av30_simulacion.iter_tune_param ipa 
+        on ipa.id_iter_tune = itu.id
+       and ipa.es_optimo = 1 
+  join av30_simulacion.iter_tune_param_predio ipp
+        on ipp.id_proceso = ipa.id_proceso
+ where cp.id > 20
+ group by 1, 2, 3, 4, 5, 6, 7, 8
+ order by 1, 2;
+
+select cod_comuna,
+       cod_ah,
+       descripcion,
+       coalesce(piso_desde, '') piso_desde,
+       coalesce(piso_hasta, '') piso_hasta,
+       coalesce(factor, '') factor,
+       num_predios_bc,
+       num_predios_otros
+  from avaluo30.ah_descartada_opt_coef_pisos
+ order by cod_comuna,
+       cod_ah
+  into outfile '/Users/Shared/ah_descartadas.csv' 
+fields terminated by ';' 
+ lines terminated by '\n';
+
+create table avaluo30.predio_descartado as
+select distinct
+       d.cod_comuna,
+       d.cod_ah,
+       p.rol,
+       p.tipo
+  from avaluo30.ah_descartada_opt_coef_pisos d
+  join av30_catastro.predio p 
+        on p.id_catastro = 12
+       and p.cod_comuna = d.cod_comuna
+  join av30_catastro.linea l 
+        on l.id_catastro = p.id_catastro
+       and l.rol = p.rol
+       and l.tipo_terreno = 1
+       and l.cod_ah = d.cod_ah;
+
+alter table avaluo30.predio_descartado
+  add primary key (rol);
+
+-- completamos con padres
+insert into  avaluo30.predio_descartado (
+       cod_comuna,
+       cod_ah,
+       rol,
+       tipo
+)
+select distinct
+       p.cod_comuna,
+       d.cod_ah,
+       p.rol,
+       p.tipo
+  from avaluo30.predio_descartado d
+  join av30_catastro.predio h
+        on h.id_catastro = 12
+       and h.rol = d.rol
+  join av30_catastro.predio p
+        on p.id_catastro = h.id_catastro 
+       and p.tipo = 'RP'
+       and p.rol = h.rol_padre
+  left join avaluo30.predio_descartado dp
+        on dp.rol = p.rol
+ where d.tipo = 'PA'
+   and dp.rol is null; 
+
+-- completamos con copropiedades
+insert into  avaluo30.predio_descartado (
+       cod_comuna,
+       cod_ah,
+       rol,
+       tipo
+)
+select distinct
+       p.cod_comuna,
+       d.cod_ah,
+       p.rol,
+       p.tipo
+  from avaluo30.predio_descartado d
+  join av30_catastro.bien_comun bc 
+        on bc.id_catastro = 12
+       and bc.rol_bien_comun = d.rol 
+  join av30_catastro.predio p 
+        on p.id_catastro = 12
+       and p.rol = bc.rol_predio
+       and p.tipo in ('RI', 'RP')
+  left join avaluo30.predio_descartado dp 
+        on dp.rol = p.rol
+ where d.tipo = 'BC'
+   and dp.rol is null; 
+
+select distinct
+       d.cod_comuna,
+       d.cod_ah,
+       d.rol,
+       case d.tipo
+           when 'BC' then 'bien comun'
+           when 'PA' then 'hijo'
+           when 'RI' then 'individual'
+           when 'RP' then 'padre'
+           else ''
+       end tipo,
+       case when bc.rol_predio is not null then 1 else 0 end es_copropiedad,
+       case when m.rol is not null then 1 else 0 end tiene_muestra
+  from avaluo30.predio_descartado d
+  left join av30_simulacion.cp_predio m
+        on m.id_conjunto_predios = 1
+       and m.rol = d.rol
+       and d.tipo in ('RI', 'RP')
+  left join av30_catastro.bien_comun bc 
+        on bc.id_catastro = 12
+       and bc.rol_predio = d.rol 
+ order by 1, 2, 3
+  into outfile '/Users/Shared/predios_descartados.csv' 
+fields terminated by ';' 
+ lines terminated by '\n';
