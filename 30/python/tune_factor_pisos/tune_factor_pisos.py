@@ -81,8 +81,25 @@ select distinct p.piso_maximo
   join av30_catastro.predio p 
         on p.id_catastro = c.id
        and p.rol = cp.rol
-       and p.piso_maximo between 3 and 99
+       and p.piso_maximo between 1 and 99
  where cp.id_conjunto_predios = %s
+   and (exists (select 1
+                  from av30_catastro.linea l
+                 where l.id_catastro = c.id
+                   and l.rol = cp.rol
+                   and l.tipo_construccion = 1
+                   and l.cod_clase = 'B')
+		or 
+        exists (select 1
+                  from av30_catastro.bien_comun bc                  
+                  join av30_catastro.linea l
+                        on l.id_catastro = c.id
+                       and l.rol = bc.rol_bien_comun
+                       and l.tipo_construccion = 1
+                       and l.cod_clase = 'B'
+                 where bc.id_catastro = c.id
+                   and bc.rol_predio = cp.rol)
+		)
  order by 1
 '''
 

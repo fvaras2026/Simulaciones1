@@ -468,6 +468,9 @@ select l.calidad, count(*)
 
 -- set optimos
 update av30_simulacion.iter_tune_param p0
+  join av30_simulacion.iter_tune itu
+        on itu.id = p0.id_iter_tune
+       and itu.optimizacion = 'max(# predios cercanos)' 
   left join av30_simulacion.iter_tune_param p1
         on p1.id_iter_tune = p0.id_iter_tune
        and p1.num_predios_avaluo_cercano > p0.num_predios_avaluo_cercano
@@ -486,12 +489,12 @@ select itu.num_pisos,
   from av30_simulacion.cp_conjunto_predios cp
   join av30_simulacion.iter_tune itu 
         on itu.id_conjunto_predios = cp.id
+       and itu.optimizacion = 'max(# predios cercanos)' 
   join av30_simulacion.iter_tune_param ipa 
         on ipa.id_iter_tune = itu.id
        and ipa.es_optimo = 1 
   join av30_simulacion.iter_tune_param_predio ipp
         on ipp.id_proceso = ipa.id_proceso
- where cp.id > 20
  group by 1, 2, 3, 4, 5, 6, 7, 8
  order by 1, 2;
 
