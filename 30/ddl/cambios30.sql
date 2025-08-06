@@ -1296,8 +1296,6 @@ select 1
 fields terminated by ';' 
  lines terminated by '\n';
 
--- 04/08/2025:
-
 insert into av30_proceso.param_proceso (
     nombre,
     eac,
@@ -1362,3 +1360,91 @@ insert into av30_proceso.proceso(
        0,
        now()
 );
+
+-- 05/08/2025:
+
+insert into av30_proceso.param_compuesto(
+       nombre,
+       fecha_creacion,
+       eac,
+       descripcion,
+       tipo_moneda_montos,
+       moneda_montos
+) values (
+       'valor_terreno',
+       now(),
+       '19',
+       'valores corregidos para AH con solo BC, para optimizacion coef pisos',
+       '$',
+       20221
+);
+
+call avaluo30.activa_param_compuesto(5469);
+
+load data infile '/Users/Shared/valores_terreno_ah_descartada.csv'
+into table av30_param_terreno.valor_terreno
+character set utf8
+fields terminated by ';' optionally enclosed by '"'
+lines terminated by '\n'
+(
+    @cod_comuna,
+    cod_ah,
+    @valor
+)
+set id_param   = 5469,
+    cod_comuna = lpad(@cod_comuna, 5, '0'),
+    valor      = nullif(trim(@valor), '');
+
+-- 06/08/2025:
+
+insert into av30_simulacion.cp_conjunto_predios(descripcion) values('predios con muestras, sin AH descartadas');
+insert into av30_simulacion.cp_conjunto_predios(descripcion) values('predios con muestras, AH descartadas');
+
+-- verificacion predios descartados: 232.016
+select count(*)
+  from avaluo30.predio_descartado d
+  join avaluo30.ah_descartada a
+        on a.cod_comuna = d.cod_comuna
+       and a.cod_ah = d.cod_ah
+  join av30_catastro.predio p 
+        on p.id_catastro = 12
+       and p.rol = d.rol
+       and p.cod_comuna = d.cod_comuna
+  and exists (select 1
+                from av30_catastro.linea l
+               where l.id_catastro = 12
+                 and l.rol = d.rol
+                 and l.tipo_terreno = 1
+                 and l.cod_ah = d.cod_ah);
+
+-- hay predios descartados que no aparecen en el select anterior,
+-- es porque no tienen lineas de terreno pero tienen BC asociado
+-- que tiene lineas de terreno en la AH
+-- descartado: 011010015600001, HAB035
+select bc.*
+  from av30_catastro.predio p
+  join av30_catastro.bien_comun bc
+        on bc.id_catastro = 12
+       and bc.rol_predio = p.rol 
+  join av30_catastro.linea l
+        on l.id_catastro = 12
+       and l.rol = bc.rol_bien_comun
+       and l.tipo_terreno = 1
+       and l.cod_ah = 'HAB035'
+ where p.id_catastro = 12
+   and p.rol = '011010015600001';
+
+-- conjunto de muestras en areas homogeneas descartadas
+insert into av30_simulacion.cp_predio(id_conjunto_predios, rol)
+select 74, m.rol
+  from av30_simulacion.muestra_usada m
+  join avaluo30.predio_descartado d
+        on d.rol = m.rol;
+
+-- conjunto de muestras no descartadas
+insert into av30_simulacion.cp_predio(id_conjunto_predios, rol)
+select 73, m.rol
+  from av30_simulacion.muestra_usada m
+  left join avaluo30.predio_descartado d
+        on d.rol = m.rol
+ where d.rol is null;
