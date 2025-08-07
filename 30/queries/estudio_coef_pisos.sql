@@ -421,9 +421,11 @@ select itu.id,
         on itu.id_conjunto_predios = cp.id
   join av30_simulacion.iter_tune_param ipa 
         on ipa.id_iter_tune = itu.id
- where cp.id > 20
+ where cp.id > 150
  group by 1, 2
  order by 1;
+
+commit;
 
 -- optimizacion: factores y predios cercanos
 select ipa.iteracion,
@@ -432,50 +434,73 @@ select ipa.iteracion,
        ipa.factor3,
        ipa.factor4,
        ipa.factor5,
-       ipa.num_predios_avaluo_cercano
-  from av30_simulacion.iter_tune itu 
+       sum(case when ipp.avaluo_simulacion / ipp.avaluo_muestra < 0.3 then 1 else 0 end) rango_bajo,
+       sum(case when ipp.avaluo_simulacion / ipp.avaluo_muestra between 0.3 and 0.42 then 1 else 0 end) rango_medio_bajo,
+       sum(case when ipp.avaluo_simulacion / ipp.avaluo_muestra between 0.42 and 0.78 then 1 else 0 end) en_rango,
+       sum(case when ipp.avaluo_simulacion / ipp.avaluo_muestra between 0.78 and 0.9 then 1 else 0 end) rango_medio_alto,
+       sum(case when ipp.avaluo_simulacion / ipp.avaluo_muestra > 0.9 then 1 else 0 end) rango_alto
+  from av30_simulacion.cp_conjunto_predios cp
+  join av30_simulacion.iter_tune itu 
+        on itu.id_conjunto_predios = cp.id
   join av30_simulacion.iter_tune_param ipa 
         on ipa.id_iter_tune = itu.id
- where itu.id > 10
-   and itu.num_pisos = 9
- order by 7 desc;
+  join av30_simulacion.iter_tune_param_predio ipp 
+        on ipp.id_proceso = ipa.id_proceso
+ where cp.id > 150
+   and itu.num_pisos = 7
+ group by 1, 2, 3, 4, 5, 6
+ order by 9 desc, 1;
 
--- # predios  
+-- # predios
 select count(*)
-  from av30_simulacion.iter_tune itu 
+  from av30_simulacion.cp_conjunto_predios cp
+  join av30_simulacion.iter_tune itu 
+        on itu.id_conjunto_predios = cp.id
   join av30_simulacion.iter_tune_param ipa 
         on ipa.id_iter_tune = itu.id
 	   and ipa.iteracion = 1
   join av30_simulacion.iter_tune_param_predio ipp 
         on ipp.id_proceso = ipa.id_proceso
- where itu.id > 10
-   and itu.num_pisos = 9;
+ where cp.id > 150
+   and itu.num_pisos = 3;
 
--- lineas por calidad   
-select l.calidad, count(*)
-  from av30_simulacion.iter_tune itu
-  join av30_simulacion.cp_predio cp
-        on cp.id_conjunto_predios = itu.id_conjunto_predios
+-- calidades
+select case when calidad1 > 0 then calidad1 else '' end calidad1,
+       case when calidad2 > 0 then calidad2 else '' end calidad2,
+       case when calidad3 > 0 then calidad3 else '' end calidad3,
+       case when calidad4 > 0 then calidad4 else '' end calidad4,
+       case when calidad5 > 0 then calidad5 else '' end calidad5
+  from (
+select sum(case when l.calidad = 1 then 1 else 0 end) calidad1,
+       sum(case when l.calidad = 2 then 1 else 0 end) calidad2,
+       sum(case when l.calidad = 3 then 1 else 0 end) calidad3,
+       sum(case when l.calidad = 4 then 1 else 0 end) calidad4,
+       sum(case when l.calidad = 5 then 1 else 0 end) calidad5
+  from av30_simulacion.cp_conjunto_predios cp
+  join av30_simulacion.iter_tune itu 
+        on itu.id_conjunto_predios = cp.id
+  join av30_simulacion.cp_predio cpp
+        on cpp.id_conjunto_predios = cp.id
   join av30_catastro.linea l
         on l.id_catastro = 12
-       and l.rol = cp.rol
+       and l.rol = cpp.rol
        and l.tipo_construccion = 1
        and l.cod_clase = 'B'
- where itu.id > 10
-   and itu.num_pisos = 9
- group by 1
- order by 1;
+ where cp.id > 150
+   and itu.num_pisos = 7) t;
 
 -- set optimos
 update av30_simulacion.iter_tune_param p0
   join av30_simulacion.iter_tune itu
         on itu.id = p0.id_iter_tune
-       and itu.optimizacion = 'max(# predios cercanos)' 
+  join av30_simulacion.cp_conjunto_predios cp
+        on cp.id = itu.id_conjunto_predios
   left join av30_simulacion.iter_tune_param p1
         on p1.id_iter_tune = p0.id_iter_tune
        and p1.num_predios_avaluo_cercano > p0.num_predios_avaluo_cercano
    set p0.es_optimo = 1
- where p1.id_iter_tune is null;
+ where cp.id > 150
+   and p1.id_iter_tune is null;
 
 select itu.num_pisos,
        ipa.iteracion,
@@ -489,12 +514,12 @@ select itu.num_pisos,
   from av30_simulacion.cp_conjunto_predios cp
   join av30_simulacion.iter_tune itu 
         on itu.id_conjunto_predios = cp.id
-       and itu.optimizacion = 'max(# predios cercanos)' 
   join av30_simulacion.iter_tune_param ipa 
         on ipa.id_iter_tune = itu.id
        and ipa.es_optimo = 1 
   join av30_simulacion.iter_tune_param_predio ipp
         on ipp.id_proceso = ipa.id_proceso
+ where cp.id > 150
  group by 1, 2, 3, 4, 5, 6, 7, 8
  order by 1, 2;
 

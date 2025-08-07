@@ -1448,3 +1448,28 @@ select 73, m.rol
   left join avaluo30.predio_descartado d
         on d.rol = m.rol
  where d.rol is null;
+
+update av30_proceso.param_compuesto
+   set activo = 0
+ where eac = '19'
+   and activo = 1
+   and nombre = 'factor_altura'
+   and id = 349;
+
+-- 06/08/2025:
+
+select rol
+  from av30_simulacion.cp_predio
+ where id_conjunto_predios = 73
+ order by 1
+  into outfile '/Users/Shared/muestras_sin_ah_descartadas.csv' 
+fields terminated by ';' 
+ lines terminated by '\n';
+
+select rol
+  from av30_simulacion.cp_predio
+ where id_conjunto_predios = 74
+ order by 1
+  into outfile '/Users/Shared/muestras_ah_descartadas.csv' 
+fields terminated by ';' 
+ lines terminated by '\n';

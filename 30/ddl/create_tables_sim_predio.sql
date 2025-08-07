@@ -256,12 +256,15 @@ create table av30_simulacion.cp_predio (
     primary key (id_conjunto_predios, rol)
 );
 
+
+/*
 create table av30_simulacion.muestra_usada (
     rol varchar(15) not null,
     tipo_muestra varchar(1) not null,
     valor decimal(20,4) not null,
     primary key (rol)
 );
+*/
 
 create table av30_simulacion.iter_tune (
     id int not null auto_increment,
