@@ -435,10 +435,10 @@ select ipa.iteracion,
        ipa.factor4,
        ipa.factor5,
        sum(case when ipp.avaluo_simulacion / ipp.avaluo_muestra < 0.3 then 1 else 0 end) rango_bajo,
-       sum(case when ipp.avaluo_simulacion / ipp.avaluo_muestra between 0.3 and 0.42 then 1 else 0 end) rango_medio_bajo,
-       sum(case when ipp.avaluo_simulacion / ipp.avaluo_muestra between 0.42 and 0.78 then 1 else 0 end) en_rango,
-       sum(case when ipp.avaluo_simulacion / ipp.avaluo_muestra between 0.78 and 0.9 then 1 else 0 end) rango_medio_alto,
-       sum(case when ipp.avaluo_simulacion / ipp.avaluo_muestra > 0.9 then 1 else 0 end) rango_alto
+       sum(case when 0.3  <= ipp.avaluo_simulacion / ipp.avaluo_muestra and ipp.avaluo_simulacion / ipp.avaluo_muestra < 0.42 then 1 else 0 end) rango_medio_bajo,
+       sum(case when 0.42 <= ipp.avaluo_simulacion / ipp.avaluo_muestra and ipp.avaluo_simulacion / ipp.avaluo_muestra < 0.78 then 1 else 0 end) en_rango,
+       sum(case when 0.78 <= ipp.avaluo_simulacion / ipp.avaluo_muestra and ipp.avaluo_simulacion / ipp.avaluo_muestra < 0.9  then 1 else 0 end) rango_medio_alto,
+       sum(case when 0.9  <= ipp.avaluo_simulacion / ipp.avaluo_muestra then 1 else 0 end) rango_alto
   from av30_simulacion.cp_conjunto_predios cp
   join av30_simulacion.iter_tune itu 
         on itu.id_conjunto_predios = cp.id
@@ -502,6 +502,25 @@ update av30_simulacion.iter_tune_param p0
  where cp.id > 150
    and p1.id_iter_tune is null;
 
+select t.num_pisos,
+       t.iteracion,
+       case when c.calidad1 > 0 then c.calidad1 else '' end calidad1,
+       t.factor1,
+       case when c.calidad2 > 0 then c.calidad2 else '' end calidad2,
+       t.factor2,
+       case when c.calidad3 > 0 then c.calidad3 else '' end calidad3,
+       t.factor3,
+       case when c.calidad4 > 0 then c.calidad4 else '' end calidad4,
+       t.factor4,
+       case when c.calidad5 > 0 then c.calidad5 else '' end calidad5,
+       t.factor5,
+       t.rango_muy_bajo,
+       t.rango_bajo,
+       t.rango_esperado,
+       t.rango_alto,
+       t.rango_muy_alto,
+       t.num_predios
+  from (
 select itu.num_pisos,
        ipa.iteracion,
        ipa.factor1,
@@ -509,8 +528,12 @@ select itu.num_pisos,
        ipa.factor3,
        ipa.factor4,
        ipa.factor5,
-       ipa.num_predios_avaluo_cercano,
-       count(*)
+       sum(case when ipp.avaluo_simulacion / ipp.avaluo_muestra < 0.3 then 1 else 0 end) rango_muy_bajo,
+       sum(case when 0.3  <= ipp.avaluo_simulacion / ipp.avaluo_muestra and ipp.avaluo_simulacion / ipp.avaluo_muestra < 0.42 then 1 else 0 end) rango_bajo,
+       sum(case when 0.42 <= ipp.avaluo_simulacion / ipp.avaluo_muestra and ipp.avaluo_simulacion / ipp.avaluo_muestra < 0.78 then 1 else 0 end) rango_esperado,
+       sum(case when 0.78 <= ipp.avaluo_simulacion / ipp.avaluo_muestra and ipp.avaluo_simulacion / ipp.avaluo_muestra < 0.9  then 1 else 0 end) rango_alto,
+       sum(case when 0.9  <= ipp.avaluo_simulacion / ipp.avaluo_muestra then 1 else 0 end) rango_muy_alto,
+       count(*) num_predios
   from av30_simulacion.cp_conjunto_predios cp
   join av30_simulacion.iter_tune itu 
         on itu.id_conjunto_predios = cp.id
@@ -520,7 +543,28 @@ select itu.num_pisos,
   join av30_simulacion.iter_tune_param_predio ipp
         on ipp.id_proceso = ipa.id_proceso
  where cp.id > 150
- group by 1, 2, 3, 4, 5, 6, 7, 8
+ group by 1, 2, 3, 4, 5, 6, 7) t
+  join (
+-- calidades
+select itu.num_pisos,
+       sum(case when l.calidad = 1 then 1 else 0 end) calidad1,
+       sum(case when l.calidad = 2 then 1 else 0 end) calidad2,
+       sum(case when l.calidad = 3 then 1 else 0 end) calidad3,
+       sum(case when l.calidad = 4 then 1 else 0 end) calidad4,
+       sum(case when l.calidad = 5 then 1 else 0 end) calidad5
+  from av30_simulacion.cp_conjunto_predios cp
+  join av30_simulacion.iter_tune itu 
+        on itu.id_conjunto_predios = cp.id
+  join av30_simulacion.cp_predio cpp
+        on cpp.id_conjunto_predios = cp.id
+  join av30_catastro.linea l
+        on l.id_catastro = 12
+       and l.rol = cpp.rol
+       and l.tipo_construccion = 1
+       and l.cod_clase = 'B'
+ where cp.id > 150
+ group by 1) c
+        on c.num_pisos = t.num_pisos
  order by 1, 2;
 
 select cod_comuna,
