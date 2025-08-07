@@ -434,11 +434,11 @@ select ipa.iteracion,
        ipa.factor3,
        ipa.factor4,
        ipa.factor5,
-       sum(case when ipp.avaluo_simulacion / ipp.avaluo_muestra < 0.3 then 1 else 0 end) rango_bajo,
-       sum(case when 0.3  <= ipp.avaluo_simulacion / ipp.avaluo_muestra and ipp.avaluo_simulacion / ipp.avaluo_muestra < 0.42 then 1 else 0 end) rango_medio_bajo,
-       sum(case when 0.42 <= ipp.avaluo_simulacion / ipp.avaluo_muestra and ipp.avaluo_simulacion / ipp.avaluo_muestra < 0.78 then 1 else 0 end) en_rango,
-       sum(case when 0.78 <= ipp.avaluo_simulacion / ipp.avaluo_muestra and ipp.avaluo_simulacion / ipp.avaluo_muestra < 0.9  then 1 else 0 end) rango_medio_alto,
-       sum(case when 0.9  <= ipp.avaluo_simulacion / ipp.avaluo_muestra then 1 else 0 end) rango_alto
+       sum(case when ipp.avaluo_simulacion / ipp.avaluo_muestra <= 0.3 then 1 else 0 end) rango_bajo,
+       sum(case when 0.3  < ipp.avaluo_simulacion / ipp.avaluo_muestra and ipp.avaluo_simulacion / ipp.avaluo_muestra <= 0.42 then 1 else 0 end) rango_medio_bajo,
+       sum(case when 0.42 < ipp.avaluo_simulacion / ipp.avaluo_muestra and ipp.avaluo_simulacion / ipp.avaluo_muestra <= 0.78 then 1 else 0 end) en_rango,
+       sum(case when 0.78 < ipp.avaluo_simulacion / ipp.avaluo_muestra and ipp.avaluo_simulacion / ipp.avaluo_muestra <= 0.9  then 1 else 0 end) rango_medio_alto,
+       sum(case when 0.9  < ipp.avaluo_simulacion / ipp.avaluo_muestra then 1 else 0 end) rango_alto
   from av30_simulacion.cp_conjunto_predios cp
   join av30_simulacion.iter_tune itu 
         on itu.id_conjunto_predios = cp.id
@@ -502,6 +502,7 @@ update av30_simulacion.iter_tune_param p0
  where cp.id > 150
    and p1.id_iter_tune is null;
 
+-- resumen
 select t.num_pisos,
        t.iteracion,
        case when c.calidad1 > 0 then c.calidad1 else '' end calidad1,
@@ -528,11 +529,11 @@ select itu.num_pisos,
        ipa.factor3,
        ipa.factor4,
        ipa.factor5,
-       sum(case when ipp.avaluo_simulacion / ipp.avaluo_muestra < 0.3 then 1 else 0 end) rango_muy_bajo,
-       sum(case when 0.3  <= ipp.avaluo_simulacion / ipp.avaluo_muestra and ipp.avaluo_simulacion / ipp.avaluo_muestra < 0.42 then 1 else 0 end) rango_bajo,
-       sum(case when 0.42 <= ipp.avaluo_simulacion / ipp.avaluo_muestra and ipp.avaluo_simulacion / ipp.avaluo_muestra < 0.78 then 1 else 0 end) rango_esperado,
-       sum(case when 0.78 <= ipp.avaluo_simulacion / ipp.avaluo_muestra and ipp.avaluo_simulacion / ipp.avaluo_muestra < 0.9  then 1 else 0 end) rango_alto,
-       sum(case when 0.9  <= ipp.avaluo_simulacion / ipp.avaluo_muestra then 1 else 0 end) rango_muy_alto,
+       sum(case when ipp.avaluo_simulacion / ipp.avaluo_muestra <= 0.3 then 1 else 0 end) rango_muy_bajo,
+       sum(case when 0.3  < ipp.avaluo_simulacion / ipp.avaluo_muestra and ipp.avaluo_simulacion / ipp.avaluo_muestra <= 0.42 then 1 else 0 end) rango_bajo,
+       sum(case when 0.42 < ipp.avaluo_simulacion / ipp.avaluo_muestra and ipp.avaluo_simulacion / ipp.avaluo_muestra <= 0.78 then 1 else 0 end) rango_esperado,
+       sum(case when 0.78 < ipp.avaluo_simulacion / ipp.avaluo_muestra and ipp.avaluo_simulacion / ipp.avaluo_muestra <= 0.9  then 1 else 0 end) rango_alto,
+       sum(case when 0.9  < ipp.avaluo_simulacion / ipp.avaluo_muestra then 1 else 0 end) rango_muy_alto,
        count(*) num_predios
   from av30_simulacion.cp_conjunto_predios cp
   join av30_simulacion.iter_tune itu 
