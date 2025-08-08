@@ -108,17 +108,34 @@ select *
 select p.cod_comuna,
        p.manzana,
        p.num_predio,
-       case when p.ano_vigencia_desde >= eac.ano then 0 else coalesce(cb.avaluo_anterior, 0) end as avaluo_vig,
-       case when p.ano_vigencia_desde >= eac.ano then 0 else coalesce(cb.avaluo_exento_anterior, 0) end as avaluo_exento_vig,
-       case when p.ano_vigencia_desde >= eac.ano then 0 else coalesce(cb.avaluo_anterior, 0) - coalesce(cb.avaluo_exento_anterior, 0) end as avaluo_afecto_vig,
+       case when p.ano_vigencia_desde >= eac.ano 
+           then 0 
+           else round(coalesce(p.avaluo, 0) * coalesce(ipc1.factor_actualizacion, 1)) 
+       end as avaluo_vig,
+       case when p.ano_vigencia_desde >= eac.ano 
+           then 0 
+           else least(round(coalesce(p.avaluo_exento_dw, 0) * coalesce(ipc_ex.factor_actualizacion, ipc1.factor_actualizacion, 1)),
+                      round(coalesce(p.avaluo, 0) * coalesce(ipc1.factor_actualizacion, 1)))
+       end as avaluo_exento_vig,
+       case when p.ano_vigencia_desde >= eac.ano 
+           then 0 
+           else greatest(
+                round(coalesce(p.avaluo, 0) * coalesce(ipc1.factor_actualizacion, 1)) 
+                - round(coalesce(p.avaluo_exento_dw, 0) * coalesce(ipc_ex.factor_actualizacion, ipc1.factor_actualizacion, 1)),
+                0)
+       end as avaluo_afecto_vig,
        -- esta columna es el avaluo exento ajustado, evalua si la exencion sigye siendo valida para esta simulacion, 
        -- de lo contrario la descarta y usa la de destino, u otra mejor si hubiese
-       case when p.ano_vigencia_desde >= eac.ano then 0 else coalesce(cb.avaluo_exento_anterior, 0) end as avaluo_afecto_vig_ajust,
-       coalesce(p.avaluo, 0) as avaluo_sim,
-       -- TODO: deflactar p.avaluo_exento_dw si corresponde!
-       coalesce(p.avaluo_exento_dw, 0) as avaluo_exento_sim,
-       -- TODO: deflactar p.avaluo_exento_dw si corresponde!
-       coalesce(p.avaluo, 0) - coalesce(p.avaluo_exento_dw, 0) as avaluo_afecto_sim,
+       case when p.ano_vigencia_desde >= eac.ano 
+           then 0 
+           else greatest(
+                round(coalesce(p.avaluo, 0) * coalesce(ipc1.factor_actualizacion, 1)) 
+                - round(coalesce(p.avaluo_exento_dw, 0) * coalesce(ipc_ex.factor_actualizacion, ipc1.factor_actualizacion, 1)),
+                0)
+       end as avaluo_afecto_vig_ajust,
+       coalesce(a.avaluo, 0) as avaluo_sim,
+       coalesce(e.avaluo_exento, 0) as avaluo_exento_sim,
+       coalesce(a.avaluo, 0) - coalesce(e.avaluo_exento, 0) as avaluo_afecto_sim,
        -- TODO: revisar, falta IPC, supongo que deberia agregarse!
        case when p.ano_vigencia_desde >= eac.ano or c.total < pp.cuota_vigente_minima * coalesce(ipc3.factor_actualizacion, 1)
             then 0 
@@ -207,6 +224,12 @@ select p.cod_comuna,
   join av30_simulacion.predio ps -- predio simulacion
         on ps.id_proceso = s.id_avaluo
        and ps.rol = p.rol
+  join av30_simulacion.predio_avaluo a 
+        on a.id_proceso = s.id_avaluo 
+       and a.rol = p.rol 
+  left join av30_simulacion.predio_avaluo_exento e
+        on e.id_proceso = s.id_avaluo 
+       and e.rol = p.rol 
   left join av30_simulacion.cuota_base cb -- simulacion
         on cb.id_proceso = s.id
        and cb.rol = p.rol
@@ -253,6 +276,9 @@ select p.cod_comuna,
   left join av30_general.cambio_moneda ipc1 -- cambio moneda desde eac vigente a eac destino
         on ipc1.moneda1 = eab.moneda
        and ipc1.moneda2 = eac.moneda
+  left join av30_general.cambio_moneda ipc_ex 
+        on ipc_ex.moneda1 = p.moneda_avaluo_exento_dw
+       and ipc_ex.moneda2 = eac.moneda
   left join av30_general.cambio_moneda ipc2 -- cambio moneda desde eac destino a moneda actual
         on ipc2.moneda1 = eac.moneda
        and ipc2.moneda2 = pp.moneda_simulacion
