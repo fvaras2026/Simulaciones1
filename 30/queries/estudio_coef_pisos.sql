@@ -416,12 +416,12 @@ select 1
 select itu.id,
        itu.num_pisos,
        count(*)
-  from av30_simulacion.cp_conjunto_predios cp
+  from av30_simulacion.proceso_opt_factor_pisos opt
   join av30_simulacion.iter_tune itu 
-        on itu.id_conjunto_predios = cp.id
+        on itu.id_proceso_opt_factor_pisos = opt.id
   join av30_simulacion.iter_tune_param ipa 
         on ipa.id_iter_tune = itu.id
- where cp.id > 150
+ where opt.id = 5
  group by 1, 2
  order by 1;
 
@@ -429,39 +429,39 @@ commit;
 
 -- optimizacion: factores y predios cercanos
 select ipa.iteracion,
-       ipa.factor1,
-       ipa.factor2,
-       ipa.factor3,
-       ipa.factor4,
-       ipa.factor5,
+       case when ipa.factor1 > 0 then ipa.factor1 else null end factor1,
+       case when ipa.factor2 > 0 then ipa.factor2 else null end factor2,
+       case when ipa.factor3 > 0 then ipa.factor3 else null end factor3,
+       case when ipa.factor4 > 0 then ipa.factor4 else null end factor4,
+       case when ipa.factor5 > 0 then ipa.factor5 else null end factor5,
        sum(case when ipp.avaluo_simulacion / ipp.avaluo_muestra <= 0.3 then 1 else 0 end) rango_bajo,
        sum(case when 0.3  < ipp.avaluo_simulacion / ipp.avaluo_muestra and ipp.avaluo_simulacion / ipp.avaluo_muestra <= 0.42 then 1 else 0 end) rango_medio_bajo,
        sum(case when 0.42 < ipp.avaluo_simulacion / ipp.avaluo_muestra and ipp.avaluo_simulacion / ipp.avaluo_muestra <= 0.78 then 1 else 0 end) en_rango,
        sum(case when 0.78 < ipp.avaluo_simulacion / ipp.avaluo_muestra and ipp.avaluo_simulacion / ipp.avaluo_muestra <= 0.9  then 1 else 0 end) rango_medio_alto,
        sum(case when 0.9  < ipp.avaluo_simulacion / ipp.avaluo_muestra then 1 else 0 end) rango_alto
-  from av30_simulacion.cp_conjunto_predios cp
+  from av30_simulacion.proceso_opt_factor_pisos opt
   join av30_simulacion.iter_tune itu 
-        on itu.id_conjunto_predios = cp.id
+        on itu.id_proceso_opt_factor_pisos = opt.id
   join av30_simulacion.iter_tune_param ipa 
         on ipa.id_iter_tune = itu.id
   join av30_simulacion.iter_tune_param_predio ipp 
         on ipp.id_proceso = ipa.id_proceso
- where cp.id > 150
+ where opt.id = 5
    and itu.num_pisos = 7
  group by 1, 2, 3, 4, 5, 6
  order by 9 desc, 1;
 
 -- # predios
 select count(*)
-  from av30_simulacion.cp_conjunto_predios cp
+  from av30_simulacion.proceso_opt_factor_pisos opt
   join av30_simulacion.iter_tune itu 
-        on itu.id_conjunto_predios = cp.id
+        on itu.id_proceso_opt_factor_pisos = opt.id
   join av30_simulacion.iter_tune_param ipa 
         on ipa.id_iter_tune = itu.id
 	   and ipa.iteracion = 1
   join av30_simulacion.iter_tune_param_predio ipp 
         on ipp.id_proceso = ipa.id_proceso
- where cp.id > 150
+ where opt.id = 5
    and itu.num_pisos = 3;
 
 -- calidades
@@ -476,30 +476,30 @@ select sum(case when l.calidad = 1 then 1 else 0 end) calidad1,
        sum(case when l.calidad = 3 then 1 else 0 end) calidad3,
        sum(case when l.calidad = 4 then 1 else 0 end) calidad4,
        sum(case when l.calidad = 5 then 1 else 0 end) calidad5
-  from av30_simulacion.cp_conjunto_predios cp
+  from av30_simulacion.proceso_opt_factor_pisos opt
   join av30_simulacion.iter_tune itu 
-        on itu.id_conjunto_predios = cp.id
+        on itu.id_proceso_opt_factor_pisos = opt.id
   join av30_simulacion.cp_predio cpp
-        on cpp.id_conjunto_predios = cp.id
+        on cpp.id_conjunto_predios = itu.id_conjunto_predios
   join av30_catastro.linea l
         on l.id_catastro = 12
        and l.rol = cpp.rol
        and l.tipo_construccion = 1
        and l.cod_clase = 'B'
- where cp.id > 150
-   and itu.num_pisos = 7) t;
+ where opt.id = 5
+   and itu.num_pisos = 3) t;
 
 -- set optimos
 update av30_simulacion.iter_tune_param p0
   join av30_simulacion.iter_tune itu
         on itu.id = p0.id_iter_tune
-  join av30_simulacion.cp_conjunto_predios cp
-        on cp.id = itu.id_conjunto_predios
+  join av30_simulacion.proceso_opt_factor_pisos opt
+        on opt.id = itu.id_proceso_opt_factor_pisos
   left join av30_simulacion.iter_tune_param p1
         on p1.id_iter_tune = p0.id_iter_tune
        and p1.num_predios_avaluo_cercano > p0.num_predios_avaluo_cercano
    set p0.es_optimo = 1
- where cp.id > 150
+ where opt.id = 5
    and p1.id_iter_tune is null;
 
 -- resumen
@@ -535,15 +535,15 @@ select itu.num_pisos,
        sum(case when 0.78 < ipp.avaluo_simulacion / ipp.avaluo_muestra and ipp.avaluo_simulacion / ipp.avaluo_muestra <= 0.9  then 1 else 0 end) rango_alto,
        sum(case when 0.9  < ipp.avaluo_simulacion / ipp.avaluo_muestra then 1 else 0 end) rango_muy_alto,
        count(*) num_predios
-  from av30_simulacion.cp_conjunto_predios cp
+  from av30_simulacion.proceso_opt_factor_pisos opt
   join av30_simulacion.iter_tune itu 
-        on itu.id_conjunto_predios = cp.id
+        on itu.id_proceso_opt_factor_pisos = opt.id
   join av30_simulacion.iter_tune_param ipa 
         on ipa.id_iter_tune = itu.id
        and ipa.es_optimo = 1 
   join av30_simulacion.iter_tune_param_predio ipp
         on ipp.id_proceso = ipa.id_proceso
- where cp.id > 150
+ where opt.id = 5
  group by 1, 2, 3, 4, 5, 6, 7) t
   join (
 -- calidades
@@ -553,20 +553,42 @@ select itu.num_pisos,
        sum(case when l.calidad = 3 then 1 else 0 end) calidad3,
        sum(case when l.calidad = 4 then 1 else 0 end) calidad4,
        sum(case when l.calidad = 5 then 1 else 0 end) calidad5
-  from av30_simulacion.cp_conjunto_predios cp
+  from av30_simulacion.proceso_opt_factor_pisos opt
   join av30_simulacion.iter_tune itu 
-        on itu.id_conjunto_predios = cp.id
+        on itu.id_proceso_opt_factor_pisos = opt.id
   join av30_simulacion.cp_predio cpp
-        on cpp.id_conjunto_predios = cp.id
+        on cpp.id_conjunto_predios = itu.id_conjunto_predios
   join av30_catastro.linea l
         on l.id_catastro = 12
        and l.rol = cpp.rol
        and l.tipo_construccion = 1
        and l.cod_clase = 'B'
- where cp.id > 150
+ where opt.id = 5
  group by 1) c
         on c.num_pisos = t.num_pisos
  order by 1, 2;
+
+-- estadisticas para una sim particular
+select coalesce(p.piso_maximo, 1) num_pisos,
+       sum(case when a.avaluo / 30996.73 / m.valor <= 0.3 then 1 else 0 end) rango_muy_bajo,
+       sum(case when 0.3  < a.avaluo / 30996.73 / m.valor and a.avaluo / 30996.73 / m.valor <= 0.42 then 1 else 0 end) rango_bajo,
+       sum(case when 0.42 < a.avaluo / 30996.73 / m.valor and a.avaluo / 30996.73 / m.valor <= 0.78 then 1 else 0 end) rango_esperado,
+       sum(case when 0.78 < a.avaluo / 30996.73 / m.valor and a.avaluo / 30996.73 / m.valor <= 0.9  then 1 else 0 end) rango_alto,
+       sum(case when 0.9  < a.avaluo / 30996.73 / m.valor then 1 else 0 end) rango_muy_alto,
+       count(*)
+       -- m.valor avaluo_muestra,
+       -- a.avaluo / 30996.73 as avaluo_simulacion
+  from av30_muestras.muestra m
+  join av30_proceso.proceso s
+        on s.simulacion = 13
+  join av30_catastro.predio p 
+        on p.id_catastro = s.id_catastro
+       and p.rol = m.rol 
+  join av30_simulacion.predio_avaluo a
+        on a.id_proceso = s.id 
+       and a.rol = m.rol 
+ group by 1
+ order by 1;
 
 select cod_comuna,
        cod_ah,

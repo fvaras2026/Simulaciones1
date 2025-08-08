@@ -15,6 +15,7 @@ procedure avaluo30.sim_crea_conjunto_predios_num_pisos(
 ) modifies sql data
 begin
     declare l_id_catastro int;
+    declare l_count int;
 
     -- obtenemos catastro sobre el que operar
     -- TODO: obtenerlo de parametros!
@@ -41,6 +42,18 @@ begin
            and p.rol = cp.rol   
            and p.piso_maximo = p_num_pisos
      where cp.id_conjunto_predios = p_id_conjunto_predios_base;
+
+    /*
+    select count(*)
+      into l_count
+      from av30_simulacion.cp_predio cp 
+     where cp.id_conjunto_predios = p_id_conjunto_predios;
+
+    insert into avaluo30.historia(texto) 
+    values(concat('sim_crea_conjunto_predios_num_pisos: # predios: ', l_count, 
+                  ' (id_conjunto_predios ', p_id_conjunto_predios, ')'
+                 ));
+    */
 
     -- completamos conjunto
     call avaluo30.sim_completa_conjunto_predios(p_id_conjunto_predios, l_id_catastro);

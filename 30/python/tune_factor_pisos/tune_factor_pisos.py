@@ -13,8 +13,8 @@ def verifica_existe_clase_calidad(cursor, id_conjunto_predios, clase, calidad):
     cursor.execute('select avaluo30.verifica_existe_clase_calidad(%s, %s, %s, %s)', args)
     return cursor.fetchone()[0]
 
-def optimiza_pisos(cursor, id_conjunto_predios_base, num_pisos, clase, iteraciones):
-    print(f'optimizando # pisos {num_pisos}')
+def optimiza_pisos(cursor, id_proceso_optimizacion, id_conjunto_predios_base, num_pisos, clase, iteraciones):
+    print(f'optimizando # pisos {num_pisos}, conjunto de predios base: {id_conjunto_predios_base}')
 
     inicio = time.time()
 
@@ -24,10 +24,10 @@ def optimiza_pisos(cursor, id_conjunto_predios_base, num_pisos, clase, iteracion
     print(f'conjunto de predios creado: {id_conjunto_predios}')
 
     args = [num_pisos,
+            id_proceso_optimizacion,
             id_conjunto_predios,
-            iteraciones,                # num iteraciones
-            'max(# predios cercanos)',  # descripcion
-            0,                          # place holder para id creado
+            iteraciones,  # num iteraciones
+            0,            # place holder para id creado
             ]
     results = cursor.callproc('avaluo30.crea_iter_tune', args)
     id_optimizacion = results[4]
@@ -113,9 +113,20 @@ if __name__ == '__main__':
     with get_connection() as connection:
         rows = None
         with connection.cursor() as cursor:
+            # creamos proceso
+            args = [id_conjunto_predios_base,
+                    'maximizacion # predios en rango [0.42-0.78] (avaluo_simulacion / avaluo_muestra)',
+                    0,   # placeholder p_id_proceso
+            ]
+            results = cursor.callproc('avaluo30.crea_proceso_opt_factor_pisos', args)
+            id_proceso_optimizacion = results[2]
+            print(f'proceso de optimizacion {id_proceso_optimizacion} creado')
+
             cursor.execute(_SQL_NUM_PISOS, (id_conjunto_predios_base, ))
+            
             for row in cursor.fetchall():
                 optimiza_pisos(cursor,
+                               id_proceso_optimizacion,
                                id_conjunto_predios_base,
                                row[0], 
                                _CLASE_CONSTRUCCION,

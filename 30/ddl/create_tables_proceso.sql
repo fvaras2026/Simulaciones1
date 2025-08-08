@@ -268,6 +268,13 @@ create table avaluo30.tarea (
     unique (id_proceso, cod_comuna, tarea)
 );
 
+create table avaluo30.historia (
+    id int not null auto_increment,
+    fecha datetime default current_timestamp,
+    texto varchar(100),
+    primary key (id)
+);
+
 /*
 create table proceso_tasa (
     id_proceso mediumint not null default -1,

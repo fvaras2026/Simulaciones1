@@ -211,3 +211,49 @@ ignore 1 rows
     tipo_muestra,
     valor
 );
+
+update av30_muestras.muestra m
+  join av30_catastro.predio p
+        on p.id_catastro = 12
+       and p.rol = m.rol
+       and coalesce(p.piso_maximo, 1) < 3
+   set m.grupo = 'pisos < 3'; 
+
+update av30_muestras.muestra m
+  join avaluo30.predio_descartado p
+        on p.rol = m.rol
+   set m.grupo = 'AH descartada'    
+ where m.grupo is null;
+
+update av30_muestras.muestra m
+   set m.grupo = 'muestra valida'    
+ where m.grupo is null;
+
+select rol,
+       grupo
+  from av30_muestras.muestra
+ order by rol
+  into outfile '/Users/Shared/muestras_clasificadas.csv' 
+fields terminated by ';' 
+ lines terminated by '\n';
+
+insert into av30_simulacion.cp_conjunto_predios (descripcion) values ('optimizacion factor pisos muestras validas 06/08/2025');
+insert into av30_simulacion.cp_conjunto_predios (descripcion) values ('optimizacion factor pisos muestras AH descartadas 06/08/2025');
+
+insert into av30_simulacion.cp_predio (
+       id_conjunto_predios,
+       rol
+)
+select 149, 
+       rol
+  from av30_muestras.muestra
+ where grupo = 'muestra valida';
+
+insert into av30_simulacion.cp_predio (
+       id_conjunto_predios,
+       rol
+)
+select 150, 
+       rol
+  from av30_muestras.muestra
+ where grupo = 'AH descartada';

@@ -41,6 +41,8 @@ procedure avaluo30.sim_completa_conjunto_predios(
     p_id_catastro int
 ) modifies sql data
 begin
+    declare l_count int;
+
     -- se completa conjunto con padres que faltan
     insert into av30_simulacion.cp_predio (
            id_conjunto_predios,
@@ -64,6 +66,18 @@ begin
      where cp.id_conjunto_predios = p_id_conjunto_predios
        and cp0.rol is null; 
 
+    /*
+    select count(*)
+      into l_count
+      from av30_simulacion.cp_predio cp 
+     where cp.id_conjunto_predios = p_id_conjunto_predios;
+
+    insert into avaluo30.historia(texto) 
+    values(concat('sim_crea_conjunto_predios_num_pisos: luego de agregar padres: # predios: ', l_count, 
+                  ' (id_conjunto_predios ', p_id_conjunto_predios, ')'
+                 ));
+    */
+
     -- se completa conjunto con hijos de padres
     insert into av30_simulacion.cp_predio (
            id_conjunto_predios,
@@ -85,6 +99,18 @@ begin
            and cp0.rol = h.rol
      where cp.id_conjunto_predios = p_id_conjunto_predios
        and cp0.rol is null; 
+
+    /*
+    select count(*)
+      into l_count
+      from av30_simulacion.cp_predio cp 
+     where cp.id_conjunto_predios = p_id_conjunto_predios;
+
+    insert into avaluo30.historia(texto) 
+    values(concat('sim_crea_conjunto_predios_num_pisos: luego de agregar hijos: # predios: ', l_count, 
+                  ' (id_conjunto_predios ', p_id_conjunto_predios, ')'
+                 ));
+    */
 
     -- se completa conjunto con bienes comunes
     insert into av30_simulacion.cp_predio (
@@ -110,6 +136,18 @@ begin
            and cp0.rol = pbc.rol
      where cp.id_conjunto_predios = p_id_conjunto_predios
        and cp0.rol is null; 
+
+    /*
+    select count(*)
+      into l_count
+      from av30_simulacion.cp_predio cp 
+     where cp.id_conjunto_predios = p_id_conjunto_predios;
+
+    insert into avaluo30.historia(texto) 
+    values(concat('sim_crea_conjunto_predios_num_pisos: luego de agregar bienes comunes: # predios: ', l_count, 
+                  ' (id_conjunto_predios ', p_id_conjunto_predios, ')'
+                 ));
+    */
 end;
 //
 

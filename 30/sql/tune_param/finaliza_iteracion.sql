@@ -29,7 +29,7 @@ begin
       from av30_proceso.proceso s
       join av30_simulacion.predio_avaluo a 
             on a.id_proceso = s.id
-      join av30_simulacion.muestra_usada m
+      join av30_muestras.muestra m
             on m.rol = a.rol
      where s.id = p_id_proceso;
 
@@ -53,8 +53,10 @@ begin
        set num_predios_avaluo_cercano = p_num_predios_avaluo_cercano
      where id_proceso = p_id_proceso;
 
-    -- limpiamos datos de procesamiento
+    -- limpiamos datos de procesamiento (esto deberia ser opcional,
+    -- dirigido por un parametro de operacion)
 
+    /*
     select s.id_param_factor_pisos
       into l_id_param_factor_pisos
       from av30_proceso.proceso s 
@@ -71,6 +73,7 @@ begin
      where eac = '19'
        and nombre = 'factor_pisos'
        and id = l_id_param_factor_pisos;
+    */
 end;
 //
 
