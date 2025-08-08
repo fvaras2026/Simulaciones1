@@ -1473,3 +1473,73 @@ select rol
   into outfile '/Users/Shared/muestras_ah_descartadas.csv' 
 fields terminated by ';' 
  lines terminated by '\n';
+
+-- 08/08/2025:
+
+select p.piso_maximo,
+       sum(case when l.cod_clase = 'A' then 1 else 0 end) as clase_A,
+       sum(case when l.cod_clase = 'B' then 1 else 0 end) as clase_B,
+       sum(case when l.cod_clase = '' then 1 else 0 end) as clase_,
+C
+       sum(case when l.cod_clase = '' then 1 else 0 end) as clase_,
+E
+       sum(case when l.cod_clase = '' then 1 else 0 end) as clase_,
+EA
+       sum(case when l.cod_clase = '' then 1 else 0 end) as clase_,
+EB
+       sum(case when l.cod_clase = '' then 1 else 0 end) as clase_,
+F
+       sum(case when l.cod_clase = '' then 1 else 0 end) as clase_,
+G
+       sum(case when l.cod_clase = '' then 1 else 0 end) as clase_,
+GA
+       sum(case when l.cod_clase = '' then 1 else 0 end) as clase_,
+GB
+       sum(case when l.cod_clase = '' then 1 else 0 end) as clase_,
+GC
+       sum(case when l.cod_clase = '' then 1 else 0 end) as clase_,
+GE
+       sum(case when l.cod_clase = '' then 1 else 0 end) as clase_,
+GF
+       sum(case when l.cod_clase = '' then 1 else 0 end) as clase_,
+GL
+       sum(case when l.cod_clase = '' then 1 else 0 end) as clase_,
+K
+       sum(case when l.cod_clase = '' then 1 else 0 end) as clase_,
+L
+       sum(case when l.cod_clase = '' then 1 else 0 end) as clase_,
+M
+       sum(case when l.cod_clase = '' then 1 else 0 end) as clase_,
+OA
+       sum(case when l.cod_clase = '' then 1 else 0 end) as clase_,
+OB
+       sum(case when l.cod_clase = '' then 1 else 0 end) as clase_,
+OE
+       sum(case when l.cod_clase = '' then 1 else 0 end) as clase_,
+OP
+       sum(case when l.cod_clase = '' then 1 else 0 end) as clase_,
+P
+       sum(case when l.cod_clase = '' then 1 else 0 end) as clase_,
+SA
+       sum(case when l.cod_clase = '' then 1 else 0 end) as clase_,
+SB
+       sum(case when l.cod_clase = '' then 1 else 0 end) as clase_,
+TA
+       sum(case when l.cod_clase = '' then 1 else 0 end) as clase_,
+TE
+       sum(case when l.cod_clase = '' then 1 else 0 end) as clase_,
+TL
+       sum(case when l.cod_clase = '' then 1 else 0 end) as clase_,
+W
+  from av30_proceso.proceso s
+  join av30_catastro.predio p 
+        on p.id_catastro = s.id_catastro 
+  join av30_catastro.linea l 
+        on l.id_catastro = s.id_catastro
+       and l.rol = p.rol
+       and l.tipo_construccion = 1
+ where s.eac = '19'
+   and s.simulacion = 13
+ group by 1
+ order by 1;
+
