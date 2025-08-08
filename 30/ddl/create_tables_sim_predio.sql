@@ -256,19 +256,35 @@ create table av30_simulacion.cp_predio (
     primary key (id_conjunto_predios, rol)
 );
 
+
+/*
 create table av30_simulacion.muestra_usada (
     rol varchar(15) not null,
     tipo_muestra varchar(1) not null,
     valor decimal(20,4) not null,
     primary key (rol)
 );
+*/
+
+create table av30_simulacion.proceso_opt_factor_pisos (
+    id int not null auto_increment,
+    descripcion varchar(100),
+    id_conjunto_predios mediumint not null,
+    foreign key fk_pofp_copr(id_conjunto_predios) 
+        references av30_simulacion.cp_conjunto_predios(id)
+        on delete cascade,
+    primary key (id)
+);
 
 create table av30_simulacion.iter_tune (
     id int not null auto_increment,
     num_pisos int not null,
+    id_proceso_opt_factor_pisos int not null,
     id_conjunto_predios mediumint not null,
     num_iteraciones int not null,
-    optimizacion varchar(100),
+    foreign key fk_ittu_pofp(id_proceso_opt_factor_pisos) 
+        references av30_simulacion.proceso_opt_factor_pisos(id)
+        on delete cascade,
     foreign key fk_ittu_copr(id_conjunto_predios) 
         references av30_simulacion.cp_conjunto_predios(id)
         on delete cascade,
