@@ -1479,58 +1479,32 @@ fields terminated by ';'
 select p.piso_maximo,
        sum(case when l.cod_clase = 'A' then 1 else 0 end) as clase_A,
        sum(case when l.cod_clase = 'B' then 1 else 0 end) as clase_B,
-       sum(case when l.cod_clase = '' then 1 else 0 end) as clase_,
-C
-       sum(case when l.cod_clase = '' then 1 else 0 end) as clase_,
-E
-       sum(case when l.cod_clase = '' then 1 else 0 end) as clase_,
-EA
-       sum(case when l.cod_clase = '' then 1 else 0 end) as clase_,
-EB
-       sum(case when l.cod_clase = '' then 1 else 0 end) as clase_,
-F
-       sum(case when l.cod_clase = '' then 1 else 0 end) as clase_,
-G
-       sum(case when l.cod_clase = '' then 1 else 0 end) as clase_,
-GA
-       sum(case when l.cod_clase = '' then 1 else 0 end) as clase_,
-GB
-       sum(case when l.cod_clase = '' then 1 else 0 end) as clase_,
-GC
-       sum(case when l.cod_clase = '' then 1 else 0 end) as clase_,
-GE
-       sum(case when l.cod_clase = '' then 1 else 0 end) as clase_,
-GF
-       sum(case when l.cod_clase = '' then 1 else 0 end) as clase_,
-GL
-       sum(case when l.cod_clase = '' then 1 else 0 end) as clase_,
-K
-       sum(case when l.cod_clase = '' then 1 else 0 end) as clase_,
-L
-       sum(case when l.cod_clase = '' then 1 else 0 end) as clase_,
-M
-       sum(case when l.cod_clase = '' then 1 else 0 end) as clase_,
-OA
-       sum(case when l.cod_clase = '' then 1 else 0 end) as clase_,
-OB
-       sum(case when l.cod_clase = '' then 1 else 0 end) as clase_,
-OE
-       sum(case when l.cod_clase = '' then 1 else 0 end) as clase_,
-OP
-       sum(case when l.cod_clase = '' then 1 else 0 end) as clase_,
-P
-       sum(case when l.cod_clase = '' then 1 else 0 end) as clase_,
-SA
-       sum(case when l.cod_clase = '' then 1 else 0 end) as clase_,
-SB
-       sum(case when l.cod_clase = '' then 1 else 0 end) as clase_,
-TA
-       sum(case when l.cod_clase = '' then 1 else 0 end) as clase_,
-TE
-       sum(case when l.cod_clase = '' then 1 else 0 end) as clase_,
-TL
-       sum(case when l.cod_clase = '' then 1 else 0 end) as clase_,
-W
+       sum(case when l.cod_clase = 'C' then 1 else 0 end) as clase_C,
+       sum(case when l.cod_clase = 'E' then 1 else 0 end) as clase_E,
+       sum(case when l.cod_clase = 'EA' then 1 else 0 end) as clase_EA,
+       sum(case when l.cod_clase = 'EB' then 1 else 0 end) as clase_EB,
+       sum(case when l.cod_clase = 'F' then 1 else 0 end) as clase_F,
+       sum(case when l.cod_clase = 'G' then 1 else 0 end) as clase_G,
+       sum(case when l.cod_clase = 'GA' then 1 else 0 end) as clase_GA,
+       sum(case when l.cod_clase = 'GB' then 1 else 0 end) as clase_GB,
+       sum(case when l.cod_clase = 'GC' then 1 else 0 end) as clase_GC,
+       sum(case when l.cod_clase = 'GE' then 1 else 0 end) as clase_GE,
+       sum(case when l.cod_clase = 'GF' then 1 else 0 end) as clase_GF,
+       sum(case when l.cod_clase = 'GL' then 1 else 0 end) as clase_GL,
+       sum(case when l.cod_clase = 'K' then 1 else 0 end) as clase_K,
+       sum(case when l.cod_clase = 'L' then 1 else 0 end) as clase_L,
+       sum(case when l.cod_clase = 'M' then 1 else 0 end) as clase_M,
+       sum(case when l.cod_clase = 'OA' then 1 else 0 end) as clase_OA,
+       sum(case when l.cod_clase = 'OB' then 1 else 0 end) as clase_OB,
+       sum(case when l.cod_clase = 'OE' then 1 else 0 end) as clase_OE,
+       sum(case when l.cod_clase = 'OP' then 1 else 0 end) as clase_OP,
+       sum(case when l.cod_clase = 'P' then 1 else 0 end) as clase_P,
+       sum(case when l.cod_clase = 'SA' then 1 else 0 end) as clase_SA,
+       sum(case when l.cod_clase = 'SB' then 1 else 0 end) as clase_SB,
+       sum(case when l.cod_clase = 'TA' then 1 else 0 end) as clase_TA,
+       sum(case when l.cod_clase = 'TE' then 1 else 0 end) as clase_TE,
+       sum(case when l.cod_clase = 'TL' then 1 else 0 end) as clase_TL,
+       sum(case when l.cod_clase = 'W' then 1 else 0 end) as clase_W
   from av30_proceso.proceso s
   join av30_catastro.predio p 
         on p.id_catastro = s.id_catastro 
