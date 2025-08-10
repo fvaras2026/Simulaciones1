@@ -1,0 +1,80 @@
+SQL_SELECT_PARAM_PROCESO = '''
+select id,
+       nombre,
+       eac,
+       ano_proceso,
+       ano_depreciacion,
+       moneda_simulacion,
+       factor_terreno,
+       factor_construccion,
+       monto_exencion,
+       -- monto_tasa_baja,
+       -- exencion_plenos_derechos,
+       -- cuota_base_minima,
+       -- cuota_vigente_minima,
+       es_simulacion0,
+       usa_datos_catastro,
+       usa_factor_altura,
+       usa_condicion_especial_construccion,
+       calcula_factor_frente_fondo,
+       usa_factor_guia_terreno,
+       usa_valores_indicados
+  from av30_proceso.param_proceso
+ where eac = %s 
+ order by id desc
+ limit 10
+ '''
+
+SQL_ULTIMO_PARAM_PROCESO_USADO = '''
+select pp.id,
+       pp.nombre,
+       pp.eac,
+       pp.ano_proceso,
+       pp.ano_depreciacion,
+       pp.moneda_simulacion,
+       pp.factor_terreno,
+       pp.factor_construccion,
+       pp.monto_exencion,
+       -- pp.monto_tasa_baja,
+       -- pp.exencion_plenos_derechos,
+       -- pp.cuota_base_minima,
+       -- pp.cuota_vigente_minima,
+       pp.es_simulacion0,
+       pp.usa_datos_catastro,
+       pp.usa_factor_altura,
+       pp.usa_condicion_especial_construccion,
+       pp.calcula_factor_frente_fondo,
+       pp.usa_factor_guia_terreno,
+       pp.usa_valores_indicados
+  from av30_proceso.proceso s
+  join av30_proceso.param_proceso pp
+        on pp.id = s.id_param_proceso 
+ where s.eac = %s
+   and s.simulacion < 1000
+ order by s.simulacion desc
+ limit 1
+'''
+
+HEADERS_PARAM_PROCESO = [
+    'id',
+    'nombre',
+    'eac',
+    'año proc',
+    'año depr',
+    'mda sim',
+    'f ter',
+    'f cns',
+    '$ exencion',
+    # 'm tasa baja',
+    # 'exencion PD',
+    # 'cta base min',
+    # 'cta vgte min',
+    'sim 0?',
+    'catastro?',
+    'CAL?', # coef altura
+    'CCE?', # coef condicion especial construccion
+    'CCO?', # coef comercial
+    'CFF?', # coef frente fondo
+    'CGT?', # coef guia terreno
+    'VIN?', # valores indicados
+]
