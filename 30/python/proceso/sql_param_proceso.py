@@ -20,12 +20,37 @@ select id,
        usa_factor_guia_terreno,
        usa_valores_indicados
   from av30_proceso.param_proceso
+ where id = %s 
+ '''
+
+SQL_SELECT_ULTIMOS_PARAM_PROCESO = '''
+select id,
+       nombre,
+       eac,
+       ano_proceso,
+       ano_depreciacion,
+       moneda_simulacion,
+       factor_terreno,
+       factor_construccion,
+       monto_exencion,
+       -- monto_tasa_baja,
+       -- exencion_plenos_derechos,
+       -- cuota_base_minima,
+       -- cuota_vigente_minima,
+       es_simulacion0,
+       usa_datos_catastro,
+       usa_factor_altura,
+       usa_condicion_especial_construccion,
+       calcula_factor_frente_fondo,
+       usa_factor_guia_terreno,
+       usa_valores_indicados
+  from av30_proceso.param_proceso
  where eac = %s 
  order by id desc
  limit 10
  '''
 
-SQL_ULTIMO_PARAM_PROCESO_USADO = '''
+SQL_SELECT_ULTIMO_PARAM_PROCESO_USADO = '''
 select pp.id,
        pp.nombre,
        pp.eac,
