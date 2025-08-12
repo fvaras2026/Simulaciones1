@@ -25,7 +25,7 @@ select coalesce(p.piso_maximo, 1) num_pisos,
   join av30_simulacion.predio_avaluo a1
         on a1.id_proceso = s1.id 
        and a1.rol = m.rol 
- where m.grupo = 'en AH con FA > 1' -- is null, = 'AH descartada'
+ where m.grupo2 = 'en AH con FA > 1' -- is null, = 'AH descartada'
    and p.cod_destino = 'H' -- <> 'H'
  group by 1
  order by 1;
