@@ -17,13 +17,33 @@ def exec_print_sql(cursor, sql, args, headers=None):
     # se obtiene el result set, y las tuplas se transforman en listas,
     # para poder modificar los datos
     rows = [list(r) for r in cursor.fetchall()]
+
     indices_decimal2int_columns = []
     for column in ['monto_exencion']:
         if column in column_names:
             indices_decimal2int_columns.append(column_names.index(column))
+
+    indices_int2boolean_columns = []
+    for column in ['calcula_factor_frente_fondo',
+                   'es_simulacion0', 
+                   'usa_condicion_especial_construccion',
+                   'usa_datos_catastro',
+                   'usa_factor_altura',
+                   'usa_factor_comercial',
+                   'usa_factor_guia_terreno',
+                   'usa_valores_indicados',
+                   ]:
+        if column in column_names:
+            indices_int2boolean_columns.append(column_names.index(column))
+
     for row in rows:
         for col in indices_decimal2int_columns:
             row[col] = int(row[col])
+        for col in indices_int2boolean_columns:
+            if row[col] == 0:
+                row[col] = False
+            elif row[col] == 1:
+                row[col] = True
     print(tabulate(rows, headers=headers))
 
     if len(rows) == 1:
@@ -51,11 +71,19 @@ if __name__ == '__main__':
                         type=int,
                         default=_EAC,
                         help="EAC (default: '19')")
-    parser.add_argument('-0, --es_simulacion0',
+    '''
+    parser.add_argument('--sim0',
                         dest='es_simulacion0',
                         type=int,
                         choices=[0, 1],
                         metavar='es_simulacion0')
+    '''
+    parser.add_argument('--sim0',
+                        dest='es_simulacion0',
+                        action='store_true')
+    parser.add_argument('--sim0-',
+                        dest='es_simulacion0',
+                        action='store_false')
     parser.add_argument('--id_param_proceso',
                         dest='id_param_proceso',
                         type=int,
@@ -72,10 +100,10 @@ if __name__ == '__main__':
                         dest='print',
                         type=lambda s: s.lower(),
                         choices=['param', 'proc'])
-    parser.add_argument('-s, --id_simulacion',
-                        dest='id_simulacion',
+    parser.add_argument('-s, --simulacion',
+                        dest='simulacion',
                         type=int,
-                        metavar='id_simulacion')
+                        metavar='simulacion')
     parser.add_argument('-t, --coef_terreno',
                         dest='coef_terreno',
                         type=float,
@@ -110,9 +138,12 @@ if __name__ == '__main__':
                                        sql_param_proceso.SQL_SELECT_PARAM_PROCESO, 
                                        args=[args.id_param_proceso], 
                                        headers=sql_param_proceso.HEADERS_PARAM_PROCESO)
-                    elif args.id_simulacion:
-                        # pendiente tomar los param_proceso de la simulacion indicada
-                        pass
+                    elif args.simulacion is not None:
+                        print(f'parámetros proceso simulación {args.simulacion}:')
+                        param_proceso = exec_print_sql(cursor, 
+                                       sql_param_proceso.SQL_SELECT_PARAM_PROCESO_SIMULACION, 
+                                       args=[args.eac, args.simulacion], 
+                                       headers=sql_param_proceso.HEADERS_PARAM_PROCESO)
                     else:
                         print('parámetros proceso: última simulación:')
                         param_proceso = exec_print_sql(cursor, 
@@ -140,8 +171,8 @@ if __name__ == '__main__':
                     if args.monto_exencion:
                         param_proceso['monto_exencion'] = args.monto_exencion
 
-                    if args.es_simulacion0 is not None:
-                        param_proceso['es_simulacion0'] = args.es_simulacion0
+                    # if args.es_simulacion0 is not None:
+                    #     param_proceso['es_simulacion0'] = args.es_simulacion0
 
                     print('param_proceso a utilizar:')
                     print_param_proceso(param_proceso)

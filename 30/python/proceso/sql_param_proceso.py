@@ -80,6 +80,36 @@ select pp.id,
  limit 1
 '''
 
+SQL_SELECT_PARAM_PROCESO_SIMULACION = '''
+select pp.id,
+       pp.nombre,
+       pp.eac,
+       pp.ano_proceso,
+       pp.ano_depreciacion,
+       pp.moneda_simulacion,
+       pp.factor_terreno,
+       pp.factor_construccion,
+       pp.monto_exencion,
+       -- pp.monto_tasa_baja,
+       -- pp.exencion_plenos_derechos,
+       -- pp.cuota_base_minima,
+       -- pp.cuota_vigente_minima,
+       pp.es_simulacion0,
+       pp.usa_datos_catastro,
+       pp.usa_factor_altura,
+       pp.usa_condicion_especial_construccion,
+       pp.calcula_factor_frente_fondo,
+       pp.usa_factor_guia_terreno,
+       pp.usa_valores_indicados
+  from av30_proceso.proceso s
+  join av30_proceso.param_proceso pp
+        on pp.id = s.id_param_proceso 
+ where s.eac = %s
+   and s.simulacion = %s
+ order by s.id desc
+ limit 1
+'''
+
 HEADERS_PARAM_PROCESO = [
     'id',
     'nombre',
