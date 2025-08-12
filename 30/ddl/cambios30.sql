@@ -1517,3 +1517,142 @@ select p.piso_maximo,
  group by 1
  order by 1;
 
+-- 11/08/2025:
+
+-- se elimina exencion destino y giro para simulaciones 11..14
+delete from av30_simulacion.predio_exencion_destino where id_proceso > 19988;
+delete from av30_simulacion.predio_avaluo_exento where id_proceso > 19988;
+delete from av30_simulacion.cuota_sag where id_proceso > 19988;
+delete from av30_simulacion.cuota_semestral where id_proceso > 19988;
+ 
+-- se calcula exencion habitacional para simulaciones 11..14
+-- (codigo mas arriba)
+
+---------
+
+create table av30_muestras.ah as
+select cod_comuna,
+       cod_ah
+  from av30_param_terreno.valor_terreno
+ where id_param = 387;
+ 
+alter table av30_muestras.ah add grupo varchar(100);
+
+alter table av30_muestras.ah add primary key (cod_comuna, cod_ah);
+
+-- actualizo 348 comunas en lugar de 350!
+update av30_muestras.ah
+   set grupo = 'descartada'
+ where exists (select 1
+                 from av30_muestras.ah_descartada ahd
+                where ahd.cod_comuna = ah.cod_comuna
+                  and ahd.cod_ah = ah.cod_ah);
+
+update av30_muestras.ah
+   set grupo = 'con FA > 1'
+ where grupo is null
+   and exists (select 1
+                 from av30_param_terreno.factor_altura fa 
+				where fa.id_param = 19
+                  and fa.cod_comuna = ah.cod_comuna
+                  and fa.cod_ah = ah.cod_ah
+                  and fa.factor > 1);
+
+update av30_muestras.muestra
+   set descripcion = grupo
+ where grupo = 'AH descartada';
+
+update av30_muestras.muestra m
+   set m.descripcion = 'en AH con FA > 1'
+ where m.descripcion is null
+   and exists (select 1
+                 from av30_catastro.predio p 
+                 join av30_catastro.linea l
+                       on l.id_catastro = 12
+                      and l.rol = m.rol
+                      and l.tipo_terreno = 1
+                 join av30_muestras.ah
+                       on ah.cod_comuna = p.cod_comuna
+                      and ah.cod_ah = l.cod_ah
+                      and ah.grupo = 'con FA > 1'
+                where p.id_catastro = 12
+                  and p.rol = m.rol);
+
+update av30_muestras.muestra m
+   set m.descripcion = 'con predio hijo en AH con FA > 1'
+ where m.descripcion is null
+   and exists (select 1
+                 from av30_catastro.predio p 
+                 join av30_catastro.predio h 
+                       on h.id_catastro = 12
+                      and h.tipo = 'PA'
+                      and h.rol_padre = p.rol 
+                 join av30_catastro.linea l
+                       on l.id_catastro = 12
+                      and l.rol = h.rol
+                      and l.tipo_terreno = 1
+                 join av30_muestras.ah
+                       on ah.cod_comuna = h.cod_comuna
+                      and ah.cod_ah = l.cod_ah
+                      and ah.grupo = 'con FA > 1'
+                where p.id_catastro = 12
+                  and p.rol = m.rol
+                  and p.tipo = 'RP');
+
+update av30_muestras.muestra m
+   set m.descripcion = 'con BC en AH con FA > 1'
+ where m.descripcion is null
+   and exists (select 1
+                 from av30_catastro.predio p 
+                 join av30_catastro.bien_comun bc
+                       on bc.id_catastro = 12
+                      and bc.rol_predio = p.rol 
+                 join av30_catastro.predio pbc 
+                       on pbc.id_catastro = 12
+                      and pbc.rol = bc.rol_bien_comun
+                      and pbc.tipo = 'BC'
+                 join av30_catastro.linea l
+                       on l.id_catastro = 12
+                      and l.rol = pbc.rol
+                      and l.tipo_terreno = 1
+                 join av30_muestras.ah
+                       on ah.cod_comuna = pbc.cod_comuna
+                      and ah.cod_ah = l.cod_ah
+                      and ah.grupo = 'con FA > 1'
+                where p.id_catastro = 12
+                  and p.rol = m.rol
+                  and p.tiene_bien_comun = 1);
+
+alter table av30_muestras.muestra add grupo2 varchar(20);
+
+update av30_muestras.muestra
+   set grupo2 = descripcion
+ where descripcion = 'AH descartada';
+
+-- aprovechando que los casos sin FA > 1 tienen por ahora descripcion null (no entran en <>)
+update av30_muestras.muestra
+   set grupo2 = 'en AH con FA > 1'
+ where descripcion <> 'AH descartada';
+
+update av30_muestras.muestra
+   set grupo2 = 'en AH sin FA > 1'
+ where grupo2 is null;
+
+-- completamos valores terreno Giovanni con existentes
+insert into av30_param_terreno.valor_terreno(
+       id_param,
+       cod_comuna,
+       cod_ah,
+       valor
+)
+select 5469,
+       v.cod_comuna,
+       v.cod_ah,
+       v.valor
+  from av30_param_terreno.valor_terreno v
+  left join av30_param_terreno.valor_terreno vg
+        on vg.id_param = 5469
+       and vg.cod_comuna = v.cod_comuna
+       and vg.cod_ah = v.cod_ah
+ where v.id_param = 397
+   and vg.cod_ah is null;

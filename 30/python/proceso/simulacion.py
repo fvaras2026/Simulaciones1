@@ -29,35 +29,59 @@ def exec_print_sql(cursor, sql, args, headers=None):
     if len(rows) == 1:
         return dict(zip(column_names, rows[0]))
 
+def print_param_proceso(param_proceso):
+    print(tabulate(param_proceso.items(), headers=['variable', 'valor']))
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description='simulaciones')
-    parser.add_argument('-e, --eac',   
-                        dest='eac',   
-                        type=int, 
+    parser.add_argument('-a, --ano_proceso',
+                        dest='ano_proceso',
+                        type=int,
+                        metavar='ano_proceso')
+    parser.add_argument('-c, --coef_construccion',
+                        dest='coef_construccion',
+                        type=float,
+                        metavar='coef_construccion')
+    parser.add_argument('-d, --ano_depreciacion',
+                        dest='ano_depreciacion',
+                        type=int,
+                        metavar='ano_depreciacion')
+    parser.add_argument('-e, --eac',
+                        dest='eac',
+                        type=int,
                         default=_EAC,
                         help="EAC (default: '19')")
-    parser.add_argument('-c, --coef_construccion',   
-                        dest='coef_construccion',   
-                        type=float, 
-                        metavar='coef_construccion')
-    parser.add_argument('-m, --id_param_proceso',   
-                        dest='id_param_proceso',   
-                        type=int, 
+    parser.add_argument('-0, --es_simulacion0',
+                        dest='es_simulacion0',
+                        type=int,
+                        choices=[0, 1],
+                        metavar='es_simulacion0')
+    parser.add_argument('--id_param_proceso',
+                        dest='id_param_proceso',
+                        type=int,
                         metavar='id_param_proceso')
-    parser.add_argument('-p, --print', 
-                        dest='print', 
-                        type=lambda s: s.lower(), 
+    parser.add_argument('--moneda_simulacion',
+                        dest='moneda_simulacion',
+                        type=int,
+                        metavar='moneda_simulacion')
+    parser.add_argument('--monto_exencion',
+                        dest='monto_exencion',
+                        type=int,
+                        metavar='monto_exencion')
+    parser.add_argument('-p, --print',
+                        dest='print',
+                        type=lambda s: s.lower(),
                         choices=['param', 'proc'])
-    parser.add_argument('-s, --id_simulacion',   
-                        dest='id_simulacion',   
-                        type=int, 
+    parser.add_argument('-s, --id_simulacion',
+                        dest='id_simulacion',
+                        type=int,
                         metavar='id_simulacion')
-    parser.add_argument('-t, --coef_terreno',   
-                        dest='coef_terreno',   
-                        type=float, 
+    parser.add_argument('-t, --coef_terreno',
+                        dest='coef_terreno',
+                        type=float,
                         metavar='coef_terreno')
-    parser.add_argument('-x, --exec',  
-                        dest='exec',  
+    parser.add_argument('-x, --exec',
+                        dest='exec',
                         action=argparse.BooleanOptionalAction)
     parser.set_defaults(exec=False)
     args = parser.parse_args()
@@ -97,13 +121,30 @@ if __name__ == '__main__':
                                        headers=sql_param_proceso.HEADERS_PARAM_PROCESO)
                 
                     # modificaciones:
+                    if args.ano_proceso:
+                        param_proceso['ano_proceso'] = args.ano_proceso
+                        param_proceso['moneda_simulacion'] = args.ano_proceso * 10 + 1
+
+                    if args.moneda_simulacion:
+                        param_proceso['moneda_simulacion'] = args.moneda_simulacion
+
+                    if args.ano_depreciacion:
+                        param_proceso['ano_depreciacion'] = args.ano_depreciacion
+
                     if args.coef_terreno:
                         param_proceso['factor_terreno'] = args.coef_terreno
 
                     if args.coef_construccion:
                         param_proceso['factor_construccion'] = args.coef_construccion
                     
-                    print(param_proceso)
+                    if args.monto_exencion:
+                        param_proceso['monto_exencion'] = args.monto_exencion
+
+                    if args.es_simulacion0 is not None:
+                        param_proceso['es_simulacion0'] = args.es_simulacion0
+
+                    print('param_proceso a utilizar:')
+                    print_param_proceso(param_proceso)
 
                 if args.exec:
                     # se crea un proceso, eventualmente tambien un param proceso,
