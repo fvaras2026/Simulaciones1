@@ -58,77 +58,98 @@ if __name__ == '__main__':
     parser.add_argument('-a, --ano_proceso',
                         dest='ano_proceso',
                         type=int,
-                        metavar='AÑO')
+                        metavar='AÑO',
+                        help=('establece año de procesamiento, usado para calcular la depreciación,'
+                              ' y para determinar el vencimiento de exenciones en simulaciones de tipo 0'))
 
     parser.add_argument('-c, --coef_construccion',
                         dest='coef_construccion',
                         type=float,
-                        metavar='COEF')
+                        metavar='COEF',
+                        help='establece coeficiente de construcción (default: 1)')
 
     parser.add_argument('--CAL',
                         dest='usa_factor_altura',
-                        action='store_true')
+                        action='store_true',
+                        help='habilita coeficiente de altura (terreno)')
     parser.add_argument('--CAL-',
                         dest='usa_factor_altura',
-                        action='store_false')
+                        action='store_false',
+                        help='deshabilita coeficiente de altura (terreno)')
     parser.set_defaults(usa_factor_altura=None)
 
     parser.add_argument('--catastro',
                         dest='usa_datos_catastro',
-                        action='store_true')
+                        action='store_true',
+                        help='usa datos y coeficientes del catastro')
     parser.add_argument('--catastro-',
                         dest='usa_datos_catastro',
-                        action='store_false')
+                        action='store_false',
+                        help='usa datos de la simulación, calcula coeficientes')
     parser.set_defaults(usa_datos_catastro=None)
 
     parser.add_argument('--CCE',
                         dest='usa_condicion_especial_construccion',
-                        action='store_true')
+                        action='store_true',
+                        help='habilita coeficiente de condición especial (construcción)')
     parser.add_argument('--CCE-',
                         dest='usa_condicion_especial_construccion',
-                        action='store_false')
+                        action='store_false',
+                        help='deshabilita coeficiente de condición especial (construcción)')
     parser.set_defaults(usa_condicion_especial_construccion=None)
 
     parser.add_argument('--CCO',
                         dest='usa_factor_comercial',
-                        action='store_true')
+                        action='store_true',
+                        help='habilita coeficientes comerciales (corrector y guía) (construcción)')
     parser.add_argument('--CCO-',
                         dest='usa_factor_comercial',
-                        action='store_false')
+                        action='store_false',
+                        help='deshabilita coeficientes comerciales (corrector y guía) (construcción)')
     parser.set_defaults(usa_factor_comercial=None)
 
     parser.add_argument('--CFF',
                         dest='calcula_factor_frente_fondo',
-                        action='store_true')
+                        action='store_true',
+                        help='habilita coeficiente de frente fondo (terreno)')
     parser.add_argument('--CFF-',
                         dest='calcula_factor_frente_fondo',
-                        action='store_false')
+                        action='store_false',
+                        help='deshabilita coeficiente de frente fondo (terreno)')
     parser.set_defaults(calcula_factor_frente_fondo=None)
 
     parser.add_argument('--CGT',
                         dest='usa_factor_guia_terreno',
-                        action='store_true')
+                        action='store_true',
+                        help='habilita coeficiente guía terreno')
     parser.add_argument('--CGT-',
                         dest='usa_factor_guia_terreno',
-                        action='store_false')
+                        action='store_false',
+                        help='deshabilita coeficiente guía terreno')
     parser.set_defaults(usa_factor_guia_terreno=None)
 
     parser.add_argument('-d, --ano_depreciacion',
                         dest='ano_depreciacion',
                         type=int,
-                        metavar='AÑO')
+                        metavar='AÑO',
+                        help=('establece el año para el cálculo de la depreciación'
+                              ' (si no se indica,' 
+                              ' se utiliza el año de procesamiento en simulaciones normales,' 
+                              ' y el año del EAC base en simulaciones de tipo 0)'))
 
     parser.add_argument('-e, --eac',
                         dest='eac',
                         type=int,
                         default=_EAC,
-                        help="EAC (default: '19')")
+                        help='establece EAC interno (default: 19) (pendiente reemplazar por EAC negocio)')
 
     parser.add_argument('--id_param_proceso',
                         dest='id_param_proceso',
                         type=int,
-                        metavar='ID')
+                        metavar='ID',
+                        help='establece el id de la tabla param_proceso')
 
+    # *********** AQUI VAMOS CON LOS HELP, TERMINAR, IMPORTANTE DOCUMENTAR CASOS COMPLEJOS (sim0, vind, ...)!
     parser.add_argument('--moneda_simulacion',
                         dest='moneda_simulacion',
                         type=int,
@@ -176,6 +197,8 @@ if __name__ == '__main__':
 
     parser.set_defaults(exec=False)
     args = parser.parse_args()
+
+    print()
 
     with get_connection() as connection:
         with connection.cursor() as cursor:
@@ -258,8 +281,18 @@ if __name__ == '__main__':
                     if args.usa_valores_indicados is not None:
                         param_proceso['usa_valores_indicados'] = args.usa_valores_indicados
 
+                    print()
                     print('param_proceso a utilizar:')
                     print_param_proceso(param_proceso)
+
+                    print()
+
+                    if args.simulacion is not None:
+                        print(f'simulación {args.simulacion}:')
+                        simulacion = exec_print_sql(cursor, 
+                                       sql_procesos.SQL_SELECT_SIMULACION, 
+                                       args=[args.eac, args.simulacion], 
+                                       headers=sql_procesos.HEADERS_PROCESOS)
 
                 if args.exec:
                     # se crea un proceso, eventualmente tambien un param proceso,

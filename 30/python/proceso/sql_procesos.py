@@ -5,15 +5,15 @@ select s.id,
        s.id_param_proceso,
        -- pp.nombre,
        s.id_conjunto_predios,
-       id_param_factor_altura,
-       id_param_factor_comercial,
-       id_param_factor_construccion,
-       id_param_factor_depreciacion,
-       id_param_factor_frente_fondo,
-       id_param_factor_pisos,
-       id_param_factor_superficie,
-       id_param_valor_terreno,
-       id_param_valor_construccion
+       s.id_param_factor_altura,
+       s.id_param_factor_comercial,
+       s.id_param_factor_construccion,
+       s.id_param_factor_depreciacion,
+       s.id_param_factor_frente_fondo,
+       s.id_param_factor_pisos,
+       s.id_param_factor_superficie,
+       s.id_param_valor_terreno,
+       s.id_param_valor_construccion
   from av30_proceso.proceso s
   join av30_proceso.param_proceso pp
         on pp.id = s.id_param_proceso
@@ -23,6 +23,31 @@ select s.id,
  limit 10
 ''' 
 
+SQL_SELECT_SIMULACION = '''
+select s.id,
+       s.simulacion,
+       s.descripcion,
+       s.id_param_proceso,
+       -- pp.nombre,
+       s.id_conjunto_predios,
+       s.id_param_factor_altura,
+       s.id_param_factor_comercial,
+       s.id_param_factor_construccion,
+       s.id_param_factor_depreciacion,
+       s.id_param_factor_frente_fondo,
+       s.id_param_factor_pisos,
+       s.id_param_factor_superficie,
+       s.id_param_valor_terreno,
+       s.id_param_valor_construccion
+  from av30_proceso.proceso s
+  join av30_proceso.param_proceso pp
+        on pp.id = s.id_param_proceso 
+ where s.eac = %s
+   and s.simulacion = %s
+ order by s.id desc
+ limit 1
+'''
+
 HEADERS_PROCESOS = [
     'id',
     'sim',
@@ -30,13 +55,13 @@ HEADERS_PROCESOS = [
     'id param',
     # 'nombre param',
     'id predios',
-    'p CAL',
-    'p CCM',
-    'p CCN',
-    'p CDE',
-    'p CFF',
-    'p CPI',
-    'p CSU',
-    'p VTE',
-    'p VCO',
+    'pCAL',
+    'pCCM',
+    'pCCN',
+    'pCDE',
+    'pCFF',
+    'pCPI',
+    'pCSU',
+    'pVTE',
+    'pVCO',
 ]
