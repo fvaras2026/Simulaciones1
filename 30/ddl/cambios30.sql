@@ -1656,3 +1656,65 @@ select 5469,
        and vg.cod_ah = v.cod_ah
  where v.id_param = 397
    and vg.cod_ah is null;
+
+-- 12/08/2025:
+
+select p.rol,
+       case p.tipo
+            when 'RI' then 'individual'
+            when 'RP' then 'padre'
+            when 'PA' then 'hijo'
+            when 'BC' then 'bien comun'
+            else ''
+	   end tipo,	
+       count(*) cnt,
+       sum(a.avaluo) avaluo,
+       round(sum(l.superficie)) superficie,
+       round(sum(a.avaluo) / sum(l.superficie)) valor_unitario
+  from av30_proceso.proceso s
+  join av30_catastro.predio p
+        on p.id_catastro = s.id_catastro
+       and p.cod_comuna = '15108' 
+  join av30_catastro.linea l
+        on l.id_catastro = s.id_catastro
+	   and l.rol = p.rol
+       and l.tipo_terreno = 1
+  join av30_simulacion.linea_avaluo a
+        on a.id_proceso = s.id
+	   and a.rol = p.rol
+       and a.tipo = l.tipo
+       and a.num_linea = l.num_linea
+ where s.simulacion = 10
+ group by 1, 2
+ order by 1
+  into outfile '/Users/Shared/vut_sim10.csv' 
+fields terminated by ';' 
+ lines terminated by '\n';
+
+-- correccion para entregar padres en lugar de hijos
+select p.rol,
+       case p.tipo
+            when 'RI' then 'individual'
+            when 'RP' then 'padre'
+            when 'BC' then 'bien comun'
+            else ''
+	   end tipo,	
+       a.avaluo_terreno,
+       round(p.superficie_agregada),
+       round(sum(a.avaluo_terreno) / sum(p.superficie_agregada)) valor_unitario
+  from av30_proceso.proceso s
+  join av30_catastro.predio p
+        on p.id_catastro = s.id_catastro
+       and p.cod_comuna = '15108' 
+  join av30_simulacion.predio_avaluo a
+        on a.id_proceso = s.id
+	   and a.rol = p.rol
+ where s.simulacion = 10
+   and p.tipo in ('RI', 'RP', 'BC')
+   and p.superficie_agregada > 0
+ group by 1, 2, 3, 4
+ order by 1
+  into outfile '/Users/Shared/vut_sim10.csv' 
+fields terminated by ';' 
+ lines terminated by '\n';
+ 

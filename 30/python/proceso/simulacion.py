@@ -54,63 +54,126 @@ def print_param_proceso(param_proceso):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description='simulaciones')
+    
     parser.add_argument('-a, --ano_proceso',
                         dest='ano_proceso',
                         type=int,
-                        metavar='ano_proceso')
+                        metavar='AÑO')
+
     parser.add_argument('-c, --coef_construccion',
                         dest='coef_construccion',
                         type=float,
-                        metavar='coef_construccion')
+                        metavar='COEF')
+
+    parser.add_argument('--CAL',
+                        dest='usa_factor_altura',
+                        action='store_true')
+    parser.add_argument('--CAL-',
+                        dest='usa_factor_altura',
+                        action='store_false')
+    parser.set_defaults(usa_factor_altura=None)
+
+    parser.add_argument('--catastro',
+                        dest='usa_datos_catastro',
+                        action='store_true')
+    parser.add_argument('--catastro-',
+                        dest='usa_datos_catastro',
+                        action='store_false')
+    parser.set_defaults(usa_datos_catastro=None)
+
+    parser.add_argument('--CCE',
+                        dest='usa_condicion_especial_construccion',
+                        action='store_true')
+    parser.add_argument('--CCE-',
+                        dest='usa_condicion_especial_construccion',
+                        action='store_false')
+    parser.set_defaults(usa_condicion_especial_construccion=None)
+
+    parser.add_argument('--CCO',
+                        dest='usa_factor_comercial',
+                        action='store_true')
+    parser.add_argument('--CCO-',
+                        dest='usa_factor_comercial',
+                        action='store_false')
+    parser.set_defaults(usa_factor_comercial=None)
+
+    parser.add_argument('--CFF',
+                        dest='calcula_factor_frente_fondo',
+                        action='store_true')
+    parser.add_argument('--CFF-',
+                        dest='calcula_factor_frente_fondo',
+                        action='store_false')
+    parser.set_defaults(calcula_factor_frente_fondo=None)
+
+    parser.add_argument('--CGT',
+                        dest='usa_factor_guia_terreno',
+                        action='store_true')
+    parser.add_argument('--CGT-',
+                        dest='usa_factor_guia_terreno',
+                        action='store_false')
+    parser.set_defaults(usa_factor_guia_terreno=None)
+
     parser.add_argument('-d, --ano_depreciacion',
                         dest='ano_depreciacion',
                         type=int,
-                        metavar='ano_depreciacion')
+                        metavar='AÑO')
+
     parser.add_argument('-e, --eac',
                         dest='eac',
                         type=int,
                         default=_EAC,
                         help="EAC (default: '19')")
-    '''
-    parser.add_argument('--sim0',
-                        dest='es_simulacion0',
+
+    parser.add_argument('--id_param_proceso',
+                        dest='id_param_proceso',
                         type=int,
-                        choices=[0, 1],
-                        metavar='es_simulacion0')
-    '''
+                        metavar='ID')
+
+    parser.add_argument('--moneda_simulacion',
+                        dest='moneda_simulacion',
+                        type=int,
+                        metavar='MONEDA')
+
+    parser.add_argument('--monto_exencion',
+                        dest='monto_exencion',
+                        type=int,
+                        metavar='MONTO')
+
+    parser.add_argument('-p, --print',
+                        dest='print',
+                        type=lambda s: s.lower(),
+                        choices=['param', 'proc'])
+
+    parser.add_argument('-s, --simulacion',
+                        dest='simulacion',
+                        type=int,
+                        metavar='SIM')
+
     parser.add_argument('--sim0',
                         dest='es_simulacion0',
                         action='store_true')
     parser.add_argument('--sim0-',
                         dest='es_simulacion0',
                         action='store_false')
-    parser.add_argument('--id_param_proceso',
-                        dest='id_param_proceso',
-                        type=int,
-                        metavar='id_param_proceso')
-    parser.add_argument('--moneda_simulacion',
-                        dest='moneda_simulacion',
-                        type=int,
-                        metavar='moneda_simulacion')
-    parser.add_argument('--monto_exencion',
-                        dest='monto_exencion',
-                        type=int,
-                        metavar='monto_exencion')
-    parser.add_argument('-p, --print',
-                        dest='print',
-                        type=lambda s: s.lower(),
-                        choices=['param', 'proc'])
-    parser.add_argument('-s, --simulacion',
-                        dest='simulacion',
-                        type=int,
-                        metavar='simulacion')
+    parser.set_defaults(es_simulacion0=None)
+
     parser.add_argument('-t, --coef_terreno',
                         dest='coef_terreno',
                         type=float,
-                        metavar='coef_terreno')
+                        metavar='COEF')
+
     parser.add_argument('-x, --exec',
                         dest='exec',
                         action=argparse.BooleanOptionalAction)
+
+    parser.add_argument('--VIN',
+                        dest='usa_valores_indicados',
+                        action='store_true')
+    parser.add_argument('--VIN-',
+                        dest='usa_valores_indicados',
+                        action='store_false')
+    parser.set_defaults(usa_valores_indicados=None)
+
     parser.set_defaults(exec=False)
     args = parser.parse_args()
 
@@ -152,6 +215,9 @@ if __name__ == '__main__':
                                        headers=sql_param_proceso.HEADERS_PARAM_PROCESO)
                 
                     # modificaciones:
+                    if args.ano_depreciacion:
+                        param_proceso['ano_depreciacion'] = args.ano_depreciacion
+
                     if args.ano_proceso:
                         param_proceso['ano_proceso'] = args.ano_proceso
                         param_proceso['moneda_simulacion'] = args.ano_proceso * 10 + 1
@@ -159,20 +225,38 @@ if __name__ == '__main__':
                     if args.moneda_simulacion:
                         param_proceso['moneda_simulacion'] = args.moneda_simulacion
 
-                    if args.ano_depreciacion:
-                        param_proceso['ano_depreciacion'] = args.ano_depreciacion
-
-                    if args.coef_terreno:
-                        param_proceso['factor_terreno'] = args.coef_terreno
+                    if args.calcula_factor_frente_fondo is not None:
+                        param_proceso['calcula_factor_frente_fondo'] = args.calcula_factor_frente_fondo
 
                     if args.coef_construccion:
                         param_proceso['factor_construccion'] = args.coef_construccion
                     
+                    if args.coef_terreno:
+                        param_proceso['factor_terreno'] = args.coef_terreno
+
+                    if args.es_simulacion0 is not None:
+                        param_proceso['es_simulacion0'] = args.es_simulacion0
+
                     if args.monto_exencion:
                         param_proceso['monto_exencion'] = args.monto_exencion
 
-                    # if args.es_simulacion0 is not None:
-                    #     param_proceso['es_simulacion0'] = args.es_simulacion0
+                    if args.usa_condicion_especial_construccion is not None:
+                        param_proceso['usa_condicion_especial_construccion'] = args.usa_condicion_especial_construccion
+
+                    if args.usa_datos_catastro is not None:
+                        param_proceso['usa_datos_catastro'] = args.usa_datos_catastro
+
+                    if args.usa_factor_altura is not None:
+                        param_proceso['usa_factor_altura'] = args.usa_factor_altura
+
+                    if args.usa_factor_comercial is not None:
+                        param_proceso['usa_factor_comercial'] = args.usa_factor_comercial
+
+                    if args.usa_factor_guia_terreno is not None:
+                        param_proceso['usa_factor_guia_terreno'] = args.usa_factor_guia_terreno
+
+                    if args.usa_valores_indicados is not None:
+                        param_proceso['usa_valores_indicados'] = args.usa_valores_indicados
 
                     print('param_proceso a utilizar:')
                     print_param_proceso(param_proceso)
