@@ -631,13 +631,13 @@ update av30_muestras.clasificacion_ah
    and num_predios = num_copropiedades;
 
 update av30_muestras.clasificacion_ah
-   set cod_clasificacion = 7,
+   set cod_clasificacion = 8,
        clasificacion = 'sin FA, solo individuales'
  where cod_clasificacion is null
    and num_copropiedades = 0;
 
 update av30_muestras.clasificacion_ah
-   set cod_clasificacion = 6,
+   set cod_clasificacion = 7,
        clasificacion = 'sin FA, mixtos'
  where cod_clasificacion is null;
 
