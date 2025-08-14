@@ -230,19 +230,26 @@ create table av30_simulacion.predio_avaluo_exento (
 
 create table av30_simulacion.exenciones_y_tasas (
     id_proceso mediumint not null,
-    exencion_habitacional_simulacion decimal(20), -- se calcula si requerido, crece con avaluo,
-                                                  -- puede ser parametro
-    monto_cambio_tasa_simulacion decimal(20),     -- se calcula si requerido, crece con avaluo,
-                                                  -- puede ser parametro
-    tasa_habitacional_tramo1 decimal(5,3),
-    tasa_habitacional_tramo2 decimal(5,3),
+
+    -- valores destino habitacional
+    exencion_habitacional decimal(20),          -- se calcula si requerido (si no, param), crece con avaluo
+    monto_cambio_tasa decimal(20),              -- se calcula si requerido (si no, param), crece con avaluo
+    tasa_habitacional_tramo1 decimal(5,3),      -- param
+    tasa_habitacional_tramo2 decimal(5,3),      -- param
+
+    -- valores destinos no habitacionales
+    tasa_no_habitacional decimal(5,3),          -- param
+
+    -- valores serie agricola
+    exencion_agricola decimal(20),              -- param
+    tasa_agricola decimal(5,3),                 -- param
 
     -- columnas necesarias para calcular aquellas que crecen con el avaluo
-    avaluo_habitacional_vigente decimal(20),      -- se calcula si requerido
-    avaluo_habitacional_simulacion decimal(20),   -- se calcula si requerido
-    exencion_habitacional_vigente decimal(20),    -- parametro (TODO: despues tomar de configuracion)
-    monto_cambio_tasa_vigente decimal(20),        -- parametro (TODO: despues tomar de configuracion)
-    foreign key fk_exha_proc(id_proceso) references av30_proceso.proceso(id)
+    avaluo_habitacional_vigente decimal(20),    -- se calcula si requerido
+    avaluo_habitacional_simulacion decimal(20), -- se calcula si requerido
+    exencion_habitacional_vigente decimal(20),  -- parametro (TODO: despues tomar de configuracion)
+    monto_cambio_tasa_vigente decimal(20),      -- parametro (TODO: despues tomar de configuracion)
+    foreign key fk_exta_proc(id_proceso) references av30_proceso.proceso(id)
         on delete cascade,
     primary key (id_proceso)
 );

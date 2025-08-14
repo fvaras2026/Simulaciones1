@@ -1698,7 +1698,7 @@ select p.rol,
             when 'RP' then 'padre'
             when 'BC' then 'bien comun'
             else ''
-	   end tipo,	
+       end tipo,	
        a.avaluo_terreno,
        round(p.superficie_agregada),
        round(sum(a.avaluo_terreno) / sum(p.superficie_agregada)) valor_unitario
