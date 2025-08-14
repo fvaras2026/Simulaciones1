@@ -1717,4 +1717,3 @@ select p.rol,
   into outfile '/Users/Shared/vut_sim10.csv' 
 fields terminated by ';' 
  lines terminated by '\n';
- 

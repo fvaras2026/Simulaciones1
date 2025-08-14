@@ -7,6 +7,7 @@ use av30_simulacion;
 drop table if exists av30_simulacion.cuota_base cascade;
 drop table if exists av30_simulacion.cuota_sag cascade;
 drop table if exists av30_simulacion.cuota_semestral cascade;
+drop table if exists av30_simulacion.tasas cascade;
 */
 
 -- create tables

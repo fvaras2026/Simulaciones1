@@ -156,10 +156,6 @@ begin
       left join av30_param_giro.tasas t
             on pp.es_simulacion0 = 0 
            and t.id_param = s.id_param_tasa
-           -- esta condicion permite tratar conjuntamente predios habitacionales y no habitacionales, 
-           -- conversar con AGaray para ver si las particularidades siguientes son necesarias
-           -- (ellas son las que impiden usar el codigo generico) 
-           -- and (t.cod_destino = p.cod_destino or (t.cod_destino = '*' and p.cod_destino <> 'H'))
            and t.cod_destino = 'H'
            and t.tasa > 0
            and (t.avaluo_desde < a.avaluo)
@@ -171,10 +167,6 @@ begin
            and te.tasa > 0
            and (te.avaluo_desde < a.avaluo)
            and (te.avaluo_hasta is null or coalesce(e.avaluo_exento, 0) < te.avaluo_hasta)
-      -- el calculo de IPC pasa a ejecutarse luego del calculo de la cuota
-      -- left join av30_general.cambio_moneda ipc
-      --       on ipc.moneda1 = eac.moneda
-      --      and ipc.moneda2 = pp.moneda_simulacion
      where s.id = p_id_proceso
        and a.avaluo > coalesce(e.avaluo_exento, 0)
      group by 1, 2, 3, 4;
