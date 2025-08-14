@@ -76,6 +76,9 @@ create table av30_proceso.valor_construccion_eac (
     primary key (eac, cod_clase, calidad)
 );
 
+-- TODO: considerar eliminar las monedas, solo debe mantenerse moneda_simulacion!
+--       los montos de avaluo y avaluo exento se deben indicar en eac.moneda,
+--       y los montos relativos a giro en param_proceso.moneda_simulacion
 create table av30_proceso.param_proceso (
     id mediumint not null auto_increment,
 
@@ -96,14 +99,23 @@ create table av30_proceso.param_proceso (
     beneficio_casa_patronal decimal(20,0),
     moneda_beneficio_casa_patronal decimal(5,0),  -- si null, -> moneda EAC
 
+    monto_exencion_vigente decimal(20,0),         -- usado para calcular monto_exencion si este ultimo no se indica,
+                                                  -- con crecimiento proporcional al avaluo (moneda: EAC vigente)
     monto_exencion decimal(20,0),                 -- si null, se calcula monto de exencion con regla de crecimiento proporcional con avaluo
     moneda_monto_exencion decimal(5,0),           -- si null, -> moneda EAC
 
-    monto_tasa_baja decimal(20,0),                -- si null, se calcula monto de tasa baja con regla de crecimiento proporcional con avaluo (TODO: revisar!)
-    moneda_monto_tasa_baja decimal(5,0),          -- si null, -> moneda EAC
+    monto_cambio_tasa_vigente decimal(20,0),      -- usado para calcular monto_cambio_tasa si este ultimo no se indica,
+                                                  -- con crecimiento proporcional al avaluo (moneda: EAC vigente)
+    monto_cambio_tasa decimal(20,0),              -- si null, se calcula monto de tasa baja con regla de crecimiento proporcional con avaluo (TODO: revisar!)
+    moneda_monto_cambio_tasa decimal(5,0),        -- si null, -> moneda EAC
 
     exencion_plenos_derechos decimal(20,0),
     moneda_exencion_plenos_derechos decimal(5,0), -- si null, -> moneda EAC
+
+    tasa_agricola decimal(5,3),
+    tasa_habitacional_tramo1 decimal(5,3),
+    tasa_habitacional_tramo2 decimal(5,3),
+    tasa_no_habitacional decimal(5,3),
 
     cuota_vigente_minima decimal(8,0),
     moneda_cuota_vigente_minima decimal(5,0),     -- si null, -> moneda simulacion
@@ -205,20 +217,11 @@ create table av30_proceso.proceso (
     finalizado decimal(1,0),
     eliminado decimal(1,0),
 
-    -- TODO: debe pasar a estructura de valores de terreno/construccion
-    moneda_construccion decimal(5,0), -- semestre moneda utilizada: el programa debe actualizar montos, si difiere de eac.moneda
-    moneda_terreno decimal(5,0), -- semestre moneda utilizada: el programa debe actualizar montos, si difiere de eac.moneda
-    
     -- resultados proceso
-    avaluo_vigente decimal(20,0),
-    avaluo_simulado decimal(20,0),
-    monto_exencion_base decimal(20,0),
-    monto_exencion_ext decimal(20,0),
-    monto_tasa_baja_base decimal(20,0),
-    monto_tasa_baja_ext decimal(20,0),
     ipc_eac_base decimal(10,6),
 
     -- columnas calculadas
+    /*
     variacion_avaluo_no_futuro decimal(10,4) as (case when avaluo_vigente = 0 then 0 else avaluo_simulado / avaluo_vigente end),
     monto_exencion_con_ipc decimal(20,0) as (monto_exencion_base * coalesce(ipc_eac_base, 1)),
     monto_exencion_con_variacion decimal(20,0) as (monto_exencion_con_ipc * variacion_avaluo_no_futuro),
@@ -226,6 +229,7 @@ create table av30_proceso.proceso (
     monto_tasa_baja_con_ipc decimal(20,0) as (monto_tasa_baja_base * ipc_eac_base),
     monto_tasa_baja_con_variacion decimal(20,0) as (monto_tasa_baja_con_ipc * variacion_avaluo_no_futuro),
     monto_tasa_baja decimal(20,0) as (coalesce(monto_tasa_baja_ext, monto_tasa_baja_con_variacion)),
+    */
 
     primary key (id)
 );
@@ -276,33 +280,6 @@ create table avaluo30.historia (
 );
 
 /*
-create table proceso_tasa (
-    id_proceso mediumint not null default -1,
-    cod_comuna varchar(5),
-    cod_destino varchar(5),
-    desde_avaluo decimal(20,0) not null,
-    hasta_avaluo decimal(20,0),
-    tasa decimal(5,3) not null,
-    descripcion varchar(100),
-    unique (id_proceso, cod_comuna, cod_destino, desde_avaluo)
-);
-
--- tabla desnormalizada, asume 3 rangos (y 2 tasas, min y max):
---   0       <= avaluo < avaluo1: tasa = 0
---   avaluo1 <= avaluo < avaluo2: tasa = tasa1 (min)
---   avaluo2 <= avaluo:           tasa = tasa2 (max)
-create table proceso_tasa_2 (
-    id_proceso mediumint not null default -1,
-    cod_comuna varchar(5),
-    cod_destino varchar(5),
-    avaluo1 decimal(20,0) not null,
-    tasa1 decimal(5,3) not null,
-    avaluo2 decimal(20,0),
-    tasa2 decimal(5,3),
-    descripcion varchar(100),
-    unique (id_proceso, cod_comuna, cod_destino)
-);
-
 create table proceso_export (
     id_proceso mediumint
 );
@@ -353,13 +330,6 @@ alter table proceso
     foreign key (eac)
     references eac (eac) 
     on delete cascade on update no action;
-
-alter table proceso_tasa
- add constraint fk_ptapro
-    foreign key (id_proceso) 
-    references proceso (id) 
-    on delete no action on update no action;
-
 
 insert into avaluo30.proceso(
     id,

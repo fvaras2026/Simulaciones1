@@ -44,8 +44,8 @@ create trigger av30_proceso.before_param_proceso_update before update on av30_pr
            and old.moneda_beneficio_casa_patronal <=> new.moneda_beneficio_casa_patronal
            and old.monto_exencion <=> new.monto_exencion
            and old.moneda_monto_exencion <=> new.moneda_monto_exencion
-           and old.monto_tasa_baja <=> new.monto_tasa_baja
-           and old.moneda_monto_tasa_baja <=> new.moneda_monto_tasa_baja
+           and old.monto_cambio_tasa <=> new.monto_cambio_tasa
+           and old.moneda_monto_cambio_tasa <=> new.moneda_monto_cambio_tasa
            and old.exencion_plenos_derechos <=> new.exencion_plenos_derechos
            and old.moneda_exencion_plenos_derechos <=> new.moneda_exencion_plenos_derechos
            and old.cuota_base_minima <=> new.cuota_base_minima

@@ -1,4 +1,4 @@
-id|nombre|eac|es_simulacion0|usa_datos_catastro|factor_terreno|factor_construccion|calcula_factor_frente_fondo|ano_proceso|moneda_simulacion|beneficio_casa_patronal|moneda_beneficio_casa_patronal|monto_exencion|moneda_monto_exencion|exencion_plenos_derechos|moneda_exencion_plenos_derechos|monto_tasa_baja|moneda_monto_tasa_baja|cuota_base_minima|moneda_cuota_base_minima|cuota_vigente_minima|moneda_cuota_vigente_minima
+id|nombre|eac|es_simulacion0|usa_datos_catastro|factor_terreno|factor_construccion|calcula_factor_frente_fondo|ano_proceso|moneda_simulacion|beneficio_casa_patronal|moneda_beneficio_casa_patronal|monto_exencion|moneda_monto_exencion|exencion_plenos_derechos|moneda_exencion_plenos_derechos|monto_cambio_tasa|moneda_monto_cambio_tasa|cuota_base_minima|moneda_cuota_base_minima|cuota_vigente_minima|moneda_cuota_vigente_minima
 1|AGR 2024|16|0|0|1.00|1.00|0||20241|12464545|20241|45138468|20241|||||17658.00|20241|2735.00|20241
 2|SNE 2024|17|0|0|1.00|1.00|0||20241|||||246304|20241|||17658.00|20241|2735.00|20241
 3|SNE 2024 sin exención plenos derechos|17|0|0|1.00|1.00|0||20241|||||||||17658.00|20241|2735.00|20241
