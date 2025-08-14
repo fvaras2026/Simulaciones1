@@ -98,13 +98,9 @@ begin
     select s.id,
            p.rol,
            a.avaluo,
-           case when pp.es_simulacion0 = 0 then t.cod_destino else te.cod_destino end, 
+           'H' as cod_destino,
            0 as tasa,
-           least(a.avaluo, coalesce(case when pp.es_simulacion0 = 0 
-                                         then t.avaluo_hasta
-                                         else te.avaluo_hasta
-                                    end, 
-                                    a.avaluo))
+           least(a.avaluo, coalesce(et.exencion_habitacional, a.avaluo))
       from av30_proceso.proceso s
       join av30_proceso.param_proceso pp 
             on pp.id = s.id_param_proceso
@@ -114,25 +110,18 @@ begin
       join av30_simulacion.predio_avaluo a
             on a.id_proceso = s.id
            and a.rol = p.rol
-      left join av30_param_giro.tasas t
-            on pp.es_simulacion0 = 0 
-           and t.id_param = s.id_param_tasa
-           and t.tasa = 0
-           and t.cod_destino = 'H'
-      left join av30_proceso.tasas_eac te
-            on pp.es_simulacion0 = 1 
-           and te.eac = p.eac_base
-           and te.tasa = 0
-           and te.cod_destino = 'H'
+      join av30_simulacion.exenciones_y_tasas et 
+            on et.id_proceso = s.id
      where s.id = p_id_proceso
-       and case when pp.es_simulacion0 = 0 then t.tasa else te.tasa end = 0
        -- predio con destino habitacional
-       and (p.cod_destino = 'H' or (p.otro like '%H%' and a.avaluo <= t.avaluo_hasta)) 
+       and (p.cod_destino = 'H' or (p.otro like '%H%' and a.avaluo <= et.exencion_habitacional)) 
        -- condicion adicional para destino habitacional: tipo no es bien comun ni parte
        and p.tipo not in ('BC', 'PA');
     
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_exencion_destino, predios habitacionales');
 
+    -- TODO: reponer lo que sigue, para exencion agricola
+    /*
     call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_exencion_destino, predios no habitacionales');
 
     -- predios no habitacionales
@@ -182,6 +171,7 @@ begin
        and e.rol is null;
 
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_exencion_destino, predios no habitacionales');
+    */
 end;
 //
 
