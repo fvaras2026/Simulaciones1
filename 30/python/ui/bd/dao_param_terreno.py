@@ -71,9 +71,15 @@ select %s,
        and c.activo = 1
   left join av30_general.rol_cambio_comuna rcc 
         on rcc.rol_actual = d.rol
+  left join av30_general.rol_cambio_comuna rccx 
+        on rccx.rol_cnp = d.rol
+  -- para omitir predios que no estan en el catastro
   join av30_catastro.predio p 
         on p.id_catastro = c.id
        and p.rol = coalesce(rcc.rol_cnp, d.rol)
+ -- para omitir predios que han cambiado de comuna y que vienen con rol_cnp
+ -- (deben venir con rol actual!)
+ where rccx.rol_cnp is null
 '''
 
 SQL_FACTOR_ALTURA_INSERT_ARCHIVO = r'''

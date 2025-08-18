@@ -79,6 +79,10 @@ begin
            lin.factor_altura,
            case when coalesce(lin.factor_excepcion, 1) > 1 
                 then coalesce(lin.factor_altura, 1) * coalesce(lin.factor_excepcion, 1)
+                -- peticion de Maria Jose el 11/08/2025
+                when coalesce(fsu.factor, 1) > 1
+                then coalesce(lin.factor_altura, 1) * coalesce(lin.factor_excepcion, 1) * coalesce(fff.factor, 1) * coalesce(fsu.factor, 1)
+                -- hasta aqui el caso nuevo, 11/08/2025
                 else coalesce(lin.factor_altura, 1) * least(coalesce(lin.factor_excepcion, 1), 
                                                             coalesce(fff.factor, 1) 
                                                             * coalesce(fsu.factor, 1))
