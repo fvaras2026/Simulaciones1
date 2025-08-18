@@ -22,6 +22,18 @@ create table av30_simulacion.tasas (
     primary key (id_proceso, cod_destino, avaluo_desde)
 );
 
+-- para simulaciones de tipo 0, en que la tasa depende del EAC base
+create table av30_simulacion.tasas_eac (
+    id_proceso mediumint not null,
+    eac varchar(5) not null,
+    cod_destino varchar(5) not null,
+    avaluo_desde decimal(20,0) not null, -- moneda EAC (que puede diferir de moneda simulacion)
+    avaluo_hasta decimal(20,0),          -- moneda EAC (que puede diferir de moneda simulacion)
+    tasa decimal(5,3) not null,
+    foreign key fk_tasa_proc(id_proceso) references av30_proceso.proceso(id),
+    primary key (id_proceso, eac, cod_destino, avaluo_desde)
+);
+
 create table av30_simulacion.cuota_base (
     -- valores ajustados a la moneda de giro
 
