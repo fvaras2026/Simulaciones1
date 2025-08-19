@@ -50,3 +50,136 @@ alter table av30_proceso.param_proceso
     add tasa_habitacional_tramo1 decimal(5,3),
     add tasa_habitacional_tramo2 decimal(5,3),
     add tasa_no_habitacional decimal(5,3);
+
+alter table av30_proceso.param_proceso 
+    add calcula_monto_exencion decimal(1,0) not null default 0;
+
+-- 18/08/2025:
+
+-- avaluo
+select p.cod_comuna,
+       p.manzana,
+       p.num_predio,
+       p.rol,
+       p.piso_maximo,
+       m.valor avaluo_muestra,
+       round(coalesce(a.avaluo_terreno, 0) / 30996.73, 4) avaluo_terreno_sim0,
+       round(coalesce(a.avaluo_bienes_comunes_terreno, 0) / 30996.73, 4) avaluo_terreno_bc_sim0,
+       round(coalesce(a.avaluo_construccion, 0) / 30996.73, 4) avaluo_construccion_sim0,
+       round(coalesce(a.avaluo_bienes_comunes_construccion, 0) / 30996.73, 4) avaluo_construccion_bc_sim0,
+       round(coalesce(a.avaluo, 0) / 30996.73, 4) avaluo_total_sim0
+  from av30_muestras.muestra m
+  join av30_catastro.predio p 
+        on p.id_catastro = 12
+       and p.rol = m.rol
+  join av30_proceso.proceso s
+        on s.eac = '19'
+       and s.simulacion = 0
+  join av30_simulacion.predio_avaluo a
+        on a.id_proceso = s.id
+       and a.rol = p.rol 
+ order by 1, 2, 3
+  into outfile '/Users/Shared/muestras_avaluo.csv' 
+fields terminated by ';' 
+ lines terminated by '\n';
+
+-- datos terreno: por ahora entrego valores unitarios de sim 1 (normalizados),
+--                y avaluo de sim 0 (ya que avaluo de terreno en sim 1 tiene diferencias
+--                mayores a lo que yo esperaria)
+select p.cod_comuna,
+       p.manzana,
+       p.num_predio,
+       p.rol,
+       l.num_linea,
+       l.cod_ah,
+       l.superficie,
+       round(v.valor / 30996.73, 6) as valor_unitario_uf,
+       t.factor_corrector_terreno,
+       t.factor_guia_terreno,
+       round(a.avaluo / 30996.73, 6) as avaluo_uf
+  from av30_muestras.muestra m
+  join av30_catastro.predio p 
+        on p.id_catastro = 12
+       and p.rol = m.rol
+  join av30_proceso.proceso s
+        on s.eac = '19'
+       and s.simulacion = 1
+  join av30_proceso.proceso s0
+        on s.eac = '19'
+       and s.simulacion = 1
+  join av30_catastro.linea l
+        on l.id_catastro = s.id_catastro
+       and l.rol = p.rol
+       and l.tipo_terreno = 1
+  join av30_simulacion.linea_terreno t
+        on t.id_proceso = s.id 
+       and t.rol = p.rol
+       and t.num_linea = l.num_linea
+  join av30_simulacion.linea_avaluo a
+        on a.id_proceso = s0.id 
+       and a.rol = p.rol
+       and a.tipo = l.tipo
+       and a.num_linea = l.num_linea
+  join av30_param_terreno.valor_terreno v 
+        on v.id_param = s.id_param_valor_terreno
+       and v.cod_comuna = p.cod_comuna
+       and v.cod_ah = l.cod_ah
+ -- order by 1, 2, 3, 5
+  into outfile '/Users/Shared/muestras_terreno.csv' 
+fields terminated by ';' 
+ lines terminated by '\n';
+
+-- 19/08/2025:
+
+-- revision de cuota neta
+select p.rol,
+       p.eac_base,
+       p.cod_destino,
+       s.simulacion,
+       et.exencion_habitacional,
+       et.monto_cambio_tasa,
+       th1.tasa,
+       th2.tasa,
+       tnh.tasa,
+       a.avaluo,
+       e.avaluo_exento,
+       c.cuota_semestral
+  from av30_proceso.proceso s
+  join av30_simulacion.exenciones_y_tasas et
+        on et.id_proceso = s.id
+  join av30_catastro.predio p
+        on p.id_catastro = s.id_catastro
+  left join av30_simulacion.tasas_eac th1
+        on p.cod_destino = 'H' 
+       and th1.id_proceso = s.id
+       and th1.eac = p.eac_base 
+       and th1.cod_destino = 'H'
+       and th1.avaluo_hasta is not null
+  left join av30_simulacion.tasas_eac th2
+        on p.cod_destino = 'H' 
+       and th2.id_proceso = s.id
+       and th2.eac = p.eac_base 
+       and th2.cod_destino = 'H'
+       and th2.avaluo_hasta is null
+  left join av30_simulacion.tasas_eac tnh
+        on p.cod_destino <> 'H' 
+       and tnh.eac = p.eac_base 
+       and tnh.id_proceso = s.id
+       and tnh.cod_destino = '*'
+  join av30_simulacion.predio_avaluo a
+        on a.id_proceso = s.id
+       and a.rol = p.rol
+  join av30_simulacion.predio_avaluo_exento e
+        on e.id_proceso = s.id
+       and e.rol = p.rol 
+  join av30_simulacion.cuota_sag c
+        on c.id_proceso = s.id
+       and c.rol = p.rol 
+ where s.simulacion between 15 and 16
+   and a.rol in ('011010001100006',
+                 '011010001100011',
+                 '011010002200010',
+                 '011010004300084',
+                 '011010005900034'
+                 )
+ order by 1, 2;

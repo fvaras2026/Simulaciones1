@@ -130,6 +130,7 @@ begin
     close l_cur_comuna;
 
     -- calculo de montos exento y de cambio de tasa
+    -- TODO: revisar esto, en funcion de refactoring!
     start transaction;
     if l_calcula_montos_exencion = 1 then
         call avaluo30.calcula_montos_exencion(p_id_proceso);
@@ -148,6 +149,9 @@ begin
            set s.monto_exencion_ext = pp.monto_exencion * coalesce(inf.factor_actualizacion, 1) / coalesce(def.factor_actualizacion, 1)
          where s.id = p_id_proceso;
     end if;
+    commit;
+
+    call avaluo30.registra_tasas_proceso(p_id_proceso);
     commit;
 
     -- se registran las tasas por comuna y destino

@@ -160,8 +160,9 @@ begin
            and t.tasa > 0
            and (t.avaluo_desde < a.avaluo)
            and (t.avaluo_hasta is null or coalesce(e.avaluo_exento, 0) < t.avaluo_hasta)
-      left join av30_proceso.tasas_eac te
+      left join av30_simulacion.tasas_eac te
             on pp.es_simulacion0 = 1 
+           and te.id_proceso = s.id
            and te.eac = p.eac_base
            and te.cod_destino = 'H'
            and te.tasa > 0
@@ -236,8 +237,9 @@ begin
            and t.tasa > 0
            and (t.avaluo_desde < a.avaluo)
            and (t.avaluo_hasta is null or coalesce(e.avaluo_exento, 0) < t.avaluo_hasta)
-      left join av30_proceso.tasas_eac te
+      left join av30_simulacion.tasas_eac te
             on pp.es_simulacion0 = 1 
+           and te.id_proceso = s.id
            and te.eac = p.eac_base
            and te.cod_destino = '*'
            and te.tasa > 0
