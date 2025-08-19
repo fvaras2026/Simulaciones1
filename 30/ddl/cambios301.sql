@@ -98,15 +98,15 @@ select p.cod_comuna,
        t.factor_guia_terreno,
        round(a.avaluo / 30996.73, 6) as avaluo_uf
   from av30_muestras.muestra m
-  join av30_catastro.predio p 
-        on p.id_catastro = 12
-       and p.rol = m.rol
+  join av30_proceso.proceso s0
+        on s0.eac = '19'
+       and s0.simulacion = 0
   join av30_proceso.proceso s
         on s.eac = '19'
        and s.simulacion = 1
-  join av30_proceso.proceso s0
-        on s.eac = '19'
-       and s.simulacion = 1
+  join av30_catastro.predio p 
+        on p.id_catastro = s0.id_catastro
+       and p.rol = m.rol
   join av30_catastro.linea l
         on l.id_catastro = s.id_catastro
        and l.rol = p.rol
@@ -124,7 +124,7 @@ select p.cod_comuna,
         on v.id_param = s.id_param_valor_terreno
        and v.cod_comuna = p.cod_comuna
        and v.cod_ah = l.cod_ah
- -- order by 1, 2, 3, 5
+ order by 1, 2, 3, 5
   into outfile '/Users/Shared/muestras_terreno.csv' 
 fields terminated by ';' 
  lines terminated by '\n';

@@ -9,6 +9,10 @@ from tabulate import tabulate
 
 _EAC = '19'
 
+# TODO: revisar si se estan definiendo los parametros del proceso, y si estan todos los de param_proceso
+# TODO: agregar parámetros rol, comuna, nacional (default)
+# TODO: agregar ejecucion!
+
 def exec_print_sql(cursor, sql, args, headers=None):
     cursor.execute(sql, args)
     column_names = [desc[0] for desc in cursor.description]
@@ -66,7 +70,7 @@ if __name__ == '__main__':
                         dest='coef_construccion',
                         type=float,
                         metavar='COEF',
-                        help='establece coeficiente de construcción (default: 1)')
+                        help='establece coeficiente de construcción')
 
     parser.add_argument('--CAL',
                         dest='usa_factor_altura',
@@ -149,50 +153,60 @@ if __name__ == '__main__':
                         metavar='ID',
                         help='establece el id de la tabla param_proceso')
 
-    # *********** AQUI VAMOS CON LOS HELP, TERMINAR, IMPORTANTE DOCUMENTAR CASOS COMPLEJOS (sim0, vind, ...)!
     parser.add_argument('--moneda_simulacion',
                         dest='moneda_simulacion',
                         type=int,
-                        metavar='MONEDA')
+                        metavar='MONEDA',
+                        help='establece la moneda de operación (cálculo de giro, ...)')
 
     parser.add_argument('--monto_exencion',
                         dest='monto_exencion',
                         type=int,
-                        metavar='MONTO')
+                        metavar='MONTO',
+                        help='establece el monto de exención (habitacional o agrícola, dependiendo de la serie)')
 
     parser.add_argument('-p, --print',
                         dest='print',
                         type=lambda s: s.lower(),
-                        choices=['param', 'proc'])
+                        choices=['param', 'proc'],
+                        help='presenta los últimos procesos (proc) o param_proceso (param)')
 
     parser.add_argument('-s, --simulacion',
                         dest='simulacion',
                         type=int,
-                        metavar='SIM')
+                        metavar='SIM',
+                        help='indica la simulación a usar como base')
 
     parser.add_argument('--sim0',
                         dest='es_simulacion0',
-                        action='store_true')
+                        action='store_true',
+                        help='activa modo simulación 0 (usa datos del catastro, tasas de los EAC, etc.)')
     parser.add_argument('--sim0-',
                         dest='es_simulacion0',
-                        action='store_false')
+                        action='store_false',
+                        help='desactiva modo simulación 0 (opera en modo normal)')
     parser.set_defaults(es_simulacion0=None)
 
     parser.add_argument('-t, --coef_terreno',
                         dest='coef_terreno',
                         type=float,
-                        metavar='COEF')
+                        metavar='COEF',
+                        help='establece coeficiente de terreno')
 
     parser.add_argument('-x, --exec',
                         dest='exec',
-                        action=argparse.BooleanOptionalAction)
+                        action=argparse.BooleanOptionalAction,
+                        help='indica que se procese la simulación')
 
     parser.add_argument('--VIN',
                         dest='usa_valores_indicados',
-                        action='store_true')
+                        action='store_true',
+                        help='para una simulación 0, indica que se usen los valores de terreno y construcción indicados, y no los del EAC original'
+                        )
     parser.add_argument('--VIN-',
                         dest='usa_valores_indicados',
-                        action='store_false')
+                        action='store_false',
+                        help='desactiva el uso de valores indicados (para sim 0)')
     parser.set_defaults(usa_valores_indicados=None)
 
     parser.set_defaults(exec=False)
