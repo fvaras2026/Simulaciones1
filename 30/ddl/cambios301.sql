@@ -74,7 +74,7 @@ select p.cod_comuna,
        and p.rol = m.rol
   join av30_proceso.proceso s
         on s.eac = '19'
-       and s.simulacion = 0
+       and s.simulacion = 1
   join av30_simulacion.predio_avaluo a
         on a.id_proceso = s.id
        and a.rol = p.rol 
@@ -83,9 +83,7 @@ select p.cod_comuna,
 fields terminated by ';' 
  lines terminated by '\n';
 
--- datos terreno: por ahora entrego valores unitarios de sim 1 (normalizados),
---                y avaluo de sim 0 (ya que avaluo de terreno en sim 1 tiene diferencias
---                mayores a lo que yo esperaria)
+-- datos terreno: usamos sim 1 (para tener valores unitarios estandarizados)
 select p.cod_comuna,
        p.manzana,
        p.num_predio,
@@ -98,14 +96,11 @@ select p.cod_comuna,
        t.factor_guia_terreno,
        round(a.avaluo / 30996.73, 6) as avaluo_uf
   from av30_muestras.muestra m
-  join av30_proceso.proceso s0
-        on s0.eac = '19'
-       and s0.simulacion = 0
   join av30_proceso.proceso s
         on s.eac = '19'
        and s.simulacion = 1
   join av30_catastro.predio p 
-        on p.id_catastro = s0.id_catastro
+        on p.id_catastro = s.id_catastro
        and p.rol = m.rol
   join av30_catastro.linea l
         on l.id_catastro = s.id_catastro
@@ -116,7 +111,7 @@ select p.cod_comuna,
        and t.rol = p.rol
        and t.num_linea = l.num_linea
   join av30_simulacion.linea_avaluo a
-        on a.id_proceso = s0.id 
+        on a.id_proceso = s.id 
        and a.rol = p.rol
        and a.tipo = l.tipo
        and a.num_linea = l.num_linea
