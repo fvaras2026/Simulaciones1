@@ -64,11 +64,11 @@ def exec_print_sql(cursor, sql, args, headers=None):
 def print_param_proceso(param_proceso):
     print(tabulate(param_proceso.items(), headers=['variable', 'valor']))
 
-def obtiene_cambios(args, param_proceso, columnas):
+def obtiene_cambios(args, objeto, columnas):
     cambios = {}
     for c in columnas:
         v = getattr(args, c)
-        if v is not None and v != param_proceso[c]:
+        if v is not None and (objeto is None or v != objeto[c]):
             cambios[c] = v
     
     return cambios
@@ -236,24 +236,43 @@ def procesa(cursor, args):
         id_param_proceso = id_nuevo_param_proceso
         print(f'se ha creado un nuevo param_proceso con id={id_nuevo_param_proceso}')
 
-    # TODO: crear un proceso que apunte al nuevo param proceso (si hay uno nuevo),
-    #       modificar sus datos,
-    #       y lanzar el procesamiento (probar inicialmente con un rol, falta agregar la opción
-    #       de un rol, una comuna, un conjunto)
-
     simulacion_base = args.simulacion
-    id_simulacion = None
+    msj = 'se creará un nuevo proceso'
     if simulacion_base is None:
-        id_simulacion = sql_procesos.crea_proceso(cursor, id_param_proceso)
+        id_proceso_creado = sql_procesos.crea_proceso(cursor, id_param_proceso)
+        _, dicts = exec_sql(cursor, 
+                            sql_procesos.SQL_SELECT_SIMULACION_POR_ID,
+                            args=[id_proceso_creado])
+        proceso = dicts[0]
     else:
         _, dicts = exec_sql(cursor, 
                             sql_procesos.SQL_SELECT_SIMULACION, 
-                            args=[args.eac, args.simulacion])
+                            args=[args.eac, simulacion_base])
         proceso = dicts[0]
-        id_simulacion = sql_procesos.copia_proceso(cursor, proceso['id'], id_param_proceso)
+        id_proceso_creado = sql_procesos.copia_proceso(cursor, proceso['id'], id_param_proceso)
+        msj += f' a partir de la simulación {simulacion_base}'
 
-    # TODO: ver cambios!
-    print(f'se ha creado un nuevo proceso con id={id_simulacion}')
+    cambios = obtiene_cambios(args, None, ['cod_comuna',
+                                           'id_conjunto_predios',
+                                           'rol',
+                                          ])
+    if cambios:
+        msj += ' con los siguientes parámetros:'
+
+    print(msj)
+
+    if cambios:
+        for c in cambios:
+            print(f'    {c}: {cambios[c]}')
+
+    continuar = input('¿desea continuar (s/n)').strip().lower()
+    if continuar != 's':
+        connection.rollback()
+        return
+
+    sql_procesos.update_proceso(cursor, id_proceso_creado, cambios)
+
+    print(f'se ha creado un nuevo proceso con id={id_proceso_creado}')
 
     connection.commit()
     print('simulando...')
@@ -390,7 +409,7 @@ if __name__ == '__main__':
                         help='presenta los últimos procesos (proc) o param_proceso (param)')
 
     parser.add_argument('-r, --rol',
-                        dest='rol_cnp',
+                        dest='rol',
                         type=str,
                         metavar='ROL_CNP',
                         help='rol a procesar')
