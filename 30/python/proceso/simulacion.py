@@ -176,10 +176,6 @@ def procesa(cursor, args):
     # se crea un proceso, eventualmente tambien un param proceso,
     # se muestran, se pide confirmacion antes de ejecutar
 
-    # respuesta = input('¿simulamos? (s/n): ').strip().lower()
-    # if respuesta in ('s', 'y'):
-    #     print('simulando...')
-
     # determinamos param proceso a usar como base
     if args.id_param_proceso:
         _, dicts = exec_sql(cursor, 
@@ -194,15 +190,16 @@ def procesa(cursor, args):
                             sql_param_proceso.SQL_SELECT_ULTIMO_PARAM_PROCESO_USADO, 
                             [args.eac])
     param_proceso = dicts[0]
-    id_param_proceso = param_proceso['id']
+    id_param_proceso_base = param_proceso['id']
 
     if args.id_param_proceso:
-        print(f'param proceso base: {id_param_proceso}')
+        print(f'param proceso base: {id_param_proceso_base}')
     elif args.simulacion:
-        print(f'param proceso base: {id_param_proceso} (correspondiente a simulación {args.simulacion})')
+        print(f'param proceso base: {id_param_proceso_base} (correspondiente a simulación {args.simulacion})')
     else:
-        print(f'param proceso base: {id_param_proceso} (último utilizado)')
+        print(f'param proceso base: {id_param_proceso_base} (último utilizado)')
 
+    # se obtienen diferencias con param_proceso base
     cambios = obtiene_cambios(args, param_proceso, ['ano_proceso',
                                                     'ano_depreciacion',
                                                     'calcula_factor_frente_fondo',
@@ -210,16 +207,64 @@ def procesa(cursor, args):
                                                     'es_simulacion0',
                                                     'factor_construccion',
                                                     'factor_terreno',
+                                                    'moneda_simulacion',
+                                                    'monto_exencion',
+                                                    'usa_condicion_especial_construccion',
+                                                    'usa_datos_catastro',
+                                                    'usa_factor_altura',
+                                                    'usa_factor_comercial',
+                                                    'usa_factor_guia_terreno',
+                                                    'usa_valores_indicados',
                                                     ])
+    if not cambios:
+        print(f'la simulación usará param_proceso id={id_param_proceso_base}')
+
     if cambios:
-        print('cambios: ', cambios)
-        respuesta = input('se creará un nuevo param proceso, ¿continuamos? (s/n): ').strip().lower()
-        if respuesta in ('s', 'y'):
-            print('simulando...')
+        print(f'se creará un nuevo param_proceso, a partir de param_proceso id={id_param_proceso_base},'
+              ' con los siguientes cambios:')
+        for c in cambios:
+            print(f'    {c}: {cambios[c]}')
+        respuesta = input('\n¿continuamos? (s/n): ').strip().lower()
+        if respuesta not in ('s', 'y'):
+            return
+        
+        # se genera un nuevo param_proceso copiando el param_proceso base
+        result = cursor.callproc('avaluo30.copia_param_proceso', 
+                                 [
+                                     id_param_proceso_base,
+                                     0, # placeholder para param_proceso creado
+                                 ])
+        id_nuevo_param_proceso = result[1]
+        sql = 'update av30_proceso.param_proceso set'
+        args = []
+        delim = ''
+        for c in cambios:
+            sql += delim + f' {c} = %s'
+            args.append(cambios[c])
+            delim = ','
+        sql += ' where id = %s'
+        args.append(id_nuevo_param_proceso)
+        cursor.execute(sql, args)
+        # TODO: preguntar por un nombre para el nuevo param_proceso
+        print(f'se ha creado un nuevo param_proceso con id={id_nuevo_param_proceso}')
+
+        # por ahora commit para poder ver, debe quedar luego de la creacion del proceso,
+        # antes de simular!
+        connection.commit()
+
+    # TODO: crear un proceso que apunte al nuevo param proceso (si hay uno nuevo),
+    #       modificar sus datos,
+    #       y lanzar el procesamiento (probar inicialmente con un rol, falta agregar la opción
+    #       de un rol, una comuna, un conjunto)
+    print('simulando...')
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description='simulaciones')
     
+    # TODO: faltan parametros: monto_cambio_tasa, monto_exencion_vigente, monto_cambio_tasa_vigente,
+    #                          tasa1, tasa2, ver si las tasas van a param_proceso o a proceso,
+    #                          tal vez diferentes tasas, unas a param_proceso, otras a proceso
+
     parser.add_argument('-a, --ano_proceso',
                         dest='ano_proceso',
                         type=int,

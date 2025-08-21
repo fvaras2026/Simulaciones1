@@ -6,7 +6,8 @@ delimiter //
 create 
 -- definer = jnavarro 
 procedure avaluo30.copia_param_proceso(
-    p_id int
+    p_id int,
+    out p_id_creado int
 ) modifies sql data
 begin
     insert into av30_proceso.param_proceso(
@@ -19,8 +20,10 @@ begin
            moneda_simulacion,
            beneficio_casa_patronal,
            moneda_beneficio_casa_patronal,
+           monto_exencion_vigente,
            monto_exencion,
            moneda_monto_exencion,
+           monto_cambio_tasa_vigente,
            monto_cambio_tasa,
            moneda_monto_cambio_tasa,
            exencion_plenos_derechos,
@@ -46,8 +49,10 @@ begin
            moneda_simulacion,
            beneficio_casa_patronal,
            moneda_beneficio_casa_patronal,
+           monto_exencion_vigente,
            monto_exencion,
            moneda_monto_exencion,
+           monto_cambio_tasa_vigente,
            monto_cambio_tasa,
            moneda_monto_cambio_tasa,
            exencion_plenos_derechos,
@@ -68,6 +73,8 @@ begin
      where p.id = p_id or p_id = 0
      order by p.id desc 
      limit 1;
+
+    set p_id_creado := last_insert_id();
 end;
 //
 
