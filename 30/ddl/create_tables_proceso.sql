@@ -158,6 +158,9 @@ create table av30_proceso.proceso (
     simulacion decimal(5,1) not null default -1,
 
     id_param_proceso mediumint not null,
+
+    rol varchar(15),
+    cod_comuna varchar(5),
     id_conjunto_predios mediumint,
 
     tasa decimal(5,3),
@@ -218,11 +221,11 @@ create table av30_proceso.proceso (
     finalizado decimal(1,0),
     eliminado decimal(1,0),
 
+    /*
     -- resultados proceso
     ipc_eac_base decimal(10,6),
 
     -- columnas calculadas
-    /*
     variacion_avaluo_no_futuro decimal(10,4) as (case when avaluo_vigente = 0 then 0 else avaluo_simulado / avaluo_vigente end),
     monto_exencion_con_ipc decimal(20,0) as (monto_exencion_base * coalesce(ipc_eac_base, 1)),
     monto_exencion_con_variacion decimal(20,0) as (monto_exencion_con_ipc * variacion_avaluo_no_futuro),

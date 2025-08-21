@@ -1,9 +1,10 @@
 SQL_SELECT_PROCESOS = '''
 select s.id,
        s.simulacion,
-       s.descripcion,
+       substr(s.descripcion, 14, 20),
        s.id_param_proceso,
-       -- pp.nombre,
+       s.rol,
+       s.cod_comuna,
        s.id_conjunto_predios,
        s.id_param_factor_altura,
        s.id_param_factor_comercial,
@@ -15,8 +16,6 @@ select s.id,
        s.id_param_valor_terreno,
        s.id_param_valor_construccion
   from av30_proceso.proceso s
-  join av30_proceso.param_proceso pp
-        on pp.id = s.id_param_proceso
  where s.eac = %s
    and s.simulacion >= 0
  order by s.simulacion desc
@@ -28,7 +27,8 @@ select s.id,
        s.simulacion,
        s.descripcion,
        s.id_param_proceso,
-       -- pp.nombre,
+       s.rol,
+       s.cod_comuna,
        s.id_conjunto_predios,
        s.id_param_factor_altura,
        s.id_param_factor_comercial,
@@ -40,8 +40,6 @@ select s.id,
        s.id_param_valor_terreno,
        s.id_param_valor_construccion
   from av30_proceso.proceso s
-  join av30_proceso.param_proceso pp
-        on pp.id = s.id_param_proceso 
  where s.eac = %s
    and s.simulacion = %s
  order by s.id desc
@@ -52,9 +50,10 @@ HEADERS_PROCESOS = [
     'id',
     'sim',
     'descripcion',
-    'id param',
-    # 'nombre param',
-    'id predios',
+    'param',
+    'rol',
+    'comuna',
+    'predios',
     'pCAL',
     'pCCM',
     'pCCN',
@@ -65,3 +64,15 @@ HEADERS_PROCESOS = [
     'pVTE',
     'pVCO',
 ]
+
+def crea_proceso(cursor, id_param_proceso, cambios=None):
+    result = cursor.callproc('avaluo30.crea_proceso', 
+                             [
+                                 id_param_proceso,
+                                 0, # placeholder para param_proceso creado
+                             ])
+    id_nuevo_proceso = result[1]
+    return id_nuevo_proceso
+
+def copia_proceso(cursor, id_proceso_base, id_param_proceso, cambios=None):
+    pass

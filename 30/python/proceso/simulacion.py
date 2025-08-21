@@ -37,17 +37,18 @@ def exec_sql(cursor, sql, args):
 
     for row in rows:
         for col in columnas_a_transformar:
-            i = column_names.index(col)
-            match columnas_a_transformar[col]:
-                case 'bool':
-                    if row[i] == 0:
-                        row[i] = False
-                    elif row[i] == 1:
-                        row[i] = True
-                case 'int':
-                    row[i] = int(row[i])
-                case 'float':
-                    row[i] = float(row[i])
+            if col in column_names:
+                i = column_names.index(col)
+                match columnas_a_transformar[col]:
+                    case 'bool':
+                        if row[i] == 0:
+                            row[i] = False
+                        elif row[i] == 1:
+                            row[i] = True
+                    case 'int':
+                        row[i] = int(row[i])
+                    case 'float':
+                        row[i] = float(row[i])
 
     return rows, [dict(zip(column_names, r)) for r in rows]
 
@@ -218,44 +219,35 @@ def procesa(cursor, args):
                                                     ])
     if not cambios:
         print(f'la simulación usará param_proceso id={id_param_proceso_base}')
+        id_param_proceso = id_param_proceso_base
 
     if cambios:
         print(f'se creará un nuevo param_proceso, a partir de param_proceso id={id_param_proceso_base},'
               ' con los siguientes cambios:')
         for c in cambios:
             print(f'    {c}: {cambios[c]}')
-        respuesta = input('\n¿continuamos? (s/n): ').strip().lower()
-        if respuesta not in ('s', 'y'):
-            return
-        
-        # se genera un nuevo param_proceso copiando el param_proceso base
-        result = cursor.callproc('avaluo30.copia_param_proceso', 
-                                 [
-                                     id_param_proceso_base,
-                                     0, # placeholder para param_proceso creado
-                                 ])
-        id_nuevo_param_proceso = result[1]
-        sql = 'update av30_proceso.param_proceso set'
-        args = []
-        delim = ''
-        for c in cambios:
-            sql += delim + f' {c} = %s'
-            args.append(cambios[c])
-            delim = ','
-        sql += ' where id = %s'
-        args.append(id_nuevo_param_proceso)
-        cursor.execute(sql, args)
-        # TODO: preguntar por un nombre para el nuevo param_proceso
-        print(f'se ha creado un nuevo param_proceso con id={id_nuevo_param_proceso}')
+        nombre = input('\ningrese un nombre para el nuevo registro param_proceso: ').strip().lower()
 
-        # por ahora commit para poder ver, debe quedar luego de la creacion del proceso,
-        # antes de simular!
-        connection.commit()
+        # se genera un nuevo param_proceso copiando el param_proceso base
+        id_nuevo_param_proceso = sql_param_proceso.copia_param_proceso(cursor, 
+                                                                       id_param_proceso_base,
+                                                                       nombre,
+                                                                       cambios)
+        id_param_proceso = id_nuevo_param_proceso
+        print(f'se ha creado un nuevo param_proceso con id={id_nuevo_param_proceso}')
 
     # TODO: crear un proceso que apunte al nuevo param proceso (si hay uno nuevo),
     #       modificar sus datos,
     #       y lanzar el procesamiento (probar inicialmente con un rol, falta agregar la opción
     #       de un rol, una comuna, un conjunto)
+
+    simulacion_base = args.simulacion
+    id_simulacion = None
+    if simulacion_base is None:
+        id_simulacion = sql_procesos.crea_proceso(cursor, id_param_proceso)
+        print(f'se ha creado un nuevo proceso con id={id_simulacion}')
+
+    connection.commit()
     print('simulando...')
 
 if __name__ == '__main__':
@@ -338,6 +330,18 @@ if __name__ == '__main__':
                         help='deshabilita coeficiente guía terreno')
     parser.set_defaults(usa_factor_guia_terreno=None)
 
+    parser.add_argument('--comuna',
+                        dest='cod_comuna',
+                        type=str,
+                        metavar='COD_COMUNA',
+                        help='comuna a procesar')
+
+    parser.add_argument('--cp',
+                        dest='id_conjunto_predios',
+                        type=str,
+                        metavar='ID_CONJUNTO_PREDIOS',
+                        help='id conjunto de predios a procesar')
+
     parser.add_argument('-d, --ano_depreciacion',
                         dest='ano_depreciacion',
                         type=int,
@@ -376,6 +380,12 @@ if __name__ == '__main__':
                         type=lambda s: s.lower(),
                         choices=['param', 'proc'],
                         help='presenta los últimos procesos (proc) o param_proceso (param)')
+
+    parser.add_argument('-r, --rol',
+                        dest='rol_cnp',
+                        type=str,
+                        metavar='ROL_CNP',
+                        help='rol a procesar')
 
     parser.add_argument('-s, --simulacion',
                         dest='simulacion',

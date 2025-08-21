@@ -178,3 +178,9 @@ select p.rol,
                  '011010005900034'
                  )
  order by 1, 2;
+
+ -- 21/08/2025:
+
+alter table av30_proceso.proceso add rol varchar(15);
+alter table av30_proceso.proceso add cod_comuna varchar(5);
+alter table av30_proceso.proceso add id_conjunto_predios mediumint;

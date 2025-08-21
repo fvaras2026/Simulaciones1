@@ -137,3 +137,21 @@ HEADERS_PARAM_PROCESO = [
     'CGT?', # coef guia terreno
     'VIN?', # valores indicados
 ]
+
+def copia_param_proceso(cursor, id_param_proceso_base, nombre, cambios=None):
+    result = cursor.callproc('avaluo30.copia_param_proceso', 
+                             [
+                                 id_param_proceso_base,
+                                 0, # placeholder para param_proceso creado
+                             ])
+    id_nuevo_param_proceso = result[1]
+    sql = 'update av30_proceso.param_proceso set nombre = %s'
+    args = [nombre]
+    if cambios:
+        for c in cambios:
+            sql += f', {c} = %s'
+            args.append(cambios[c])
+    sql += ' where id = %s'
+    args.append(id_nuevo_param_proceso)
+    cursor.execute(sql, args)
+    return id_nuevo_param_proceso
