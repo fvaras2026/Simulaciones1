@@ -69,10 +69,17 @@ def crea_proceso(cursor, id_param_proceso, cambios=None):
     result = cursor.callproc('avaluo30.crea_proceso', 
                              [
                                  id_param_proceso,
-                                 0, # placeholder para param_proceso creado
+                                 0, # placeholder para proceso creado
                              ])
     id_nuevo_proceso = result[1]
     return id_nuevo_proceso
 
 def copia_proceso(cursor, id_proceso_base, id_param_proceso, cambios=None):
-    pass
+    result = cursor.callproc('avaluo30.copia_proceso', 
+                             [
+                                 id_proceso_base,
+                                 id_param_proceso,
+                                 0, # placeholder para proceso creado
+                             ])
+    id_nuevo_proceso = result[2]
+    return id_nuevo_proceso

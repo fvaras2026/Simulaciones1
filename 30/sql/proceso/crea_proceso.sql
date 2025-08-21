@@ -362,8 +362,9 @@ begin
            and tas.activo = 1
      where pp.id = p_id_param_proceso;
 
-    -- id_avaluo <- id_proceso (al calcular solo giro, esto puede modificarse, posteriormente)
     set p_id_proceso_creado := last_insert_id();
+
+    -- id_avaluo <- id_proceso (al calcular solo giro, esto puede modificarse, posteriormente)
     update av30_proceso.proceso
        set id_avaluo = id
      where id = p_id_proceso_creado

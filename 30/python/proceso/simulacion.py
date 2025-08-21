@@ -245,7 +245,15 @@ def procesa(cursor, args):
     id_simulacion = None
     if simulacion_base is None:
         id_simulacion = sql_procesos.crea_proceso(cursor, id_param_proceso)
-        print(f'se ha creado un nuevo proceso con id={id_simulacion}')
+    else:
+        _, dicts = exec_sql(cursor, 
+                            sql_procesos.SQL_SELECT_SIMULACION, 
+                            args=[args.eac, args.simulacion])
+        proceso = dicts[0]
+        id_simulacion = sql_procesos.copia_proceso(cursor, proceso['id'], id_param_proceso)
+
+    # TODO: ver cambios!
+    print(f'se ha creado un nuevo proceso con id={id_simulacion}')
 
     connection.commit()
     print('simulando...')
