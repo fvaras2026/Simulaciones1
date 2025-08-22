@@ -128,11 +128,13 @@ begin
 
       -- actualizacion valor UF a moneda EAC
       left join av30_general.cambio_moneda cam
-            on cam.moneda1 = case when pp.beneficio_casa_patronal is not null then pp.moneda_beneficio_casa_patronal else s.moneda_construccion end
+            -- on cam.moneda1 = case when pp.beneficio_casa_patronal is not null then pp.moneda_beneficio_casa_patronal else s.moneda_construccion end
+            on cam.moneda1 = pp.moneda_beneficio_casa_patronal
            and cam.moneda2 = eac.moneda
       left join av30_general.cambio_moneda camd -- ajuste hacia atras
             on camd.moneda1 = eac.moneda
-           and camd.moneda2 = case when pp.beneficio_casa_patronal is not null then pp.moneda_beneficio_casa_patronal else s.moneda_construccion end
+           -- and camd.moneda2 = case when pp.beneficio_casa_patronal is not null then pp.moneda_beneficio_casa_patronal else s.moneda_construccion end
+           and camd.moneda2 = pp.moneda_beneficio_casa_patronal
 
      where s.id = p_id_proceso
      -- TODO: revisar!!! el group by esta malo, es insuficiente!!! pero parece que no corresponde...
@@ -217,11 +219,13 @@ begin
 
       -- actualizacion valor UF a moneda EAC
       left join av30_general.cambio_moneda cam
-            on cam.moneda1 = case when pp.beneficio_casa_patronal is not null then pp.moneda_beneficio_casa_patronal else s.moneda_construccion end
+            -- on cam.moneda1 = case when pp.beneficio_casa_patronal is not null then pp.moneda_beneficio_casa_patronal else s.moneda_construccion end
+            on cam.moneda1 = pp.moneda_beneficio_casa_patronal
            and cam.moneda2 = eac.moneda
       left join av30_general.cambio_moneda camd -- ajuste hacia atras
             on camd.moneda1 = eac.moneda
-           and camd.moneda2 = case when pp.beneficio_casa_patronal is not null then pp.moneda_beneficio_casa_patronal else s.moneda_construccion end
+           -- and camd.moneda2 = case when pp.beneficio_casa_patronal is not null then pp.moneda_beneficio_casa_patronal else s.moneda_construccion end
+           and camd.moneda2 = pp.moneda_beneficio_casa_patronal
 
      where s.id = p_id_proceso;
 end;
