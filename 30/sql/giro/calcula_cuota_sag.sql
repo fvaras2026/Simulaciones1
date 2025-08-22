@@ -170,6 +170,7 @@ begin
            and (te.avaluo_hasta is null or coalesce(e.avaluo_exento, 0) < te.avaluo_hasta)
      where s.id = p_id_proceso
        and a.avaluo > coalesce(e.avaluo_exento, 0)
+       and (t.tasa > 0 or te.tasa > 0)
      group by 1, 2, 3, 4;
     
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_sag, predios habitacionales');
@@ -250,6 +251,7 @@ begin
            and sag.rol = p.rol
      where s.id = p_id_proceso
        and a.avaluo > coalesce(e.avaluo_exento, 0)
+       and (t.tasa > 0 or te.tasa > 0)
        and sag.rol is null
      group by 1, 2, 3, 4;
     

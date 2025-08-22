@@ -129,6 +129,7 @@ begin
     end loop;
     close l_cur_comuna;
 
+    /*
     -- calculo de montos exento y de cambio de tasa
     -- TODO: revisar esto, en funcion de refactoring!
     start transaction;
@@ -150,6 +151,7 @@ begin
          where s.id = p_id_proceso;
     end if;
     commit;
+    */
 
     call avaluo30.registra_tasas_proceso(p_id_proceso);
     commit;
