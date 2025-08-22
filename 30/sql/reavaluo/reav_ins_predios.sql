@@ -44,6 +44,7 @@ create
 procedure reav_ins_predios(
     p_id_proceso int,
     p_cod_comuna varchar(5),
+    -- TODO: eliminar p_rol, el manejo de un rol tomo otra forma
     p_rol varchar(15)
 )
 modifies sql data
@@ -183,7 +184,8 @@ end;
 create 
 -- definer = jnavarro 
 procedure reav_ins_predios_conjunto(
-    p_id_proceso int
+    p_id_proceso int,
+    p_id_conjunto_predios int
 )
 modifies sql data
 proc_label:
@@ -212,7 +214,7 @@ begin
       join av30_proceso.eac e
             on e.eac = s.eac
       join av30_simulacion.cp_predio cp 
-            on cp.id_conjunto_predios = s.id_conjunto_predios
+            on cp.id_conjunto_predios = p_id_conjunto_predios
       join av30_catastro.predio p
             on p.id_catastro = s.id_catastro
            and p.rol = cp.rol
@@ -251,7 +253,7 @@ begin
       join av30_proceso.eac e
             on e.eac = s.eac
       join av30_simulacion.cp_predio cp 
-            on cp.id_conjunto_predios = s.id_conjunto_predios
+            on cp.id_conjunto_predios = p_id_conjunto_predios
       join av30_catastro.predio p
             on p.id_catastro = s.id_catastro
            and p.rol = cp.rol

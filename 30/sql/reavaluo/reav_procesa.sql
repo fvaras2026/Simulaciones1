@@ -2,6 +2,7 @@
 
 delimiter ;
 drop procedure if exists avaluo30.reav_procesa;
+drop procedure if exists avaluo30.reav_procesa_todo;
 
 delimiter //
 create 
@@ -211,6 +212,31 @@ begin
     call avaluo30.inicia_tarea(p_id_proceso, '0', 'simulacion finalizada');
     call avaluo30.cierra_tarea(p_id_proceso, '0', 'simulacion finalizada');
     commit;
+end;
+//
+
+create 
+-- definer = jnavarro
+procedure avaluo30.reav_procesa_todo(
+    p_id_proceso int
+) modifies sql data
+begin
+    -- terreno
+    call avaluo30.calcula_factor_superficie_todo(p_id_proceso);
+    call avaluo30.calcula_avaluo_terreno_todo(p_id_proceso);
+
+    -- calcula factores de construccion
+    call avaluo30.calcula_factor_depreciacion_todo(p_id_proceso);
+    call avaluo30.calcula_factor_pisos_todo(p_id_proceso);
+    call avaluo30.calcula_avaluo_construccion_todo(p_id_proceso);
+
+    -- consolida avaluo
+    call avaluo30.calcula_avaluo_lineas_todo(p_id_proceso);
+    call avaluo30.calcula_avaluo_bc_todo(p_id_proceso);
+    call avaluo30.calcula_avaluo_partes_todo(p_id_proceso);
+    call avaluo30.calcula_avaluo_total_todo(p_id_proceso);
+
+    -- TODO: completar...
 end;
 //
 

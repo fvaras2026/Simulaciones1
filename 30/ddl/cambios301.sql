@@ -124,6 +124,60 @@ select p.cod_comuna,
 fields terminated by ';' 
  lines terminated by '\n';
 
+select bc.rol_predio,
+       bc.rol_bien_comun,
+       bc.factor_prorrateo
+  from av30_muestras.muestra m
+  join av30_catastro.predio cp
+        on cp.id_catastro = 12
+       and cp.rol = m.rol
+       and cp.tipo in ('RI', 'RP')
+       and cp.tiene_bien_comun = 1
+  join av30_catastro.bien_comun bc
+        on bc.id_catastro = 12
+       and bc.rol_predio = cp.rol
+  join av30_catastro.predio p
+        on p.id_catastro = 12
+       and p.rol = bc.rol_bien_comun
+       and p.tipo = 'BC'
+ order by 1
+  into outfile '/Users/Shared/muestras_prorrateo_bien_comun.csv' 
+fields terminated by ';' 
+ lines terminated by '\n';
+
+select p.cod_comuna,
+       p.manzana,
+       p.num_predio,
+       p.rol,
+       round(coalesce(a.avaluo_terreno, 0) / 30996.73, 4) avaluo_terreno_sim0,
+       round(coalesce(a.avaluo_construccion, 0) / 30996.73, 4) avaluo_construccion_sim0,
+       round(coalesce(a.avaluo, 0) / 30996.73, 4) avaluo_total_sim0
+  from (
+select distinct bc.rol_bien_comun rol  
+  from av30_muestras.muestra m
+  join av30_catastro.predio cp
+        on cp.id_catastro = 12
+       and cp.rol = m.rol
+       and cp.tipo in ('RI', 'RP')
+       and cp.tiene_bien_comun = 1
+  join av30_catastro.bien_comun bc
+        on bc.id_catastro = 12
+       and bc.rol_predio = cp.rol) bc
+  join av30_catastro.predio p 
+        on p.id_catastro = 12
+       and p.rol = bc.rol
+       and p.tipo = 'BC'
+  join av30_proceso.proceso s
+        on s.eac = '19'
+       and s.simulacion = 1
+  join av30_simulacion.predio_avaluo a
+        on a.id_proceso = s.id
+       and a.rol = p.rol
+ order by 1, 2, 3
+  into outfile '/Users/Shared/muestras_avaluo_bc.csv' 
+fields terminated by ';' 
+ lines terminated by '\n';
+
 -- 19/08/2025:
 
 -- revision de cuota neta
