@@ -6,6 +6,7 @@ delimiter ;
 drop procedure if exists avaluo30.reav_ins_predios;
 drop procedure if exists avaluo30.reav_ins_predios_conjunto;
 drop procedure if exists avaluo30.reav_ins_predios_pais;
+drop procedure if exists avaluo30.reav_ins_predios_rol;
 
 delimiter //
 create 
@@ -190,6 +191,9 @@ procedure reav_ins_predios_conjunto(
 modifies sql data
 proc_label:
 begin
+    -- TODO: revisar por que la separacion con hijos,
+    --       tal vez tenga mas sentido completar aca con hijos y predios,
+    --       en lugar de modificar el conjunto!
     insert into av30_simulacion.predio(
            id_proceso,
            rol,
@@ -267,6 +271,127 @@ begin
            and u.rol = p.rol_actual
      where s.id = p_id_proceso
        and (e.procesa_solo_sne = 0 or p.rol_padre = sne.rol);
+end;
+//
+
+create 
+-- definer = jnavarro 
+procedure reav_ins_predios_rol(
+    p_id_proceso int,
+    p_rol varchar(15)
+)
+modifies sql data
+proc_label:
+begin
+    insert into av30_simulacion.predio(
+           id_proceso,
+           rol,
+           tipo,
+           cod_comuna,
+           cod_ubicacion,
+           es_futuro
+    )
+    select s.id,
+           p.rol,
+           p.tipo,
+           p.cod_comuna,
+           coalesce(u.cod_ubicacion, p.cod_ubicacion),
+           case when e.ano < p.ano_vigencia_desde or 
+                     (e.ano <= p.ano_vigencia_desde and pp.es_simulacion0 = 0)
+               then 1 
+               else 0 
+           end
+      from av30_proceso.proceso s -- simulacion reavaluo
+      join av30_proceso.param_proceso pp 
+            on pp.id = s.id_param_proceso
+      join av30_proceso.eac e
+            on e.eac = s.eac
+      join av30_catastro.predio p
+            on p.id_catastro = s.id_catastro
+      left join av30_param_predio.ubicacion u
+            on u.id_param = s.id_param_ubicacion
+           and u.rol = p.rol_actual
+     where s.id = p_id_proceso
+       and p.rol = p_rol;
+
+    -- hijos asociados
+    insert into av30_simulacion.predio(
+           id_proceso,
+           rol,
+           tipo,
+           cod_comuna,
+           cod_ubicacion,
+           es_futuro
+    )
+    select s.id,
+           h.rol,
+           h.tipo,
+           h.cod_comuna,
+           coalesce(u.cod_ubicacion, h.cod_ubicacion),
+           case when e.ano < h.ano_vigencia_desde or 
+                     (e.ano <= h.ano_vigencia_desde and pp.es_simulacion0 = 0)
+               then 1 
+               else 0 
+           end as es_futuro
+      from av30_proceso.proceso s -- simulacion reavaluo
+      join av30_proceso.param_proceso pp
+            on pp.id = s.id_param_proceso
+      join av30_proceso.eac e
+            on e.eac = s.eac
+      join av30_catastro.predio p
+            on p.id_catastro = s.id_catastro
+      join av30_catastro.predio h
+            on h.id_catastro = s.id_catastro
+           and h.tipo = 'PA'
+           and h.rol_padre = p.rol 
+      left join av30_param_predio.ubicacion u
+            on u.id_param = s.id_param_ubicacion
+           -- TODO: revisar lo de rol_actual, deberia estandarizarse a CNP!
+           and u.rol = h.rol_actual
+     where s.id = p_id_proceso
+       and p.rol = p_rol
+       and p.tipo = 'RP';
+
+    -- bienes comunes asociados
+    insert into av30_simulacion.predio(
+           id_proceso,
+           rol,
+           tipo,
+           cod_comuna,
+           cod_ubicacion,
+           es_futuro
+    )
+    select s.id,
+           b.rol,
+           b.tipo,
+           b.cod_comuna,
+           coalesce(u.cod_ubicacion, b.cod_ubicacion),
+           case when e.ano < b.ano_vigencia_desde or 
+                     (e.ano <= b.ano_vigencia_desde and pp.es_simulacion0 = 0)
+               then 1 
+               else 0 
+           end as es_futuro
+      from av30_proceso.proceso s -- simulacion reavaluo
+      join av30_proceso.param_proceso pp
+            on pp.id = s.id_param_proceso
+      join av30_proceso.eac e
+            on e.eac = s.eac
+      join av30_catastro.predio p
+            on p.id_catastro = s.id_catastro
+      join av30_catastro.bien_comun bc
+            on bc.id_catastro = s.id_catastro
+           and bc.rol_predio = p.rol
+      join av30_catastro.predio b
+            on b.id_catastro = s.id_catastro
+           and b.rol = bc.rol_bien_comun
+           and b.tipo = 'BC' 
+      left join av30_param_predio.ubicacion u
+            on u.id_param = s.id_param_ubicacion
+           -- TODO: revisar lo de rol_actual, deberia estandarizarse a CNP!
+           and u.rol = b.rol_actual
+     where s.id = p_id_proceso
+       and p.rol = p_rol
+       and p.tiene_bien_comun = 1;
 end;
 //
 

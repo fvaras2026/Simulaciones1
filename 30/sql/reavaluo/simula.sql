@@ -1,5 +1,8 @@
 delimiter ;
 
+drop procedure if exists avaluo30.simula;
+drop procedure if exists avaluo30.inicia_proceso_nacional;
+
 delimiter //
 
 -- se invoca luego de haber creado el proceso, por lo tanto esta definido el alcance,
@@ -33,39 +36,23 @@ begin
     end if;
 
     if l_rol is not null then 
-        -- generamos un conjunto de predios para el rol (puede extenderse con hijos o BCs)
-        insert into av30_simulacion.cp_conjunto_predios(
-            descripcion
-        ) values (
-            concat('rol ', l_rol)
-        );
-
-        -- pasamos a trabajar con el conjunto de predios (si venia un parametro, se pierde, el rol prevalece)
-        set l_id_conjunto_predios := last_insert_id();
-
-        insert into av30_simulacion.cp_predio(
-            id_conjunto_predios,
-            rol
-        ) values (
-            l_id_conjunto_predios,
-            l_rol
-        );
+        call avaluo30.reav_ins_predios_rol(p_id_proceso, l_rol);
     end if;
 
     if l_id_conjunto_predios is not null then 
         -- completa conjunto de predios, luego inicia el proceso con el conjunto, y luego procesa
         call avaluo30.completa_conjunto_predios(l_id_conjunto_predios);
         call avaluo30.reav_ins_predios_conjunto(p_id_proceso, l_id_conjunto_predios);
+    end if;
     
-    elseif l_cod_comuna is not null then
+    if l_cod_comuna is not null then
         -- se procesa comuna
         call avaluo30.reav_ins_predios(p_id_proceso, l_cod_comuna, null);
     end if;
 
-    if l_id_conjunto_predios is not null or l_cod_comuna is not null then
-        call avaluo30.reav_ins_lineas_todo(p_id_proceso);
-        call avaluo30.reav_procesa_todo(p_id_proceso);
-    end if;
+    -- insertamos lineas y procesamos
+    call avaluo30.reav_ins_lineas_todo(p_id_proceso);
+    call avaluo30.reav_procesa_todo(p_id_proceso);
 end;
 //
 
