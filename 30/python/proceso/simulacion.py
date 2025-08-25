@@ -265,7 +265,7 @@ def procesa(cursor, args):
         for c in cambios:
             print(f'    {c}: {cambios[c]}')
 
-    continuar = input('¿desea continuar (s/n)').strip().lower()
+    continuar = input('¿desea continuar (s/n)?').strip().lower()
     if continuar != 's':
         connection.rollback()
         return
@@ -275,7 +275,11 @@ def procesa(cursor, args):
     print(f'se ha creado un nuevo proceso con id={id_proceso_creado}')
 
     connection.commit()
-    print('simulando...')
+    print(f'simulando rol={args.rol}'
+          f', comuna={args.cod_comuna}'
+          f', conjunto_predios={args.id_conjunto_predios}...')
+    sql_procesos.simula(cursor, id_proceso_creado)
+    connection.commit()
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description='simulaciones')

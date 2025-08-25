@@ -382,220 +382,187 @@ end;
 create 
 -- definer = jnavarro
 procedure avaluo30.delete_proceso_todo(
-    p_id_proceso int
+    p_eac varchar(5),
+    p_simulacion int
 ) modifies sql data
 begin
-        delete cs
-          from av30_proceso.proceso s
-          join av30_catastro.predio p
-                on p.id_catastro = s.id_catastro
-          join av30_simulacion.cuota_semestral cs
-                on cs.id_proceso = p_id_proceso
-               and cs.rol = p.rol 
-         where s.id = p_id_proceso;
+    delete cs
+      from av30_proceso.proceso s
+      join av30_simulacion.cuota_semestral cs
+            on cs.id_proceso = s.id
+     where s.eac = p_eac
+       and s.simulacion = p_simulacion;
 
-        delete cs
-          from av30_proceso.proceso s
-          join av30_catastro.predio p
-                on p.id_catastro = s.id_catastro
-          join av30_simulacion.cuota_sag cs
-                on cs.id_proceso = p_id_proceso
-               and cs.rol = p.rol 
-         where s.id = p_id_proceso;
+    delete cs
+      from av30_proceso.proceso s
+      join av30_simulacion.cuota_sag cs
+            on cs.id_proceso = s.id
+     where s.eac = p_eac
+       and s.simulacion = p_simulacion;
 
-        delete cb
-          from av30_proceso.proceso s
-          join av30_catastro.predio p
-                on p.id_catastro = s.id_catastro
-          join av30_simulacion.cuota_base cb
-                on cb.id_proceso = p_id_proceso
-               and cb.rol = p.rol 
-         where s.id = p_id_proceso;
+    delete cb
+      from av30_proceso.proceso s
+      join av30_simulacion.cuota_base cb
+            on cb.id_proceso = s.id
+     where s.eac = p_eac
+       and s.simulacion = p_simulacion;
 
-        delete l
-          from av30_proceso.proceso s
-          join av30_catastro.predio p
-                on p.id_catastro = s.id_catastro
-          join av30_simulacion.linea_avaluo l
-                on l.id_proceso = p_id_proceso
-               and l.rol = p.rol 
-         where s.id = p_id_proceso;
+    delete l
+      from av30_proceso.proceso s
+      join av30_simulacion.linea_avaluo l
+            on l.id_proceso = s.id_avaluo
+     where s.eac = p_eac
+       and s.simulacion = p_simulacion;
 
-        delete l
-          from av30_proceso.proceso s
-          join av30_catastro.predio p
-                on p.id_catastro = s.id_catastro
-          join av30_simulacion.linea_construccion l
-                on l.id_proceso = p_id_proceso
-               and l.rol = p.rol 
-         where s.id = p_id_proceso;
+    delete l
+      from av30_proceso.proceso s
+      join av30_simulacion.linea_construccion l
+            on l.id_proceso = s.id_avaluo
+     where s.eac = p_eac
+       and s.simulacion = p_simulacion;
 
-        delete l
-          from av30_proceso.proceso s
-          join av30_catastro.predio p
-                on p.id_catastro = s.id_catastro
-          join av30_simulacion.linea_terreno l
-                on l.id_proceso = p_id_proceso
-               and l.rol = p.rol 
-         where s.id = p_id_proceso;
+    delete l
+      from av30_proceso.proceso s
+      join av30_simulacion.linea_terreno l
+            on l.id_proceso = s.id_avaluo
+     where s.eac = p_eac
+       and s.simulacion = p_simulacion;
 
-        delete l
-          from av30_proceso.proceso s
-          join av30_catastro.predio p
-                on p.id_catastro = s.id_catastro
-          join av30_simulacion.linea_factor l
-                on l.id_proceso = p_id_proceso
-               and l.rol = p.rol 
-         where s.id = p_id_proceso;
+    delete l
+      from av30_proceso.proceso s
+      join av30_simulacion.linea_factor l
+            on l.id_proceso = s.id_avaluo
+     where s.eac = p_eac
+       and s.simulacion = p_simulacion;
 
-        delete l
-          from av30_proceso.proceso s
-          join av30_catastro.predio p
-                on p.id_catastro = s.id_catastro
-          join av30_simulacion.linea l
-                on l.id_proceso = p_id_proceso
-               and l.rol = p.rol 
-         where s.id = p_id_proceso;
+    delete l
+      from av30_proceso.proceso s
+      join av30_simulacion.linea l
+            on l.id_proceso = s.id_avaluo
+     where s.eac = p_eac
+       and s.simulacion = p_simulacion;
     
-        delete from av30_simulacion_ext.predio_terreno where id_proceso = p_id_proceso;
+    delete p
+      from av30_proceso.proceso s
+      join av30_simulacion_ext.predio_terreno p
+            on p.id_proceso = s.id_avaluo
+     where s.eac = p_eac
+       and s.simulacion = p_simulacion;
 
-        delete t
-          from av30_proceso.proceso s
-          join av30_catastro.predio p
-                on p.id_catastro = s.id_catastro
-          join av30_simulacion_ext.predio_terreno t
-                on t.id_proceso = p_id_proceso
-               and t.rol = p.rol 
-         where s.id = p_id_proceso;
+    delete a
+      from av30_proceso.proceso s
+      join av30_simulacion.predio_avaluo_exento a
+            on a.id_proceso = s.id_avaluo
+     where s.eac = p_eac
+       and s.simulacion = p_simulacion;
 
-        delete a
-          from av30_proceso.proceso s
-          join av30_catastro.predio p
-                on p.id_catastro = s.id_catastro
-          join av30_simulacion.predio_avaluo_exento a
-                on a.id_proceso = p_id_proceso
-               and a.rol = p.rol 
-         where s.id = p_id_proceso;
+    delete e
+      from av30_proceso.proceso s
+      join av30_simulacion.predio_exencion_destino e
+            on e.id_proceso = s.id_avaluo
+     where s.eac = p_eac
+       and s.simulacion = p_simulacion;
 
-        delete e
-          from av30_proceso.proceso s
-          join av30_catastro.predio p
-                on p.id_catastro = s.id_catastro
-          join av30_simulacion.predio_exencion_destino e
-                on e.id_proceso = p_id_proceso
-               and e.rol = p.rol 
-         where s.id = p_id_proceso;
+    delete e
+      from av30_proceso.proceso s
+      join av30_simulacion.predio_exencion_factor e
+            on e.id_proceso = s.id_avaluo
+     where s.eac = p_eac
+       and s.simulacion = p_simulacion;
 
-        delete e
-          from av30_proceso.proceso s
-          join av30_catastro.predio p
-                on p.id_catastro = s.id_catastro
-          join av30_simulacion.predio_exencion_factor e
-                on e.id_proceso = p_id_proceso
-               and e.rol = p.rol 
-         where s.id = p_id_proceso;
+    delete e
+      from av30_proceso.proceso s
+      join av30_simulacion.predio_exencion_factores e
+            on e.id_proceso = s.id_avaluo
+     where s.eac = p_eac
+       and s.simulacion = p_simulacion;
 
-        delete e
-          from av30_proceso.proceso s
-          join av30_catastro.predio p
-                on p.id_catastro = s.id_catastro
-          join av30_simulacion.predio_exencion_factores e
-                on e.id_proceso = p_id_proceso
-               and e.rol = p.rol 
-         where s.id = p_id_proceso;
+    delete e
+      from av30_proceso.proceso s
+      join av30_simulacion.predio_exencion_partes e
+            on e.id_proceso = s.id_avaluo
+     where s.eac = p_eac
+       and s.simulacion = p_simulacion;
 
-        delete e
-          from av30_proceso.proceso s
-          join av30_catastro.predio p
-                on p.id_catastro = s.id_catastro
-          join av30_simulacion.predio_exencion_partes e
-                on e.id_proceso = p_id_proceso
-               and e.rol = p.rol 
-         where s.id = p_id_proceso;
+    delete e
+      from av30_proceso.proceso s
+      join av30_simulacion.predio_exencion_plena e
+            on e.id_proceso = s.id_avaluo
+     where s.eac = p_eac
+       and s.simulacion = p_simulacion;
 
-        delete e
-          from av30_proceso.proceso s
-          join av30_catastro.predio p
-                on p.id_catastro = s.id_catastro
-          join av30_simulacion.predio_exencion_plena e
-                on e.id_proceso = p_id_proceso
-               and e.rol = p.rol 
-         where s.id = p_id_proceso;
+    delete c
+      from av30_proceso.proceso s
+      join av30_simulacion.carta c
+            on c.id_proceso = s.id
+     where s.eac = p_eac
+       and s.simulacion = p_simulacion;
 
-        delete c
-          from av30_proceso.proceso s
-          join av30_catastro.predio p
-                on p.id_catastro = s.id_catastro
-          join av30_simulacion.carta c
-                on c.id_proceso = p_id_proceso
-               and c.rol = p.rol 
-         where s.id = p_id_proceso;
+    delete a
+      from av30_proceso.proceso s
+      join av30_simulacion.predio_avaluo a
+            on a.id_proceso = s.id_avaluo
+     where s.eac = p_eac
+       and s.simulacion = p_simulacion;
 
-        delete a
-          from av30_proceso.proceso s
-          join av30_catastro.predio p
-                on p.id_catastro = s.id_catastro
-          join av30_simulacion.predio_avaluo a
-                on a.id_proceso = p_id_proceso
-               and a.rol = p.rol 
-         where s.id = p_id_proceso;
+    delete a
+      from av30_proceso.proceso s
+      join av30_simulacion.predio_avaluo_bc a
+            on a.id_proceso = s.id_avaluo
+     where s.eac = p_eac
+       and s.simulacion = p_simulacion;
 
-        delete a
-          from av30_proceso.proceso s
-          join av30_catastro.predio p
-                on p.id_catastro = s.id_catastro
-          join av30_simulacion.predio_avaluo_bc a
-                on a.id_proceso = p_id_proceso
-               and a.rol = p.rol 
-         where s.id = p_id_proceso;
+    delete a
+      from av30_proceso.proceso s
+      join av30_simulacion.predio_avaluo_partes a
+            on a.id_proceso = s.id_avaluo
+     where s.eac = p_eac
+       and s.simulacion = p_simulacion;
 
-        delete a
-          from av30_proceso.proceso s
-          join av30_catastro.predio p
-                on p.id_catastro = s.id_catastro
-          join av30_simulacion.predio_avaluo_partes a
-                on a.id_proceso = p_id_proceso
-               and a.rol = p.rol 
-         where s.id = p_id_proceso;
+    delete a
+      from av30_proceso.proceso s
+      join av30_simulacion.predio_avaluo_lineas a
+            on a.id_proceso = s.id_avaluo
+     where s.eac = p_eac
+       and s.simulacion = p_simulacion;
 
-        delete a
-          from av30_proceso.proceso s
-          join av30_catastro.predio p
-                on p.id_catastro = s.id_catastro
-          join av30_simulacion.predio_avaluo_lineas a
-                on a.id_proceso = p_id_proceso
-               and a.rol = p.rol 
-         where s.id = p_id_proceso;
+    delete f
+      from av30_proceso.proceso s
+      join av30_simulacion.predio_factor f
+            on f.id_proceso = s.id_avaluo
+     where s.eac = p_eac
+       and s.simulacion = p_simulacion;
 
-        delete f
-          from av30_proceso.proceso s
-          join av30_catastro.predio p
-                on p.id_catastro = s.id_catastro
-          join av30_simulacion.predio_factor f
-                on f.id_proceso = p_id_proceso
-               and f.rol = p.rol 
-         where s.id = p_id_proceso;
+    delete ps
+      from av30_proceso.proceso s
+      join av30_simulacion.predio ps
+            on ps.id_proceso = s.id_avaluo
+     where s.eac = p_eac
+       and s.simulacion = p_simulacion;
 
-        delete ps
-          from av30_proceso.proceso s
-          join av30_catastro.predio p
-                on p.id_catastro = s.id_catastro
-          join av30_simulacion.predio ps
-                on ps.id_proceso = p_id_proceso
-               and ps.rol = p.rol 
-         where s.id = p_id_proceso;
+    delete sr 
+      from av30_proceso.proceso s
+      join av30_simulacion_ext.simulacion_resumen sr
+            on sr.id_proceso = s.id
+     where s.eac = p_eac
+       and s.simulacion = p_simulacion;
 
-    delete from av30_simulacion_ext.simulacion_resumen 
-     where id_proceso = p_id_proceso;
-
-    delete av30_proceso.simulacion_sas
+    delete 
       from av30_proceso.simulacion_sas
-      join av30_proceso.proceso s
-            on s.eac = simulacion_sas.eac
-           and s.simulacion = simulacion_sas.simulacion
-     where s.id = p_id_proceso;
+     where eac = p_eac
+       and simulacion = p_simulacion;
 
-    update av30_proceso.proceso set eliminado = 1 where id = p_id_proceso;
+    /*
+    update av30_proceso.proceso 
+       set eliminado = 1
+     where eac = p_eac
+       and simulacion = p_simulacion;
+    */
+
+    delete 
+      from av30_proceso.proceso 
+     where eac = p_eac
+       and simulacion = p_simulacion;
 end;
 //
 

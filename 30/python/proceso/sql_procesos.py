@@ -121,3 +121,6 @@ def update_proceso(cursor, id_proceso, cambios):
     sql += ' where id = %s'
     args.append(id_proceso)
     cursor.execute(sql, args)
+
+def simula(cursor, id_proceso):
+    cursor.callproc('avaluo30.simula', [id_proceso])
