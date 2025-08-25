@@ -3,6 +3,7 @@ use avaluo30;
 delimiter ;
 drop procedure if exists avaluo30.calcula_factor_frente_fondo;
 drop procedure if exists avaluo30.calcula_factor_frente_fondo_pais;
+drop procedure if exists avaluo30.calcula_factor_frente_fondo_todo;
 drop function if exists avaluo30.factor_frente_fondo;
 
 delimiter //
@@ -129,6 +130,87 @@ begin
        ;
 
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_factor_frente_fondo');
+end;
+//
+
+create
+-- definer = jnavarro 
+procedure calcula_factor_frente_fondo_todo(
+    p_id_proceso int
+) modifies sql data
+begin
+    -- Calcula factor corrector frente/fondo, SIM_LINEA.FACTOR_FRENTE_FONDO (default 1)
+    -- si:
+    --     SIM_PREDIO.TIPO not in ('BC' (bien comun), 'CO' (copropiedad), 'PA' (parte de un terreno compuesto))
+    --     and predio con solo una linea de terreno
+    --     and SIM_PREDIO.SUPERFICIE <= 2 * COMUNA_AREA_HOMOGENEA.SUPERFICIE_MAXIMA
+    --     and SIM_LINEA.FRENTE > 0
+    -- entonces:
+    --     SIM_LINEA.FONDO = int(SUPERFICIE / FRENTE)
+    --     SIM_LINEA.CUOC_FRENTE_FONDO = FRENTE / FONDO
+    --     SIM_LINEA.FACTOR_FRENTE_FONDO = FACTOR_FRENTE_FONDO.FACTOR,
+    --                       donde FACTOR_FRENTE_FONDO.INICIO_CUO <= CUOC_FRENTE_FONDO < FACTOR_FRENTE_FONDO.FIN_CUO)
+
+    insert into av30_simulacion.linea_factor (
+           id_proceso,
+           rol,
+           tipo,
+           num_linea,
+           cod_factor,
+           factor_calc)
+    select s.id,
+           lin.rol,
+           lin.tipo,
+           lin.num_linea,
+           'FREFO',
+           round(fff.factor, 2)
+      from av30_proceso.proceso s
+      join av30_proceso.param_proceso pp
+            on pp.id = s.id_param_proceso
+      join av30_simulacion.linea lin
+            on lin.id_proceso = s.id
+           and lin.tipo_terreno = 1
+           and lin.frente is not null
+           -- and lin.frente > 0
+      join av30_catastro.linea lic
+            on lic.id_catastro = s.id_catastro
+           and lic.rol = lin.rol
+           and lic.tipo = lin.tipo
+           and lic.num_linea = lin.num_linea
+      join av30_catastro.predio pre
+            on pre.id_catastro = s.id_catastro
+           and pre.rol = lin.rol
+           and pre.tipo not in ('BC', 'PA', 'RP')
+           and pre.tiene_bien_comun is null
+	  join av30_proceso.eac eac
+            on eac.eac = case when pp.es_simulacion0 = 0 then pp.eac else pre.eac_base end
+      join av30_proceso.uso_coeficiente uc 
+            on uc.coeficiente = 'FREFO' 
+           and uc.serie in ('*', eac.serie)
+           and uc.detalle in ('*', eac.detalle)
+           and eac.ano <= coalesce(uc.ano_fin, 3000) 
+      join av30_param_terreno.factor_frente_fondo fff
+            on fff.id_param = s.id_param_factor_frente_fondo
+           and fff.cuociente_desde <= lic.cuoc_frente_fondo
+           and (lic.cuoc_frente_fondo < fff.cuociente_hasta or fff.cuociente_hasta is null) 
+      join av30_param_terreno.area_homogenea aho
+            on aho.id_param = s.id_param_area_homogenea
+           and aho.cod_comuna = pre.cod_comuna
+           and aho.cod_ah = lin.cod_ah
+      -- otras lineas de terreno, para verificar que no haya
+      left join av30_catastro.linea lin2
+            on lin2.id_catastro = s.id_catastro
+           and lin2.rol = lin.rol
+           and lin2.tipo_terreno = 1
+           and lin2.num_linea != lin.num_linea
+     where s.id = p_id_proceso
+       -- se verifica que superficie del predio no sobrepase el doble 
+       -- de la superficie maxima definida para el area homogenea
+       and pre.superficie <= 2 * aho.superficie_maxima
+       -- se verifica que predio tenga solo una linea de terreno
+       and lin2.rol is null
+       -- and (s.procesa_solo_sne = 0 or sne.id_proceso is not null)
+       ;
 end;
 //
 

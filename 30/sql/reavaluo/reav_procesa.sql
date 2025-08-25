@@ -221,7 +221,14 @@ procedure avaluo30.reav_procesa_todo(
     p_id_proceso int
 ) modifies sql data
 begin
+    declare l_calcula_factor_frente_fondo int;
+
+    set l_calcula_factor_frente_fondo := avaluo30.coeficiente_a_evaluar(p_id_proceso, 'FREFO');
+
     -- terreno
+    if l_calcula_factor_frente_fondo <> 0 then
+        call avaluo30.calcula_factor_frente_fondo_todo(p_id_proceso);
+    end if;
     call avaluo30.calcula_factor_superficie_todo(p_id_proceso);
     call avaluo30.calcula_avaluo_terreno_todo(p_id_proceso);
 
