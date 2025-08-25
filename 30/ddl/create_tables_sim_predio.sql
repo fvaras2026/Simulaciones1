@@ -258,7 +258,10 @@ create table av30_simulacion.exenciones_y_tasas (
 
 create table av30_simulacion.cp_conjunto_predios (
     id mediumint not null auto_increment,
+    id_catastro mediumint not null,
     descripcion varchar(100),
+    foreign key fk_copr_ctst(id_catastro) 
+        references av30_catastro.catastro(id),
     primary key (id)
 );
 

@@ -11,9 +11,7 @@ delimiter //
 create 
 -- definer = jnavarro
 procedure avaluo30.completa_conjunto_predios(
-    p_id_conjunto_predios int,
-    -- TODO: corregir, el id_catastro debe pertenecer al conjunto de predios, y no ser un parametro!
-    p_id_catastro int
+    p_id_conjunto_predios int
 ) modifies sql data
 begin
     declare l_count int;
@@ -24,21 +22,23 @@ begin
            rol
     )
     select distinct
-           cp.id_conjunto_predios,
+           cps.id,
            h.rol_padre
-      from av30_simulacion.cp_predio cp
+      from av30_simulacion.cp_conjunto_predios cps
+      join av30_simulacion.cp_predio cp
+            on cp.id_conjunto_predios = cps.id
       join av30_catastro.predio h
-            on h.id_catastro = p_id_catastro 
+            on h.id_catastro = cps.id_catastro 
            and h.rol = cp.rol
            and h.tipo = 'PA'
       join av30_catastro.predio p
-            on p.id_catastro = h.id_catastro 
+            on p.id_catastro = cps.id_catastro 
            and p.tipo = 'RP'
            and p.rol = h.rol_padre
       left join av30_simulacion.cp_predio cp0
-            on cp0.id_conjunto_predios = cp.id_conjunto_predios
+            on cp0.id_conjunto_predios = cps.id
            and cp0.rol = p.rol
-     where cp.id_conjunto_predios = p_id_conjunto_predios
+     where cps.id = p_id_conjunto_predios
        and cp0.rol is null; 
 
     -- se completa conjunto con hijos de padres
@@ -48,19 +48,21 @@ begin
     )
     select cp.id_conjunto_predios,
            h.rol
-      from av30_simulacion.cp_predio cp
+      from av30_simulacion.cp_conjunto_predios cps
+      join av30_simulacion.cp_predio cp
+            on cp.id_conjunto_predios = cps.id
       join av30_catastro.predio p 
-            on p.id_catastro = p_id_catastro 
+            on p.id_catastro = cps.id_catastro 
            and p.rol = cp.rol
            and p.tipo = 'RP'
       join av30_catastro.predio h
-            on h.id_catastro = p.id_catastro 
+            on h.id_catastro = cps.id_catastro 
            and h.tipo = 'PA'
            and h.rol_padre = cp.rol
       left join av30_simulacion.cp_predio cp0
-            on cp0.id_conjunto_predios = cp.id_conjunto_predios
+            on cp0.id_conjunto_predios = cps.id
            and cp0.rol = h.rol
-     where cp.id_conjunto_predios = p_id_conjunto_predios
+     where cps.id = p_id_conjunto_predios
        and cp0.rol is null; 
 
     -- se completa conjunto con bienes comunes
@@ -71,21 +73,24 @@ begin
     select distinct
            cp.id_conjunto_predios,
            pbc.rol
-      from av30_simulacion.cp_predio cp
+      from av30_simulacion.cp_conjunto_predios cps
+      join av30_simulacion.cp_predio cp
+            on cp.id_conjunto_predios = cps.id
       join av30_catastro.predio p 
-            on p.id_catastro = p_id_catastro 
+            on p.id_catastro = cps.id_catastro 
            and p.rol = cp.rol
            and p.tiene_bien_comun = 1
       join av30_catastro.bien_comun bc 
-            on bc.id_catastro = p.id_catastro 
+            on bc.id_catastro = cps.id_catastro 
            and bc.rol_predio = p.rol
       join av30_catastro.predio pbc 
-            on pbc.id_catastro = p.id_catastro 
-	       and pbc.rol = bc.rol_bien_comun
+            on pbc.id_catastro = cps.id_catastro 
+           and pbc.rol = bc.rol_bien_comun
+           and pbc.tipo = 'BC'
       left join av30_simulacion.cp_predio cp0
-            on cp0.id_conjunto_predios = cp.id_conjunto_predios
+            on cp0.id_conjunto_predios = cps.id
            and cp0.rol = pbc.rol
-     where cp.id_conjunto_predios = p_id_conjunto_predios
+     where cps.id = p_id_conjunto_predios
        and cp0.rol is null; 
 end;
 //
