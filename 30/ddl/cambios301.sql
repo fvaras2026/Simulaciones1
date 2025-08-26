@@ -252,3 +252,51 @@ update av30_simulacion.cp_conjunto_predios
 
 alter table av30_simulacion.cp_conjunto_predios 
       change id_catastro id_catastro mediumint not null;
+
+-- 26/08/2025:
+
+-- 34.941 BC
+-- 34.641 estan en av30_catastro.bien_comun
+create table av30_catastro.pisos_bien_comun as
+select b.rol,
+       max(l.numero_piso) num_pisos
+  from av30_catastro.catastro c
+  join av30_catastro.predio b
+        on b.id_catastro = c.id 
+       and b.tipo = 'BC' 
+  join av30_catastro.bien_comun bc 
+        on bc.id_catastro = c.id
+       and bc.rol_bien_comun = b.rol 
+  join av30_catastro.predio p 
+        on p.id_catastro = c.id 
+       and p.rol = bc.rol_predio
+       and p.tiene_bien_comun = 1
+  join av30_catastro.linea l
+        on l.id_catastro = c.id 
+       and l.rol = p.rol 
+       and l.tipo_construccion = 1
+ where c.id = 23
+ group by 1;
+
+alter table av30_catastro.pisos_bien_comun add primary key (rol);
+
+create table av30_catastro.dif_pisos_bien_comun as
+select pbc.rol rol_bc,
+       pbc.num_pisos,
+       p.rol,
+       p.piso_maximo
+  from av30_catastro.catastro c
+  join av30_catastro.predio p
+        on p.id_catastro = c.id 
+       and p.tiene_bien_comun = 1 
+  join av30_catastro.bien_comun bc 
+        on bc.id_catastro = c.id 
+       and bc.rol_predio = p.rol
+  left join av30_catastro.pisos_bien_comun pbc 
+        on pbc.rol = bc.rol_bien_comun
+ where c.id = 23
+   and coalesce(pbc.num_pisos, 1) <> coalesce(p.piso_maximo, 1)
+ order by pbc.rol,
+       p.rol;
+
+alter table av30_catastro.dif_pisos_bien_comun add index idx_pbcm(rol_bc, rol);

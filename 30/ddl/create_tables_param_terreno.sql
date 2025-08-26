@@ -133,6 +133,8 @@ create table av30_param_terreno.valor_terreno (
     id_param mediumint not null,
     cod_comuna varchar(5) not null,
     cod_ah varchar(6) not null,
+    superficie_desde decimal(12),
+    superficie_hasta decimal(12),
     valor decimal(20,4) not null,
     foreign key fk_vate_prmc(id_param) references av30_proceso.param_compuesto(id),
     primary key (id_param, cod_comuna, cod_ah)

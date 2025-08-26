@@ -180,11 +180,17 @@ def carga_valores_terreno():
                     tabla_param = 'av30_param_terreno.valor_terreno', 
                     llave = ('cod_comuna', 'cod_ah'),
                     # valores = {'valor': 0},
-                    valores = ('valor', ),
+                    valores = ('valor', 'superficie_minima', 'superficie_maxima'),
                     id_param_1 = result[1], 
                     id_param_2 = result[2]),
                 alias = {'cod_comuna': 'comuna', 'cod_ah': 'área homogénea'},
-                anchor = {'valor': tk.E},
-                format = {'valor': lambda n : '{:,}'.format(int(n)) if n else ''})
+                anchor = {'valor': tk.E, 
+                          'superficie_minima': tk.E, 
+                          'superficie_maxima': tk.E, 
+                         },
+                format = {'valor': lambda n : '{:,}'.format(int(n)) if n else '',
+                          'superficie_minima': lambda n : '{:,}'.format(int(n)) if n else '',
+                          'superficie_maxima': lambda n : '{:,}'.format(int(n)) if n else '',
+                         })
 
         connection.commit()

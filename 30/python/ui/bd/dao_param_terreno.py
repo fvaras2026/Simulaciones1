@@ -130,9 +130,13 @@ ignore 1 rows
 (
     @cod_comuna,
     cod_ah,
-    @valor
+    @valor,
+    @superficie_minima,
+    @superficie_maxima
 )
 set id_param   = {id_param},
     cod_comuna = lpad(@cod_comuna, 5, '0'),
-    valor      = nullif(trim(@valor), '')
+    valor      = nullif(trim(@valor), ''),
+    superficie_minima = nullif(trim(@superficie_minima), ''),
+    superficie_maxima = nullif(trim(@superficie_maxima), '')
 '''
