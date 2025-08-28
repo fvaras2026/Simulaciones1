@@ -300,3 +300,47 @@ select pbc.rol rol_bc,
        p.rol;
 
 alter table av30_catastro.dif_pisos_bien_comun add index idx_pbcm(rol_bc, rol);
+
+-- 395.262 muestras con BC
+-- 394.975 con av30_catastro.bien_comun
+-- 394.972 con av30_catastro.bien_comun y predio BC
+select p.cod_comuna,
+       p.manzana,
+       p.num_predio,
+       p.rol,
+       m.valor,
+       p.superficie_terreno,
+       p.superficie_construccion,
+       p.cod_destino,
+       p.piso_maximo,
+       b1.rol rol_bc1,
+       bc1.factor_prorrateo * 100 as bc1_porc_prorrateo,
+       bc2.rol_bien_comun rol_bc2,
+       bc2.factor_prorrateo * 100 as bc2_porc_prorrateo
+  from av30_catastro.catastro c
+  join av30_catastro.predio p
+        on p.id_catastro = c.id
+       and p.tiene_bien_comun = 1 
+  join av30_muestras.muestra m
+        on m.rol = p.rol
+  join av30_catastro.bien_comun bc1 
+        on bc1.id_catastro = c.id 
+       and bc1.rol_predio = p.rol
+  join av30_catastro.predio b1
+        on b1.id_catastro = c.id
+       and b1.tipo = 'BC'
+       and b1.rol = bc1.rol_bien_comun
+  left join av30_catastro.bien_comun bc2
+        on bc2.id_catastro = c.id 
+       and bc2.rol_predio = p.rol
+       and bc2.rol_bien_comun > bc1.rol_bien_comun
+  left join av30_catastro.bien_comun bc0
+        on bc0.id_catastro = c.id 
+       and bc0.rol_predio = p.rol
+       and bc0.rol_bien_comun < bc1.rol_bien_comun
+ where c.id = 12
+   and bc0.rol_bien_comun is null
+ order by 1
+  into outfile '/Users/Shared/muestras_bc.csv' 
+fields terminated by ';' 
+ lines terminated by '\n';
