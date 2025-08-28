@@ -14,18 +14,13 @@ procedure avaluo30.sim_crea_conjunto_predios_num_pisos(
     out p_id_conjunto_predios int
 ) modifies sql data
 begin
-    declare l_id_catastro int;
-    declare l_count int;
-
-    -- obtenemos catastro sobre el que operar
-    -- TODO: obtenerlo de parametros!
-    set l_id_catastro := 12;
-
     insert into av30_simulacion.cp_conjunto_predios(
-        descripcion
-    ) values (
-        concat('predios ', cast(p_num_pisos as char), ' pisos')
-    );
+           id_catastro,
+           descripcion)
+    select cp.id_catastro,
+           concat('predios ', cast(p_num_pisos as char), ' pisos')
+      from av30_simulacion.cp_conjunto_predios cp
+     where cp.id = p_id_conjunto_predios_base;
 
     set p_id_conjunto_predios := last_insert_id();
 
@@ -36,27 +31,17 @@ begin
     )
     select p_id_conjunto_predios,
            p.rol
-      from av30_simulacion.cp_predio cp 
+      from av30_simulacion.cp_conjunto_predios cp
+      join av30_simulacion.cp_predio cpp
+            on cpp.id_conjunto_predios = cp.id
       join av30_catastro.predio p 
-            on p.id_catastro = l_id_catastro
-           and p.rol = cp.rol   
+            on p.id_catastro = cp.id_catastro
+           and p.rol = cpp.rol   
            and p.piso_maximo = p_num_pisos
-     where cp.id_conjunto_predios = p_id_conjunto_predios_base;
-
-    /*
-    select count(*)
-      into l_count
-      from av30_simulacion.cp_predio cp 
-     where cp.id_conjunto_predios = p_id_conjunto_predios;
-
-    insert into avaluo30.historia(texto) 
-    values(concat('sim_crea_conjunto_predios_num_pisos: # predios: ', l_count, 
-                  ' (id_conjunto_predios ', p_id_conjunto_predios, ')'
-                 ));
-    */
+     where cp.id = p_id_conjunto_predios_base;
 
     -- completamos conjunto
-    call avaluo30.sim_completa_conjunto_predios(p_id_conjunto_predios, l_id_catastro);
+    call avaluo30.completa_conjunto_predios(p_id_conjunto_predios);
 end;
 //
 
