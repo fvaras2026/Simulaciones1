@@ -148,6 +148,9 @@ class Simulacion(tk.Frame):
             # t = threading.Thread(target=_print_output, args=(id_tarea, ), daemon=True)
             # t.start()
 
+            # para probar insert, retornamos
+            return
+
             args = cursor.callproc('avaluo30.sim_pais',  # procedimiento
                                     [p_nombre_param,
                                     tasa,
