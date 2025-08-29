@@ -166,7 +166,7 @@ begin
      where id = p_id_proceso;
 
     -- conjunto a procesar
-    call avaluo30.reav_ins_predios_conjunto(p_id_proceso);
+    call avaluo30.reav_ins_predios_conjunto(p_id_proceso, p_id_conjunto_predios);
     call avaluo30.reav_ins_lineas_todo(p_id_proceso);
 
     -- terreno
