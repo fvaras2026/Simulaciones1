@@ -264,6 +264,7 @@ select b.rol,
   join av30_catastro.predio b
         on b.id_catastro = c.id 
        and b.tipo = 'BC' 
+  /*
   join av30_catastro.bien_comun bc 
         on bc.id_catastro = c.id
        and bc.rol_bien_comun = b.rol 
@@ -271,9 +272,11 @@ select b.rol,
         on p.id_catastro = c.id 
        and ((p.rol = bc.rol_predio and p.tiene_bien_comun = 1)
             or p.rol = b.rol)
+  */
   join av30_catastro.linea l
         on l.id_catastro = c.id 
-       and l.rol = p.rol 
+       -- and l.rol = p.rol 
+       and l.rol = b.rol 
        and l.tipo_construccion = 1
  where c.id = 23
  group by 1;
