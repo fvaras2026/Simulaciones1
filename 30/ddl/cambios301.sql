@@ -269,8 +269,8 @@ select b.rol,
        and bc.rol_bien_comun = b.rol 
   join av30_catastro.predio p 
         on p.id_catastro = c.id 
-       and p.rol = bc.rol_predio
-       and p.tiene_bien_comun = 1
+       and ((p.rol = bc.rol_predio and p.tiene_bien_comun = 1)
+            or p.rol = b.rol)
   join av30_catastro.linea l
         on l.id_catastro = c.id 
        and l.rol = p.rol 
