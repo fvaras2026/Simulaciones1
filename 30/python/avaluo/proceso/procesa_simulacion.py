@@ -67,6 +67,11 @@ def obtiene_cambios(args, objeto, columnas):
     
     return cambios
 
+def set_param(dict_destino, dict_origen, columnas):
+    for c in columnas:
+        if c in dict_origen:
+            dict_destino[c] = dict_origen[c]
+
 def _procesa_simulacion(*,
                         connection=None,
                         cursor=None,
@@ -135,52 +140,28 @@ def _procesa_simulacion(*,
         # generalizar la creacion del dict si es posible!
 
         # modificaciones:
-        if ano_proceso:
-            param_proceso['ano_proceso'] = ano_proceso
-            param_proceso['ano_depreciacion'] = ano_proceso
-            param_proceso['moneda_simulacion'] = ano_proceso * 10 + 1
-
-        if ano_depreciacion:
-            param_proceso['ano_depreciacion'] = ano_depreciacion
-
-        if calcula_factor_frente_fondo is not None:
-            param_proceso['calcula_factor_frente_fondo'] = calcula_factor_frente_fondo
-
-        if eac is not None:
-            param_proceso['eac'] = eac
-
-        if es_simulacion0 is not None:
-            param_proceso['es_simulacion0'] = es_simulacion0
-
-        if factor_construccion:
-            param_proceso['factor_construccion'] = factor_construccion
-                    
-        if factor_terreno:
-            param_proceso['factor_terreno'] = factor_terreno
-
-        if moneda_simulacion:
-            param_proceso['moneda_simulacion'] = moneda_simulacion
-
-        if monto_exencion:
-            param_proceso['monto_exencion'] = monto_exencion
-
-        if usa_condicion_especial_construccion is not None:
-            param_proceso['usa_condicion_especial_construccion'] = usa_condicion_especial_construccion
-
-        if usa_datos_catastro is not None:
-            param_proceso['usa_datos_catastro'] = usa_datos_catastro
-
-        if usa_factor_altura is not None:
-            param_proceso['usa_factor_altura'] = usa_factor_altura
-
-        if usa_factor_comercial is not None:
-            param_proceso['usa_factor_comercial'] = usa_factor_comercial
-
-        if usa_factor_guia_terreno is not None:
-            param_proceso['usa_factor_guia_terreno'] = usa_factor_guia_terreno
-
-        if usa_valores_indicados is not None:
-            param_proceso['usa_valores_indicados'] = usa_valores_indicados
+        set_param(param_proceso, args, [
+                                        'ano_depreciacion',
+                                        'ano_proceso',
+                                        'calcula_factor_frente_fondo',
+                                        'eac',
+                                        'es_simulacion0',
+                                        'factor_construccion',
+                                        'factor_terreno',
+                                        'moneda_simulacion',
+                                        'monto_exencion',
+                                        'usa_condicion_especial_construccion',
+                                        'usa_datos_catastro',
+                                        'usa_factor_altura',
+                                        'usa_factor_comercial',
+                                        'usa_factor_guia_terreno',
+                                        'usa_valores_indicados',
+                                       ])
+        if ano_proceso is not None:
+            if 'ano_depreciacion' not in param_proceso:
+                param_proceso['ano_depreciacion'] = ano_proceso
+            if 'moneda_simulacion' not in param_proceso:
+                param_proceso['moneda_simulacion'] = ano_proceso * 10 + 1
 
         print()
         print('param_proceso a utilizar:')

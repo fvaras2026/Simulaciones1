@@ -165,6 +165,11 @@ if __name__ == '__main__':
                         metavar='COEF',
                         help='establece coeficiente de terreno')
 
+    parser.add_argument('-v, --verbose',
+                        dest='io',
+                        action=argparse.BooleanOptionalAction,
+                        help='indica interacción con el usuario')
+
     parser.add_argument('-x, --exec',
                         dest='exec',
                         action=argparse.BooleanOptionalAction,
@@ -183,8 +188,5 @@ if __name__ == '__main__':
 
     parser.set_defaults(exec=False)
     args = vars(parser.parse_args())
-    # por ahora asi, pero debe pasar a ser un parametro mas!
-    if not 'io' in args:
-        args['io'] = True
 
     procesa_simulacion(**args)
