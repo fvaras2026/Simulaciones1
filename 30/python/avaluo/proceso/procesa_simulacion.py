@@ -60,9 +60,10 @@ def print_param_proceso(param_proceso):
 def obtiene_cambios(args, objeto, columnas):
     cambios = {}
     for c in columnas:
-        v = getattr(args, c)
-        if v is not None and (objeto is None or v != objeto[c]):
-            cambios[c] = v
+        if c in args:
+            v = args[c]
+            if v is not None and (objeto is None or v != objeto[c]):
+                cambios[c] = v
     
     return cambios
 
@@ -71,131 +72,154 @@ def _procesa_simulacion(*,
                         cursor=None,
                         io=False,
                         to_print=None,
+                        exec=True,
                         eac=_EAC,
-                        args=None):
-    if args.to_print:
-        if args.to_print == 'param':
+                        id_param_proceso=None,
+                        simulacion=None,
+                        ano_proceso=None,
+                        ano_depreciacion=None,
+                        es_simulacion0=None,
+                        usa_datos_catastro=None,
+                        factor_construccion=None,
+                        factor_terreno=None,
+                        moneda_simulacion=None,
+                        monto_exencion=None,
+                        calcula_factor_frente_fondo=None,
+                        usa_condicion_especial_construccion=None,
+                        usa_factor_altura=None,
+                        usa_factor_comercial=None,
+                        usa_factor_guia_terreno=None,
+                        usa_valores_indicados=None,
+                        rol=None,
+                        cod_comuna=None,
+                        id_conjunto_predios=None,
+                        args=None,
+                        ):
+    if to_print:
+        if to_print == 'param':
             exec_print_sql(cursor, 
                            sql_param_proceso.SQL_SELECT_ULTIMOS_PARAM_PROCESO, 
-                           args=[args.eac], 
+                           args=[eac], 
                            headers=sql_param_proceso.HEADERS_PARAM_PROCESO)
-        elif args.to_print == 'proc':
+        elif to_print == 'proc':
             exec_print_sql(cursor, 
                            sql_procesos.SQL_SELECT_PROCESOS, 
-                           args=[args.eac], 
+                           args=[eac], 
                            headers=sql_procesos.HEADERS_PROCESOS)
         return
 
-    if not args.exec:
+    if not exec:
         # se muestra param_proceso seleccionado
         # con modificaciones indicadas si hay
         param_proceso = {}
-        if args.id_param_proceso:
-            print(f'parámetros proceso: id = {args.id_param_proceso}:')
+        if id_param_proceso:
+            print(f'parámetros proceso: id = {id_param_proceso}:')
             _, dicts = exec_print_sql(cursor, 
                            sql_param_proceso.SQL_SELECT_PARAM_PROCESO, 
-                           args=[args.id_param_proceso], 
+                           args=[id_param_proceso], 
                            headers=sql_param_proceso.HEADERS_PARAM_PROCESO)
-        elif args.simulacion is not None:
-            print(f'parámetros proceso simulación {args.simulacion}:')
+        elif simulacion is not None:
+            print(f'parámetros proceso simulación {simulacion}:')
             _, dicts = exec_print_sql(cursor, 
                            sql_param_proceso.SQL_SELECT_PARAM_PROCESO_SIMULACION, 
-                           args=[args.eac, args.simulacion], 
+                           args=[eac, simulacion], 
                            headers=sql_param_proceso.HEADERS_PARAM_PROCESO)
         else:
             print('parámetros proceso: última simulación:')
             _, dicts = exec_print_sql(cursor, 
                            sql_param_proceso.SQL_SELECT_ULTIMO_PARAM_PROCESO_USADO, 
-                           args=[args.eac], 
+                           args=[eac], 
                            headers=sql_param_proceso.HEADERS_PARAM_PROCESO)
         param_proceso = dicts[0]
-        
+
+        # generalizar la creacion del dict si es posible!
+
         # modificaciones:
-        if args.ano_proceso:
-            param_proceso['ano_proceso'] = args.ano_proceso
-            param_proceso['ano_depreciacion'] = args.ano_proceso
-            param_proceso['moneda_simulacion'] = args.ano_proceso * 10 + 1
+        if ano_proceso:
+            param_proceso['ano_proceso'] = ano_proceso
+            param_proceso['ano_depreciacion'] = ano_proceso
+            param_proceso['moneda_simulacion'] = ano_proceso * 10 + 1
 
-        if args.ano_depreciacion:
-            param_proceso['ano_depreciacion'] = args.ano_depreciacion
+        if ano_depreciacion:
+            param_proceso['ano_depreciacion'] = ano_depreciacion
 
-        if args.calcula_factor_frente_fondo is not None:
-            param_proceso['calcula_factor_frente_fondo'] = args.calcula_factor_frente_fondo
+        if calcula_factor_frente_fondo is not None:
+            param_proceso['calcula_factor_frente_fondo'] = calcula_factor_frente_fondo
 
-        if args.eac is not None:
-            param_proceso['eac'] = args.eac
+        if eac is not None:
+            param_proceso['eac'] = eac
 
-        if args.es_simulacion0 is not None:
-            param_proceso['es_simulacion0'] = args.es_simulacion0
+        if es_simulacion0 is not None:
+            param_proceso['es_simulacion0'] = es_simulacion0
 
-        if args.factor_construccion:
-            param_proceso['factor_construccion'] = args.factor_construccion
+        if factor_construccion:
+            param_proceso['factor_construccion'] = factor_construccion
                     
-        if args.factor_terreno:
-            param_proceso['factor_terreno'] = args.factor_terreno
+        if factor_terreno:
+            param_proceso['factor_terreno'] = factor_terreno
 
-        if args.moneda_simulacion:
-            param_proceso['moneda_simulacion'] = args.moneda_simulacion
+        if moneda_simulacion:
+            param_proceso['moneda_simulacion'] = moneda_simulacion
 
-        if args.monto_exencion:
-            param_proceso['monto_exencion'] = args.monto_exencion
+        if monto_exencion:
+            param_proceso['monto_exencion'] = monto_exencion
 
-        if args.usa_condicion_especial_construccion is not None:
-            param_proceso['usa_condicion_especial_construccion'] = args.usa_condicion_especial_construccion
+        if usa_condicion_especial_construccion is not None:
+            param_proceso['usa_condicion_especial_construccion'] = usa_condicion_especial_construccion
 
-        if args.usa_datos_catastro is not None:
-            param_proceso['usa_datos_catastro'] = args.usa_datos_catastro
+        if usa_datos_catastro is not None:
+            param_proceso['usa_datos_catastro'] = usa_datos_catastro
 
-        if args.usa_factor_altura is not None:
-            param_proceso['usa_factor_altura'] = args.usa_factor_altura
+        if usa_factor_altura is not None:
+            param_proceso['usa_factor_altura'] = usa_factor_altura
 
-        if args.usa_factor_comercial is not None:
-            param_proceso['usa_factor_comercial'] = args.usa_factor_comercial
+        if usa_factor_comercial is not None:
+            param_proceso['usa_factor_comercial'] = usa_factor_comercial
 
-        if args.usa_factor_guia_terreno is not None:
-            param_proceso['usa_factor_guia_terreno'] = args.usa_factor_guia_terreno
+        if usa_factor_guia_terreno is not None:
+            param_proceso['usa_factor_guia_terreno'] = usa_factor_guia_terreno
 
-        if args.usa_valores_indicados is not None:
-            param_proceso['usa_valores_indicados'] = args.usa_valores_indicados
+        if usa_valores_indicados is not None:
+            param_proceso['usa_valores_indicados'] = usa_valores_indicados
 
         print()
         print('param_proceso a utilizar:')
         print_param_proceso(param_proceso)
         print()
 
-        if args.simulacion is not None:
-            print(f'simulación {args.simulacion}:')
+        if simulacion is not None:
+            print(f'simulación {simulacion}:')
             exec_print_sql(cursor, 
                            sql_procesos.SQL_SELECT_SIMULACION, 
-                           args=[args.eac, args.simulacion], 
+                           args=[eac, simulacion], 
                            headers=sql_procesos.HEADERS_PROCESOS)
         return
 
-    # args.exec es True
+    # exec es True
     # se crea un proceso, eventualmente tambien un param proceso,
     # se muestran, se pide confirmacion antes de ejecutar
 
     # determinamos param proceso a usar como base
-    if args.id_param_proceso:
+    if id_param_proceso:
         _, dicts = exec_sql(cursor, 
                             sql_param_proceso.SQL_SELECT_PARAM_PROCESO, 
-                            [args.id_param_proceso])
-    elif args.simulacion:
+                            [id_param_proceso])
+    elif simulacion:
         _, dicts = exec_sql(cursor, 
                             sql_param_proceso.SQL_SELECT_PARAM_PROCESO_SIMULACION, 
-                            [args.eac, args.simulacion])
+                            [eac, simulacion])
     else:
         _, dicts = exec_sql(cursor, 
                             sql_param_proceso.SQL_SELECT_ULTIMO_PARAM_PROCESO_USADO, 
-                            [args.eac])
+                            [eac])
     param_proceso = dicts[0]
     id_param_proceso_base = param_proceso['id']
 
     if io:
-        if args.id_param_proceso:
+        if id_param_proceso:
             print(f'param proceso base: {id_param_proceso_base}')
-        elif args.simulacion:
-            print(f'param proceso base: {id_param_proceso_base} (correspondiente a simulación {args.simulacion})')
+        elif simulacion:
+            print(f'param proceso base: {id_param_proceso_base} (correspondiente a simulación {simulacion})')
         else:
             print(f'param proceso base: {id_param_proceso_base} (último utilizado)')
 
@@ -239,7 +263,7 @@ def _procesa_simulacion(*,
         if io:
             print(f'se ha creado un nuevo param_proceso con id={id_nuevo_param_proceso}')
 
-    simulacion_base = args.simulacion
+    simulacion_base = simulacion
     msj = 'se creará un nuevo proceso'
     if simulacion_base is None:
         id_proceso_creado = sql_procesos.crea_proceso(cursor, id_param_proceso)
@@ -250,7 +274,7 @@ def _procesa_simulacion(*,
     else:
         _, dicts = exec_sql(cursor, 
                             sql_procesos.SQL_SELECT_SIMULACION, 
-                            args=[args.eac, simulacion_base])
+                            args=[eac, simulacion_base])
         proceso = dicts[0]
         id_proceso_creado = sql_procesos.copia_proceso(cursor, proceso['id'], id_param_proceso)
         msj += f' a partir de la simulación {simulacion_base}'
@@ -281,9 +305,9 @@ def _procesa_simulacion(*,
 
     connection.commit()
     if io:
-        print(f'simulando rol={args.rol}'
-              f', comuna={args.cod_comuna}'
-              f', conjunto_predios={args.id_conjunto_predios}...')
+        print(f'simulando rol={rol}'
+              f', comuna={cod_comuna}'
+              f', conjunto_predios={id_conjunto_predios}...')
     sql_procesos.simula(cursor, id_proceso_creado)
     connection.commit()
 
@@ -293,14 +317,14 @@ def procesa_simulacion(*args, **kwargs):
             with connection.cursor() as cursor:
                 kwargs['connection'] = connection
                 kwargs['cursor'] = cursor
-                _procesa_simulacion(*args, **kwargs)
+                _procesa_simulacion(*args, **kwargs, args=kwargs)
                 return
 
     if 'cursor' not in kwargs:
         with connection.cursor() as cursor:
             kwargs['cursor'] = cursor
-            _procesa_simulacion(*args, **kwargs)
+            _procesa_simulacion(*args, **kwargs, args=kwargs)
             return
 
     # connection y cursor vienen en los parametros
-    _procesa_simulacion(*args, **kwargs)
+    _procesa_simulacion(*args, **kwargs, args=kwargs)

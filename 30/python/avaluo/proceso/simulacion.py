@@ -182,6 +182,9 @@ if __name__ == '__main__':
     parser.set_defaults(usa_valores_indicados=None)
 
     parser.set_defaults(exec=False)
-    args = parser.parse_args()
+    args = vars(parser.parse_args())
+    # por ahora asi, pero debe pasar a ser un parametro mas!
+    if not 'io' in args:
+        args['io'] = True
 
-    procesa_simulacion(io=True, args=args)
+    procesa_simulacion(**args)
