@@ -1,3 +1,4 @@
+import functools
 from tabulate import tabulate
 
 from . import sql_param_proceso
@@ -89,34 +90,56 @@ def set_param(dict_destino, dict_origen, columnas):
         if c in dict_origen:
             dict_destino[c] = dict_origen[c]
 
-def _procesa_simulacion(*,
-                        connection=None,
-                        cursor=None,
-                        io=False,
-                        to_print=None,
-                        exec=True,
-                        eac=_EAC,
-                        id_param_proceso=None,
-                        simulacion=None,
-                        ano_proceso=None,
-                        ano_depreciacion=None,
-                        es_simulacion0=None,
-                        usa_datos_catastro=None,
-                        factor_construccion=None,
-                        factor_terreno=None,
-                        moneda_simulacion=None,
-                        monto_exencion=None,
-                        calcula_factor_frente_fondo=None,
-                        usa_condicion_especial_construccion=None,
-                        usa_factor_altura=None,
-                        usa_factor_comercial=None,
-                        usa_factor_guia_terreno=None,
-                        usa_valores_indicados=None,
-                        rol=None,
-                        cod_comuna=None,
-                        id_conjunto_predios=None,
-                        args=None,
-                        ):
+# wrapper que completa la conexion,
+# ademas agrega un parametro 'args' con el diccionario de parametros, para facilitar el procesamiento
+def set_connection(func):
+    @functools.wraps(func)
+    def inner(*args, **kwargs):
+        if 'connection' not in kwargs:
+            with bd_connection.get_connection() as connection:
+                with connection.cursor() as cursor:
+                    kwargs['connection'] = connection
+                    kwargs['cursor'] = cursor
+                    return func(*args, **kwargs, args=kwargs)
+
+        if 'cursor' not in kwargs:
+            with connection.cursor() as cursor:
+                kwargs['cursor'] = cursor
+                return func(*args, **kwargs, args=kwargs)
+
+        return func(*args, **kwargs, args=kwargs)
+    return inner
+
+@set_connection
+def procesa_simulacion(*,
+                       connection=None,
+                       cursor=None,
+                       io=False,
+                       to_print=None,
+                       exec=True,
+                       solo_crea_proceso=False,
+                       eac=_EAC,
+                       id_param_proceso=None,
+                       simulacion=None,
+                       ano_proceso=None,
+                       ano_depreciacion=None,
+                       es_simulacion0=None,
+                       usa_datos_catastro=None,
+                       factor_construccion=None,
+                       factor_terreno=None,
+                       moneda_simulacion=None,
+                       monto_exencion=None,
+                       calcula_factor_frente_fondo=None,
+                       usa_condicion_especial_construccion=None,
+                       usa_factor_altura=None,
+                       usa_factor_comercial=None,
+                       usa_factor_guia_terreno=None,
+                       usa_valores_indicados=None,
+                       rol=None,
+                       cod_comuna=None,
+                       id_conjunto_predios=None,
+                       args=None,
+                       ):
     if to_print:
         if to_print == 'param':
             exec_print_sql(cursor, 
@@ -261,12 +284,15 @@ def _procesa_simulacion(*,
         continuar = input('¿desea continuar (s/n)?').strip().lower()
         if continuar != 's':
             connection.rollback()
-            return
+            return id_proceso_creado
 
     sql_procesos.update_proceso(cursor, id_proceso_creado, cambios)
 
     if io:
         print(f'se ha creado un nuevo proceso con id={id_proceso_creado}')
+
+    if solo_crea_proceso:
+        return id_proceso_creado
 
     connection.commit()
     if io:
@@ -275,21 +301,4 @@ def _procesa_simulacion(*,
               f', conjunto_predios={id_conjunto_predios}...')
     sql_procesos.simula(cursor, id_proceso_creado)
     connection.commit()
-
-def procesa_simulacion(*args, **kwargs):
-    if 'connection' not in kwargs:
-        with bd_connection.get_connection() as connection:
-            with connection.cursor() as cursor:
-                kwargs['connection'] = connection
-                kwargs['cursor'] = cursor
-                _procesa_simulacion(*args, **kwargs, args=kwargs)
-                return
-
-    if 'cursor' not in kwargs:
-        with connection.cursor() as cursor:
-            kwargs['cursor'] = cursor
-            _procesa_simulacion(*args, **kwargs, args=kwargs)
-            return
-
-    # connection y cursor vienen en los parametros
-    _procesa_simulacion(*args, **kwargs, args=kwargs)
+    return id_proceso_creado

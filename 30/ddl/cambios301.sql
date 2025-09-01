@@ -376,3 +376,7 @@ alter table av30_simulacion.iter_tune_param
     add inicio datetime(3),
     add fin datetime(3),
     add duracion int as (round(timestampdiff(microsecond, inicio, fin) / 1000));
+
+-- 01/09/2025
+alter table av30_simulacion.cp_conjunto_predios
+   add fecha_creacion datetime default current_timestamp;
