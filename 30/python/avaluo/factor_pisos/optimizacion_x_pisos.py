@@ -71,6 +71,7 @@ def optimiza_pisos(connection,
                 id_conjunto_predios,
                 num_pisos, 
                 id_optimizacion, 
+                id_optimizacion_num_pisos,
                 clase, 
                 [f1, f2, f3, f4, f5])
         return num_predios_avaluo_ok

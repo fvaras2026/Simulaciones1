@@ -4,26 +4,13 @@ from bd import bd_connection
 from . import dao_optimizacion
 from proceso import procesa_simulacion
 
-_SQL_GET_NUM_ITERACION = '''
-select coalesce(max(iteracion), 0) + 1
-  from av30_simulacion.iter_tune_param
- where id_iter_tune = %s
-'''
-
-_SQL_INSERT_ITERACION = '''
-insert into av30_simulacion.iter_tune_param (
-       id_proceso,
-       id_iter_tune,
-       iteracion,
-       factor1,
-       factor2,
-       factor3,
-       factor4,
-       factor5
-) values (%s, %s, %s, %s, %s, %s, %s, %s)
-'''
-
-def simula_factor_pisos(eac, id_conjunto_predios, num_pisos, id_optimizacion, clase, factores):
+def simula_factor_pisos(eac, 
+                        id_conjunto_predios, 
+                        num_pisos, 
+                        id_optimizacion, 
+                        id_optimizacion_num_pisos, 
+                        clase, 
+                        factores):
     inicio = time.time()
 
     with bd_connection.get_connection() as connection:
@@ -48,21 +35,24 @@ def simula_factor_pisos(eac, id_conjunto_predios, num_pisos, id_optimizacion, cl
                 connection=connection,
                 cursor=cursor,
                 id_param_proceso=23, # por ahora...
+                id_conjunto_predios=id_conjunto_predios,
                 solo_crea_proceso=True,
+                # descripcion_proceso=f'{id_optimizacion}/{num_pisos}, f={factores}'
+                # por ahora id, hay que redondear los factores
+                descripcion_proceso=f'optimizacion {id_optimizacion}/{num_pisos}, f={id_factores_pisos}'
             )
             print(f'proceso {id_proceso} creado')
 
             # por ahora...
             num_predios_avaluo_ok = 0
 
+            dao_optimizacion.insert_optimizacion_param(
+                            cursor, 
+                            id_proceso, 
+                            id_optimizacion_num_pisos, 
+                            factores)
+
             '''
-            # obtenemos num siguiente iteracion
-            cursor.execute(_SQL_GET_NUM_ITERACION, (id_optimizacion, ))
-            iteracion = cursor.fetchone()[0]
-
-            # creamos siguiente iteracion
-            cursor.execute(_SQL_INSERT_ITERACION, (id_proceso, id_optimizacion, iteracion, *factores))
-
             # procesamos
             cursor.callproc('avaluo30.sim_procesa_conjunto_predios', (id_proceso, id_conjunto_predios))
             print(f'proceso {id_proceso} ejecutado')

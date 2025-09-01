@@ -138,6 +138,7 @@ def procesa_simulacion(*,
                        rol=None,
                        cod_comuna=None,
                        id_conjunto_predios=None,
+                       descripcion_proceso=None,
                        args=None,
                        ):
     if to_print:
@@ -266,6 +267,9 @@ def procesa_simulacion(*,
         proceso = dicts[0]
         id_proceso_creado = sql_procesos.copia_proceso(cursor, proceso['id'], id_param_proceso)
         msj += f' a partir de la simulación {simulacion_base}'
+
+    if descripcion_proceso:
+        sql_procesos.set_descripcion_proceso(cursor, id_proceso_creado, descripcion_proceso)
 
     cambios = obtiene_cambios(args, None, ['cod_comuna',
                                            'id_conjunto_predios',

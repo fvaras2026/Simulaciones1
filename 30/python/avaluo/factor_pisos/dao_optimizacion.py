@@ -164,3 +164,47 @@ def insert_factores_pisos(cursor, eac, num_pisos, clase, factores):
                            })
 
     return id_factores_pisos
+
+_SQL_GET_NUM_ITERACION = '''
+select coalesce(max(iteracion), 0) + 1
+  from av30_factor_pisos.optimizacion_param
+ where id_optimizacion_num_pisos = %s
+'''
+
+_SQL_INSERT_OPTIMIZACION_PARAM = '''
+insert into av30_factor_pisos.optimizacion_param (
+       id_proceso,
+       id_optimizacion_num_pisos,
+       iteracion,
+       factor1,
+       factor2,
+       factor3,
+       factor4,
+       factor5
+) values (
+       %(id_proceso)s,
+       %(id_optimizacion_num_pisos)s,
+       %(iteracion)s,
+       %(factor1)s,
+       %(factor2)s,
+       %(factor3)s,
+       %(factor4)s,
+       %(factor5)s
+)
+'''
+
+def insert_optimizacion_param(cursor, id_proceso, id_optimizacion_num_pisos, factores):
+    cursor.execute(_SQL_GET_NUM_ITERACION, (id_optimizacion_num_pisos, ))
+    iteracion = cursor.fetchone()[0]
+
+    cursor.execute(_SQL_INSERT_OPTIMIZACION_PARAM, 
+                   {
+                       'id_proceso': id_proceso, 
+                       'id_optimizacion_num_pisos': id_optimizacion_num_pisos, 
+                       'iteracion': iteracion,
+                       'factor1': factores[0],
+                       'factor2': factores[1],
+                       'factor3': factores[2],
+                       'factor4': factores[3],
+                       'factor5': factores[4],
+                   })

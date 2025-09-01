@@ -122,5 +122,18 @@ def update_proceso(cursor, id_proceso, cambios):
     args.append(id_proceso)
     cursor.execute(sql, args)
 
+_SQL_UPDATE_DESCRIPCION_PROCESO = '''
+update av30_proceso.proceso
+   set descripcion = %(descripcion)s 
+ where id = %(id)s 
+'''
+
+def set_descripcion_proceso(cursor, id_proceso, descripcion):
+    cursor.execute(_SQL_UPDATE_DESCRIPCION_PROCESO, 
+                   {
+                       'id': id_proceso,
+                       'descripcion': descripcion
+                   })
+
 def simula(cursor, id_proceso):
     cursor.callproc('avaluo30.simula', [id_proceso])
