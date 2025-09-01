@@ -381,6 +381,10 @@ alter table av30_simulacion.iter_tune_param
 alter table av30_simulacion.cp_conjunto_predios
    add fecha_creacion datetime default current_timestamp;
 
+alter table av30_catastro.predio add piso_maximo_bak decimal(3,0);
+
+update av30_catastro.predio set piso_maximo_bak = piso_maximo;
+
 -- corregimos piso maximo en BC's (5.066 BC con diferencias)
 update av30_catastro.predio p
   join av30_catastro.pisos_bien_comun pb on pb.rol = p.rol
