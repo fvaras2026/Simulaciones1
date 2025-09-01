@@ -6,6 +6,23 @@ from bd import bd_connection
 
 _EAC = '19'
 
+_COLUMNAS_PARAM_PROCESO = ['ano_depreciacion',
+                           'ano_proceso',
+                           'calcula_factor_frente_fondo',
+                           'eac',
+                           'es_simulacion0',
+                           'factor_construccion',
+                           'factor_terreno',
+                           'moneda_simulacion',
+                           'monto_exencion',
+                           'usa_condicion_especial_construccion',
+                           'usa_datos_catastro',
+                           'usa_factor_altura',
+                           'usa_factor_comercial',
+                           'usa_factor_guia_terreno',
+                           'usa_valores_indicados',
+                          ]
+
 def exec_sql(cursor, sql, args):
     cursor.execute(sql, args)
     column_names = [desc[0] for desc in cursor.description]
@@ -137,26 +154,8 @@ def _procesa_simulacion(*,
                            headers=sql_param_proceso.HEADERS_PARAM_PROCESO)
         param_proceso = dicts[0]
 
-        # generalizar la creacion del dict si es posible!
-
         # modificaciones:
-        set_param(param_proceso, args, [
-                                        'ano_depreciacion',
-                                        'ano_proceso',
-                                        'calcula_factor_frente_fondo',
-                                        'eac',
-                                        'es_simulacion0',
-                                        'factor_construccion',
-                                        'factor_terreno',
-                                        'moneda_simulacion',
-                                        'monto_exencion',
-                                        'usa_condicion_especial_construccion',
-                                        'usa_datos_catastro',
-                                        'usa_factor_altura',
-                                        'usa_factor_comercial',
-                                        'usa_factor_guia_terreno',
-                                        'usa_valores_indicados',
-                                       ])
+        set_param(param_proceso, args, _COLUMNAS_PARAM_PROCESO)
         if ano_proceso is not None:
             if 'ano_depreciacion' not in param_proceso:
                 param_proceso['ano_depreciacion'] = ano_proceso
@@ -205,22 +204,7 @@ def _procesa_simulacion(*,
             print(f'param proceso base: {id_param_proceso_base} (último utilizado)')
 
     # se obtienen diferencias con param_proceso base
-    cambios = obtiene_cambios(args, param_proceso, ['ano_proceso',
-                                                    'ano_depreciacion',
-                                                    'calcula_factor_frente_fondo',
-                                                    'eac',
-                                                    'es_simulacion0',
-                                                    'factor_construccion',
-                                                    'factor_terreno',
-                                                    'moneda_simulacion',
-                                                    'monto_exencion',
-                                                    'usa_condicion_especial_construccion',
-                                                    'usa_datos_catastro',
-                                                    'usa_factor_altura',
-                                                    'usa_factor_comercial',
-                                                    'usa_factor_guia_terreno',
-                                                    'usa_valores_indicados',
-                                                    ])
+    cambios = obtiene_cambios(args, param_proceso, _COLUMNAS_PARAM_PROCESO)
     if not cambios:
         if io:
             print(f'la simulación usará param_proceso id={id_param_proceso_base}')
