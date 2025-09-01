@@ -147,7 +147,7 @@ def insert_factores_pisos(cursor, eac, num_pisos, clase, factores):
     cursor.execute(_SQL_INSERT_PARAM_COMPUESTO, 
                    {
                        'eac': eac, 
-                       'nombre': 'factor pisos',
+                       'nombre': 'factor_pisos',
                        'descripcion': 'factor_pisos generado de manera random por optuna',
                    })
     id_factores_pisos = cursor.lastrowid
@@ -162,6 +162,8 @@ def insert_factores_pisos(cursor, eac, num_pisos, clase, factores):
                               'num_pisos': num_pisos,
                               'factor': factor,
                            })
+
+    cursor.callproc('avaluo30.activa_param_compuesto', (id_factores_pisos, ))
 
     return id_factores_pisos
 

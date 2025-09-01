@@ -1,6 +1,7 @@
 import time
 
 from bd import bd_connection
+from . import dao_iteracion
 from . import dao_optimizacion
 from proceso import procesa_simulacion
 
@@ -52,16 +53,20 @@ def simula_factor_pisos(eac,
                             id_optimizacion_num_pisos, 
                             factores)
 
-            '''
             # procesamos
-            cursor.callproc('avaluo30.sim_procesa_conjunto_predios', (id_proceso, id_conjunto_predios))
+            cursor.callproc('avaluo30.simula', (id_proceso, ))
+            connection.commit()
             print(f'proceso {id_proceso} ejecutado')
 
+            '''
             # finalizamos procesamiento, eliminamos info proceso
             results = cursor.callproc('avaluo30.finaliza_iteracion', [id_proceso, 0])
             num_predios_avaluo_ok = results[1]
             print(f'proceso {id_proceso} finalizado, # predios con avalúo en rango = {num_predios_avaluo_cercano}')
             '''
+
+            num_predios_ok = dao_iteracion.finaliza_iteracion(cursor, id_proceso)
+            print(f'proceso {id_proceso} finalizado, # predios con avalúo en rango = {num_predios_ok}')
 
             connection.commit()
 
