@@ -271,7 +271,7 @@ values (
 )
 '''
 
-_SQL_INSERT_PARAM_PROCESO = '''
+_SQL_INSERT_PARAM_PROCESO_ALT1 = '''
 insert into av30_proceso.param_proceso(
        nombre,
        eac,
@@ -289,8 +289,6 @@ insert into av30_proceso.param_proceso(
        calcula_factor_frente_fondo,
        cuota_vigente_minima,
        moneda_cuota_vigente_minima,
-       cuota_vigente_minima,
-       moneda_cuota_vigente_minima
        usa_datos_catastro,
        usa_condicion_especial_construccion,
        usa_factor_comercial,
@@ -312,7 +310,7 @@ select %(nombre)s,
        %(cuota_base_minima)s,
        %(moneda_cuota_base_minima)s,
        pp.cuota_vigente_minima,
-       pp.moneda_cuota_vigente_minima
+       pp.moneda_cuota_vigente_minima,
        pp.usa_datos_catastro,
        pp.usa_condicion_especial_construccion,
        pp.usa_factor_comercial,
@@ -323,10 +321,62 @@ select %(nombre)s,
   from av30_proceso.proceso s 
   join av30_proceso.param_proceso pp 
         on pp.id = s.id_param_proceso
- where s.eac = %s
+ where s.eac = '19' -- por ahora en duro
    and s.simulacion < 1000
  order by s.simulacion desc 
  limit 1
+'''
+
+_SQL_INSERT_PARAM_PROCESO = '''
+insert into av30_proceso.param_proceso(
+       nombre,
+       eac,
+       es_simulacion0,
+       factor_terreno,
+       factor_construccion,
+       ano_proceso,
+       ano_depreciacion,
+       moneda_simulacion,
+       exencion_plenos_derechos,
+       moneda_exencion_plenos_derechos,
+       cuota_base_minima,
+       moneda_cuota_base_minima,
+       cuota_vigente_minima,
+       moneda_cuota_vigente_minima,
+       usa_datos_catastro,
+       usa_condicion_especial_construccion,
+       usa_factor_altura,
+       usa_factor_comercial,
+       usa_factor_guia_terreno,
+       usa_valores_indicados,
+       calcula_factor_frente_fondo
+       -- calcula_monto_exencion
+)
+select %(nombre)s,
+       %(eac)s,
+       0, -- es_simulacion0
+       %(factor_terreno)s,
+       %(factor_construccion)s,
+       %(ano_proceso)s,
+       pp.ano_depreciacion,
+       %(moneda_simulacion)s,
+       %(exencion_plenos_derechos)s,
+       %(moneda_exencion_plenos_derechos)s,
+       %(cuota_base_minima)s,
+       %(moneda_cuota_base_minima)s,
+       pp.cuota_vigente_minima,
+       pp.moneda_cuota_vigente_minima,
+       pp.usa_datos_catastro,
+       pp.usa_condicion_especial_construccion,
+       pp.usa_factor_altura,
+       pp.usa_factor_comercial,
+       pp.usa_factor_guia_terreno,
+       pp.usa_valores_indicados,
+       pp.calcula_factor_frente_fondo
+       -- pp.calcula_monto_exencion
+  from av30_proceso.param_proceso pp 
+ where pp.eac = '19' -- por ahora en duro
+   and pp.nombre = 'default'
 '''
 
 def insert_param_proceso(cursor, **param):

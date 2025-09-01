@@ -380,3 +380,36 @@ alter table av30_simulacion.iter_tune_param
 -- 01/09/2025
 alter table av30_simulacion.cp_conjunto_predios
    add fecha_creacion datetime default current_timestamp;
+
+-- corregimos piso maximo en BC's (5.066 BC con diferencias)
+update av30_catastro.predio p
+  join av30_catastro.pisos_bien_comun pb on pb.rol = p.rol
+   set p.piso_maximo = pb.num_pisos
+ where p.id_catastro = 12
+   and coalesce(pb.num_pisos, 1) <> coalesce(p.piso_maximo, 1);
+
+create table av30_catastro.pisos_copropiedad as
+select p.rol,
+       max(b.piso_maximo) piso_maximo
+  from av30_catastro.catastro c
+  join av30_catastro.predio p
+        on p.id_catastro = c.id
+       and p.tiene_bien_comun = 1
+  join av30_catastro.bien_comun bc
+        on bc.id_catastro = c.id
+       and bc.rol_predio = p.rol 
+  join av30_catastro.predio b
+        on b.id_catastro = c.id
+       and b.rol = bc.rol_bien_comun 
+ where c.id = 12
+ group by 1;
+
+alter table av30_catastro.pisos_copropiedad add primary key (rol);
+
+-- 402.976 diferencias
+update av30_catastro.predio p
+  join av30_catastro.pisos_copropiedad pb on pb.rol = p.rol
+   set p.piso_maximo = pb.piso_maximo
+ where p.id_catastro = 12
+   and coalesce(pb.piso_maximo, 1) <> coalesce(p.piso_maximo, 1);
+
