@@ -413,3 +413,48 @@ update av30_catastro.predio p
  where p.id_catastro = 12
    and coalesce(pb.piso_maximo, 1) <> coalesce(p.piso_maximo, 1);
 
+create table av30_factor_pisos.ah_descartada as
+select *
+  from avaluo30.ah_descartada;
+
+select cod_comuna,
+       cod_ah,
+       descripcion
+  from av30_factor_pisos.ah_descartada ah
+ order by 1, 2
+  into outfile '/Users/Shared/ah_descartadas.csv' 
+fields terminated by ';' 
+ lines terminated by '\n';
+
+create table av30_factor_pisos.predio_descartado as
+select p.rol,
+       p.tipo
+  from av30_catastro.predio p
+ where p.id_catastro = 12
+   and exists (select 1
+                 from av30_factor_pisos.ah_descartada a
+                 join av30_catastro.linea l 
+                       on l.id_catastro = 12
+                      and l.rol = p.rol
+                      and l.tipo_terreno = 1
+                where a.cod_comuna = p.cod_comuna
+                  and a.cod_ah = l.cod_ah);
+
+select p.rol,
+       p.cod_comuna,
+       p.manzana,
+       p.num_predio,
+       case p.tipo
+           when 'BC' then 'bien comun'
+           when 'RI' then 'individual'
+           when 'RP' then 'padre'
+           when 'PA' then 'hijo'
+       end as tipo
+  from av30_factor_pisos.predio_descartado d
+  join av30_catastro.predio p
+        on p.id_catastro = 12
+       and p.rol = d.rol
+ order by 1
+  into outfile '/Users/Shared/predios_descartados.csv' 
+fields terminated by ';' 
+ lines terminated by '\n';
