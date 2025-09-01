@@ -347,3 +347,32 @@ select p.cod_comuna,
   into outfile '/Users/Shared/muestras_bc.csv' 
 fields terminated by ';' 
  lines terminated by '\n';
+
+-- 29/08/2025:
+
+insert into av30_simulacion.cp_conjunto_predios(id_catastro, descripcion) values(12, 'optimizacion factor pisos, muestras filtradas');
+
+load data infile 'E:/mysql-8.0.43-winx64/load/muestras_filtradas.csv' 
+into table av30_simulacion.cp_predio
+character set utf8
+fields terminated by ';'
+lines terminated by '\n' 
+(
+    rol
+)
+set id_conjunto_predios = 5;
+
+alter table av30_simulacion.proceso_opt_factor_pisos
+    add inicio datetime(3),
+    add fin datetime(3),
+    add duracion int as (round(timestampdiff(microsecond, inicio, fin) / 1000));
+
+alter table av30_simulacion.iter_tune
+    add inicio datetime(3),
+    add fin datetime(3),
+    add duracion int as (round(timestampdiff(microsecond, inicio, fin) / 1000));
+
+alter table av30_simulacion.iter_tune_param
+    add inicio datetime(3),
+    add fin datetime(3),
+    add duracion int as (round(timestampdiff(microsecond, inicio, fin) / 1000));

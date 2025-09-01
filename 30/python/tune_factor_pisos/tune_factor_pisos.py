@@ -13,6 +13,18 @@ def verifica_existe_clase_calidad(cursor, id_conjunto_predios, clase, calidad):
     cursor.execute('select avaluo30.verifica_existe_clase_calidad(%s, %s, %s, %s)', args)
     return cursor.fetchone()[0]
 
+_SQL_UPDATE_INICIO_PISOS = '''
+ update av30_simulacion.iter_tune
+    set inicio = current_time(3)
+  where id = %s
+'''
+
+_SQL_UPDATE_FIN_PISOS = '''
+ update av30_simulacion.iter_tune
+    set fin = current_time(3)
+  where id = %s
+'''
+
 def optimiza_pisos(cursor, id_proceso_optimizacion, id_conjunto_predios_base, num_pisos, clase, iteraciones):
     print(f'optimizando # pisos {num_pisos}, conjunto de predios base: {id_conjunto_predios_base}')
 
@@ -33,6 +45,7 @@ def optimiza_pisos(cursor, id_proceso_optimizacion, id_conjunto_predios_base, nu
     id_optimizacion = results[4]
     print(f'registro de optimizacion creado: {id_optimizacion}')
 
+    cursor.execute(_SQL_UPDATE_INICIO_PISOS, (id_optimizacion, ))
     connection.commit()
 
     do_factores = [verifica_existe_clase_calidad(cursor, 
@@ -69,6 +82,9 @@ def optimiza_pisos(cursor, id_proceso_optimizacion, id_conjunto_predios_base, nu
     study.optimize(objective, n_trials=iteraciones)
     # study.best_params  # E.g. {'x': 2.002108042}
 
+    cursor.execute(_SQL_UPDATE_FIN_PISOS, (id_optimizacion, ))
+    connection.commit()
+
     fin = time.time()
     print(f'Tiempo optimización: {fin - inicio:.4f} segundos')
 
@@ -103,6 +119,18 @@ select distinct p.piso_maximo
  order by 1
 '''
 
+_SQL_UPDATE_INICIO = '''
+ update av30_simulacion.proceso_opt_factor_pisos
+    set inicio = current_time(3)
+  where id = %s
+'''
+
+_SQL_UPDATE_FIN = '''
+ update av30_simulacion.proceso_opt_factor_pisos
+    set fin = current_time(3)
+  where id = %s
+'''
+
 if __name__ == '__main__':
     if len(sys.argv) < 2:
         print('uso: sys.argv[0] <id_conjunto_predios_base>')
@@ -122,6 +150,9 @@ if __name__ == '__main__':
             id_proceso_optimizacion = results[2]
             print(f'proceso de optimizacion {id_proceso_optimizacion} creado')
 
+            cursor.execute(_SQL_UPDATE_INICIO, (id_proceso_optimizacion, ))
+            connection.commit()
+
             cursor.execute(_SQL_NUM_PISOS, (id_conjunto_predios_base, ))
             
             for row in cursor.fetchall():
@@ -131,3 +162,6 @@ if __name__ == '__main__':
                                row[0], 
                                _CLASE_CONSTRUCCION,
                                100)  # iteraciones
+
+            cursor.execute(_SQL_UPDATE_FIN, (id_proceso_optimizacion, ))
+            connection.commit()
