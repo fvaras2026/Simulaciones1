@@ -1,5 +1,8 @@
 -- drop tables
 /*
+drop table if exists av30_factor_pisos.optimizacion_param_predio cascade;
+drop table if exists av30_factor_pisos.optimizacion_param cascade;
+drop table if exists av30_factor_pisos.optimizacion_num_pisos cascade;
 drop table if exists av30_factor_pisos.optimizacion cascade;
 */
 
@@ -12,7 +15,7 @@ create table av30_factor_pisos.optimizacion (
     id_conjunto_predios mediumint not null,
     num_iteraciones int not null,
     descripcion varchar(100),
-    inicio datetime(3) default current_time(3),
+    inicio datetime(3) default current_timestamp(3),
     fin datetime(3),
     duracion int as (round(timestampdiff(microsecond, inicio, fin) / 1000)),
     foreign key fk_opti_copr(id_conjunto_predios) 
@@ -26,7 +29,7 @@ create table av30_factor_pisos.optimizacion_num_pisos (
     id_optimizacion int not null,
     id_conjunto_predios mediumint not null,
     num_pisos int not null,
-    inicio datetime(3) default current_time(3),
+    inicio datetime(3) default current_timestamp(3),
     fin datetime(3),
     duracion int as (round(timestampdiff(microsecond, inicio, fin) / 1000)),
     foreign key fk_opnp_opti(id_optimizacion) 
@@ -51,7 +54,7 @@ create table av30_factor_pisos.optimizacion_param (
     factor5 decimal(5,2) not null,
     num_predios_avaluo_ok int,
     es_optimo decimal(1),
-    inicio datetime(3) default current_time(3),
+    inicio datetime(3) default current_timestamp(3),
     fin datetime(3),
     duracion int as (round(timestampdiff(microsecond, inicio, fin) / 1000)),
     foreign key fk_oppa_opnp(id_optimizacion_num_pisos) 
