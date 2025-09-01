@@ -440,6 +440,51 @@ select p.rol,
                 where a.cod_comuna = p.cod_comuna
                   and a.cod_ah = l.cod_ah);
 
+alter table av30_factor_pisos.predio_descartado 
+  add primary key (rol);
+
+-- se agregan 227.993 copropiedades
+insert into av30_factor_pisos.predio_descartado(
+       rol,
+       tipo
+)
+select distinct
+       p.rol,
+       p.tipo
+  from av30_factor_pisos.predio_descartado d
+  join av30_catastro.bien_comun bc
+        on bc.id_catastro = 12
+       and bc.rol_bien_comun = d.rol
+  join av30_catastro.predio p 
+        on p.id_catastro = 12
+       and p.rol = bc.rol_predio
+       and p.tiene_bien_comun = 1
+  left join av30_factor_pisos.predio_descartado pd
+        on pd.rol = p.rol
+ where d.tipo = 'BC'
+   and pd.rol is null;
+
+-- se agregan 22 padres
+insert into av30_factor_pisos.predio_descartado(
+       rol,
+       tipo
+)
+select distinct
+       p.rol,
+       p.tipo
+  from av30_factor_pisos.predio_descartado d
+  join av30_catastro.predio h
+        on h.id_catastro = 12
+       and h.rol = d.rol
+  join av30_catastro.predio p 
+        on p.id_catastro = 12
+       and p.rol = h.rol_padre
+       and p.tipo = 'RP'
+  left join av30_factor_pisos.predio_descartado pd
+        on pd.rol = p.rol
+ where d.tipo = 'PA'
+   and pd.rol is null;
+
 select p.rol,
        p.cod_comuna,
        p.manzana,
@@ -458,3 +503,17 @@ select p.rol,
   into outfile '/Users/Shared/predios_descartados.csv' 
 fields terminated by ';' 
  lines terminated by '\n';
+
+update av30_catastro.predio p
+   set p.piso_maximo = (select max(l.numero_piso)
+                          from av30_catastro.linea l
+                         where l.id_catastro = 12
+                           and l.rol = p.rol
+                           and l.tipo_construccion = 1)
+ where p.id_catastro = 12
+   and p.tiene_bien_comun = 1
+   and exists (select 1
+                 from av30_catastro.linea l
+                where l.id_catastro = 12
+                  and l.rol = p.rol
+                  and l.tipo_terreno = 1);
