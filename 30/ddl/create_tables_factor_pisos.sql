@@ -74,3 +74,8 @@ create table av30_factor_pisos.optimizacion_param_predio (
         on delete cascade,
     primary key (id_proceso, rol)
 );
+
+create table av30_factor_pisos.predio_descartado (
+    rol varchar(15) not null,
+    primary key (rol)
+);

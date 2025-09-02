@@ -521,3 +521,68 @@ update av30_catastro.predio p
                 where l.id_catastro = 12
                   and l.rol = p.rol
                   and l.tipo_terreno = 1);
+
+-- 02/09/2025
+
+select rol,
+       cod_comuna,
+       manzana,
+       num_predio,
+       coalesce(piso_maximo, ''),
+       coalesce(piso_maximo_bak, '')
+  from av30_catastro.predio
+ where id_catastro = 12 
+   and coalesce(piso_maximo, 1) <> coalesce(piso_maximo_bak, 1)
+ order by 1
+ into outfile 'E:/mysql-8.0.43-winx64/load/dif_pisos.csv' 
+fields terminated by ';' 
+ lines terminated by '\n';
+
+load data infile 'E:/mysql-8.0.43-winx64/load/predios_descartados.csv' 
+into table av30_factor_pisos.predio_descartado
+character set latin1
+fields terminated by ';'
+lines terminated by '\n'
+ignore 1 rows (
+    rol,
+    @comuna,
+    @manzana,
+    @predio,
+    @tipo,
+    @tiene_bc
+);
+
+insert into av30_simulacion.cp_conjunto_predios(
+    id_catastro,
+    descripcion
+) values (
+    12,
+    'optimizacion factor pisos, muestras filtradas'
+);
+
+insert into av30_simulacion.cp_predio (
+       id_conjunto_predios,
+       rol
+)
+select 47,
+       p.rol
+  from av30_simulacion.cp_predio p
+  left join av30_factor_pisos.predio_descartado d
+        on d.rol = p.rol
+ where p.id_conjunto_predios = 5
+   and d.rol is null;
+
+load data infile 'E:/mysql-8.0.43-winx64/load/parbcm_cobol.csv' 
+into table av30_stage.bien_comun
+character set latin1
+fields terminated by ';'
+lines terminated by '\n'
+ignore 1 rows
+(eac,
+ cmn_cnp,
+ mnz_cnp,
+ prd_cnp,
+ cmn_bc_cnp,
+ mnz_bc_cnp,
+ prd_bc_cnp,
+ factor_prorrateo);
