@@ -586,3 +586,52 @@ ignore 1 rows
  mnz_bc_cnp,
  prd_bc_cnp,
  factor_prorrateo);
+
+-- validaciones piso_maximo:
+
+-- 2. copropiedades con terreno
+select p.rol,
+       p.piso_maximo,
+       max(l.numero_piso) piso_maximo_calc
+  from av30_catastro.predio p
+  left join av30_catastro.linea l 
+        on l.id_catastro = 12
+       and l.rol = p.rol
+       and l.tipo_construccion = 1
+       and l.numero_piso is not null
+ where p.id_catastro = 12
+   and p.tiene_bien_comun = 1
+   and exists (select 1
+                 from av30_catastro.linea l
+                where l.id_catastro = 12
+                  and l.rol = p.rol
+                  and l.tipo_terreno = 1)
+ group by 1, 2
+having coalesce(max(l.numero_piso), 1) <> coalesce(p.piso_maximo, 1);
+
+-- 3. copropiedades sin terreno
+select p.rol,
+       p.piso_maximo,
+       max(l.numero_piso) piso_maximo_calc
+  from av30_catastro.predio p
+  join av30_catastro.bien_comun bc
+        on bc.id_catastro = 12
+       and bc.rol_predio = p.rol 
+  join av30_catastro.predio b
+        on b.id_catastro = 12
+       and b.rol = bc.rol_bien_comun 
+  left join av30_catastro.linea l 
+        on l.id_catastro = 12
+       and l.rol = b.rol
+       and l.tipo_construccion = 1
+       and l.numero_piso is not null
+ where p.id_catastro = 12
+   and p.tiene_bien_comun = 1
+   and not exists (select 1
+                     from av30_catastro.linea l
+                    where l.id_catastro = 12
+                      and l.rol = p.rol
+                      and l.tipo_terreno = 1)
+ group by 1, 2
+having coalesce(max(l.numero_piso), 1) <> coalesce(p.piso_maximo, 1)
+
