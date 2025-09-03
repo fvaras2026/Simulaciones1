@@ -112,5 +112,4 @@ if __name__ == '__main__':
     id_conjunto_predios_base = sys.argv[1]
 
     procesa_optimizacion(id_conjunto_predios_base=id_conjunto_predios_base,
-                         # num_iteraciones=100)
-                         num_iteraciones=4)
+                         num_iteraciones=100)

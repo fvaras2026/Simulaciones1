@@ -587,7 +587,72 @@ ignore 1 rows
  prd_bc_cnp,
  factor_prorrateo);
 
+-- calculo piso maximo (hay update's mas arriba, pendiente ordenar)
+
+-- copropiedades sin terreno, BC con construccion, se asigna piso_maximo de BC
+update av30_catastro.predio p
+  join av30_catastro.bien_comun bc
+        on bc.id_catastro = 12
+       and bc.rol_predio = p.rol 
+  join av30_catastro.predio b
+        on b.id_catastro = 12
+       and b.rol = bc.rol_bien_comun
+       and b.tipo = 'BC'
+  left join av30_catastro.bien_comun bc0
+        on bc0.id_catastro = 12
+       and bc0.rol_predio = p.rol 
+       and bc0.rol_bien_comun <> bc.rol_bien_comun 
+  left join av30_catastro.predio b0
+        on b0.id_catastro = 12
+       and b0.rol = bc0.rol_bien_comun
+       and b0.tipo = 'BC'
+       and b0.piso_maximo > b.piso_maximo 
+   set p.piso_maximo = b.piso_maximo
+ where p.id_catastro = 12
+   and p.tiene_bien_comun = 1
+   and b.piso_maximo is not null
+   and (p.piso_maximo is null or p.piso_maximo <> b.piso_maximo)
+   and b0.rol is null
+   and not exists (select 1
+                     from av30_catastro.linea l
+                    where l.id_catastro = 12
+                      and l.rol = p.rol
+                      and l.tipo_terreno = 1);
+
+-- predios individuales
+create table av30_catastro.pisos_predios_individuales as
+select p.rol,
+       p.piso_maximo,
+       max(l.numero_piso) piso_maximo_calc
+  from av30_catastro.predio p
+  join av30_catastro.linea l 
+        on l.id_catastro = 12
+       and l.rol = p.rol
+       and l.tipo_construccion = 1
+       and l.numero_piso is not null
+ where p.id_catastro = 12
+   and p.tipo <> 'BC'
+   and coalesce(p.tiene_bien_comun, 0) = 0
+ group by 1, 2
+having max(l.numero_piso) is not null
+   and max(l.numero_piso) <> coalesce(p.piso_maximo, 1);
+
 -- validaciones piso_maximo:
+
+-- 1. bienes comunes
+select p.rol,
+       p.piso_maximo,
+       max(l.numero_piso) piso_maximo_calc
+  from av30_catastro.predio p
+  join av30_catastro.linea l
+        on l.id_catastro = 12
+       and l.rol = p.rol
+       and l.tipo_construccion = 1
+ where p.id_catastro = 12
+   and p.tipo = 'BC'
+ group by 1, 2
+having max(l.numero_piso) is not null
+   and max(l.numero_piso) <> coalesce(p.piso_maximo, 1);
 
 -- 2. copropiedades con terreno
 select p.rol,
@@ -633,5 +698,131 @@ select p.rol,
                       and l.rol = p.rol
                       and l.tipo_terreno = 1)
  group by 1, 2
-having coalesce(max(l.numero_piso), 1) <> coalesce(p.piso_maximo, 1)
+-- ojo, nos basamos en bc.piso_maximo y es consistente,
+-- pero hay BCs con piso_maximo no null que no tienen lineas de construccion,
+-- estamos manteniendo esos datos 
+having max(b.piso_maximo) is not null
+   and max(b.piso_maximo) <> coalesce(p.piso_maximo, 1);
 
+-- 4. predios individuales
+select p.rol,
+       p.piso_maximo,
+       max(l.numero_piso) piso_maximo_calc
+  from av30_catastro.predio p
+  left join av30_catastro.linea l 
+        on l.id_catastro = 12
+       and l.rol = p.rol
+       and l.tipo_construccion = 1
+       and l.numero_piso is not null
+ where p.id_catastro = 12
+   and coalesce(p.tiene_bien_comun, 0) = 0
+ group by 1, 2
+-- ojo, nos basamos en bc.piso_maximo y es consistente,
+-- pero hay BCs con piso_maximo no null que no tienen lineas de construccion,
+-- estamos manteniendo esos datos 
+having max(l.numero_piso) is not null
+   and max(l.numero_piso) <> coalesce(p.piso_maximo, 1);
+
+insert into av30_catastro.bien_comun(
+       id_catastro,
+       rol_predio,
+       rol_bien_comun,
+       factor_prorrateo
+       )
+select distinct
+       p.id_catastro,
+       p.rol,
+       bc.rol_bc,
+       bc.factor_prorrateo
+  from av30_catastro.predio p
+  join av30_stage.bien_comun bc
+        on bc.rol = p.rol
+       and bc.eac = p.eac_base
+ where p.id_catastro = 12;
+
+select codigo,
+       nombre,
+       factor
+  from av30_general.condicion_construccion
+ order by 1
+ into outfile 'E:/mysql-8.0.43-winx64/load/condicion_especial_construccion.csv' 
+fields terminated by ';' 
+ lines terminated by '\n';
+
+alter table av30_param_terreno.valor_terreno 
+    add superficie_minima decimal(12),
+    add superficie_maxima decimal(12);
+
+-- 03/09/2025
+
+load data infile 'E:/mysql-8.0.43-winx64/load/CRUCE_MAH_CART_DISTINTO_ver20250902.csv'
+into table av30_param_terreno.ah_cartografia
+fields terminated by ';' optionally enclosed by '"'
+lines terminated by '\n'
+ignore 1 rows
+(
+    @dr,
+    @conara,
+    @manzana,
+    @predio,
+    rol,
+    @rol1,
+    ah_mantenedor,
+    ah_cartografia
+);
+
+-- agregamos los roles, omitiendo aquellos que estan mas de una vez en ah_cartografia
+insert into av30_param_terreno.datos_terreno_predio(
+       id_param,
+       rol,
+       cod_ah,
+       cod_excepcion,
+       factor_excepcion,
+       factor_guia_terreno
+)
+select distinct
+       31877,
+       d.rol,
+       coalesce(a.ah_cartografia, d.cod_ah),
+       d.cod_excepcion,
+       d.factor_excepcion,
+       d.factor_guia_terreno
+  from av30_param_terreno.datos_terreno_predio d
+  left join av30_param_terreno.ah_cartografia a
+        on a.rol = d.rol
+ where d.id_param = 31876
+   and d.rol not in (select rol
+                       from av30_param_terreno.ah_cartografia
+                      group by rol
+                     having count(*) > 1);
+
+-- completamos con aquellos que estan 2 o mas veces en ah_cartografia, con dato de catastro
+insert into av30_param_terreno.datos_terreno_predio(
+       id_param,
+       rol,
+       cod_ah,
+       cod_excepcion,
+       factor_excepcion,
+       factor_guia_terreno
+)
+select 31877,
+       d.rol,
+       d.cod_ah,
+       d.cod_excepcion,
+       d.factor_excepcion,
+       d.factor_guia_terreno
+  from av30_param_terreno.datos_terreno_predio d
+  left join av30_param_terreno.datos_terreno_predio d0 
+        on d0.id_param = 31877
+       and d0.rol = d.rol
+ where d.id_param = 31876
+   and d0.rol is null;
+
+-- casos que vienen con rol actual
+update av30_param_terreno.datos_terreno_predio d
+  join av30_general.rol_cambio_comuna rcc 
+        on rcc.rol_cnp = d.rol
+  join av30_param_terreno.ah_cartografia a
+        on a.rol = rcc.rol_actual
+   set d.cod_ah = a.ah_cartografia
+ where d.id_param = 31877;

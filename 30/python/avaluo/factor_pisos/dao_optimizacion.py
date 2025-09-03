@@ -7,8 +7,7 @@ select distinct p.piso_maximo
   join av30_catastro.predio p 
         on p.id_catastro = c.id
        and p.rol = cp.rol
-       -- and p.piso_maximo between 3 and 99
-       and p.piso_maximo between 3 and 5
+       and p.piso_maximo between 3 and 99
  where cp.id_conjunto_predios = %(id_conjunto_predios)s
    and (exists (select 1
                   from av30_catastro.linea l
