@@ -51,6 +51,8 @@ procedure reav_ins_predios(
 modifies sql data
 proc_label:
 begin
+    call avaluo30.detiene_proceso_si_req(p_id_proceso);
+
     -- insert predios omitiendo hijos (que se procesan en insert siguiente)
  
     if tarea_cerrada(p_id_proceso, p_cod_comuna, 'reav_ins_predios, insert 1') then

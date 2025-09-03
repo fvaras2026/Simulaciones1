@@ -220,6 +220,8 @@ create table av30_proceso.proceso (
     fecha_proceso datetime not null,
     finalizado decimal(1,0),
     eliminado decimal(1,0),
+    
+    ind_detencion decimal(1,0),
 
     /*
     -- resultados proceso
