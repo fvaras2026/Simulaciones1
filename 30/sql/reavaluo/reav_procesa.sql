@@ -73,6 +73,8 @@ begin
     -- calculo de avaluo lineas por comuna
     open l_cur_comuna;
     avaluo_lineas_loop: loop
+        call avaluo30.detiene_proceso_si_req(p_id_proceso);
+
         fetch l_cur_comuna into l_cod_comuna;
         if l_done then
             leave avaluo_lineas_loop;
@@ -116,6 +118,8 @@ begin
     set l_done := false;
     open l_cur_comuna;
     avaluo_predios_loop: loop
+        call avaluo30.detiene_proceso_si_req(p_id_proceso);
+
         fetch l_cur_comuna into l_cod_comuna;
         if l_done then
             leave avaluo_predios_loop;
@@ -169,6 +173,8 @@ begin
     set l_done := false;
     open l_cur_comuna;
     contribuciones_loop: loop
+        call avaluo30.detiene_proceso_si_req(p_id_proceso);
+
         fetch l_cur_comuna into l_cod_comuna;
         if l_done then
             leave contribuciones_loop;
