@@ -21,11 +21,30 @@ begin
     declare l_ano_depreciacion int;
     declare l_cod_comuna varchar(5);
     declare l_done int default false;
+    declare l_err_code int;
+    declare l_err_msg text;
     declare l_cur_comuna cursor for
      select cod_comuna
        from av30_general.comuna_proceso
       order by 1;
     declare continue handler for not found set l_done = true;
+
+    declare exit handler for sqlexception
+    begin
+        get diagnostics condition 1
+            l_err_code = mysql_errno,
+            l_err_msg = message_text;
+        
+        rollback;
+
+        insert into avaluo30.error_log(err_code, err_msg)
+        values (l_err_code, l_err_msg);
+
+        commit;
+
+        signal sqlstate '45000'
+           set message_text = 'error en reav_procesa';
+    end;
 
     set autocommit = 0;
     
