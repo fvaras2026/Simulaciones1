@@ -1,6 +1,8 @@
 delimiter ;
 drop procedure if exists avaluo30.delete_proceso;
+drop procedure if exists avaluo30.delete_proceso_id;
 drop procedure if exists avaluo30.delete_proceso_todo;
+drop procedure if exists avaluo30.delete_procesos_itune;
 
 delimiter //
 
@@ -563,6 +565,79 @@ begin
       from av30_proceso.proceso 
      where eac = p_eac
        and simulacion = p_simulacion;
+end;
+//
+
+create 
+-- definer = jnavarro
+procedure avaluo30.delete_proceso_id(
+    p_id_proceso int
+) modifies sql data
+begin
+    delete from av30_simulacion.cuota_semestral where id_proceso = p_id_proceso;
+    delete from av30_simulacion.cuota_sag where id_proceso = p_id_proceso;
+    delete from av30_simulacion.cuota_base where id_proceso = p_id_proceso;
+    delete from av30_simulacion.linea_avaluo where id_proceso = p_id_proceso;
+    delete from av30_simulacion.linea_construccion where id_proceso = p_id_proceso;
+    delete from av30_simulacion.linea_terreno where id_proceso = p_id_proceso;
+    delete from av30_simulacion.linea_factor where id_proceso = p_id_proceso;
+    delete from av30_simulacion.linea where id_proceso = p_id_proceso;
+    delete from av30_simulacion_ext.predio_terreno where id_proceso = p_id_proceso;
+    delete from av30_simulacion.predio_avaluo_exento where id_proceso = p_id_proceso;
+    delete from av30_simulacion.predio_exencion_destino where id_proceso = p_id_proceso;
+    delete from av30_simulacion.predio_exencion_factor where id_proceso = p_id_proceso;
+    delete from av30_simulacion.predio_exencion_factores where id_proceso = p_id_proceso;
+    delete from av30_simulacion.predio_exencion_partes where id_proceso = p_id_proceso;
+    delete from av30_simulacion.predio_exencion_plena where id_proceso = p_id_proceso;
+    delete from av30_simulacion.carta where id_proceso = p_id_proceso;
+    delete from av30_simulacion.predio_avaluo where id_proceso = p_id_proceso;
+    delete from av30_simulacion.predio_avaluo_bc where id_proceso = p_id_proceso;
+    delete from av30_simulacion.predio_avaluo_partes where id_proceso = p_id_proceso;
+    delete from av30_simulacion.predio_avaluo_lineas where id_proceso = p_id_proceso;
+    delete from av30_simulacion.predio_factor where id_proceso = p_id_proceso;
+    delete from av30_simulacion.predio where id_proceso = p_id_proceso;
+    delete from av30_simulacion_ext.simulacion_resumen where id_proceso = p_id_proceso;
+
+    delete sas
+      from av30_proceso.proceso s
+      join av30_proceso.simulacion_sas sas
+            on sas.eac = s.eac
+           and sas.simulacion = s.simulacion
+     where s.id = p_id_proceso;
+
+    delete 
+      from av30_proceso.proceso 
+     where id = p_id_proceso;
+end;
+//
+
+create 
+-- definer = jnavarro
+procedure avaluo30.delete_procesos_itune(
+) modifies sql data
+begin
+    declare l_id_proceso int;
+    declare l_done int default false;
+    declare l_cursor cursor for
+     select id 
+       from av30_proceso.proceso 
+      where descripcion like 'iteracion id_iter%' 
+      order by 1;
+    declare continue handler for not found set l_done = true;
+
+    open l_cursor;
+    delete_loop: loop
+        fetch l_cursor into l_id_proceso;
+        if l_done then
+            leave delete_loop;
+        end if;
+
+        call avaluo30.inicia_tarea(l_id_proceso, l_id_proceso, 'delete_proceso_id');
+        call avaluo30.delete_proceso_id(l_id_proceso);
+        call avaluo30.cierra_tarea(l_id_proceso, l_id_proceso, 'delete_proceso_id');
+        commit;
+    end loop;
+    close l_cursor;
 end;
 //
 

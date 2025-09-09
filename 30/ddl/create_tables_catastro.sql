@@ -205,6 +205,7 @@ alter table av30_catastro.predio add index idx_prd_padre(id_catastro, rol_padre)
 alter table av30_catastro.predio add index idx_prd_rolact(id_catastro, rol_actual);
 alter table av30_catastro.predio add index idx_prd_cmncnp(id_catastro, cod_comuna_cnp);
 alter table av30_catastro.predio add index idx_prd_tipcmn(id_catastro, tipo, cod_comuna_cnp);
+alter table av30_catastro.predio add index idx_prd_pis(id_catastro, piso_maximo);
 -- tal vez se pueda eliminar idx_prd_cmncnp, no me queda claro que se este usando
 
 -- necesario para queries que van a eac_base, para obtener el IPC (por ej, calcula_cuota_base)

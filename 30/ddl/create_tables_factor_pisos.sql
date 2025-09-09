@@ -29,6 +29,12 @@ create table av30_factor_pisos.optimizacion_num_pisos (
     id_optimizacion int not null,
     id_conjunto_predios mediumint not null,
     num_pisos int not null,
+    num_predios int,
+    num_lineas_calidad1 int,
+    num_lineas_calidad2 int,
+    num_lineas_calidad3 int,
+    num_lineas_calidad4 int,
+    num_lineas_calidad5 int,
     inicio datetime(3) default current_timestamp(3),
     fin datetime(3),
     duracion int as (round(timestampdiff(microsecond, inicio, fin) / 1000)),
@@ -63,6 +69,8 @@ create table av30_factor_pisos.optimizacion_param (
     primary key (id_proceso)
 );
 
+alter table av30_factor_pisos.optimizacion_param add index idx_opp_ite(id_optimizacion_num_pisos, iteracion);
+
 create table av30_factor_pisos.optimizacion_param_predio (
     id_proceso int not null,
     rol varchar(15) not null,
@@ -74,6 +82,8 @@ create table av30_factor_pisos.optimizacion_param_predio (
         on delete cascade,
     primary key (id_proceso, rol)
 );
+
+alter table av30_factor_pisos.optimizacion_param_predio add index idx_opp_prc(id_proceso);
 
 create table av30_factor_pisos.predio_descartado (
     rol varchar(15) not null,

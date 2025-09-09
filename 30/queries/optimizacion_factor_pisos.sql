@@ -1,0 +1,378 @@
+-- templates
+select op.iteracion,
+       op.factor1,
+       op.factor2,
+       op.factor3,
+       op.factor4,
+       op.factor5,
+       sum(case when a.avaluo / 38362.1 / m.valor <= 0.3 then 1 else 0 end) rango_muy_bajo_0,
+       sum(case when 0.3  < a.avaluo / 38362.1 / m.valor and a.avaluo / 38362.1 / m.valor <= 0.42 then 1 else 0 end) rango_bajo_0,
+       sum(case when 0.42 < a.avaluo / 38362.1 / m.valor and a.avaluo / 38362.1 / m.valor <= 0.78 then 1 else 0 end) rango_esperado_0,
+       sum(case when 0.78 < a.avaluo / 38362.1 / m.valor and a.avaluo / 38362.1 / m.valor <= 0.9  then 1 else 0 end) rango_alto_0,
+       sum(case when 0.9  < a.avaluo / 38362.1 / m.valor then 1 else 0 end) rango_muy_alto_0,
+       count(*)
+  from av30_factor_pisos.optimizacion o
+  join av30_factor_pisos.optimizacion_num_pisos np 
+        on np.id_optimizacion = o.id
+       and np.num_pisos = <num pisos>
+  join av30_factor_pisos.optimizacion_param op 
+        on op.id_optimizacion_num_pisos = np.id
+  join av30_factor_pisos.optimizacion_param_predio p
+        on p.id_proceso = op.id_proceso 
+  join av30_simulacion.predio_avaluo a
+        on a.id_proceso = op.id_proceso 
+       and a.rol = p.rol 
+  join av30_muestras.muestra m 
+        on m.rol = p.rol
+ where o.id = 2
+ group by 1, 2, 3, 4, 5, 6
+ order by 9 desc, 1;
+
+-- mientras no es parte del programa...
+update av30_factor_pisos.optimizacion_param op 
+  join av30_factor_pisos.optimizacion_num_pisos np 
+        on np.id = op.id_optimizacion_num_pisos
+  join av30_factor_pisos.optimizacion o
+        on o.id = np.id_optimizacion 
+       and o.id = 2 
+   set op.num_predios_avaluo_ok = (select count(*)
+                                     from av30_factor_pisos.optimizacion_param_predio p
+                                     join av30_simulacion.predio_avaluo a
+                                           on a.id_proceso = op.id_proceso 
+                                          and a.rol = p.rol
+                                     join av30_muestras.muestra m 
+                                           on m.rol = a.rol
+                                    where p.id_proceso = op.id_proceso 
+                                      and 0.42 < a.avaluo / 38362.1 / m.valor 
+                                      and a.avaluo / 38362.1 / m.valor <= 0.78);
+
+update av30_factor_pisos.optimizacion_param op 
+  join av30_factor_pisos.optimizacion_num_pisos np 
+        on np.id = op.id_optimizacion_num_pisos
+  join av30_factor_pisos.optimizacion o
+        on o.id = np.id_optimizacion 
+       and o.id = 2 
+  left join av30_factor_pisos.optimizacion_param op0
+        on op0.id_optimizacion_num_pisos = op.id_optimizacion_num_pisos 
+       and op0.num_predios_avaluo_ok > op.num_predios_avaluo_ok 
+   set op.es_optimo = 1
+ where op0.id_optimizacion_num_pisos is null;
+
+update av30_factor_pisos.optimizacion_num_pisos np
+   set np.num_predios = (select count(*)
+                           from av30_factor_pisos.optimizacion_param op
+                           join av30_factor_pisos.optimizacion_param_predio p
+                                 on p.id_proceso = op.id_proceso
+                          where op.id_optimizacion_num_pisos = np.id
+                            and op.iteracion = 1 
+   )
+ where np.id_optimizacion = 2;
+
+update av30_factor_pisos.optimizacion_num_pisos np
+   set np.num_lineas_calidad1 = (select count(*)
+                                   from av30_factor_pisos.optimizacion_param op
+                                   join av30_proceso.proceso s
+                                         on s.id = op.id_proceso
+                                   join av30_factor_pisos.optimizacion_param_predio p
+                                         on p.id_proceso = op.id_proceso
+                                   join av30_catastro.linea l 
+                                         on l.id_catastro = s.id_catastro 
+                                        and l.rol = p.rol
+                                        and l.tipo_construccion = 1
+                                        and l.cod_clase = 'B'
+                                        and l.calidad = 1
+                                  where op.id_optimizacion_num_pisos = np.id
+                                    and op.iteracion = 1 
+   )
+ where np.id_optimizacion = 2;
+
+select np.num_pisos,
+       op.iteracion,
+       np.num_lineas_calidad1,
+       op.factor1,
+       np.num_lineas_calidad2,
+       op.factor2,
+       np.num_lineas_calidad3,
+       op.factor3,
+       np.num_lineas_calidad4,
+       op.factor4,
+       np.num_lineas_calidad5,
+       op.factor5,
+       sum(case when a.avaluo / 38362.1 / m.valor <= 0.3 then 1 else 0 end) rango_muy_bajo_0,
+       sum(case when 0.3  < a.avaluo / 38362.1 / m.valor and a.avaluo / 38362.1 / m.valor <= 0.42 then 1 else 0 end) rango_bajo_0,
+       sum(case when 0.42 < a.avaluo / 38362.1 / m.valor and a.avaluo / 38362.1 / m.valor <= 0.78 then 1 else 0 end) rango_esperado_0,
+       sum(case when 0.78 < a.avaluo / 38362.1 / m.valor and a.avaluo / 38362.1 / m.valor <= 0.9  then 1 else 0 end) rango_alto_0,
+       sum(case when 0.9  < a.avaluo / 38362.1 / m.valor then 1 else 0 end) rango_muy_alto_0,
+       count(*)
+  from av30_factor_pisos.optimizacion o
+  join av30_factor_pisos.optimizacion_num_pisos np 
+        on np.id_optimizacion = o.id
+  join av30_factor_pisos.optimizacion_param op 
+        on op.id_optimizacion_num_pisos = np.id
+       and op.es_optimo = 1 
+  join av30_factor_pisos.optimizacion_param_predio p
+        on p.id_proceso = op.id_proceso 
+  join av30_simulacion.predio_avaluo a
+        on a.id_proceso = op.id_proceso 
+       and a.rol = p.rol 
+  join av30_muestras.muestra m 
+        on m.rol = p.rol
+ where o.id = 2
+ group by 
+       np.num_pisos,
+       op.iteracion,
+       op.factor1,
+       op.factor2,
+       op.factor3,
+       op.factor4,
+       op.factor5
+ order by 
+       np.num_pisos,
+       op.iteracion;
+
+select coalesce(p.piso_maximo, 1) num_pisos,
+       sum(case when a0.avaluo / 30996.73 / m.valor <= 0.3 then 1 else 0 end) rango_muy_bajo_0,
+       sum(case when 0.3  < a0.avaluo / 30996.73 / m.valor and a0.avaluo / 30996.73 / m.valor <= 0.42 then 1 else 0 end) rango_bajo_0,
+       sum(case when 0.42 < a0.avaluo / 30996.73 / m.valor and a0.avaluo / 30996.73 / m.valor <= 0.78 then 1 else 0 end) rango_esperado_0,
+       sum(case when 0.78 < a0.avaluo / 30996.73 / m.valor and a0.avaluo / 30996.73 / m.valor <= 0.9  then 1 else 0 end) rango_alto_0,
+       sum(case when 0.9  < a0.avaluo / 30996.73 / m.valor then 1 else 0 end) rango_muy_alto_0,
+       sum(case when a1.avaluo / 30996.73 / m.valor <= 0.3 then 1 else 0 end) rango_muy_bajo_1,
+       sum(case when 0.3  < a1.avaluo / 30996.73 / m.valor and a1.avaluo / 30996.73 / m.valor <= 0.42 then 1 else 0 end) rango_bajo_1,
+       sum(case when 0.42 < a1.avaluo / 30996.73 / m.valor and a1.avaluo / 30996.73 / m.valor <= 0.78 then 1 else 0 end) rango_esperado_1,
+       sum(case when 0.78 < a1.avaluo / 30996.73 / m.valor and a1.avaluo / 30996.73 / m.valor <= 0.9  then 1 else 0 end) rango_alto_1,
+       sum(case when 0.9  < a1.avaluo / 30996.73 / m.valor then 1 else 0 end) rango_muy_alto_1,
+       count(*)
+  from av30_muestras.muestra m
+  join av30_proceso.proceso s0
+        on s0.simulacion = 10
+  join av30_proceso.proceso s1
+        on s1.simulacion = 14
+  join av30_catastro.predio p 
+        on p.id_catastro = s0.id_catastro
+       and p.rol = m.rol 
+  join av30_simulacion.predio_avaluo a0
+        on a0.id_proceso = s0.id 
+       and a0.rol = m.rol 
+  join av30_simulacion.predio_avaluo a1
+        on a1.id_proceso = s1.id 
+       and a1.rol = m.rol 
+ where m.grupo2 = 'en AH con FA > 1' -- is null, = 'AH descartada'
+   and p.cod_destino = 'H' -- <> 'H'
+ group by 1
+ order by 1;
+
+-- resumen
+select np.num_pisos,
+       con_fa.count_ok_h_vig  / con_fa.count_h, 
+       con_fa.count_ok_nh_vig / con_fa.count_nh, 
+       sin_fa.count_ok_h_vig  / sin_fa.count_h, 
+       sin_fa.count_ok_nh_vig / sin_fa.count_nh, 
+       descar.count_ok_h_vig  / descar.count_h, 
+       descar.count_ok_nh_vig / descar.count_nh, 
+       con_fa.count_ok_h_sim  / con_fa.count_h, 
+       con_fa.count_ok_nh_sim / con_fa.count_nh, 
+       sin_fa.count_ok_h_sim  / sin_fa.count_h, 
+       sin_fa.count_ok_nh_sim / sin_fa.count_nh, 
+       descar.count_ok_h_sim  / descar.count_h, 
+       descar.count_ok_nh_sim / descar.count_nh 
+  from (
+select distinct coalesce(p.piso_maximo, 1) num_pisos
+  from av30_muestras.muestra m
+  join av30_catastro.predio p
+        on p.id_catastro = 12
+       and p.rol = m.rol) np
+  left join (
+select coalesce(p.piso_maximo, 1) num_pisos,
+       sum(case when p.cod_destino = 'H'
+                 and 0.42 < a0.avaluo / 30996.73 / m.valor 
+                 and        a0.avaluo / 30996.73 / m.valor <= 0.78 
+                then 1 else 0 end) count_ok_h_vig,
+       sum(case when p.cod_destino <> 'H'
+                 and 0.42 < a0.avaluo / 30996.73 / m.valor 
+                 and        a0.avaluo / 30996.73 / m.valor <= 0.78 
+                then 1 else 0 end) count_ok_nh_vig,
+       sum(case when p.cod_destino = 'H'
+                 and 0.42 < a1.avaluo / 30996.73 / m.valor 
+                 and        a1.avaluo / 30996.73 / m.valor <= 0.78 
+                then 1 else 0 end) count_ok_h_sim,
+       sum(case when p.cod_destino <> 'H'
+                 and 0.42 < a1.avaluo / 30996.73 / m.valor 
+                 and        a1.avaluo / 30996.73 / m.valor <= 0.78 
+                then 1 else 0 end) count_ok_nh_sim,
+       sum(case when p.cod_destino =  'H' then 1 else 0 end) count_h,
+       sum(case when p.cod_destino <> 'H' then 1 else 0 end) count_nh
+  from av30_muestras.muestra m
+  join av30_proceso.proceso s0
+        on s0.simulacion = 10
+  join av30_proceso.proceso s1
+        on s1.simulacion = 14
+  join av30_catastro.predio p 
+        on p.id_catastro = s0.id_catastro
+       and p.rol = m.rol 
+  join av30_simulacion.predio_avaluo a0
+        on a0.id_proceso = s0.id 
+       and a0.rol = m.rol 
+  join av30_simulacion.predio_avaluo a1
+        on a1.id_proceso = s1.id 
+       and a1.rol = m.rol 
+ where m.grupo2 = 'en AH con FA > 1'
+ group by 1) con_fa on con_fa.num_pisos = np.num_pisos
+  left join (
+select coalesce(p.piso_maximo, 1) num_pisos,
+       sum(case when p.cod_destino = 'H'
+                 and 0.42 < a0.avaluo / 30996.73 / m.valor 
+                 and        a0.avaluo / 30996.73 / m.valor <= 0.78 
+                then 1 else 0 end) count_ok_h_vig,
+       sum(case when p.cod_destino <> 'H'
+                 and 0.42 < a0.avaluo / 30996.73 / m.valor 
+                 and        a0.avaluo / 30996.73 / m.valor <= 0.78 
+                then 1 else 0 end) count_ok_nh_vig,
+       sum(case when p.cod_destino = 'H'
+                 and 0.42 < a1.avaluo / 30996.73 / m.valor 
+                 and        a1.avaluo / 30996.73 / m.valor <= 0.78 
+                then 1 else 0 end) count_ok_h_sim,
+       sum(case when p.cod_destino <> 'H'
+                 and 0.42 < a1.avaluo / 30996.73 / m.valor 
+                 and        a1.avaluo / 30996.73 / m.valor <= 0.78 
+                then 1 else 0 end) count_ok_nh_sim,
+       sum(case when p.cod_destino =  'H' then 1 else 0 end) count_h,
+       sum(case when p.cod_destino <> 'H' then 1 else 0 end) count_nh
+  from av30_muestras.muestra m
+  join av30_proceso.proceso s0
+        on s0.simulacion = 10
+  join av30_proceso.proceso s1
+        on s1.simulacion = 14
+  join av30_catastro.predio p 
+        on p.id_catastro = s0.id_catastro
+       and p.rol = m.rol 
+  join av30_simulacion.predio_avaluo a0
+        on a0.id_proceso = s0.id 
+       and a0.rol = m.rol 
+  join av30_simulacion.predio_avaluo a1
+        on a1.id_proceso = s1.id 
+       and a1.rol = m.rol 
+ where m.grupo2 = 'en AH sin FA > 1'
+ group by 1) sin_fa on sin_fa.num_pisos = np.num_pisos
+  left join (
+select coalesce(p.piso_maximo, 1) num_pisos,
+       sum(case when p.cod_destino = 'H'
+                 and 0.42 < a0.avaluo / 30996.73 / m.valor 
+                 and        a0.avaluo / 30996.73 / m.valor <= 0.78 
+                then 1 else 0 end) count_ok_h_vig,
+       sum(case when p.cod_destino <> 'H'
+                 and 0.42 < a0.avaluo / 30996.73 / m.valor 
+                 and        a0.avaluo / 30996.73 / m.valor <= 0.78 
+                then 1 else 0 end) count_ok_nh_vig,
+       sum(case when p.cod_destino = 'H'
+                 and 0.42 < a1.avaluo / 30996.73 / m.valor 
+                 and        a1.avaluo / 30996.73 / m.valor <= 0.78 
+                then 1 else 0 end) count_ok_h_sim,
+       sum(case when p.cod_destino <> 'H'
+                 and 0.42 < a1.avaluo / 30996.73 / m.valor 
+                 and        a1.avaluo / 30996.73 / m.valor <= 0.78 
+                then 1 else 0 end) count_ok_nh_sim,
+       sum(case when p.cod_destino =  'H' then 1 else 0 end) count_h,
+       sum(case when p.cod_destino <> 'H' then 1 else 0 end) count_nh
+  from av30_muestras.muestra m
+  join av30_proceso.proceso s0
+        on s0.simulacion = 10
+  join av30_proceso.proceso s1
+        on s1.simulacion = 14
+  join av30_catastro.predio p 
+        on p.id_catastro = s0.id_catastro
+       and p.rol = m.rol 
+  join av30_simulacion.predio_avaluo a0
+        on a0.id_proceso = s0.id 
+       and a0.rol = m.rol 
+  join av30_simulacion.predio_avaluo a1
+        on a1.id_proceso = s1.id 
+       and a1.rol = m.rol 
+ where m.grupo2 = 'AH descartada'
+ group by 1) descar on descar.num_pisos = np.num_pisos
+ order by 1;
+
+-- 05/09/2025
+
+create table av30_factor_pisos.muestras_1_2_pisos as
+select p.rol,
+       p.tipo,
+       p.tiene_bien_comun,
+       m.valor avaluo_muestra,
+       round(a.avaluo / 38362.1) avaluo_simulacion_uf,
+       a.avaluo avaluo_simulacion,
+       a.avaluo_terreno,
+       a.avaluo_bienes_comunes,
+       a.avaluo_bienes_comunes_terreno
+  from av30_proceso.proceso s
+  join av30_catastro.predio p
+        on p.id_catastro = s.id_catastro
+  join av30_simulacion.predio_avaluo a
+        on a.id_proceso = s.id
+       and a.rol = p.rol
+  join av30_muestras.muestra m
+        on m.rol = a.rol
+ where s.id = 35322;
+
+delete from av30_factor_pisos.muestras12
+ where tiene_bien_comun is null
+   and tipo in ('RI', 'RP')
+   and avaluo_terreno = 0;
+
+select sum(case when m.avaluo_muestra / 38362.1 / m.valor <= 0.3 then 1 else 0 end) rango_muy_bajo_0,
+       sum(case when 0.3  < a.avaluo_muestra / 38362.1 / m.valor and a.avaluo / 38362.1 / m.valor <= 0.42 then 1 else 0 end) rango_bajo_0,
+       sum(case when 0.42 < a.avaluo_muestra / 38362.1 / m.valor and a.avaluo / 38362.1 / m.valor <= 0.78 then 1 else 0 end) rango_esperado_0,
+       sum(case when 0.78 < a.avaluo_muestra / 38362.1 / m.valor and a.avaluo / 38362.1 / m.valor <= 0.9  then 1 else 0 end) rango_alto_0,
+       sum(case when 0.9  < a.avaluo_muestra / 38362.1 / m.valor then 1 else 0 end) rango_muy_alto_0,
+       count(*)
+ from  av30_factor_pisos.muestras12 m;
+
+select
+       sum(case when m.avaluo_simulacion_uf / m.avaluo_muestra <= 0.3 then 1 else 0 end) rango_muy_bajo_0,
+       sum(case when 0.3  < m.avaluo_simulacion_uf / m.avaluo_muestra and m.avaluo_simulacion_uf / m.avaluo_muestra <= 0.42 then 1 else 0 end) rango_bajo_0,
+       sum(case when 0.42 < m.avaluo_simulacion_uf / m.avaluo_muestra and m.avaluo_simulacion_uf / m.avaluo_muestra <= 0.78 then 1 else 0 end) rango_esperado_0,
+       sum(case when 0.78 < m.avaluo_simulacion_uf / m.avaluo_muestra and m.avaluo_simulacion_uf / m.avaluo_muestra <= 0.9  then 1 else 0 end) rango_alto_0,
+       sum(case when 0.9  < m.avaluo_simulacion_uf / m.avaluo_muestra then 1 else 0 end) rango_muy_alto_0,
+       count(*)
+ from  av30_factor_pisos.muestras12 m
+where m.calidad = 1;
+
+create table av30_factor_pisos.ah_permanece as 
+select v0.cod_comuna,
+       v0.cod_ah,
+       v0.valor valor0,
+       round(v0.valor * ipc.factor_actualizacion) valor0_act,
+       v1.valor valor1
+  from av30_param_terreno.valor_terreno v0
+  join av30_param_terreno.valor_terreno v1
+        on v1.id_param = 31878
+       and v1.cod_comuna = v0.cod_comuna 
+       and v1.cod_ah = v0.cod_ah
+  join av30_general.cambio_moneda ipc 
+        on ipc.moneda1 = 20221
+       and ipc.moneda2 = 20251 
+ where v0.id_param = 387
+   and abs(round(v0.valor * ipc.factor_actualizacion) - v1.valor) <= 100
+;
+
+-- 09/09/2025
+
+select -- s.simulacion,
+       -- s.descripcion,
+       coalesce(p.piso_maximo, 1) píso_maximo,
+       sum(case when a.avaluo / 0.6 / 38362.1 / m.valor <= 0.3 then 1 else 0 end) rango_muy_bajo_0,
+       sum(case when 0.3  < a.avaluo / 0.6 / 38362.1 / m.valor and a.avaluo / 0.6 / 38362.1 / m.valor <= 0.42 then 1 else 0 end) rango_bajo_0,
+       sum(case when 0.42 < a.avaluo / 0.6 / 38362.1 / m.valor and a.avaluo / 0.6 / 38362.1 / m.valor <= 0.78 then 1 else 0 end) rango_esperado_0,
+       sum(case when 0.78 < a.avaluo / 0.6 / 38362.1 / m.valor and a.avaluo / 0.6 / 38362.1 / m.valor <= 0.9  then 1 else 0 end) rango_alto_0,
+       sum(case when 0.9  < a.avaluo / 0.6 / 38362.1 / m.valor then 1 else 0 end) rango_muy_alto_0,
+       count(*)
+  from av30_proceso.proceso s
+  join av30_simulacion.predio_avaluo a 
+        on a.id_proceso = s.id
+  join av30_muestras.muestra m 
+        on m.rol = a.rol
+  join av30_catastro.predio p 
+        on p.id_catastro = 12
+       and p.rol = m.rol
+ where s.simulacion = 17
+ group by 1
+ order by 1;

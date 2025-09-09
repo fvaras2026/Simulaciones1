@@ -826,3 +826,156 @@ update av30_param_terreno.datos_terreno_predio d
         on a.rol = rcc.rol_actual
    set d.cod_ah = a.ah_cartografia
  where d.id_param = 31877;
+
+-- 04/09/2025
+
+alter table av30_factor_pisos.optimizacion_num_pisos
+   add num_predios int,
+   add num_lineas_calidad1 int,
+   add num_lineas_calidad2 int,
+   add num_lineas_calidad3 int,
+   add num_lineas_calidad4 int,
+   add num_lineas_calidad5 int;
+
+select p.rol,
+       case p.tipo
+           when 'RI' then 'individual' 
+           when 'RP' then 'padre' 
+           else ''
+       end tipo
+  from av30_factor_pisos.optimizacion o 
+  join av30_factor_pisos.optimizacion_num_pisos np 
+        on np.id_optimizacion = o.id
+       and np.num_pisos = 5 
+  join av30_factor_pisos.optimizacion_param op 
+        on op.id_optimizacion_num_pisos = np.id
+       and op.iteracion = 1
+  join av30_factor_pisos.optimizacion_param_predio opp 
+        on opp.id_proceso = op.id_proceso 
+  join av30_catastro.predio p 
+        on p.id_catastro = 12
+       and p.rol = opp.rol 
+ where o.id = 2
+ order by 1
+  into outfile 'E:/mysql-8.0.43-winx64/load/muestras_5_pisos.csv'
+fields terminated by ';' 
+ lines terminated by '\n';
+
+-- 08/09/2025
+
+-- procesos para consolidar muestras para analizar clases sin factor pisos
+-- (y cuyo avaluo por lo tanto no dependen de la iteracion)
+create table av30_factor_pisos.proceso as
+select op.id_proceso as id,
+       np.num_pisos 
+  from av30_factor_pisos.optimizacion o
+  join av30_factor_pisos.optimizacion_num_pisos np
+        on np.id_optimizacion = o.id
+  join av30_factor_pisos.optimizacion_param op 
+        on op.id_optimizacion_num_pisos = np.id
+       and op.iteracion = 1
+ where o.id = 2
+ union all
+select id, 1
+  from av30_proceso.proceso s
+ where s.id = 35322;
+
+create table av30_factor_pisos.avaluo_clase as 
+select a.id_proceso,
+       p.rol,
+       p.tipo,
+       p.piso_maximo,
+       'C' as clase,
+       a.avaluo
+  from av30_factor_pisos.proceso s
+  join av30_simulacion.predio_avaluo a
+        on a.id_proceso = s.id 
+  join av30_catastro.predio p 
+        on p.id_catastro = 12
+       and p.rol = a.rol 
+       and p.tipo in ('RI', 'PA')
+ where and coalesce(p.piso_maximo, 1) between 1 and 2
+   and exists (
+select 1 
+  from av30_catastro.linea l
+ where l.id_catastro = 12 
+   and l.rol = p.rol 
+   and l.tipo_construccion = 1
+   and l.cod_clase = 'C'
+)
+   and not exists (
+select 1 
+  from av30_catastro.linea l
+ where l.id_catastro = 12 
+   and l.rol = p.rol 
+   and l.tipo_construccion = 1
+   and l.cod_clase = 'B'
+);
+
+alter table av30_factor_pisos.avaluo_clase
+ add primary key (rol);
+
+insert into av30_factor_pisos.avaluo_clase(
+       id_proceso,
+       rol,
+       tipo,
+       piso_maximo,
+       clase,
+       avaluo
+)
+select a.id_proceso,
+       p.rol,
+       p.tipo,
+       p.piso_maximo,
+       'K' as clase,
+       a.avaluo
+  from av30_factor_pisos.proceso s
+  join av30_simulacion.predio_avaluo a
+        on a.id_proceso = s.id 
+  join av30_catastro.predio p 
+        on p.id_catastro = 12
+       and p.rol = a.rol 
+       and p.tipo in ('RI', 'PA')
+  left join av30_factor_pisos.avaluo_clase ac 
+        on ac.rol = a.rol
+ where coalesce(p.piso_maximo, 1) between 1 and 2
+   and ac.rol is null
+   and exists (
+select 1 
+  from av30_catastro.linea l
+ where l.id_catastro = 12 
+   and l.rol = p.rol 
+   and l.tipo_construccion = 1
+   and l.cod_clase = 'K'
+)
+   and not exists (
+select 1 
+  from av30_catastro.linea l
+ where l.id_catastro = 12 
+   and l.rol = p.rol 
+   and l.tipo_construccion = 1
+   and l.cod_clase = 'B'
+);
+
+-- lo anterior se repite para clases G y E
+
+insert into av30_factor_pisos.avaluo_clase(
+       id_proceso,
+       rol,
+       tipo,
+       piso_maximo,
+       clase,
+       avaluo
+)
+select ac.id_proceso,
+       p.rol_padre, 
+       ac.clase,
+       'RP' as tipo,
+       max(ac.piso_maximo) as piso_maximo,
+       sum(ac.avaluo) as avaluo
+  from av30_factor_pisos.avaluo_clase ac
+  join av30_catastro.predio p 
+        on p.id_catastro = 12
+       and p.rol = ac.rol 
+ where ac.tipo = 'PA'
+ group by 1, 2, 3;
