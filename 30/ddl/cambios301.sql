@@ -979,3 +979,100 @@ select ac.id_proceso,
        and p.rol = ac.rol 
  where ac.tipo = 'PA'
  group by 1, 2, 3;
+
+-- 10/11/2025
+
+-- revision avaluo construccion
+select a.rol,
+       a.tipo,
+       a.num_linea,
+       a.superficie,
+       l.cod_clase,
+       l.calidad,
+       a.avaluo,
+       lc.factor_comuna,
+       lc.factor_condicion,
+       lc.factor_depreciacion,
+       lc.factor_pisos,
+       a.valor_unitario,
+       round(a.avaluo 
+             / a.superficie
+             / coalesce(lc.factor_comuna, 1)
+             / coalesce(lc.factor_condicion, 1)
+             / coalesce(lc.factor_depreciacion, 1)
+             / coalesce(lc.factor_pisos, 1)
+       ) vut_deducido,
+       a.factor_actualizacion,
+       vc.valor,
+       round(pp.factor_construccion * vc.valor * a.factor_actualizacion) valor_actualizado
+  from av30_proceso.proceso s 
+  join av30_proceso.param_proceso pp 
+        on pp.id = s.id_param_proceso 
+  join av30_catastro.linea l
+        on l.id_catastro = s.id_catastro
+       and l.tipo_construccion = 1 
+  join av30_simulacion.linea_avaluo a
+        on a.id_proceso = s.id
+       and a.rol = l.rol 
+       and a.tipo = l.tipo
+       and a.num_linea = l.num_linea
+  join av30_simulacion.linea_construccion lc 
+        on lc.id_proceso = s.id
+       and lc.rol = l.rol
+       and lc.num_linea = l.num_linea
+  join av30_param_construccion.valor_construccion vc 
+        on vc.id_param = s.id_param_valor_construccion
+       and vc.cod_clase = l.cod_clase
+       and vc.calidad = l.calidad
+ where s.simulacion = 19
+   and lc.factor_pisos is not null
+ limit 20;
+
+-- revision avaluo terreno
+select a.rol,
+       a.tipo,
+       a.num_linea,
+       a.superficie,
+       a.avaluo,
+       lt.factor_corrector_terreno,
+       lt.factor_excepcion,
+       lt.factor_guia_terreno,
+       lt.factor_superficie,
+       a.valor_unitario,
+       round(a.avaluo 
+             / a.superficie
+             / coalesce(lt.factor_corrector_terreno, 1)
+             / coalesce(lt.factor_guia_terreno, 1)
+       ) vut_deducido,
+       a.factor_actualizacion,
+       v.valor,
+       round(pp.factor_terreno * v.valor * a.factor_actualizacion) valor_actualizado
+  from av30_proceso.proceso s 
+  join av30_proceso.param_proceso pp 
+        on pp.id = s.id_param_proceso 
+  join av30_catastro.predio p
+        on p.id_catastro = s.id_catastro
+  join av30_catastro.linea l
+        on l.id_catastro = s.id_catastro
+       and l.rol = p.rol
+       and l.tipo_terreno = 1 
+  join av30_simulacion.linea ls
+        on ls.id_proceso = s.id 
+       and ls.rol = p.rol
+       and ls.tipo = l.tipo
+       and ls.num_linea = l.num_linea
+  join av30_simulacion.linea_avaluo a
+        on a.id_proceso = s.id
+       and a.rol = p.rol 
+       and a.tipo = l.tipo
+       and a.num_linea = l.num_linea
+  join av30_simulacion.linea_terreno lt
+        on lt.id_proceso = s.id
+       and lt.rol = p.rol
+       and lt.num_linea = l.num_linea
+  join av30_param_terreno.valor_terreno v
+        on v.id_param = s.id_param_valor_terreno
+       and v.cod_comuna = p.cod_comuna
+       and v.cod_ah = ls.cod_ah
+ where s.simulacion = 19
+ limit 20;
