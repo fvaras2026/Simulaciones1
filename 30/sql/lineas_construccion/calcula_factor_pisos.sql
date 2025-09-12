@@ -123,7 +123,8 @@ begin
       join av30_param_construccion.factor_pisos fpi
             on fpi.id_param = s.id_param_factor_pisos
            and fpi.cod_clase = lic.cod_clase
-           and fpi.calidad = lic.calidad
+           -- and fpi.calidad = lic.calidad
+           and fpi.calidad = case when pre.tiene_bien_comun = 1 and pre.cod_destino in ('L', 'Z') then 1 else lic.calidad end
            and fpi.piso_desde <= coalesce(pre.piso_maximo, 0) 
            and (fpi.piso_hasta is null or coalesce(pre.piso_maximo, 0) <= fpi.piso_hasta)
      where s.id = p_id_proceso;

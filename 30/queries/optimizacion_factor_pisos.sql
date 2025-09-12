@@ -359,11 +359,11 @@ select v0.cod_comuna,
 select -- s.simulacion,
        -- s.descripcion,
        coalesce(p.piso_maximo, 1) píso_maximo,
-       sum(case when a.avaluo / 0.6 / 38362.1 / m.valor <= 0.3 then 1 else 0 end) rango_muy_bajo_0,
-       sum(case when 0.3  < a.avaluo / 0.6 / 38362.1 / m.valor and a.avaluo / 0.6 / 38362.1 / m.valor <= 0.42 then 1 else 0 end) rango_bajo_0,
-       sum(case when 0.42 < a.avaluo / 0.6 / 38362.1 / m.valor and a.avaluo / 0.6 / 38362.1 / m.valor <= 0.78 then 1 else 0 end) rango_esperado_0,
-       sum(case when 0.78 < a.avaluo / 0.6 / 38362.1 / m.valor and a.avaluo / 0.6 / 38362.1 / m.valor <= 0.9  then 1 else 0 end) rango_alto_0,
-       sum(case when 0.9  < a.avaluo / 0.6 / 38362.1 / m.valor then 1 else 0 end) rango_muy_alto_0,
+       sum(case when a.avaluo / 38362.1 / m.valor <= 0.3 then 1 else 0 end) rango_muy_bajo_0,
+       sum(case when 0.3  < a.avaluo / 38362.1 / m.valor and a.avaluo / 38362.1 / m.valor <= 0.42 then 1 else 0 end) rango_bajo_0,
+       sum(case when 0.42 < a.avaluo / 38362.1 / m.valor and a.avaluo / 38362.1 / m.valor <= 0.78 then 1 else 0 end) rango_esperado_0,
+       sum(case when 0.78 < a.avaluo / 38362.1 / m.valor and a.avaluo / 38362.1 / m.valor <= 0.9  then 1 else 0 end) rango_alto_0,
+       sum(case when 0.9  < a.avaluo / 38362.1 / m.valor then 1 else 0 end) rango_muy_alto_0,
        count(*)
   from av30_proceso.proceso s
   join av30_simulacion.predio_avaluo a 
@@ -376,3 +376,285 @@ select -- s.simulacion,
  where s.simulacion = 17
  group by 1
  order by 1;
+
+ -- 10/09/2025
+
+create table av30_factor_pisos.muestra as
+select p.rol,
+       p.tipo,
+       p.cod_comuna,
+       p.tiene_bien_comun,
+       p.piso_maximo,
+       m.valor avaluo_muestra_uf
+  from av30_muestras.muestra m
+  join av30_catastro.predio p
+        on p.id_catastro = 12
+       and p.rol = m.rol
+ where m.sin_valor_terreno is null
+   and m.bc_sin_valor_terreno is null;
+   
+alter table av30_factor_pisos.muestra add primary key (rol);
+
+alter table av30_factor_pisos.muestra add cod_ah varchar(6);
+alter table av30_factor_pisos.muestra add cod_clase varchar(5);
+alter table av30_factor_pisos.muestra add calidad int;
+
+-- areas homogeneas de predios individuales
+update av30_factor_pisos.muestra m 
+   set m.cod_ah = (select min(l.cod_ah)
+                     from av30_proceso.proceso s 
+                     join av30_simulacion.linea l
+                           on l.id_proceso = s.id 
+                          and l.rol = m.rol
+                          and l.tipo_terreno = 1
+                    where s.simulacion = 20)
+ where coalesce(m.tiene_bien_comun, 0) = 0
+   and m.cod_ah is null;
+
+-- pendiente: areas homogeneas de padres y de copropiedades
+
+-- clase de predios individuales y copropiedades (se aplica a clases B, C, K, G, E)
+update av30_factor_pisos.muestra m 
+   set m.cod_clase = 'B'
+ where m.cod_clase is null
+   and m.tipo <> 'RP'
+   and exists (select 1
+                 from av30_catastro.linea l
+                where l.id_catastro = 12 
+                  and l.rol = m.rol
+                  and l.tipo_construccion = 1
+                  and l.cod_clase = 'B');
+
+-- calidad de predios individuales y copropiedades
+update av30_factor_pisos.muestra m 
+   set m.calidad = (select min(l.calidad)
+                      from av30_catastro.linea l
+                     where l.id_catastro = 12 
+                       and l.rol = m.rol
+                       and l.tipo_construccion = 1
+                       and l.cod_clase = m.cod_clase)
+ where m.calidad is null
+   and m.tipo <> 'RP'
+   and m.cod_clase is not null;
+
+-- clase de predios padres (se aplica a clases B, C, K, G, E)
+update av30_factor_pisos.muestra m 
+   set m.cod_clase = 'B'
+ where m.cod_clase is null
+   and m.tipo = 'RP'
+   and exists (select 1
+                 from av30_catastro.predio h
+                 join av30_catastro.linea l
+                   on l.id_catastro = 12
+                  and l.rol = h.rol
+                  and l.tipo_construccion = 1
+                  and l.cod_clase = 'B'
+                where h.id_catastro = 12
+                  and h.rol_padre = m.rol
+                  and h.tipo = 'PA'); 
+
+-- calidad de predios padres
+update av30_factor_pisos.muestra m 
+   set m.calidad = (select min(l.calidad)
+                      from av30_catastro.predio h
+                      join av30_catastro.linea l
+                        on l.id_catastro = 12
+                       and l.rol = h.rol
+                       and l.tipo_construccion = 1
+                       and l.cod_clase = m.cod_clase
+                     where h.id_catastro = 12
+                       and h.rol_padre = m.rol
+                       and h.tipo = 'PA') 
+ where m.calidad is null
+   and m.tipo = 'RP'
+   and m.cod_clase is not null;
+
+select m.calidad,
+       sum(case when a.avaluo / 38362.1 / m.avaluo_muestra_uf  <= 0.3 then 1 else 0 end) rango_muy_bajo_0,
+       sum(case when 0.3  < a.avaluo / 38362.1 / m.avaluo_muestra_uf and a.avaluo / 38362.1 / m.avaluo_muestra_uf <= 0.42 then 1 else 0 end) rango_bajo_0,
+       sum(case when 0.42 < a.avaluo / 38362.1 / m.avaluo_muestra_uf and a.avaluo / 38362.1 / m.avaluo_muestra_uf <= 0.78 then 1 else 0 end) rango_esperado_0,
+       sum(case when 0.78 < a.avaluo / 38362.1 / m.avaluo_muestra_uf and a.avaluo / 38362.1 / m.avaluo_muestra_uf <= 0.9  then 1 else 0 end) rango_alto_0,
+       sum(case when 0.9  < a.avaluo / 38362.1 / m.avaluo_muestra_uf then 1 else 0 end) rango_muy_alto_0,
+       count(*)
+  from av30_proceso.proceso s
+  join av30_simulacion.predio_avaluo a 
+        on a.id_proceso = s.id
+  join av30_factor_pisos.muestra m 
+        on m.rol = a.rol
+ where s.simulacion = 22
+   and coalesce(m.piso_maximo, 1) = 0
+   and m.cod_clase = 'B'
+ group by 1
+ order by 1;
+
+-- 11/09/2025
+
+alter table av30_factor_pisos.muestra add num_lineas_construccion int;
+
+update av30_factor_pisos.muestra m 
+   set m.num_lineas_construccion = (select count(*)
+                                      from av30_catastro.linea l 
+                                     where l.id_catastro = 12
+                                       and l.rol = m.rol 
+                                       and l.tipo_construccion = 1);
+
+update av30_factor_pisos.muestra
+   set piso_maximo = null
+ where num_lineas_construccion = 0
+   and piso_maximo is not null
+   and tiene_bien_comun is null;
+
+select -- s.simulacion,
+       -- s.descripcion,
+       m.piso_maximo,
+       sum(case when a.avaluo / 38362.1 / m.avaluo_muestra_uf  <= 0.3 then 1 else 0 end) rango_muy_bajo,
+       sum(case when 0.3  < a.avaluo / 38362.1 / m.avaluo_muestra_uf and a.avaluo / 38362.1 / m.avaluo_muestra_uf <= 0.42 then 1 else 0 end) rango_bajo,
+       sum(case when 0.42 < a.avaluo / 38362.1 / m.avaluo_muestra_uf and a.avaluo / 38362.1 / m.avaluo_muestra_uf <= 0.78 then 1 else 0 end) rango_esperado,
+       sum(case when 0.78 < a.avaluo / 38362.1 / m.avaluo_muestra_uf and a.avaluo / 38362.1 / m.avaluo_muestra_uf <= 0.9  then 1 else 0 end) rango_alto,
+       sum(case when 0.9  < a.avaluo / 38362.1 / m.avaluo_muestra_uf then 1 else 0 end) rango_muy_alto,
+       count(*),
+       sum(case when 0.42 < a.avaluo / 38362.1 / m.avaluo_muestra_uf and a.avaluo / 38362.1 / m.avaluo_muestra_uf <= 0.78 then a.avaluo / 38362.1 / m.avaluo_muestra_uf else 0 end) 
+       / sum(case when 0.42 < a.avaluo / 38362.1 / m.avaluo_muestra_uf and a.avaluo / 38362.1 / m.avaluo_muestra_uf <= 0.78 then 1 else 0 end) avg_rango_esperado
+  from av30_proceso.proceso s
+  join av30_simulacion.predio_avaluo a 
+        on a.id_proceso = s.id
+  join av30_factor_pisos.muestra m 
+        on m.rol = a.rol
+  join av30_catastro.predio p 
+        on p.id_catastro = 12
+       and p.rol = m.rol
+ where s.simulacion = 22
+ group by 1
+ order by 1;
+
+select m.calidad,
+       sum(case when a.avaluo / 38362.1 / m.avaluo_muestra_uf  <= 0.3 then 1 else 0 end) rango_muy_bajo_0,
+       sum(case when 0.3  < a.avaluo / 38362.1 / m.avaluo_muestra_uf and a.avaluo / 38362.1 / m.avaluo_muestra_uf <= 0.42 then 1 else 0 end) rango_bajo_0,
+       sum(case when 0.42 < a.avaluo / 38362.1 / m.avaluo_muestra_uf and a.avaluo / 38362.1 / m.avaluo_muestra_uf <= 0.78 then 1 else 0 end) rango_esperado_0,
+       sum(case when 0.78 < a.avaluo / 38362.1 / m.avaluo_muestra_uf and a.avaluo / 38362.1 / m.avaluo_muestra_uf <= 0.9  then 1 else 0 end) rango_alto_0,
+       sum(case when 0.9  < a.avaluo / 38362.1 / m.avaluo_muestra_uf then 1 else 0 end) rango_muy_alto_0,
+       count(*)
+  from av30_proceso.proceso s
+  join av30_simulacion.predio_avaluo a 
+        on a.id_proceso = s.id
+  join av30_factor_pisos.muestra m 
+        on m.rol = a.rol
+ where s.simulacion = 22
+   and m.piso_maximo >= 0 -- o =0, =1, etc.
+   and m.cod_clase = 'B'  -- o C, K, G, E
+ group by 1
+ order by 1;
+
+-- 12/09/2025
+
+update av30_factor_pisos.muestra m
+  join av30_catastro.linea l
+        on l.id_catastro = 12
+       and l.rol = m.rol
+       and l.tipo_construccion = 1
+   set m.cod_clase = l.cod_clase,
+       m.calidad = l.calidad
+ where m.cod_clase is null
+   and m.num_lineas_construccion = 1;
+
+update av30_factor_pisos.muestra m 
+   set m.cod_ah = (select min(l.cod_ah)
+                     from av30_proceso.proceso s 
+                     join av30_simulacion.linea l
+                           on l.id_proceso = s.id 
+                          and l.rol = m.rol
+                          and l.tipo_terreno = 1
+                    where s.simulacion = 22)
+ where coalesce(m.tiene_bien_comun, 0) = 0
+   and m.cod_ah is null;
+
+update av30_factor_pisos.muestra m 
+   set m.cod_ah = (select min(l.cod_ah)
+                     from av30_catastro.bien_comun bc 
+                     join av30_proceso.proceso s 
+                           on s.simulacion = 22
+                     join av30_catastro.predio b 
+                           on b.id_catastro = 12
+                          and b.rol = bc.rol_bien_comun
+                          and b.tipo = 'BC' 
+                     join av30_simulacion.linea l
+                           on l.id_proceso = s.id 
+                          and l.rol = b.rol
+                          and l.tipo_terreno = 1
+                    where bc.id_catastro = 12
+                      and bc.rol_predio = m.rol)
+ where m.tiene_bien_comun = 1
+   and m.cod_ah is null;
+
+select m.rol,
+       mm.tipo_muestra,
+       case m.tipo when 'RP' then 'padre' else 'individual' end as tipo,
+       m.cod_comuna,
+       c.nombre as comuna,
+       c.cod_direccion_regional,
+       coalesce(m.cod_ah, '') as cod_ah,
+       coalesce(m.tiene_bien_comun, 0) as tiene_bien_comun,
+       coalesce(m.piso_maximo, '') as piso_maximo,
+       coalesce(m.cod_clase, '') as cod_clase,
+       coalesce(m.calidad, '') as calidad,
+       m.avaluo_muestra_uf 
+  from av30_factor_pisos.muestra m
+  join av30_muestras.muestra mm 
+        on mm.rol = m.rol
+  join av30_general.comuna c 
+        on c.codigo = m.cod_comuna
+  into outfile 'E:/mysql-8.0.43-winx64/load/muestras.csv' 
+fields terminated by ';' 
+ lines terminated by '\n';
+
+-- crea bienes comunes asociados a muestras
+create table av30_factor_pisos.bien_comun as
+select distinct b.rol
+  from av30_muestras.muestra m
+  join av30_catastro.predio p
+        on p.id_catastro = 12
+       and p.rol = m.rol
+       and p.tiene_bien_comun = 1
+  join av30_catastro.bien_comun bc 
+        on bc.id_catastro = 12
+       and bc.rol_predio = m.rol 
+  join av30_catastro.predio b
+        on b.id_catastro = 12
+       and b.rol = bc.rol_bien_comun 
+       and b.tipo = 'BC';
+
+alter table av30_factor_pisos.bien_comun add primary key(rol);
+alter table av30_factor_pisos.bien_comun add calidad int;
+
+create table av30_factor_pisos.bc_calidad_superficie as
+select b.rol,
+       l.calidad,
+       count(*) num_lineas,
+       sum(l.superficie) superficie
+  from av30_factor_pisos.bien_comun b
+  join av30_catastro.bien_comun bc
+        on bc.id_catastro = 12
+       and bc.rol_bien_comun = b.rol 
+  join av30_catastro.predio p
+        on p.id_catastro = 12
+       and p.rol = bc.rol_predio
+       and p.tiene_bien_comun = 1
+  join av30_catastro.linea l
+        on l.id_catastro = 12
+       and l.rol = p.rol 
+       and l.tipo_construccion = 1
+       and coalesce(l.cod_condicion, '_') not in ('PC', 'PZ', 'SB', 'SC')
+ group by 1, 2; 
+
+alter table av30_factor_pisos.bc_calidad_superficie add index idx_cs(rol);
+
+update av30_factor_pisos.bien_comun bc
+   set calidad = (
+select cmax.calidad
+  from av30_factor_pisos.bc_calidad_superficie cmax
+  left join av30_factor_pisos.bc_calidad_superficie b0
+        on b0.rol = cmax.rol 
+       and (b0.superficie > cmax.superficie or (b0.superficie = cmax.superficie and b0.calidad < cmax.calidad))
+ where cmax.rol = bc.rol
+   and b0.rol is null
+);
