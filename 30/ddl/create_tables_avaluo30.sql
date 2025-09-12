@@ -52,3 +52,10 @@ create table avaluo30.ah_valor_altura(
     num_predios_otros int,
     primary key (cod_comuna, cod_ah)
 );
+
+create table avaluo30.error_log (
+    id int auto_increment primary key,
+    err_time timestamp default current_timestamp,
+    err_code int,
+    err_msg text
+);
