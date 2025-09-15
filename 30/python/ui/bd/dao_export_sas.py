@@ -385,7 +385,7 @@ select s.id as id_simulacion,
   join av30_simulacion.predio_avaluo a
         on a.id_proceso = ps.id_proceso
        and a.rol = p.rol
-  lef join av30_muestras.muestra mu
+  left join av30_muestras.muestra mu
         on mu.rol = p.rol
   left join av30_simulacion.predio_avaluo_lineas al
         on al.id_proceso = ps.id_proceso
