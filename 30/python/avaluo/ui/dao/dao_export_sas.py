@@ -202,6 +202,7 @@ select 'id_proceso',
        'bc2_factor_prorrateo',
        'bc2_avaluo',
        'avaluo_total',
+       'avaluo_muestra',
        'avaluo_exento_comuna',
        'avaluo_exento_factor',
        'avaluo_exento_lineas',
@@ -322,6 +323,7 @@ select s.id as id_simulacion,
        coalesce(bc2.factor_prorrateo, 0) as bc2_factor_prorrateo,
        coalesce(round(bc2.factor_prorrateo * b2a.avaluo), 0) as bc2_avaluo,
        coalesce(a.avaluo, ''),
+       coalesce(mu.valor, ''),
        coalesce(e.avaluo_exento_comuna, ''),
        coalesce(e.avaluo_exento_factor, ''),
        coalesce(e.avaluo_exento_linea, ''),
@@ -383,6 +385,8 @@ select s.id as id_simulacion,
   join av30_simulacion.predio_avaluo a
         on a.id_proceso = ps.id_proceso
        and a.rol = p.rol
+  lef join av30_muestras.muestra mu
+        on mu.rol = p.rol
   left join av30_simulacion.predio_avaluo_lineas al
         on al.id_proceso = ps.id_proceso
        and al.rol = p.rol

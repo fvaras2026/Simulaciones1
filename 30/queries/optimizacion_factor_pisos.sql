@@ -780,6 +780,8 @@ select m.rol,
 rename table av30_factor_pisos.bc_calidad_superficie to av30_factor_pisos.calidad_superficie_bc;
 rename table av30_factor_pisos.m_calidad_superficie to av30_factor_pisos.calidad_superficie_m;
 
+alter table av30_factor_pisos.calidad_superficie_m add index idx_csm(rol);
+
 update av30_factor_pisos.muestra m
    set m.calidad_bc = (
 select mm.calidad
