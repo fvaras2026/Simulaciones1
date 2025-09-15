@@ -167,12 +167,12 @@ if __name__ == '__main__':
     reav_config.set_data()
 
     if args.simulaciones:
-        exporta_sas_simulaciones()
+        exporta_sas_simulaciones(args.simulacion)
     if args.predios:
-        exporta_sas_predios()
+        exporta_sas_predios(args.simulacion)
     if args.lineas:
-        exporta_sas_lineas()
+        exporta_sas_lineas(args.simulacion)
     if args.predios_vig_sim:
-        exporta_sas_predios_vig_sim()
+        exporta_sas_predios_vig_sim(args.simulacion)
     if args.lineas_vig_sim:
-        exporta_sas_lineas_vig_sim()
+        exporta_sas_lineas_vig_sim(args.simulacion)
