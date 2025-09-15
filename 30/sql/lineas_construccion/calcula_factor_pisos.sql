@@ -120,11 +120,18 @@ begin
       join av30_catastro.predio pre
             on pre.id_catastro = s.id_catastro
            and pre.rol = lin.rol
+      -- modificacion temporal, para sim 25
+      left join av30_factor_pisos.muestra m 
+            on m.rol = lin.rol
       join av30_param_construccion.factor_pisos fpi
             on fpi.id_param = s.id_param_factor_pisos
            and fpi.cod_clase = lic.cod_clase
+           -- reemplazamos temporalmente lo que sigue
            -- and fpi.calidad = lic.calidad
-           and fpi.calidad = case when pre.tiene_bien_comun = 1 and pre.cod_destino in ('L', 'Z') then 1 else lic.calidad end
+           -- modificacion temporal, para sim 24
+           -- and fpi.calidad = case when pre.tiene_bien_comun = 1 and pre.cod_destino in ('L', 'Z') then 1 else lic.calidad end
+           -- modificacion temporal, para sim 25
+           and fpi.calidad = case when pre.tiene_bien_comun = 1 then coalesce(m.calidad_bc, lic.calidad) else lic.calidad end
            and fpi.piso_desde <= coalesce(pre.piso_maximo, 0) 
            and (fpi.piso_hasta is null or coalesce(pre.piso_maximo, 0) <= fpi.piso_hasta)
      where s.id = p_id_proceso;

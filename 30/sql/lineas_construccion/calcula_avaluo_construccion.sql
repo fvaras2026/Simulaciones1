@@ -154,10 +154,15 @@ begin
       -- TODO: parametrizar uso de valores! como en construccion...
       join av30_proceso.param_compuesto vco
             on vco.id = s.id_param_valor_construccion
+      -- modificacion temporal, para sim 25
+      left join av30_factor_pisos.muestra m 
+            on m.rol = lin.rol
       join av30_param_construccion.valor_construccion vcc
             on vcc.id_param = s.id_param_valor_construccion
            and vcc.cod_clase = lic.cod_clase
            and vcc.calidad = lic.calidad
+           -- modificacion temporal, para sim 25
+           and vcc.calidad = case when pre.tiene_bien_comun = 1 then coalesce(m.calidad_bc, lic.calidad) else lic.calidad end
       left join av30_simulacion.linea_factor fde
             on fde.id_proceso = s.id
            and fde.rol = lin.rol

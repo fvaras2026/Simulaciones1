@@ -607,58 +607,6 @@ select m.rol,
 fields terminated by ';' 
  lines terminated by '\n';
 
--- crea bienes comunes asociados a muestras
-create table av30_factor_pisos.bien_comun as
-select distinct b.rol
-  from av30_muestras.muestra m
-  join av30_catastro.predio p
-        on p.id_catastro = 12
-       and p.rol = m.rol
-       and p.tiene_bien_comun = 1
-  join av30_catastro.bien_comun bc 
-        on bc.id_catastro = 12
-       and bc.rol_predio = m.rol 
-  join av30_catastro.predio b
-        on b.id_catastro = 12
-       and b.rol = bc.rol_bien_comun 
-       and b.tipo = 'BC';
-
-alter table av30_factor_pisos.bien_comun add primary key(rol);
-alter table av30_factor_pisos.bien_comun add calidad int;
-
-create table av30_factor_pisos.bc_calidad_superficie as
-select b.rol,
-       l.calidad,
-       count(*) num_lineas,
-       sum(l.superficie) superficie
-  from av30_factor_pisos.bien_comun b
-  join av30_catastro.bien_comun bc
-        on bc.id_catastro = 12
-       and bc.rol_bien_comun = b.rol 
-  join av30_catastro.predio p
-        on p.id_catastro = 12
-       and p.rol = bc.rol_predio
-       and p.tiene_bien_comun = 1
-  join av30_catastro.linea l
-        on l.id_catastro = 12
-       and l.rol = p.rol 
-       and l.tipo_construccion = 1
-       and coalesce(l.cod_condicion, '_') not in ('PC', 'PZ', 'SB', 'SC')
- group by 1, 2; 
-
-alter table av30_factor_pisos.bc_calidad_superficie add index idx_cs(rol);
-
-update av30_factor_pisos.bien_comun bc
-   set calidad = (
-select cmax.calidad
-  from av30_factor_pisos.bc_calidad_superficie cmax
-  left join av30_factor_pisos.bc_calidad_superficie b0
-        on b0.rol = cmax.rol 
-       and (b0.superficie > cmax.superficie or (b0.superficie = cmax.superficie and b0.calidad < cmax.calidad))
- where cmax.rol = bc.rol
-   and b0.rol is null);
-   
-
 alter table av30_muestras.muestra add sin_valor_terreno int;
 alter table av30_muestras.muestra add bc_sin_valor_terreno int;
 
@@ -755,3 +703,90 @@ insert into av30_param_construccion.factor_pisos(
     6,
     1.67
 );
+
+-- 15/09/2025
+
+-- crea bienes comunes asociados a muestras
+create table av30_factor_pisos.bien_comun as
+select distinct b.rol
+  from av30_muestras.muestra m
+  join av30_catastro.predio p
+        on p.id_catastro = 12
+       and p.rol = m.rol
+       and p.tiene_bien_comun = 1
+  join av30_catastro.bien_comun bc 
+        on bc.id_catastro = 12
+       and bc.rol_predio = m.rol 
+  join av30_catastro.predio b
+        on b.id_catastro = 12
+       and b.rol = bc.rol_bien_comun 
+       and b.tipo = 'BC';
+
+alter table av30_factor_pisos.bien_comun add primary key(rol);
+alter table av30_factor_pisos.bien_comun add calidad int;
+
+create table av30_factor_pisos.bc_calidad_superficie as
+select b.rol,
+       l.calidad,
+       count(*) num_lineas,
+       sum(l.superficie) superficie
+  from av30_factor_pisos.bien_comun b
+  join av30_catastro.bien_comun bc
+        on bc.id_catastro = 12
+       and bc.rol_bien_comun = b.rol 
+  join av30_catastro.predio p
+        on p.id_catastro = 12
+       and p.rol = bc.rol_predio
+       and p.tiene_bien_comun = 1
+  join av30_catastro.linea l
+        on l.id_catastro = 12
+       and l.rol = p.rol 
+       and l.tipo_construccion = 1
+       and coalesce(l.cod_condicion, '_') not in ('PC', 'PZ', 'SB', 'SC')
+ group by 1, 2; 
+
+alter table av30_factor_pisos.bc_calidad_superficie add index idx_cs(rol);
+
+update av30_factor_pisos.bien_comun bc
+   set calidad = (
+select cmax.calidad
+  from av30_factor_pisos.bc_calidad_superficie cmax
+  left join av30_factor_pisos.bc_calidad_superficie b0
+        on b0.rol = cmax.rol 
+       and (b0.superficie > cmax.superficie or (b0.superficie = cmax.superficie and b0.calidad < cmax.calidad))
+ where cmax.rol = bc.rol
+   and b0.rol is null);
+   
+alter table av30_factor_pisos.muestra add calidad_bc int;
+
+create table av30_factor_pisos.m_calidad_superficie as
+select m.rol,
+       cs.calidad,
+       count(*) num_bc,
+       sum(bc.factor_prorrateo * cs.superficie) superficie
+  from av30_factor_pisos.muestra m
+  join av30_catastro.bien_comun bc
+        on bc.id_catastro = 12
+       and bc.rol_predio = m.rol
+  join av30_catastro.predio b 
+        on b.id_catastro = 12
+       and b.rol = bc.rol_bien_comun 
+       and b.tipo = 'BC'
+  join av30_factor_pisos.bc_calidad_superficie cs
+        on cs.rol = bc.rol_bien_comun 
+ where m.tiene_bien_comun = 1
+ group by 1, 2;
+
+rename table av30_factor_pisos.bc_calidad_superficie to av30_factor_pisos.calidad_superficie_bc;
+rename table av30_factor_pisos.m_calidad_superficie to av30_factor_pisos.calidad_superficie_m;
+
+update av30_factor_pisos.muestra m
+   set m.calidad_bc = (
+select mm.calidad
+  from av30_factor_pisos.calidad_superficie_m mm
+  left join av30_factor_pisos.calidad_superficie_m m0
+        on m0.rol = mm.rol 
+       and (m0.superficie > mm.superficie or (m0.superficie = mm.superficie and m0.calidad < mm.calidad))
+ where mm.rol = m.rol
+   and m0.rol is null)
+ where m.tiene_bien_comun = 1;
