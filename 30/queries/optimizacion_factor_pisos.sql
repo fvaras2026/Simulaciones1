@@ -792,3 +792,21 @@ select mm.calidad
  where mm.rol = m.rol
    and m0.rol is null)
  where m.tiene_bien_comun = 1;
+
+-- 16/09/2025
+
+IF ( 'avalúo simulación vs muestra'n <= ( 0.5 * 'factor seguridad en avalúo'p ) )
+    RETURN '< 0,5'
+ELSE 
+IF ( ( ( 0.5 * 'factor seguridad en avalúo'p ) < 'avalúo simulación vs muestra'n ) AND 
+     ('avalúo simulación vs muestra'n <= ( 0.7 * 'factor seguridad en avalúo'p ) ) )
+    RETURN '0,5 - 0,7'
+ELSE 
+IF ( ( ( 0.7 * 'factor seguridad en avalúo'p ) < 'avalúo simulación vs muestra'n ) AND 
+     ('avalúo simulación vs muestra'n <= ( 1.3 * 'factor seguridad en avalúo'p ) ) )
+    RETURN '0,7 - 1,3'
+ELSE 
+IF ( ( ( 1.3 * 'factor seguridad en avalúo'p ) < 'avalúo simulación vs muestra'n ) AND 
+     ('avalúo simulación vs muestra'n <= ( 1.5 * 'factor seguridad en avalúo'p ) ) )
+    RETURN '1,3 - 1,5'
+ELSE '> 1,5' 
