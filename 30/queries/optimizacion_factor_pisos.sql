@@ -810,3 +810,55 @@ IF ( ( ( 1.3 * 'factor seguridad en avalúo'p ) < 'avalúo simulación vs muestr
      ('avalúo simulación vs muestra'n <= ( 1.5 * 'factor seguridad en avalúo'p ) ) )
     RETURN '1,3 - 1,5'
 ELSE '> 1,5' 
+
+-- 22/09/2025
+
+IF ( 'avalúo simulación v/s muestra'n <= ( 0.1 * 'factor seguridad en avalúo'p ) )
+    RETURN '< 0.1'
+ELSE (
+IF ( 'avalúo simulación v/s muestra'n <= ( 0.2 * 'factor seguridad en avalúo'p ) )
+    RETURN '0.1 - 0.2'
+ELSE (
+IF ( 'avalúo simulación v/s muestra'n <= ( 0.4 * 'factor seguridad en avalúo'p ) )
+    RETURN '0.2 - 0.4'
+ELSE (
+IF ( 'avalúo simulación v/s muestra'n <= ( 0.8 * 'factor seguridad en avalúo'p ) )
+    RETURN '0.4 - 0.8'
+ELSE (
+IF ( 'avalúo simulación v/s muestra'n <= ( 0.9 * 'factor seguridad en avalúo'p ) )
+    RETURN '0.8 - 0.9'
+ELSE (
+IF ( 'avalúo simulación v/s muestra'n <= ( 1.0 * 'factor seguridad en avalúo'p ) )
+    RETURN '0.9 - 1.0'
+ELSE (
+IF ( 'avalúo simulación v/s muestra'n <= ( 1.1 * 'factor seguridad en avalúo'p ) )
+    RETURN '1.0 - 1.1'
+ELSE (
+IF ( 'avalúo simulación v/s muestra'n <= ( 1.2 * 'factor seguridad en avalúo'p ) )
+    RETURN '1.1 - 1.2'
+ELSE (
+IF ( 'avalúo simulación v/s muestra'n <= ( 1.3 * 'factor seguridad en avalúo'p ) )
+    RETURN '1.2 - 1.3'
+ELSE (
+IF ( 'avalúo simulación v/s muestra'n <= ( 1.4 * 'factor seguridad en avalúo'p ) )
+    RETURN '1.3 - 1.4'
+ELSE (
+IF ( 'avalúo simulación v/s muestra'n <= ( 1.5 * 'factor seguridad en avalúo'p ) )
+    RETURN '1.4 - 1.5'
+ELSE (
+IF ( 'avalúo simulación v/s muestra'n <= ( 1.6 * 'factor seguridad en avalúo'p ) )
+    RETURN '1.5 - 1.6'
+ELSE (
+IF ( 'avalúo simulación v/s muestra'n <= ( 1.7 * 'factor seguridad en avalúo'p ) )
+    RETURN '1.6 - 1.7'
+ELSE (
+IF ( 'avalúo simulación v/s muestra'n <= ( 1.8 * 'factor seguridad en avalúo'p ) )
+    RETURN '1.7 - 1.8'
+ELSE (
+IF ( 'avalúo simulación v/s muestra'n <= ( 1.9 * 'factor seguridad en avalúo'p ) )
+    RETURN '1.8 - 1.9'
+ELSE (
+IF ( 'avalúo simulación v/s muestra'n <= ( 2.0 * 'factor seguridad en avalúo'p ) )
+    RETURN '1.9 - 2.0'
+    ELSE '> 2' 
+)))))))))))))))

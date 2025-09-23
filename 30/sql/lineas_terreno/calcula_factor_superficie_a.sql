@@ -2,6 +2,7 @@ use avaluo30;
 
 delimiter ;
 drop procedure if exists avaluo30.calcula_factor_superficie;
+drop procedure if exists avaluo30.calcula_factor_superficie_todo;
 
 delimiter //
 
@@ -13,11 +14,11 @@ procedure calcula_factor_superficie(
 ) modifies sql data
 proc_label:
 begin
-    if tarea_cerrada(p_id_proceso, p_cod_comuna, 'calcula_factor_superficie') then
+    if avaluo30.tarea_cerrada(p_id_proceso, p_cod_comuna, 'calcula_factor_superficie') then
         leave proc_label;
     end if;
 
-    call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_factor_superficie');
+    call avaluo30.inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_factor_superficie');
 
     insert into av30_simulacion.linea_factor (
            id_proceso,
@@ -49,7 +50,45 @@ begin
            and v.superficie_maxima < pre.superficie_agregada
      where s.id = p_id_proceso;
 
-    call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_factor_superficie');
+    call avaluo30.cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_factor_superficie');
+end;
+//
+
+create 
+-- definer = jnavarro 
+procedure calcula_factor_superficie_todo(
+    p_id_proceso int
+) modifies sql data
+proc_label:
+begin
+    insert into av30_simulacion.linea_factor (
+           id_proceso,
+           rol,
+           tipo,
+           num_linea,
+           cod_factor,
+           factor_calc)
+    select s.id,
+           lin.rol,
+           lin.tipo,
+           lin.num_linea,
+           'SUPER',
+           round(power(pre.superficie_agregada / v.superficie_maxima, -0.407), 2)
+      from av30_proceso.proceso s
+      join av30_simulacion.linea lin
+            on lin.id_proceso = s.id_avaluo
+           and lin.tipo_terreno = 1
+      join av30_catastro.predio pre
+            on pre.id_catastro = s.id_catastro
+           and pre.rol = lin.rol
+           and pre.tipo != 'BC'
+           and pre.tiene_bien_comun is null
+      join av30_param_terreno.valor_terreno v
+            on v.id_param = s.id_param_valor_terreno
+           and v.cod_comuna = pre.cod_comuna
+           and v.cod_ah = lin.cod_ah
+           and v.superficie_maxima < pre.superficie_agregada
+     where s.id = p_id_proceso;
 end;
 //
 
