@@ -136,4 +136,7 @@ def set_descripcion_proceso(cursor, id_proceso, descripcion):
                    })
 
 def simula(cursor, id_proceso):
-    cursor.callproc('avaluo30.simula', [id_proceso])
+    registra_tareas = 1 # ver si esta funcion es invocada tambien desde optimizacion,
+                        # si asi fuera hay que agregar un parametro
+                        # para no registrar tareas desde optimizacion
+    cursor.callproc('avaluo30.simula', [id_proceso, registra_tareas])

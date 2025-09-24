@@ -134,8 +134,8 @@ if __name__ == '__main__':
     parser.add_argument('-p, --print',
                         dest='to_print',
                         type=lambda s: s.lower(),
-                        choices=['param', 'proc'],
-                        help='presenta los últimos procesos (proc) o param_proceso (param)')
+                        choices=['param', 'proc', 'tarea'],
+                        help='presenta los últimos procesos (proc), o param_proceso (param), o tareas (tarea)')
 
     parser.add_argument('-r, --rol',
                         dest='rol',

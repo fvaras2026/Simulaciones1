@@ -3,6 +3,7 @@ from tabulate import tabulate
 
 from . import sql_param_proceso
 from . import sql_procesos
+from . import sql_tareas
 from bd import bd_connection
 
 _EAC = '19'
@@ -153,6 +154,11 @@ def procesa_simulacion(*,
                            sql_procesos.SQL_SELECT_PROCESOS, 
                            args=[eac], 
                            headers=sql_procesos.HEADERS_PROCESOS)
+        elif to_print == 'tarea':
+            exec_print_sql(cursor, 
+                           sql_tareas.SQL_SELECT_TAREAS, 
+                           args=[], 
+                           headers=sql_tareas.HEADERS_TAREAS)
         return
 
     if not exec:
@@ -209,7 +215,7 @@ def procesa_simulacion(*,
         _, dicts = exec_sql(cursor, 
                             sql_param_proceso.SQL_SELECT_PARAM_PROCESO, 
                             [id_param_proceso])
-    elif simulacion:
+    elif simulacion is not None:
         _, dicts = exec_sql(cursor, 
                             sql_param_proceso.SQL_SELECT_PARAM_PROCESO_SIMULACION, 
                             [eac, simulacion])
@@ -223,7 +229,7 @@ def procesa_simulacion(*,
     if io:
         if id_param_proceso:
             print(f'param proceso base: {id_param_proceso_base}')
-        elif simulacion:
+        elif simulacion is not None:
             print(f'param proceso base: {id_param_proceso_base} (correspondiente a simulación {simulacion})')
         else:
             print(f'param proceso base: {id_param_proceso_base} (último utilizado)')
@@ -285,6 +291,16 @@ def procesa_simulacion(*,
         if cambios:
             for c in cambios:
                 print(f'    {c}: {cambios[c]}')
+        
+        # alcance
+        if rol:
+            print(f'alcance: rol {rol}')
+        elif cod_comuna:
+            print(f'alcance: comuna {cod_comuna}')
+        elif id_conjunto_predios:
+            print(f'alcance: conjunto_predios {id_conjunto_predios}')
+        else:
+            print('alcance: nacional')
 
         continuar = input('¿desea continuar (s/n)?').strip().lower()
         if continuar != 's':
