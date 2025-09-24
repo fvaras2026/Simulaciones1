@@ -11,7 +11,8 @@ delimiter //
 create 
 -- definer = jnavarro
 procedure avaluo30.simula(
-    p_id_proceso int
+    p_id_proceso int,
+    p_print_log int
 ) modifies sql data
 proc_label:
 begin
@@ -41,8 +42,25 @@ begin
 
     if l_id_conjunto_predios is not null then 
         -- completa conjunto de predios, luego inicia el proceso con el conjunto, y luego procesa
+        /*
+        -- por ahora dejamos de completar el conjunto, asumimos que esta correcto
+        -- (en la optimizacion, completarlo antes, ver como hacerlo)
+        if p_print_log = 1 then
+            call avaluo30.inicia_tarea(p_id_proceso, '-', 'completa_conjunto_predios');
+        end if;
         call avaluo30.completa_conjunto_predios(l_id_conjunto_predios);
+        if p_print_log = 1 then
+            call avaluo30.cierra_tarea(p_id_proceso, '-', 'completa_conjunto_predios');
+        end if;
+        */
+
+        if p_print_log = 1 then
+            call avaluo30.inicia_tarea(p_id_proceso, '-', 'reav_ins_predios_conjunto');
+        end if;
         call avaluo30.reav_ins_predios_conjunto(p_id_proceso, l_id_conjunto_predios);
+        if p_print_log = 1 then
+            call avaluo30.cierra_tarea(p_id_proceso, '-', 'reav_ins_predios_conjunto');
+        end if;
     end if;
     
     if l_cod_comuna is not null then
@@ -52,7 +70,7 @@ begin
 
     -- insertamos lineas y procesamos
     call avaluo30.reav_ins_lineas_todo(p_id_proceso);
-    call avaluo30.reav_procesa_todo(p_id_proceso);
+    call avaluo30.reav_procesa_todo(p_id_proceso, p_print_log);
 end;
 //
 

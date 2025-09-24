@@ -243,7 +243,8 @@ end;
 create 
 -- definer = jnavarro
 procedure avaluo30.reav_procesa_todo(
-    p_id_proceso int
+    p_id_proceso int,
+    p_print_log int
 ) modifies sql data
 begin
     declare l_calcula_factor_frente_fondo int;
@@ -252,21 +253,90 @@ begin
 
     -- terreno
     if l_calcula_factor_frente_fondo <> 0 then
+        if p_print_log = 1 then
+            call avaluo30.inicia_tarea(p_id_proceso, '-', 'calcula_factor_frente_fondo');
+        end if;
         call avaluo30.calcula_factor_frente_fondo_todo(p_id_proceso);
+        if p_print_log = 1 then
+            call avaluo30.cierra_tarea(p_id_proceso, '-', 'calcula_factor_frente_fondo');
+        end if;
+    end if;
+
+    if p_print_log = 1 then
+        call avaluo30.inicia_tarea(p_id_proceso, '-', 'calcula_factor_superficie');
     end if;
     call avaluo30.calcula_factor_superficie_todo(p_id_proceso);
+    if p_print_log = 1 then
+        call avaluo30.cierra_tarea(p_id_proceso, '-', 'calcula_factor_superficie');
+    end if;
+
+    if p_print_log = 1 then
+        call avaluo30.inicia_tarea(p_id_proceso, '-', 'calcula_avaluo_terreno');
+    end if;
     call avaluo30.calcula_avaluo_terreno_todo(p_id_proceso);
+    if p_print_log = 1 then
+        call avaluo30.cierra_tarea(p_id_proceso, '-', 'calcula_avaluo_terreno');
+    end if;
 
     -- calcula factores de construccion
+
+    if p_print_log = 1 then
+        call avaluo30.inicia_tarea(p_id_proceso, '-', 'calcula_factor_depreciacion');
+    end if;
     call avaluo30.calcula_factor_depreciacion_todo(p_id_proceso);
+    if p_print_log = 1 then
+        call avaluo30.cierra_tarea(p_id_proceso, '-', 'calcula_factor_depreciacion');
+    end if;
+
+    if p_print_log = 1 then
+        call avaluo30.inicia_tarea(p_id_proceso, '-', 'calcula_factor_construccion_altura');
+    end if;
     call avaluo30.calcula_factor_pisos_todo(p_id_proceso);
+    if p_print_log = 1 then
+        call avaluo30.cierra_tarea(p_id_proceso, '-', 'calcula_factor_construccion_altura');
+    end if;
+
+    if p_print_log = 1 then
+        call avaluo30.inicia_tarea(p_id_proceso, '-', 'calcula_avaluo_construccion');
+    end if;
     call avaluo30.calcula_avaluo_construccion_todo(p_id_proceso);
+    if p_print_log = 1 then
+        call avaluo30.cierra_tarea(p_id_proceso, '-', 'calcula_avaluo_construccion');
+    end if;
 
     -- consolida avaluo
+
+    if p_print_log = 1 then
+        call avaluo30.inicia_tarea(p_id_proceso, '-', 'calcula_avaluo_lineas');
+    end if;
     call avaluo30.calcula_avaluo_lineas_todo(p_id_proceso);
+    if p_print_log = 1 then
+        call avaluo30.cierra_tarea(p_id_proceso, '-', 'calcula_avaluo_lineas');
+    end if;
+
+    if p_print_log = 1 then
+        call avaluo30.inicia_tarea(p_id_proceso, '-', 'calcula_avaluo_bc');
+    end if;
     call avaluo30.calcula_avaluo_bc_todo(p_id_proceso);
+    if p_print_log = 1 then
+        call avaluo30.cierra_tarea(p_id_proceso, '-', 'calcula_avaluo_bc');
+    end if;
+
+    if p_print_log = 1 then
+        call avaluo30.inicia_tarea(p_id_proceso, '-', 'calcula_avaluo_hijos');
+    end if;
     call avaluo30.calcula_avaluo_partes_todo(p_id_proceso);
+    if p_print_log = 1 then
+        call avaluo30.cierra_tarea(p_id_proceso, '-', 'calcula_avaluo_hijos');
+    end if;
+
+    if p_print_log = 1 then
+        call avaluo30.inicia_tarea(p_id_proceso, '-', 'calcula_avaluo_total');
+    end if;
     call avaluo30.calcula_avaluo_total_todo(p_id_proceso);
+    if p_print_log = 1 then
+        call avaluo30.cierra_tarea(p_id_proceso, '-', 'calcula_avaluo_total');
+    end if;
 
     -- TODO: completar...
 end;
