@@ -980,7 +980,7 @@ select ac.id_proceso,
  where ac.tipo = 'PA'
  group by 1, 2, 3;
 
--- 10/11/2025
+-- 10/09/2025
 
 -- revision avaluo construccion
 select a.rol,
@@ -1076,3 +1076,257 @@ select a.rol,
        and v.cod_ah = ls.cod_ah
  where s.simulacion = 19
  limit 20;
+
+-- 24/09/2025
+
+alter table av30_simulacion_ext.predio_terreno
+    add rol_asociado varchar(15),
+    add factor_pisos decimal(6,2);
+
+-- 25/09/2025
+
+insert into av30_catastro.catastro(
+    fecha_catastro,
+    fecha_creacion,
+    eac,
+    tipo,
+    activo,
+    nombre
+) values (
+    '2025-09-25',
+    now(),
+    '19',
+    'catastro',
+    0,
+    'catastro no agricola marzo 2025, BC antes de correccion'
+);
+
+create table av30_catastro.dif_bc_sim0 as
+select p.rol,
+       s.simulacion,
+       p.avaluo avaluo_vigente,
+       a.avaluo,
+       -- a.avaluo_terreno,
+       -- a.avaluo_construccion,
+       a.avaluo_bienes_comunes,
+       b.avaluo av_bc,
+       -- b.avaluo_terreno avt_bc,
+       -- b.avaluo_construccion avc_bc,
+       -- a.avaluo_global,
+       bc.rol_bien_comun,
+       bc.factor_prorrateo,
+       bc0.factor_prorrateo factor_prorrateo_anterior,
+       pbc.avaluo avaluo_bc_vigente,
+       abc.avaluo avaluo_bc,
+       round(abc.avaluo * bc.factor_prorrateo) avaluo_prorrateado_bc,
+       round(abc.avaluo * bc0.factor_prorrateo) avaluo_prorrateado_bc_ant
+  from (
+select a0.rol
+  from av30_proceso.proceso s0
+  join av30_proceso.proceso s1
+        on s1.simulacion = 27
+  join av30_simulacion.predio_avaluo a0
+        on a0.id_proceso = s0.id
+       -- and a0.rol in ('053010631200099', '053020015900015') 
+  join av30_simulacion.predio_avaluo a1
+        on a1.id_proceso = s1.id
+       and a1.rol = a0.rol 
+ where s0.simulacion = 0
+   and a1.avaluo <> a0.avaluo
+) t
+  join av30_proceso.proceso s
+        on s.simulacion in (0, 27)
+  join av30_catastro.predio p
+        on p.id_catastro = s.id_catastro 
+       and p.rol = t.rol
+  join av30_simulacion.predio_avaluo a
+        on a.id_proceso = s.id
+       and a.rol = t.rol
+  join av30_simulacion.predio_avaluo_bc b
+        on b.id_proceso = s.id
+       and b.rol = t.rol
+  join av30_catastro.bien_comun bc 
+        on bc.id_catastro = s.id_catastro 
+       and bc.rol_predio = p.rol 
+  join av30_catastro.bien_comun bc0
+        on bc0.id_catastro = 13
+       and bc0.rol_predio = p.rol 
+  join av30_simulacion.predio_avaluo abc
+        on abc.id_proceso = s.id
+       and abc.rol = bc.rol_bien_comun
+  join av30_catastro.predio pbc
+        on pbc.id_catastro = s.id_catastro
+       and pbc.rol = bc.rol_bien_comun
+ order by 1, 2;
+
+alter table av30_catastro.dif_bc_sim0 add primary key(rol, simulacion);
+
+alter table av30_catastro.dif_bc_sim0 add situacion varchar(100);
+
+update av30_catastro.dif_bc_sim0
+   set situacion = 'calculo ok con prorrateo anterior'
+ where situacion is null
+   and simulacion = 0
+   and abs(avaluo_bienes_comunes - avaluo_prorrateado_bc_ant) <= 1;
+
+ALTER TABLE av30_catastro.dif_bc_sim0 MODIFY avaluo_vigente decimal(20) NULL;
+ALTER TABLE av30_catastro.dif_bc_sim0 MODIFY avaluo decimal(20) NULL;
+ALTER TABLE av30_catastro.dif_bc_sim0 MODIFY avaluo_bienes_comunes decimal(20) NULL;
+ALTER TABLE av30_catastro.dif_bc_sim0 MODIFY av_bc decimal(20) NULL;
+ALTER TABLE av30_catastro.dif_bc_sim0 MODIFY rol_bien_comun varchar(15) NULL;
+ALTER TABLE av30_catastro.dif_bc_sim0 MODIFY factor_prorrateo decimal(8,6) NULL;
+ALTER TABLE av30_catastro.dif_bc_sim0 MODIFY factor_prorrateo_anterior decimal(8,6) NULL;
+ALTER TABLE av30_catastro.dif_bc_sim0 MODIFY avaluo_bc_vigente decimal(20) NULL;
+ALTER TABLE av30_catastro.dif_bc_sim0 MODIFY avaluo_bc decimal(20) NULL;
+ALTER TABLE av30_catastro.dif_bc_sim0 MODIFY avaluo_prorrateado_bc decimal(23) NULL;
+ALTER TABLE av30_catastro.dif_bc_sim0 MODIFY avaluo_prorrateado_bc_ant decimal(23) NULL;
+
+insert into av30_catastro.dif_bc_sim0(rol, simulacion)
+select a0.rol, 0
+  from av30_proceso.proceso s0
+  join av30_proceso.proceso s1
+        on s1.simulacion = 27
+  join av30_simulacion.predio_avaluo a0
+        on a0.id_proceso = s0.id
+       -- and a0.rol in ('053010631200099', '053020015900015') 
+  join av30_simulacion.predio_avaluo a1
+        on a1.id_proceso = s1.id
+       and a1.rol = a0.rol 
+  left join av30_catastro.dif_bc_sim0 dbs 
+        on dbs.rol = a0.rol
+ where s0.simulacion = 0
+   and a1.avaluo <> a0.avaluo
+   and dbs.rol is null;
+
+update av30_catastro.dif_bc_sim0 d
+  join av30_proceso.proceso s0
+        on s0.simulacion = 0
+  join av30_proceso.proceso s1
+        on s1.simulacion = 27
+  join av30_catastro.predio p
+        on p.id_catastro = 12
+       and p.rol = d.rol 
+  join av30_simulacion.predio_avaluo a0
+        on a0.id_proceso = s0.id
+       and a0.rol = d.rol
+  join av30_simulacion.predio_avaluo a1
+        on a1.id_proceso = s1.id
+       and a1.rol = d.rol
+   set situacion = 'con la correccion BC aparece avaluo BC y se corrige avaluo total'
+ where d.simulacion = 0
+   and d.situacion is null
+   and a0.avaluo_bienes_comunes is null
+   and a1.avaluo_bienes_comunes is not null
+   and abs(p.avaluo - a1.avaluo) <= 1;
+
+update av30_catastro.dif_bc_sim0 d
+  join av30_proceso.proceso s0
+        on s0.simulacion = 0
+  join av30_proceso.proceso s1
+        on s1.simulacion = 27
+  join av30_catastro.predio p
+        on p.id_catastro = 12
+       and p.rol = d.rol 
+  join av30_simulacion.predio_avaluo a0
+        on a0.id_proceso = s0.id
+       and a0.rol = d.rol
+  join av30_simulacion.predio_avaluo a1
+        on a1.id_proceso = s1.id
+       and a1.rol = d.rol
+  join av30_catastro.bien_comun bc 
+        on bc.id_catastro = 12
+       and bc.rol_predio = d.rol 
+  join av30_catastro.bien_comun bca
+        on bca.id_catastro = 13
+       and bca.rol_predio = d.rol 
+  join av30_catastro.predio pbc
+        on pbc.id_catastro = 12
+       and pbc.rol = bca.rol_bien_comun 
+       and pbc.tipo = 'BC'
+  left join av30_catastro.predio pbca
+        on pbca.id_catastro = 12
+       and pbca.rol = bc.rol_bien_comun 
+   set situacion = 'asociacion a BC paso de BC 151050672790034 a 151050672990034, que no se encuentra'
+ where d.simulacion = 0
+   and d.situacion is null
+   and bca.rol_bien_comun = '151050672790034'
+   and bc.rol_bien_comun = '151050672990034'
+   and pbca.rol is null;
+
+select d.rol,
+       p.avaluo,
+       a0.avaluo,
+       a1.avaluo,
+       bca.rol_bien_comun,
+       bca.factor_prorrateo,
+       a0.avaluo_bienes_comunes,
+       a1.avaluo_bienes_comunes 
+  from av30_catastro.dif_bc_sim0 d
+  join av30_proceso.proceso s0
+        on s0.simulacion = 0
+  join av30_proceso.proceso s1
+        on s1.simulacion = 27
+  join av30_catastro.predio p
+        on p.id_catastro = 12
+       and p.rol = d.rol 
+  join av30_simulacion.predio_avaluo a0
+        on a0.id_proceso = s0.id
+       and a0.rol = d.rol
+  join av30_simulacion.predio_avaluo a1
+        on a1.id_proceso = s1.id
+       and a1.rol = d.rol
+  left join av30_catastro.bien_comun bc 
+        on bc.id_catastro = 12
+       and bc.rol_predio = d.rol 
+  join av30_catastro.bien_comun bca
+        on bca.id_catastro = 13
+       and bca.rol_predio = d.rol 
+  left join av30_catastro.predio pbc
+        on pbc.id_catastro = 12
+       and pbc.rol = bca.rol_bien_comun 
+       and pbc.tipo = 'BC'
+  left join av30_catastro.predio pbca
+        on pbca.id_catastro = 12
+       and pbca.rol = bc.rol_bien_comun 
+ where d.simulacion = 0
+   and d.situacion is null;
+
+update av30_catastro.dif_bc_sim0 d
+   set situacion = 'predio 151600130900012 estaba asociado a BC 151600130990012, con prorrateo 0.7 ($ 235M)'
+ where d.simulacion = 0
+   and d.situacion is null;
+
+select situacion,
+       count(*)       
+  from av30_catastro.dif_bc_sim0
+ where simulacion = 0
+ group by 1
+ order by count(*) desc;
+
+select d.rol,
+       p.cod_comuna,
+       p.manzana,
+       p.num_predio,
+       p.avaluo,
+       a01.avaluo,
+       a0.avaluo,
+       d.situacion
+  from av30_catastro.dif_bc_sim0 d
+  join av30_catastro.predio p 
+        on p.id_catastro = 12 
+       and p.rol = d.rol
+  join av30_proceso.proceso s01 
+        on s01.simulacion = 0.1
+  join av30_proceso.proceso s0
+        on s0.simulacion = 0
+  join av30_simulacion.predio_avaluo a01
+        on a01.id_proceso = s01.id 
+       and a01.rol = d.rol
+  join av30_simulacion.predio_avaluo a0
+        on a0.id_proceso = s0.id 
+       and a0.rol = d.rol
+ where d.simulacion = 0
+ order by d.rol
+  into outfile 'E:/mysql-8.0.43-winx64/load/diferencias_bc.csv' 
+fields terminated by ';' 
+ lines terminated by '\n';

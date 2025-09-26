@@ -4,11 +4,23 @@
 
 -- create tables
 
+-- tabla auxiliar que reune datos de lineas de predios asociados (BC o hijos) al predio,
+-- facilita la obtencion de la linea representativa, con su AH y sus factores
+create table av30_simulacion_ext.predio_linea_terreno (
+    id_proceso mediumint not null,
+    rol varchar(15) not null,
+    rol_asociado varchar(15) not null,
+    num_linea decimal(4,0) not null,
+    superficie decimal(11,2) not null,
+    primary key (id_proceso, rol, rol_asociado, num_linea)
+);
+
 create table av30_simulacion_ext.predio_terreno (
     id_proceso mediumint not null,
     rol varchar(15) not null, -- rol cnp
     -- datos para SAS
-    num_linea_min int,
+    rol_asociado varchar(15),
+    num_linea int,
     cod_ah varchar(6), -- ah de linea de terreno, de parte, o de bien comun
     cod_excepcion varchar(5),
     factor_ah decimal(5,2),
@@ -19,6 +31,8 @@ create table av30_simulacion_ext.predio_terreno (
     factor_guia_terreno decimal(5,2),
     factor_rebaja_camino decimal(5,2),
     factor_superficie decimal(5,2),
+    factor_pisos decimal(6,2),
+
     valor_unitario decimal(10,0),
     primary key (id_proceso, rol)
 );
