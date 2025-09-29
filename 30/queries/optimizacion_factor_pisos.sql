@@ -862,3 +862,75 @@ IF ( 'avalúo simulación v/s muestra'n <= ( 2.0 * 'factor seguridad en avalúo'
     RETURN '1.9 - 2.0'
     ELSE '> 2' 
 )))))))))))))))
+
+-- 29/09 
+
+-- trabajando en lo que sigue...
+alter table av30_muestras.muestra add sin_valor_terreno int;
+alter table av30_muestras.muestra add bc_sin_valor_terreno int;
+
+update av30_muestras.muestra m
+  join av30_proceso.proceso s
+        on s.simulacion = 17
+  join av30_catastro.predio p 
+        on p.id_catastro = s.id_catastro
+       and p.rol = m.rol 
+       and coalesce(p.tiene_bien_comun, 0) = 0 
+  join av30_simulacion.predio_avaluo a 
+        on a.id_proceso = s.id
+       and a.rol = m.rol 
+       and coalesce(a.avaluo_terreno, 0) = 0
+   set m.sin_valor_terreno = 1;
+
+update av30_muestras.muestra m
+  join av30_catastro.predio p 
+        on p.id_catastro = 12
+       and p.rol = m.rol 
+       and p.tiene_bien_comun = 1
+   set m.bc_sin_valor_terreno = 1
+ where exists (
+select 1
+  from av30_catastro.bien_comun bc 
+  join av30_proceso.proceso s
+        on s.simulacion = 17
+  join av30_simulacion.predio_avaluo a 
+        on a.id_proceso = s.id 
+       and a.rol = bc.rol_bien_comun
+       and a.avaluo_terreno = 0
+ where bc.id_catastro = 12
+   and bc.rol_predio = m.rol
+ );
+
+insert into av30_simulacion.cp_conjunto_predios(
+    id_catastro,
+    descripcion
+) values (
+    12,
+    'muestras para coef altura construccion'
+);
+
+insert into av30_simulacion.cp_conjunto_predios(
+    id_catastro,
+    descripcion
+) values (
+    12,
+    'muestras para coef altura construccion con valor terreno'
+);
+
+insert into av30_simulacion.cp_predio(
+    id_conjunto_predios,
+    rol
+)
+select 88,
+       rol 
+  from av30_muestras.muestra;
+
+insert into av30_simulacion.cp_predio(
+    id_conjunto_predios,
+    rol
+)
+select 89,
+       rol 
+  from av30_muestras.muestra
+ where sin_valor_terreno is null 
+   and bc_sin_valor_terreno is null;
