@@ -145,9 +145,10 @@ alter table av30_param_terreno.valor_terreno add index idx_vte_idp(id_param);
 create table av30_param_terreno.ah_cartografia (
     rol varchar(15),
     ah_mantenedor varchar(6),
-    ah_cartografia varchar(6),
-    primary key (rol)
+    ah_cartografia varchar(6)
 );
+
+alter table av30_param_terreno.ah_cartografia add index idx_ahca(rol);
 
 /* por ahora parece no estar usandose...
 -- TODO: simplificar: cod_ubicacion debe estar en area_homogenea,

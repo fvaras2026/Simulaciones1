@@ -101,7 +101,7 @@ begin
     insert into av30_catastro_ext.predio_terreno(
            id_catastro,
            rol,
-           num_linea_min,
+           num_linea,
            cod_ah, -- ah de linea de terreno, de parte, o de bien comun
            cod_excepcion,
            factor_ah,
