@@ -20,7 +20,8 @@ begin
       join av30_proceso.param_proceso pp 
             on pp.id = p_id_param_proceso
            and pp.eac = c.eac
-     where c.tipo = 'catastro';
+     where c.tipo = 'catastro'
+       and c.activo = 1;
 
     if l_id_catastro is null then
         signal sqlstate '45000' 
@@ -34,7 +35,7 @@ begin
             on s.tipo = 'simulacion'
            and s.eac = pp.eac
      where pp.id = p_id_param_proceso
-       and s.simulacion < 1000; -- las simulaciones >= 1000 son un espacio para otras simulaciones
+       and s.simulacion < 100; -- las simulaciones >= 100 son un espacio para otras simulaciones
 
     select count(*)
       into l_count_procesos
