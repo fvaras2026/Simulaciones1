@@ -113,6 +113,12 @@ if __name__ == '__main__':
                         default=_EAC,
                         help='establece EAC interno (default: 19) (pendiente reemplazar por EAC negocio)')
 
+    parser.add_argument('--id_param_cca',
+                        dest='id_param_factor_pisos',
+                        type=int,
+                        metavar='ID_PARAM_CCA',
+                        help='establece el id_param del coef de construcción en altura')
+
     parser.add_argument('--id_param_proceso',
                         dest='id_param_proceso',
                         type=int,

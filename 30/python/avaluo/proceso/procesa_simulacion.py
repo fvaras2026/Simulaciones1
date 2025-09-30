@@ -120,6 +120,7 @@ def procesa_simulacion(*,
                        exec=True,
                        solo_crea_proceso=False,
                        eac=_EAC,
+                       id_param_factor_pisos=None,
                        id_param_proceso=None,
                        simulacion=None,
                        ano_proceso=None,
@@ -281,6 +282,7 @@ def procesa_simulacion(*,
     cambios = obtiene_cambios(args, None, ['cod_comuna',
                                            'id_conjunto_predios',
                                            'rol',
+                                           'id_param_factor_pisos'
                                           ])
     if cambios:
         msj += ' con los siguientes parámetros:'
