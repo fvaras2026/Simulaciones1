@@ -1,23 +1,23 @@
 SQL_SELECT_PROCESOS = '''
 select s.id,
        s.simulacion,
-       substr(s.descripcion, 14, 20),
+       substr(s.descripcion, 5, 60),
        s.id_param_proceso,
        s.rol,
        s.cod_comuna,
        s.id_conjunto_predios,
        s.id_param_factor_altura,
+       s.id_param_factor_pisos,
        s.id_param_factor_comercial,
        s.id_param_factor_construccion,
        s.id_param_factor_depreciacion,
        s.id_param_factor_frente_fondo,
-       s.id_param_factor_pisos,
        s.id_param_factor_superficie,
        s.id_param_valor_terreno,
        s.id_param_valor_construccion
   from av30_proceso.proceso s
  where s.eac = %s
-   and s.simulacion >= 0
+   and s.simulacion between 0 and 99
  order by s.simulacion desc
  limit 10
 ''' 
@@ -31,11 +31,11 @@ select s.id,
        s.cod_comuna,
        s.id_conjunto_predios,
        s.id_param_factor_altura,
+       s.id_param_factor_pisos,
        s.id_param_factor_comercial,
        s.id_param_factor_construccion,
        s.id_param_factor_depreciacion,
        s.id_param_factor_frente_fondo,
-       s.id_param_factor_pisos,
        s.id_param_factor_superficie,
        s.id_param_valor_terreno,
        s.id_param_valor_construccion
@@ -55,11 +55,11 @@ select s.id,
        s.cod_comuna,
        s.id_conjunto_predios,
        s.id_param_factor_altura,
+       s.id_param_factor_pisos,
        s.id_param_factor_comercial,
        s.id_param_factor_construccion,
        s.id_param_factor_depreciacion,
        s.id_param_factor_frente_fondo,
-       s.id_param_factor_pisos,
        s.id_param_factor_superficie,
        s.id_param_valor_terreno,
        s.id_param_valor_construccion
@@ -76,11 +76,11 @@ HEADERS_PROCESOS = [
     'comuna',
     'predios',
     'pCAL',
+    'pCCA',
     'pCCM',
     'pCCN',
     'pCDE',
     'pCFF',
-    'pCPI',
     'pCSU',
     'pVTE',
     'pVCO',

@@ -1330,3 +1330,18 @@ select d.rol,
   into outfile 'E:/mysql-8.0.43-winx64/load/diferencias_bc.csv' 
 fields terminated by ';' 
  lines terminated by '\n';
+
+-- 30/09/2025
+
+insert into av30_simulacion.cp_conjunto_predios(
+    descripcion,
+    id_catastro
+) values (
+    'muestras para coef altura construccion, base simulacion',
+    12
+);
+
+insert into av30_simulacion.cp_predio(id_conjunto_predios, rol)
+select 90, rol
+  from av30_simulacion.cp_predio
+ where id_conjunto_predios = 88;
