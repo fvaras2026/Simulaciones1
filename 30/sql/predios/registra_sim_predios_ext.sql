@@ -141,6 +141,8 @@ begin
      where s.id_avaluo = p_id_proceso;
 
     call avaluo30.cierra_tarea(p_id_proceso, p_cod_comuna, 'registra_sim_predios_ext');
+
+    -- TODO: completar con codigo de avaluo30.registra_sim_predios_ext_todo
 end;
 //
 
@@ -330,12 +332,12 @@ begin
                )
       join av30_simulacion.linea ls
             on ls.id_proceso = s.id_avaluo
-           and ls.rol = p.rol_asociado
+           and ls.rol = l.rol_asociado
            and ls.tipo_terreno = 1
            and ls.num_linea = l.num_linea
       join av30_simulacion.linea_terreno lt
             on lt.id_proceso = s.id_avaluo
-           and lt.rol = p.rol_asociado
+           and lt.rol = l.rol_asociado
            and lt.num_linea = l.num_linea
      where s.id_avaluo = p_id_proceso
        and p0.rol is null
