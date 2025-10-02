@@ -869,9 +869,29 @@ IF ( 'avalúo simulación v/s muestra'n <= ( 2.0 * 'factor seguridad en avalúo'
 alter table av30_muestras.muestra add sin_valor_terreno int;
 alter table av30_muestras.muestra add bc_sin_valor_terreno int;
 
+insert into av30_simulacion.cp_conjunto_predios( -- genera cp 90
+    id_catastro,
+    descripcion
+) values (
+    12,
+    'muestras para coef altura construccion'
+);
+
+-- copiar todas las muestras a cp 90
+insert into av30_simulacion.cp_predio(
+    id_conjunto_predios,
+    rol
+)
+select 90,
+       rol 
+  from av30_muestras.muestra;
+
+
+call avaluo30.completa_conjunto_predios(90); -- genera sim 32
+
 update av30_muestras.muestra m
   join av30_proceso.proceso s
-        on s.simulacion = 17
+        on s.simulacion = 32
   join av30_catastro.predio p 
         on p.id_catastro = s.id_catastro
        and p.rol = m.rol 
@@ -892,7 +912,7 @@ update av30_muestras.muestra m
 select 1
   from av30_catastro.bien_comun bc 
   join av30_proceso.proceso s
-        on s.simulacion = 17
+        on s.simulacion = 32
   join av30_simulacion.predio_avaluo a 
         on a.id_proceso = s.id 
        and a.rol = bc.rol_bien_comun
@@ -901,15 +921,7 @@ select 1
    and bc.rol_predio = m.rol
  );
 
-insert into av30_simulacion.cp_conjunto_predios(
-    id_catastro,
-    descripcion
-) values (
-    12,
-    'muestras para coef altura construccion'
-);
-
-insert into av30_simulacion.cp_conjunto_predios(
+insert into av30_simulacion.cp_conjunto_predios( -- genera cp 91
     id_catastro,
     descripcion
 ) values (
@@ -917,14 +929,9 @@ insert into av30_simulacion.cp_conjunto_predios(
     'muestras para coef altura construccion con valor terreno'
 );
 
-insert into av30_simulacion.cp_predio(
-    id_conjunto_predios,
-    rol
-)
-select 88,
-       rol 
-  from av30_muestras.muestra;
+-- se genera una simulacion para cp 90
 
+/*
 insert into av30_simulacion.cp_predio(
     id_conjunto_predios,
     rol
@@ -934,3 +941,17 @@ select 89,
   from av30_muestras.muestra
  where sin_valor_terreno is null 
    and bc_sin_valor_terreno is null;
+*/
+
+insert into av30_simulacion.cp_predio(
+    id_conjunto_predios,
+    rol
+)
+select 91,
+       cp.rol 
+  from av30_simulacion.cp_predio cp
+  left join av30_muestras.muestra m
+        on m.rol = cp.rol 
+       and (m.sin_valor_terreno is not null or m.bc_sin_valor_terreno is not null)
+ where cp.id_conjunto_predios = 90
+   and m.rol is null;

@@ -273,10 +273,10 @@ select s.id as id_simulacion,
        coalesce(p.tipo_abandono, ''),
        coalesce(p.fin_periodo, ''),
        coalesce(pet.cod_ah, '') cod_ah_anterior,
-       coalesce(pse.cod_ah, '') cod_ah,
+       coalesce(lss.cod_ah, '') cod_ah,
        coalesce(pse.factor_altura, ''),
-       coalesce(pse.cod_excepcion, ''),
-       coalesce(concat(pse.cod_excepcion, ' - ', coalesce(cex.nombre, ' ')), '') as excepcion,
+       coalesce(lss.cod_excepcion, ''),
+       coalesce(concat(lss.cod_excepcion, ' - ', coalesce(cex.nombre, ' ')), '') as excepcion,
        coalesce(pse.factor_excepcion, ''),
        coalesce(pse.factor_frente_fondo, ''),
        coalesce(pse.factor_superficie, ''),
@@ -409,12 +409,23 @@ select s.id as id_simulacion,
   left join av30_catastro_ext.predio pe -- predio catastro, data adicional
         on pe.id_catastro = s.id_catastro
        and pe.rol = p.rol
-  left join av30_catastro_ext.predio_terreno pet -- predio catastro, data adicional terreno
+  left join av30_catastro_ext.predio_terreno prt -- predio catastro, data adicional terreno
+        on prt.id_catastro = s.id_catastro
+       and prt.rol = p.rol
+  left join av30_catastro.linea pet -- linea catastro, con superficie maxima
         on pet.id_catastro = s.id_catastro
-       and pet.rol = p.rol
-  left join av30_simulacion_ext.predio_terreno pse -- predio simulacion, data adicional
+       and pet.rol = prt.rol_superficie_maxima
+       and pet.tipo_terreno = 1
+       and pet.num_linea = prt.num_linea_superficie_maxima
+  left join av30_simulacion.linea_terreno pse -- linea terreno simulacion, con superficie maxima
         on pse.id_proceso = ps.id_proceso
-       and pse.rol = p.rol
+       and pse.rol = prt.rol_superficie_maxima
+       and pse.num_linea = prt.num_linea_superficie_maxima
+  left join av30_simulacion.linea lss -- linea simulacion, con superficie maxima
+        on lss.id_proceso = ps.id_proceso
+       and lss.rol = prt.rol_superficie_maxima
+       and lss.tipo_terreno = 1
+       and lss.num_linea = prt.num_linea_superficie_maxima
   left join av30_general.caso_excepcional cex
         on cex.codigo = '0'  -- TODO: reponer pe.cod_excepcion en lugar de 0
   left join av30_catastro.bien_comun bc1

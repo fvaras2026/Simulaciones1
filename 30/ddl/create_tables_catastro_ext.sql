@@ -17,6 +17,27 @@ create table av30_catastro_ext.predio (
     primary key (id_catastro, rol)
 );
 
+create table av30_catastro_ext.predio_linea_terreno (
+    id_catastro mediumint not null,
+    rol varchar(15) not null,
+    rol_asociado varchar(15) not null,
+    tipo_rol_asociado varchar(5) not null,
+    num_linea decimal(4,0) not null,
+    superficie decimal(11,2) not null,
+    primary key (id_catastro, rol, rol_asociado, num_linea)
+);
+
+create table av30_catastro_ext.predio_terreno (
+    id_catastro mediumint not null,
+    rol varchar(15) not null, -- rol cnp
+    -- datos para SAS
+    rol_superficie_maxima varchar(15) not null,
+    num_linea_superficie_maxima int not null,
+    superficie decimal(11,2) not null,
+    primary key (id_catastro, rol)
+);
+
+/*
 create table av30_catastro_ext.predio_terreno (
     id_catastro mediumint not null,
     rol varchar(15) not null,        -- rol cnp
@@ -34,6 +55,7 @@ create table av30_catastro_ext.predio_terreno (
     factor_superficie decimal(5,2),
     primary key (id_catastro, rol)
 );
+*/
 
 create table av30_catastro_ext.filtro_predio (
     id_catastro mediumint not null,

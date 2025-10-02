@@ -96,6 +96,7 @@ begin
      where p.id_catastro = p_id_catastro
        and p.cod_comuna = p_cod_comuna_cnp;
 
+    /*
     -- TODO: para aquellos predios que queden sin AH,
     --       buscar AH en otra linea, o en hijos, o en bienes comunes
     insert into av30_catastro_ext.predio_terreno(
@@ -145,8 +146,7 @@ begin
            and l.num_linea = h.num_linea
      where p.id_catastro = p_id_catastro
        and p.cod_comuna = p_cod_comuna_cnp;
-
-    -- TODO: registrar av30_catastro_ext.predio.num_partes!
+    */
 
     /*    
     update av30_catastro_ext.predio pe
