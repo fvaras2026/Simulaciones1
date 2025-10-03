@@ -57,6 +57,23 @@ create table av30_catastro_ext.predio_terreno (
 );
 */
 
+create table av30_catastro_ext.piso_maximo (
+    id_catastro mediumint not null,
+    rol varchar(15) not null,
+    piso_maximo_propio decimal(3,0),
+    piso_maximo_bc decimal(3,0),
+    piso_maximo decimal(3,0) as (coalesce(piso_maximo_bc, piso_maximo_propio)),
+    primary key (id_catastro, rol)
+);
+
+create table av30_catastro_ext.bien_comun (
+    id_catastro mediumint not null,
+    rol varchar(15) not null,
+    tipo varchar(1),  -- A/B, A: ninguna unidad tiene terreno propio, B: alguna unidad tiene terreno propio
+    clase varchar(1), -- C/E: C (casa): tipo B, o tipo A sin líneas de construcción en piso 3 o superior; E (edificio): tipo A con línea de con
+    primary key (id_catastro, rol)
+);
+
 create table av30_catastro_ext.filtro_predio (
     id_catastro mediumint not null,
     rol varchar(15) not null,
