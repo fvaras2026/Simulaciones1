@@ -1,6 +1,7 @@
 import functools
 from tabulate import tabulate
 
+from . import sql_coeficientes
 from . import sql_param_proceso
 from . import sql_procesos
 from . import sql_tareas
@@ -64,12 +65,19 @@ def exec_sql(cursor, sql, args):
 
     return rows, [dict(zip(column_names, r)) for r in rows]
 
-def exec_print_sql(cursor, sql, args, headers=None):
+def exec_print_sql(cursor, sql, args, headers=None, format=None):
     rows, dicts = exec_sql(cursor, sql, args)
     if (not headers):
         headers = [desc[0] for desc in cursor.description]
 
-    print(tabulate(rows, headers=headers))
+    if format:
+        frows = format(rows)
+    else:
+        def format_value(x):
+            return f"{x:.0f}" if isinstance(x, int) else str(x)
+        frows = [[format_value(c) for c in row] for row in rows]
+
+    print(tabulate(frows, headers=headers))
 
     return rows, dicts
 
@@ -145,11 +153,21 @@ def procesa_simulacion(*,
                        args=None,
                        ):
     if to_print:
-        if to_print == 'param':
+        if to_print == 'coef':
+            exec_print_sql(cursor, 
+                           sql_coeficientes.SQL_SELECT_COEFICIENTES, 
+                           args={'eac': eac}, 
+                           headers=sql_coeficientes.HEADERS_COEFICIENTES)
+        elif to_print == 'param':
             exec_print_sql(cursor, 
                            sql_param_proceso.SQL_SELECT_ULTIMOS_PARAM_PROCESO, 
                            args=[eac], 
                            headers=sql_param_proceso.HEADERS_PARAM_PROCESO)
+        elif to_print == 'proc' and simulacion is not None:
+            exec_print_sql(cursor, 
+                           sql_procesos.SQL_SELECT_SIMULACION, 
+                           args=[eac, simulacion], 
+                           headers=sql_procesos.HEADERS_PROCESOS)
         elif to_print == 'proc':
             exec_print_sql(cursor, 
                            sql_procesos.SQL_SELECT_PROCESOS, 
