@@ -131,7 +131,7 @@ begin
        set tipo_bak = tipo,
            tipo = 'BC',
            tiene_bien_comun = 0
-     where id_catastro = 12
+     where id_catastro = l_id_catastro
        and cod_destino = 'K'
        and tipo <> 'BC'
        and tiene_bien_comun = 1
