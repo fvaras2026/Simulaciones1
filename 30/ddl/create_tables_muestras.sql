@@ -91,6 +91,8 @@ create table av30_muestras.muestra (
     ano varchar(4) not null,
     fecha date not null,
     valor_unitario decimal(20,6) not null,
+    -- por ahora agrego columna 'valor' para integrar reavaluo con muestras, pendiente integrar bien!
+    valor decimal(20,6),
     primary key (id)
 );
 

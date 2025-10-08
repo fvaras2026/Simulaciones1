@@ -43,7 +43,8 @@ begin
         commit;
 
         signal sqlstate '45000'
-           set message_text = 'error en reav_procesa';
+           -- set message_text = 'error en reav_procesa';
+           set message_text = l_err_msg;
     end;
 
     set autocommit = 0;

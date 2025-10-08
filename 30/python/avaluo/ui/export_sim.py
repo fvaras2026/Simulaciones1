@@ -1,4 +1,5 @@
-import busy_cursor
+from .busy_cursor import BusyCursor
+
 import reav_config
 import win_main
 
@@ -7,7 +8,7 @@ from exportador import Exportador
 
 def exporta_sim(cursor, simulacion, log=win_main.tkprintln):
     log(f'Exportando archivos de simulación en carpeta {reav_config.dir_export_sim}...')
-    with busy_cursor.BusyCursor():
+    with BusyCursor():
         _do_exporta_sim(cursor, simulacion, log=log)
 
     log(f'Archivos de simulación generados en carpeta {reav_config.dir_export_sim}')
