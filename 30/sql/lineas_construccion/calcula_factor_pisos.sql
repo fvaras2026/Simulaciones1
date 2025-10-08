@@ -123,6 +123,11 @@ begin
       -- modificacion temporal, para sim 25
       left join av30_factor_pisos.muestra m 
             on m.rol = lin.rol
+      -- TODO: usar columna av30_proceso.param_proceso.calcula_piso_maximo,
+      --       para determinar si se usa av30_catastro.predio.piso_maximo o av30_catastro_ext.piso_maximo.piso_maximo
+      join av30_catastro_ext.piso_maximo pm 
+            on pm.id_catastro = s.id_catastro
+           and pm.rol = lin.rol 
       join av30_param_construccion.factor_pisos fpi
             on fpi.id_param = s.id_param_factor_pisos
            and fpi.cod_clase = lic.cod_clase
@@ -133,8 +138,10 @@ begin
            -- modificacion temporal, para sim 25
            -- and fpi.calidad = case when pre.tiene_bien_comun = 1 and pre.cod_destino in ('L', 'Z') then coalesce(m.calidad_bc, lic.calidad) else lic.calidad end
            -- hasta aqui la modificacion
-           and fpi.piso_desde <= coalesce(pre.piso_maximo, 0) 
-           and (fpi.piso_hasta is null or coalesce(pre.piso_maximo, 0) <= fpi.piso_hasta)
+           -- and fpi.piso_desde <= coalesce(pre.piso_maximo, 0) 
+           -- and (fpi.piso_hasta is null or coalesce(pre.piso_maximo, 0) <= fpi.piso_hasta)
+           and fpi.piso_desde <= coalesce(pm.piso_maximo, 0) 
+           and (fpi.piso_hasta is null or coalesce(pm.piso_maximo, 0) <= fpi.piso_hasta)
      where s.id = p_id_proceso;
 end;
 //

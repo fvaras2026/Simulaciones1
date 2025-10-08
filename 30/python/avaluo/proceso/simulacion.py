@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 
 import argparse
+import time
 
 from .procesa_simulacion import procesa_simulacion
 
 _EAC = '19'
 
 if __name__ == '__main__':
+    start = time.perf_counter()
+
     parser = argparse.ArgumentParser(description='simulaciones')
     
     # TODO: faltan parametros: monto_cambio_tasa, monto_exencion_vigente, monto_cambio_tasa_vigente,
@@ -196,3 +199,8 @@ if __name__ == '__main__':
     args = vars(parser.parse_args())
 
     procesa_simulacion(**args)
+
+    end = time.perf_counter()
+
+    if args['io']:
+        print(f"duración: {end - start:.6f} seconds")

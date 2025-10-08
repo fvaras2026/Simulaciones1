@@ -32,7 +32,7 @@ begin
            lin.tipo,
            lin.num_linea,
            'SUPER',
-           round(power(pre.superficie_agregada / v.superficie_maxima, -0.407), 2)
+           greatest(round(power(pre.superficie_agregada / v.superficie_maxima, -0.407), 2), 0.1)
       from av30_proceso.proceso s
       join av30_simulacion.linea lin
             on lin.id_proceso = s.id_avaluo
@@ -73,7 +73,7 @@ begin
            lin.tipo,
            lin.num_linea,
            'SUPER',
-           round(power(pre.superficie_agregada / v.superficie_maxima, -0.407), 2)
+           greatest(round(power(pre.superficie_agregada / v.superficie_maxima, -0.407), 2), 0.1)
       from av30_proceso.proceso s
       join av30_simulacion.linea lin
             on lin.id_proceso = s.id_avaluo

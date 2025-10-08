@@ -70,8 +70,24 @@ create table av30_catastro_ext.bien_comun (
     id_catastro mediumint not null,
     rol varchar(15) not null,
     tipo varchar(1),  -- A/B, A: ninguna unidad tiene terreno propio, B: alguna unidad tiene terreno propio
-    clase varchar(1), -- C/E: C (casa): tipo B, o tipo A sin líneas de construcción en piso 3 o superior; E (edificio): tipo A con línea de con
+    clase varchar(1), -- C/E: C (casa): tipo B, o tipo A sin lineas de construccion en piso 3 o superior; E (edificio): tipo A con alguna linea de construccion en piso 3+
     primary key (id_catastro, rol)
+);
+
+create table av30_catastro_ext.dif_factor_altura (
+    id_catastro mediumint not null,
+    rol varchar(15) not null,
+    num_linea decimal(4,0) not null,
+    tipo_predio varchar(5) not null,
+    tiene_bien_comun decimal(1),
+    tipo_predio_ab varchar(1),
+    tipo_predio_ce varchar(1),
+    rol_bc_asociado varchar(15),
+    piso_maximo_catastro decimal(3),
+    piso_maximo_calculado decimal(3),
+    factor_altura_catastro decimal(5,2),
+    factor_altura_calculado decimal(5,2),
+    primary key (id_catastro, rol, num_linea)
 );
 
 create table av30_catastro_ext.filtro_predio (
@@ -79,3 +95,4 @@ create table av30_catastro_ext.filtro_predio (
     rol varchar(15) not null,
     primary key (id_catastro, rol)
 );
+

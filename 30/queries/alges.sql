@@ -1,7 +1,7 @@
 -- 08/09/2025
 
 select a.rol,
-       round(a.avaluo / 0.6) as avaluo_terreno
+       round(a.avaluo_terreno / 0.6) as avaluo_terreno
   from av30_proceso.proceso s
   join av30_simulacion.predio_avaluo a
         on a.id_proceso = s.id

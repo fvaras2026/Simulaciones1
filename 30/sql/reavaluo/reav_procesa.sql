@@ -260,6 +260,7 @@ begin
         if p_print_log = 1 then
             call avaluo30.cierra_tarea(p_id_proceso, '-', 'calcula_factor_frente_fondo');
         end if;
+        commit;
     end if;
 
     if p_print_log = 1 then
@@ -269,6 +270,7 @@ begin
     if p_print_log = 1 then
         call avaluo30.cierra_tarea(p_id_proceso, '-', 'calcula_factor_superficie');
     end if;
+    commit;
 
     if p_print_log = 1 then
         call avaluo30.inicia_tarea(p_id_proceso, '-', 'calcula_avaluo_terreno');
@@ -277,6 +279,7 @@ begin
     if p_print_log = 1 then
         call avaluo30.cierra_tarea(p_id_proceso, '-', 'calcula_avaluo_terreno');
     end if;
+    commit;
 
     -- calcula factores de construccion
 
@@ -287,6 +290,7 @@ begin
     if p_print_log = 1 then
         call avaluo30.cierra_tarea(p_id_proceso, '-', 'calcula_factor_depreciacion');
     end if;
+    commit;
 
     if p_print_log = 1 then
         call avaluo30.inicia_tarea(p_id_proceso, '-', 'calcula_factor_construccion_altura');
@@ -295,6 +299,7 @@ begin
     if p_print_log = 1 then
         call avaluo30.cierra_tarea(p_id_proceso, '-', 'calcula_factor_construccion_altura');
     end if;
+    commit;
 
     if p_print_log = 1 then
         call avaluo30.inicia_tarea(p_id_proceso, '-', 'calcula_avaluo_construccion');
@@ -303,6 +308,7 @@ begin
     if p_print_log = 1 then
         call avaluo30.cierra_tarea(p_id_proceso, '-', 'calcula_avaluo_construccion');
     end if;
+    commit;
 
     -- consolida avaluo
 
@@ -313,6 +319,7 @@ begin
     if p_print_log = 1 then
         call avaluo30.cierra_tarea(p_id_proceso, '-', 'calcula_avaluo_lineas');
     end if;
+    commit;
 
     if p_print_log = 1 then
         call avaluo30.inicia_tarea(p_id_proceso, '-', 'calcula_avaluo_bc');
@@ -321,6 +328,7 @@ begin
     if p_print_log = 1 then
         call avaluo30.cierra_tarea(p_id_proceso, '-', 'calcula_avaluo_bc');
     end if;
+    commit;
 
     if p_print_log = 1 then
         call avaluo30.inicia_tarea(p_id_proceso, '-', 'calcula_avaluo_hijos');
@@ -329,6 +337,7 @@ begin
     if p_print_log = 1 then
         call avaluo30.cierra_tarea(p_id_proceso, '-', 'calcula_avaluo_hijos');
     end if;
+    commit;
 
     if p_print_log = 1 then
         call avaluo30.inicia_tarea(p_id_proceso, '-', 'calcula_avaluo_total');
@@ -337,6 +346,7 @@ begin
     if p_print_log = 1 then
         call avaluo30.cierra_tarea(p_id_proceso, '-', 'calcula_avaluo_total');
     end if;
+    commit;
 
     -- TODO: completar...
 end;

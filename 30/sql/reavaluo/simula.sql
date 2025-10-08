@@ -61,6 +61,7 @@ begin
         if p_print_log = 1 then
             call avaluo30.cierra_tarea(p_id_proceso, '-', 'reav_ins_predios_conjunto');
         end if;
+        commit;
     end if;
     
     if l_cod_comuna is not null then
@@ -70,7 +71,9 @@ begin
 
     -- insertamos lineas y procesamos
     call avaluo30.reav_ins_lineas_todo(p_id_proceso);
+    commit;
     call avaluo30.reav_procesa_todo(p_id_proceso, p_print_log);
+    commit;
 end;
 //
 

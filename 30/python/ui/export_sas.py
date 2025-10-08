@@ -167,12 +167,14 @@ if __name__ == '__main__':
     reav_config.set_data()
 
     if args.simulaciones:
-        exporta_sas_simulaciones(args.simulacion)
+        threading.Thread(target=exporta_sas_simulaciones, args=(args.simulacion,)).start()
     if args.predios:
-        exporta_sas_predios(args.simulacion)
+        threading.Thread(target=exporta_sas_predios, args=(args.simulacion,)).start()
     if args.lineas:
-        exporta_sas_lineas(args.simulacion)
+        threading.Thread(target=exporta_sas_lineas, args=(args.simulacion,)).start()
+    '''
     if args.predios_vig_sim:
         exporta_sas_predios_vig_sim(args.simulacion)
     if args.lineas_vig_sim:
         exporta_sas_lineas_vig_sim(args.simulacion)
+    '''

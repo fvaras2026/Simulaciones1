@@ -227,8 +227,11 @@ begin
            l.num_linea,
            l.superficie
       from av30_proceso.proceso s
+      join av30_simulacion.predio ps
+            on ps.id_proceso = s.id_avaluo
       join av30_catastro.predio p
             on p.id_catastro = s.id_catastro
+           and p.rol = ps.rol
            and p.tiene_bien_comun = 1
       join av30_catastro.bien_comun bc 
             on bc.id_catastro = s.id_catastro
@@ -263,8 +266,11 @@ begin
            l.num_linea,
            l.superficie
       from av30_proceso.proceso s
+      join av30_simulacion.predio ps
+            on ps.id_proceso = s.id_avaluo
       join av30_catastro.predio p
             on p.id_catastro = s.id_catastro
+           and p.rol = ps.rol
            and p.tipo = 'RP'
       join av30_catastro.predio h 
             on h.id_catastro = s.id_catastro 
