@@ -152,7 +152,7 @@ begin
     declare l_cur_comuna cursor for
      select cod_comuna
        from av30_general.comuna_proceso
-      where cod_comuna > '08206'
+      where cod_comuna > '08206' -- TODO: obtener ultimo dato desde tarea!
       order by 1;
     declare continue handler for not found set l_done = true;
 
@@ -176,7 +176,7 @@ begin
         call avaluo30.cat_registra_partes(                 l_id_catastro, l_cod_comuna);
         call avaluo30.cat_calcula_cuota_sag(               l_id_catastro, l_cod_comuna);
         call avaluo30.cat_ins_predios_ext(                 l_id_catastro, l_cod_comuna);
-        call avaluo30.cat_registra_tipo_sne(               l_id_catastro, l_cod_comuna);
+        -- call avaluo30.cat_registra_tipo_sne(               l_id_catastro, l_cod_comuna);
 
         -- registro de informacion para reportes (no usada en calculos)
         -- call registra_factores_predios(     l_id_catastro, l_cod_comuna);
@@ -190,6 +190,18 @@ begin
 
     start transaction;
     call avaluo30.cierra_tarea(l_id_catastro, '0', 'cat_insert');
+    commit;
+
+    update av30_catastro.predio
+       set tipo_bak = tipo,
+           tipo = 'BC',
+           tiene_bien_comun = 0
+     where id_catastro = l_id_catastro
+       and cod_destino = 'K'
+       and tipo <> 'BC'
+       and tiene_bien_comun = 1
+       and cast(num_predio as unsigned) > 90000;
+
     commit;
 end;
 //

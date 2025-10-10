@@ -91,6 +91,8 @@ def obtiene_cambios(args, objeto, columnas):
             v = args[c]
             if v is not None and (objeto is None or v != objeto[c]):
                 cambios[c] = v
+                if v == -1:
+                    cambios[c] = None
     
     return cambios
 
@@ -130,6 +132,7 @@ def procesa_simulacion(*,
                        eac=_EAC,
                        id_param_factor_pisos=None,
                        id_param_proceso=None,
+                       id_param_datos_terreno_predio=None,
                        simulacion=None,
                        ano_proceso=None,
                        ano_depreciacion=None,
@@ -300,6 +303,7 @@ def procesa_simulacion(*,
     cambios = obtiene_cambios(args, None, ['cod_comuna',
                                            'id_conjunto_predios',
                                            'rol',
+                                           'id_param_datos_terreno_predio',
                                            'id_param_factor_pisos'
                                           ])
     if cambios:

@@ -1410,3 +1410,79 @@ update av30_catastro.bien_comun bc
    set bc.factor_prorrateo_bak = bc.factor_prorrateo,
        bc.factor_prorrateo = bc2.factor_prorrateo
  where bc.id_catastro = 13;
+
+insert into av30_proceso.param_compuesto(
+    nombre,
+    fecha_creacion,
+    eac,
+    activo,
+    descripcion,
+    tipo_moneda_montos,
+    moneda_montos
+) values (
+    'valor_terreno',
+    now(),
+    '19',
+    1,
+    'valores 08/oct/2025',
+    '$',
+    20252
+); 
+
+-- 09/10/2025
+
+update av30_catastro_ext.bien_comun bc
+  join av30_catastro_ext.piso_maximo_omision pmo
+        on pmo.id_catastro = bc.id_catastro
+       and pmo.rol = bc.rol
+   set bc.clase = 'E'
+ where bc.id_catastro = 13;
+
+update av30_catastro_ext.piso_maximo pm
+  join av30_catastro_ext.piso_maximo_omision o
+        on o.id_catastro = pm.id_catastro
+       and o.rol = pm.rol
+  join av30_catastro.predio p
+        on p.id_catastro = pm.id_catastro
+       and p.rol = pm.rol 
+   set pm.piso_maximo_propio = p.piso_maximo    
+ where pm.id_catastro = 13;
+
+update av30_catastro_ext.piso_maximo u
+  join (select p.rol, 
+               max(pm.piso_maximo) piso_maximo
+          from av30_catastro.predio p 
+          join av30_catastro.bien_comun bc 
+            on bc.id_catastro = p.id_catastro 
+           and bc.rol_predio = p.rol 
+          join av30_catastro.predio b 
+                on b.id_catastro = p.id_catastro
+               and b.rol = bc.rol_bien_comun 
+               and b.tipo = 'BC'
+          join av30_catastro_ext.bien_comun ebc
+                on ebc.id_catastro = p.id_catastro 
+               and ebc.rol = b.rol
+               and ebc.clase = 'E' -- edificio
+          join av30_catastro_ext.piso_maximo pm
+                on pm.id_catastro = p.id_catastro 
+               and pm.rol = b.rol 
+         where p.id_catastro = 13
+           and p.tiene_bien_comun = 1
+         group by 1
+        ) m on m.rol = u.rol
+   set u.piso_maximo_bc = m.piso_maximo
+ where u.id_catastro = 13
+   and u.piso_maximo_bc is null; 
+
+insert into av30_general.cambio_moneda(moneda1, moneda2, factor_actualizacion) values (20221, 20252, 1.248795);
+insert into av30_general.cambio_moneda(moneda1, moneda2, factor_actualizacion) values (20222, 20252, 1.166008);
+insert into av30_general.cambio_moneda(moneda1, moneda2, factor_actualizacion) values (20231, 20252, 1.107321);
+insert into av30_general.cambio_moneda(moneda1, moneda2, factor_actualizacion) values (20232, 20252, 1.084545);
+insert into av30_general.cambio_moneda(moneda1, moneda2, factor_actualizacion) values (20241, 20252, 1.065369);
+insert into av30_general.cambio_moneda(moneda1, moneda2, factor_actualizacion) values (20242, 20252, 1.040399);
+insert into av30_general.cambio_moneda(moneda1, moneda2, factor_actualizacion) values (20251, 20252, 1.019);
+
+alter table av30_catastro_ext.predio_terreno
+   add rol_superficie_maxima varchar(15),
+   add num_linea_superficie_maxima int,
+   add superficie decimal(11,2);

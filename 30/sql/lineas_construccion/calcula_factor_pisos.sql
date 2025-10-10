@@ -121,8 +121,8 @@ begin
             on pre.id_catastro = s.id_catastro
            and pre.rol = lin.rol
       -- modificacion temporal, para sim 25
-      left join av30_factor_pisos.muestra m 
-            on m.rol = lin.rol
+      -- left join av30_factor_pisos.muestra m 
+      --       on m.rol = lin.rol
       -- TODO: usar columna av30_proceso.param_proceso.calcula_piso_maximo,
       --       para determinar si se usa av30_catastro.predio.piso_maximo o av30_catastro_ext.piso_maximo.piso_maximo
       join av30_catastro_ext.piso_maximo pm 

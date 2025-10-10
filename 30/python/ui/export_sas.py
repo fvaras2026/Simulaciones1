@@ -50,14 +50,14 @@ def _do_exporta_a_sas(simulaciones, log=win_main.tkprintln):
     ess   = threading.Thread(target=exporta_sas_simulaciones,    args=(simulaciones, log)) # archivo de simulaciones
     esp   = threading.Thread(target=exporta_sas_predios,         args=(simulaciones, log)) # archivo de predios
     esl   = threading.Thread(target=exporta_sas_lineas,          args=(simulaciones, log)) # archivo de lineas
-    espvs = threading.Thread(target=exporta_sas_predios_vig_sim, args=(simulaciones, log)) # archivo de predios vigente/simulacion
-    eslvs = threading.Thread(target=exporta_sas_lineas_vig_sim,  args=(simulaciones, log)) # archivo de lineas vigente/simulacion
+    # espvs = threading.Thread(target=exporta_sas_predios_vig_sim, args=(simulaciones, log)) # archivo de predios vigente/simulacion
+    # eslvs = threading.Thread(target=exporta_sas_lineas_vig_sim,  args=(simulaciones, log)) # archivo de lineas vigente/simulacion
 
     ess.start()
     esp.start()
     esl.start()
-    espvs.start()
-    eslvs.start()
+    # espvs.start()
+    # eslvs.start()
 
     '''
     # version antigua
@@ -149,19 +149,20 @@ if __name__ == '__main__':
     parser.add_argument('-s', '--simulaciones',    action='store_true', help='simulaciones.csv')
     parser.add_argument('-p', '--predios',         action='store_true', help='predios.csv')
     parser.add_argument('-l', '--lineas',          action='store_true', help='lineas.csv')
-    parser.add_argument('-P', '--predios_vig_sim', action='store_true', help='predios_vig_sim.csv')
-    parser.add_argument('-L', '--lineas_vig_sim',  action='store_true', help='lineas_vig_sim.csv')
+    # parser.add_argument('-P', '--predios_vig_sim', action='store_true', help='predios_vig_sim.csv')
+    # parser.add_argument('-L', '--lineas_vig_sim',  action='store_true', help='lineas_vig_sim.csv')
     args = parser.parse_args()
     if (not (args.simulaciones or 
              args.predios or 
-             args.lineas or 
-             args.predios_vig_sim or 
-             args.lineas_vig_sim)):
+             args.lineas 
+             # or args.predios_vig_sim
+             # or args.lineas_vig_sim
+             )):
         args.simulaciones = True
         args.predios = True
         args.lineas = True
-        args.predios_vig_sim = True
-        args.lineas_vig_sim = True
+        # args.predios_vig_sim = True
+        # args.lineas_vig_sim = True
     print(args)
 
     reav_config.set_data()

@@ -48,6 +48,7 @@ begin
            and v.cod_comuna = pre.cod_comuna
            and v.cod_ah = lin.cod_ah
            and v.superficie_maxima < pre.superficie_agregada
+           and v.superficie_maxima > 0
      where s.id = p_id_proceso;
 
     call avaluo30.cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_factor_superficie');

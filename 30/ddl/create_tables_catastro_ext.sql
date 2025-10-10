@@ -66,6 +66,12 @@ create table av30_catastro_ext.piso_maximo (
     primary key (id_catastro, rol)
 );
 
+create table av30_catastro_ext.piso_maximo_omisiones (
+    id_catastro mediumint not null,
+    rol varchar(15) not null,
+    primary key (id_catastro, rol)
+);
+
 create table av30_catastro_ext.bien_comun (
     id_catastro mediumint not null,
     rol varchar(15) not null,

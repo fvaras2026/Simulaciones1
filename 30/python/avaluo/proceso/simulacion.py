@@ -122,6 +122,12 @@ if __name__ == '__main__':
                         metavar='ID_PARAM_CCA',
                         help='establece el id_param del coef de construcción en altura')
 
+    parser.add_argument('--id_param_dtp',
+                        dest='id_param_datos_terreno_predio',
+                        type=int,
+                        metavar='ID_PARAM_DATOS_TERRENO_PREDIO',
+                        help='establece el id_param de datos terreno predio')
+
     parser.add_argument('--id_param_proceso',
                         dest='id_param_proceso',
                         type=int,
