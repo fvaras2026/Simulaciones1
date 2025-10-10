@@ -17,6 +17,7 @@ begin
            factor_terreno,
            factor_construccion,
            ano_proceso,
+           ano_depreciacion,
            moneda_simulacion,
            beneficio_casa_patronal,
            moneda_beneficio_casa_patronal,
@@ -28,6 +29,10 @@ begin
            moneda_monto_cambio_tasa,
            exencion_plenos_derechos,
            moneda_exencion_plenos_derechos,
+           tasa_agricola,
+           tasa_habitacional_tramo1,
+           tasa_habitacional_tramo2,
+           tasa_no_habitacional,
            cuota_vigente_minima,
            moneda_cuota_vigente_minima,
            cuota_base_minima,
@@ -39,13 +44,14 @@ begin
            usa_factor_guia_terreno,
            usa_valores_indicados,
            calcula_factor_frente_fondo,
-           ano_depreciacion)
+           calcula_monto_exencion)
     select nombre,
            eac,
            es_simulacion0,
            factor_terreno,
            factor_construccion,
            ano_proceso,
+           ano_depreciacion,
            moneda_simulacion,
            beneficio_casa_patronal,
            moneda_beneficio_casa_patronal,
@@ -57,6 +63,10 @@ begin
            moneda_monto_cambio_tasa,
            exencion_plenos_derechos,
            moneda_exencion_plenos_derechos,
+           tasa_agricola,
+           tasa_habitacional_tramo1,
+           tasa_habitacional_tramo2,
+           tasa_no_habitacional,
            cuota_vigente_minima,
            moneda_cuota_vigente_minima,
            cuota_base_minima,
@@ -68,7 +78,7 @@ begin
            usa_factor_guia_terreno,
            usa_valores_indicados,
            calcula_factor_frente_fondo,
-           ano_depreciacion
+           calcula_monto_exencion
       from av30_proceso.param_proceso p
      where p.id = p_id or p_id = 0
      order by p.id desc 

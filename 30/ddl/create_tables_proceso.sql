@@ -125,6 +125,7 @@ create table av30_proceso.param_proceso (
 
     usa_datos_catastro decimal(1,0) not null default 0,
     usa_condicion_especial_construccion decimal(1,0),
+    usa_factor_altura decimal(1,0),
     usa_factor_comercial decimal(1,0),
     usa_factor_guia_terreno decimal(1,0),
     usa_valores_indicados decimal(1,0),           -- para usar valores de param, aun en sim 0
