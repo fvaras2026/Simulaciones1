@@ -10,9 +10,19 @@ with open('original.csv', 'r', encoding='utf-8') as infile, \
     for line in infile:
         outfile.write(line.replace('\\', '/'))
 
+set autocommit = 0;
+set unique_checks = 0;
+set foreign_key_checks = 0;
+
+set global innodb_flush_log_at_trx_commit=2;
+set global sync_binlog=0;
+
+alter table av30_stage.predio drop index idx_stgpre_cmn;
+alter table av30_stage.predio drop index idx_stgpre_rol;
 
 -- load data infile 'import/catastro/BBRR_PREDIO_EAC.csv'
-load data infile 'E:/Reavaluo_SNE_2023/REAV_SNE_2025/catastro/BBRR_PREDIO_EAC.csv'
+-- load data infile 'E:/Reavaluo_SNE_2023/REAV_SNE_2025/catastro/BBRR_PREDIO_EAC.csv'
+load data infile 'E:/mysql-8.0.43-winx64/load/BBRR_PREDIO_EAC.csv'
 into table av30_stage.predio
 character set latin1
 fields terminated by '|' optionally enclosed by '"'
@@ -162,3 +172,6 @@ set peac_agno_calculo_exencion = nullif(@peac_agno_calculo_exencion, ''),
     peac_fecha_carga_dw = @peac_fecha_carga_dw,
     fecha_registro = str_to_date(@peac_fecha_carga_dw,'%d%b%Y:%T.%f')
 ;
+
+alter table av30_stage.predio add index idx_stgpre_cmn(comuna);
+alter table av30_stage.predio add index idx_stgpre_rol(rol);

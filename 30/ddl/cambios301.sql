@@ -1486,3 +1486,59 @@ alter table av30_catastro_ext.predio_terreno
    add rol_superficie_maxima varchar(15),
    add num_linea_superficie_maxima int,
    add superficie decimal(11,2);
+
+-- 13/10/2025
+
+select c.cod_direccion_regional,
+       c.codigo,
+       c.nombre,
+       p.manzana,
+       p.num_predio,
+       p.rol,
+       case p.tipo
+           when 'RI' then 'individual'
+           when 'RP' then 'padre'
+           else 'otro'
+       end tipo,
+       coalesce(p.tiene_bien_comun, 0) tiene_bien_comun,
+       ls.cod_ah,
+       p.cod_destino,
+       coalesce(pm.piso_maximo, '') piso_maximo,
+       round(p.avaluo * 1.22551) avaluo_vigente,
+       a.avaluo avaluo_simulacion,
+       round(a.avaluo / 38362.1, 4) avaluo_simulacion_uf,
+       m.valor avaluo_muestra,
+       round(round(a.avaluo / 38362.1, 4) / m.valor , 2) avaluo_sim_vs_muestra
+  from av30_proceso.proceso s
+  join av30_catastro.predio p
+        on p.id_catastro = s.id_catastro 
+       -- and p.rol in ('054060000100009', '054060000200003')
+  join av30_general.comuna c
+        on c.codigo = p.cod_comuna 
+  join av30_simulacion.predio_avaluo a 
+        on a.id_proceso = s.id_avaluo 
+       and a.rol = p.rol
+  join av30_muestras.muestra m 
+        on m.rol = p.rol
+  left join av30_catastro_ext.piso_maximo pm 
+        on pm.id_catastro = s.id_catastro 
+       and pm.rol = p.rol
+  left join av30_catastro_ext.predio_terreno pt 
+        on pt.id_catastro = s.id_catastro 
+       and pt.rol = p.rol 
+  left join av30_simulacion.linea ls
+        on ls.id_proceso = s.id_avaluo 
+       and ls.rol = pt.rol_superficie_maxima 
+       and ls.tipo_terreno = 1
+       and ls.num_linea = pt.num_linea_superficie_maxima 
+ where s.eac = '19'
+   and s.simulacion = 33
+   and p.avaluo is not null
+   and a.avaluo is not null
+   and m.valor > 0
+ limit 100;
+/* order by 1, 2, 3, 4
+  into outfile 'E:/mysql-8.0.43-winx64/load/sim33.csv' 
+fields terminated by ';' 
+lines terminated by '\n';
+*/

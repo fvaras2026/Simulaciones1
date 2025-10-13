@@ -1,5 +1,8 @@
 truncate table av30_stage.predio_ext;
 
+alter table av30_stage.predio_ext drop primary key;
+alter table av30_stage.predio_ext drop index idx_stgprx_rol;
+
 -- load data infile '/Users/Shared/BBRR_PREDIO_NACIONAL.csv'
 load data infile 'E:/Reavaluo_SNE_2023/REAV_SNE_2025/catastro/BBRR_PREDIO_NACIONAL.csv'
 into table av30_stage.predio_ext
@@ -67,3 +70,7 @@ set pnb_fojas_cbr = nullif(@pnb_fojas_cbr, ''),
     pnb_decre_term_num = nullif(@pnb_decre_term_num, ''),
     pnb_decre_term_fecha = nullif(@pnb_decre_term_fecha, '')
 ;
+
+alter table av30_stage.predio_ext
+    add primary key(pnb_comuna_cnp, pnb_manzana_cnp, pnb_predio_cnp),
+    add index idx_stgprx_rol(rol);
