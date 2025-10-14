@@ -1542,3 +1542,55 @@ select c.cod_direccion_regional,
 fields terminated by ';' 
 lines terminated by '\n';
 */
+
+select c.cod_direccion_regional,
+       c.codigo cod_comuna,
+       c.nombre comuna,
+       p.cod_comuna_cnp,
+       p.manzana_cnp,
+       p.num_predio predio_cnp,
+       l.num_linea,
+       round(l.avaluo * 1.248795) avaluo_vigente,
+       a.avaluo avaluo_simulacion,
+       (a.avaluo / round(l.avaluo * 1.248795) - 1) * 100 porcentaje_variacion,
+       l.superficie,
+       p.piso_maximo,
+       l.cod_clase,
+       l.calidad,
+       round(v.valor) valor_unitario,
+       l.ano_construccion,
+       l.factor_depreciacion,
+       lc.factor_depreciacion,
+       l.cod_condicion,
+       cc.factor coef_condicion,
+       l.factor_otros
+  from av30_proceso.proceso s
+  join av30_catastro.predio p
+        on p.id_catastro = s.id_catastro
+  join av30_general.comuna c 
+        on c.codigo = p.cod_comuna
+  join av30_catastro.linea l
+        on l.id_catastro = s.id_catastro
+       and l.rol = p.rol
+       and l.tipo_construccion = 1 
+       and l.cod_condicion = 'CI'
+  join av30_general.condicion_construccion cc
+        on cc.codigo = l.cod_condicion
+  join av30_simulacion.linea_avaluo a
+        on a.id_proceso = s.id_avaluo
+       and a.rol = p.rol
+       and a.tipo = l.tipo
+       and a.num_linea = l.num_linea
+  join av30_simulacion.linea_construccion lc
+        on lc.id_proceso = s.id_avaluo
+       and lc.rol = p.rol
+       and lc.num_linea = l.num_linea
+  join av30_param_construccion.valor_construccion v
+        on v.id_param = s.id_param_valor_construccion
+       and v.cod_clase = l.cod_clase
+       and v.calidad = l.calidad
+ where s.simulacion = 23
+ order by 1, 2, 3, 4, 5, 6, 7
+  into outfile '/Users/Shared/lineas_condicion_CI.csv' 
+fields terminated by ';' 
+ lines terminated by '\n';

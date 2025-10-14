@@ -31,6 +31,15 @@ begin
     declare l_es_simulacion0 int;
     declare l_calcula_monto_exencion int;
     declare l_serie varchar(5);
+    declare l_exencion_habitacional_vigente decimal(20);
+    declare l_monto_cambio_tasa_vigente decimal(20);
+    declare l_tasa_habitacional_tramo1 decimal(5,3);
+    declare l_tasa_habitacional_tramo2 decimal(5,3);
+    declare l_tasa_no_habitacional decimal(5,3);
+    declare l_avaluo_habitacional_vigente decimal(20);
+    declare l_avaluo_habitacional_simulacion decimal(20);
+    declare l_exencion_habitacional_simulacion decimal(20);
+    declare l_monto_cambio_tasa_simulacion decimal(20);
 
     if avaluo30.tarea_cerrada(p_id_proceso, '0', 'registra_tasas_proceso') then
         leave proc_label;
@@ -69,6 +78,73 @@ begin
 
         elseif l_serie = 'N' then
             -- serie no agricola
+            select avaluo30.get_monto_exencion_habitacional(e.eac_base),
+                   avaluo30.get_monto_cambio_tasa(e.eac_base),
+                   avaluo30.get_tasa_habitacional_tramo1(e.eac_base),
+                   avaluo30.get_tasa_habitacional_tramo2(e.eac_base),
+                   avaluo30.get_tasa_no_habitacional(e.eac_base)
+              into l_exencion_habitacional_vigente,
+                   l_monto_cambio_tasa_vigente,
+                   l_tasa_habitacional_tramo1,
+                   l_tasa_habitacional_tramo2,
+                   l_tasa_no_habitacional
+              from av30_proceso.proceso s
+              join av30_proceso.eac e
+                    on e.eac = s.eac
+             where s.id = p_id_proceso;
+
+            insert into av30_simulacion.exenciones_y_tasas(
+                   id_proceso,
+                   exencion_habitacional_vigente,
+                   monto_cambio_tasa_vigente,
+                   tasa_habitacional_tramo1,
+                   tasa_habitacional_tramo2,
+                   tasa_no_habitacional
+            ) values (
+                   p_id_proceso,
+                   l_exencion_habitacional_vigente,
+                   l_monto_cambio_tasa_vigente,
+                   l_tasa_habitacional_tramo1,
+                   l_tasa_habitacional_tramo2,
+                   l_tasa_no_habitacional
+            );
+
+            -- TODO: permitir definicion de valores via parametros,
+            --       por ahora mantenemos tasas,
+            --       y calculamos montos de exencion habitacional y de cambio de tasa
+
+            -- calculamos avaluo habitacional vigente y simulacion
+            select sum(p.avaluo),
+                   sum(a.avaluo)
+              into l_avaluo_habitacional_vigente,
+                   l_avaluo_habitacional_simulacion
+              from av30_proceso.proceso s
+              join av30_proceso.eac e 
+                    on e.eac = s.eac
+              join av30_catastro.predio p
+                    on p.id_catastro = s.id_catastro
+                   and p.tipo not in ('BC', 'PA')
+                   and p.ano_vigencia_desde < e.ano
+                   and p.cod_destino = 'H'
+              join av30_simulacion.predio_avaluo a
+                    on a.id_proceso = s.id_avaluo
+                   and a.rol = p.rol 
+             where s.id = p_id_proceso;
+
+            -- actualizamos av30_simulacion.exenciones_y_tasas con montos calculados
+            update av30_simulacion.exenciones_y_tasas
+               set avaluo_habitacional_vigente = l_avaluo_habitacional_vigente,
+                   avaluo_habitacional_simulacion = l_avaluo_habitacional_simulacion,
+                   exencion_habitacional = 
+                       round(exencion_habitacional_vigente 
+                             * l_avaluo_habitacional_simulacion 
+                             / l_avaluo_habitacional_vigente),
+                   monto_cambio_tasa = 
+                       round(monto_cambio_tasa_vigente 
+                             * l_avaluo_habitacional_simulacion 
+                             / l_avaluo_habitacional_vigente)
+             where id_proceso = p_id_proceso;
+
             -- tasa habitacional tramo 1
             insert into av30_simulacion.tasas (
                    id_proceso,
