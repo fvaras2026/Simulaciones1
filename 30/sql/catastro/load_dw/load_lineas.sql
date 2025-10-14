@@ -1,5 +1,9 @@
 truncate table av30_stage.linea;
 
+alter table av30_stage.linea drop primary key;
+alter table av30_stage.linea drop index idx_stglin_cmn;
+alter table av30_stage.linea drop index idx_stglin_rol;
+
 -- load data infile 'import/catastro/BBRR_MAESTRO_LINEAS.csv'
 load data infile 'E:/Reavaluo_SNE_2023/REAV_SNE_2025/catastro/BBRR_MAESTRO_LINEAS.csv'
 into table av30_stage.linea
@@ -76,3 +80,7 @@ set lp_avaluo_total = nullif(@lp_avaluo_total, ''),
     lp_fecha_carga_dw = @lp_fecha_carga_dw,
     fecha_registro = str_to_date(@lp_fecha_carga_dw,'%d%b%Y:%T.%f')
 ;
+
+alter table av30_stage.linea add primary key (peac_eacs_codigo, pnb_comuna_cnp, pnb_manzana_cnp, pnb_predio_cnp, lp_tipo_linea, lp_numero);
+alter table av30_stage.linea add index idx_stglin_cmn(comuna);
+alter table av30_stage.linea add index idx_stglin_rol(rol);

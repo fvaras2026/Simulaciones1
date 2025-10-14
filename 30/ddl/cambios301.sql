@@ -1501,6 +1501,7 @@ select c.cod_direccion_regional,
            else 'otro'
        end tipo,
        coalesce(p.tiene_bien_comun, 0) tiene_bien_comun,
+       case when p.tiene_bien_comun = 1 then pt.rol_superficie_maxima else '' end rol_bc,
        ls.cod_ah,
        p.cod_destino,
        coalesce(pm.piso_maximo, '') piso_maximo,

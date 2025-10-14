@@ -18,7 +18,7 @@ ignore 1 rows
 set id_param      = {id_param},
     rol           = concat(lpad(@comuna, 5, '0'), lpad(@manzana, 5, '0'), lpad(@predio, 5, '0')),
     cod_excepcion = lpad(replace(@cod_excepcion, '\r', ''), 2, '0'),
-    factor_excepcion = nullif(trim(@factor_excepcion), '');
+    factor_excepcion = nullif(trim(@factor_excepcion), '')
 '''
 
 SQL_DATOS_TERRENO_LINEA_UPDATE = r'''
