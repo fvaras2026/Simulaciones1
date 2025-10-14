@@ -184,7 +184,7 @@ begin
     )
     select p.id_catastro,
            p.rol,
-           l.rol,
+           l.rol_asociado,
            l.num_linea,
            l.superficie
       from av30_catastro.predio p
