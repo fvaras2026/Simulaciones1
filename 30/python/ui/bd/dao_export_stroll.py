@@ -11,11 +11,11 @@ select *
   from (
 select round(s.simulacion),
        p.rol,
-       coalesce(a.avaluo_terreno, 0) avaluo_terreno,
-       coalesce(a.avaluo_construccion, 0) avaluo_construccion,
-       coalesce(a.avaluo_bienes_comunes_terreno, 0) avaluo_bienes_comunes_terreno,
-       coalesce(a.avaluo_bienes_comunes_construccion, 0) avaluo_bienes_comunes_construccion,
-       coalesce(a.avaluo_global, 0) avaluo_global
+       round(coalesce(a.avaluo_terreno, 0) / 39133.45, 4) avaluo_terreno,
+       round(coalesce(a.avaluo_construccion, 0) / 39133.45, 4) avaluo_construccion,
+       round(coalesce(a.avaluo_bienes_comunes_terreno, 0) / 39133.45, 4) avaluo_bienes_comunes_terreno,
+       round(coalesce(a.avaluo_bienes_comunes_construccion, 0) / 39133.45, 4) avaluo_bienes_comunes_construccion,
+       round(coalesce(a.avaluo_global, 0) / 39133.45, 4) avaluo_global
   from av30_proceso.proceso s
   join av30_catastro.predio p
         on p.id_catastro = s.id_catastro
@@ -43,6 +43,8 @@ select 'rol CNP',
        'piso maximo',
        'clase',
        'calidad',
+       'CCA',
+       'CS',
        'valor muestra (UF)'
  union all
 select *
@@ -63,6 +65,8 @@ select p.rol,
        coalesce(p.piso_maximo, '') piso_maximo,
        coalesce(min(lc.cod_clase), '') cod_clase,
        coalesce(min(lc.calidad), '') calidad,
+       case when coalesce(max(fpi.factor), 1) <> 1 then 1 else 0 end cca,
+       case when coalesce(lt.factor_superficie, 1) <> 1 then 1 else 0 end csu,
        m.valor avaluo_muestra_uf 
   from av30_proceso.proceso s
   join av30_catastro.predio p
@@ -86,9 +90,15 @@ select p.rol,
         on lc.id_catastro = s.id_catastro 
        and lc.rol = p.rol 
        and lc.tipo_construccion = 1
+  left join av30_param_construccion.factor_pisos fpi
+        on fpi.id_param = s.id_param_factor_pisos
+       and fpi.cod_clase = lc.cod_clase
+       and fpi.calidad = lc.calidad
+       and fpi.piso_desde <= coalesce(p.piso_maximo, 0) 
+       and (fpi.piso_hasta is null or coalesce(p.piso_maximo, 0) <= fpi.piso_hasta)
  where s.eac = {eac}
    and s.simulacion = {simulacion}
- group by 1, 2, 3, 4, 5, 6, 7, 8, 9, 12
+ group by 1, 2, 3, 4, 5, 6, 7, 8, 9, 13, 14
  order by 1) t
   into outfile '{directorio}/{archivo}' 
 fields terminated by ';' 
