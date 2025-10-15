@@ -116,17 +116,41 @@ if __name__ == '__main__':
                         default=_EAC,
                         help='establece EAC interno (default: 19) (pendiente reemplazar por EAC negocio)')
 
+    parser.add_argument('--id_catastro',
+                        dest='id_catastro',
+                        type=int,
+                        metavar='ID_CATASTRO',
+                        help='establece el catastro a utilizar')
+
     parser.add_argument('--id_param_cca',
                         dest='id_param_factor_pisos',
                         type=int,
                         metavar='ID_PARAM_CCA',
                         help='establece el id_param del coef de construcción en altura')
 
+    parser.add_argument('--id_param_dtl',
+                        dest='id_param_datos_terreno_linea',
+                        type=int,
+                        metavar='ID_PARAM_DATOS_TERRENO_LINEA',
+                        help='establece el id_param de datos terreno linea')
+
     parser.add_argument('--id_param_dtp',
                         dest='id_param_datos_terreno_predio',
                         type=int,
                         metavar='ID_PARAM_DATOS_TERRENO_PREDIO',
                         help='establece el id_param de datos terreno predio')
+
+    parser.add_argument('--id_param_vc',
+                        dest='id_param_valor_construccion',
+                        type=int,
+                        metavar='ID_PARAM_VALOR_CONSTRUCCION',
+                        help='establece el id_param de valores de construcción')
+
+    parser.add_argument('--id_param_vt',
+                        dest='id_param_valor_terreno',
+                        type=int,
+                        metavar='ID_PARAM_VALOR_TERRENO',
+                        help='establece el id_param de valores de terreno')
 
     parser.add_argument('--id_param_proceso',
                         dest='id_param_proceso',

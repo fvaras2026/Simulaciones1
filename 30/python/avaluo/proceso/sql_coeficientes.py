@@ -28,12 +28,12 @@ select s.simulacion,
   from (
 select s.id_avaluo,
        s.simulacion,
-       substr(s.descripcion, 5, 60) descripcion
+       substr(s.descripcion, 1, 65) descripcion
   from av30_proceso.proceso s
  where s.eac = %(eac)s
-   and s.simulacion between 0 and 99
+   -- and s.simulacion between 0 and 99
  order by s.simulacion desc
- limit 4) s
+ limit 5) s
   join av30_simulacion.linea_terreno t
         on t.id_proceso = s.id_avaluo
  group by 1, 2) t
@@ -51,9 +51,9 @@ select s.id_avaluo,
        s.simulacion
   from av30_proceso.proceso s
  where s.eac = %(eac)s
-   and s.simulacion between 0 and 99
+   -- and s.simulacion between 0 and 99
  order by s.simulacion desc
- limit 4) s
+ limit 5) s
   join av30_simulacion.linea_construccion c
         on c.id_proceso = s.id_avaluo
  group by 1) c

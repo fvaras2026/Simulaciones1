@@ -20,7 +20,8 @@ begin
             on s.tipo = 'simulacion'
            and s.eac = pp.eac
      where pp.id = p_id_param_proceso
-       and s.simulacion < 100; -- las simulaciones >= 100 son un espacio para otras simulaciones
+       -- and s.simulacion < 100; -- las simulaciones >= 100 son un espacio para otras simulaciones
+       ;
 
     insert into av30_proceso.proceso(
            eac,
