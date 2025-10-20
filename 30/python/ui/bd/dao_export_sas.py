@@ -21,7 +21,9 @@ select 'id_simulacion',
        'cuota_comparacion',
        'cuota_1',
        'cuota_2',
-       'es_simulacion0'
+       'es_simulacion0',
+       'monto_exencion_habitacional',
+       'monto_cambio_tasa'
  union all
 select *
   from (
@@ -29,9 +31,9 @@ select s.id as id_simulacion,
        s.simulacion,
        eac.eac_negocio,
        s.descripcion as nombre_simulacion,
-       et.exencion_habitacional monto_exencion_habitacional,
+       et.exencion_habitacional avaluo1,
        et.tasa_habitacional_tramo1,
-       et.monto_cambio_tasa,
+       et.monto_cambio_tasa avaluo2,
        et.tasa_habitacional_tramo2,
        -- coalesce(tnh.tasa, '') tasa_no_habitacional,
        pp.factor_terreno as ajuste_terreno,
@@ -49,7 +51,9 @@ select s.id as id_simulacion,
        0 as cuota_comparacion,
        0 as cuota_1,
        0 as cuota_2,
-       pp.es_simulacion0
+       pp.es_simulacion0,
+       et.exencion_habitacional monto_exencion_habitacional,
+       et.monto_cambio_tasa
   from av30_proceso.proceso s
   join av30_proceso.eac eac
         on eac.eac = s.eac
