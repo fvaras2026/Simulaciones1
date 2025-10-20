@@ -29,10 +29,10 @@ select s.id as id_simulacion,
        s.simulacion,
        eac.eac_negocio,
        s.descripcion as nombre_simulacion,
-       coalesce(th1.avaluo_desde, '') monto_exencion_habitacional,
-       coalesce(th1.tasa, '') tasa_tramo1,
-       coalesce(th2.avaluo_desde, '') monto_cambio_tasa,
-       coalesce(th2.tasa, '') tasa_tramo2,
+       et.exencion_habitacional monto_exencion_habitacional,
+       et.tasa_habitacional_tramo1,
+       et.monto_cambio_tasa,
+       et.tasa_habitacional_tramo2,
        -- coalesce(tnh.tasa, '') tasa_no_habitacional,
        pp.factor_terreno as ajuste_terreno,
        pp.factor_construccion as ajuste_construccion,
@@ -43,82 +43,26 @@ select s.id as id_simulacion,
        coalesce(ipc_eac_sim.moneda2_nombre, av30_general.nombre_moneda(pp.moneda_simulacion)) moneda_simulacion,
        coalesce(ipc_eac_sim.factor_actualizacion, 1.000000) as ipc_eac_simulacion,
        1 as activo,
-       t.num_predios,
-       t.avaluo_vigente,
-       t.avaluo_simulacion,
-       t.cuota_comparacion,
-       t.cuota_1,
-       t.cuota_2,
+       0 as num_predios,
+       0 as avaluo_vigente,
+       0 as avaluo_simulacion,
+       0 as cuota_comparacion,
+       0 as cuota_1,
+       0 as cuota_2,
        pp.es_simulacion0
   from av30_proceso.proceso s
   join av30_proceso.eac eac
         on eac.eac = s.eac
   join av30_proceso.param_proceso pp
         on pp.id = s.id_param_proceso
-  left join av30_param_giro.tasas th1
-        on th1.id_param = s.id_param_tasa
-       and th1.cod_destino = 'H'
-       and th1.tasa > 0
-       and th1.avaluo_hasta is not null
-  left join av30_param_giro.tasas th2
-        on th2.id_param = s.id_param_tasa
-       and th2.cod_destino = 'H'
-       and th2.tasa > 0
-       and th2.avaluo_hasta is null
-  left join av30_param_giro.tasas tnh
-        on tnh.id_param = s.id_param_tasa
-       and tnh.cod_destino = '*'
+  join av30_simulacion.exenciones_y_tasas et
+        on et.id_proceso = s.id_avaluo
   left join av30_general.cambio_moneda ipc_eac_sim
         on ipc_eac_sim.moneda1 = eac.moneda
        and ipc_eac_sim.moneda2 = pp.moneda_simulacion
   left join av30_general.cambio_moneda ipc_benef_c_p
         on ipc_benef_c_p.moneda1 = pp.moneda_beneficio_casa_patronal
        and ipc_benef_c_p.moneda2 = pp.moneda_simulacion
-  join (select s.id as id_simulacion,
-               count(*) num_predios,
-               sum(round(coalesce(ipc_sim.factor_actualizacion, 1) * round(coalesce(ipc_cat.factor_actualizacion, 1) * p.avaluo))) avaluo_vigente,
-               sum(round(coalesce(ipc_sim.factor_actualizacion, 1) * a.avaluo)) avaluo_simulacion,
-               sum(case when coalesce(cs1.es_futuro, 0) = 0 then cbs.cuota_comparacion else 0 end) cuota_comparacion,
-               sum(case when coalesce(cs1.es_futuro, 0) = 0 then cs1.total else 0 end) cuota_1,
-               sum(case when coalesce(cs2.es_futuro, 0) = 0 then cs2.total else 0 end) cuota_2
-          from av30_proceso.proceso s
-          join av30_proceso.eac eac
-                on eac.eac = s.eac
-          join av30_proceso.param_proceso pp
-                on pp.id = s.id_param_proceso
-          join av30_catastro.predio p
-                on p.id_catastro = s.id_catastro
-               and p.ano_vigencia_desde < eac.ano -- vigente (no futuro)
-               and p.tipo not in ('PA', 'BC') 
-               -- and p.cod_comuna = '15108'
-          join av30_proceso.eac eab -- eac base (origen)
-                on eab.eac = p.eac_base
-          join av30_simulacion.predio_avaluo a
-                on a.id_proceso = s.id_avaluo
-               and a.rol = p.rol
-          left join av30_simulacion.cuota_base cbs
-                on cbs.id_proceso = s.id
-               and cbs.rol = p.rol
-          left join av30_simulacion.cuota_semestral cs1
-                on cs1.id_proceso = s.id
-               and cs1.rol = p.rol
-               and cs1.cuota = 1
-               and coalesce(cs1.es_futuro, 0) = 0
-          left join av30_simulacion.cuota_semestral cs2
-                on cs2.id_proceso = s.id
-               and cs2.rol = p.rol
-               and cs2.cuota = 2
-               and coalesce(cs2.es_futuro, 0) = 0
-          left join av30_general.cambio_moneda ipc_cat -- cambio moneda desde eac base a eac
-                on ipc_cat.moneda1 = eab.moneda
-               and ipc_cat.moneda2 = eac.moneda
-          left join av30_general.cambio_moneda ipc_sim
-                on ipc_sim.moneda1 = eac.moneda
-               and ipc_sim.moneda2 = pp.moneda_simulacion
-        where s.eac = {eac}
-          and s.simulacion in {simulaciones}
-        group by 1) t
-        on t.id_simulacion = s.id
  where s.eac = {eac}
    and s.simulacion in {simulaciones}
  order by s.simulacion
@@ -305,11 +249,33 @@ select s.id as id_simulacion,
        case when p.cod_destino = 'H' then tvh2.tasa else tv2.tasa end as tasa_vigente_2,
        case when p.cod_destino = 'H' then  th1.tasa else  t1.tasa end as tasa_1,
        case when p.cod_destino = 'H' then  th2.tasa else  t2.tasa end as tasa_2,
-       case when p.ano_vigencia_desde <= eac.ano then coalesce(p.avaluo_terreno, 0) else 0 end,
-       case when p.ano_vigencia_desde <= eac.ano then coalesce(p.avaluo_construccion, 0) else 0 end,
-       case when p.ano_vigencia_desde <= eac.ano then coalesce(p.avaluo, 0) else 0 end,
-       case when p.ano_vigencia_desde <= eac.ano then coalesce(p.avaluo_exento_dw, 0) else 0 end,
-       case when p.moneda_avaluo_exento_dw = eac.moneda then 1.0 else coalesce(ipc_av_ex_vigente.factor_actualizacion, '') end as ipc_avaluo_exento_anterior,
+       case when p.ano_vigencia_desde <= eac.ano 
+           then round(coalesce(p.avaluo_terreno, 0) 
+                      * coalesce(ipc_vigente.factor_actualizacion, 1.0))
+           else 0 
+       end avv_terreno,
+       case when p.ano_vigencia_desde <= eac.ano 
+           then round(coalesce(p.avaluo_construccion, 0)
+                      * coalesce(ipc_vigente.factor_actualizacion, 1.0))
+           else 0 
+       end avv_construccion,
+       case when p.ano_vigencia_desde <= eac.ano 
+           then round(coalesce(p.avaluo, 0)
+                      * coalesce(ipc_vigente.factor_actualizacion, 1.0))
+           else 0 
+       end avv_avaluo,
+       case when p.ano_vigencia_desde <= eac.ano 
+           then round(coalesce(p.avaluo_exento_dw, 0) 
+                      * case when p.moneda_avaluo_exento_dw is null
+                            then coalesce(ipc_vigente.factor_actualizacion, 1.0)
+                            else coalesce(ipc_av_ex_vigente.factor_actualizacion, 1.0)
+                        end)
+           else 0 
+       end avv_exento,
+       case when p.moneda_avaluo_exento_dw = eac.moneda 
+           then 1.0 
+           else coalesce(ipc_av_ex_vigente.factor_actualizacion, '') 
+       end as ipc_avaluo_exento_anterior,
        coalesce(a.avaluo_terreno, ''),
        coalesce(al.avaluo_construccion_patronal, ''),
        coalesce(al.avaluo_construccion_no_patronal, ''),
@@ -388,18 +354,18 @@ select s.id as id_simulacion,
   join av30_proceso.eac eab -- eac base (origen)
         on eab.eac = p.eac_base
   join av30_simulacion.predio_avaluo a
-        on a.id_proceso = ps.id_proceso
+        on a.id_proceso = s.id_avaluo
        and a.rol = p.rol
   left join av30_muestras.muestra mu
         on mu.rol = p.rol
   left join av30_simulacion.predio_avaluo_lineas al
-        on al.id_proceso = ps.id_proceso
+        on al.id_proceso = s.id_avaluo
        and al.rol = p.rol
   left join av30_simulacion.predio_avaluo_exento e
-        on e.id_proceso = ps.id_proceso
+        on e.id_proceso = s.id_avaluo
        and e.rol = p.rol
   left join av30_simulacion.predio_exencion_factor ef
-        on ef.id_proceso = ps.id_proceso
+        on ef.id_proceso = s.id_avaluo
        and ef.rol = p.rol
   left join av30_general.comuna cmn
         on cmn.codigo = p.cod_comuna
@@ -596,6 +562,7 @@ select 'id_proceso',
        'direccion_regional',
        'cod_ah_anterior',
        'cod_ah',
+       'cod_ah_predio',
        'manzana',
        'num_predio',       
        'destino_predio',
@@ -670,6 +637,7 @@ select s.id as id_simulacion,
        dre.nombre as direccion_regional,
        coalesce(l.cod_ah, '') cod_ah_anterior,
        coalesce(ls.cod_ah, '') cod_ah,
+       coalesce(lss.cod_ah, '') cod_ah_predio,
        p.manzana,
        p.num_predio,
        coalesce(dep.nombre, '') as destino_predio,
@@ -718,11 +686,14 @@ select s.id as id_simulacion,
        coalesce(lc.factor_condicion, ''),
        coalesce(frc.factor, ''),
        coalesce(e.factor, ''),
-       coalesce(l.avaluo, '') as avaluo_anterior,
+       round(coalesce(l.avaluo, 0) * coalesce(ipc.factor_actualizacion, 1.0)) as avaluo_anterior,
        coalesce(a.valor_unitario, '') as valor_unitario,
        coalesce(a.avaluo, '') as avaluo,
        -- datos predio
-       case when p.ano_vigencia_desde <= eac.ano then coalesce(p.avaluo, 0) else 0 end as avaluo_predio_anterior,
+       case when p.ano_vigencia_desde <= eac.ano 
+           then round(coalesce(p.avaluo, 0) * coalesce(ipc.factor_actualizacion, 1.0))
+           else 0 
+       end as avaluo_predio_anterior,
        pa.avaluo as avaluo_predio,
        coalesce(case when coalesce(cs1.es_futuro, 0) = 0 then c01.total else 0 end, '') cuota_anterior,
        coalesce(case when coalesce(cs1.es_futuro, 0) = 0 then cbs.cuota_comparacion else 0 end, '') cuota_comparacion,
@@ -763,6 +734,14 @@ select s.id as id_simulacion,
        and lt.id_proceso = s.id_avaluo
        and lt.rol = l.rol
        and lt.num_linea = l.num_linea
+  left join av30_catastro_ext.predio_terreno prt -- predio catastro, data adicional terreno
+        on prt.id_catastro = s.id_catastro
+       and prt.rol = p.rol
+  left join av30_simulacion.linea lss -- linea simulacion, con superficie maxima
+        on lss.id_proceso = s.id_avaluo
+       and lss.rol = prt.rol_superficie_maxima
+       and lss.tipo_terreno = 1
+       and lss.num_linea = prt.num_linea_superficie_maxima
   left join av30_simulacion.cuota_base cbs
         on cbs.id_proceso = s.id
        and cbs.rol = p.rol

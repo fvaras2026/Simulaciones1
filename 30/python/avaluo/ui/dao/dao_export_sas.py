@@ -29,10 +29,10 @@ select s.id as id_simulacion,
        s.simulacion,
        eac.eac_negocio,
        s.descripcion as nombre_simulacion,
-       coalesce(th1.avaluo_desde, '') monto_exencion_habitacional,
-       coalesce(th1.tasa, '') tasa_tramo1,
-       coalesce(th2.avaluo_desde, '') monto_cambio_tasa,
-       coalesce(th2.tasa, '') tasa_tramo2,
+       et.exencion_habitacional monto_exencion_habitacional,
+       et.tasa_habitacional_tramo1,
+       et.monto_cambio_tasa,
+       et.tasa_habitacional_tramo2,
        -- coalesce(tnh.tasa, '') tasa_no_habitacional,
        pp.factor_terreno as ajuste_terreno,
        pp.factor_construccion as ajuste_construccion,
@@ -43,82 +43,26 @@ select s.id as id_simulacion,
        coalesce(ipc_eac_sim.moneda2_nombre, av30_general.nombre_moneda(pp.moneda_simulacion)) moneda_simulacion,
        coalesce(ipc_eac_sim.factor_actualizacion, 1.000000) as ipc_eac_simulacion,
        1 as activo,
-       t.num_predios,
-       t.avaluo_vigente,
-       t.avaluo_simulacion,
-       t.cuota_comparacion,
-       t.cuota_1,
-       t.cuota_2,
+       0 as num_predios,
+       0 as avaluo_vigente,
+       0 as avaluo_simulacion,
+       0 as cuota_comparacion,
+       0 as cuota_1,
+       0 as cuota_2,
        pp.es_simulacion0
   from av30_proceso.proceso s
   join av30_proceso.eac eac
         on eac.eac = s.eac
   join av30_proceso.param_proceso pp
         on pp.id = s.id_param_proceso
-  left join av30_param_giro.tasas th1
-        on th1.id_param = s.id_param_tasa
-       and th1.cod_destino = 'H'
-       and th1.tasa > 0
-       and th1.avaluo_hasta is not null
-  left join av30_param_giro.tasas th2
-        on th2.id_param = s.id_param_tasa
-       and th2.cod_destino = 'H'
-       and th2.tasa > 0
-       and th2.avaluo_hasta is null
-  left join av30_param_giro.tasas tnh
-        on tnh.id_param = s.id_param_tasa
-       and tnh.cod_destino = '*'
+  join av30_simulacion.exenciones_y_tasas et
+        on et.id_proceso = s.id_avaluo
   left join av30_general.cambio_moneda ipc_eac_sim
         on ipc_eac_sim.moneda1 = eac.moneda
        and ipc_eac_sim.moneda2 = pp.moneda_simulacion
   left join av30_general.cambio_moneda ipc_benef_c_p
         on ipc_benef_c_p.moneda1 = pp.moneda_beneficio_casa_patronal
        and ipc_benef_c_p.moneda2 = pp.moneda_simulacion
-  join (select s.id as id_simulacion,
-               count(*) num_predios,
-               sum(round(coalesce(ipc_sim.factor_actualizacion, 1) * round(coalesce(ipc_cat.factor_actualizacion, 1) * p.avaluo))) avaluo_vigente,
-               sum(round(coalesce(ipc_sim.factor_actualizacion, 1) * a.avaluo)) avaluo_simulacion,
-               sum(case when coalesce(cs1.es_futuro, 0) = 0 then cbs.cuota_comparacion else 0 end) cuota_comparacion,
-               sum(case when coalesce(cs1.es_futuro, 0) = 0 then cs1.total else 0 end) cuota_1,
-               sum(case when coalesce(cs2.es_futuro, 0) = 0 then cs2.total else 0 end) cuota_2
-          from av30_proceso.proceso s
-          join av30_proceso.eac eac
-                on eac.eac = s.eac
-          join av30_proceso.param_proceso pp
-                on pp.id = s.id_param_proceso
-          join av30_catastro.predio p
-                on p.id_catastro = s.id_catastro
-               and p.ano_vigencia_desde < eac.ano -- vigente (no futuro)
-               and p.tipo not in ('PA', 'BC') 
-               -- and p.cod_comuna = '15108'
-          join av30_proceso.eac eab -- eac base (origen)
-                on eab.eac = p.eac_base
-          join av30_simulacion.predio_avaluo a
-                on a.id_proceso = s.id_avaluo
-               and a.rol = p.rol
-          left join av30_simulacion.cuota_base cbs
-                on cbs.id_proceso = s.id
-               and cbs.rol = p.rol
-          left join av30_simulacion.cuota_semestral cs1
-                on cs1.id_proceso = s.id
-               and cs1.rol = p.rol
-               and cs1.cuota = 1
-               and coalesce(cs1.es_futuro, 0) = 0
-          left join av30_simulacion.cuota_semestral cs2
-                on cs2.id_proceso = s.id
-               and cs2.rol = p.rol
-               and cs2.cuota = 2
-               and coalesce(cs2.es_futuro, 0) = 0
-          left join av30_general.cambio_moneda ipc_cat -- cambio moneda desde eac base a eac
-                on ipc_cat.moneda1 = eab.moneda
-               and ipc_cat.moneda2 = eac.moneda
-          left join av30_general.cambio_moneda ipc_sim
-                on ipc_sim.moneda1 = eac.moneda
-               and ipc_sim.moneda2 = pp.moneda_simulacion
-        where s.eac = {eac}
-          and s.simulacion in {simulaciones}
-        group by 1) t
-        on t.id_simulacion = s.id
  where s.eac = {eac}
    and s.simulacion in {simulaciones}
  order by s.simulacion

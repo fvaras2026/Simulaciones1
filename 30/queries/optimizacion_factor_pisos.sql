@@ -869,20 +869,22 @@ IF ( 'avalúo simulación v/s muestra'n <= ( 2.0 * 'factor seguridad en avalúo'
 alter table av30_muestras.muestra add sin_valor_terreno int;
 alter table av30_muestras.muestra add bc_sin_valor_terreno int;
 
-insert into av30_simulacion.cp_conjunto_predios( -- genera cp 90
+insert into av30_simulacion.cp_conjunto_predios( -- genero conjunto 337
     id_catastro,
     descripcion
-) values (
-    12,
-    'muestras para coef altura construccion'
-);
+)
+select id,
+      'muestras para CCA, 20/10/2025'
+  from av30_catastro.catastro c
+ where c.eac = '19'
+   and c.activo = 1;
 
--- copiar todas las muestras a cp 90
+-- copiar todas las muestras a cp 337
 insert into av30_simulacion.cp_predio(
     id_conjunto_predios,
     rol
 )
-select 90,
+select 337,
        rol 
   from av30_muestras.muestra;
 
