@@ -13,6 +13,7 @@ procedure avaluo30.genera_conjunto_muestras(
     out p_id_conjunto_predios int
 ) modifies sql data
 begin
+    /*
     update av30_muestras.muestra 
        set sin_valor_terreno = 0,
            bc_sin_valor_terreno = 0,
@@ -155,6 +156,7 @@ begin
        and h.rol_padre = p.rol
        and h.tipo = 'PA'
        and v.valor is null);
+    */
 
     insert into av30_simulacion.cp_conjunto_predios( -- genero conjunto 337
         id_catastro,

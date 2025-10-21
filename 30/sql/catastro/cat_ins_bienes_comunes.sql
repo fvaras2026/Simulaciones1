@@ -75,7 +75,9 @@ begin
       left join av30_stage.bien_comun bc0
             on bc0.rol = bc.rol
            and bc0.rol_bc = bc.rol_bc 
-           and (bc0.eac > bc.eac or 
+           -- 17/10/2025: se elimina la condicion siguiente, los BC se cargan asociados al EAC que corresponde,
+           --             por lo que no tiene sentido considerar EAC superiores en la condicion
+           and (-- bc0.eac > bc.eac or 
                 (bc0.eac = bc.eac and bc0.fecha_carga_dw > bc.fecha_carga_dw))
      where p.id_catastro = p_id_catastro
        and p.cod_comuna = p_cod_comuna

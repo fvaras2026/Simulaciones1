@@ -124,6 +124,7 @@ begin
             on l0.rol = l.rol
            and l0.lp_tipo_linea = l.lp_tipo_linea
            and l0.lp_numero = l.lp_numero
+           -- TODO: revisar la siguiente linea, ver lo que ocurrio en BC!
            and (l0.peac_eacs_codigo > l.peac_eacs_codigo or 
                 (l0.peac_eacs_codigo = l.peac_eacs_codigo and l0.fecha_registro > l.fecha_registro))
      where l.comuna = p_cod_comuna
