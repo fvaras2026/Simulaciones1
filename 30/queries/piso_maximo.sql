@@ -214,8 +214,12 @@ select d.id_catastro,
         on p.id_catastro = d.id_catastro 
        and p.rol = bc.rol_predio 
        and p.tiene_bien_comun = 1
+  left join av30_catastro_ext.dif_factor_altura d0
+        on d0.id_catastro = d.id_catastro
+       and d0.rol = p.rol 
  where d.id_catastro = 12
-   and d.tipo_predio_ce = 'E';
+   and d.tipo_predio_ce = 'E'
+   and d0.rol is null;
 
 select d.rol,
        case d.tipo_predio
