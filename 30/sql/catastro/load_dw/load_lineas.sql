@@ -1,3 +1,10 @@
+set autocommit = 0;
+set unique_checks = 0;
+set foreign_key_checks = 0;
+
+set global innodb_flush_log_at_trx_commit=2;
+set global sync_binlog=0;
+
 truncate table av30_stage.linea;
 
 alter table av30_stage.linea drop primary key;

@@ -893,7 +893,7 @@ call avaluo30.completa_conjunto_predios(90); -- genera sim 32
 
 update av30_muestras.muestra m
   join av30_proceso.proceso s
-        on s.simulacion = 32
+        on s.simulacion = 1030
   join av30_catastro.predio p 
         on p.id_catastro = s.id_catastro
        and p.rol = m.rol 
@@ -906,7 +906,7 @@ update av30_muestras.muestra m
 
 update av30_muestras.muestra m
   join av30_catastro.predio p 
-        on p.id_catastro = 12
+        on p.id_catastro = 14
        and p.rol = m.rol 
        and p.tiene_bien_comun = 1
    set m.bc_sin_valor_terreno = 1
@@ -914,13 +914,33 @@ update av30_muestras.muestra m
 select 1
   from av30_catastro.bien_comun bc 
   join av30_proceso.proceso s
-        on s.simulacion = 32
+        on s.simulacion = 1030
   join av30_simulacion.predio_avaluo a 
         on a.id_proceso = s.id 
        and a.rol = bc.rol_bien_comun
        and a.avaluo_terreno = 0
- where bc.id_catastro = 12
+ where bc.id_catastro = 14
    and bc.rol_predio = m.rol
+ );
+
+update av30_muestras.muestra m
+  join av30_catastro.predio p 
+        on p.id_catastro = 14
+       and p.rol = m.rol 
+       and p.tipo = 'PA'
+   set m.hijos_sin_valor_terreno = 1
+ where exists (
+select 1
+  from av30_catastro.predio h
+  join av30_proceso.proceso s
+        on s.simulacion = 1030
+  join av30_simulacion.linea_avaluo a 
+        on a.id_proceso = s.id 
+       and a.rol = h.rol
+       and a.tipo_terreno = 1
+       and a.avaluo = 0
+ where h.id_catastro = 14
+   and h.rol_padre = m.rol
  );
 
 insert into av30_simulacion.cp_conjunto_predios( -- genera cp 91

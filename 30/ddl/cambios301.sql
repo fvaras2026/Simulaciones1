@@ -1501,7 +1501,7 @@ select c.cod_direccion_regional,
            else 'otro'
        end tipo,
        coalesce(p.tiene_bien_comun, 0) tiene_bien_comun,
-       case when p.tiene_bien_comun = 1 then pt.rol_superficie_maxima else '' end rol_bc,
+       case when p.tiene_bien_comun = 1 then coalesce(pt.rol_superficie_maxima, '') else '' end rol_bc,
        ls.cod_ah,
        p.cod_destino,
        coalesce(pm.piso_maximo, '') piso_maximo,
@@ -1595,3 +1595,125 @@ select c.cod_direccion_regional,
   into outfile '/Users/Shared/lineas_condicion_CI.csv' 
 fields terminated by ';' 
  lines terminated by '\n';
+
+-- 15/10/2025:
+
+select c.cod_direccion_regional,
+       c.codigo,
+       c.nombre,
+       p.manzana,
+       p.num_predio,
+       p.rol,
+       case p.tipo
+           when 'RI' then 'individual'
+           when 'RP' then 'padre'
+           else 'otro'
+       end tipo,
+       coalesce(p.tiene_bien_comun, 0) tiene_bien_comun,
+       case when p.tiene_bien_comun = 1 then coalesce(pt.rol_superficie_maxima, '') else '' end rol_bc,
+       ls.cod_ah,
+       p.cod_destino,
+       coalesce(pm.piso_maximo, '') piso_maximo,
+       round(p.avaluo * 1.248795) avaluo_vigente,
+       a.avaluo avaluo_simulacion,
+       round(a.avaluo / 39133.45, 4) avaluo_simulacion_uf,
+       m.valor avaluo_muestra,
+       round(round(a.avaluo / 39133.45, 4) / m.valor , 2) avaluo_sim_vs_muestra
+  from av30_proceso.proceso s
+  join av30_catastro.predio p
+        on p.id_catastro = s.id_catastro 
+  join av30_general.comuna c
+        on c.codigo = p.cod_comuna 
+  join av30_simulacion.predio_avaluo a 
+        on a.id_proceso = s.id_avaluo 
+       and a.rol = p.rol
+  join av30_muestras.muestra m 
+        on m.rol = p.rol
+  left join av30_catastro_ext.piso_maximo pm 
+        on pm.id_catastro = s.id_catastro 
+       and pm.rol = p.rol
+  left join av30_catastro_ext.predio_terreno pt 
+        on pt.id_catastro = s.id_catastro 
+       and pt.rol = p.rol 
+  left join av30_simulacion.linea ls
+        on ls.id_proceso = s.id_avaluo 
+       and ls.rol = pt.rol_superficie_maxima 
+       and ls.tipo_terreno = 1
+       and ls.num_linea = pt.num_linea_superficie_maxima 
+ where s.eac = '19'
+   and s.simulacion = 1030
+   and p.avaluo is not null
+   and a.avaluo is not null
+   and m.valor > 0
+ order by 1, 2, 3, 4
+  into outfile 'E:/mysql-8.0.43-winx64/load/sim1030.csv' 
+fields terminated by ';' 
+lines terminated by '\n';
+
+-- 17/10/2025:
+
+insert into av30_simulacion.cp_conjunto_predios(
+    id_catastro,
+    descripcion 
+) values (
+    14,
+    'muestras para CCA con valor terreno, todos los BC'
+);
+
+-- 20/10/2025:
+
+update av30_catastro.bien_comun bc 
+  join av30_catastro.predio b
+        on b.id_catastro = bc.id_catastro
+       and b.rol = bc.rol_bien_comun
+       and b.tipo = 'BC'
+  join av30_catastro.predio p
+        on p.id_catastro = bc.id_catastro 
+       and p.rol = bc.rol_predio
+       and p.tiene_bien_comun = 1 
+  join av30_stage.bien_comun_correcciones bc2
+        on bc2.eac = p.eac_base
+       and bc2.rol_bc = bc.rol_bien_comun
+       and bc2.rol = bc.rol_predio
+       and bc2.factor_prorrateo <> bc.factor_prorrateo
+   set bc.factor_prorrateo_bak = bc.factor_prorrateo,
+       bc.factor_prorrateo = bc2.factor_prorrateo
+ where bc.id_catastro = 14;
+
+-- verificacion de correcciones
+
+select *
+  from av30_catastro.bien_comun
+ where id_catastro = 14
+   and rol_predio = '022010106500096'
+   and rol_bien_comun = '022010106590064';
+
+select *
+  from av30_catastro.bien_comun
+ where id_catastro = 14
+   and rol_predio = '012010028300110'
+   and rol_bien_comun = '012010028390025';
+
+-- 21/10/2025
+
+-- crea conjunto -> 94
+insert into av30_simulacion.cp_conjunto_predios(
+    id_catastro,
+    descripcion
+) values (
+    12,
+    'predios con cambio en factor de altura (debido a corrección en piso máximo)'
+);
+
+insert into av30_simulacion.cp_predio(
+       id_conjunto_predios,
+       rol 
+)
+select distinct 
+       94,
+       rol 
+  from av30_catastro_ext.dif_factor_altura 
+ where id_catastro = 12;
+
+-- completa conjunto, no agrego nada
+call avaluo30.completa_conjunto_predios(94);
