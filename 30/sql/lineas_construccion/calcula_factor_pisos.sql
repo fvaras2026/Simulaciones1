@@ -132,9 +132,9 @@ begin
             on fpi.id_param = s.id_param_factor_pisos
            and fpi.cod_clase = lic.cod_clase
            -- version estandar
-           -- and fpi.calidad = lic.calidad
+           and fpi.calidad = lic.calidad
            -- modificacion temporal, para sim 24
-           and fpi.calidad = case when pre.tiene_bien_comun = 1 and pre.cod_destino in ('L', 'Z') then 1 else lic.calidad end
+           -- and fpi.calidad = case when pre.tiene_bien_comun = 1 and pre.cod_destino in ('L', 'Z') then 1 else lic.calidad end
            -- modificacion temporal, para sim 25
            -- and fpi.calidad = case when pre.tiene_bien_comun = 1 and pre.cod_destino in ('L', 'Z') then coalesce(m.calidad_bc, lic.calidad) else lic.calidad end
            -- hasta aqui la modificacion
