@@ -59,15 +59,6 @@ def crea_param_compuesto(nombre, eac=_EAC, id_ref=None, descripcion=None, moneda
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description='crea un registro av30_proceso.param_compuesto')
     
-    parser.add_argument('-n, --nombre',
-                        dest='nombre',
-                        type=lambda s: s.lower(),
-                        choices=['datos_terreno_linea', 
-                                 'datos_terreno_predio', 
-                                 'valor_terreno',
-                                 ],
-                        help='nombre del parámetro compuesto a crear')
-
     parser.add_argument('-e, --eac',
                         dest='eac',
                         type=int,
@@ -86,7 +77,20 @@ if __name__ == '__main__':
                         metavar='MONEDA_MONTOS',
                         help='establece la moneda')
 
-    args = vars(parser.parse_args())
-
+    parser.add_argument('nombre', 
+                        type=str,
+                        choices=['datos_terreno_linea',  'DTL',
+                                 'datos_terreno_predio', 'DTP',
+                                 'valor_terreno',        'VT',
+                                 ])
+    args = parser.parse_args()
+    if args.nombre == 'DTL':
+        args.nombre = 'datos_terreno_linea'
+    if args.nombre == 'DTP':
+        args.nombre = 'datos_terreno_predio'
+    if args.nombre == 'VT':
+        args.nombre = 'valor_terreno'
+    args = vars(args)
+    
     id = crea_param_compuesto(**args)
     print('id param compuesto creado:', id)
