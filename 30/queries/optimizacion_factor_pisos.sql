@@ -868,6 +868,7 @@ IF ( 'avalúo simulación v/s muestra'n <= ( 2.0 * 'factor seguridad en avalúo'
 -- trabajando en lo que sigue...
 alter table av30_muestras.muestra add sin_valor_terreno int;
 alter table av30_muestras.muestra add bc_sin_valor_terreno int;
+alter table av30_muestras.muestra add hijos_sin_valor_terreno int;
 
 insert into av30_simulacion.cp_conjunto_predios( -- genero conjunto 337
     id_catastro,

@@ -246,3 +246,80 @@ select d.rol,
   into outfile 'E:/mysql-8.0.43-winx64/load/dif_factor_altura.csv' 
 fields terminated by ';' 
  lines terminated by '\n';
+
+-- 22/10/2025:
+
+insert into av30_catastro_ext.dif_factor_altura (
+       id_catastro,
+       rol,
+       num_linea,
+       tipo_predio,
+       tiene_bien_comun,
+       piso_maximo_catastro,
+       piso_maximo_calculado,
+       factor_altura_catastro,
+       factor_altura_calculado
+)
+select l.id_catastro,
+       l.rol,
+       l.num_linea,
+       p.tipo,
+       p.tiene_bien_comun,
+       p.piso_maximo,
+       pm.piso_maximo,
+       l.factor_altura,
+       fa.factor
+  from av30_catastro.predio p
+  join av30_catastro.linea l
+        on l.id_catastro = p.id_catastro
+       and l.rol = p.rol
+       and l.tipo_terreno = 1
+  join av30_catastro_ext.piso_maximo pm
+        on pm.id_catastro = p.id_catastro
+       and pm.rol = p.rol 
+  join av30_param_terreno.factor_altura fa 
+        on fa.id_param = 19
+       and fa.cod_comuna = p.cod_comuna 
+       and fa.cod_ah = l.cod_ah 
+       and fa.piso_desde <= coalesce(pm.piso_maximo, 0) 
+       and (fa.piso_hasta is null or coalesce(pm.piso_maximo, 0) <= fa.piso_hasta)
+ where p.id_catastro = 13
+   and coalesce(l.factor_altura, 1) <> coalesce(fa.factor, 1);
+
+update av30_catastro_ext.dif_factor_altura d
+  join av30_catastro_ext.bien_comun bc
+        on bc.id_catastro = d.id_catastro 
+       and bc.rol = d.rol 
+   set d.tipo_predio_ab = bc.tipo,
+       d.tipo_predio_ce = bc.clase
+ where d.id_catastro = 13;
+
+-- se completa dif_factor_altura con predios impactados por el cambio en sus BC
+insert into av30_catastro_ext.dif_factor_altura (
+       id_catastro,
+       rol,
+       num_linea,
+       tipo_predio,
+       tiene_bien_comun,
+       rol_bc_asociado
+)
+select d.id_catastro,
+       p.rol,
+       0 num_linea,
+       p.tipo,
+       p.tiene_bien_comun,
+       d.rol rol_bc_asociado
+  from av30_catastro_ext.dif_factor_altura d
+  join av30_catastro.bien_comun bc 
+        on bc.id_catastro = d.id_catastro 
+       and bc.rol_bien_comun = d.rol
+  join av30_catastro.predio p
+        on p.id_catastro = d.id_catastro 
+       and p.rol = bc.rol_predio 
+       and p.tiene_bien_comun = 1
+  left join av30_catastro_ext.dif_factor_altura d0
+        on d0.id_catastro = d.id_catastro
+       and d0.rol = p.rol 
+ where d.id_catastro = 13
+   and d.tipo_predio_ce = 'E'
+   and d0.rol is null;

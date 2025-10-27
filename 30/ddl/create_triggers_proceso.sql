@@ -150,13 +150,15 @@ create trigger av30_proceso.before_proceso_insert before insert on av30_proceso.
 create trigger av30_proceso.before_proceso_update before update on av30_proceso.proceso
     for each row
     begin
-        if old.id <> -1 and not(
-           old.id = new.id and 
-           old.eac <=> new.eac and
-           old.id_param_proceso <=> new.id_param_proceso and
-           old.tasa <=> new.tasa and
-           old.id_catastro <=> new.id_catastro and
-           old.tipo <=> new.tipo) then
+        if old.id <> -1 and 
+           not(old.id = new.id and 
+               old.eac <=> new.eac and
+               old.id_param_proceso <=> new.id_param_proceso and
+               old.tasa <=> new.tasa and
+               old.id_catastro <=> new.id_catastro and
+               old.tipo <=> new.tipo) and
+           exists(select 1 from av30_simulacion.predio p where p.id_proceso = new.id_avaluo)
+            then
                signal sqlstate '45000' 
                   set message_text = 'av30_proceso.proceso usado en simulaciones, no modificable!';
         end if;

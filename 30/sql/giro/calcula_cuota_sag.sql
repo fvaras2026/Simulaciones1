@@ -105,24 +105,16 @@ begin
            a.avaluo,
            coalesce(e.avaluo_exento, 0),
            round(sum(0.01 -- tasas son porcentuales
-                   * case when pp.es_simulacion0 = 0 
-                          then t.tasa 
-                          else te.tasa 
-                     end 
+                   * coalesce(t.tasa, te.tasa)
                    * (least(
                           a.avaluo,
-                          coalesce(case when pp.es_simulacion0 = 0 
-                                        then t.avaluo_hasta
-                                        else te.avaluo_hasta
-                                   end, 
+                          coalesce(t.avaluo_hasta,
+                                   te.avaluo_hasta,
                                    a.avaluo)
                       )
                       - 
                       greatest(
-                          case when pp.es_simulacion0 = 0 
-                               then t.avaluo_desde
-                               else te.avaluo_desde
-                          end,
+                          coalesce(t.avaluo_desde, te.avaluo_desde),
                           coalesce(e.avaluo_exento, 0)
                       )
                      ) -- fin de diferencia: a.avaluo - greatest(t.avaluo_desde, e.avaluo_exento)
@@ -154,8 +146,7 @@ begin
             on e.id_proceso = s.id_avaluo
            and e.rol = p.rol
       left join av30_param_giro.tasas t
-            on pp.es_simulacion0 = 0 
-           and t.id_param = s.id_param_tasa
+            on t.id_param = s.id_param_tasa
            and t.cod_destino = 'H'
            and t.tasa > 0
            and (t.avaluo_desde < a.avaluo)
@@ -189,24 +180,16 @@ begin
            a.avaluo,
            coalesce(e.avaluo_exento, 0),
            round(sum(0.01 -- tasas son porcentuales
-                   * case when pp.es_simulacion0 = 0 
-                          then t.tasa 
-                          else te.tasa 
-                     end 
+                   * coalesce(t.tasa, te.tasa)
                    * (least(
                           a.avaluo,
-                          coalesce(case when pp.es_simulacion0 = 0 
-                                        then t.avaluo_hasta
-                                        else te.avaluo_hasta
-                                   end, 
+                          coalesce(t.avaluo_hasta,
+                                   te.avaluo_hasta,
                                    a.avaluo)
                       )
                       - 
                       greatest(
-                          case when pp.es_simulacion0 = 0 
-                               then t.avaluo_desde
-                               else te.avaluo_desde
-                          end,
+                          coalesce(t.avaluo_desde, te.avaluo_desde),
                           coalesce(e.avaluo_exento, 0)
                       )
                      ) -- fin de diferencia: a.avaluo - greatest(t.avaluo_desde, e.avaluo_exento)
@@ -231,8 +214,7 @@ begin
             on e.id_proceso = s.id_avaluo
            and e.rol = p.rol
       left join av30_param_giro.tasas t
-            on pp.es_simulacion0 = 0 
-           and t.id_param = s.id_param_tasa
+            on t.id_param = s.id_param_tasa
            and t.cod_destino = '*'
            -- predio con destino no habitacional
            and t.tasa > 0
