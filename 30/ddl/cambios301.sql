@@ -1596,6 +1596,115 @@ select c.cod_direccion_regional,
 fields terminated by ';' 
  lines terminated by '\n';
 
+-- 22/10/2025
+
+-- id 338
+insert into av30_simulacion.cp_conjunto_predios(
+       id_catastro,
+       descripcion
+) values (
+       13,
+       'diferencias en factor altura'
+);
+
+insert into av30_simulacion.cp_predio(
+       id_conjunto_predios,
+       rol
+)
+select distinct
+       338,
+       rol
+  from av30_catastro_ext.dif_factor_altura
+ where id_catastro = 13;
+
+-- verificacion de coincidencias excluyendo factores comerciales
+-- (2 diferencias sobre $ 1)
+select abs(a.avaluo - l.avaluo),
+       count(*)
+  from av30_proceso.proceso s
+  join av30_catastro.linea l
+        on l.id_catastro = s.id_catastro
+       and l.tipo_construccion = 1 
+  join av30_simulacion.linea_avaluo a
+        on a.id_proceso = s.id_avaluo
+       and a.rol = l.rol
+       and a.tipo = l.tipo
+       and a.num_linea = l.num_linea
+  join av30_simulacion.linea_construccion c
+        on c.id_proceso = s.id_avaluo
+       and c.rol = l.rol
+       and c.num_linea = l.num_linea
+       and coalesce(c.factor_corrector_comercial, 1) = coalesce(l.factor_corrector_comercial, 1)
+       and coalesce(c.factor_guia_comercial, 1) = coalesce(l.factor_guia_comercial, 1)
+ where s.eac = '19'
+   and s.simulacion = 25
+ group by 1
+ order by 1 desc;
+
+insert into av30_simulacion.exenciones_y_tasas(
+       id_proceso,
+       exencion_habitacional_vigente,
+       monto_cambio_tasa_vigente,
+       tasa_habitacional_tramo1,
+       tasa_habitacional_tramo2,
+       tasa_no_habitacional
+) 
+select s.id,
+       avaluo30.get_monto_exencion_habitacional(e.eac_base),
+       avaluo30.get_monto_cambio_tasa(e.eac_base),
+       avaluo30.get_tasa_habitacional_tramo1(e.eac_base),
+       avaluo30.get_tasa_habitacional_tramo2(e.eac_base),
+       avaluo30.get_tasa_no_habitacional(e.eac_base)
+  from av30_proceso.proceso s
+  join av30_proceso.eac e
+        on e.eac = s.eac
+ where s.id in (27257, 27528);
+
+            update av30_simulacion.exenciones_y_tasas
+               set exencion_habitacional = exencion_habitacional_vigente,
+                   monto_cambio_tasa = monto_cambio_tasa_vigente
+             where id_proceso in (27527, 27528);
+
+-- verificacion de avaluo exento
+select abs(coalesce(round(e.avaluo_exento * coalesce(ipc.factor_actualizacion, 1)), 0) 
+                    - round(p.avaluo_exento_dw * coalesce(ipc_dw.factor_actualizacion, 1))) dif_avaluo,
+       /* p.rol,
+       p.avaluo,
+       p.avaluo_exento_dw,
+       p.moneda_avaluo_exento_dw,
+       e.avaluo_exento,
+       round(p.avaluo_exento_dw * coalesce(ipc_dw.factor_actualizacion, 1)) avaluo_exento_vig,
+       round(e.avaluo_exento * coalesce(ipc.factor_actualizacion, 1)) avaluo_exento_sim,
+       */
+       count(*)
+  from av30_proceso.proceso s
+  join av30_catastro.predio p
+        on p.id_catastro = s.id_catastro
+  join av30_simulacion.predio_avaluo a
+        on a.id_proceso = s.id_avaluo
+       and a.rol = p.rol
+  left join av30_simulacion.predio_avaluo_exento e
+        on e.id_proceso = s.id_avaluo
+       and e.rol = p.rol 
+  left join av30_general.cambio_moneda ipc
+        on ipc.moneda1 = 20221
+       and ipc.moneda2 = 20252 
+  left join av30_general.cambio_moneda ipc_dw
+        on ipc_dw.moneda1 = coalesce(p.moneda_avaluo_exento_dw, 20221)
+       and ipc_dw.moneda2 = 20252 
+ where s.eac = '19'
+   and s.simulacion = 27
+   and abs(a.avaluo - p.avaluo) <= 100
+   -- and e.avaluo_exento > 0
+   -- and p.moneda_avaluo_exento_dw is null
+   -- and a.avaluo > e.avaluo_exento
+   -- and p.avaluo > 50000000
+   -- and p.avaluo_exento_dw > 0
+ group by 1
+ order by 1
+ -- limit 20
+ ;
+
 -- 15/10/2025:
 
 select c.cod_direccion_regional,
