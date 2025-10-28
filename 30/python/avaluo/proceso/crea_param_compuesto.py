@@ -81,9 +81,12 @@ if __name__ == '__main__':
                         type=str,
                         choices=['datos_terreno_linea',  'DTL',
                                  'datos_terreno_predio', 'DTP',
+                                 'factor_pisos',         'CCA',
                                  'valor_terreno',        'VT',
                                  ])
     args = parser.parse_args()
+    if args.nombre == 'CCA':
+        args.nombre = 'factor_pisos'
     if args.nombre == 'DTL':
         args.nombre = 'datos_terreno_linea'
     if args.nombre == 'DTP':

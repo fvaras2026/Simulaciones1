@@ -60,9 +60,9 @@ select p.rol,
        p.cod_comuna,
        c.nombre,
        c.cod_direccion_regional,
-       coalesce(lt.cod_ah, '') ah,
+       coalesce(ls.cod_ah, '') ah,
        coalesce(p.tiene_bien_comun, 0) tiene_bc,
-       coalesce(p.piso_maximo, '') piso_maximo,
+       coalesce(pm.piso_maximo, '') piso_maximo,
        coalesce(min(lc.cod_clase), '') cod_clase,
        coalesce(min(lc.calidad), '') calidad,
        case when coalesce(max(fpi.factor), 1) <> 1 then 1 else 0 end cca,
@@ -78,14 +78,21 @@ select p.rol,
        and ps.rol = p.rol
   join av30_muestras.muestra m 
         on m.rol = p.rol
+  left join av30_catastro_ext.piso_maximo pm
+        on pm.id_catastro = s.id_catastro
+       and pm.rol = p.rol 
   left join av30_catastro_ext.predio_terreno t
         on t.id_catastro = s.id_catastro
        and t.rol = p.rol
-  left join av30_catastro.linea lt
-        on lt.id_catastro = s.id_catastro 
+  left join av30_simulacion.linea_terreno lt
+        on lt.id_proceso = s.id_avaluo
        and lt.rol = t.rol_superficie_maxima 
-       and lt.tipo_terreno = 1
        and lt.num_linea = t.num_linea_superficie_maxima 
+  left join av30_simulacion.linea ls
+        on ls.id_proceso = s.id_avaluo
+       and ls.rol = t.rol_superficie_maxima 
+       and ls.tipo_terreno = 1
+       and ls.num_linea = t.num_linea_superficie_maxima 
   left join av30_catastro.linea lc
         on lc.id_catastro = s.id_catastro 
        and lc.rol = p.rol 
@@ -103,4 +110,35 @@ select p.rol,
   into outfile '{directorio}/{archivo}' 
 fields terminated by ';' 
  lines terminated by '\n'
+'''
+
+_SQL_CON_MUESTRAS_Y_COEF_SUPERFICIE = '''
+select p.rol,
+       coalesce(p.tiene_bien_comun, 0),
+       p.superficie,
+       p.superficie_agregada,
+       lt.rol,
+       lt.num_linea,
+       lt.factor_superficie
+  from av30_proceso.proceso s
+  join av30_catastro.predio p
+        on p.id_catastro = s.id_catastro
+  join av30_muestras.muestra m
+        on m.rol = p.rol
+  join av30_catastro_ext.predio_terreno t
+        on t.id_catastro = s.id_catastro
+       and t.rol = p.rol
+  join av30_simulacion.linea_terreno lt
+        on lt.id_proceso = s.id_avaluo
+       and lt.rol = t.rol_superficie_maxima 
+       and lt.num_linea = t.num_linea_superficie_maxima
+       and coalesce(lt.factor_superficie, 1) <> 1
+ where s.eac = '19'
+   and s.simulacion = 23
+   -- and p.tiene_bien_comun = 1
+   -- and p.superficie <> p.superficie_agregada
+ order by 1
+  into outfile '/Users/Shared/muestras_con_coef_superficie.csv' 
+fields terminated by ';' 
+lines terminated by '\n'
 '''
