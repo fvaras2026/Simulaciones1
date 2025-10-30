@@ -92,7 +92,7 @@ if __name__ == '__main__':
     parser.add_argument( 'id_param_datos_terreno_predio',
                         type=int,
                         metavar='ID_PARAM_DATOS_TERRENO_PREDIO',
-                        help='establece referencia al id_para datos_terreno_predio')
+                        help='indica id_param de datos_terreno_predio base')
     
     args = parser.parse_args()
 
