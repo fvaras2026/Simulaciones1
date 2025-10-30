@@ -89,6 +89,12 @@ if __name__ == '__main__':
                         help='deshabilita coeficiente guía terreno')
     parser.set_defaults(usa_factor_guia_terreno=None)
 
+    parser.add_argument('--CSU',
+                        dest='version_factor_superficie',
+                        type=int,
+                        choices=[0, 1, 2],
+                        help='versión a usar para el coef de superficie: 0 (nada), 1 (tramos), 2 (fórmula)')
+
     parser.add_argument('--comuna',
                         dest='cod_comuna',
                         type=str,
@@ -139,6 +145,12 @@ if __name__ == '__main__':
                         type=int,
                         metavar='ID_PARAM_DATOS_TERRENO_PREDIO',
                         help='establece el id_param de datos terreno predio')
+
+    parser.add_argument('--id_param_fs',
+                        dest='id_param_factor_superficie',
+                        type=int,
+                        metavar='ID_PARAM_FACTOR_SUPERFICIE',
+                        help='establece el id_param del coef de superficie (version 1)')
 
     parser.add_argument('--id_param_vc',
                         dest='id_param_valor_construccion',

@@ -129,6 +129,9 @@ create table av30_proceso.param_proceso (
     usa_factor_comercial decimal(1,0),
     usa_factor_guia_terreno decimal(1,0),
     usa_valores_indicados decimal(1,0),           -- para usar valores de param, aun en sim 0
+    version_factor_superficie decimal(1,0),       -- 0: sin factor superficie
+                                                  -- 1: version con tramos
+                                                  -- 2: version con calculo exponencial
     calcula_factor_frente_fondo decimal(1,0) not null default 0,
     calcula_monto_exencion decimal(1,0) not null default 0,
 

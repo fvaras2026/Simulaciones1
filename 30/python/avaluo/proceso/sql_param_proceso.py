@@ -19,7 +19,8 @@ select id,
        usa_factor_comercial,
        calcula_factor_frente_fondo,
        usa_factor_guia_terreno,
-       usa_valores_indicados
+       usa_valores_indicados,
+       coalesce(version_factor_superficie, 0) version_factor_superficie
   from av30_proceso.param_proceso
  where id = %s 
  '''
@@ -45,7 +46,8 @@ select id,
        usa_factor_comercial,
        calcula_factor_frente_fondo,
        usa_factor_guia_terreno,
-       usa_valores_indicados
+       usa_valores_indicados,
+       coalesce(version_factor_superficie, 0) version_factor_superficie
   from av30_proceso.param_proceso
  where eac = %s 
  order by id desc
@@ -73,7 +75,8 @@ select pp.id,
        pp.usa_factor_comercial,
        pp.calcula_factor_frente_fondo,
        pp.usa_factor_guia_terreno,
-       pp.usa_valores_indicados
+       pp.usa_valores_indicados,
+       coalesce(pp.version_factor_superficie, 0) version_factor_superficie
   from av30_proceso.proceso s
   join av30_proceso.param_proceso pp
         on pp.id = s.id_param_proceso 
@@ -104,7 +107,8 @@ select pp.id,
        pp.usa_factor_comercial,
        pp.calcula_factor_frente_fondo,
        pp.usa_factor_guia_terreno,
-       pp.usa_valores_indicados
+       pp.usa_valores_indicados,
+       coalesce(pp.version_factor_superficie, 0) version_factor_superficie
   from av30_proceso.proceso s
   join av30_proceso.param_proceso pp
         on pp.id = s.id_param_proceso 
@@ -136,6 +140,7 @@ HEADERS_PARAM_PROCESO = [
     'CFF?', # coef frente fondo
     'CGT?', # coef guia terreno
     'VIN?', # valores indicados
+    'VCS',  # version coef superficie
 ]
 
 def copia_param_proceso(cursor, id_param_proceso_base, nombre, cambios=None):

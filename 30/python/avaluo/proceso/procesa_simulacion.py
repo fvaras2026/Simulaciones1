@@ -24,6 +24,7 @@ _COLUMNAS_PARAM_PROCESO = ['ano_depreciacion',
                            'usa_factor_comercial',
                            'usa_factor_guia_terreno',
                            'usa_valores_indicados',
+                           'version_factor_superficie',
                           ]
 
 def exec_sql(cursor, sql, args):
@@ -46,6 +47,7 @@ def exec_sql(cursor, sql, args):
         'usa_factor_comercial'                : 'bool',
         'usa_factor_guia_terreno'             : 'bool',
         'usa_valores_indicados'               : 'bool',
+        'version_factor_superficie'           : 'int',
     }
 
     for row in rows:
@@ -134,6 +136,7 @@ def procesa_simulacion(*,
                        id_param_datos_terreno_linea=None,
                        id_param_datos_terreno_predio=None,
                        id_param_factor_pisos=None,
+                       id_param_factor_superficie=None,
                        id_param_proceso=None,
                        id_param_valor_construccion=None,
                        id_param_valor_terreno=None,
@@ -153,6 +156,7 @@ def procesa_simulacion(*,
                        usa_factor_comercial=None,
                        usa_factor_guia_terreno=None,
                        usa_valores_indicados=None,
+                       version_factor_superficie=None,
                        rol=None,
                        cod_comuna=None,
                        id_conjunto_predios=None,
@@ -311,6 +315,7 @@ def procesa_simulacion(*,
                                            'id_param_datos_terreno_linea',
                                            'id_param_datos_terreno_predio',
                                            'id_param_factor_pisos',
+                                           'id_param_factor_superficie',
                                            'id_param_valor_construccion',
                                            'id_param_valor_terreno',
                                           ])
@@ -352,6 +357,6 @@ def procesa_simulacion(*,
         print(f'simulando rol={rol}'
               f', comuna={cod_comuna}'
               f', conjunto_predios={id_conjunto_predios}...')
-    sql_procesos.simula(cursor, id_proceso_creado)
+    # sql_procesos.simula(cursor, id_proceso_creado)
     connection.commit()
     return id_proceso_creado
