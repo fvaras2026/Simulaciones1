@@ -72,6 +72,9 @@ def add_tabla_agregados(frame, result_carga_param, alias, format, anchor):
     add_tabla_agregados_eliminados(frame, result_carga_param, alias, format, anchor, label, result_carga_param.registros_agregados)
 
 def add_tabla_agregados_eliminados(frame, result_carga_param, alias, format, anchor, label, registros):
+    if registros is None:
+        return
+
     ttk.Label(frame, text=label).pack(anchor='w')
     columns_bd = result_carga_param.llave
     columns = [alias[l] if alias and alias.get(l) else l for l in result_carga_param.llave]
@@ -117,6 +120,9 @@ def add_tabla_agregados_eliminados(frame, result_carga_param, alias, format, anc
     tree.pack(anchor=tk.W)
 
 def add_tabla_modificados(frame, result_carga_param, alias, format, anchor):
+    if result_carga_param.registros_modificados is None:
+        return
+
     label = 'Registros modificados ({:,}):'.format(result_carga_param.num_registros_modificados)
     ttk.Label(frame, text=label).pack(anchor='w')
     columns_bd = [l for l in result_carga_param.llave]
