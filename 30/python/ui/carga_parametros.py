@@ -160,6 +160,10 @@ class ResultadoCargaParametros:
         self.num_registros_iguales = None
         self.num_registros_modificados = None
         
+        self.registros_eliminados = None
+        self.registros_agregados = None
+        self.registros_modificados = None
+
         self.dao_compara_param = dao_param.DaoComparaParam(tabla_param, llave, valores)
 
         self.crea_resumen()
