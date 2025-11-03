@@ -80,9 +80,12 @@ begin
             -- serie no agricola
             select avaluo30.get_monto_exencion_habitacional(e.eac_base),
                    avaluo30.get_monto_cambio_tasa(e.eac_base),
-                   avaluo30.get_tasa_habitacional_tramo1(e.eac_base),
-                   avaluo30.get_tasa_habitacional_tramo2(e.eac_base),
-                   avaluo30.get_tasa_no_habitacional(e.eac_base)
+                   -- avaluo30.get_tasa_habitacional_tramo1(e.eac_base),
+                   s.tasa_baja,
+                   -- avaluo30.get_tasa_habitacional_tramo2(e.eac_base),
+                   s.tasa,
+                   -- avaluo30.get_tasa_no_habitacional(e.eac_base)
+                   s.tasa
               into l_exencion_habitacional_vigente,
                    l_monto_cambio_tasa_vigente,
                    l_tasa_habitacional_tramo1,

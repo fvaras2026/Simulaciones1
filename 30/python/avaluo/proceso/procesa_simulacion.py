@@ -41,6 +41,8 @@ def exec_sql(cursor, sql, args):
         'factor_construccion'                 : 'float',
         'factor_terreno'                      : 'float',
         'monto_exencion'                      : 'int',
+        'tasa'                                : 'float',
+        'tasa_baja'                           : 'float',
         'usa_condicion_especial_construccion' : 'bool',
         'usa_datos_catastro'                  : 'bool',
         'usa_factor_altura'                   : 'bool',
@@ -151,6 +153,8 @@ def procesa_simulacion(*,
                        moneda_simulacion=None,
                        monto_exencion=None,
                        calcula_factor_frente_fondo=None,
+                       tasa=None,
+                       tasa_baja=None,
                        usa_condicion_especial_construccion=None,
                        usa_factor_altura=None,
                        usa_factor_comercial=None,
@@ -318,6 +322,8 @@ def procesa_simulacion(*,
                                            'id_param_factor_superficie',
                                            'id_param_valor_construccion',
                                            'id_param_valor_terreno',
+                                           'tasa',
+                                           'tasa_baja',
                                           ])
     if cambios:
         msj += ' con los siguientes parámetros:'
@@ -357,6 +363,6 @@ def procesa_simulacion(*,
         print(f'simulando rol={rol}'
               f', comuna={cod_comuna}'
               f', conjunto_predios={id_conjunto_predios}...')
-    # sql_procesos.simula(cursor, id_proceso_creado)
+    sql_procesos.simula(cursor, id_proceso_creado)
     connection.commit()
     return id_proceso_creado

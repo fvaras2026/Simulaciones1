@@ -15,10 +15,12 @@ select s.id,
        s.id_param_factor_depreciacion,
        -- s.id_param_factor_frente_fondo,
        s.id_param_factor_construccion,
-       coalesce(pp.version_factor_superficie, case when s.id_param_factor_superficie is null then 2 else 1 end),
-       s.id_param_factor_superficie,
+       -- coalesce(pp.version_factor_superficie, case when s.id_param_factor_superficie is null then 2 else 1 end),
+       -- s.id_param_factor_superficie,
        s.id_param_valor_construccion,
-       s.id_param_valor_terreno
+       s.id_param_valor_terreno,
+       s.tasa_baja,
+       s.tasa
   from av30_proceso.proceso s
   join av30_proceso.param_proceso pp
         on pp.id = s.id_param_proceso
@@ -45,10 +47,12 @@ select s.id,
        s.id_param_factor_depreciacion,
        -- s.id_param_factor_frente_fondo,
        s.id_param_factor_construccion,
-       coalesce(pp.version_factor_superficie, case when s.id_param_factor_superficie is null then 2 else 1 end),
-       s.id_param_factor_superficie,
+       -- coalesce(pp.version_factor_superficie, case when s.id_param_factor_superficie is null then 2 else 1 end),
+       -- s.id_param_factor_superficie,
        s.id_param_valor_construccion,
-       s.id_param_valor_terreno
+       s.id_param_valor_terreno,
+       s.tasa_baja,
+       s.tasa
   from av30_proceso.proceso s
   join av30_proceso.param_proceso pp
         on pp.id = s.id_param_proceso
@@ -75,10 +79,12 @@ select s.id,
        s.id_param_factor_depreciacion,
        -- s.id_param_factor_frente_fondo,
        s.id_param_factor_construccion,
-       coalesce(pp.version_factor_superficie, case when s.id_param_factor_superficie is null then 2 else 1 end),
-       s.id_param_factor_superficie,
+       -- coalesce(pp.version_factor_superficie, case when s.id_param_factor_superficie is null then 2 else 1 end),
+       -- s.id_param_factor_superficie,
        s.id_param_valor_construccion,
-       s.id_param_valor_terreno
+       s.id_param_valor_terreno,
+       s.tasa_baja,
+       s.tasa
   from av30_proceso.proceso s
   join av30_proceso.param_proceso pp
         on pp.id = s.id_param_proceso
@@ -102,8 +108,10 @@ HEADERS_PROCESOS = [
     'pCDE',
     # 'pCFF',
     'pCGC',
-    'vCSU',
-    'pCSU',
+    # 'vCSU',
+    # 'pCSU',
     'pVCO',
     'pVTE',
+    'TH1',
+    'TH2',
 ]

@@ -216,6 +216,18 @@ if __name__ == '__main__':
                         metavar='COEF',
                         help='establece coeficiente de terreno')
 
+    parser.add_argument('--tasa_h1',
+                        dest='tasa_baja',
+                        type=float,
+                        metavar='TASA_HABITACIONAL_1',
+                        help='tasa habitacional tramo 1')
+
+    parser.add_argument('--tasa_h2',
+                        dest='tasa',
+                        type=float,
+                        metavar='TASA_HABITACIONAL_2',
+                        help='tasa habitacional tramo 2')
+
     parser.add_argument('-v, --verbose',
                         dest='io',
                         action=argparse.BooleanOptionalAction,
