@@ -57,10 +57,14 @@ begin
                 else coalesce(dlt_lin.cod_excepcion, dlt_pre.cod_excepcion)
            end cod_excepcion,
            case when pp.usa_factor_altura = 1
+                -- 04/11, cambio para probar con factor de altura que debio ser
+                /*
                 then case when pp.usa_datos_catastro = 1 
                           then l.factor_altura
                           else fal_aho.factor
                      end
+                */
+                then fal_aho.factor
                 else 1
            end factor_altura,
            case when pp.usa_datos_catastro = 1 
@@ -164,13 +168,20 @@ begin
            and dlt_lin.rol = pc.rol
            and dlt_lin.num_linea = l.num_linea
 
+      -- 04/11, cambio para probar con factor de altura que debio ser
+      left join av30_catastro_ext.piso_maximo pm 
+            on pm.id_catastro = s.id_catastro 
+           and pm.rol = pc.rol
+
       left join av30_param_terreno.factor_altura fal_aho -- factor de altura configurado a nivel de area homogenea
             -- on fal_aho.id_proceso = s.id
             on fal_aho.id_param = s.id_param_factor_altura
            and fal_aho.cod_comuna = pc.cod_comuna
            and fal_aho.cod_ah = coalesce(dlt_lin.cod_ah, dlt_pre.cod_ah)
-           and fal_aho.piso_desde <= coalesce(pc.piso_maximo, 0) 
-           and (fal_aho.piso_hasta is null or coalesce(pc.piso_maximo, 0) <= fal_aho.piso_hasta)
+           -- and fal_aho.piso_desde <= coalesce(pc.piso_maximo, 0) 
+           and fal_aho.piso_desde <= coalesce(pm.piso_maximo, 0) 
+           -- and (fal_aho.piso_hasta is null or coalesce(pc.piso_maximo, 0) <= fal_aho.piso_hasta)
+           and (fal_aho.piso_hasta is null or coalesce(pm.piso_maximo, 0) <= fal_aho.piso_hasta)
 
       /*
       left join av30_param_construccion.factor_comercial fco_lin -- factores comerciales configurados a nivel de linea
@@ -280,8 +291,6 @@ begin
                 then l.cod_excepcion
                 else coalesce(dlt_lin.cod_excepcion, dlt_pre.cod_excepcion)
            end cod_excepcion,
-           -- 22/10, cambio para probar con factor de altura que debio ser
-           /*
            case when pp.usa_factor_altura = 1
                 then case when pp.usa_datos_catastro = 1 
                           then l.factor_altura
@@ -289,8 +298,6 @@ begin
                      end
                 else 1
            end factor_altura,
-           */
-           fal_aho.factor as factor_altura,
            case when pp.usa_datos_catastro = 1 
                 then case when l.factor_excepcion = 0 then 1 else l.factor_excepcion end
                 else coalesce(case when convert(dlt_lin.cod_excepcion, decimal(2)) = 0 and dlt_lin.factor_excepcion = 0 

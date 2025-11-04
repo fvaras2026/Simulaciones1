@@ -185,3 +185,73 @@ select count(*),
        and cs.rol = p.rol 
  where s.eac = '19'
    and s.simulacion = 101;
+
+-- 04/11/2025
+
+create table avaluo30.dif_avaluo as
+select s.id as id_proceso,
+       p.rol,
+       c.nombre as comuna,
+       p.cod_comuna,
+       p.tipo,
+       p.tiene_bien_comun,
+       p.avaluo av_cat,
+       a.avaluo av_sim,
+       p.avaluo_terreno av_ter_cat,
+       a.avaluo_terreno av_ter_sim,
+       p.avaluo_construccion av_const_cat,
+       a.avaluo_construccion av_const_sim,
+       p.avaluo_global av_glb_cat,
+       a.avaluo_global av_glb_sim,
+       a.avaluo_bienes_comunes av_bc_sim
+  from av30_proceso.proceso s
+  join av30_catastro.predio p
+        on p.id_catastro = s.id_catastro 
+  join av30_general.comuna c
+        on c.codigo = p.cod_comuna
+  join av30_simulacion.predio_avaluo a
+        on a.id_proceso = s.id_avaluo 
+       and a.rol = p.rol
+ where s.eac = '19'
+   and s.simulacion in (100, 1063)
+   and abs(p.avaluo - a.avaluo) > 10000;
+
+alter table avaluo30.dif_avaluo add primary key (id_proceso, rol);
+
+alter table avaluo30.dif_avaluo add causa_dif varchar(100) after rol;
+
+select d.rol,
+       c.nombre comuna,
+       p.cod_comuna,
+       p.manzana,
+       p.num_predio,
+       case d.tipo
+           when 'RI' then 'individual'
+           when 'RP' then 'padre'
+           when 'BC' then 'bien comun'
+           when 'PA' then 'hijo'
+           else '***'
+       end as tipo,
+       coalesce(d.tiene_bien_comun, 0) as tiene_bc,
+       d.av_cat,
+       d.av_sim,
+       d.av_sim - d.av_cat as dif_avaluo,
+       d.av_ter_cat,
+       d.av_ter_sim,
+       d.av_const_cat,
+       d.av_const_sim,
+       d.av_glb_cat,
+       d.av_glb_sim,
+       coalesce(d.av_bc_sim, 0) as av_bc_sim
+  from avaluo30.dif_avaluo d
+  join av30_catastro.predio p
+        on p.id_catastro = 14
+       and p.rol = d.rol 
+  join av30_general.comuna c
+        on c.codigo = p.cod_comuna 
+ where d.id_proceso = 35409
+ order by abs(d.av_sim - d.av_cat) desc
+ limit 100
+  into outfile 'E:/mysql-8.0.43-winx64/load/dif_avaluo.csv' 
+fields terminated by ';' 
+ lines terminated by '\n';
