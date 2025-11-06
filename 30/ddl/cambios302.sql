@@ -255,3 +255,48 @@ select d.rol,
   into outfile 'E:/mysql-8.0.43-winx64/load/dif_avaluo.csv' 
 fields terminated by ';' 
  lines terminated by '\n';
+
+-- 06/11/2025:
+
+insert into av30_proceso.param_compuesto(
+    nombre,
+    fecha_creacion,
+    eac,
+    activo,
+    descripcion,
+    moneda_montos
+) values (
+    'tasa',
+    now(),
+    '19',
+    0,
+    'tasas de la ley',
+    20252
+);
+
+insert into av30_param_giro.tasas(
+       id_param,
+       cod_destino,
+       avaluo_desde,
+       avaluo_hasta,
+       tasa
+)
+select 27864,
+       cod_destino,
+       avaluo_desde,
+       avaluo_hasta,
+       tasa
+  from av30_param_giro.tasas
+ where id_param = 350;
+
+update av30_param_giro.tasas set tasa = 1.4 where id_param = 27864 and tasa = 1.042;
+update av30_param_giro.tasas set tasa = 1.2 where id_param = 27864 and tasa = 0.893;
+
+update av30_param_giro.tasas set avaluo_desde = 60158416 where id_param = 27864 and avaluo_desde = 47360490;
+update av30_param_giro.tasas set avaluo_hasta = 60158416 where id_param = 27864 and avaluo_hasta = 47360490;
+update av30_param_giro.tasas set avaluo_desde = 214851456 where id_param = 27864 and avaluo_desde = 169144585;
+update av30_param_giro.tasas set avaluo_hasta = 214851456 where id_param = 27864 and avaluo_hasta = 169144585;
+
+update av30_proceso.proceso s
+   set id_param_tasa = 27864
+ where id = 27534;

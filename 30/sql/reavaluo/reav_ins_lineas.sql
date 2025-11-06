@@ -69,10 +69,12 @@ begin
            end factor_altura,
            case when pp.usa_datos_catastro = 1 
                 then case when l.factor_excepcion = 0 then 1 else l.factor_excepcion end
-                else coalesce(case when convert(dlt_lin.cod_excepcion, decimal(2)) = 0 and dlt_lin.factor_excepcion = 0 
-                                   then 1 else dlt_lin.factor_excepcion end,
-                              case when convert(dlt_pre.cod_excepcion, decimal(2)) = 0 and dlt_pre.factor_excepcion = 0 
-                                   then 1 else dlt_pre.factor_excepcion end)
+                -- 06/11: se considera factor de excepcion configurado
+                -- else coalesce(case when convert(dlt_lin.cod_excepcion, decimal(2)) = 0 and dlt_lin.factor_excepcion = 0 
+                --                    then 1 else dlt_lin.factor_excepcion end,
+                --               case when convert(dlt_pre.cod_excepcion, decimal(2)) = 0 and dlt_pre.factor_excepcion = 0 
+                --                    then 1 else dlt_pre.factor_excepcion end)
+                else ce.factor
            end factor_excepcion,
            case when pp.usa_factor_guia_terreno = 1
                 then case when pp.usa_datos_catastro = 1 
@@ -167,6 +169,9 @@ begin
            and dlt_lin.id_param = s.id_param_datos_terreno_linea
            and dlt_lin.rol = pc.rol
            and dlt_lin.num_linea = l.num_linea
+      -- 06/11: se considera factor de excepcion configurado
+      left join av30_general.caso_excepcional ce
+            on ce.codigo = lpad(coalesce(dlt_lin.cod_excepcion, dlt_pre.cod_excepcion), 2, '0')
 
       -- 04/11, cambio para probar con factor de altura que debio ser
       left join av30_catastro_ext.piso_maximo pm 
