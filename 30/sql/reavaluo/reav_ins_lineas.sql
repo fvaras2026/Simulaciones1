@@ -117,7 +117,6 @@ begin
             on pp.id = s.id_param_proceso
       join av30_simulacion.predio p
             on p.id_proceso = s.id
-
            /* parametrizar!
            -- para pruebas
            and p.rol in (
@@ -127,7 +126,6 @@ begin
                '011010005700039',
                '012010028390025'
            ) */
-
       join av30_catastro.predio pc
             on pc.id_catastro = s.id_catastro
            and pc.rol = p.rol
@@ -135,7 +133,6 @@ begin
       join av30_catastro.linea l
             on l.id_catastro = s.id_catastro
            and l.rol = p.rol
-
       /*
       left join av30_param_terreno.frente f
             on f.id_proceso = s.id
@@ -148,18 +145,6 @@ begin
            and f.rol = pc.rol
            and l.tipo_terreno = 1
            and f.num_linea = l.num_linea
-      /*
-      left join av30_param_terreno.datos_linea dlt_lin -- configurado a nivel de linea
-            on l.tipo_terreno = 1
-           and dlt_lin.id_proceso = s.id
-           and dlt_lin.rol = pc.rol_actual
-           and dlt_lin.num_linea = l.num_linea
-      left join av30_param_terreno.datos_linea dlt_pre -- configurado a nivel de predio
-            on l.tipo_terreno = 1
-           and dlt_pre.id_proceso = s.id
-           and dlt_pre.rol = pc.rol_actual
-           and dlt_pre.num_linea is null
-      */
       left join av30_param_terreno.datos_terreno_predio dlt_pre -- configurado a nivel de predio
             on l.tipo_terreno = 1
            and dlt_pre.id_param = s.id_param_datos_terreno_predio
@@ -187,33 +172,6 @@ begin
            and fal_aho.piso_desde <= coalesce(pm.piso_maximo, 0) 
            -- and (fal_aho.piso_hasta is null or coalesce(pc.piso_maximo, 0) <= fal_aho.piso_hasta)
            and (fal_aho.piso_hasta is null or coalesce(pm.piso_maximo, 0) <= fal_aho.piso_hasta)
-
-      /*
-      left join av30_param_construccion.factor_comercial fco_lin -- factores comerciales configurados a nivel de linea
-            on l.tipo_construccion = 1
-           and fco_lin.id_proceso = s.id
-           and fco_lin.rol = pc.rol_actual
-           and fco_lin.num_linea = l.num_linea
-      left join av30_param_construccion.factor_comercial fco_pre -- factores comerciales configurados a nivel de predio
-            on l.tipo_construccion = 1
-           and fco_pre.id_proceso = s.id
-           and fco_pre.rol = pc.rol_actual
-           and fco_pre.num_linea is null
-      left join av30_param_construccion.factor_comercial fco_man -- factores comerciales configurados a nivel de manzana
-            on l.tipo_construccion = 1
-           and fco_man.id_proceso = s.id
-           and fco_man._cod_comuna = pc.cod_comuna
-           and fco_man._manzana = pc.manzana
-           and fco_man._rol = '_' -- rol is null
-           and fco_man._num_linea = -1 -- num_linea is null
-      left join av30_param_construccion.factor_comercial fco_com -- factores comerciales configurados a nivel de comuna
-            on l.tipo_construccion = 1
-           and fco_com.id_proceso = s.id
-           and fco_com._cod_comuna = pc.cod_comuna
-           and fco_com._manzana = '_' -- manzana is null
-           and fco_com._rol = '_' -- rol is null
-           and fco_com._num_linea = -1 -- num_linea is null
-      */
       left join av30_param_construccion.factor_comercial_linea fco_lin -- factores comerciales configurados a nivel de linea
             on l.tipo_construccion = 1
            and fco_lin.id_param = s.id_param_factor_comercial
@@ -225,17 +183,6 @@ begin
            and fco_pre.id_param = s.id_param_factor_comercial
            -- and fco_pre.rol = pc.rol_actual
            and fco_pre.rol = pc.rol
-
-      /*
-      left join av30_param_construccion.comuna_grupo_comunas cgc
-            on l.tipo_construccion = 1
-           and cgc.id_proceso = s.id
-           and cgc.cod_comuna = pc.cod_comuna
-      left join av30_param_construccion.grupo_comunas gco
-            on l.tipo_construccion = 1
-           and gco.id_proceso = s.id
-           and gco.cod_grupo_comunas = cgc.cod_grupo_comunas
-      */
       left join av30_param_construccion.factor_construccion_grupo_comunas cgc
             on l.tipo_construccion = 1
            and cgc.id_param = s.id_param_factor_construccion
@@ -305,10 +252,12 @@ begin
            end factor_altura,
            case when pp.usa_datos_catastro = 1 
                 then case when l.factor_excepcion = 0 then 1 else l.factor_excepcion end
-                else coalesce(case when convert(dlt_lin.cod_excepcion, decimal(2)) = 0 and dlt_lin.factor_excepcion = 0 
-                                   then 1 else dlt_lin.factor_excepcion end,
-                              case when convert(dlt_pre.cod_excepcion, decimal(2)) = 0 and dlt_pre.factor_excepcion = 0 
-                                   then 1 else dlt_pre.factor_excepcion end)
+                -- 06/11: se considera factor de excepcion configurado
+                -- else coalesce(case when convert(dlt_lin.cod_excepcion, decimal(2)) = 0 and dlt_lin.factor_excepcion = 0 
+                --                    then 1 else dlt_lin.factor_excepcion end,
+                --               case when convert(dlt_pre.cod_excepcion, decimal(2)) = 0 and dlt_pre.factor_excepcion = 0 
+                --                    then 1 else dlt_pre.factor_excepcion end)
+                else ce.factor
            end factor_excepcion,
            case when pp.usa_factor_guia_terreno = 1
                 then case when pp.usa_datos_catastro = 1 
@@ -371,6 +320,9 @@ begin
            and dlt_lin.id_param = s.id_param_datos_terreno_linea
            and dlt_lin.rol = pc.rol
            and dlt_lin.num_linea = l.num_linea
+      -- 06/11: se considera factor de excepcion configurado
+      left join av30_general.caso_excepcional ce
+            on ce.codigo = lpad(coalesce(dlt_lin.cod_excepcion, dlt_pre.cod_excepcion), 2, '0')
 
       -- 22/10, cambio para probar con factor de altura que debio ser
       left join av30_catastro_ext.piso_maximo pm 
