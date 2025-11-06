@@ -221,7 +221,7 @@ alter table avaluo30.dif_avaluo add primary key (id_proceso, rol);
 alter table avaluo30.dif_avaluo add causa_dif varchar(100) after rol;
 
 select d.rol,
-       c.nombre comuna,
+       d.comuna,
        p.cod_comuna,
        p.manzana,
        p.num_predio,
@@ -247,14 +247,346 @@ select d.rol,
   join av30_catastro.predio p
         on p.id_catastro = 14
        and p.rol = d.rol 
-  join av30_general.comuna c
-        on c.codigo = p.cod_comuna 
- where d.id_proceso = 35409
+ where d.id_proceso = 35410
  order by abs(d.av_sim - d.av_cat) desc
  limit 100
   into outfile 'E:/mysql-8.0.43-winx64/load/dif_avaluo.csv' 
 fields terminated by ';' 
  lines terminated by '\n';
+
+create table avaluo30.dif_avaluo_fa as
+select p.rol,
+       c.nombre as comuna,
+       p.cod_comuna,
+       p.tipo,
+       p.tiene_bien_comun,
+       a0.avaluo av_sim0,
+       a1.avaluo av_sim1,
+       a0.avaluo_terreno av_ter_sim0,
+       a1.avaluo_terreno av_ter_sim1,
+       a0.avaluo_construccion av_const_sim0,
+       a1.avaluo_construccion av_const_sim1,
+       a0.avaluo_global av_glb_sim0,
+       a1.avaluo_global av_glb_sim1,
+       a0.avaluo_bienes_comunes av_bc_sim0,
+       a1.avaluo_bienes_comunes av_bc_sim1
+  from av30_proceso.proceso s0
+  join av30_proceso.proceso s1
+        on s1.eac = '19'
+       and s1.simulacion = 1065
+  join av30_catastro.predio p
+        on p.id_catastro = s0.id_catastro 
+  join av30_general.comuna c
+        on c.codigo = p.cod_comuna
+  join av30_simulacion.predio_avaluo a0
+        on a0.id_proceso = s0.id_avaluo 
+       and a0.rol = p.rol
+  join av30_simulacion.predio_avaluo a1
+        on a1.id_proceso = s1.id_avaluo 
+       and a1.rol = p.rol
+ where s0.eac = '19'
+   and s0.simulacion = 1063
+   and a0.avaluo <> a1.avaluo;
+
+alter table avaluo30.dif_avaluo_fa add primary key (rol);
+
+alter table avaluo30.dif_avaluo_fa add tiene_dif_fa decimal(1);
+alter table avaluo30.dif_avaluo_fa add tiene_bc_dif_fa decimal(1);
+alter table avaluo30.dif_avaluo_fa add tiene_hijo_dif_fa decimal(1);
+alter table avaluo30.dif_avaluo_fa add tiene_dif_piso_max decimal(1);
+alter table avaluo30.dif_avaluo_fa add eliminado decimal(1);
+alter table avaluo30.dif_avaluo_fa add dif_pronosticada decimal(1);
+
+update avaluo30.dif_avaluo_fa d
+   set tiene_dif_fa = 1
+ where exists (
+select 1
+  from av30_catastro.predio p
+  join av30_proceso.proceso s0
+        on s0.eac = '19'
+       and s0.simulacion = 1063
+  join av30_proceso.proceso s1
+        on s1.eac = '19'
+       and s1.simulacion = 1065
+  join av30_simulacion.linea_terreno t0
+        on t0.id_proceso = s0.id 
+       and t0.rol = p.rol
+  join av30_simulacion.linea_terreno t1
+        on t1.id_proceso = s1.id 
+       and t1.rol = p.rol
+       and t1.num_linea = t0.num_linea 
+       and coalesce(t0.factor_altura, 1) <> coalesce(t1.factor_altura, 1)
+ where p.id_catastro = 14
+   and p.rol = d.rol);  
+
+update avaluo30.dif_avaluo_fa d
+  join av30_catastro.bien_comun bc
+        on bc.id_catastro = 14
+       and bc.rol_predio = d.rol
+  join avaluo30.dif_avaluo_fa db
+        on db.rol = bc.rol_bien_comun 
+   set d.tiene_bc_dif_fa = 1
+ where d.tiene_bien_comun = 1;
+
+update avaluo30.dif_avaluo_fa d
+  join av30_catastro.predio h
+        on h.id_catastro = 14
+       and h.rol_padre = d.rol
+  join avaluo30.dif_avaluo_fa dh
+        on dh.rol = h.rol
+   set d.tiene_hijo_dif_fa = 1
+ where d.tipo = 'RP';
+
+update avaluo30.dif_avaluo_fa d
+  join av30_catastro.predio p
+        on p.id_catastro = 14
+       and p.rol = d.rol
+  join av30_catastro_ext.piso_maximo pm
+        on pm.id_catastro = p.id_catastro 
+       and pm.rol = d.rol
+       and coalesce(p.piso_maximo, -100) <> coalesce(pm.piso_maximo, -100)
+   set d.tiene_dif_piso_max = 1;
+
+select tiene_dif_fa,
+       tipo,
+       tiene_bien_comun,
+       tiene_bc_dif_fa,
+       tiene_hijo_dif_fa,
+       tiene_dif_piso_max,
+       count(*)
+  from avaluo30.dif_avaluo_fa
+ group by 1, 2, 3, 4, 5, 6
+ order by 1, 2, 3, 4, 5, 6;
+
+-- revisar estos casos
+select tiene_dif_fa,
+       tipo,
+       tiene_bien_comun,
+       tiene_bc_dif_fa,
+       tiene_hijo_dif_fa,
+       tiene_dif_piso_max,
+       count(*)
+  from avaluo30.dif_avaluo_fa
+ where tiene_dif_fa = 1
+   and tiene_dif_piso_max is null 
+ group by 1, 2, 3, 4, 5, 6
+ order by 1, 2, 3, 4, 5, 6;
+
+-- lineas de terreno con diferencia en avaluo (siempre a causa de diferencia en factor de altura)
+-- (no hay diferencia en avaluo de construccion)
+select count(*)
+  from av30_proceso.proceso s0
+  join av30_proceso.proceso s1
+        on s1.eac = '19'
+       and s1.simulacion = 1065
+  join av30_catastro.predio p
+        on p.id_catastro = s0.id_catastro 
+  join av30_catastro.linea l 
+        on l.id_catastro = s0.id_catastro 
+       and l.rol = p.rol
+       and l.tipo_terreno = 1
+  join av30_simulacion.linea_avaluo a0
+        on a0.id_proceso = s0.id_avaluo 
+       and a0.rol = p.rol 
+       and a0.tipo = l.tipo 
+       and a0.num_linea = l.num_linea 
+  join av30_simulacion.linea_avaluo a1
+        on a1.id_proceso = s1.id_avaluo 
+       and a1.rol = p.rol 
+       and a1.tipo = l.tipo 
+       and a1.num_linea = l.num_linea       
+       and a1.avaluo <> a0.avaluo
+  join av30_simulacion.linea_terreno t0 
+        on t0.id_proceso = s0.id_avaluo 
+       and t0.rol = p.rol 
+       and t0.num_linea = l.num_linea 
+  join av30_simulacion.linea_terreno t1
+        on t1.id_proceso = s1.id_avaluo 
+       and t1.rol = p.rol 
+       and t1.num_linea = l.num_linea 
+       and coalesce(t1.factor_altura, -100) <> coalesce(t0.factor_altura, -100)
+ where s0.eac = '19'
+   and s0.simulacion = 1063;
+
+-- 05/11/2025
+
+-- eliminamos BCs que cambiaron de FA pero no tienen diferencia en piso maximo
+update avaluo30.dif_avaluo_fa 
+   set eliminado = 1
+ where tipo = 'BC'
+   and tiene_dif_piso_max is null;
+
+-- eliminamos unidades asociadas a BCs eliminados
+update avaluo30.dif_avaluo_fa d
+  join av30_catastro.bien_comun bc 
+        on bc.id_catastro = 14
+       and bc.rol_predio = d.rol
+  join avaluo30.dif_avaluo_fa b
+        on b.rol = bc.rol_bien_comun  
+       and b.eliminado = 1
+   set d.eliminado = 1
+ where d.tiene_bien_comun = 1;
+
+-- verificamos que las 615 unidades eliminadas no tienen otros BCs que puedan haber cambiado
+select count(*)
+  from avaluo30.dif_avaluo_fa d
+  join av30_catastro.bien_comun bc 
+        on bc.id_catastro = 14
+       and bc.rol_predio = d.rol 
+ where d.eliminado = 1
+   and d.tiene_bien_comun = 1;
+
+create table avaluo30.dif_lineas_fa as
+select p.rol,
+       case p.tipo
+           when 'BC' then 'bien comun'
+           when 'RI' then 'individual'
+           else '*'
+       end tipo,
+       p.piso_maximo piso_maximo_catastro,
+       pm.piso_maximo piso_maximo_calc,
+       l.num_linea,
+       l.cod_ah,
+       l.factor_altura factor_altura_catastro,
+       -- t0.factor_altura,
+       t1.factor_altura factor_altura_sim,
+       fa.piso_desde,
+       fa.piso_hasta,
+       fa.factor factor_altura
+  from avaluo30.dif_avaluo_fa d
+  join av30_proceso.proceso s0
+        on s0.eac = '19'
+       and s0.simulacion = 1063 
+  join av30_proceso.proceso s1
+        on s1.eac = '19'
+       and s1.simulacion = 1065
+  join av30_catastro.predio p
+        on p.id_catastro = s0.id_catastro 
+       and p.rol = d.rol 
+  join av30_catastro_ext.piso_maximo pm 
+        on pm.id_catastro = s0.id_catastro 
+       and pm.rol = d.rol 
+  join av30_catastro.linea l
+        on l.id_catastro = s0.id_catastro 
+       and l.rol = d.rol 
+       and l.tipo_terreno = 1
+  join av30_simulacion.linea_terreno t0
+        on t0.id_proceso = s0.id_avaluo  
+       and t0.rol = d.rol 
+       and t0.num_linea = l.num_linea 
+  join av30_simulacion.linea_terreno t1
+        on t1.id_proceso = s1.id_avaluo  
+       and t1.rol = d.rol 
+       and t1.num_linea = l.num_linea 
+  left join av30_param_terreno.factor_altura fa
+        on fa.id_param = 19
+       and fa.cod_comuna = p.cod_comuna 
+       and fa.cod_ah = l.cod_ah
+       and fa.piso_desde <= coalesce(p.piso_maximo, 0) 
+       and (fa.piso_hasta is null or coalesce(p.piso_maximo, 0) <= fa.piso_hasta)
+ where d.eliminado is null
+   -- and t0.factor_altura <> 1
+   -- and t1.factor_altura is null
+ order by p.rol,
+       l.num_linea,
+       fa.piso_desde;
+
+alter table avaluo30.dif_lineas_fa add situacion varchar(500);
+
+update avaluo30.dif_lineas_fa d 
+   set situacion = 'sin lineas de construccion en piso <= 75, condicion <> (''SB'', ''SC'')'
+ where d.piso_maximo_calc is null
+   and not exists (
+select 1
+  from av30_catastro.linea l
+ where l.id_catastro = 14
+   and l.rol = d.rol
+   and l.tipo_construccion = 1
+   and coalesce(l.cod_condicion, '_') not in ('SB', 'SC')
+   and l.numero_piso <= 75);
+
+update avaluo30.dif_lineas_fa dl
+  join avaluo30.dif_avaluo_fa dp
+        on dp.rol = dl.rol
+       and dp.tiene_bien_comun is null
+   set situacion = concat(situacion, ', no tiene BC')
+ where dl.piso_maximo_calc is null
+   and dl.tipo = 'individual';
+
+update avaluo30.dif_lineas_fa dl
+  join avaluo30.dif_avaluo_fa dp
+        on dp.rol = dl.rol
+       and dp.tiene_bien_comun is not null
+  join av30_catastro.bien_comun bc 
+        on bc.id_catastro = 14
+       and bc.rol_predio = dp.rol
+  left join avaluo30.dif_avaluo_fa db
+        on db.rol = bc.rol_bien_comun 
+   set situacion = concat(situacion, ', asociado a BC que mantiene avaluo')
+ where dl.piso_maximo_calc is null
+   and dl.tipo = 'individual'
+   and db.rol is null;
+
+/*
+select tipo,
+       situacion,
+       case when piso_maximo_calc is null then 0 else 1 end tiene_piso_maximo_calc,
+       case when factor_altura_sim is null then 0 else 1 end tiene_factor_altura_sim,
+       count(*)
+  from avaluo30.dif_lineas_fa
+ group by 1, 2, 3, 4
+ order by 1, 2, 3, 4;
+*/
+
+select situacion,
+       tipo,
+       case when piso_maximo_calc is null then 0 else 1 end tiene_piso_maximo_calc,
+       case when factor_altura_sim is null then 0 else 1 end tiene_factor_altura_sim,
+       count(*)
+  from avaluo30.dif_lineas_fa
+ group by 1, 2, 3, 4
+ order by 5 desc, 1, 2, 3, 4;
+
+update avaluo30.dif_lineas_fa d
+   set d.situacion = concat(case when d.situacion is null then '' else concat(d.situacion, ', ') end, 'piso_maximo_calc < piso_desde')
+ where d.piso_maximo_calc is not null
+   and d.factor_altura_sim is null
+   and d.piso_maximo_calc < d.piso_desde;
+
+update avaluo30.dif_lineas_fa d
+   set d.situacion = concat(case when d.situacion is null then '' else concat(d.situacion, ', ') end, 'piso_maximo_catastro es null y calculado es no null')
+ where d.piso_maximo_calc is not null
+   and d.piso_maximo_catastro is null;
+
+update avaluo30.dif_avaluo_fa p
+  join avaluo30.dif_lineas_fa l on l.rol = p.rol
+   set p.situacion = l.situacion
+ where p.tiene_bien_comun is null;
+
+update avaluo30.dif_avaluo_fa
+   set situacion = 'factor altura mal asignado en catastro'
+ where tiene_bien_comun is null
+   and situacion is null;
+
+update avaluo30.dif_avaluo_fa p
+  join av30_catastro.bien_comun bc
+        on bc.id_catastro = 14
+       and bc.rol_predio = p.rol
+  join avaluo30.dif_lineas_fa l 
+        on l.rol = bc.rol_bien_comun 
+   set p.situacion = l.situacion
+ where p.tiene_bien_comun = 1
+   and p.situacion is null;
+
+update avaluo30.dif_avaluo_fa p
+  join av30_catastro.bien_comun bc
+        on bc.id_catastro = 14
+       and bc.rol_predio = p.rol
+  join avaluo30.dif_avaluo_fa b 
+        on b.rol = bc.rol_bien_comun 
+   set p.situacion = b.situacion
+ where p.tiene_bien_comun = 1
+   and p.situacion is null;
 
 -- 06/11/2025:
 
