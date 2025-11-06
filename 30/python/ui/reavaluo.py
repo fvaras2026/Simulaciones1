@@ -99,6 +99,10 @@ if __name__ == '__main__':
     #     label='Coeficiente de depreciación'
     # )
     param_construccion_menu.add_command(
+        label='Coeficiente de construcción en altura...',
+        command=carga_param_construccion.carga_factor_pisos
+    )
+    param_construccion_menu.add_command(
         label='Valores de construcción...',
         command=carga_param_construccion.carga_valores_construccion
     )
