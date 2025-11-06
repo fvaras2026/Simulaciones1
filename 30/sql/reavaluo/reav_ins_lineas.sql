@@ -157,21 +157,24 @@ begin
       -- 06/11: se considera factor de excepcion configurado
       left join av30_general.caso_excepcional ce
             on ce.codigo = lpad(coalesce(dlt_lin.cod_excepcion, dlt_pre.cod_excepcion), 2, '0')
-
-      -- 04/11, cambio para probar con factor de altura que debio ser
+      /*
+      -- 04/11, codigo para probar con factor de altura que debio ser, no esta en uso 
+                pero lo mantenemos comentado por si llegara a requerirse nuevamente
       left join av30_catastro_ext.piso_maximo pm 
             on pm.id_catastro = s.id_catastro 
            and pm.rol = pc.rol
-
+      */
       left join av30_param_terreno.factor_altura fal_aho -- factor de altura configurado a nivel de area homogenea
             -- on fal_aho.id_proceso = s.id
             on fal_aho.id_param = s.id_param_factor_altura
            and fal_aho.cod_comuna = pc.cod_comuna
            and fal_aho.cod_ah = coalesce(dlt_lin.cod_ah, dlt_pre.cod_ah)
-           -- and fal_aho.piso_desde <= coalesce(pc.piso_maximo, 0) 
-           and fal_aho.piso_desde <= coalesce(pm.piso_maximo, 0) 
-           -- and (fal_aho.piso_hasta is null or coalesce(pc.piso_maximo, 0) <= fal_aho.piso_hasta)
-           and (fal_aho.piso_hasta is null or coalesce(pm.piso_maximo, 0) <= fal_aho.piso_hasta)
+           -- 04/11, codigo para probar con factor de altura que debio ser, no esta en uso 
+           --        pero lo mantenemos comentado por si llegara a requerirse nuevamente
+           -- and fal_aho.piso_desde <= coalesce(pm.piso_maximo, 0) 
+           and fal_aho.piso_desde <= coalesce(pc.piso_maximo, 0) 
+           -- and (fal_aho.piso_hasta is null or coalesce(pm.piso_maximo, 0) <= fal_aho.piso_hasta)
+           and (fal_aho.piso_hasta is null or coalesce(pc.piso_maximo, 0) <= fal_aho.piso_hasta)
       left join av30_param_construccion.factor_comercial_linea fco_lin -- factores comerciales configurados a nivel de linea
             on l.tipo_construccion = 1
            and fco_lin.id_param = s.id_param_factor_comercial
@@ -323,22 +326,24 @@ begin
       -- 06/11: se considera factor de excepcion configurado
       left join av30_general.caso_excepcional ce
             on ce.codigo = lpad(coalesce(dlt_lin.cod_excepcion, dlt_pre.cod_excepcion), 2, '0')
-
-      -- 22/10, cambio para probar con factor de altura que debio ser
+      /*
+      -- 04/11, codigo para probar con factor de altura que debio ser, no esta en uso 
+                pero lo mantenemos comentado por si llegara a requerirse nuevamente
       left join av30_catastro_ext.piso_maximo pm 
             on pm.id_catastro = s.id_catastro 
            and pm.rol = pc.rol
-
+      */
       left join av30_param_terreno.factor_altura fal_aho -- factor de altura configurado a nivel de area homogenea
             -- on fal_aho.id_proceso = s.id
             on fal_aho.id_param = s.id_param_factor_altura
            and fal_aho.cod_comuna = pc.cod_comuna
            and fal_aho.cod_ah = coalesce(dlt_lin.cod_ah, dlt_pre.cod_ah)
-           -- 22/10, cambio para probar con factor de altura que debio ser
-           -- and fal_aho.piso_desde <= coalesce(pc.piso_maximo, 0) 
-           and fal_aho.piso_desde <= coalesce(pm.piso_maximo, 0) 
-           -- and (fal_aho.piso_hasta is null or coalesce(pc.piso_maximo, 0) <= fal_aho.piso_hasta)
-           and (fal_aho.piso_hasta is null or coalesce(pm.piso_maximo, 0) <= fal_aho.piso_hasta)
+           -- 04/11, codigo para probar con factor de altura que debio ser, no esta en uso 
+           --        pero lo mantenemos comentado por si llegara a requerirse nuevamente
+           -- and fal_aho.piso_desde <= coalesce(pm.piso_maximo, 0) 
+           and fal_aho.piso_desde <= coalesce(pc.piso_maximo, 0) 
+           -- and (fal_aho.piso_hasta is null or coalesce(pm.piso_maximo, 0) <= fal_aho.piso_hasta)
+           and (fal_aho.piso_hasta is null or coalesce(pc.piso_maximo, 0) <= fal_aho.piso_hasta)
 
       left join av30_param_construccion.factor_comercial_linea fco_lin -- factores comerciales configurados a nivel de linea
             on l.tipo_construccion = 1
