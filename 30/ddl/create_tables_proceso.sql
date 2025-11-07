@@ -132,6 +132,7 @@ create table av30_proceso.param_proceso (
     version_factor_superficie decimal(1,0),       -- 0: sin factor superficie
                                                   -- 1: version con tramos
                                                   -- 2: version con calculo exponencial
+    exponente_calculo_coef_superficie decimal(15,10),
     calcula_factor_frente_fondo decimal(1,0) not null default 0,
     calcula_monto_exencion decimal(1,0) not null default 0,
 

@@ -188,6 +188,7 @@ select pp.nombre,
        pp.factor_construccion,
        pp.ano_proceso,
        pp.moneda_simulacion,
+       pp.exponente_calculo_coef_superficie,
        pp.exencion_plenos_derechos,
        pp.moneda_exencion_plenos_derechos,
        pp.cuota_base_minima,
@@ -219,18 +220,19 @@ def get_param_simulacion(cursor, eac):
 
     d = {}
     # TODO: mejorar programacion!
-    d['nombre']                          = param[0]
-    d['factor_terreno']                  = param[1]
-    d['factor_construccion']             = param[2]
-    d['ano_proceso']                     = int(param[3]) if param[3] else None
-    d['moneda_simulacion']               = int(param[4]) if param[4] else None
-    d['exencion_plenos_derechos']        = int(param[5]) if param[5] else None
-    d['moneda_exencion_plenos_derechos'] = int(param[6]) if param[6] else None
-    d['cuota_base_minima']               = int(param[7]) if param[7] else None
-    d['moneda_cuota_base_minima']        = int(param[8]) if param[8] else None
-    d['cuota_vigente_minima']            = int(param[9]) if param[9] else None
-    d['moneda_cuota_vigente_minima']     = int(param[10]) if param[10] else None
-    d['tasa']                            = tasa[0]
+    d['nombre']                            = param[0]
+    d['factor_terreno']                    = param[1]
+    d['factor_construccion']               = param[2]
+    d['ano_proceso']                       = int(param[3]) if param[3] else None
+    d['moneda_simulacion']                 = int(param[4]) if param[4] else None
+    d['exponente_calculo_coef_superficie'] = float(param[5]) if param[5] else None
+    d['exencion_plenos_derechos']          = int(param[6]) if param[6] else None
+    d['moneda_exencion_plenos_derechos']   = int(param[7]) if param[7] else None
+    d['cuota_base_minima']                 = int(param[8]) if param[8] else None
+    d['moneda_cuota_base_minima']          = int(param[9]) if param[9] else None
+    d['cuota_vigente_minima']              = int(param[10]) if param[10] else None
+    d['moneda_cuota_vigente_minima']       = int(param[11]) if param[11] else None
+    d['tasa']                              = tasa[0]
 
     return d
 
@@ -337,6 +339,7 @@ insert into av30_proceso.param_proceso(
        ano_proceso,
        ano_depreciacion,
        moneda_simulacion,
+       exponente_calculo_coef_superficie,
        exencion_plenos_derechos,
        moneda_exencion_plenos_derechos,
        cuota_base_minima,
@@ -360,6 +363,7 @@ select %(nombre)s,
        %(ano_proceso)s,
        pp.ano_depreciacion,
        %(moneda_simulacion)s,
+       %(exponente_calculo_coef_superficie)s,
        %(exencion_plenos_derechos)s,
        %(moneda_exencion_plenos_derechos)s,
        %(cuota_base_minima)s,
@@ -381,18 +385,19 @@ select %(nombre)s,
 
 def insert_param_proceso(cursor, **param):
     '''
-             valores = {'nombre':                          p_nombre_param, 
-                        'eac':                             reav_config.eac,
-                        'factor_terreno':                  factor_terreno,
-                        'factor_construccion':             factor_construccion,
-                        'ano_proceso':                     param_ultima_simulacion['ano_proceso'],
-                        'moneda_simulacion':               param_ultima_simulacion['moneda_simulacion'],
-                        'exencion_plenos_derechos':        exencion_plenos_derechos,
-                        'moneda_exencion_plenos_derechos': param_ultima_simulacion['moneda_exencion_plenos_derechos'],
-                        'cuota_base_minima':               cuota_base_minima,
-                        'moneda_cuota_base_minima':        param_ultima_simulacion['moneda_cuota_base_minima'],
-                        'cuota_vigente_minima':            param_ultima_simulacion['cuota_vigente_minima'],
-                        'moneda_cuota_vigente_minima':     param_ultima_simulacion['moneda_cuota_vigente_minima'],
+             valores = {'nombre':                            p_nombre_param, 
+                        'eac':                               reav_config.eac,
+                        'factor_terreno':                    factor_terreno,
+                        'factor_construccion':               factor_construccion,
+                        'ano_proceso':                       param_ultima_simulacion['ano_proceso'],
+                        'moneda_simulacion':                 param_ultima_simulacion['moneda_simulacion'],
+                        'exponente_calculo_coef_superficie': param_ultima_simulacion['exponente_calculo_coef_superficie'],
+                        'exencion_plenos_derechos':          exencion_plenos_derechos,
+                        'moneda_exencion_plenos_derechos':   param_ultima_simulacion['moneda_exencion_plenos_derechos'],
+                        'cuota_base_minima':                 cuota_base_minima,
+                        'moneda_cuota_base_minima':          param_ultima_simulacion['moneda_cuota_base_minima'],
+                        'cuota_vigente_minima':              param_ultima_simulacion['cuota_vigente_minima'],
+                        'moneda_cuota_vigente_minima':       param_ultima_simulacion['moneda_cuota_vigente_minima'],
                        }
     '''
     cursor.execute(_SQL_INSERT_PARAM_PROCESO, param)

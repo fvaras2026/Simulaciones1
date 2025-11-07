@@ -13,6 +13,7 @@ select id,
        -- cuota_base_minima,
        -- cuota_vigente_minima,
        es_simulacion0,
+       exponente_calculo_coef_superficie,
        usa_datos_catastro,
        usa_factor_altura,
        usa_condicion_especial_construccion,
@@ -20,7 +21,8 @@ select id,
        calcula_factor_frente_fondo,
        usa_factor_guia_terreno,
        usa_valores_indicados,
-       coalesce(version_factor_superficie, 0) version_factor_superficie
+       coalesce(version_factor_superficie, 0) version_factor_superficie,
+       exponente_calculo_coef_superficie
   from av30_proceso.param_proceso
  where id = %s 
  '''
@@ -40,6 +42,7 @@ select id,
        -- cuota_base_minima,
        -- cuota_vigente_minima,
        es_simulacion0,
+       exponente_calculo_coef_superficie,
        usa_datos_catastro,
        usa_factor_altura,
        usa_condicion_especial_construccion,
@@ -47,7 +50,8 @@ select id,
        calcula_factor_frente_fondo,
        usa_factor_guia_terreno,
        usa_valores_indicados,
-       coalesce(version_factor_superficie, 0) version_factor_superficie
+       coalesce(version_factor_superficie, 0) version_factor_superficie,
+       exponente_calculo_coef_superficie
   from av30_proceso.param_proceso
  where eac = %s 
  order by id desc
@@ -69,6 +73,7 @@ select pp.id,
        -- pp.cuota_base_minima,
        -- pp.cuota_vigente_minima,
        pp.es_simulacion0,
+       pp.exponente_calculo_coef_superficie,
        pp.usa_datos_catastro,
        pp.usa_factor_altura,
        pp.usa_condicion_especial_construccion,
@@ -76,7 +81,8 @@ select pp.id,
        pp.calcula_factor_frente_fondo,
        pp.usa_factor_guia_terreno,
        pp.usa_valores_indicados,
-       coalesce(pp.version_factor_superficie, 0) version_factor_superficie
+       coalesce(pp.version_factor_superficie, 0) version_factor_superficie,
+       pp.exponente_calculo_coef_superficie
   from av30_proceso.proceso s
   join av30_proceso.param_proceso pp
         on pp.id = s.id_param_proceso 
@@ -108,7 +114,8 @@ select pp.id,
        pp.calcula_factor_frente_fondo,
        pp.usa_factor_guia_terreno,
        pp.usa_valores_indicados,
-       coalesce(pp.version_factor_superficie, 0) version_factor_superficie
+       coalesce(pp.version_factor_superficie, 0) version_factor_superficie,
+       pp.exponente_calculo_coef_superficie
   from av30_proceso.proceso s
   join av30_proceso.param_proceso pp
         on pp.id = s.id_param_proceso 
@@ -134,13 +141,14 @@ HEADERS_PARAM_PROCESO = [
     # 'cta vgte min',
     'sim 0?',
     'catastro?',
-    'CAL?', # coef altura
-    'CCE?', # coef condicion especial construccion
-    'CCO?', # coef comercial
-    'CFF?', # coef frente fondo
-    'CGT?', # coef guia terreno
-    'VIN?', # valores indicados
-    'VCS',  # version coef superficie
+    'CAL?',   # coef altura
+    'CCE?',   # coef condicion especial construccion
+    'CCO?',   # coef comercial
+    'CFF?',   # coef frente fondo
+    'CGT?',   # coef guia terreno
+    'VIN?',   # valores indicados
+    'VCS',    # version coef superficie
+    'CS exp', # exponente coef superficie
 ]
 
 def copia_param_proceso(cursor, id_param_proceso_base, nombre, cambios=None):

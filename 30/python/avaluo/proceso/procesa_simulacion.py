@@ -14,6 +14,7 @@ _COLUMNAS_PARAM_PROCESO = ['ano_depreciacion',
                            'calcula_factor_frente_fondo',
                            'eac',
                            'es_simulacion0',
+                           'exponente_calculo_coef_superficie',
                            'factor_construccion',
                            'factor_terreno',
                            'moneda_simulacion',
@@ -38,6 +39,7 @@ def exec_sql(cursor, sql, args):
         'calcula_factor_frente_fondo'         : 'bool',
         'eac'                                 : 'int',
         'es_simulacion0'                      : 'bool', 
+        'exponente_calculo_coef_superficie'   : 'float',
         'factor_construccion'                 : 'float',
         'factor_terreno'                      : 'float',
         'monto_exencion'                      : 'int',
@@ -65,7 +67,8 @@ def exec_sql(cursor, sql, args):
                     case 'int':
                         row[i] = int(row[i])
                     case 'float':
-                        row[i] = float(row[i])
+                        if row[i]:
+                            row[i] = float(row[i])
 
     return rows, [dict(zip(column_names, r)) for r in rows]
 
@@ -146,6 +149,7 @@ def procesa_simulacion(*,
                        ano_proceso=None,
                        ano_depreciacion=None,
                        es_simulacion0=None,
+                       exponente_calculo_coef_superficie=None,
                        usa_datos_catastro=None,
                        factor_construccion=None,
                        factor_pisos=None,

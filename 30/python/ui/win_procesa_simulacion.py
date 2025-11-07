@@ -29,6 +29,7 @@ class Simulacion(tk.Frame):
         param_simulacion = dao_simulacion.get_param_simulacion(cursor, (reav_config.eac))
         self._factor_terreno           = tk.DoubleVar( value=param_simulacion['factor_terreno'])
         self._factor_construccion      = tk.DoubleVar( value=param_simulacion['factor_construccion'])
+        self._exp_calc_coef_superficie = tk.DoubleVar( value=param_simulacion['exponente_calculo_coef_superficie'])
         # self._calcula_monto_exencion   = tk.BooleanVar(value=False)
         # self._monto_exencion           = tk.IntVar()
         self._exencion_plenos_derechos = tk.IntVar(    value=param_simulacion['exencion_plenos_derechos'])
@@ -44,6 +45,7 @@ class Simulacion(tk.Frame):
         '''
         self.add_param('Factor valores terreno',               self._factor_terreno,           justify=tk.RIGHT)
         self.add_param('Factor valores construcción',          self._factor_construccion,      justify=tk.RIGHT)
+        self.add_param('Exponente coef superficie',            self._exp_calc_coef_superficie, justify=tk.RIGHT)
         '''
         self.add_param('Calcula monto de exención',
                     ttk.Checkbutton(self._frame, variable=self._calcula_monto_exencion, onvalue=True))
@@ -98,6 +100,7 @@ class Simulacion(tk.Frame):
 
         factor_terreno           = self._factor_terreno.get()
         factor_construccion      = self._factor_construccion.get()
+        exp_calc_coef_superficie = self._exp_calc_coef_superficie.get()
         exencion_plenos_derechos = self._exencion_plenos_derechos.get()
         tasa                     = self._tasa.get()
         cuota_base_minima        = self._cuota_base_minima.get()
@@ -117,6 +120,7 @@ class Simulacion(tk.Frame):
         # si hay cambios en param_proceso, se inserta registro
         if (    factor_terreno           != param_ultima_simulacion['factor_terreno']           or
                 factor_construccion      != param_ultima_simulacion['factor_construccion']      or
+                exp_calc_coef_superficie != param_ultima_simulacion['exponente_calculo_factor_superficie'] or
                 exencion_plenos_derechos != param_ultima_simulacion['exencion_plenos_derechos'] or
                 cuota_base_minima        != param_ultima_simulacion['cuota_base_minima']):
             p_nombre_param = f'2026, sim {sim}'
@@ -128,6 +132,7 @@ class Simulacion(tk.Frame):
                 factor_construccion             = factor_construccion,
                 ano_proceso                     = param_ultima_simulacion['ano_proceso'],
                 moneda_simulacion               = param_ultima_simulacion['moneda_simulacion'],
+                exponente_calculo_factor_superficie = exp_calc_coef_superficie,
                 exencion_plenos_derechos        = exencion_plenos_derechos,
                 moneda_exencion_plenos_derechos = param_ultima_simulacion['moneda_exencion_plenos_derechos'],
                 cuota_base_minima               = cuota_base_minima,

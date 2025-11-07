@@ -32,8 +32,14 @@ begin
            lin.tipo,
            lin.num_linea,
            'SUPER',
-           greatest(round(power(pre.superficie_agregada / v.superficie_maxima, -0.407), 2), 0.1)
+           -- greatest(round(power(pre.superficie_agregada / v.superficie_maxima, -0.407), 2), 0.1)
+           greatest(round(power(pre.superficie_agregada / v.superficie_maxima, 
+                                pp.exponente_calculo_coef_superficie), 
+                          2), 
+                    0.1)
       from av30_proceso.proceso s
+      join av30_proceso.param_proceso pp
+            on pp.id = s.id_param_proceso
       join av30_simulacion.linea lin
             on lin.id_proceso = s.id_avaluo
            and lin.tipo_terreno = 1
@@ -74,8 +80,14 @@ begin
            lin.tipo,
            lin.num_linea,
            'SUPER',
-           greatest(round(power(pre.superficie_agregada / v.superficie_maxima, -0.407), 2), 0.1)
+           -- greatest(round(power(pre.superficie_agregada / v.superficie_maxima, -0.407), 2), 0.1)
+           greatest(round(power(pre.superficie_agregada / v.superficie_maxima, 
+                                pp.exponente_calculo_coef_superficie), 
+                          2), 
+                    0.1)
       from av30_proceso.proceso s
+      join av30_proceso.param_proceso pp
+            on pp.id = s.id_param_proceso
       join av30_simulacion.linea lin
             on lin.id_proceso = s.id_avaluo
            and lin.tipo_terreno = 1

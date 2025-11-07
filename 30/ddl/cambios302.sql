@@ -632,3 +632,5 @@ update av30_param_giro.tasas set avaluo_hasta = 214851456 where id_param = 27864
 update av30_proceso.proceso s
    set id_param_tasa = 27864
  where id = 27534;
+
+alter table av30_proceso.param_proceso add exponente_calculo_coef_superficie decimal(15,10);
