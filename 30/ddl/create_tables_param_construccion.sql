@@ -96,45 +96,40 @@ create table av30_param_construccion.valor_construccion (
 
 -- ALGES
 
-create table av30_param_construccion.coef_avaluo (
+create table av30_param_construccion.coef_construccion_ml (
     id_param mediumint not null,
-    clase int not null,
+    clase varchar(5) not null,
     -- coeficientes para calculo de probabilidad de pertenencia a clase
-    calidad decimal(20,15) not null,
-    calidad_dummy decimal(20,15) not null,
-    destino_comercio decimal(20,15) not null,
-    destino_equipamiento decimal(20,15) not null,
-    destino_habitacional decimal(20,15) not null,
-    destino_oficina decimal(20,15) not null,
-    destino_otros decimal(20,15) not null,
-    destino_productivo decimal(20,15) not null,
-    macrozona_austral decimal(20,15) not null,
-    macrozona_norte decimal(20,15) not null,
-    macrozona_no_rm decimal(20,15) not null,
-    macrozona_sur decimal(20,15) not null,
-    ano_construccion_0_1979 decimal(20,15) not null,
-    ano_construccion_1980_1999 decimal(20,15) not null,
-    ano_construccion_2000_2009 decimal(20,15) not null,
-    ano_construccion_2010_ decimal(20,15) not null,
-    num_pisos decimal(20,15) not null,
+    cls_calidad decimal(20,15) not null,
+    cls_calidad_dummy decimal(20,15) not null,
+    cls_dest_comercio decimal(20,15) not null,
+    cls_dest_equipamiento decimal(20,15) not null,
+    cls_dest_habitacional decimal(20,15) not null,
+    cls_dest_oficina decimal(20,15) not null,
+    cls_dest_otros decimal(20,15) not null,
+    cls_dest_productivo decimal(20,15) not null,
+    cls_zona_austral decimal(20,15) not null,
+    cls_zona_norte decimal(20,15) not null,
+    cls_zona_no_rm decimal(20,15) not null,
+    cls_zona_sur decimal(20,15) not null,
+    cls_cons_0_1979 decimal(20,15) not null,
+    cls_cons_1980_1999 decimal(20,15) not null,
+    cls_cons_2000_2009 decimal(20,15) not null,
+    cls_cons_2010_ decimal(20,15) not null,
+    cls_num_pisos decimal(20,15) not null,
     -- coeficientes de avaluo
-    coef_intercepto decimal(20,15) not null,
-    coef_acero decimal(20,15) not null,
-    coef_adobe decimal(20,15) not null,
-    coef_albanileria decimal(20,15) not null,
-    coef_hormigon decimal(20,15) not null,
-    coef_madera decimal(20,15) not null,
-    coef_otros decimal(20,15) not null,
-    coef_prefabricado decimal(20,15) not null,
-    coef_unidades_en_bc decimal(20,15) not null,
-    coef_num_pisos decimal(20,15) not null,
+    avl_intercepto decimal(20,15) not null,
+    avl_mtrl_acero decimal(20,15) not null,
+    avl_mtrl_adobe decimal(20,15) not null,
+    avl_mtrl_albanileria decimal(20,15) not null,
+    avl_mtrl_hormigon decimal(20,15) not null,
+    avl_mtrl_madera decimal(20,15) not null,
+    avl_mtrl_otros decimal(20,15) not null,
+    avl_mtrl_prefabricado decimal(20,15) not null,
+    avl_unidades_en_bc decimal(20,15) not null,
+    avl_num_pisos decimal(20,15) not null,
     primary key (id_param, clase)
 );
-
-/*
-6,1,-0.405812,22,MACROZONA_CENTRO_NO_RM
-*/
-
 
 /*
 create table av30_param_construccion.calidad_linea (

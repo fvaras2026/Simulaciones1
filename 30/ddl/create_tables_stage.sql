@@ -545,3 +545,18 @@ create table av30_stage.nomina (
     sobretasa decimal(20,0),
     rol varchar(15) as (concat(lpad(comuna, 5, '0'), lpad(manzana, 5, '0'), lpad(predio, 5, '0')))
 );
+
+create table av30_stage.coef_clasificacion_construccion_ml (
+    variable varchar(100) not null,
+    valor_modelo1 decimal(20,15) not null,
+    valor_modelo2 decimal(20,15) not null,
+    primary key (variable)
+);
+
+create table av30_stage.coef_avaluo_construccion_ml (
+    variable varchar(100) not null,
+    valor_modelo1 decimal(20,15) not null,
+    valor_modelo2 decimal(20,15) not null,
+    primary key (variable)
+);
+

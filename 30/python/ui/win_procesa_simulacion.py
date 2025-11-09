@@ -132,7 +132,7 @@ class Simulacion(tk.Frame):
                 factor_construccion             = factor_construccion,
                 ano_proceso                     = param_ultima_simulacion['ano_proceso'],
                 moneda_simulacion               = param_ultima_simulacion['moneda_simulacion'],
-                exponente_calculo_factor_superficie = exp_calc_coef_superficie,
+                exponente_calculo_coef_superficie = exp_calc_coef_superficie,
                 exencion_plenos_derechos        = exencion_plenos_derechos,
                 moneda_exencion_plenos_derechos = param_ultima_simulacion['moneda_exencion_plenos_derechos'],
                 cuota_base_minima               = cuota_base_minima,

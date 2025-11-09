@@ -79,12 +79,15 @@ if __name__ == '__main__':
 
     parser.add_argument('nombre', 
                         type=str,
-                        choices=['datos_terreno_linea',  'DTL',
+                        choices=['coef_construccion_ml', 'CML',
+                                 'datos_terreno_linea',  'DTL',
                                  'datos_terreno_predio', 'DTP',
                                  'factor_pisos',         'CCA',
                                  'valor_terreno',        'VT',
                                  ])
     args = parser.parse_args()
+    if args.nombre == 'CML':
+        args.nombre = 'coef_construccion_ml'
     if args.nombre == 'CCA':
         args.nombre = 'factor_pisos'
     if args.nombre == 'DTL':

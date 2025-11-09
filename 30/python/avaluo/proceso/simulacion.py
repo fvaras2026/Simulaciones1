@@ -95,6 +95,11 @@ if __name__ == '__main__':
                         choices=[0, 1, 2],
                         help='versión a usar para el coef de superficie: 0 (nada), 1 (tramos), 2 (fórmula)')
 
+    parser.add_argument('--CSU_exp',
+                        dest='exponente_calculo_coef_superficie',
+                        type=float,
+                        help='exponente a usar en cálculo de coef de superficie')
+
     parser.add_argument('--comuna',
                         dest='cod_comuna',
                         type=str,

@@ -351,6 +351,7 @@ begin
     end if;
     commit;
 
+    call avaluo30.registra_tasas_proceso(p_id_proceso);
     -- TODO: completar...
 end;
 //
