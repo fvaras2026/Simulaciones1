@@ -149,3 +149,10 @@ insert into av30_general.tipo_carta(serie, es_futuro, es_afecto_vigente, es_afec
 insert into av30_general.tipo_carta(serie, es_futuro, es_afecto_vigente, es_afecto_simulacion, alza_gradual_simulacion, tipo_carta) values('A', 0, 1, 1, 1, '05');
 insert into av30_general.tipo_carta(serie, es_futuro,                    es_afecto_simulacion,                          tipo_carta) values('A', 1,    0,    '06');
 insert into av30_general.tipo_carta(serie, es_futuro,                    es_afecto_simulacion,                          tipo_carta) values('A', 1,    1,    '07');
+
+create table av30_general.uf (
+    semestre decimal(5,0) not null,
+    fecha date,
+    valor decimal(10,2) not null,
+    primary key (semestre)
+);

@@ -129,7 +129,7 @@ create table av30_simulacion.linea_construccion_ml (
     dest_productivo decimal(1) not null,
     zona_austral decimal(1) not null,
     zona_norte decimal(1) not null,
-    zona_no_rm decimal(1) not null,
+    zona_centro decimal(1) not null,
     zona_sur decimal(1) not null,
     cons_0_1979 decimal(1) not null,
     cons_1980_1999 decimal(1) not null,
@@ -154,8 +154,8 @@ create table av30_simulacion.linea_construccion_calc_ml (
     rol varchar(15) not null,
     num_linea decimal(4) not null,
     clase varchar(5) not null,
-    result_cls decimal(20,15) not null,
-    result_avl decimal(20,15) not null,
+    result_cls decimal(20,6) not null,
+    result_avl decimal(20,6) not null,
     primary key (id_proceso, rol, num_linea, clase)
 );
 
@@ -164,7 +164,7 @@ create table av30_simulacion.linea_construccion_valor_unitario_ml (
     id_proceso mediumint not null,
     rol varchar(15) not null,
     num_linea decimal(4) not null,
-    valor_unitario decimal(20,15) not null,
+    valor_unitario decimal(20,6) not null,
     primary key (id_proceso, rol, num_linea)
 );
 

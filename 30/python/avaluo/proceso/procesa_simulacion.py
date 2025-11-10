@@ -138,6 +138,7 @@ def procesa_simulacion(*,
                        solo_crea_proceso=False,
                        eac=_EAC,
                        id_catastro=None,
+                       id_param_coef_construccion_ml=None,
                        id_param_datos_terreno_linea=None,
                        id_param_datos_terreno_predio=None,
                        id_param_factor_pisos=None,
@@ -322,6 +323,7 @@ def procesa_simulacion(*,
                                            'rol',
                                            'id_catastro',
                                            'usa_ml_construccion',
+                                           'id_param_coef_construccion_ml',
                                            'id_param_datos_terreno_linea',
                                            'id_param_datos_terreno_predio',
                                            'id_param_factor_pisos',
@@ -369,6 +371,6 @@ def procesa_simulacion(*,
         print(f'simulando rol={rol}'
               f', comuna={cod_comuna}'
               f', conjunto_predios={id_conjunto_predios}...')
-    # sql_procesos.simula(cursor, id_proceso_creado)
+    sql_procesos.simula(cursor, id_proceso_creado)
     connection.commit()
     return id_proceso_creado

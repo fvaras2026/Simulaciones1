@@ -80,6 +80,14 @@ create table av30_catastro_ext.bien_comun (
     primary key (id_catastro, rol)
 );
 
+create table av30_catastro_ext.unidades_bc (
+    id_catastro mediumint not null,
+    rol varchar(15) not null,
+    tipo varchar(5) not null,
+    num_unidades int not null,
+    primary key (id_catastro, rol)
+);
+
 create table av30_catastro_ext.dif_factor_altura (
     id_catastro mediumint not null,
     rol varchar(15) not null,

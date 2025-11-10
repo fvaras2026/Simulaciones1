@@ -328,17 +328,18 @@ begin
         if p_print_log = 1 then
             call avaluo30.cierra_tarea(p_id_proceso, '-', 'calcula_factor_construccion_altura');
         end if;
+        commit;
+    
+        if p_print_log = 1 then
+            call avaluo30.inicia_tarea(p_id_proceso, '-', 'calcula_avaluo_construccion');
+        end if;
+        call avaluo30.calcula_avaluo_construccion_todo(p_id_proceso);
+        if p_print_log = 1 then
+            call avaluo30.cierra_tarea(p_id_proceso, '-', 'calcula_avaluo_construccion');
+        end if;
     end if;
     commit;
 
-    if p_print_log = 1 then
-        call avaluo30.inicia_tarea(p_id_proceso, '-', 'calcula_avaluo_construccion');
-    end if;
-    call avaluo30.calcula_avaluo_construccion_todo(p_id_proceso);
-    if p_print_log = 1 then
-        call avaluo30.cierra_tarea(p_id_proceso, '-', 'calcula_avaluo_construccion');
-    end if;
-    commit;
 
     -- consolida avaluo
 
