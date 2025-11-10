@@ -94,7 +94,25 @@ create table av30_param_construccion.valor_construccion (
     primary key (id_param, cod_clase, calidad)
 );
 
--- ALGES
+-- ML (ALGES)
+
+create table av30_param_construccion.clase_construccion_ml (
+    cod_clase varchar(5) not null,
+    cod_clase_ml varchar(2) not null,
+    primary key (cod_clase)
+);
+
+create table av30_param_construccion.destino_ml (
+    cod_destino varchar(5) not null,
+    cod_destino_ml varchar(2) not null,
+    primary key (cod_destino)
+);
+
+create table av30_param_construccion.zona_ml (
+    cod_direccion_regional varchar(5) not null,
+    cod_zona_ml varchar(2) not null,
+    primary key (cod_direccion_regional)
+);
 
 create table av30_param_construccion.coef_construccion_ml (
     id_param mediumint not null,

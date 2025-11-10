@@ -634,3 +634,7 @@ update av30_proceso.proceso s
  where id = 27534;
 
 alter table av30_proceso.param_proceso add exponente_calculo_coef_superficie decimal(15,10);
+
+-- 09/11/2025
+
+alter table av30_proceso.proceso add usa_ml_construccion decimal(1);

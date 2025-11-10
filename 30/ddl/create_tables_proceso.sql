@@ -171,6 +171,8 @@ create table av30_proceso.proceso (
     tasa decimal(5,3),
     tasa_baja decimal(5,3),
 
+    usa_ml_construccion decimal(1),
+
     -- parametros proceso
     id_param_factor_avaluo_global mediumint,       -- factores avaluo global, por EAC base
 

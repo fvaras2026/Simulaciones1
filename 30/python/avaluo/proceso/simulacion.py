@@ -175,6 +175,11 @@ if __name__ == '__main__':
                         metavar='ID',
                         help='establece el id de la tabla param_proceso')
 
+    parser.add_argument('--MLC',
+                        dest='usa_ml_construccion',
+                        action='store_true',
+                        help='usa machine learning en avaluo construccion')
+
     parser.add_argument('--moneda_simulacion',
                         dest='moneda_simulacion',
                         type=int,

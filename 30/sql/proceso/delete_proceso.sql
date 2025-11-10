@@ -20,6 +20,12 @@ begin
       order by codigo;
     declare continue handler for not found set l_done = true;
 
+    delete t
+      from av30_proceso.proceso s
+      join av30_simulacion.tasas t
+            on t.id_proceso = s.id
+     where s.id = p_id_proceso;
+
     open l_cur_comuna;
     comuna_loop: loop        
         fetch l_cur_comuna into l_cod_comuna;
@@ -388,6 +394,13 @@ procedure avaluo30.delete_proceso_todo(
     p_simulacion int
 ) modifies sql data
 begin
+    delete t
+      from av30_proceso.proceso s
+      join av30_simulacion.tasas t
+            on t.id_proceso = s.id
+     where s.eac = p_eac
+       and s.simulacion = p_simulacion;
+
     delete cs
       from av30_proceso.proceso s
       join av30_simulacion.cuota_semestral cs
