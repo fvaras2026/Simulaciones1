@@ -44,8 +44,7 @@ def set_data(root=None):
             root.title('Simulación reavalúo ' + reavaluo['reavaluo'])
         dir_servidor = f'{_dir_local_base}/{reavaluo['dir']}'
         dir_export_sim = f'{dir_servidor}/sim'
-        # dir_export_sas = f'{dir_servidor}/sas'
-        dir_export_sas = dir_servidor
+        dir_export_sas = f'{dir_servidor}/sas'
         dir_export_sdti = f'{dir_servidor}/sdti'
         dir_servidor_vista_servidor = f'{_dir_servidor_base}/{reavaluo['dir']}'
         moneda_valores_terreno = reavaluo['moneda_terreno']
