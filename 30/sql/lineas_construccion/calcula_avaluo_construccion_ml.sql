@@ -121,13 +121,13 @@ begin
            and pm.rol = p.rol 
       join av30_general.comuna cm
             on cm.codigo = p.cod_comuna
-      join av30_param_construccion.zona_ml z 
+      left join av30_param_construccion.zona_ml z 
             on z.cod_direccion_regional = cm.cod_direccion_regional 
       join av30_catastro.linea l 
             on l.id_catastro = s.id_catastro
            and l.rol = p.rol
            and l.tipo_construccion = 1
-      join av30_param_construccion.clase_construccion_ml cc
+      left join av30_param_construccion.clase_construccion_ml cc
             on cc.cod_clase = l.cod_clase
       left join av30_param_construccion.destino_ml d 
             on d.codigo = case when coalesce(l.cod_destino, p.cod_destino) = 'L' and l.superficie > 10
@@ -322,13 +322,13 @@ begin
            and pm.rol = p.rol 
       join av30_general.comuna cm
             on cm.codigo = p.cod_comuna
-      join av30_param_construccion.zona_ml z 
+      left join av30_param_construccion.zona_ml z 
             on z.cod_direccion_regional = cm.cod_direccion_regional 
       join av30_catastro.linea l 
             on l.id_catastro = s.id_catastro
            and l.rol = p.rol
            and l.tipo_construccion = 1
-      join av30_param_construccion.clase_construccion_ml cc
+      left join av30_param_construccion.clase_construccion_ml cc
             on cc.cod_clase = l.cod_clase
       left join av30_param_construccion.destino_ml d 
             on d.cod_destino = case when coalesce(l.cod_destino, p.cod_destino) = 'L' and l.superficie > 10

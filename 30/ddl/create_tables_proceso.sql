@@ -191,6 +191,7 @@ create table av30_proceso.proceso (
     id_param_valor_terreno mediumint,              -- valores de terreno por comuna y area homogenea
 
     -- parametros construccion
+    id_param_coef_construccion_ml mediumint,       -- factor comercial, a nivel de predio/linea
     id_param_factor_comercial mediumint,           -- factor comercial, a nivel de predio/linea
     id_param_factor_construccion mediumint,        -- factor construccion, por comuna
     id_param_factor_depreciacion mediumint,        -- factor depreciacion, por clase de construccion
