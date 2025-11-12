@@ -69,33 +69,36 @@ update av30_param_terreno.datos_terreno_predio d
  where d.id_param = %(id_param_nuevo)s
 '''
 
-def corrige_datos_terreno_predio_con_cartografia(id_param_base, id_param_a_corregir):
+def corrige_datos_terreno_predio_con_cartografia(id_param_base):
+    id_param_datos_creado = crea_param_compuesto(nombre='datos_terreno_predio', descripcion=f'datos terreno predio de id={id_param_base} corregidos con cartografia')
+    print('param datos terreno predio corregido con cartografia, id_param:', id_param_datos_creado)
+
     with bd_connection.get_connection() as connection:
         with connection.cursor() as cursor:
 
             args = {
                     'id_param_base': id_param_base,
-                    'id_param_nuevo': id_param_a_corregir,
+                    'id_param_nuevo': id_param_datos_creado,
                    }
             # agregamos predios base, corrigiendo area homogenea con cartografia
             cursor.execute(SQL_INSERT_PREDIOS_BASE, args)
             # agregamos predios restantes, sin correccion (con datos originales en el catastro)
             cursor.execute(SQL_INSERT_PREDIOS_RESTANTES, args)
             # actualizamos predios que vienen con rol actual
-            cursor.execute(SQL_UPDATE_PREDIOS_ROL_ACTUAL, {'id_param_nuevo': id_param_a_corregir})
+            cursor.execute(SQL_UPDATE_PREDIOS_ROL_ACTUAL, {'id_param_nuevo': id_param_datos_creado})
 
             connection.commit()
+
+    return id_param_datos_creado
     
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description='crea conjunto de predios con datos corregidos segun cartografía')
-    parser.add_argument( 'id_param_datos_terreno_predio',
+    parser.add_argument('id_param_datos_terreno_predio',
                         type=int,
                         metavar='ID_PARAM_DATOS_TERRENO_PREDIO',
                         help='indica id_param de datos_terreno_predio base')
     
     args = parser.parse_args()
 
-    id_param_datos_creado = crea_param_compuesto(nombre='datos_terreno_predio', descripcion=f'datos terreno predio de id={args.id_param_datos_terreno_predio} corregidos con cartografia')
-    corrige_datos_terreno_predio_con_cartografia(args.id_param_datos_terreno_predio, id_param_datos_creado)
-    print('param datos terreno predio corregido con cartografia, id_param:', id_param_datos_creado)
+    corrige_datos_terreno_predio_con_cartografia(args.id_param_datos_terreno_predio)

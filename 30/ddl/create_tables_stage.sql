@@ -553,7 +553,7 @@ create table av30_stage.coef_clasificacion_construccion_ml (
     primary key (variable)
 );
 
-create table av30_stage.coef_avaluo_construccion_ml (
+create table av30_stage.coef_valorizacion_construccion_ml (
     variable varchar(100) not null,
     valor_modelo1 decimal(20,15) not null,
     valor_modelo2 decimal(20,15) not null,
