@@ -78,6 +78,7 @@ create table av30_muestras.muestra_stg (
 
 alter table av30_muestras.muestra_stg add index idx_mss_ah(cod_comuna, cod_ah);
 
+/*
 create table av30_muestras.muestra (
     id varchar(20) not null,
     eac varchar(5) not null,
@@ -99,6 +100,14 @@ create table av30_muestras.muestra (
 alter table av30_muestras.muestra add index idx_mst_cmn(cod_comuna);
 alter table av30_muestras.muestra add index idx_mst_rol(rol);
 alter table av30_muestras.muestra add index idx_mst_aho(cod_comuna, cod_ah);
+*/
+
+create table av30_muestras.muestra (
+    rol varchar(15) not null,
+    tipo_muestra varchar(5),
+    valor decimal(20,6) not null,
+    primary key (rol)
+);
 
 create table av30_muestras.destinos_predios (
     rol varchar(15) not null,

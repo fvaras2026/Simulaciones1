@@ -694,6 +694,7 @@ select p.id_catastro,
 
 -- 14/11/2025
 
+-- archivo para Giovanni
 select m.rol
   from av30_muestras.muestra m
   join av30_catastro.predio p
@@ -710,6 +711,8 @@ select m.rol
 fields terminated by ';' 
  lines terminated by '\n';
 
+-- sincronizacion de muestras entre servidores
+
 select rol,
        tipo_muestra,
        valor
@@ -717,3 +720,20 @@ select rol,
   into outfile 'E:/mysql-8.0.43-winx64/load/muestras.csv' 
 fields terminated by ';' 
 lines terminated by '\n';
+
+create table av30_muestras.muestra (
+    rol varchar(15) not null,
+    tipo_muestra varchar(5),
+    valor decimal(20,6) not null,
+    primary key (rol)
+);
+
+load data infile 'E:/Reavaluo_SNE_2023/REAV_2026/param/muestras.csv'
+into table av30_muestras.muestra
+character set latin1
+fields terminated by ';'
+lines terminated by '\n' (
+    rol,
+    tipo_muestra,
+    valor
+);
