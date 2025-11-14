@@ -691,3 +691,29 @@ select p.id_catastro,
  where p.id_catastro = 13
    and p.tiene_bien_comun = 1
  group by 1, 2, 3;
+
+-- 14/11/2025
+
+select m.rol
+  from av30_muestras.muestra m
+  join av30_catastro.predio p
+        on p.id_catastro = 14
+       and p.rol = m.rol
+       and p.tipo = 'RI'
+  left join av30_catastro.linea l
+        on l.id_catastro = p.id_catastro 
+       and l.rol = p.rol 
+       and l.tipo_construccion = 1
+ where l.rol is null
+ order by 1 
+  into outfile 'E:/mysql-8.0.43-winx64/load/predios_sin_construccion.csv' 
+fields terminated by ';' 
+ lines terminated by '\n';
+
+select rol,
+       tipo_muestra,
+       valor
+  from av30_muestras.muestra
+  into outfile 'E:/mysql-8.0.43-winx64/load/muestras.csv' 
+fields terminated by ';' 
+lines terminated by '\n';
