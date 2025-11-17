@@ -739,3 +739,9 @@ lines terminated by '\n' (
 );
 
 -- 17/11/2025
+
+alter table av30_general.caso_excepcional add usa_factor_reportado decimal(1,0);
+
+update av30_general.caso_excepcional 
+   set usa_factor_reportado = 1 
+ where codigo in ('91', '92');
