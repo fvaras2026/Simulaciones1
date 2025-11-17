@@ -45,6 +45,7 @@ create table av30_general.caso_excepcional (
     codigo varchar(5) not null,
     nombre varchar(500) not null,
     factor decimal(4,2) not null,
+    usa_factor_reportado decimal(1,0),
     primary key (codigo)
 );
 

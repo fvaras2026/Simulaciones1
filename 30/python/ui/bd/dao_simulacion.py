@@ -194,7 +194,9 @@ select pp.nombre,
        pp.cuota_base_minima,
        pp.moneda_cuota_base_minima,
        pp.cuota_vigente_minima,
-       pp.moneda_cuota_vigente_minima
+       pp.moneda_cuota_vigente_minima,
+       pp.tasa_habitacional_tramo1,
+       pp.tasa_habitacional_tramo2
   from av30_proceso.proceso s 
   join av30_proceso.param_proceso pp 
         on pp.id = s.id_param_proceso
@@ -232,6 +234,8 @@ def get_param_simulacion(cursor, eac):
     d['moneda_cuota_base_minima']          = int(param[9]) if param[9] else None
     d['cuota_vigente_minima']              = int(param[10]) if param[10] else None
     d['moneda_cuota_vigente_minima']       = int(param[11]) if param[11] else None
+    d['tasa_habitacional_tramo1']          = int(param[12]) if param[12] else None
+    d['tasa_habitacional_tramo2']          = int(param[13]) if param[13] else None
     d['tasa']                              = tasa[0]
 
     return d
@@ -352,8 +356,10 @@ insert into av30_proceso.param_proceso(
        usa_factor_comercial,
        usa_factor_guia_terreno,
        usa_valores_indicados,
-       calcula_factor_frente_fondo
-       -- calcula_monto_exencion
+       calcula_factor_frente_fondo,
+       -- calcula_monto_exencion,
+       tasa_habitacional_tramo1,
+       tasa_habitacional_tramo2
 )
 select %(nombre)s,
        %(eac)s,
@@ -376,8 +382,11 @@ select %(nombre)s,
        pp.usa_factor_comercial,
        pp.usa_factor_guia_terreno,
        pp.usa_valores_indicados,
-       pp.calcula_factor_frente_fondo
-       -- pp.calcula_monto_exencion
+       pp.calcula_factor_frente_fondo,
+       -- pp.calcula_monto_exencion,
+       -- TODO: por ahora copiamos las tasas desde la bd, hay que traerlas desde param!
+       pp.tasa_habitacional_tramo1,
+       pp.tasa_habitacional_tramo2
   from av30_proceso.param_proceso pp 
  where pp.eac = '19' -- por ahora en duro
    and pp.nombre = 'default'

@@ -74,7 +74,15 @@ begin
                 --                    then 1 else dlt_lin.factor_excepcion end,
                 --               case when convert(dlt_pre.cod_excepcion, decimal(2)) = 0 and dlt_pre.factor_excepcion = 0 
                 --                    then 1 else dlt_pre.factor_excepcion end)
-                else ce.factor
+                -- 17/11: para algunos codigos (91, 92) se considera factor informado, para el resto se considera factor configurado
+                -- else ce.factor
+                else case when coalesce(ce.usa_factor_reportado, 0) = 1
+                          then coalesce(case when convert(dlt_lin.cod_excepcion, decimal(2)) = 0 and dlt_lin.factor_excepcion = 0 
+                                             then 1 else dlt_lin.factor_excepcion end,
+                                        case when convert(dlt_pre.cod_excepcion, decimal(2)) = 0 and dlt_pre.factor_excepcion = 0 
+                                             then 1 else dlt_pre.factor_excepcion end)
+                          else ce.factor
+                     end
            end factor_excepcion,
            case when pp.usa_factor_guia_terreno = 1
                 then case when pp.usa_datos_catastro = 1 
@@ -260,7 +268,15 @@ begin
                 --                    then 1 else dlt_lin.factor_excepcion end,
                 --               case when convert(dlt_pre.cod_excepcion, decimal(2)) = 0 and dlt_pre.factor_excepcion = 0 
                 --                    then 1 else dlt_pre.factor_excepcion end)
-                else ce.factor
+                -- 17/11: para algunos codigos (91, 92) se considera factor informado, para el resto se considera factor configurado
+                -- else ce.factor
+                else case when coalesce(ce.usa_factor_reportado, 0) = 1
+                          then coalesce(case when convert(dlt_lin.cod_excepcion, decimal(2)) = 0 and dlt_lin.factor_excepcion = 0 
+                                             then 1 else dlt_lin.factor_excepcion end,
+                                        case when convert(dlt_pre.cod_excepcion, decimal(2)) = 0 and dlt_pre.factor_excepcion = 0 
+                                             then 1 else dlt_pre.factor_excepcion end)
+                          else ce.factor
+                     end
            end factor_excepcion,
            case when pp.usa_factor_guia_terreno = 1
                 then case when pp.usa_datos_catastro = 1 

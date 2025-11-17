@@ -81,17 +81,19 @@ begin
             select avaluo30.get_monto_exencion_habitacional(e.eac_base),
                    avaluo30.get_monto_cambio_tasa(e.eac_base),
                    -- avaluo30.get_tasa_habitacional_tramo1(e.eac_base),
-                   s.tasa_baja,
+                   coalesce(s.tasa_baja, pp.tasa_habitacional_tramo1),
                    -- avaluo30.get_tasa_habitacional_tramo2(e.eac_base),
-                   s.tasa,
+                   coalesce(s.tasa, pp.tasa_habitacional_tramo2),
                    -- avaluo30.get_tasa_no_habitacional(e.eac_base)
-                   s.tasa
+                   coalesce(s.tasa, pp.tasa_no_habitacional, pp.tasa_habitacional_tramo2)
               into l_exencion_habitacional_vigente,
                    l_monto_cambio_tasa_vigente,
                    l_tasa_habitacional_tramo1,
                    l_tasa_habitacional_tramo2,
                    l_tasa_no_habitacional
               from av30_proceso.proceso s
+              join av30_proceso.param_proceso pp
+                    on pp.id = s.id_param_proceso
               join av30_proceso.eac e
                     on e.eac = s.eac
              where s.id = p_id_proceso;

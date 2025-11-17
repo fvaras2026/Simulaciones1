@@ -65,9 +65,10 @@ def exec_sql(cursor, sql, args):
                         elif row[i] == 1:
                             row[i] = True
                     case 'int':
-                        row[i] = int(row[i])
+                        if row[i] is not None:
+                            row[i] = int(row[i])
                     case 'float':
-                        if row[i]:
+                        if row[i] is not None:
                             row[i] = float(row[i])
 
     return rows, [dict(zip(column_names, r)) for r in rows]
@@ -81,7 +82,7 @@ def exec_print_sql(cursor, sql, args, headers=None, format=None):
         frows = format(rows)
     else:
         def format_value(x):
-            return f"{x:.0f}" if isinstance(x, int) else str(x)
+            return f"{x:.0f}" if x is not None and isinstance(x, int) else str(x)
         frows = [[format_value(c) for c in row] for row in rows]
 
     print(tabulate(frows, headers=headers))
