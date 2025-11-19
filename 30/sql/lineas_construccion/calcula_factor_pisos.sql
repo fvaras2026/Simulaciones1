@@ -78,7 +78,7 @@ begin
            and pre.cod_comuna = p_cod_comuna 
       join av30_param_construccion.factor_pisos fpi
             on fpi.id_param = s.id_param_factor_pisos
-           and fpi.cod_clase = lic.cod_clase
+           and (fpi.cod_clase = lic.cod_clase or fpi.cod_clase = '*')
            and fpi.calidad = lic.calidad
            and fpi.piso_desde <= coalesce(pre.piso_maximo, 0) 
            and (fpi.piso_hasta is null or coalesce(pre.piso_maximo, 0) <= fpi.piso_hasta)
@@ -130,7 +130,7 @@ begin
            and pm.rol = lin.rol 
       join av30_param_construccion.factor_pisos fpi
             on fpi.id_param = s.id_param_factor_pisos
-           and fpi.cod_clase = lic.cod_clase
+           and (fpi.cod_clase = lic.cod_clase or fpi.cod_clase = '*')
            -- version estandar
            and fpi.calidad = lic.calidad
            -- modificacion temporal, para sim 24

@@ -75,8 +75,8 @@ create table av30_param_construccion.factor_depreciacion (
 -- estructura de factores de pisos
 create table av30_param_construccion.factor_pisos (
     id_param mediumint not null,
-    cod_clase varchar(5) not null,
-    calidad decimal(2,0) not null,
+    cod_clase varchar(5) not null, -- TODO: cambiar a null, reemplazar PK por indice unico
+    calidad decimal(2,0) not null, -- TODO: cambiar a null, reemplazar PK por indice unico
     piso_desde decimal(3,0) not null,
     piso_hasta decimal(3,0),
     factor decimal(5,2) not null,
