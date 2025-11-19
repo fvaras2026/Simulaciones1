@@ -745,3 +745,22 @@ alter table av30_general.caso_excepcional add usa_factor_reportado decimal(1,0);
 update av30_general.caso_excepcional 
    set usa_factor_reportado = 1 
  where codigo in ('91', '92');
+
+-- actualizacion tipo predio (hay varios BCs que no tienen la marca BC)
+-- TODO: automatizar correccion de BCs en catastro: si tienen # predio > 90000 y destino = K entonces tipo = 'BC'
+
+update av30_catastro.predio p 
+  join av30_catastro.predio p0
+        on p0.id_catastro = 12
+       and p0.rol = p.rol
+       and p0.tipo_bak is not null
+   set p.tipo_bak = p.tipo,
+       p.tipo = p0.tipo
+ where p.id_catastro = 14
+   and p.tipo <> p0.tipo;
+
+update av30_catastro.predio p 
+   set p.tipo_bak = p.tipo,
+       p.tipo = 'BC'
+ where p.id_catastro = 14
+   and p.rol = '053010632590001';
