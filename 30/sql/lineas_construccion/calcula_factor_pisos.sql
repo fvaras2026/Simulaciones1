@@ -169,7 +169,7 @@ begin
            and l.num_linea = p_linea
       join av30_param_terreno.factor_pisos fpi -- factor de altura configurado a nivel de area homogenea
             on fpi.id_proceso = s.id
-           and fpi.cod_clase = l.cod_clase
+           and (fpi.cod_clase = l.cod_clase or fpi.cod_clase = '*')
            and fpi.calidad = l.calidad
            and fpi.piso_desde <= coalesce(p.piso_maximo, 0)
            and (fpi.piso_hasta is null or coalesce(p.piso_maximo, 0) <= fpi.piso_hasta)
