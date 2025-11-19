@@ -764,3 +764,7 @@ update av30_catastro.predio p
        p.tipo = 'BC'
  where p.id_catastro = 14
    and p.rol = '053010632590001';
+
+-- 19/11/2025
+
+alter table av30_proceso.param_proceso add min_coef_superficie decimal(5,2);
