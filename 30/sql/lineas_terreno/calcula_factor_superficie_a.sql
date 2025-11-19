@@ -84,7 +84,7 @@ begin
            greatest(round(power(pre.superficie_agregada / v.superficie_maxima, 
                                 pp.exponente_calculo_coef_superficie), 
                           2), 
-                    0.1)
+                    pp.min_coef_superficie)
       from av30_proceso.proceso s
       join av30_proceso.param_proceso pp
             on pp.id = s.id_param_proceso
