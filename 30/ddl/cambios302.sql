@@ -765,6 +765,126 @@ update av30_catastro.predio p
  where p.id_catastro = 14
    and p.rol = '053010632590001';
 
+-- 18/11/2025
+
+create table avaluo30.linea_cca (
+    dr varchar(100),
+    cod_comuna_actual varchar(5),
+    comuna_actual varchar(100),
+    manzana varchar(5),
+    num_predio varchar(5),
+    rol varchar(15),
+    tipo_predio varchar(5),
+    cod_ah varchar(6),
+    piso_maximo_catastro int,
+    piso_maximo_corregido int,
+    tipo_linea varchar(5),
+    num_linea int,
+    factor_pisos decimal(10,6),
+    avaluo decimal(20),
+    primary key (rol, tipo_linea, num_linea)
+);
+
+load data infile 'E:/Reavaluo_SNE_2023/REAV_2026/varios/lineas_1065.csv'
+into table avaluo30.linea_cca
+character set utf8
+fields terminated by ';'
+lines terminated by '\n'
+ignore 1 rows
+(
+    dr,
+    cod_comuna_actual,
+    comuna_actual,
+    manzana,
+    num_predio,
+    rol,
+    tipo_predio,
+    cod_ah,
+    @piso_maximo_catastro,
+    @piso_maximo_corregido,
+    tipo_linea,
+    num_linea,
+    factor_pisos,
+    avaluo
+) set 
+    piso_maximo_catastro = nullif(trim(@piso_maximo_catastro), ''),
+    piso_maximo_corregido = nullif(trim(@piso_maximo_corregido), '');
+
+select 'rol CNP',
+       'avaluo'
+ union all
+select *
+  from (
+select a.rol, a.avaluo
+  from av30_proceso.proceso s
+  join av30_simulacion.predio_avaluo a
+        on a.id_proceso = s.id_avaluo
+  join av30_muestras.muestra m
+        on m.rol = a.rol
+ where s.eac = '19'
+   and s.simulacion = 28
+ order by 1
+) t
+  into outfile 'E:/Reavaluo_SNE_2023/REAV_2026/varios/sim28.csv' 
+fields terminated by ';' 
+ lines terminated by '\n';
+
+-- terreno
+create table avaluo30.dif_terreno as
+select a.rol,
+       a.num_linea,
+       a.avaluo avaluo_tasaciones,
+       lt.avaluo avaluo_estudio_cca
+  from avaluo30.linea_tasaciones lt
+  join av30_proceso.proceso s 
+        on s.eac = '19'
+       and s.simulacion = 28
+  join av30_simulacion.linea_avaluo a
+        on a.id_proceso = s.id_avaluo
+       and a.rol = lt.rol
+       and a.tipo = lt.tipo_linea
+       and a.num_linea = lt.num_linea
+ where lt.tipo_linea = 'TN'
+   and coalesce(lt.avaluo, 0) <> coalesce(a.avaluo, 0);
+
+alter table avaluo30.dif_terreno add situacion varchar(100);
+
+update avaluo30.dif_terreno d
+  join av30_proceso.proceso s 
+        on s.eac = '19'
+       and s.simulacion = 28
+  join av30_simulacion.linea l 
+        on l.id_proceso = s.id_avaluo
+       and l.rol = d.rol
+       and l.tipo_terreno = 1
+       and l.num_linea = d.num_linea
+  join avaluo30.linea_tasaciones lcca
+        on lcca.rol = d.rol 
+       and lcca.tipo_linea = l.tipo 
+       and lcca.num_linea = l.num_linea
+   set d.situacion = 'diferente area homogenea'
+ where lcca.cod_ah <> l.cod_ah;
+
+-- construccion
+create table avaluo30.dif_construccion as
+select a.rol,
+       a.num_linea,
+       a.avaluo avaluo_tasaciones,
+       lt.avaluo avaluo_estudio_cca
+  from avaluo30.linea_tasaciones lt
+  join av30_proceso.proceso s 
+        on s.eac = '19'
+       and s.simulacion = 28
+  join av30_simulacion.linea_avaluo a
+        on a.id_proceso = s.id_avaluo
+       and a.rol = lt.rol
+       and a.tipo = lt.tipo_linea
+       and a.num_linea = lt.num_linea
+ where lt.tipo_linea = 'CO'
+   and coalesce(lt.avaluo, 0) <> coalesce(a.avaluo, 0);
+
+alter table avaluo30.dif_construccion add situacion varchar(100);
+
 -- 19/11/2025
 
 alter table av30_proceso.param_proceso add min_coef_superficie decimal(5,2);
