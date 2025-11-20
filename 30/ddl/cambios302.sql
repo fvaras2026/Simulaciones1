@@ -916,3 +916,41 @@ CHANGE COLUMN `avl_num_pisos` `avl_num_pisos` DECIMAL(20,15) NOT NULL AFTER `avl
 ALTER TABLE `av30_param_construccion`.`coef_construccion_ml` 
 DROP COLUMN `avl_mtrl_otros`,
 CHANGE COLUMN `avl_calidad` `avl_calidad` DECIMAL(20,15) NOT NULL AFTER `avl_intercepto`;
+
+-- se actualiza predio.superficie_terreno para padres,
+-- estaba calculado en pocos casos...
+update av30_catastro.predio pr
+  join (
+select p.rol,
+       sum(l.superficie) superficie
+  from av30_catastro.predio p
+  join av30_catastro.predio h
+        on h.id_catastro = 25
+       and h.tipo = 'PA'
+       and h.rol_padre = p.rol
+  join av30_catastro.linea l
+        on l.id_catastro = 25
+       and l.rol = h.rol
+       and l.tipo_terreno = 1
+ where p.id_catastro = 25
+   and p.tipo = 'RP'
+   and p.superficie_terreno is null
+ group by 1) t
+        on t.rol = pr.rol
+   set pr.superficie_terreno = t.superficie
+ where pr.id_catastro = 25
+   and pr.tipo = 'RP'
+   and pr.superficie_terreno is null;
+
+select p.rol,
+       p.superficie,
+       p.superficie_terreno
+  from av30_catastro.catastro c
+  join av30_catastro.predio p
+        on p.id_catastro = c.id
+ where c.id = 25
+   and coalesce(p.superficie, 0) <> coalesce(p.superficie_terreno, 0)
+ order by 1
+  into outfile 'E:/Reavaluo_SNE_2023/REAV_2026/varios/inconsistencias_superficie.csv' 
+fields terminated by ';' 
+ lines terminated by '\n';

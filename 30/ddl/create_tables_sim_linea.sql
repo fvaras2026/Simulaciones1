@@ -9,6 +9,22 @@ drop table if exists av30_simulacion.linea cascade;
 
 -- create tables
 
+create table avaluo30.linea_tasaciones (
+    dr varchar(100),
+    cod_comuna_actual varchar(5),
+    comuna_actual varchar(100),
+    manzana varchar(5),
+    num_predio varchar(5),
+    rol varchar(15),
+    tipo_predio varchar(5),
+    cod_ah varchar(6),
+    piso_maximo int,
+    tipo_linea varchar(5),
+    num_linea int,
+    avaluo int,
+    primary key (tol, tipo_linea, num_linea)
+);
+
 create table av30_simulacion.linea (
     id_proceso mediumint not null,
     rol varchar(15) not null,        -- rol cnp
