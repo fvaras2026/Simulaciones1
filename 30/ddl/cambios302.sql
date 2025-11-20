@@ -888,3 +888,31 @@ alter table avaluo30.dif_construccion add situacion varchar(100);
 -- 19/11/2025
 
 alter table av30_proceso.param_proceso add min_coef_superficie decimal(5,2);
+
+-- 20/11/2025
+
+alter table av30_param_construccion.coef_construccion_ml
+    add cls_dest_estacionamiento decimal(20,15) not null;
+
+alter table av30_param_construccion.coef_construccion_ml
+    add cls_dest_bodega_habitacional decimal(20,15) not null;
+
+alter table av30_param_construccion.coef_construccion_ml
+    add cls_unidades_en_bc decimal(20,15) not null;
+
+alter table av30_param_construccion.coef_construccion_ml
+    add avl_calidad decimal(20,15) not null;
+
+ALTER TABLE `av30_param_construccion`.`coef_construccion_ml` 
+CHANGE COLUMN `cls_dest_estacionamiento` `cls_dest_estacionamiento` DECIMAL(20,15) NOT NULL AFTER `cls_dest_equipamiento`,
+CHANGE COLUMN `cls_zona_no_rm` `cls_zona_centro` DECIMAL(20,15) NOT NULL ;
+
+ALTER TABLE `av30_param_construccion`.`coef_construccion_ml` 
+CHANGE COLUMN `cls_dest_bodega_habitacional` `cls_dest_bodega_habitacional` DECIMAL(20,15) NOT NULL AFTER `cls_calidad_dummy`;
+
+ALTER TABLE `av30_param_construccion`.`coef_construccion_ml` 
+CHANGE COLUMN `avl_num_pisos` `avl_num_pisos` DECIMAL(20,15) NOT NULL AFTER `avl_mtrl_prefabricado`;
+
+ALTER TABLE `av30_param_construccion`.`coef_construccion_ml` 
+DROP COLUMN `avl_mtrl_otros`,
+CHANGE COLUMN `avl_calidad` `avl_calidad` DECIMAL(20,15) NOT NULL AFTER `avl_intercepto`;
