@@ -58,7 +58,7 @@ class CargaParametros:
         fp.close()
         fileutils.filecopy(filepath, fp.name, replace=lambda l : l.replace('\\', '/'))
         # win_main.tkprintln(f'Archivo copiado a servidor: {fp.name}')
-        win_main.tkprintln('Archivo copiado a servidor')
+        win_main.tkprintln(f'Archivo copiado a servidor: {fp.name}')
         return fp.name
 
     def procesa_archivo_servidor(self, filepath):
@@ -73,6 +73,7 @@ class CargaParametros:
             std_filepath = filepath.replace('\\', '/')
             std_filepath = std_filepath.replace(reav_config.dir_servidor, 
                                                 reav_config.dir_servidor_vista_servidor)
+            print('Insertando archivo:', std_filepath)
             self.insert_archivo(cursor, std_filepath, id_param)
             os.remove(filepath)
 

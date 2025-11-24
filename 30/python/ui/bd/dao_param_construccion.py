@@ -18,6 +18,25 @@ set id_param   = {id_param},
     piso_hasta = nullif(trim(@piso_hasta), '')
 '''
 
+SQL_SIN_COEF_ALTURA_INSERT_ARCHIVO = r'''
+load data infile '{archivo}'
+into table av30_param_construccion.sin_coef_altura
+character set utf8
+fields terminated by ';'
+lines terminated by '\n'
+ignore 1 rows
+(
+    @cod_comuna,
+    @manzana,
+    @num_predio
+)
+set id_param = {id_param},
+    rol = concat(lpad(@cod_comuna, 5, '0'),
+                 lpad(@manzana,    5, '0'),
+                 lpad(@num_predio, 5, '0')
+                )
+'''
+
 SQL_VALOR_CONSTRUCCION_INSERT_ARCHIVO = r'''
 load data infile '{archivo}'
 into table av30_param_construccion.valor_construccion

@@ -78,14 +78,6 @@ if __name__ == '__main__':
     param_terreno_menu = tk.Menu(menubar, tearoff=False)
     param_terreno_menu.add_cascade(menu=param_datos_terreno_menu, label='Datos de terreno')
     param_terreno_menu.add_command(
-        label='Coeficiente de altura...',
-        command=carga_param_terreno.carga_factor_altura
-    )
-    param_terreno_menu.add_command(
-        label='Coeficiente de superficie...',
-        command=carga_param_terreno.carga_factor_superficie
-    )
-    param_terreno_menu.add_command(
         label='Valores de terreno...',
         command=carga_param_terreno.carga_valores_terreno
     )
@@ -101,6 +93,10 @@ if __name__ == '__main__':
     param_construccion_menu.add_command(
         label='Coeficiente de construcción en altura...',
         command=carga_param_construccion.carga_factor_pisos
+    )
+    param_construccion_menu.add_command(
+        label='Predios sin coeficiente de construcción en altura...',
+        command=carga_param_construccion.carga_sin_coef_altura
     )
     param_construccion_menu.add_command(
         label='Valores de construcción...',

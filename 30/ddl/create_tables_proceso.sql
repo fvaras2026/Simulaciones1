@@ -197,6 +197,7 @@ create table av30_proceso.proceso (
     id_param_factor_construccion mediumint,        -- factor construccion, por comuna
     id_param_factor_depreciacion mediumint,        -- factor depreciacion, por clase de construccion
     id_param_factor_pisos mediumint,               -- factor pisos, tramos de pisos por clase y calidad
+    id_param_sin_coef_altura mediumint,            -- predios sin factor pisos
     id_param_valor_construccion mediumint,         -- valores de construccion por clase y calidad
 
     -- parametros predio

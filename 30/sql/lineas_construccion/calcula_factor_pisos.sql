@@ -82,7 +82,11 @@ begin
            and fpi.calidad = lic.calidad
            and fpi.piso_desde <= coalesce(pre.piso_maximo, 0) 
            and (fpi.piso_hasta is null or coalesce(pre.piso_maximo, 0) <= fpi.piso_hasta)
-     where s.id = p_id_proceso;
+      left join av30_param_construccion.sin_coef_altura sca
+            on sca.id_param = s.id_param_sin_coef_altura
+           and sca.rol = pre.rol
+     where s.id = p_id_proceso
+       and sca.rol is null;
 
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_factor_pisos');
 end;
@@ -142,7 +146,11 @@ begin
            -- and (fpi.piso_hasta is null or coalesce(pre.piso_maximo, 0) <= fpi.piso_hasta)
            and fpi.piso_desde <= coalesce(pm.piso_maximo, 0) 
            and (fpi.piso_hasta is null or coalesce(pm.piso_maximo, 0) <= fpi.piso_hasta)
-     where s.id = p_id_proceso;
+      left join av30_param_construccion.sin_coef_altura sca
+            on sca.id_param = s.id_param_sin_coef_altura
+           and sca.rol = pre.rol
+     where s.id = p_id_proceso
+       and sca.rol is null;
 end;
 //
 
@@ -173,7 +181,11 @@ begin
            and fpi.calidad = l.calidad
            and fpi.piso_desde <= coalesce(p.piso_maximo, 0)
            and (fpi.piso_hasta is null or coalesce(p.piso_maximo, 0) <= fpi.piso_hasta)
-     where s.id = p_id_proceso;
+      left join av30_param_construccion.sin_coef_altura sca
+            on sca.id_param = s.id_param_sin_coef_altura
+           and sca.rol = p.rol
+     where s.id = p_id_proceso
+       and sca.rol is null;
 
     return l_factor;
 end;

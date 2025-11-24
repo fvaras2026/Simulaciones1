@@ -103,6 +103,10 @@ begin
             on fpi.nombre = 'factor_pisos' 
            and fpi.eac = pp.eac 
            and fpi.activo = 1
+      left join av30_proceso.param_compuesto sca
+            on sca.nombre = 'sin_coef_altura' 
+           and sca.eac = pp.eac 
+           and sca.activo = 1
       join av30_proceso.param_compuesto vco
             on vco.nombre = 'valor_construccion' 
            and vco.eac = pp.eac 
@@ -184,6 +188,7 @@ begin
            id_param_factor_construccion,
            id_param_factor_depreciacion,
            id_param_factor_pisos,
+           id_param_sin_coef_altura,
            id_param_valor_construccion,
            -- param predio
            id_param_damnificado,
@@ -233,6 +238,7 @@ begin
            coalesce(fcc.id_ref, fcc.id), -- factor construccion
            coalesce(fdp.id_ref, fdp.id), -- factor depreciacion
            coalesce(fpi.id_ref, fpi.id), -- factor pisos
+           coalesce(sca.id_ref, sca.id), -- predios sin coef altura
            coalesce(vco.id_ref, vco.id), -- valores construccion
            -- param predio
            coalesce(dam.id_ref, dam.id),
@@ -319,6 +325,10 @@ begin
             on fpi.nombre = 'factor_pisos' 
            and fpi.eac = pp.eac 
            and fpi.activo = 1
+      left join av30_proceso.param_compuesto sca
+            on sca.nombre = 'sin_coef_altura' 
+           and sca.eac = pp.eac 
+           and sca.activo = 1
       join av30_proceso.param_compuesto vco
             on vco.nombre = 'valor_construccion' 
            and vco.eac = pp.eac 

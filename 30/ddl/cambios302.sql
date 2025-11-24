@@ -961,3 +961,7 @@ fields terminated by ';'
 update av30_param_construccion.destino_ml set cod_destino_ml = 'B' where cod_destino = 'L';
 -- estacionamiento
 update av30_param_construccion.destino_ml set cod_destino_ml = 'Z' where cod_destino = 'Z';
+
+-- 24/11/2025
+
+alter table av30_proceso.proceso add id_param_sin_coef_altura mediumint;

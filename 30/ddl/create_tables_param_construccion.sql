@@ -152,6 +152,13 @@ create table av30_param_construccion.coef_construccion_ml (
     primary key (id_param, clase)
 );
 
+create table av30_param_construccion.sin_coef_altura (
+    id_param mediumint not null,
+    rol varchar(15) not null,
+    foreign key fk_sca_prmc(id_param) references av30_proceso.param_compuesto(id),
+    primary key (id_param, rol)
+);
+
 /*
 create table av30_param_construccion.calidad_linea (
     id_proceso mediumint not null default -1,
