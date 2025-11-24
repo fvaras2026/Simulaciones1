@@ -33,7 +33,7 @@ ignore 1 rows
 set id_param = {id_param},
     rol = concat(lpad(@cod_comuna, 5, '0'),
                  lpad(@manzana,    5, '0'),
-                 lpad(@num_predio, 5, '0')
+                 lpad(replace(@num_predio, '\r', ''), 5, '0')
                 )
 '''
 

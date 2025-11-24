@@ -16,6 +16,7 @@ select s.id,
        -- s.id_param_factor_frente_fondo,
        s.id_param_factor_construccion,
        -- s.id_param_factor_superficie,
+       s.id_param_sin_coef_altura,
        s.id_param_valor_construccion,
        s.id_param_valor_terreno
   from av30_proceso.proceso s
@@ -43,6 +44,7 @@ select s.id,
        -- s.id_param_factor_frente_fondo,
        s.id_param_factor_construccion,
        -- s.id_param_factor_superficie,
+       s.id_param_sin_coef_altura,
        s.id_param_valor_construccion,
        s.id_param_valor_terreno
   from av30_proceso.proceso s
@@ -70,6 +72,7 @@ select s.id,
        -- s.id_param_factor_frente_fondo,
        s.id_param_factor_construccion,
        -- s.id_param_factor_superficie,
+       s.id_param_sin_coef_altura,
        s.id_param_valor_construccion,
        s.id_param_valor_terreno
   from av30_proceso.proceso s
@@ -94,6 +97,7 @@ HEADERS_PROCESOS = [
     # 'pCFF',
     'pCGC',
     # 'pCSU',
+    'pSCA',
     'pVCO',
     'pVTE',
 ]

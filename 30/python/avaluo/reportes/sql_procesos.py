@@ -6,7 +6,7 @@ select s.id,
        s.rol,
        s.cod_comuna,
        s.id_conjunto_predios,
-       s.id_catastro,
+       -- s.id_catastro,
        s.usa_ml_construccion,
        s.id_param_datos_terreno_linea,
        s.id_param_datos_terreno_predio,
@@ -21,9 +21,9 @@ select s.id,
        round(pp.min_coef_superficie, 3),
        -- s.id_param_factor_superficie,
        s.id_param_valor_construccion,
-       s.id_param_valor_terreno,
-       s.tasa_baja,
-       s.tasa
+       s.id_param_valor_terreno
+       -- s.tasa_baja,
+       -- s.tasa
   from av30_proceso.proceso s
   join av30_proceso.param_proceso pp
         on pp.id = s.id_param_proceso
@@ -41,7 +41,7 @@ select s.id,
        s.rol,
        s.cod_comuna,
        s.id_conjunto_predios,
-       s.id_catastro,
+       -- s.id_catastro,
        s.usa_ml_construccion,
        s.id_param_datos_terreno_linea,
        s.id_param_datos_terreno_predio,
@@ -56,9 +56,9 @@ select s.id,
        round(pp.min_coef_superficie, 3),
        -- s.id_param_factor_superficie,
        s.id_param_valor_construccion,
-       s.id_param_valor_terreno,
-       s.tasa_baja,
-       s.tasa
+       s.id_param_valor_terreno
+       -- s.tasa_baja,
+       -- s.tasa
   from av30_proceso.proceso s
   join av30_proceso.param_proceso pp
         on pp.id = s.id_param_proceso
@@ -76,7 +76,7 @@ select s.id,
        s.rol,
        s.cod_comuna,
        s.id_conjunto_predios,
-       s.id_catastro,
+       -- s.id_catastro,
        s.usa_ml_construccion,
        s.id_param_datos_terreno_linea,
        s.id_param_datos_terreno_predio,
@@ -91,9 +91,9 @@ select s.id,
        round(pp.min_coef_superficie, 3),
        -- s.id_param_factor_superficie,
        s.id_param_valor_construccion,
-       s.id_param_valor_terreno,
-       s.tasa_baja,
-       s.tasa
+       s.id_param_valor_terreno
+       -- s.tasa_baja,
+       -- s.tasa
   from av30_proceso.proceso s
   join av30_proceso.param_proceso pp
         on pp.id = s.id_param_proceso
@@ -108,7 +108,7 @@ HEADERS_PROCESOS = [
     'rol',
     'comuna',
     'predios',
-    'catastro',
+    # 'catastro',
     'MLC',
     'pDTL',
     'pDTP',
@@ -124,6 +124,6 @@ HEADERS_PROCESOS = [
     # 'pCSU',
     'pVCO',
     'pVTE',
-    'TH1',
-    'TH2',
+    # 'TH1',
+    # 'TH2',
 ]
