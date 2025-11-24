@@ -56,14 +56,16 @@ begin
            -- variables ML
            calidad,
            calidad_dummy,
+           dest_bodega_habitacional,
            dest_comercio,
            dest_equipamiento,
+           dest_estacionamiento,
            dest_habitacional,
            dest_oficina,
            dest_productivo,
            dest_otros,
            zona_norte,
-           zona_no_rm, -- TODO: renombrar 'zona_centro'
+           zona_centro,
            zona_sur,
            zona_austral,
            cons_0_1979,
@@ -71,14 +73,14 @@ begin
            cons_2000_2009,
            cons_2010_,
            num_pisos,
+           unidades_en_bc,
            mtrl_acero,
            mtrl_adobe,
            mtrl_albanileria,
            mtrl_hormigon,
            mtrl_madera,
-           mtrl_prefabricado,
-           mtrl_otros,
-           unidades_en_bc
+           mtrl_prefabricado
+           -- mtrl_otros
     )
     select s.id,
            p.rol,
@@ -86,8 +88,10 @@ begin
            -- variables ML
            case when l.calidad > 0 then 6 - l.calidad else 0 end,
            case when l.calidad = 0 then 1 else 0 end,
+           case when d.cod_destino_ml = 'B'                then 1 else 0 end, -- bodega habitacional
            case when d.cod_destino_ml = 'C'                then 1 else 0 end, -- comercio
            case when d.cod_destino_ml = 'E'                then 1 else 0 end, -- equipamiento
+           case when d.cod_destino_ml = 'Z'                then 1 else 0 end, -- estacionamiento
            case when d.cod_destino_ml = 'H'                then 1 else 0 end, -- habitacional
            case when d.cod_destino_ml = 'O'                then 1 else 0 end, -- oficina
            case when d.cod_destino_ml = 'P'                then 1 else 0 end, -- productivo
@@ -101,14 +105,14 @@ begin
            case when l.ano_construccion between 2000 and 2009 then 1 else 0 end, -- 2000 - 2009
            case when l.ano_construccion >= 2010               then 1 else 0 end, -- 2010 - ...
            coalesce(pm.piso_maximo, 1), -- TODO: confirmar
+           ubc.num_unidades,
            case when cc.cod_clase_ml = 'AC' then 1 else 0 end, -- acero
            case when cc.cod_clase_ml = 'AD' then 1 else 0 end, -- adobe
            case when cc.cod_clase_ml = 'AL' then 1 else 0 end, -- albanileria
            case when cc.cod_clase_ml = 'HO' then 1 else 0 end, -- hormigon
            case when cc.cod_clase_ml = 'MA' then 1 else 0 end, -- madera
-           case when cc.cod_clase_ml = 'PR' then 1 else 0 end, -- prefabricado
-           case when cc.cod_clase_ml = '*'  then 1 else 0 end, -- otros
-           ubc.num_unidades
+           case when cc.cod_clase_ml = 'PR' then 1 else 0 end  -- prefabricado
+           -- case when cc.cod_clase_ml = '*'  then 1 else 0 end -- otros
       from av30_proceso.proceso s
       join av30_catastro.predio p 
             on p.id_catastro = s.id_catastro 
@@ -151,32 +155,34 @@ begin
            -- eval funcion clasificacion
            ca.cls_calidad * l.calidad
            + ca.cls_calidad_dummy * l.calidad_dummy
-           + ca.cls_destino_comercio * l.destino_comercio
-           + ca.cls_destino_equipamiento * l.destino_equipamiento
-           + ca.cls_destino_habitacional * l.destino_habitacional
-           + ca.cls_destino_oficina * l.destino_oficina
-           + ca.cls_destino_otros * l.destino_otros
-           + ca.cls_destino_productivo * l.destino_productivo
-           + ca.cls_macrozona_austral * l.macrozona_austral
-           + ca.cls_macrozona_norte * l.macrozona_norte
-           + ca.cls_macrozona_no_rm * l.macrozona_no_rm
-           + ca.cls_macrozona_sur * l.macrozona_sur
+           + ca.cls_dest_bodega_habitacional * l.dest_bodega_habitacional
+           + ca.cls_dest_comercio * l.dest_comercio
+           + ca.cls_dest_equipamiento * l.dest_equipamiento
+           + ca.cls_dest_estacionamiento * l.dest_estacionamiento
+           + ca.cls_dest_habitacional * l.dest_habitacional
+           + ca.cls_dest_oficina * l.dest_oficina
+           + ca.cls_dest_otros * l.dest_otros
+           + ca.cls_dest_productivo * l.dest_productivo
+           + ca.cls_zona_austral * l.zona_austral
+           + ca.cls_zona_centro * l.zona_centro
+           + ca.cls_zona_norte * l.zona_norte
+           + ca.cls_zona_sur * l.zona_sur
            + ca.cls_ano_construccion_0_1979 * l.ano_construccion_0_1979
            + ca.cls_ano_construccion_1980_1999 * l.ano_construccion_1980_1999
            + ca.cls_ano_construccion_2000_2009 * l.ano_construccion_2000_2009
            + ca.cls_ano_construccion_2010_ * l.ano_construccion_2010_
-           + ca.cls_num_pisos * l.num_pisos,
+           + ca.cls_num_pisos * l.num_pisos
+           + ca.cls_unidades_en_bc * l.unidades_en_bc,
            -- eval funcion avaluo
            ca.avl_intercepto
-           + ca.avl_acero * l.acero
-           + ca.avl_adobe * l.adobe
-           + ca.avl_albanileria * l.albanileria
-           + ca.avl_hormigon * l.hormigon
-           + ca.avl_madera * l.madera
-           + ca.avl_otros * l.otros
-           + ca.avl_prefabricado * l.prefabricado
-           + ca.avl_unidades_en_bc * l.unidades_en_bc
+           + ca.avl_mtrl_acero * l.mtrl_acero
+           + ca.avl_mtrl_adobe * l.mtrl_adobe
+           + ca.avl_mtrl_albanileria * l.mtrl_albanileria
+           + ca.avl_mtrl_hormigon * l.mtrl_hormigon
+           + ca.avl_mtrl_madera * l.mtrl_madera
+           + ca.avl_mtrl_prefabricado * l.mtrl_prefabricado
            + ca.avl_num_pisos * l.num_pisos
+           + ca.avl_unidades_en_bc * l.unidades_en_bc
       from av30_proceso.proceso s
       join av30_catastro.predio p 
             on p.id_catastro = s.id_catastro 
@@ -184,7 +190,7 @@ begin
       join av30_simulacion.linea_construccion_ml l
             on l.id_proceso = s.id_avaluo 
            and l.rol = p.rol
-      join av30_param_construccion.coef_avaluo ca
+      join av30_param_construccion.coef_construccion_ml ca
             on ca.id_param = s.id_param_coef_construccion
      where s.id = p_id_proceso; 
 
@@ -221,10 +227,13 @@ begin
            l.tipo,
            l.num_linea,
            l.superficie,
-           c.valor_unitario,
-           -- TODO: falta manejo UF!
-           round(c.valor_unitario * l.superficie)
+           round(c.valor_unitario * uf.valor),
+           round(round(c.valor_unitario * uf.valor) * l.superficie)
       from av30_proceso.proceso s
+      join av30_proceso.param_proceso pp 
+            on pp.id = s.id_param_proceso
+      join av30_general.uf uf 
+            on uf.semestre = pp.moneda_simulacion
       join av30_catastro.predio p 
             on p.id_catastro = s.id_catastro 
            and p.cod_comuna = p_cod_comuna 
@@ -255,8 +264,10 @@ begin
            -- variables ML
            calidad,
            calidad_dummy,
+           dest_bodega_habitacional,
            dest_comercio,
            dest_equipamiento,
+           dest_estacionamiento,
            dest_habitacional,
            dest_oficina,
            dest_productivo,
@@ -270,14 +281,14 @@ begin
            cons_2000_2009,
            cons_2010_,
            num_pisos,
+           unidades_en_bc,
            mtrl_acero,
            mtrl_adobe,
            mtrl_albanileria,
            mtrl_hormigon,
            mtrl_madera,
-           mtrl_prefabricado,
-           mtrl_otros,
-           unidades_en_bc
+           mtrl_prefabricado
+           -- mtrl_otros
     )
     select s.id,
            p.rol,
@@ -285,8 +296,10 @@ begin
            -- variables ML
            case when l.calidad > 0 then 6 - l.calidad else 0 end,
            case when l.calidad = 0 then 1 else 0 end,
+           case when d.cod_destino_ml = 'B'                then 1 else 0 end, -- bodega habitacional
            case when d.cod_destino_ml = 'C'                then 1 else 0 end, -- comercio
            case when d.cod_destino_ml = 'E'                then 1 else 0 end, -- equipamiento
+           case when d.cod_destino_ml = 'Z'                then 1 else 0 end, -- estacionamiento
            case when d.cod_destino_ml = 'H'                then 1 else 0 end, -- habitacional
            case when d.cod_destino_ml = 'O'                then 1 else 0 end, -- oficina
            case when d.cod_destino_ml = 'P'                then 1 else 0 end, -- productivo
@@ -300,14 +313,14 @@ begin
            case when l.ano_construccion between 2000 and 2009 then 1 else 0 end, -- 2000 - 2009
            case when l.ano_construccion >= 2010               then 1 else 0 end, -- 2010 - ...
            coalesce(pm.piso_maximo, 1), -- TODO: confirmar
+           ubc.num_unidades,
            case when cc.cod_clase_ml = 'AC' then 1 else 0 end, -- acero
            case when cc.cod_clase_ml = 'AD' then 1 else 0 end, -- adobe
            case when cc.cod_clase_ml = 'AL' then 1 else 0 end, -- albanileria
            case when cc.cod_clase_ml = 'HO' then 1 else 0 end, -- hormigon
            case when cc.cod_clase_ml = 'MA' then 1 else 0 end, -- madera
-           case when cc.cod_clase_ml = 'PR' then 1 else 0 end, -- prefabricado
-           case when cc.cod_clase_ml = '*'  then 1 else 0 end, -- otros
-           ubc.num_unidades
+           case when cc.cod_clase_ml = 'PR' then 1 else 0 end  -- prefabricado
+           -- case when cc.cod_clase_ml = '*'  then 1 else 0 end -- otros
       from av30_proceso.proceso s
       join av30_catastro.predio p 
             on p.id_catastro = s.id_catastro 
@@ -352,21 +365,24 @@ begin
            -- eval funcion clasificacion
            ca.cls_calidad * l.calidad
            + ca.cls_calidad_dummy * l.calidad_dummy
+           + ca.cls_dest_bodega_habitacional * l.dest_bodega_habitacional
            + ca.cls_dest_comercio * l.dest_comercio
            + ca.cls_dest_equipamiento * l.dest_equipamiento
+           + ca.cls_dest_estacionamiento * l.dest_estacionamiento
            + ca.cls_dest_habitacional * l.dest_habitacional
            + ca.cls_dest_oficina * l.dest_oficina
            + ca.cls_dest_otros * l.dest_otros
            + ca.cls_dest_productivo * l.dest_productivo
            + ca.cls_zona_austral * l.zona_austral
            + ca.cls_zona_norte * l.zona_norte
-           + ca.cls_zona_no_rm * l.zona_centro
+           + ca.cls_zona_centro * l.zona_centro
            + ca.cls_zona_sur * l.zona_sur
            + ca.cls_cons_0_1979 * l.cons_0_1979
            + ca.cls_cons_1980_1999 * l.cons_1980_1999
            + ca.cls_cons_2000_2009 * l.cons_2000_2009
            + ca.cls_cons_2010_ * l.cons_2010_
-           + ca.cls_num_pisos * l.num_pisos,
+           + ca.cls_num_pisos * l.num_pisos
+           + ca.cls_unidades_en_bc * l.unidades_en_bc,
            -- eval funcion avaluo
            ca.avl_intercepto
            + ca.avl_mtrl_acero * l.mtrl_acero
@@ -374,10 +390,10 @@ begin
            + ca.avl_mtrl_albanileria * l.mtrl_albanileria
            + ca.avl_mtrl_hormigon * l.mtrl_hormigon
            + ca.avl_mtrl_madera * l.mtrl_madera
-           + ca.avl_mtrl_otros * l.mtrl_otros
            + ca.avl_mtrl_prefabricado * l.mtrl_prefabricado
            + ca.avl_unidades_en_bc * l.unidades_en_bc
            + ca.avl_num_pisos * l.num_pisos
+           + ca.avl_unidades_en_bc * l.unidades_en_bc
       from av30_proceso.proceso s
       join av30_catastro.predio p 
             on p.id_catastro = s.id_catastro 

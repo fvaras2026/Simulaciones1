@@ -954,3 +954,10 @@ select p.rol,
   into outfile 'E:/Reavaluo_SNE_2023/REAV_2026/varios/inconsistencias_superficie.csv' 
 fields terminated by ';' 
  lines terminated by '\n';
+
+-- 21/11/2025
+
+-- bodega habitacional
+update av30_param_construccion.destino_ml set cod_destino_ml = 'B' where cod_destino = 'L';
+-- estacionamiento
+update av30_param_construccion.destino_ml set cod_destino_ml = 'Z' where cod_destino = 'Z';

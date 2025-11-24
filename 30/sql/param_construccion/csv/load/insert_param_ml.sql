@@ -1,3 +1,5 @@
+-- TODO: llevar este scipt a archivos CSV!
+
 -- clase construccion
 
 insert into av30_param_construccion.clase_construccion_ml (cod_clase, cod_clase_ml)
