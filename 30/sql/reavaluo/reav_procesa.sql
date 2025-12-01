@@ -25,8 +25,10 @@ begin
     declare l_err_code int;
     declare l_err_msg text;
     declare l_cur_comuna cursor for
-     select cod_comuna
-       from av30_general.comuna_proceso
+     -- select cod_comuna
+     select codigo
+       -- from av30_general.comuna_proceso
+       from av30_general.comuna
       order by 1;
     declare continue handler for not found set l_done = true;
 

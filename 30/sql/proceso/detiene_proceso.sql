@@ -16,7 +16,7 @@ begin
       from av30_proceso.proceso p
      where p.id = p_id_proceso;
 
-    if l_detencion > 1 then
+    if l_detencion > 0 then
         signal sqlstate '45001' 
            set message_text = 'proceso detenido';
     end if;
