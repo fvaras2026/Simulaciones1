@@ -58,7 +58,7 @@ begin
 
     call avaluo30.inicia_tarea(p_id_catastro, p_cod_comuna, 'cat_ins_predios_terreno, insert into predio_terreno, predios individuales');
 
-        -- AH de las lineas de terreno propias,
+    -- AH de las lineas de terreno propias,
     -- se toma linea propia con > superficie (si hay empate, la de menor num_linea)
     insert into av30_catastro_ext.predio_terreno(
            id_catastro,

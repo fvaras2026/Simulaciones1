@@ -22,8 +22,8 @@ if __name__ == '__main__':
 
     with bd_connection.get_connection() as connection:
         with connection.cursor() as cursor:
-            # cursor.execute('truncate table av30_stage.datos_terreno_predio')
-            # cursor.execute(sql_datos_terreno_predio.SQL_DATOS_TERRENO_PREDIO_LOAD.format(archivo=archivo))
+            cursor.execute('truncate table av30_stage.datos_terreno_predio')
+            cursor.execute(sql_datos_terreno_predio.SQL_DATOS_TERRENO_PREDIO_LOAD.format(archivo=archivo))
             connection.commit()
             print('archivo cargado en av30_stage.datos_terreno_predio')
 

@@ -965,3 +965,127 @@ update av30_param_construccion.destino_ml set cod_destino_ml = 'Z' where cod_des
 -- 24/11/2025
 
 alter table av30_proceso.proceso add id_param_sin_coef_altura mediumint;
+
+-- 25/11/2025
+
+update av30_catastro.predio p
+   set p.tiene_bien_comun = null
+ where p.id_catastro = 14
+   and p.tipo = 'BC'
+   and p.tiene_bien_comun = 1
+   and p.cod_destino = 'K'
+   and substr(p.rol, 11, 1) = '9';
+
+select m.rol,
+       p.cod_comuna,
+       d0.cod_ah,
+       d1.cod_ah,
+       v0.valor
+  from av30_muestras.muestra m
+  join av30_catastro.predio p
+        on p.id_catastro = 14
+       and p.rol = m.rol
+  join av30_param_terreno.datos_terreno_predio d0
+        on d0.id_param = 35719 -- anterior
+       and d0.rol = m.rol 
+  join av30_param_terreno.datos_terreno_predio d00
+        on d00.id_param = 35718 -- anterior
+       and d00.rol = m.rol 
+       and d00.cod_ah = d0.cod_ah
+  join av30_param_terreno.datos_terreno_predio d1
+        on d1.id_param = 35724 -- actual
+       and d1.rol = m.rol 
+  join av30_param_terreno.datos_terreno_predio d10
+        on d10.id_param = 35723 -- actual
+       and d10.rol = m.rol 
+       and d10.cod_ah = d1.cod_ah
+  join av30_param_terreno.valor_terreno v0
+        -- on v.id_param = 35725 -- actual
+        on v0.id_param = 35720 -- anterior
+       and v0.cod_comuna = p.cod_comuna 
+       and v0.cod_ah = d0.cod_ah
+  left join av30_param_terreno.valor_terreno v1
+        on v1.id_param = 35725 -- actual
+       and v1.cod_comuna = p.cod_comuna 
+       and v1.cod_ah = d1.cod_ah
+ where m.sin_valor_terreno = 1
+   and m.sin_valor_terreno_bak = 0
+   and v1.valor is null
+ order by 1, 2, 3
+  into outfile 'E:/mysql-8.0.43-winx64/load/predios_sin_valor_terreno.csv' 
+fields terminated by ';' 
+ lines terminated by '\n';
+
+-- revisando predios que dejan de tener valor de terreno
+create table avaluo30.predios_sin_valor_terreno as
+select p0.rol,
+       p.tipo,
+       p.tiene_bien_comun
+  from av30_simulacion.cp_predio p0
+  join av30_catastro.predio p
+        on p.id_catastro = 14
+       and p.rol = p0.rol 
+  left join av30_simulacion.cp_predio p1 
+        on p1.id_conjunto_predios = 103
+       and p1.rol = p0.rol 
+ where p0.id_conjunto_predios = 99
+   and p1.rol is null;
+
+alter table avaluo30.predios_sin_valor_terreno add primary key (rol);
+
+update avaluo30.predios_sin_valor_terreno pst
+  join av30_catastro.predio p
+        on p.id_catastro = 14
+       and p.rol = pst.rol 
+  join av30_param_terreno.datos_terreno_predio d0
+        on d0.id_param = 35719 -- anterior
+       and d0.rol = p.rol 
+  left join av30_param_terreno.datos_terreno_predio d1
+        on d1.id_param = 35724 -- actual
+       and d1.rol = p.rol 
+  join av30_param_terreno.valor_terreno v0
+        on v0.id_param = 35720 -- anterior
+       and v0.cod_comuna = p.cod_comuna 
+       and v0.cod_ah = d0.cod_ah
+  left join av30_param_terreno.valor_terreno v1
+        on v1.id_param = 35725 -- actual
+       and v1.cod_comuna = p.cod_comuna 
+       and v1.cod_ah = d1.cod_ah
+   set pst.situacion = 'sin valor de terreno'
+ where v1.valor is null;
+
+select situacion,
+       count(*)
+  from avaluo30.predios_sin_valor_terreno
+ group by 1
+ order by 1; 
+
+-- simplificado, no considera dobles lineas...
+-- (pero ya esta verificado, no tienen dobles lineas)
+update avaluo30.predios_sin_valor_terreno pst
+  join av30_catastro.bien_comun bc 
+        on bc.id_catastro = 14
+       and bc.rol_predio = pst.rol
+  join av30_catastro.predio b
+        on b.id_catastro = 14
+       and b.rol = bc.rol_bien_comun 
+  join av30_param_terreno.datos_terreno_predio d 
+        on d.id_param = 35724 
+       and d.rol = b.rol 
+  left join av30_param_terreno.valor_terreno v 
+        on v.id_param = 35725
+       and v.cod_comuna = b.cod_comuna 
+       and v.cod_ah = d.cod_ah
+   set pst.situacion = 'tiene BC con linea en AH sin valor'
+ where pst.situacion is null
+   and pst.tiene_bien_comun = 1
+   and v.valor is null
+   and exists (
+select 1 
+  from av30_catastro.linea l
+ where l.id_catastro = 14
+   and l.rol = b.rol
+   and l.tipo_terreno = 1
+);
+
+-- pendiente revisar predios padre
