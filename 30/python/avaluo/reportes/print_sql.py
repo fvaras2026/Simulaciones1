@@ -1,7 +1,11 @@
 from tabulate import tabulate
 
-def exec_sql(cursor, sql, args):
-    cursor.execute(sql, args)
+def exec_sql(cursor, sql, args=None):
+    if args:
+        cursor.execute(sql, args)
+    else:
+        cursor.execute(sql)
+
     column_names = [desc[0] for desc in cursor.description]
     # se obtiene el result set, y las tuplas se transforman en listas,
     # para poder modificar los datos
@@ -40,7 +44,7 @@ def exec_sql(cursor, sql, args):
 
     return rows, [dict(zip(column_names, r)) for r in rows]
 
-def exec_print_sql(cursor, sql, args, headers=None, format=None):
+def exec_print_sql(cursor, sql, args=None, headers=None, format=None):
     rows, dicts = exec_sql(cursor, sql, args)
     if (not headers):
         headers = [desc[0] for desc in cursor.description]

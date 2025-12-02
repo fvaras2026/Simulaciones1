@@ -198,12 +198,6 @@ if __name__ == '__main__':
                         metavar='MONTO',
                         help='establece el monto de exención (habitacional o agrícola, dependiendo de la serie)')
 
-    parser.add_argument('-p, --print',
-                        dest='to_print',
-                        type=lambda s: s.lower(),
-                        choices=['coef', 'param', 'proc', 'tarea'],
-                        help='presenta los últimos procesos (proc), o param_proceso (param), o coeficientes (coef), o tareas (tarea)')
-
     parser.add_argument('-r, --rol',
                         dest='rol',
                         type=str,

@@ -24,7 +24,8 @@ if __name__ == '__main__':
         with connection.cursor() as cursor:
             if args.simulacion is not None:
                 exec_print_sql(cursor, 
-                               sql_procesos.SQL_SELECT_SIMULACION, 
+                               sql_procesos.SQL_SELECT_SIMULACION,
+                               # TODO: llevar parametro args a diccionario
                                args=[_EAC, args.simulacion], 
                                headers=sql_procesos.HEADERS_PROCESOS)
             else:

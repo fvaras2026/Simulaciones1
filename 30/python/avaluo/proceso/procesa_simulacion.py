@@ -4,7 +4,6 @@ from tabulate import tabulate
 from . import sql_coeficientes
 from . import sql_param_proceso
 from . import sql_procesos
-from . import sql_tareas
 from bd import bd_connection
 
 _EAC = '19'
@@ -134,7 +133,6 @@ def procesa_simulacion(*,
                        connection=None,
                        cursor=None,
                        io=False,
-                       to_print=None,
                        exec=True,
                        solo_crea_proceso=False,
                        eac=_EAC,
@@ -175,34 +173,6 @@ def procesa_simulacion(*,
                        descripcion_proceso=None,
                        args=None,
                        ):
-    if to_print:
-        if to_print == 'coef':
-            exec_print_sql(cursor, 
-                           sql_coeficientes.SQL_SELECT_COEFICIENTES, 
-                           args={'eac': eac}, 
-                           headers=sql_coeficientes.HEADERS_COEFICIENTES)
-        elif to_print == 'param':
-            exec_print_sql(cursor, 
-                           sql_param_proceso.SQL_SELECT_ULTIMOS_PARAM_PROCESO, 
-                           args=[eac], 
-                           headers=sql_param_proceso.HEADERS_PARAM_PROCESO)
-        elif to_print == 'proc' and simulacion is not None:
-            exec_print_sql(cursor, 
-                           sql_procesos.SQL_SELECT_SIMULACION, 
-                           args=[eac, simulacion], 
-                           headers=sql_procesos.HEADERS_PROCESOS)
-        elif to_print == 'proc':
-            exec_print_sql(cursor, 
-                           sql_procesos.SQL_SELECT_PROCESOS, 
-                           args=[eac], 
-                           headers=sql_procesos.HEADERS_PROCESOS)
-        elif to_print == 'tarea':
-            exec_print_sql(cursor, 
-                           sql_tareas.SQL_SELECT_TAREAS, 
-                           args=[], 
-                           headers=sql_tareas.HEADERS_TAREAS)
-        return
-
     if not exec:
         # se muestra param_proceso seleccionado
         # con modificaciones indicadas si hay

@@ -76,12 +76,18 @@ begin
             on pre.id_catastro = s.id_catastro
            and pre.rol = lin.rol
            and pre.cod_comuna = p_cod_comuna 
+      -- join av30_catastro_ext.piso_maximo pm 
+            -- on pm.id_catastro = s.id_catastro
+           -- and pm.rol = lin.rol 
       join av30_param_construccion.factor_pisos fpi
             on fpi.id_param = s.id_param_factor_pisos
            and (fpi.cod_clase is null or fpi.cod_clase = lic.cod_clase)
            and (fpi.calidad is null or fpi.calidad = lic.calidad)
+           -- TODO: parametrizar uso de piso maximo de catastro o corregido
            and fpi.piso_desde <= coalesce(pre.piso_maximo, 0) 
            and (fpi.piso_hasta is null or coalesce(pre.piso_maximo, 0) <= fpi.piso_hasta)
+           -- and fpi.piso_desde <= coalesce(pm.piso_maximo, 0) 
+           -- and (fpi.piso_hasta is null or coalesce(pm.piso_maximo, 0) <= fpi.piso_hasta)
       left join av30_param_construccion.sin_coef_altura sca
             on sca.id_param = s.id_param_sin_coef_altura
            and sca.rol = pre.rol

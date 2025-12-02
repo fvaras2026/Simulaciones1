@@ -1122,3 +1122,40 @@ select id_param,
   from av30_param_construccion.zz_factor_pisos
  where cod_clase = '*'
    and calidad = 1;
+
+select p.cod_comuna,
+       p.manzana,
+       p.num_predio,
+       case p.tipo 
+           when 'RI' then 'individual'
+           when 'RP' then 'padre'
+           when 'BC' then 'bien comun'
+       end as tipo,
+       round(p.superficie_agregada),
+       a2.avaluo_terreno,
+       a3.avaluo_terreno,
+       round(a2.avaluo_terreno / p.superficie_agregada) valor_unitario_s2,
+       round(a3.avaluo_terreno / p.superficie_agregada) valor_unitario_s3
+  from av30_proceso.proceso s2
+  join av30_proceso.proceso s3
+        on s3.eac = '19'
+       and s3.simulacion = 1093
+  join av30_catastro.predio p
+        on p.id_catastro = s2.id_catastro 
+       and p.tipo in ('RI', 'RP', 'BC') 
+       and p.superficie_agregada > 0
+  join av30_general.comuna c 
+        on c.codigo = p.cod_comuna 
+       and c.nombre in ('ESTACION CENTRAL', 'LAS CONDES', 'NUNOA')
+  join av30_simulacion.predio_avaluo a2
+        on a2.id_proceso = s2.id_avaluo 
+       and a2.rol = p.rol 
+  join av30_simulacion.predio_avaluo a3
+        on a3.id_proceso = s3.id_avaluo 
+       and a3.rol = p.rol 
+ where s2.eac = '19'
+   and s2.simulacion = 1092
+ order by 1, 2, 3
+  into outfile 'E:/mysql-8.0.43-winx64/load/sim_1092_1093.csv' 
+fields terminated by ';' 
+ lines terminated by '\n';
