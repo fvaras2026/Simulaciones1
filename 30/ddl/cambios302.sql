@@ -1089,3 +1089,36 @@ select 1
 );
 
 -- pendiente revisar predios padre
+
+-- 02/12/2025:
+
+RENAME TABLE av30_param_construccion.factor_pisos TO av30_param_construccion.zz_factor_pisos;
+
+insert into av30_param_construccion.factor_pisos(
+       id_param,
+       cod_clase,
+       calidad, 
+       piso_desde,
+       piso_hasta,
+       factor
+)
+select id_param,
+       cod_clase,
+       calidad, 
+       piso_desde,
+       piso_hasta,
+       factor
+  from av30_param_construccion.zz_factor_pisos
+ where cod_clase <> '*';
+
+insert into av30_param_construccion.factor_pisos(
+       id_param,
+       piso_desde,
+       factor
+) 
+select id_param,
+       piso_desde,
+       factor
+  from av30_param_construccion.zz_factor_pisos
+ where cod_clase = '*'
+   and calidad = 1;

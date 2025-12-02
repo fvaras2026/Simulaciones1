@@ -52,7 +52,7 @@ select distinct cp.rol
         on v.id_param = coalesce(vt.id_ref, vt.id)
        and v.cod_comuna = p.cod_comuna
        and v.cod_ah = coalesce(dl.cod_ah, dp.cod_ah)
- where ccp.id = 98
+ where ccp.id = 102
    and coalesce(v.valor, 0) = 0;
 
 alter table av30_muestras.predios_sin_valor_terreno
@@ -168,7 +168,7 @@ select 1
 
 insert into av30_simulacion.cp_conjunto_predios(id_catastro, descripcion)
 select c.id,
-       'muestras con BCs e hijos, con valor terreno'
+       'muestras con BCs e hijos (01-dic-2025), con valor terreno'
   from av30_catastro.catastro c
  where c.eac = '19'
    and c.activo = 1;
@@ -180,5 +180,5 @@ select ?, -- muestras con BCs e hijos, con valor terreno
   left join av30_muestras.muestra m
         on m.rol = cp.rol
        and m.sin_valor_terreno + m.bc_sin_valor_terreno + m.hijos_sin_valor_terreno > 0 
- where cp.id_conjunto_predios = 98 -- muestras con BCs e hijos
+ where cp.id_conjunto_predios = 102 -- muestras con BCs e hijos
    and m.rol is null;

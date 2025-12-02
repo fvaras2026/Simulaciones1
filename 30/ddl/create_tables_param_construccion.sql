@@ -72,16 +72,24 @@ create table av30_param_construccion.factor_depreciacion (
     primary key (id_param, cod_clase)
 );
 
--- estructura de factores de pisos
+-- estructura de factores de pisos (coef de construccion en altura, CCA)
 create table av30_param_construccion.factor_pisos (
     id_param mediumint not null,
-    cod_clase varchar(5) not null, -- TODO: cambiar a null, reemplazar PK por indice unico
-    calidad decimal(2,0) not null, -- TODO: cambiar a null, reemplazar PK por indice unico
+    cod_clase varchar(5),
+    calidad decimal(2,0),
     piso_desde decimal(3,0) not null,
     piso_hasta decimal(3,0),
     factor decimal(5,2) not null,
-    foreign key fk_fpis_prmc(id_param) references av30_proceso.param_compuesto(id),
-    primary key (id_param, cod_clase, calidad, piso_desde)
+    foreign key fk_fcca_prmc(id_param) references av30_proceso.param_compuesto(id)
+);
+
+alter table av30_param_construccion.factor_pisos add index idx_fcca_pk(id_param, cod_clase, calidad, piso_desde);
+
+create table av30_param_construccion.sin_coef_altura (
+    id_param mediumint not null,
+    rol varchar(15) not null,
+    foreign key fk_sca_prmc(id_param) references av30_proceso.param_compuesto(id),
+    primary key (id_param, rol)
 );
 
 -- estructura de valores de construccion asociados a clase y calidad: valores por clase y calidad
@@ -150,13 +158,6 @@ create table av30_param_construccion.coef_construccion_ml (
     avl_num_pisos decimal(20,15) not null,
     avl_unidades_en_bc decimal(20,15) not null,
     primary key (id_param, clase)
-);
-
-create table av30_param_construccion.sin_coef_altura (
-    id_param mediumint not null,
-    rol varchar(15) not null,
-    foreign key fk_sca_prmc(id_param) references av30_proceso.param_compuesto(id),
-    primary key (id_param, rol)
 );
 
 /*
