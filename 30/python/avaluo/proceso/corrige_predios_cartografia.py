@@ -71,7 +71,6 @@ update av30_param_terreno.datos_terreno_predio d
 
 def corrige_datos_terreno_predio_con_cartografia(id_param_base):
     id_param_datos_creado = crea_param_compuesto(nombre='datos_terreno_predio', descripcion=f'datos terreno predio de id={id_param_base} corregidos con cartografia')
-    print('param datos terreno predio corregido con cartografia, id_param:', id_param_datos_creado)
 
     with bd_connection.get_connection() as connection:
         with connection.cursor() as cursor:
