@@ -181,6 +181,10 @@ create table av30_simulacion.linea_construccion_valor_unitario_ml (
     id_proceso mediumint not null,
     rol varchar(15) not null,
     num_linea decimal(4) not null,
+    prb_clase1 decimal(20,19) not null,
+    prb_clase2 decimal(20,19) not null,
+    avl_clase1 decimal(20,6) not null,
+    avl_clase2 decimal(20,6) not null,
     valor_unitario decimal(20,6) not null,
     primary key (id_proceso, rol, num_linea)
 );

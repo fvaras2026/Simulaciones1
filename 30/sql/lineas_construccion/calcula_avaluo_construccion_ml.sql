@@ -408,20 +408,44 @@ begin
            id_proceso,
            rol,
            num_linea,
+           prb_clase1,
+           prb_clase2,
+           avl_clase1,
+           avl_clase2,
            valor_unitario
     )
     select s.id,
            p.rol,
-           l.num_linea,
-           sum(exp(l.result_cls) * l.result_avl) / sum(exp(l.result_cls))
+           l1.num_linea,
+           exp(l1.result_cls - greatest(l1.result_cls, l2.result_cls)) 
+             / (exp(l1.result_cls - greatest(l1.result_cls, l2.result_cls)) + exp(l2.result_cls - greatest(l1.result_cls, l2.result_cls)))
+             as p1,
+           exp(l2.result_cls - greatest(l1.result_cls, l2.result_cls))
+             / (exp(l1.result_cls - greatest(l1.result_cls, l2.result_cls)) + exp(l2.result_cls - greatest(l1.result_cls, l2.result_cls)))
+             as p2,
+           l1.result_avl,
+           l2.result_avl,
+           exp(l1.result_cls - greatest(l1.result_cls, l2.result_cls)) 
+             / (exp(l1.result_cls - greatest(l1.result_cls, l2.result_cls)) + exp(l2.result_cls - greatest(l1.result_cls, l2.result_cls)))
+             * l1.result_avl
+             +
+             exp(l2.result_cls - greatest(l1.result_cls, l2.result_cls)) 
+             / (exp(l1.result_cls - greatest(l1.result_cls, l2.result_cls)) + exp(l2.result_cls - greatest(l1.result_cls, l2.result_cls)))
+             * l2.result_avl
+             as valor_unitario
       from av30_proceso.proceso s
       join av30_catastro.predio p 
             on p.id_catastro = s.id_catastro 
-      join av30_simulacion.linea_construccion_calc_ml l
-            on l.id_proceso = s.id_avaluo 
-           and l.rol = p.rol
-     where s.id = p_id_proceso
-     group by 1, 2, 3; 
+      join av30_simulacion.linea_construccion_calc_ml l1
+            on l1.id_proceso = s.id_avaluo 
+           and l1.rol = p.rol
+           and l1.clase = 1
+      join av30_simulacion.linea_construccion_calc_ml l2
+            on l2.id_proceso = s.id_avaluo 
+           and l2.rol = p.rol
+           and l2.num_linea = l1.num_linea
+           and l2.clase = 2
+     where s.id = p_id_proceso;
 
     insert into av30_simulacion.linea_avaluo(
            id_proceso,
