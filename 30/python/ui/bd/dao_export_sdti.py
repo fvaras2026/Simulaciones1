@@ -265,7 +265,16 @@ select concat(
                 when serie = 'N' 
                  and tipo_sne in (1,2,3)                  then cast(tipo_sne + 5 as char)
                 else                                           cast(tipo_sne as char)
-           end
+           end,
+           -- por ahora en duro, solo vemos formato
+           -- 1. avaluo volumen construccion para clases OB, W, SA, SB, EA, EB
+           lpad('150000000', 15, '0'),
+           -- 2. avaluo prorrateado BC 1
+           lpad('150000000', 15, '0'),
+           -- 3. avaluo prorrateado BC 2
+           lpad('150000000', 15, '0'),
+           -- 4. ubicacion (rural, urbano, extension urbana)
+           rpad('EXTENSION URBANA', 16, ' ')
        ) data
   from (
 -- parte 1: predios independientes, predios padres
