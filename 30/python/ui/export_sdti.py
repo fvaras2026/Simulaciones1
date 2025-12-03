@@ -23,9 +23,9 @@ def _do_exporta_sdti(cursor, simulacion, log=win_main.tkprintln):
     exporta_sdti_lineas_suelo(       cursor, simulacion, exportador, log) # archivo de lineas de suelo
     exporta_sdti_lineas_terreno(     cursor, simulacion, exportador, log) # archivo de lineas de terreno
     exporta_sdti_padres_hijos(       cursor, simulacion, exportador, log) # archivo de padres e hijos
-    exporta_sdti_rol_cobro(          cursor, simulacion, exportador, log) # archivo de rol de cobro
-    exporta_sdti_simlinpre(          cursor, simulacion, exportador, log) # archivo de lineas
-    exporta_sdti_simpreeac(          cursor, simulacion, exportador, log) # archivo de predios
+    # exporta_sdti_rol_cobro(          cursor, simulacion, exportador, log) # archivo de rol de cobro
+    # exporta_sdti_simlinpre(          cursor, simulacion, exportador, log) # archivo de lineas
+    # exporta_sdti_simpreeac(          cursor, simulacion, exportador, log) # archivo de predios
 
     log(f'Archivos de simulación generados en carpeta {reav_config.dir_export_sdti}')
 

@@ -31,5 +31,6 @@ if __name__ == '__main__':
             else:
                 exec_print_sql(cursor, 
                                sql_procesos.SQL_SELECT_PROCESOS, 
+                               # TODO: llevar parametro args a diccionario
                                args=[_EAC], 
                                headers=sql_procesos.HEADERS_PROCESOS)

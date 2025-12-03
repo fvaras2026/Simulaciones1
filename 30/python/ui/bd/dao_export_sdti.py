@@ -52,7 +52,7 @@ select concat(
            car.tipo_carta,
            lpad(cast(round((coalesce(case when cs.bam_aplica = 1
                                           then cs.neta_bam
-                                          else cb.cuota_sag_semestral
+                                          else sag.cuota_semestral
                                      end, 
                                      0) +
                             coalesce(cs.adicional, 0) +
@@ -102,13 +102,16 @@ select concat(
   left join av30_simulacion.cuota_base cb
         on cb.id_proceso = s.id
        and cb.rol = prc.rol
+  left join av30_simulacion.cuota_sag sag
+        on sag.id_proceso = s.id
+       and sag.rol = prc.rol
   left join av30_simulacion.cuota_semestral cs
         on cs.id_proceso = s.id
        and cs.rol = prc.rol
        and cs.cuota = 1
   left join av30_general.cambio_moneda cam -- cambio moneda desde eac destino a moneda actual
         on cam.moneda1 = eac.moneda
-       and cam.moneda2 = coalesce(pp.moneda_simulacion, sav.moneda_simulacion)
+       and cam.moneda2 = pp.moneda_simulacion
  where s.eac = {eac}
    and s.simulacion = {simulacion}
  union all
@@ -167,7 +170,7 @@ select concat(
        and fc.cod_factor = 'RECAM'
   left join av30_general.cambio_moneda cam -- cambio moneda desde eac destino a moneda actual
         on cam.moneda1 = eac.moneda
-       and cam.moneda2 = coalesce(pp.moneda_simulacion, sav.moneda_simulacion)
+       and cam.moneda2 = pp.moneda_simulacion
  where s.eac = {eac}
    and s.simulacion = {simulacion}
  union all
@@ -222,7 +225,7 @@ select concat(
        and fc.cod_factor = 'RECAM'
   left join av30_general.cambio_moneda cam -- cambio moneda desde eac destino a moneda actual
         on cam.moneda1 = eac.moneda
-       and cam.moneda2 = coalesce(pp.moneda_simulacion, sav.moneda_simulacion)
+       and cam.moneda2 = pp.moneda_simulacion
  where s.eac = {eac}
    and s.simulacion = {simulacion}
  order by 1
@@ -362,16 +365,16 @@ select prc.rol,
        and dmn.rol = prc.rol
   left join av30_general.cambio_moneda ipc_vig -- cambio moneda desde eac origen a moneda actual
         on ipc_vig.moneda1 = eab.moneda
-       and ipc_vig.moneda2 = coalesce(pp.moneda_simulacion, sav.moneda_simulacion)
+       and ipc_vig.moneda2 = pp.moneda_simulacion
   left join av30_general.cambio_moneda ipc_sim -- cambio moneda desde eac destino a moneda actual
         on ipc_sim.moneda1 = eac.moneda
-       and ipc_sim.moneda2 = coalesce(pp.moneda_simulacion, sav.moneda_simulacion)
+       and ipc_sim.moneda2 = pp.moneda_simulacion
   left join av30_general.cambio_moneda ipc_cvm -- cambio moneda cuota vig minima a moneda actual
         on ipc_cvm.moneda1 = pp.moneda_cuota_vigente_minima
-       and ipc_cvm.moneda2 = coalesce(pp.moneda_simulacion, sav.moneda_simulacion)
+       and ipc_cvm.moneda2 = pp.moneda_simulacion
   left join av30_general.cambio_moneda ipc_bcp -- cambio moneda beneficio casa patronal a moneda actual
         on ipc_bcp.moneda1 = pp.moneda_beneficio_casa_patronal
-       and ipc_bcp.moneda2 = coalesce(pp.moneda_simulacion, sav.moneda_simulacion)
+       and ipc_bcp.moneda2 = pp.moneda_simulacion
  where s.eac = {eac}
    and s.simulacion = {simulacion}
  union all
@@ -379,7 +382,7 @@ select prc.rol,
 select par.rol,
        eac.serie,
        eac.ano as ano_eac,
-       s.beneficio_casa_patronal,
+       pp.beneficio_casa_patronal,
        coalesce(dir.direccion, prc.direccion) as direccion,
        par.ano_vigencia_desde,
        par.superficie_terreno,
@@ -444,13 +447,13 @@ select par.rol,
        and dmn.rol = prc.rol
   left join av30_general.cambio_moneda ipc_vig -- cambio moneda desde eac origen a moneda actual
         on ipc_vig.moneda1 = eab.moneda
-       and ipc_vig.moneda2 = coalesce(pp.moneda_simulacion, sav.moneda_simulacion)
+       and ipc_vig.moneda2 = pp.moneda_simulacion
   left join av30_general.cambio_moneda ipc_sim -- cambio moneda desde eac destino a moneda actual
         on ipc_sim.moneda1 = eac.moneda
-       and ipc_sim.moneda2 = coalesce(pp.moneda_simulacion, sav.moneda_simulacion)
+       and ipc_sim.moneda2 = pp.moneda_simulacion
   left join av30_general.cambio_moneda ipc_bcp -- cambio moneda beneficio casa patronal a moneda actual
         on ipc_bcp.moneda1 = pp.moneda_beneficio_casa_patronal
-       and ipc_bcp.moneda2 = coalesce(pp.moneda_simulacion, sav.moneda_simulacion)
+       and ipc_bcp.moneda2 = pp.moneda_simulacion
  where s.eac = {eac}
    and s.simulacion = {simulacion}
  union all
@@ -458,7 +461,7 @@ select par.rol,
 select prc.rol,
        eac.serie,
        eac.ano as ano_eac,
-       s.beneficio_casa_patronal,
+       pp.beneficio_casa_patronal,
        coalesce(dir.direccion, prc.direccion) as direccion,
        prc.ano_vigencia_desde,
        prc.superficie_terreno,
@@ -514,10 +517,10 @@ select prc.rol,
        and dmn.rol = prc.rol
   left join av30_general.cambio_moneda ipc_vig -- cambio moneda desde eac origen a moneda actual
         on ipc_vig.moneda1 = eab.moneda
-       and ipc_vig.moneda2 = coalesce(pp.moneda_simulacion, sav.moneda_simulacion)
+       and ipc_vig.moneda2 = pp.moneda_simulacion
   left join av30_general.cambio_moneda ipc_sim -- cambio moneda desde eac destino a moneda actual
         on ipc_sim.moneda1 = eac.moneda
-       and ipc_sim.moneda2 = coalesce(pp.moneda_simulacion, sav.moneda_simulacion)
+       and ipc_sim.moneda2 = pp.moneda_simulacion
  where s.eac = {eac}
    and s.simulacion = {simulacion}
 ) t
@@ -614,7 +617,7 @@ select concat(
         on cld.cod_clase = lin.cod_clase
   left join av30_general.cambio_moneda cam -- cambio moneda desde eac destino a moneda actual
         on cam.moneda1 = eac.moneda
-       and cam.moneda2 = coalesce(pp.moneda_simulacion, sav.moneda_simulacion)
+       and cam.moneda2 = pp.moneda_simulacion
  where s.eac = {eac}
    and s.simulacion = {simulacion}
  order by lin.rol,
@@ -656,7 +659,7 @@ select concat(
         on ex.codigo = l.cod_exencion 
   left join av30_general.cambio_moneda cam -- cambio moneda desde eac destino a moneda actual
         on cam.moneda1 = eac.moneda
-       and cam.moneda2 = coalesce(pp.moneda_simulacion, s.moneda_simulacion)
+       and cam.moneda2 = pp.moneda_simulacion
  where s.eac = {eac}
    and s.simulacion = {simulacion}
  order by 1
@@ -706,7 +709,7 @@ select concat(
        and a.num_linea = l.num_linea
   left join av30_general.cambio_moneda ipc -- cambio moneda desde eac destino a moneda actual
         on ipc.moneda1 = eac.moneda
-       and ipc.moneda2 = coalesce(pp.moneda_simulacion, s.moneda_simulacion)
+       and ipc.moneda2 = pp.moneda_simulacion
  where s.eac = {eac}
    and s.simulacion = {simulacion}
  order by l.rol, l.num_linea
@@ -715,7 +718,8 @@ fields terminated by '|'
  lines terminated by '\n'
 '''
 
-SQL_EXPORT_PADRES_HIJOS = r'''
+# version ineficiente, respaldo
+_SQL_EXPORT_PADRES_HIJOS_BAK = r'''
 select concat(
            rol_padre,
            correl,
@@ -758,7 +762,7 @@ select prc.rol_padre,
        and p0.rol < prc.rol
   left join av30_general.cambio_moneda cam -- cambio moneda desde eac destino a moneda actual
         on cam.moneda1 = eac.moneda
-       and cam.moneda2 = coalesce(pp.moneda_simulacion, sav.moneda_simulacion)
+       and cam.moneda2 = pp.moneda_simulacion
  where s.eac = {eac}
    and s.simulacion = {simulacion}
  group by prc.rol_padre,
@@ -769,8 +773,67 @@ select prc.rol_padre,
        round(coalesce(cam.factor_actualizacion, 1) * ava.avaluo_construccion),
        round(coalesce(cam.factor_actualizacion, 1) * ava.avaluo),
        round(coalesce(cam.factor_actualizacion, 1) * ave.avaluo_exento)
- order by prc.rol_padre,
-       prc.rol) data
+) data
+ order by 1
+  into outfile '{directorio}/{archivo}' 
+fields terminated by '|' 
+ lines terminated by '\n'
+'''
+
+SQL_EXPORT_PADRES_HIJOS = r'''
+with s as (
+select p.rol as rol_padre,
+       h.rol as rol_hijo,
+       -- marca el cambio de rol padre
+       case when p.rol <> lag(p.rol) over (order by p.rol, h.rol) 
+           then 1
+           else 0
+       end as cambio,
+       round(coalesce(ipc.factor_actualizacion, 1) * coalesce(a.avaluo_terreno, 0))      as avaluo_terreno,
+       round(coalesce(ipc.factor_actualizacion, 1) * coalesce(a.avaluo_construccion, 0)) as avaluo_construccion,
+       round(coalesce(ipc.factor_actualizacion, 1) * coalesce(a.avaluo, 0))              as avaluo_total,
+       round(coalesce(ipc.factor_actualizacion, 1) * coalesce(e.avaluo_exento, 0))       as avaluo_exento       
+  from av30_proceso.proceso s
+  join av30_proceso.param_proceso pp
+        on pp.id = s.id_param_proceso
+  join av30_proceso.eac eac
+        on eac.eac = s.eac
+  join av30_catastro.predio p
+        on p.id_catastro = s.id_catastro
+       and p.tipo = 'RP'
+  join av30_catastro.predio h
+        on h.id_catastro = s.id_catastro
+       and h.rol_padre = p.rol 
+       and h.tipo = 'PA'
+  join av30_simulacion.predio_avaluo a
+        on a.id_proceso = s.id_avaluo
+       and a.rol = h.rol
+  left join av30_simulacion.predio_avaluo_exento e
+        on e.id_proceso = s.id_avaluo
+       and e.rol = h.rol
+  left join av30_general.cambio_moneda ipc
+        on ipc.moneda1 = eac.moneda
+       and ipc.moneda2 = pp.moneda_simulacion
+ where s.eac = {eac}
+   and s.simulacion = {simulacion}
+),
+g as (
+select s.*,
+       -- id grupo rol padre, partiendo en 0
+       sum(s.cambio) over (order by s.rol_padre, s.rol_hijo) as id_grupo
+  from s
+)
+select concat(
+           g.rol_padre,
+           99 + row_number() over (partition by g.id_grupo order by g.rol_padre, g.rol_hijo),
+           substr(g.rol_hijo, 6, 10), -- manzana predio hijo
+           lpad(cast(g.avaluo_terreno as char), 15, '0'),
+           lpad(cast(g.avaluo_construccion as char), 15, '0'),
+           lpad(cast(g.avaluo_total as char), 15, '0'),
+           lpad(cast(g.avaluo_exento as char), 15, '0')
+       ) data
+  from g
+ order by g.rol_padre, g.rol_hijo
   into outfile '{directorio}/{archivo}' 
 fields terminated by '|' 
  lines terminated by '\n'
@@ -817,7 +880,7 @@ select prc.cod_comuna,
        and ave.rol = prc.rol 
   left join av30_general.cambio_moneda ipc -- cambio moneda desde eac destino a moneda actual
         on ipc.moneda1 = eac.moneda
-       and ipc.moneda2 = coalesce(pp.moneda_simulacion, sav.moneda_simulacion)
+       and ipc.moneda2 = pp.moneda_simulacion
  where s.eac = {eac}
    and s.simulacion = {simulacion}
  order by 1, 2, 3
@@ -915,7 +978,7 @@ select concat(
            pp.moneda_simulacion,
            case when eac.serie = 'A' 
                -- TODO: revisar, tal vez falte actualizar beneficio_casa_patronal por IPC
-               then lpad(cast(least(coalesce(pp.beneficio_casa_patronal, s.beneficio_casa_patronal, 0), coalesce(al.avaluo_construccion_patronal, 0)) as char), 8, '0')
+               then lpad(cast(least(coalesce(pp.beneficio_casa_patronal, 0), coalesce(al.avaluo_construccion_patronal, 0)) as char), 8, '0')
                else ''
            end,
            case when eac.serie = 'N'
