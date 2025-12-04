@@ -32,12 +32,8 @@ begin
            lin.tipo,
            lin.num_linea,
            'SUPER',
-           -- greatest(round(power(pre.superficie_agregada / v.superficie_maxima, -0.407), 2), 0.1)
-           greatest(round(power(pre.superficie_agregada / v.superficie_maxima, 
-                                pp.exponente_calculo_coef_superficie), 
-                          2), 
-                    -- 0.1)
-                    0.4)
+           greatest(round(power(pre.superficie_agregada / v.superficie_maxima, pp.exponente_calculo_coef_superficie), 2), 
+                    pp.min_coef_superficie)
       from av30_proceso.proceso s
       join av30_proceso.param_proceso pp
             on pp.id = s.id_param_proceso
@@ -81,12 +77,8 @@ begin
            lin.tipo,
            lin.num_linea,
            'SUPER',
-           -- greatest(round(power(pre.superficie_agregada / v.superficie_maxima, -0.407), 2), 0.1)
-           greatest(round(power(pre.superficie_agregada / v.superficie_maxima, 
-                                pp.exponente_calculo_coef_superficie), 
-                          2), 
-                    -- pp.min_coef_superficie)
-                    0.4)
+           greatest(round(power(pre.superficie_agregada / v.superficie_maxima, pp.exponente_calculo_coef_superficie), 2), 
+                    pp.min_coef_superficie)
       from av30_proceso.proceso s
       join av30_proceso.param_proceso pp
             on pp.id = s.id_param_proceso

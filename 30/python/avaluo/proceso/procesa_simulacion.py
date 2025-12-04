@@ -1,7 +1,6 @@
 import functools
 from tabulate import tabulate
 
-from . import sql_coeficientes
 from . import sql_param_proceso
 from . import sql_procesos
 from bd import bd_connection
