@@ -105,7 +105,7 @@ begin
            case when l.ano_construccion between 2000 and 2009 then 1 else 0 end, -- 2000 - 2009
            case when l.ano_construccion >= 2010               then 1 else 0 end, -- 2010 - ...
            coalesce(pm.piso_maximo, 1), -- TODO: confirmar
-           ubc.num_unidades,
+           coalesce(ubc.num_unidades, 1),
            case when cc.cod_clase_ml = 'AC' then 1 else 0 end, -- acero
            case when cc.cod_clase_ml = 'AD' then 1 else 0 end, -- adobe
            case when cc.cod_clase_ml = 'AL' then 1 else 0 end, -- albanileria
@@ -117,7 +117,7 @@ begin
       join av30_catastro.predio p 
             on p.id_catastro = s.id_catastro 
            and p.cod_comuna = p_cod_comuna 
-      join av30_catastro_ext.unidades_bc ubc
+      left join av30_catastro_ext.unidades_bc ubc
             on ubc.id_catastro = s.id_catastro 
            and ubc.rol = p.rol
       left join av30_catastro_ext.piso_maximo pm
@@ -134,10 +134,10 @@ begin
       left join av30_param_construccion.clase_construccion_ml cc
             on cc.cod_clase = l.cod_clase
       left join av30_param_construccion.destino_ml d 
-            on d.codigo = case when coalesce(l.cod_destino, p.cod_destino) = 'L' and l.superficie > 10
-                              then 'LL'
-                              else coalesce(l.cod_destino, p.cod_destino)
-                          end
+            on d.cod_destino = case when coalesce(l.cod_destino, p.cod_destino) = 'L' and l.superficie > 10
+                                   then 'LL'
+                                   else coalesce(l.cod_destino, p.cod_destino)
+                               end
      where s.id = p_id_proceso; 
 
     insert into av30_simulacion.linea_construccion_calc_ml(
@@ -167,14 +167,15 @@ begin
            + ca.cls_zona_centro * l.zona_centro
            + ca.cls_zona_norte * l.zona_norte
            + ca.cls_zona_sur * l.zona_sur
-           + ca.cls_ano_construccion_0_1979 * l.ano_construccion_0_1979
-           + ca.cls_ano_construccion_1980_1999 * l.ano_construccion_1980_1999
-           + ca.cls_ano_construccion_2000_2009 * l.ano_construccion_2000_2009
-           + ca.cls_ano_construccion_2010_ * l.ano_construccion_2010_
+           + ca.cls_cons_0_1979 * l.cons_0_1979
+           + ca.cls_cons_1980_1999 * l.cons_1980_1999
+           + ca.cls_cons_2000_2009 * l.cons_2000_2009
+           + ca.cls_cons_2010_ * l.cons_2010_
            + ca.cls_num_pisos * l.num_pisos
            + ca.cls_unidades_en_bc * l.unidades_en_bc,
            -- eval funcion avaluo
            ca.avl_intercepto
+           + ca.avl_calidad * l.calidad
            + ca.avl_mtrl_acero * l.mtrl_acero
            + ca.avl_mtrl_adobe * l.mtrl_adobe
            + ca.avl_mtrl_albanileria * l.mtrl_albanileria
@@ -191,7 +192,7 @@ begin
             on l.id_proceso = s.id_avaluo 
            and l.rol = p.rol
       join av30_param_construccion.coef_construccion_ml ca
-            on ca.id_param = s.id_param_coef_construccion
+            on ca.id_param = s.id_param_coef_construccion_ml
      where s.id = p_id_proceso; 
 
     insert into av30_simulacion.linea_construccion_valor_unitario_ml(
@@ -213,6 +214,50 @@ begin
            and l.rol = p.rol
      where s.id = p_id_proceso
      group by 1, 2, 3; 
+
+    insert into av30_simulacion.linea_construccion_valor_unitario_ml(
+           id_proceso,
+           rol,
+           num_linea,
+           prb_clase1,
+           prb_clase2,
+           avl_clase1,
+           avl_clase2,
+           valor_unitario
+    )
+    select s.id,
+           l1.rol,
+           l1.num_linea,
+           exp(l1.result_cls - greatest(l1.result_cls, l2.result_cls)) 
+             / (exp(l1.result_cls - greatest(l1.result_cls, l2.result_cls)) + exp(l2.result_cls - greatest(l1.result_cls, l2.result_cls)))
+             as p1,
+           exp(l2.result_cls - greatest(l1.result_cls, l2.result_cls))
+             / (exp(l1.result_cls - greatest(l1.result_cls, l2.result_cls)) + exp(l2.result_cls - greatest(l1.result_cls, l2.result_cls)))
+             as p2,
+           l1.result_avl,
+           l2.result_avl,
+           exp(l1.result_cls - greatest(l1.result_cls, l2.result_cls)) 
+             / (exp(l1.result_cls - greatest(l1.result_cls, l2.result_cls)) + exp(l2.result_cls - greatest(l1.result_cls, l2.result_cls)))
+             * l1.result_avl
+             +
+             exp(l2.result_cls - greatest(l1.result_cls, l2.result_cls)) 
+             / (exp(l1.result_cls - greatest(l1.result_cls, l2.result_cls)) + exp(l2.result_cls - greatest(l1.result_cls, l2.result_cls)))
+             * l2.result_avl
+             as valor_unitario
+      from av30_proceso.proceso s
+      join av30_catastro.predio p 
+            on p.id_catastro = s.id_catastro 
+           and p.cod_comuna = p_cod_comuna 
+      join av30_simulacion.linea_construccion_calc_ml l1
+            on l1.id_proceso = s.id_avaluo 
+           and l1.rol = p.rol
+           and l1.clase = 1
+      join av30_simulacion.linea_construccion_calc_ml l2
+            on l2.id_proceso = s.id_avaluo 
+           and l2.rol = p.rol
+           and l2.num_linea = l1.num_linea
+           and l2.clase = 2
+     where s.id = p_id_proceso;
 
     insert into av30_simulacion.linea_avaluo(
            id_proceso,
@@ -313,7 +358,7 @@ begin
            case when l.ano_construccion between 2000 and 2009 then 1 else 0 end, -- 2000 - 2009
            case when l.ano_construccion >= 2010               then 1 else 0 end, -- 2010 - ...
            coalesce(pm.piso_maximo, 1), -- TODO: confirmar
-           ubc.num_unidades,
+           coalesce(ubc.num_unidades, 1),
            case when cc.cod_clase_ml = 'AC' then 1 else 0 end, -- acero
            case when cc.cod_clase_ml = 'AD' then 1 else 0 end, -- adobe
            case when cc.cod_clase_ml = 'AL' then 1 else 0 end, -- albanileria
@@ -327,7 +372,7 @@ begin
       join av30_simulacion.predio ps 
             on ps.id_proceso = s.id_avaluo 
            and ps.rol = p.rol
-      join av30_catastro_ext.unidades_bc ubc
+      left join av30_catastro_ext.unidades_bc ubc
             on ubc.id_catastro = s.id_catastro 
            and ubc.rol = p.rol
       left join av30_catastro_ext.piso_maximo pm
@@ -359,7 +404,7 @@ begin
            result_avl
     )
     select s.id,
-           p.rol,
+           l.rol,
            l.num_linea,
            ca.clase,
            -- eval funcion clasificacion
@@ -385,6 +430,7 @@ begin
            + ca.cls_unidades_en_bc * l.unidades_en_bc,
            -- eval funcion avaluo
            ca.avl_intercepto
+           + ca.avl_calidad * l.calidad
            + ca.avl_mtrl_acero * l.mtrl_acero
            + ca.avl_mtrl_adobe * l.mtrl_adobe
            + ca.avl_mtrl_albanileria * l.mtrl_albanileria
@@ -393,13 +439,9 @@ begin
            + ca.avl_mtrl_prefabricado * l.mtrl_prefabricado
            + ca.avl_unidades_en_bc * l.unidades_en_bc
            + ca.avl_num_pisos * l.num_pisos
-           + ca.avl_unidades_en_bc * l.unidades_en_bc
       from av30_proceso.proceso s
-      join av30_catastro.predio p 
-            on p.id_catastro = s.id_catastro 
       join av30_simulacion.linea_construccion_ml l
             on l.id_proceso = s.id_avaluo 
-           and l.rol = p.rol
       join av30_param_construccion.coef_construccion_ml ca
             on ca.id_param = s.id_param_coef_construccion_ml
      where s.id = p_id_proceso; 
@@ -415,7 +457,7 @@ begin
            valor_unitario
     )
     select s.id,
-           p.rol,
+           l1.rol,
            l1.num_linea,
            exp(l1.result_cls - greatest(l1.result_cls, l2.result_cls)) 
              / (exp(l1.result_cls - greatest(l1.result_cls, l2.result_cls)) + exp(l2.result_cls - greatest(l1.result_cls, l2.result_cls)))
@@ -434,15 +476,12 @@ begin
              * l2.result_avl
              as valor_unitario
       from av30_proceso.proceso s
-      join av30_catastro.predio p 
-            on p.id_catastro = s.id_catastro 
       join av30_simulacion.linea_construccion_calc_ml l1
             on l1.id_proceso = s.id_avaluo 
-           and l1.rol = p.rol
            and l1.clase = 1
       join av30_simulacion.linea_construccion_calc_ml l2
             on l2.id_proceso = s.id_avaluo 
-           and l2.rol = p.rol
+           and l2.rol = l1.rol
            and l2.num_linea = l1.num_linea
            and l2.clase = 2
      where s.id = p_id_proceso;
