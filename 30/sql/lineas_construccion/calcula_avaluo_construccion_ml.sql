@@ -104,7 +104,8 @@ begin
            case when l.ano_construccion between 1980 and 1999 then 1 else 0 end, -- 1980 - 1999
            case when l.ano_construccion between 2000 and 2009 then 1 else 0 end, -- 2000 - 2009
            case when l.ano_construccion >= 2010               then 1 else 0 end, -- 2010 - ...
-           coalesce(pm.piso_maximo, 1), -- TODO: confirmar
+           -- coalesce(pm.piso_maximo, 1), -- TODO: confirmar
+           coalesce(p.piso_maximo, 1), -- TODO: confirmar
            coalesce(ubc.num_unidades, 1),
            case when cc.cod_clase_ml = 'AC' then 1 else 0 end, -- acero
            case when cc.cod_clase_ml = 'AD' then 1 else 0 end, -- adobe
