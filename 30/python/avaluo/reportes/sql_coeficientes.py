@@ -54,7 +54,7 @@ select s.id_avaluo,
    -- and s.simulacion between 0 and 99
  order by s.simulacion desc
  limit 5) s
-  join av30_simulacion.linea_construccion c
+  left join av30_simulacion.linea_construccion c
         on c.id_proceso = s.id_avaluo
  group by 1) c
         on c.simulacion = t.simulacion

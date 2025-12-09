@@ -273,8 +273,14 @@ begin
            l.tipo,
            l.num_linea,
            l.superficie,
-           round(c.valor_unitario * uf.valor),
-           round(round(c.valor_unitario * uf.valor) * l.superficie)
+           round(v.valor_unitario * uf.valor),
+           round(round(v.valor_unitario * uf.valor)
+               * l.superficie 
+               * coalesce(c.factor_comuna, 1)
+               * coalesce(c.factor_condicion, 1)
+               * coalesce(c.factor_depreciacion, 1)
+               * coalesce(c.factor_otros, 1)
+           )
       from av30_proceso.proceso s
       join av30_proceso.param_proceso pp 
             on pp.id = s.id_param_proceso
@@ -287,7 +293,11 @@ begin
             on l.id_catastro = s.id_catastro
            and l.rol = p.rol
            and l.tipo_construccion = 1
-      join av30_simulacion.linea_construccion_valor_unitario_ml c
+      join av30_simulacion.linea_construccion_valor_unitario_ml v
+            on v.id_proceso = s.id_avaluo
+           and v.rol = p.rol
+           and v.num_linea = l.num_linea
+      join av30_simulacion.linea_construccion c
             on c.id_proceso = s.id_avaluo
            and c.rol = p.rol
            and c.num_linea = l.num_linea
@@ -303,6 +313,47 @@ create procedure calcula_avaluo_construccion_ml_todo(
 ) modifies sql data
 proc_label:
 begin
+    insert into av30_simulacion.linea_construccion(
+           id_proceso,
+           rol,
+           num_linea,
+           -- factores construccion
+           factor_comuna,
+           factor_condicion,
+           factor_depreciacion,
+           factor_otros,
+           -- avaluo
+           valor_unitario)
+    select s.id,
+           lin.rol,
+           lin.num_linea,
+           lin.factor_comuna,
+           lin.factor_condicion,
+           fde.factor as factor_depreciacion,
+           lic.factor_otros,
+           0 as valor_unitario -- con ML, el valor unitario se registra en 
+                               -- av30_simulacion.linea_construccion_valor_unitario_ml
+      from av30_proceso.proceso s
+      join av30_simulacion.linea lin
+            on lin.id_proceso = s.id
+           and lin.tipo_construccion = 1
+      join av30_catastro.predio pre
+            on pre.id_catastro = s.id_catastro
+           and pre.rol = lin.rol
+           and pre.tipo <> 'RP'
+      join av30_catastro.linea lic
+            on lic.id_catastro = s.id_catastro
+           and lic.rol = lin.rol
+           and lic.tipo = lin.tipo
+           and lic.num_linea = lin.num_linea
+      left join av30_simulacion.linea_factor fde
+            on fde.id_proceso = s.id
+           and fde.rol = lin.rol
+           and fde.tipo = lin.tipo
+           and fde.num_linea = lin.num_linea
+           and fde.cod_factor = 'DEPRE'
+     where s.id = p_id_proceso;
+
     insert into av30_simulacion.linea_construccion_ml(
            id_proceso,
            rol,
@@ -501,7 +552,13 @@ begin
            l.num_linea,
            l.superficie,
            round(c.valor_unitario * uf.valor),
-           round(round(c.valor_unitario * uf.valor) * l.superficie)
+           round(round(v.valor_unitario * uf.valor)
+               * l.superficie 
+               * coalesce(c.factor_comuna, 1)
+               * coalesce(c.factor_condicion, 1)
+               * coalesce(c.factor_depreciacion, 1)
+               * coalesce(c.factor_otros, 1)
+           )
       from av30_proceso.proceso s
       join av30_proceso.param_proceso pp 
             on pp.id = s.id_param_proceso
@@ -513,7 +570,11 @@ begin
             on l.id_catastro = s.id_catastro
            and l.rol = p.rol
            and l.tipo_construccion = 1
-      join av30_simulacion.linea_construccion_valor_unitario_ml c
+      join av30_simulacion.linea_construccion_valor_unitario_ml v
+            on v.id_proceso = s.id_avaluo
+           and v.rol = p.rol
+           and v.num_linea = l.num_linea
+      join av30_simulacion.linea_construccion c
             on c.id_proceso = s.id_avaluo
            and c.rol = p.rol
            and c.num_linea = l.num_linea

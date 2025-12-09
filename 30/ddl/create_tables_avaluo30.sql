@@ -59,3 +59,13 @@ create table avaluo30.error_log (
     err_code int,
     err_msg text
 );
+
+create table avaluo30.avaluo_alges (
+    rol varchar(15) not null,
+    avaluo_simple decimal(25,10),
+    avaluo_pp decimal(25,10),
+    avaluo_sii decimal(25),
+    valor_muestra_uf decimal(25,10),
+    valor_peso decimal(25,10),
+    primary key (rol)
+);

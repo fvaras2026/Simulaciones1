@@ -303,6 +303,15 @@ begin
 
     -- calcula avaluo de construccion
 
+    if p_print_log = 1 then
+        call avaluo30.inicia_tarea(p_id_proceso, '-', 'calcula_factor_depreciacion');
+    end if;
+    call avaluo30.calcula_factor_depreciacion_todo(p_id_proceso);
+    if p_print_log = 1 then
+        call avaluo30.cierra_tarea(p_id_proceso, '-', 'calcula_factor_depreciacion');
+    end if;
+    commit;
+
     if coalesce(l_usa_ml_construccion, 0) = 1 then
         -- version machine learning
         if p_print_log = 1 then
@@ -314,15 +323,6 @@ begin
         end if;
     else
         -- version coeficientes de negocio
-        if p_print_log = 1 then
-            call avaluo30.inicia_tarea(p_id_proceso, '-', 'calcula_factor_depreciacion');
-        end if;
-        call avaluo30.calcula_factor_depreciacion_todo(p_id_proceso);
-        if p_print_log = 1 then
-            call avaluo30.cierra_tarea(p_id_proceso, '-', 'calcula_factor_depreciacion');
-        end if;
-        commit;
-
         if p_print_log = 1 then
             call avaluo30.inicia_tarea(p_id_proceso, '-', 'calcula_factor_construccion_altura');
         end if;

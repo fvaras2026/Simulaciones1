@@ -1159,3 +1159,29 @@ select p.cod_comuna,
   into outfile 'E:/mysql-8.0.43-winx64/load/sim_1092_1093.csv' 
 fields terminated by ';' 
  lines terminated by '\n';
+
+-- 09/12/2025
+
+load data infile '/Users/Shared/avaluos_final_v1.csv'
+into table avaluo30.avaluo_alges
+character set latin1
+fields terminated by ','
+lines terminated by '\n'
+ignore 1 rows
+(
+    rol,
+    @avaluo_simple,
+    @avaluo_pp,
+    @avaluo_sii,
+    @valor_muestra_uf,
+    @valor_peso
+)
+set avaluo_simple = nullif(@avaluo_simple, 0),
+    avaluo_pp = nullif(@avaluo_pp, 0),
+    avaluo_sii = nullif(@avaluo_sii, 0),
+    valor_muestra_uf = nullif(@valor_muestra_uf, 0),
+    valor_peso = nullif(@valor_peso, 0);
+
+update avaluo30.avaluo_alges
+   set rol = lpad(rol, 15, '0')
+ where length(rol) = 14;
