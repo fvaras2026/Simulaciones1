@@ -100,6 +100,11 @@ if __name__ == '__main__':
                         type=float,
                         help='exponente a usar en cálculo de coef de superficie')
 
+    parser.add_argument('--CSU_min',
+                        dest='min_coef_superficie',
+                        type=float,
+                        help='valor mínimo para coef de superficie')
+
     parser.add_argument('--comuna',
                         dest='cod_comuna',
                         type=str,
@@ -139,17 +144,17 @@ if __name__ == '__main__':
                         metavar='ID_PARAM_CCA',
                         help='establece el id_param del coef de construcción en altura')
 
-    parser.add_argument('--id_param_cml',
-                        dest='id_param_coef_construccion_ml',
-                        type=int,
-                        metavar='ID_PARAM_CML',
-                        help='establece el id_param de coeficientes de construcción ML')
-
     parser.add_argument('--id_param_ccm',
                         dest='id_param_factor_construccion',
                         type=int,
                         metavar='ID_PARAM_CCM',
                         help='establece el id_param de coeficiente comunal')
+
+    parser.add_argument('--id_param_cml',
+                        dest='id_param_coef_construccion_ml',
+                        type=int,
+                        metavar='ID_PARAM_CML',
+                        help='establece el id_param de coeficientes de construcción ML')
 
     parser.add_argument('--id_param_dtl',
                         dest='id_param_datos_terreno_linea',
