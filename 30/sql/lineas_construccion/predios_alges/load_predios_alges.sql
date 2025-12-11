@@ -1,3 +1,4 @@
+-- obsoleto, ahora usamos av30_alges.predios_5000
 load data infile '/Users/Shared/result_final_vc_v3.csv'
 into table av30_stage.predios_alges
 character set latin1

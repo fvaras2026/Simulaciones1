@@ -560,6 +560,7 @@ create table av30_stage.coef_valorizacion_construccion_ml (
     primary key (variable)
 );
 
+-- obsoleto, ahora usamos av30_alges.predios_5000
 create table av30_stage.predios_alges (
     rol varchar(15) not null,
     num_pisos int,
