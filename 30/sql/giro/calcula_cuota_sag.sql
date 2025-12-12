@@ -105,16 +105,14 @@ begin
            a.avaluo,
            coalesce(e.avaluo_exento, 0),
            round(sum(0.01 -- tasas son porcentuales
-                   * coalesce(t.tasa, te.tasa)
+                   * t.tasa
                    * (least(
                           a.avaluo,
-                          coalesce(t.avaluo_hasta,
-                                   te.avaluo_hasta,
-                                   a.avaluo)
+                          coalesce(t.avaluo_hasta, a.avaluo)
                       )
                       - 
                       greatest(
-                          coalesce(t.avaluo_desde, te.avaluo_desde),
+                          t.avaluo_desde,
                           coalesce(e.avaluo_exento, 0)
                       )
                      ) -- fin de diferencia: a.avaluo - greatest(t.avaluo_desde, e.avaluo_exento)
@@ -145,23 +143,14 @@ begin
       left join av30_simulacion.predio_avaluo_exento e
             on e.id_proceso = s.id_avaluo
            and e.rol = p.rol
-      left join av30_param_giro.tasas t
-            on t.id_param = s.id_param_tasa
+      join av30_simulacion.tasas t
+            on t.id_proceso = s.id
            and t.cod_destino = 'H'
            and t.tasa > 0
            and (t.avaluo_desde < a.avaluo)
            and (t.avaluo_hasta is null or coalesce(e.avaluo_exento, 0) < t.avaluo_hasta)
-      left join av30_simulacion.tasas_eac te
-            on pp.es_simulacion0 = 1 
-           and te.id_proceso = s.id
-           and te.eac = p.eac_base
-           and te.cod_destino = 'H'
-           and te.tasa > 0
-           and (te.avaluo_desde < a.avaluo)
-           and (te.avaluo_hasta is null or coalesce(e.avaluo_exento, 0) < te.avaluo_hasta)
      where s.id = p_id_proceso
        and a.avaluo > coalesce(e.avaluo_exento, 0)
-       and (t.tasa > 0 or te.tasa > 0)
      group by 1, 2, 3, 4;
     
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_sag, predios habitacionales');
@@ -180,16 +169,14 @@ begin
            a.avaluo,
            coalesce(e.avaluo_exento, 0),
            round(sum(0.01 -- tasas son porcentuales
-                   * coalesce(t.tasa, te.tasa)
+                   * t.tasa
                    * (least(
                           a.avaluo,
-                          coalesce(t.avaluo_hasta,
-                                   te.avaluo_hasta,
-                                   a.avaluo)
+                          coalesce(t.avaluo_hasta, a.avaluo)
                       )
                       - 
                       greatest(
-                          coalesce(t.avaluo_desde, te.avaluo_desde),
+                          t.avaluo_desde,
                           coalesce(e.avaluo_exento, 0)
                       )
                      ) -- fin de diferencia: a.avaluo - greatest(t.avaluo_desde, e.avaluo_exento)
@@ -213,27 +200,18 @@ begin
       left join av30_simulacion.predio_avaluo_exento e
             on e.id_proceso = s.id_avaluo
            and e.rol = p.rol
-      left join av30_param_giro.tasas t
-            on t.id_param = s.id_param_tasa
+      join av30_simulacion.tasas t
+            on t.id_proceso = s.id
            and t.cod_destino = '*'
            -- predio con destino no habitacional
            and t.tasa > 0
            and (t.avaluo_desde < a.avaluo)
            and (t.avaluo_hasta is null or coalesce(e.avaluo_exento, 0) < t.avaluo_hasta)
-      left join av30_simulacion.tasas_eac te
-            on pp.es_simulacion0 = 1 
-           and te.id_proceso = s.id
-           and te.eac = p.eac_base
-           and te.cod_destino = '*'
-           and te.tasa > 0
-           and (te.avaluo_desde < a.avaluo)
-           and (te.avaluo_hasta is null or coalesce(e.avaluo_exento, 0) < te.avaluo_hasta)
       left join av30_simulacion.cuota_sag sag
             on sag.id_proceso = s.id
            and sag.rol = p.rol
      where s.id = p_id_proceso
        and a.avaluo > coalesce(e.avaluo_exento, 0)
-       and (t.tasa > 0 or te.tasa > 0)
        and sag.rol is null
      group by 1, 2, 3, 4;
     
