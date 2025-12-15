@@ -78,8 +78,25 @@ ignore 1 rows
 )
 set rol = lpad(@rol, 15, '0');
 
+create table av30_alges.predios_50000_num_lineas as
+select p5.rol,
+       count(*) num_lineas
+  from av30_alges.predios_50000 p5
+  join av30_catastro.catastro c
+        on c.eac = '19'
+       and c.activo = 1 
+  join av30_catastro.linea l
+        on l.id_catastro = c.id
+       and l.rol = p5.rol
+       and l.tipo_construccion = 1
+ group by 1;
+
+alter table av30_alges.predios_50000_num_lineas
+  add primary key (rol);
+
 create table av30_alges.predios_50000_lineas as
-select p.rol,
+select s.id as id_proceso,
+       p.rol,
        p.tipo,
        p.tiene_bien_comun,
        p.piso_maximo,
@@ -120,8 +137,67 @@ select p.rol,
  where s.eac = '19'
    and s.simulacion = 45;
 
+insert into av30_alges.predios_50000_lineas(
+       id_proceso,
+       rol,
+       tipo,
+       tiene_bien_comun,
+       piso_maximo,
+       piso_maximo_corregido,
+       unidades_en_bc,
+       num_linea,
+       superficie,
+       ano_construccion,
+       cod_clase,
+       calidad,
+       vc_alges,
+       vc_ms,
+       valor_unitario
+)
+select s.id as id_proceso,
+       p.rol,
+       p.tipo,
+       p.tiene_bien_comun,
+       p.piso_maximo,
+       pm.piso_maximo piso_maximo_corregido,
+       ubc.num_unidades unidades_en_bc,
+       a.num_linea,
+       l.superficie,
+       l.ano_construccion,
+       l.cod_clase,
+       l.calidad,
+       pa.vc_simple vc_alges,
+       vu.valor_unitario vc_ms,
+       a.valor_unitario
+  from av30_proceso.proceso s 
+  join av30_catastro.predio p 
+        on p.id_catastro = s.id_catastro
+  join av30_alges.predios_50000 pa 
+        on pa.rol = p.rol
+  left join av30_catastro_ext.unidades_bc ubc
+        on ubc.id_catastro = s.id_catastro 
+       and ubc.rol = p.rol
+  left join av30_catastro_ext.piso_maximo pm
+        on pm.id_catastro = s.id_catastro
+       and pm.rol = p.rol 
+  join av30_catastro.linea l
+        on l.id_catastro = s.id_catastro
+       and l.rol = p.rol
+       and l.tipo_construccion = 1
+  join av30_simulacion.linea_construccion_valor_unitario_ml vu
+        on vu.id_proceso = s.id 
+       and vu.rol = p.rol
+       and vu.num_linea = l.num_linea
+  join av30_simulacion.linea_avaluo a 
+        on a.id_proceso = s.id 
+       and a.rol = p.rol
+       and a.tipo = l.tipo
+       and a.num_linea = l.num_linea
+ where s.eac = '19'
+   and s.simulacion = 48;
+
 alter table av30_alges.predios_50000_lineas
-  add primary key (rol, num_linea);
+  add primary key (id_proceso, rol, num_linea);
 
 alter table av30_alges.predios_50000_lineas
   add situacion varchar(500);
@@ -318,41 +394,6 @@ select r.rol,
  where r.situacion = 'dif en probabilidades: dif en calidad'
  order by 1, 2;
 
-select r.rol,
-       r.num_linea,
-       l.ano_construccion,
-       pa.cons_0_1979,
-       pa.cons_1980_1999,
-       pa.cons_2000_2009,
-       pa.cons_2010_,
-       ml.cons_0_1979,
-       ml.cons_1980_1999,
-       ml.cons_2000_2009,
-       ml.cons_2010_
-  from av30_alges.predios_50000_lineas r
-  join av30_proceso.proceso s
-        on s.eac = '19'
-       and s.simulacion = 46 
-  join av30_catastro.linea l 
-        on l.id_catastro = 13
-       and l.rol = r.rol
-       and l.tipo_construccion = 1
-       and l.num_linea = r.num_linea
-  join av30_catastro.linea l0
-        on l0.id_catastro = 12
-       and l0.rol = r.rol
-       and l0.tipo_construccion = 1
-       and l0.num_linea = r.num_linea
-  join av30_simulacion.linea_construccion_ml ml
-        on ml.id_proceso = s.id 
-       and ml.rol = r.rol
-       and ml.num_linea = r.num_linea
-  join av30_alges.predios_50000 pa 
-        on pa.rol = r.rol
- where r.situacion like 'dif en probabilidades: dif en construccion %'
-   and coalesce(l.ano_construccion, 0) between 0 and 1979 
- order by 1, 2;
-
 alter table av30_alges.predios_50000_lineas add situacion_a varchar(500);
 
 update av30_alges.predios_50000_lineas
@@ -438,6 +479,36 @@ select r.rol,
        and ml.num_linea = r.num_linea
  where r.situacion_a = 'dif en material'
    and l.cod_clase in ('A', 'G', 'GA', 'OA');
+
+select r.rol,
+       r.num_linea,
+       l.ano_construccion,
+       pa.cons_0_1979,
+       pa.cons_1980_1999,
+       pa.cons_2000_2009,
+       pa.cons_2010_,
+       ml.cons_1980_1999
+  from av30_alges.predios_50000_lineas r
+  join av30_alges.predios_50000_num_lineas n 
+        on n.rol = r.rol
+       and n.num_lineas = 1 
+  join av30_proceso.proceso s
+        on s.eac = '19'
+       and s.simulacion = 46 
+  join av30_catastro.linea l 
+        on l.id_catastro = s.id_catastro
+       and l.rol = r.rol
+       and l.tipo_construccion = 1
+       and l.num_linea = r.num_linea
+  join av30_simulacion.linea_construccion_ml ml
+        on ml.id_proceso = s.id 
+       and ml.rol = r.rol
+       and ml.num_linea = r.num_linea
+  join av30_alges.predios_50000 pa 
+        on pa.rol = r.rol
+ where r.situacion_a = 'dif en año construccion'
+   and coalesce(l.ano_construccion, 0) between 2000 and 2009 
+ order by 1, 2;
 
 -- 11/dic/2025
 
@@ -530,3 +601,263 @@ select p.id_catastro,
  where p.id_catastro = 12
    and p.tiene_bien_comun = 1
  group by 1, 2, 3;
+
+-- 12/dic/2025
+
+select r.rol,
+       pa.unidades_en_bc,
+       ml.unidades_en_bc
+  from av30_alges.predios_50000_lineas r
+  join av30_alges.predios_50000_num_lineas n 
+        on n.rol = r.rol
+       and n.num_lineas = 1 
+  join av30_proceso.proceso s
+        on s.eac = '19'
+       and s.simulacion = 46 
+  join av30_catastro.linea l 
+        on l.id_catastro = s.id_catastro
+       and l.rol = r.rol
+       and l.tipo_construccion = 1
+       and l.num_linea = r.num_linea
+  join av30_simulacion.linea_construccion_ml ml
+        on ml.id_proceso = s.id 
+       and ml.rol = r.rol
+       and ml.num_linea = r.num_linea
+  join av30_alges.predios_50000 pa 
+        on pa.rol = r.rol
+ where r.situacion_a = 'dif en unidades en bc'
+ order by 1, 2;
+
+insert into av30_alges.predios_50000_lineas(
+       id_proceso,
+       rol,
+       tipo,
+       tiene_bien_comun,
+       piso_maximo,
+       piso_maximo_corregido,
+       unidades_en_bc,
+       num_linea,
+       superficie,
+       ano_construccion,
+       cod_clase,
+       calidad,
+       vc_alges,
+       vc_ms,
+       valor_unitario
+)
+select s.id as id_proceso,
+       p.rol,
+       p.tipo,
+       p.tiene_bien_comun,
+       p.piso_maximo,
+       pm.piso_maximo piso_maximo_corregido,
+       ubc.num_unidades unidades_en_bc,
+       a.num_linea,
+       l.superficie,
+       l.ano_construccion,
+       l.cod_clase,
+       l.calidad,
+       pa.vc_simple vc_alges,
+       vu.valor_unitario vc_ms,
+       a.valor_unitario
+  from av30_proceso.proceso s 
+  join av30_catastro.predio p 
+        on p.id_catastro = s.id_catastro
+  join av30_alges.predios_50000 pa 
+        on pa.rol = p.rol
+  left join av30_catastro_ext.unidades_bc ubc
+        on ubc.id_catastro = s.id_catastro 
+       and ubc.rol = p.rol
+  left join av30_catastro_ext.piso_maximo pm
+        on pm.id_catastro = s.id_catastro
+       and pm.rol = p.rol 
+  join av30_catastro.linea l
+        on l.id_catastro = s.id_catastro
+       and l.rol = p.rol
+       and l.tipo_construccion = 1
+  join av30_simulacion.linea_construccion_valor_unitario_ml vu
+        on vu.id_proceso = s.id 
+       and vu.rol = p.rol
+       and vu.num_linea = l.num_linea
+  join av30_simulacion.linea_avaluo a 
+        on a.id_proceso = s.id 
+       and a.rol = p.rol
+       and a.tipo = l.tipo
+       and a.num_linea = l.num_linea
+ where s.eac = '19'
+   and s.simulacion = 47;
+
+select count(*)
+  from av30_alges.predios_50000_lineas p5l
+  join av30_alges.predios_50000_num_lineas n
+        on n.rol = p5l.rol
+       and n.num_lineas = 1 
+  join av30_alges.predios_50000 p5
+        on p5.rol = p5l.rol
+  join av30_simulacion.linea_construccion_ml ml
+        on ml.id_proceso = p5l.id_proceso
+       and ml.rol = p5l.rol
+       and ml.num_linea = p5l.num_linea
+       and (
+           p5.cons_0_1979 <> ml.cons_0_1979
+        or p5.cons_1980_1999 <> ml.cons_1980_1999
+        or p5.cons_2000_2009 <> ml.cons_2000_2009
+        or p5.cons_2010_ <> ml.cons_2010_
+       )    
+ where p5l.situacion is null; 
+
+select count(*)
+  from av30_alges.predios_50000_lineas p5l
+  join av30_alges.predios_50000_num_lineas n
+        on n.rol = p5l.rol
+       and n.num_lineas = 1 
+  join av30_alges.predios_50000 p5
+        on p5.rol = p5l.rol
+  join av30_simulacion.linea_construccion_ml ml
+        on ml.id_proceso = p5l.id_proceso
+       and ml.rol = p5l.rol
+       and ml.num_linea = p5l.num_linea
+       and (
+           p5.zona_norte <> ml.zona_norte
+        or p5.zona_centro <> ml.zona_centro
+        or p5.zona_sur <> ml.zona_sur
+        or p5.zona_austral <> ml.zona_austral
+       )    
+ where p5l.situacion is null; 
+
+select count(*)
+  from av30_alges.predios_50000_lineas p5l
+  join av30_alges.predios_50000_num_lineas n
+        on n.rol = p5l.rol
+       and n.num_lineas = 1 
+  join av30_alges.predios_50000 p5
+        on p5.rol = p5l.rol
+  join av30_simulacion.linea_construccion_ml ml
+        on ml.id_proceso = p5l.id_proceso
+       and ml.rol = p5.rol
+       and (ml.calidad <> p5.calidad or ml.calidad_dummy <> p5.calidad_dummy)
+ where p5l.situacion is null; 
+
+select count(*)
+  from av30_alges.predios_50000_lineas p5l
+  join av30_alges.predios_50000_num_lineas n
+        on n.rol = p5l.rol
+       and n.num_lineas = 1 
+  join av30_alges.predios_50000 p5
+        on p5.rol = p5l.rol
+  join av30_simulacion.linea_construccion_ml ml
+        on ml.id_proceso = p5l.id_proceso
+       and ml.rol = p5.rol
+       and coalesce(ml.unidades_en_bc, 1) <> coalesce(p5.unidades_en_bc, 1)
+ where p5l.situacion is null; 
+
+select count(*)
+  from av30_alges.predios_50000_lineas p5l
+  join av30_alges.predios_50000_num_lineas n
+        on n.rol = p5l.rol
+       and n.num_lineas = 1 
+  join av30_alges.predios_50000 p5
+        on p5.rol = p5l.rol
+  join av30_simulacion.linea_construccion_ml ml
+        on ml.id_proceso = p5l.id_proceso
+       and ml.rol = p5.rol
+       and (ml.dest_bodega_habitacional <> p5.dest_bodega_hab
+         or ml.dest_comercio <> p5.dest_comercio
+         or ml.dest_equipamiento <> p5.dest_equipamiento
+         or ml.dest_estacionamiento <> p5.dest_estacionamiento
+         or ml.dest_habitacional <> p5.dest_habitacional
+         or ml.dest_oficina <> p5.dest_oficina
+         or ml.dest_otros <> p5.dest_otros
+         or ml.dest_productivo <> p5.dest_productivo
+       )
+ where p5l.situacion is null; 
+
+-- 15/dic/2025
+
+select p.cod_destino,
+       p5l.superficie,
+       l.superficie,
+       p5.dest_bodega_hab,
+       p5.dest_productivo,
+       ml.dest_bodega_habitacional,
+       ml.dest_productivo,
+       count(*)
+  from av30_proceso.proceso s
+  join av30_alges.predios_50000_lineas p5l
+        on p5l.id_proceso = s.id
+  join av30_catastro.predio p
+        on p.id_catastro = s.id_catastro
+       and p.rol = p5l.rol 
+  join av30_general.comuna cm
+        on cm.codigo = p.cod_comuna
+  join av30_alges.predios_50000_num_lineas n
+        on n.rol = p5l.rol
+       and n.num_lineas = 1 
+  join av30_catastro.linea l
+        on l.id_catastro = 12
+       and l.rol = p5l.rol
+       and l.tipo_construccion = 1
+       and l.num_linea = p5l.num_linea
+  join av30_alges.predios_50000 p5
+        on p5.rol = p5l.rol
+  join av30_simulacion.linea_construccion_ml ml
+        on ml.id_proceso = p5l.id_proceso
+       and ml.rol = p5l.rol
+       and ml.num_linea = p5l.num_linea
+       and (ml.dest_bodega_habitacional <> p5.dest_bodega_hab
+         or ml.dest_comercio <> p5.dest_comercio
+         or ml.dest_equipamiento <> p5.dest_equipamiento
+         or ml.dest_estacionamiento <> p5.dest_estacionamiento
+         or ml.dest_habitacional <> p5.dest_habitacional
+         or ml.dest_oficina <> p5.dest_oficina
+         or ml.dest_otros <> p5.dest_otros
+         or ml.dest_productivo <> p5.dest_productivo
+         )
+ where s.eac = '19'
+   and s.simulacion = 47
+   -- and p.cod_destino = 'L'
+ group by 1, 2, 3, 4, 5, 6, 7;
+ 
+select p.rol,
+       p5l.num_linea,
+       p.cod_destino,
+       p5l.superficie,
+       p5.dest_bodega_hab,
+       p5.dest_productivo,
+       ml.dest_bodega_habitacional,
+       ml.dest_productivo
+  from av30_proceso.proceso s
+  join av30_alges.predios_50000_lineas p5l
+        on p5l.id_proceso = s.id
+  join av30_catastro.predio p
+        on p.id_catastro = s.id_catastro
+       and p.rol = p5l.rol 
+  join av30_general.comuna cm
+        on cm.codigo = p.cod_comuna
+  join av30_alges.predios_50000_num_lineas n
+        on n.rol = p5l.rol
+       and n.num_lineas = 1 
+  join av30_catastro.linea l
+        on l.id_catastro = 12
+       and l.rol = p5l.rol
+       and l.tipo_construccion = 1
+       and l.num_linea = p5l.num_linea
+  join av30_alges.predios_50000 p5
+        on p5.rol = p5l.rol
+  join av30_simulacion.linea_construccion_ml ml
+        on ml.id_proceso = p5l.id_proceso
+       and ml.rol = p5l.rol
+       and ml.num_linea = p5l.num_linea
+       and (ml.dest_bodega_habitacional <> p5.dest_bodega_hab
+         or ml.dest_comercio <> p5.dest_comercio
+         or ml.dest_equipamiento <> p5.dest_equipamiento
+         or ml.dest_estacionamiento <> p5.dest_estacionamiento
+         or ml.dest_habitacional <> p5.dest_habitacional
+         or ml.dest_oficina <> p5.dest_oficina
+         or ml.dest_otros <> p5.dest_otros
+         or ml.dest_productivo <> p5.dest_productivo
+         )
+ where s.eac = '19'
+   and s.simulacion = 47
+   -- and p.cod_destino = 'L'
+ order by 1, 2;

@@ -118,8 +118,9 @@ create table av30_param_construccion.destino_ml (
 
 create table av30_param_construccion.zona_ml (
     cod_direccion_regional varchar(5) not null,
+    cod_comuna varchar(5) not null,
     cod_zona_ml varchar(2) not null,
-    primary key (cod_direccion_regional)
+    primary key (cod_direccion_regional, cod_comuna)
 );
 
 create table av30_param_construccion.coef_construccion_ml (

@@ -96,16 +96,23 @@ begin
            case when d.cod_destino_ml = 'O'                then 1 else 0 end, -- oficina
            case when d.cod_destino_ml = 'P'                then 1 else 0 end, -- productivo
            case when coalesce(d.cod_destino_ml, '*') = '*' then 1 else 0 end, -- otros
-           case when z.cod_zona_ml = 'N' then 1 else 0 end,    -- norte
-           case when z.cod_zona_ml = 'C' then 1 else 0 end,    -- centro, no RM
-           case when z.cod_zona_ml = 'S' then 1 else 0 end,    -- sur
-           case when z.cod_zona_ml = 'A' then 1 else 0 end,    -- austral
-           case when coalesce(l.ano_construccion, 0) < 1980   then 1 else 0 end, --    0 - 1979
+           case when coalesce(z.cod_zona_ml, z_dr.cod_zona_ml) = 'N' then 1 else 0 end, -- norte
+           case when coalesce(z.cod_zona_ml, z_dr.cod_zona_ml) = 'C' then 1 else 0 end, -- centro, no RM
+           case when coalesce(z.cod_zona_ml, z_dr.cod_zona_ml) = 'S' then 1 else 0 end, -- sur
+           case when coalesce(z.cod_zona_ml, z_dr.cod_zona_ml) = 'A' then 1 else 0 end, -- austral
+           /*
+           case when l.ano_construccion < 1980                then 1 else 0 end, --    0 - 1979
            case when l.ano_construccion between 1980 and 1999 then 1 else 0 end, -- 1980 - 1999
            case when l.ano_construccion between 2000 and 2009 then 1 else 0 end, -- 2000 - 2009
            case when l.ano_construccion >= 2010               then 1 else 0 end, -- 2010 - ...
+           */
+           case when l.ano_construccion <= 1980               then 1 else 0 end, --    0 - 1979
+           case when l.ano_construccion between 1981 and 2000 then 1 else 0 end, -- 1980 - 1999
+           case when l.ano_construccion between 2001 and 2010 then 1 else 0 end, -- 2000 - 2009
+           case when l.ano_construccion > 2010                then 1 else 0 end, -- 2010 - ...
            -- coalesce(pm.piso_maximo, 1), -- TODO: confirmar
-           coalesce(p.piso_maximo, 1), -- TODO: confirmar
+           -- coalesce(p.piso_maximo, 1),  -- TODO: confirmar
+           l.numero_piso,                  -- TODO: confirmar
            coalesce(ubc.num_unidades, 1),
            case when cc.cod_clase_ml = 'AC' then 1 else 0 end, -- acero
            case when cc.cod_clase_ml = 'AD' then 1 else 0 end, -- adobe
@@ -121,23 +128,37 @@ begin
       left join av30_catastro_ext.unidades_bc ubc
             on ubc.id_catastro = s.id_catastro 
            and ubc.rol = p.rol
+      /*
       left join av30_catastro_ext.piso_maximo pm
             on pm.id_catastro = s.id_catastro
            and pm.rol = p.rol 
+      */
       join av30_general.comuna cm
             on cm.codigo = p.cod_comuna
       left join av30_param_construccion.zona_ml z 
             on z.cod_direccion_regional = cm.cod_direccion_regional 
+           and z.cod_comuna = p.cod_comuna 
+      left join av30_param_construccion.zona_ml z_dr 
+            on z_dr.cod_direccion_regional = cm.cod_direccion_regional 
+           and z_dr.cod_comuna = '*'
       join av30_catastro.linea l 
             on l.id_catastro = s.id_catastro
            and l.rol = p.rol
            and l.tipo_construccion = 1
+           and l.ano_construccion > 0 -- TODO: confirmar
+           and l.numero_piso > 0      -- TODO: confirmar
       left join av30_param_construccion.clase_construccion_ml cc
             on cc.cod_clase = l.cod_clase
       left join av30_param_construccion.destino_ml d 
+            /*
             on d.cod_destino = case when coalesce(l.cod_destino, p.cod_destino) = 'L' and l.superficie > 10
                                    then 'LL'
                                    else coalesce(l.cod_destino, p.cod_destino)
+                               end
+            */
+            on d.cod_destino = case when p.cod_destino = 'L' and l.superficie > 10
+                                   then 'LL'
+                                   else p.cod_destino
                                end
      where s.id = p_id_proceso; 
 
@@ -401,16 +422,15 @@ begin
            case when d.cod_destino_ml = 'O'                then 1 else 0 end, -- oficina
            case when d.cod_destino_ml = 'P'                then 1 else 0 end, -- productivo
            case when coalesce(d.cod_destino_ml, '*') = '*' then 1 else 0 end, -- otros
-           case when z.cod_zona_ml = 'N' then 1 else 0 end,    -- norte
-           case when z.cod_zona_ml = 'C' then 1 else 0 end,    -- centro, no RM
-           case when z.cod_zona_ml = 'S' then 1 else 0 end,    -- sur
-           case when z.cod_zona_ml = 'A' then 1 else 0 end,    -- austral
-           case when coalesce(l.ano_construccion, 0) < 1980   then 1 else 0 end, --    0 - 1979
-           case when l.ano_construccion between 1980 and 1999 then 1 else 0 end, -- 1980 - 1999
-           case when l.ano_construccion between 2000 and 2009 then 1 else 0 end, -- 2000 - 2009
-           case when l.ano_construccion >= 2010               then 1 else 0 end, -- 2010 - ...
-           -- coalesce(pm.piso_maximo, 1), -- TODO: confirmar
-           coalesce(p.piso_maximo, 1), -- TODO: confirmar
+           case when coalesce(z.cod_zona_ml, z_dr.cod_zona_ml) = 'N' then 1 else 0 end, -- norte
+           case when coalesce(z.cod_zona_ml, z_dr.cod_zona_ml) = 'C' then 1 else 0 end, -- centro, no RM
+           case when coalesce(z.cod_zona_ml, z_dr.cod_zona_ml) = 'S' then 1 else 0 end, -- sur
+           case when coalesce(z.cod_zona_ml, z_dr.cod_zona_ml) = 'A' then 1 else 0 end, -- austral
+           case when l.ano_construccion <= 1980               then 1 else 0 end, --    0 - 1979
+           case when l.ano_construccion between 1981 and 2000 then 1 else 0 end, -- 1980 - 1999
+           case when l.ano_construccion between 2001 and 2010 then 1 else 0 end, -- 2000 - 2009
+           case when l.ano_construccion > 2010                then 1 else 0 end, -- 2010 - ...
+           l.numero_piso,                  -- TODO: confirmar
            coalesce(ubc.num_unidades, 1),
            case when cc.cod_clase_ml = 'AC' then 1 else 0 end, -- acero
            case when cc.cod_clase_ml = 'AD' then 1 else 0 end, -- adobe
@@ -428,23 +448,26 @@ begin
       left join av30_catastro_ext.unidades_bc ubc
             on ubc.id_catastro = s.id_catastro 
            and ubc.rol = p.rol
-      left join av30_catastro_ext.piso_maximo pm
-            on pm.id_catastro = s.id_catastro
-           and pm.rol = p.rol 
       join av30_general.comuna cm
             on cm.codigo = p.cod_comuna
       left join av30_param_construccion.zona_ml z 
             on z.cod_direccion_regional = cm.cod_direccion_regional 
+           and z.cod_comuna = p.cod_comuna 
+      left join av30_param_construccion.zona_ml z_dr 
+            on z_dr.cod_direccion_regional = cm.cod_direccion_regional 
+           and z_dr.cod_comuna = '*'
       join av30_catastro.linea l 
             on l.id_catastro = s.id_catastro
            and l.rol = p.rol
            and l.tipo_construccion = 1
+           and l.ano_construccion > 0 -- TODO: confirmar
+           and l.numero_piso > 0      -- TODO: confirmar
       left join av30_param_construccion.clase_construccion_ml cc
             on cc.cod_clase = l.cod_clase
       left join av30_param_construccion.destino_ml d 
-            on d.cod_destino = case when coalesce(l.cod_destino, p.cod_destino) = 'L' and l.superficie > 10
+            on d.cod_destino = case when p.cod_destino = 'L' and l.superficie > 10
                                    then 'LL'
-                                   else coalesce(l.cod_destino, p.cod_destino)
+                                   else p.cod_destino
                                end
      where s.id = p_id_proceso; 
 
