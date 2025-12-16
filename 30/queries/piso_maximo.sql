@@ -39,7 +39,7 @@ insert into av30_catastro_ext.bien_comun(
 ) 
 select b.id_catastro,
        b.rol,
-       'B'
+       'B' -- bienes comunes en que hay alguna unidad asociada con terreno
   from av30_catastro.predio b
  where b.id_catastro = 12
    and b.tipo = 'BC'
@@ -64,7 +64,7 @@ insert into av30_catastro_ext.bien_comun(
 ) 
 select b.id_catastro,
        b.rol,
-       'A'
+       'A' -- resto de bienes comunes, es decir, sin unidades con terreno
   from av30_catastro.predio b
   left join av30_catastro_ext.bien_comun b0
         on b0.id_catastro = b.id_catastro
@@ -74,12 +74,12 @@ select b.id_catastro,
    and b0.rol is null;
 
 update av30_catastro_ext.bien_comun
-   set clase = 'C'
+   set clase = 'C' -- casa
  where id_catastro = 12
    and tipo = 'B';
 
 update av30_catastro_ext.bien_comun b
-   set b.clase = 'E'
+   set b.clase = 'E' -- edificio
  where b.id_catastro = 12
    and b.tipo = 'A'
    and exists (
@@ -93,7 +93,7 @@ select 1
 );
 
 update av30_catastro_ext.bien_comun b
-   set b.clase = 'C'
+   set b.clase = 'C' -- casa
  where b.id_catastro = 12
    and b.tipo = 'A'
    and b.clase is null;
