@@ -1185,3 +1185,8 @@ set avaluo_simple = nullif(@avaluo_simple, 0),
 update avaluo30.avaluo_alges
    set rol = lpad(rol, 15, '0')
  where length(rol) = 14;
+
+-- 17/12/2025
+
+ALTER TABLE av30_simulacion.predio_avaluo_bc DROP COLUMN avaluo_construccion;
+ALTER TABLE av30_simulacion.predio_avaluo_bc add avaluo_construccion decimal(20,0) as (avaluo - avaluo_terreno);

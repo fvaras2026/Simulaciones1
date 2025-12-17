@@ -61,8 +61,9 @@ create table av30_simulacion.predio_avaluo_bc (
     id_proceso mediumint not null,
     rol varchar(15) not null,        -- rol cnp
     avaluo_terreno decimal(20,0) not null,
-    avaluo_construccion decimal(20,0) not null,
+    -- avaluo_construccion decimal(20,0) not null,
     avaluo decimal(20,0) not null,
+    avaluo_construccion decimal(20,0) as (avaluo - avaluo_terreno),
     primary key (id_proceso, rol)
 );
 
