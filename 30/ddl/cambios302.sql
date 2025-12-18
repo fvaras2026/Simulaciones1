@@ -1186,6 +1186,49 @@ update avaluo30.avaluo_alges
    set rol = lpad(rol, 15, '0')
  where length(rol) = 14;
 
+insert into av30_simulacion.cp_predio(
+    id_conjunto_predios,
+    rol
+)
+select 343, p.rol
+  from av30_general.direccion_regional dr
+  join av30_general.comuna c 
+        on c.cod_direccion_regional = dr.codigo
+  join av30_catastro.predio p
+        on p.id_catastro = 13
+       and p.cod_comuna = c.codigo 
+  join av30_catastro_ext.piso_maximo pm
+        on pm.id_catastro = p.id_catastro
+       and pm.rol = p.rol 
+       and pm.piso_maximo > 1
+ where dr.nombre like 'STGO%';
+
+-- 16/12/2025
+
+select a.*
+  from av30_proceso.proceso s
+  join av30_simulacion.predio_avaluo_bc a
+        on a.id_proceso = s.id_avaluo
+ where s.eac = '19'
+   and s.simulacion in (50, 51)
+ order by a.id_proceso,
+       a.rol;
+
+update av30_simulacion.predio_avaluo_bc a
+  join av30_proceso.proceso s on s.eac = '19' and s.simulacion in (50, 51)
+   set a.avaluo_construccion = a.avaluo - coalesce(a.avaluo_terreno, 0)
+ where a.id_proceso = s.id_avaluo
+   and a.avaluo_construccion + a.avaluo_terreno <> a.avaluo;
+
+update av30_simulacion.predio_avaluo a
+  join av30_proceso.proceso s on s.eac = '19' and s.simulacion in (50, 51)
+  join av30_simulacion.predio_avaluo_bc bc 
+        on bc.id_proceso = s.id_avaluo 
+       and bc.rol = a.rol 
+   set a.avaluo_bienes_comunes_terreno = bc.avaluo_terreno,
+       a.avaluo_bienes_comunes_construccion = bc.avaluo_construccion
+ where a.id_proceso = s.id_avaluo;
+
 -- 17/12/2025
 
 ALTER TABLE av30_simulacion.predio_avaluo_bc DROP COLUMN avaluo_construccion;

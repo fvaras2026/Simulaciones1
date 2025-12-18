@@ -21,3 +21,11 @@ def corrige_sep_descimales(ruta_archivo: str, antiguo: str, nuevo: str) -> None:
             i = mm.find(antiguo.encode('utf-8'), i + len(nuevo))
         mm.flush()
         mm.close()
+
+if __name__ == '__main__':
+    import sys
+    corrige_sep_descimales(
+        ruta_archivo=sys.argv[1],
+        antiguo='.',
+        nuevo=','
+    )
