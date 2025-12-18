@@ -138,12 +138,18 @@ if __name__ == '__main__':
                         metavar='ID_CATASTRO',
                         help='establece el catastro a utilizar')
 
+    parser.add_argument('--id_param_bam',
+                        dest='id_param_bam',
+                        type=int,
+                        metavar='ID_PARAM_BAM',
+                        help='establece el id_param de BAM')
+
     parser.add_argument('--id_param_cca',
                         dest='id_param_factor_pisos',
                         type=int,
                         metavar='ID_PARAM_CCA',
                         help='establece el id_param del coef de construcción en altura')
-
+    
     parser.add_argument('--id_param_sca',
                         dest='id_param_sin_coef_altura',
                         type=int,

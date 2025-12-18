@@ -78,11 +78,14 @@ select c.cod_direccion_regional,
        and ipc.moneda2 = eac.moneda 
   join av30_general.uf uf 
         on uf.semestre = eac.moneda
+  left join avaluo30.lineas_terreno_sin_avaluo st
+        on st.rol = p.rol
  where s.eac = '{eac}'
    and s.simulacion = {simulacion}
    and p.avaluo is not null
    and a.avaluo is not null
    and m.valor > 0
+   and st.rol is null
  order by 1, 2, 3, 4
  ) t
   into outfile '{dir_export}/{archivo}' 

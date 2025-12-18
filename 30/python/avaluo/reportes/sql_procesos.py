@@ -22,7 +22,8 @@ select s.id,
        round(pp.min_coef_superficie, 3),
        -- s.id_param_factor_superficie,
        s.id_param_valor_construccion,
-       s.id_param_valor_terreno
+       s.id_param_valor_terreno,
+       s.id_param_bam
        -- s.tasa_baja,
        -- s.tasa
   from av30_proceso.proceso s
@@ -58,7 +59,8 @@ select s.id,
        round(pp.min_coef_superficie, 3),
        -- s.id_param_factor_superficie,
        s.id_param_valor_construccion,
-       s.id_param_valor_terreno
+       s.id_param_valor_terreno,
+       s.id_param_bam
        -- s.tasa_baja,
        -- s.tasa
   from av30_proceso.proceso s
@@ -94,7 +96,8 @@ select s.id,
        round(pp.min_coef_superficie, 3),
        -- s.id_param_factor_superficie,
        s.id_param_valor_construccion,
-       s.id_param_valor_terreno
+       s.id_param_valor_terreno,
+       s.id_param_bam
        -- s.tasa_baja,
        -- s.tasa
   from av30_proceso.proceso s
@@ -128,6 +131,7 @@ HEADERS_PROCESOS = [
     # 'pCSU',
     'pVCO',
     'pVTE',
+    'pBAM',
     # 'TH1',
     # 'TH2',
 ]

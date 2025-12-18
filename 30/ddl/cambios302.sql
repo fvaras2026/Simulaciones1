@@ -1240,3 +1240,108 @@ update av30_catastro_ext.piso_maximo
    set piso_maximo_bc0 = piso_maximo_bc,
        piso_maximo_bc = null
  where piso_maximo_bc is not null;
+
+-- 18/12/2025
+
+select cm.codigo cod_comuna,
+       cm.nombre comuna,
+       p.rol,
+       p.manzana,
+       p.num_predio,
+       case p.tipo 
+            when 'RI' then 'individual'
+            when 'RP' then 'padre'
+            when 'PA' then 'hijo'
+            when 'BC' then 'bien comun'
+            else ''
+       end as tipo,
+       coalesce(p.tiene_bien_comun, 0) tiene_bien_comun,
+       coalesce(p.piso_maximo, '') piso_maximo_catastro,
+       coalesce(pm.piso_maximo, 0) piso_maximo_corregido
+  from av30_catastro.catastro c
+  join av30_catastro.predio p
+        on p.id_catastro = c.id
+  join av30_general.comuna cm
+        on cm.codigo = p.cod_comuna
+  left join av30_catastro_ext.piso_maximo pm 
+        on pm.id_catastro = c.id
+       and pm.rol = p.rol
+ where c.id = 26
+ order by 1, 3
+  into outfile 'E:/Reavaluo_SNE_2023/REAV_2026/piso_maximo.csv' 
+fields terminated by ';' 
+ lines terminated by '\n';
+
+create table avaluo30.lineas_terreno_sin_avaluo as
+select p.rol,
+       l.num_linea
+  from av30_proceso.proceso s
+  join av30_simulacion.linea l 
+        on l.id_proceso = s.id_avaluo
+       and l.tipo_terreno = 1
+  join av30_catastro.predio p
+        on p.id_catastro = s.id_catastro 
+       and p.rol = l.rol 
+  join av30_muestras.muestra m
+        on m.rol = l.rol
+  left join av30_simulacion.linea_avaluo a
+        on a.id_proceso = s.id_avaluo
+       and a.rol = l.rol 
+       and a.tipo = l.tipo
+       and a.num_linea = l.num_linea
+ where s.eac = '19'
+   and s.simulacion = 40
+   and coalesce(a.avaluo, 0) = 0; 
+
+-- se colo un padre!
+select *
+  from avaluo30.lineas_terreno_sin_avaluo s
+  join av30_catastro.predio p
+        on p.id_catastro = 26
+       and p.rol = s.rol
+       and p.tipo = 'RP';
+
+delete from avaluo30.lineas_terreno_sin_avaluo
+ where rol = '122050500500211';
+
+update av30_proceso.param_compuesto
+   set activo = 0
+ where id = 412;
+
+insert into av30_proceso.param_compuesto(
+    nombre,
+    fecha_creacion,
+    eac,
+    activo,
+    descripcion
+) values (
+    'bam',
+    now(),
+    '19',
+    1,
+    'BAM 18/12/2025'
+);
+
+load data infile 'E:/Reavaluo_SNE_2023/REAV_2026/param/42/BAM_RS_20252.txt'
+into table av30_param_giro.bam
+character set utf8
+fields terminated by ';'
+lines terminated by '\n'
+ignore 1 rows
+(
+    rol,
+    @comuna,
+    @manzana,
+    @predio,
+    @periodo,
+    contribucion_neta
+)
+set id_param = 508,
+    contribucion_adicional = 0,
+    contribucion_sobretasa = 0;
+
+update av30_param_giro.bam b
+  join av30_general.rol_cambio_comuna rcc 
+        on rcc.rol_actual = b.rol
+   set b.rol = rcc.rol_cnp
+ where b.id_param = 508;
