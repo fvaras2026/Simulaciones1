@@ -1190,3 +1190,10 @@ update avaluo30.avaluo_alges
 
 ALTER TABLE av30_simulacion.predio_avaluo_bc DROP COLUMN avaluo_construccion;
 ALTER TABLE av30_simulacion.predio_avaluo_bc add avaluo_construccion decimal(20,0) as (avaluo - avaluo_terreno);
+
+alter table av30_catastro_ext.piso_maximo add piso_maximo_bc0 decimal(3,0);
+
+update av30_catastro_ext.piso_maximo 
+   set piso_maximo_bc0 = piso_maximo_bc,
+       piso_maximo_bc = null
+ where piso_maximo_bc is not null;

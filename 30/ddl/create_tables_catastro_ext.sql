@@ -60,9 +60,15 @@ create table av30_catastro_ext.predio_terreno (
 create table av30_catastro_ext.piso_maximo (
     id_catastro mediumint not null,
     rol varchar(15) not null,
+    tipo varchar(5) not null,
+    tiene_bien_comun decimal(1),
+    num_lineas_terreno int not null,
     piso_maximo_propio decimal(3,0),
     piso_maximo_bc decimal(3,0),
-    piso_maximo decimal(3,0) as (coalesce(piso_maximo_bc, piso_maximo_propio)),
+    piso_maximo decimal(3,0) as (case when num_lineas_terreno > 0 
+                                     then coalesce(piso_maximo_propio, 0) 
+                                     else greatest(coalesce(piso_maximo_propio, 0), coalesce(piso_maximo_bc, 0)) 
+                                 end),
     primary key (id_catastro, rol)
 );
 
