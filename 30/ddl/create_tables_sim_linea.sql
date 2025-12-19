@@ -212,6 +212,29 @@ alter table av30_simulacion.linea_avaluo
     add tipo_terreno decimal(1,0) as (case when tipo in ('TA','TN') then 1 else 0 end),
     add tipo_suelo decimal(1,0) as (tipo_terreno);
 
+create table av30_simulacion.linea_avaluo_ml (
+    id_proceso mediumint not null,
+    rol varchar(15) not null,
+    tipo varchar(5) not null,
+    num_linea decimal(4,0) not null,
+    superficie decimal(11,2) not null,
+
+    -- avaluo
+    valor_unitario decimal(10,0) not null,
+    factor_actualizacion decimal(7,6),
+    avaluo decimal(20,0) not null,
+
+    primary key (id_proceso, rol, tipo, num_linea)
+);
+
+alter table av30_simulacion.linea_avaluo_ml
+    add cod_comuna_cnp varchar(5) as (substr(rol, 1, 5)),
+    add manzana_cnp varchar(5) as (substr(rol, 6, 5)),
+    add num_predio_cnp varchar(5) as (substr(rol, 11, 5)),
+    add tipo_construccion decimal(1,0) as (case when tipo = 'CO' then 1 else 0 end), 
+    add tipo_terreno decimal(1,0) as (case when tipo in ('TA','TN') then 1 else 0 end),
+    add tipo_suelo decimal(1,0) as (tipo_terreno);
+
 -- create foreign keys
 
 /*

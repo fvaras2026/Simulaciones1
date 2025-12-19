@@ -106,8 +106,14 @@ begin
            p.rol,
            p.tipo,
            coalesce(sum(case when l.tipo_terreno = 1 then a.avaluo else 0 end), 0) av_terreno,
-           coalesce(sum(case when l.tipo_construccion = 1 and coalesce(l.cod_destino, '-') = 'P' then a.avaluo else 0 end), 0) av_const_pat,
-           coalesce(sum(case when l.tipo_construccion = 1 and coalesce(l.cod_destino, '-') <> 'P' then a.avaluo else 0 end), 0) av_const_no_pat
+           coalesce(sum(case when l.tipo_construccion = 1 and coalesce(l.cod_destino, '-') = 'P'
+                             then coalesce(aml.avaluo, a.avaluo)
+                             else 0 
+                        end), 0) av_const_pat,
+           coalesce(sum(case when l.tipo_construccion = 1 and coalesce(l.cod_destino, '-') <> 'P' 
+                             then coalesce(aml.avaluo, a.avaluo)
+                             else 0 
+                        end), 0) av_const_no_pat
       from av30_proceso.proceso s
       join av30_catastro.predio p
             on p.id_catastro = s.id_catastro
@@ -119,11 +125,17 @@ begin
       join av30_catastro.linea l
             on l.id_catastro = s.id_catastro
            and l.rol = p.rol
-      join av30_simulacion.linea_avaluo a
+      left join av30_simulacion.linea_avaluo a
             on a.id_proceso = s.id
            and a.rol = p.rol
            and a.tipo = l.tipo
            and a.num_linea = l.num_linea
+      left join av30_simulacion.linea_avaluo_ml aml
+            on l.tipo_construccion = 1
+           and s.usa_ml_construccion = 1 
+           and aml.id_proceso = s.id
+           and aml.rol = p.rol
+           and aml.num_linea = l.num_linea
      where s.id = p_id_proceso
      group by s.id,
            p.rol,
@@ -163,8 +175,14 @@ begin
            p.rol,
            p.tipo,
            coalesce(sum(case when l.tipo_terreno = 1 then a.avaluo else 0 end), 0) av_terreno,
-           coalesce(sum(case when l.tipo_construccion = 1 and coalesce(l.cod_destino, '-') = 'P' then a.avaluo else 0 end), 0) av_const_pat,
-           coalesce(sum(case when l.tipo_construccion = 1 and coalesce(l.cod_destino, '-') <> 'P' then a.avaluo else 0 end), 0) av_const_no_pat
+           coalesce(sum(case when l.tipo_construccion = 1 and coalesce(l.cod_destino, '-') = 'P'
+                             then coalesce(aml.avaluo, a.avaluo)
+                             else 0 
+                        end), 0) av_const_pat,
+           coalesce(sum(case when l.tipo_construccion = 1 and coalesce(l.cod_destino, '-') <> 'P' 
+                             then coalesce(aml.avaluo, a.avaluo)
+                             else 0 
+                        end), 0) av_const_no_pat
       from av30_proceso.proceso s
       join av30_catastro.predio p
             on p.id_catastro = s.id_catastro
@@ -175,11 +193,17 @@ begin
       join av30_catastro.linea l
             on l.id_catastro = s.id_catastro
            and l.rol = p.rol
-      join av30_simulacion.linea_avaluo a
+      left join av30_simulacion.linea_avaluo a
             on a.id_proceso = s.id
            and a.rol = p.rol
            and a.tipo = l.tipo
            and a.num_linea = l.num_linea
+      left join av30_simulacion.linea_avaluo_ml aml
+            on l.tipo_construccion = 1
+           and s.usa_ml_construccion = 1 
+           and aml.id_proceso = s.id
+           and aml.rol = p.rol
+           and aml.num_linea = l.num_linea
      where s.id = p_id_proceso
      group by s.id,
            p.rol,

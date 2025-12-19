@@ -69,3 +69,35 @@ create table avaluo30.avaluo_alges (
     valor_peso decimal(25,10),
     primary key (rol)
 );
+
+create table avaluo30.linea_construccion_avaluo (
+    id_proceso mediumint not null,
+    rol varchar(15) not null,
+    num_linea decimal(4,0) not null,
+
+    -- avaluo
+    avaluo_alges decimal(20,0),
+    avaluo_sii decimal(20,0),
+    tipo varchar(1) as (case when avaluo_alges is not null then 'A' else 'S' end),
+    avaluo_sii_usado decimal(20,0) as (case when avaluo_alges is null then avaluo_sii else 0 end),
+    avaluo decimal(20,0) as (coalesce(avaluo_alges, avaluo_sii)),
+
+    primary key (id_proceso, rol, num_linea)
+);
+
+create table avaluo30.predio_construccion_avaluo (
+    id_proceso mediumint not null,
+    rol varchar(15) not null,
+
+    -- avaluo
+    num_lineas_alges int,
+    num_lineas_sii int,
+    avaluo_alges decimal(20,0) not null,
+    avaluo_sii decimal(20,0) not null,
+    avaluo_alges_bc decimal(20,0) not null,
+    avaluo_sii_bc decimal(20,0) not null,
+    avaluo decimal(20,0) as (avaluo_alges + avaluo_sii),
+    avaluo_bc decimal(20,0) as (avaluo_alges_bc + avaluo_sii_bc),
+
+    primary key (id_proceso, rol)
+);

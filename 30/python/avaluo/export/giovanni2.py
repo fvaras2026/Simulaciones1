@@ -21,8 +21,12 @@ select 'DR',
        'piso maximo',
        'avaluo vigente',
        'avaluo simulacion terreno',
+       'avaluo simulacion construccion (ALGES)',
+       'avaluo simulacion construccion (SII)',
        'avaluo simulacion construccion',
        'avaluo simulacion bienes comunes, terreno',
+       'avaluo simulacion bienes comunes, construccion (ALGES)',
+       'avaluo simulacion bienes comunes, construccion (SII)',
        'avaluo simulacion bienes comunes, construccion',
        'avaluo simulacion bienes comunes',
        'avaluo simulacion global',
@@ -51,8 +55,12 @@ select c.cod_direccion_regional,
        coalesce(pm.piso_maximo, '') piso_maximo,
        round(p.avaluo * coalesce(ipc.factor_actualizacion, 1)) avaluo_vigente,       
        a.avaluo_terreno,
+       coalesce(pa.avaluo_alges, 0),
+       coalesce(pa.avaluo_sii, 0),
        a.avaluo_construccion,
        coalesce(a.avaluo_bienes_comunes_terreno, 0),
+       coalesce(pa.avaluo_alges_bc, 0),
+       coalesce(pa.avaluo_sii_bc, 0),
        coalesce(a.avaluo_bienes_comunes_construccion, 0),
        coalesce(a.avaluo_bienes_comunes, 0),
        a.avaluo_global,
@@ -77,6 +85,9 @@ select c.cod_direccion_regional,
   join av30_simulacion.predio_avaluo a 
         on a.id_proceso = s.id_avaluo 
        and a.rol = p.rol
+  left join avaluo30.predio_construccion_avaluo pa
+        on pa.id_proceso = s.id_avaluo 
+       and pa.rol = p.rol
   left join av30_muestras.muestra m 
         on m.rol = p.rol
        and m.valor > 0

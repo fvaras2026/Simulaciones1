@@ -110,9 +110,9 @@ begin
            case when l.ano_construccion between 1981 and 2000 then 1 else 0 end, -- 1980 - 1999
            case when l.ano_construccion between 2001 and 2010 then 1 else 0 end, -- 2000 - 2009
            case when l.ano_construccion > 2010                then 1 else 0 end, -- 2010 - ...
-           coalesce(pm.piso_maximo, 1), -- TODO: confirmar
+           coalesce(pm.piso_maximo, 1),    -- TODO: confirmar
            -- coalesce(p.piso_maximo, 1),  -- TODO: confirmar
-           -- l.numero_piso,                  -- TODO: confirmar
+           -- l.numero_piso,               -- TODO: confirmar
            coalesce(ubc.num_unidades, 1),
            case when cc.cod_clase_ml = 'AC' then 1 else 0 end, -- acero
            case when cc.cod_clase_ml = 'AD' then 1 else 0 end, -- adobe
@@ -243,26 +243,6 @@ begin
            id_proceso,
            rol,
            num_linea,
-           valor_unitario
-    )
-    select s.id,
-           p.rol,
-           l.num_linea,
-           sum(exp(l.result_cls) * l.result_avl) / sum(exp(l.result_cls))
-      from av30_proceso.proceso s
-      join av30_catastro.predio p 
-            on p.id_catastro = s.id_catastro 
-           and p.cod_comuna = p_cod_comuna 
-      join av30_simulacion.linea_construccion_calc_ml l
-            on l.id_proceso = s.id_avaluo 
-           and l.rol = p.rol
-     where s.id = p_id_proceso
-     group by 1, 2, 3; 
-
-    insert into av30_simulacion.linea_construccion_valor_unitario_ml(
-           id_proceso,
-           rol,
-           num_linea,
            prb_clase1,
            prb_clase2,
            avl_clase1,
@@ -303,7 +283,7 @@ begin
            and l2.clase = 2
      where s.id = p_id_proceso;
 
-    insert into av30_simulacion.linea_avaluo(
+    insert into av30_simulacion.linea_avaluo_ml(
            id_proceso,
            rol,
            tipo,
@@ -319,7 +299,7 @@ begin
            round(v.valor_unitario * uf.valor),
            round(round(v.valor_unitario * uf.valor)
                * l.superficie 
-               * coalesce(c.factor_comuna, 1)
+               -- * coalesce(c.factor_comuna, 1) -- TODO: reponer, se elimina por config!
                * coalesce(c.factor_condicion, 1)
                * coalesce(c.factor_depreciacion, 1)
                * coalesce(c.factor_otros, 1)
@@ -356,47 +336,6 @@ create procedure calcula_avaluo_construccion_ml_todo(
 ) modifies sql data
 proc_label:
 begin
-    insert into av30_simulacion.linea_construccion(
-           id_proceso,
-           rol,
-           num_linea,
-           -- factores construccion
-           factor_comuna,
-           factor_condicion,
-           factor_depreciacion,
-           factor_otros,
-           -- avaluo
-           valor_unitario)
-    select s.id,
-           lin.rol,
-           lin.num_linea,
-           lin.factor_comuna,
-           lin.factor_condicion,
-           fde.factor as factor_depreciacion,
-           lic.factor_otros,
-           0 as valor_unitario -- con ML, el valor unitario se registra en 
-                               -- av30_simulacion.linea_construccion_valor_unitario_ml
-      from av30_proceso.proceso s
-      join av30_simulacion.linea lin
-            on lin.id_proceso = s.id
-           and lin.tipo_construccion = 1
-      join av30_catastro.predio pre
-            on pre.id_catastro = s.id_catastro
-           and pre.rol = lin.rol
-           and pre.tipo <> 'RP'
-      join av30_catastro.linea lic
-            on lic.id_catastro = s.id_catastro
-           and lic.rol = lin.rol
-           and lic.tipo = lin.tipo
-           and lic.num_linea = lin.num_linea
-      left join av30_simulacion.linea_factor fde
-            on fde.id_proceso = s.id
-           and fde.rol = lin.rol
-           and fde.tipo = lin.tipo
-           and fde.num_linea = lin.num_linea
-           and fde.cod_factor = 'DEPRE'
-     where s.id = p_id_proceso;
-
     insert into av30_simulacion.linea_construccion_ml(
            id_proceso,
            rol,
@@ -452,9 +391,11 @@ begin
            case when l.ano_construccion between 1981 and 2000 then 1 else 0 end, -- 1980 - 1999
            case when l.ano_construccion between 2001 and 2010 then 1 else 0 end, -- 2000 - 2009
            case when l.ano_construccion > 2010                then 1 else 0 end, -- 2010 - ...
-           coalesce(pm.piso_maximo, 1), -- TODO: confirmar
-           -- l.numero_piso,                  -- TODO: confirmar
-           coalesce(ubc.num_unidades, 1),
+           coalesce(pm.piso_maximo, 1),    -- version correcta
+           -- 1,                           -- version con piso maximo = 1
+           -- l.numero_piso,               -- version compatibilidad ALGES
+           coalesce(ubc.num_unidades, 1),  -- version correcta
+           -- 1,                           -- version con densidad = 1
            case when cc.cod_clase_ml = 'AC' then 1 else 0 end, -- acero
            case when cc.cod_clase_ml = 'AD' then 1 else 0 end, -- adobe
            case when cc.cod_clase_ml = 'AL' then 1 else 0 end, -- albanileria
@@ -612,7 +553,7 @@ begin
            and l2.clase = 2
      where s.id = p_id_proceso;
 
-    insert into av30_simulacion.linea_avaluo(
+    insert into av30_simulacion.linea_avaluo_ml(
            id_proceso,
            rol,
            tipo,
@@ -625,10 +566,10 @@ begin
            l.tipo,
            l.num_linea,
            l.superficie,
-           round(c.valor_unitario * uf.valor),
+           round(v.valor_unitario * uf.valor),
            round(round(v.valor_unitario * uf.valor)
                * l.superficie 
-               * coalesce(c.factor_comuna, 1)
+               -- * coalesce(c.factor_comuna, 1) -- TODO: reponer, se elimina por config!
                * coalesce(c.factor_condicion, 1)
                * coalesce(c.factor_depreciacion, 1)
                * coalesce(c.factor_otros, 1)

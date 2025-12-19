@@ -1345,3 +1345,104 @@ update av30_param_giro.bam b
         on rcc.rol_actual = b.rol
    set b.rol = rcc.rol_cnp
  where b.id_param = 508;
+
+-- 19/12/2025
+
+insert into avaluo30.linea_construccion_avaluo (
+    id_proceso,
+    rol,
+    num_linea,
+    avaluo_alges,
+    avaluo_sii
+)
+select s.id,
+       l.rol,
+       l.num_linea,
+       aml.avaluo avaluo_alges,
+       a.avaluo avaluo_sii
+  from av30_proceso.proceso s
+  join av30_simulacion.linea l 
+        on l.id_proceso = s.id_avaluo 
+       and l.tipo_construccion = 1
+  left join av30_simulacion.linea_avaluo a
+        on a.id_proceso = s.id_avaluo
+       and a.rol = l.rol
+       and a.tipo = l.tipo
+       and a.num_linea = l.num_linea
+  left join av30_simulacion.linea_avaluo_ml aml
+        on aml.id_proceso = s.id_avaluo
+       and aml.rol = l.rol
+       and aml.num_linea = l.num_linea
+ where s.eac = '19'
+   and s.simulacion in (50, 51, 53, 54);
+
+insert into avaluo30.predio_construccion_avaluo (
+    id_proceso,
+    rol,
+    num_lineas_alges,
+    num_lineas_sii,
+    avaluo_alges,
+    avaluo_sii,
+    avaluo_alges_bc,
+    avaluo_sii_bc
+)
+select id_proceso,
+       rol,
+       sum(case when tipo = 'A' then 1 else 0 end),
+       sum(case when tipo = 'S' then 1 else 0 end),
+       coalesce(sum(avaluo_alges), 0),
+       coalesce(sum(avaluo_sii_usado), 0),
+       0,
+       0
+  from avaluo30.linea_construccion_avaluo
+ group by 1, 2;
+
+-- no hay result set, verificamos que avaluo_alges + avaluo_sii = avaluo_construccion
+select s.simulacion,
+       a.rol,
+       pa.num_lineas_alges,
+       pa.num_lineas_sii,
+       pa.avaluo_alges,
+       pa.avaluo_sii,
+       pa.avaluo,
+       a.avaluo_construccion,
+       a.avaluo_bienes_comunes_construccion
+  from av30_proceso.proceso s 
+  join av30_simulacion.predio_avaluo a
+        on a.id_proceso = s.id_avaluo
+  join avaluo30.predio_construccion_avaluo pa
+        on pa.id_proceso = s.id_avaluo
+       and pa.rol = a.rol 
+ where s.eac = '19'
+   and s.simulacion in (53, 54)
+   and coalesce(pa.avaluo, 0) <> coalesce(a.avaluo_construccion, 0);
+
+-- ahora el prorrateo
+update avaluo30.predio_construccion_avaluo pa
+  join (
+select s.id as id_proceso,
+       p.rol,
+       coalesce(round(sum(pc.avaluo_alges * bc.factor_prorrateo), 0)) avaluo_alges_bc,
+       coalesce(round(sum(pc.avaluo_sii * bc.factor_prorrateo), 0)) avaluo_sii_bc
+  from av30_proceso.proceso s 
+  join av30_catastro.predio p 
+        on p.id_catastro = s.id_catastro
+       and p.tiene_bien_comun = 1
+  join av30_catastro.bien_comun bc
+        on bc.id_catastro = s.id_catastro
+       and bc.rol_predio = p.rol
+  join av30_catastro.predio b
+        on b.id_catastro = s.id_catastro
+       and b.rol = bc.rol_bien_comun 
+       and b.tipo = 'BC'
+  join avaluo30.predio_construccion_avaluo pc
+        on pc.id_proceso = s.id_avaluo
+       and pc.rol = b.rol
+ where s.eac = '19'
+   and s.simulacion in (53, 54)
+ group by 1, 2
+  ) t 
+        on t.id_proceso = pa.id_proceso
+       and t.rol = pa.rol  
+   set pa.avaluo_alges_bc = t.avaluo_alges_bc,
+       pa.avaluo_sii_bc = t.avaluo_sii_bc;

@@ -41,3 +41,27 @@ ignore 1 rows
     p2
 )
 set rol = lpad(@rol, 15, '0');
+
+load data infile '/Users/Shared/avaluos_final_v1.csv'
+into table av30_alges.avaluo_predio
+character set latin1
+fields terminated by ','
+lines terminated by '\n'
+ignore 1 rows
+(
+    rol,
+    @avaluo_simple,
+    @avaluo_pp,
+    @avaluo_sii,
+    @valor_muestra_uf,
+    @valor_peso
+)
+set avaluo_simple = nullif(@avaluo_simple, 0),
+    avaluo_pp = nullif(@avaluo_pp, 0),
+    avaluo_sii = nullif(@avaluo_sii, 0),
+    valor_muestra_uf = nullif(@valor_muestra_uf, 0),
+    valor_peso = nullif(@valor_peso, 0);
+
+update av30_alges.avaluo_predio
+   set rol = lpad(rol, 15, '0')
+ where length(rol) = 14;
