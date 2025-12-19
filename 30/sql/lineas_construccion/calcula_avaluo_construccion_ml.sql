@@ -106,7 +106,7 @@ begin
            case when l.ano_construccion between 2000 and 2009 then 1 else 0 end, -- 2000 - 2009
            case when l.ano_construccion >= 2010               then 1 else 0 end, -- 2010 - ...
            */
-           case when l.ano_construccion <= 1980               then 1 else 0 end, --    0 - 1979
+           case when l.ano_construccion between    1 and 1980 then 1 else 0 end, --    1 - 1979
            case when l.ano_construccion between 1981 and 2000 then 1 else 0 end, -- 1980 - 1999
            case when l.ano_construccion between 2001 and 2010 then 1 else 0 end, -- 2000 - 2009
            case when l.ano_construccion > 2010                then 1 else 0 end, -- 2010 - ...
@@ -143,8 +143,8 @@ begin
             on l.id_catastro = s.id_catastro
            and l.rol = p.rol
            and l.tipo_construccion = 1
-           and l.ano_construccion > 0 -- TODO: confirmar
-           and l.numero_piso > 0      -- TODO: confirmar
+           -- and l.ano_construccion > 0 -- TODO: confirmar
+           -- and l.numero_piso > 0      -- TODO: confirmar
       left join av30_param_construccion.clase_construccion_ml cc
             on cc.cod_clase = l.cod_clase
       left join av30_param_construccion.destino_ml d 
@@ -213,7 +213,31 @@ begin
            and l.rol = p.rol
       join av30_param_construccion.coef_construccion_ml ca
             on ca.id_param = s.id_param_coef_construccion_ml
-     where s.id = p_id_proceso; 
+     where s.id = p_id_proceso 
+       and l.calidad between 1 and 5
+       and l.dest_bodega_habitacional
+           + l.dest_comercio
+           + l.dest_equipamiento
+           + l.dest_estacionamiento
+           + l.dest_habitacional
+           + l.dest_oficina
+           + l.dest_otros
+           + l.dest_productivo
+           = 1
+       and l.cons_0_1979
+           + l.cons_1980_1999
+           + l.cons_2000_2009
+           + l.cons_2010_
+           = 1
+       and l.mtrl_acero
+           + l.mtrl_adobe
+           + l.mtrl_albanileria
+           + l.mtrl_hormigon
+           + l.mtrl_madera
+           + l.mtrl_prefabricado
+           = 1
+       -- and l.num_pisos > 0
+           ;
 
     insert into av30_simulacion.linea_construccion_valor_unitario_ml(
            id_proceso,
@@ -424,7 +448,7 @@ begin
            case when coalesce(z.cod_zona_ml, z_dr.cod_zona_ml) = 'C' then 1 else 0 end, -- centro, no RM
            case when coalesce(z.cod_zona_ml, z_dr.cod_zona_ml) = 'S' then 1 else 0 end, -- sur
            case when coalesce(z.cod_zona_ml, z_dr.cod_zona_ml) = 'A' then 1 else 0 end, -- austral
-           case when l.ano_construccion <= 1980               then 1 else 0 end, --    0 - 1979
+           case when l.ano_construccion between    1 and 1980 then 1 else 0 end, --    1 - 1979
            case when l.ano_construccion between 1981 and 2000 then 1 else 0 end, -- 1980 - 1999
            case when l.ano_construccion between 2001 and 2010 then 1 else 0 end, -- 2000 - 2009
            case when l.ano_construccion > 2010                then 1 else 0 end, -- 2010 - ...
@@ -462,8 +486,8 @@ begin
             on l.id_catastro = s.id_catastro
            and l.rol = p.rol
            and l.tipo_construccion = 1
-           and l.ano_construccion > 0 -- TODO: confirmar
-           and l.numero_piso > 0      -- TODO: confirmar
+           -- and l.ano_construccion > 0 -- TODO: confirmar
+           -- and l.numero_piso > 0      -- TODO: confirmar
       left join av30_param_construccion.clase_construccion_ml cc
             on cc.cod_clase = l.cod_clase
       left join av30_param_construccion.destino_ml d 
@@ -522,7 +546,31 @@ begin
             on l.id_proceso = s.id_avaluo 
       join av30_param_construccion.coef_construccion_ml ca
             on ca.id_param = s.id_param_coef_construccion_ml
-     where s.id = p_id_proceso; 
+     where s.id = p_id_proceso 
+       and l.calidad between 1 and 5
+       and l.dest_bodega_habitacional
+           + l.dest_comercio
+           + l.dest_equipamiento
+           + l.dest_estacionamiento
+           + l.dest_habitacional
+           + l.dest_oficina
+           + l.dest_otros
+           + l.dest_productivo
+           = 1
+       and l.cons_0_1979
+           + l.cons_1980_1999
+           + l.cons_2000_2009
+           + l.cons_2010_
+           = 1
+       and l.mtrl_acero
+           + l.mtrl_adobe
+           + l.mtrl_albanileria
+           + l.mtrl_hormigon
+           + l.mtrl_madera
+           + l.mtrl_prefabricado
+           = 1
+       -- and l.num_pisos > 0
+           ;
 
     insert into av30_simulacion.linea_construccion_valor_unitario_ml(
            id_proceso,

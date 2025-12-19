@@ -103,6 +103,20 @@ begin
         call avaluo30.cierra_tarea(p_id_proceso, l_cod_comuna, 'delete_proceso: av30_simulacion.linea_construccion');
         commit;
 
+        call avaluo30.inicia_tarea(p_id_proceso, l_cod_comuna, 'delete_proceso: av30_simulacion.linea_construccion_ml');
+        commit;
+        delete l
+          from av30_proceso.proceso s
+          join av30_catastro.predio p
+                on p.id_catastro = s.id_catastro
+               and p.cod_comuna = l_cod_comuna
+          join av30_simulacion.linea_construccion_ml l
+                on l.id_proceso = p_id_proceso
+               and l.rol = p.rol 
+         where s.id = p_id_proceso;
+        call avaluo30.cierra_tarea(p_id_proceso, l_cod_comuna, 'delete_proceso: av30_simulacion.linea_construccion_ml');
+        commit;
+
         call avaluo30.inicia_tarea(p_id_proceso, l_cod_comuna, 'delete_proceso: av30_simulacion.linea_terreno');
         commit;
         delete l
@@ -432,6 +446,13 @@ begin
     delete l
       from av30_proceso.proceso s
       join av30_simulacion.linea_construccion l
+            on l.id_proceso = s.id_avaluo
+     where s.eac = p_eac
+       and s.simulacion = p_simulacion;
+
+    delete l
+      from av30_proceso.proceso s
+      join av30_simulacion.linea_construccion_ml l
             on l.id_proceso = s.id_avaluo
      where s.eac = p_eac
        and s.simulacion = p_simulacion;
