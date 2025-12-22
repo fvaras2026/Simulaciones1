@@ -231,6 +231,7 @@ begin
       left join av30_param_giro.bam bam
             on bam.id_param = s.id_param_bam
            and bam.rol = pc.rol
+           and pc.cod_destino = 'H' -- BAM solo aplica a predios habitacionales
       left join av30_param_predio.sne sne
             on sne.id_param = s.id_param_sne
            and sne.rol = p.rol 

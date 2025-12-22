@@ -1446,3 +1446,228 @@ select s.id as id_proceso,
        and t.rol = pa.rol  
    set pa.avaluo_alges_bc = t.avaluo_alges_bc,
        pa.avaluo_sii_bc = t.avaluo_sii_bc;
+
+-- 22/12/2025
+
+create table avaluo30.afectos_41_42 as
+select s.simulacion,
+       p.rol,
+       p.cod_destino,
+       cs.sin_alza_gradual,
+       cs.neta_calc,
+       cs.adicional_calc,
+       cs.sobretasa_calc,
+       cs.neta_bam,
+       cs.adicional_bam,
+       cs.sobretasa_bam,
+       cs.neta,
+       cs.adicional,
+       cs.sobretasa,
+       cs.total,
+       cs.concepto
+  from av30_proceso.proceso s
+  join av30_catastro.predio p 
+        on p.id_catastro = s.id_catastro
+       and p.tipo in ('RI', 'RP')
+       -- and p.cod_destino = 'H'
+  join av30_simulacion.predio ps
+        on ps.id_proceso = s.id_avaluo
+       and ps.rol = p.rol
+  join av30_simulacion.cuota_semestral cs
+        on cs.id_proceso = s.id_avaluo
+       and cs.rol = p.rol
+       and cs.cuota = 1
+       and cs.total > 0
+ where s.eac = '19'
+   and s.simulacion between 41 and 42;
+
+alter table avaluo30.afectos_41_42 add primary key (simulacion, rol);
+
+alter table avaluo30.afectos_41_42 add en_ambas_sim decimal(1);
+alter table avaluo30.afectos_41_42 add situacion varchar(500);
+
+update avaluo30.afectos_41_42 p42
+  join avaluo30.afectos_41_42 p41
+        on p41.simulacion = 41
+       and p41.rol = p42.rol 
+   set p42.en_ambas_sim = 1
+ where p42.simulacion = 42;
+
+update avaluo30.afectos_41_42 p41
+  join avaluo30.afectos_41_42 p42
+        on p42.simulacion = 42
+       and p42.rol = p41.rol 
+   set p41.en_ambas_sim = 1
+ where p41.simulacion = 41;
+
+update avaluo30.afectos_41_42
+   set en_ambas_sim = 0
+ where en_ambas_sim is null;
+
+alter table avaluo30.afectos_41_42 add index idx_afas(en_ambas_sim, simulacion);
+alter table avaluo30.afectos_41_42 add index idx_afsi(situacion, simulacion);
+
+update avaluo30.afectos_41_42 af
+  join av30_proceso.proceso s 
+        on s.eac = '19'
+       and s.simulacion = 41
+  join av30_simulacion.predio_avaluo a 
+        on a.id_proceso = s.id_avaluo 
+       and a.rol = af.rol
+       and a.avaluo = 0
+   set situacion = 'avaluo sim anterior = 0'
+ where af.simulacion = 42
+   and af.en_ambas_sim = 0;
+
+update avaluo30.afectos_41_42 af
+  join av30_proceso.proceso s41 
+        on s41.eac = '19'
+       and s41.simulacion = 41
+  join av30_simulacion.predio_avaluo a
+        on a.id_proceso = s41.id_avaluo
+       and a.rol = af.rol
+  join av30_simulacion.predio_avaluo_exento e
+        on e.id_proceso = s41.id_avaluo
+       and e.rol = af.rol
+       and e.tipo_avaluo_exento = 'PLEDE'
+   set af.situacion = 'exento sim anterior por plenos derechos'
+ where af.simulacion = 42
+   and af.en_ambas_sim = 0
+   and af.situacion is null;
+
+select case when cod_destino = 'H' then 'habitacional' else 'no habitacional' end destino,
+       situacion,
+       count(*)
+  from avaluo30.afectos_41_42
+ where simulacion = 42
+   and en_ambas_sim = 0
+ group by 1, 2
+ order by 1, 2;
+
+-- los que pasan de exento (vigente) a afecto
+select 'cod_comuna',
+       'comuna',
+       'rol CNP',
+       'manzana',
+       'predio',
+       'avaluo',
+       'avaluo exento',
+       'tipo avaluo exento',
+       'avaluo afecto',
+       'cuota sin alza gradual',
+       'cuota neta calculada',
+       'cuota adicional calculada',
+       'cuota sobretasa calculada',
+       'cuota neta BAM',
+       'cuota adicional BAM',
+       'cuota sobretasa BAM',
+       'cuota neta',
+       'cuota adicional',
+       'cuota sobretasa',
+       'cuota total',
+       'concepto'
+ union all 
+select *
+  from (
+select p.cod_comuna,
+       cm.nombre comuna,
+       cs.rol,
+       p.manzana,
+       p.num_predio,
+       a.avaluo,
+       coalesce(e.avaluo_exento, 0) avaluo_exento,
+       coalesce(e.tipo_avaluo_exento, ''),
+       a.avaluo - coalesce(e.avaluo_exento, 0) avaluo_afecto,
+       cs.sin_alza_gradual,
+       cs.neta_calc,
+       cs.adicional_calc,
+       cs.sobretasa_calc,
+       coalesce(cs.neta_bam, ''),
+       coalesce(cs.adicional_bam, ''),
+       coalesce(cs.sobretasa_bam, ''),
+       cs.neta,
+       cs.adicional,
+       cs.sobretasa,
+       cs.total,
+       cs.concepto
+  from av30_proceso.proceso s
+  join av30_catastro.catastro_cuota cc
+        on cc.id_catastro = s.id_catastro
+  join av30_catastro.predio p
+        on p.id_catastro = s.id_catastro
+  join av30_general.comuna cm 
+        on cm.codigo = p.cod_comuna
+  join av30_catastro.cuota c
+        on c.id_catastro_cuota = cc.id
+       and c.rol = p.rol
+       and c.total = 0
+  join av30_simulacion.cuota_semestral cs 
+        on cs.id_proceso = s.id
+       and cs.rol = p.rol
+       and cs.cuota = 1
+       and cs.total > 0
+  join av30_simulacion.predio_avaluo a
+        on a.id_proceso = s.id_avaluo
+       and a.rol = p.rol
+  left join av30_simulacion.predio_avaluo_exento e
+        on e.id_proceso = s.id_avaluo
+       and e.rol = p.rol
+ where s.eac = '19'
+   and s.simulacion = 43
+ order by p.cod_comuna, p.rol) t
+  into outfile 'E:/Reavaluo_SNE_2023/REAV_2026/varios/exentos_a_afectos_sim43.csv' 
+fields terminated by ';' 
+lines terminated by '\n';
+
+-- TODO: llevar lo que sigue a reportes en app python (cmd line)
+-- resultado general simulaciones
+select s.simulacion,
+       s.descripcion,
+       count(*),
+       sum(round(p.avaluo_terreno * ipc.factor_actualizacion)),
+       sum(round(p.avaluo_construccion * ipc.factor_actualizacion)),
+       sum(round(p.avaluo_global * ipc.factor_actualizacion)),
+       sum(round(p.avaluo * ipc.factor_actualizacion)),
+       sum(a.avaluo_terreno),
+       sum(a.avaluo_construccion),
+       sum(a.avaluo_global),
+       sum(a.avaluo_bienes_comunes_terreno),
+       sum(a.avaluo_bienes_comunes_construccion),
+       sum(a.avaluo)
+  from av30_proceso.proceso s
+  join av30_catastro.predio p 
+        on p.id_catastro = s.id_catastro 
+       and p.tipo in ('RI', 'RP')
+       and p.cod_destino = 'H'
+  join av30_simulacion.predio_avaluo a
+        on a.id_proceso = s.id_avaluo 
+       and a.rol = p.rol
+  join av30_general.cambio_moneda ipc 
+        on ipc.moneda1 = 20221
+       and ipc.moneda2 = 20252 
+ where s.eac = '19' 
+   and s.simulacion between 40 and 44
+ group by 1, 2;
+
+-- # predios, # predios afectos
+-- TODO: revisar inconsistencia con SAS, tal vez SAS omita futuros
+select s.simulacion,
+       count(*) total,
+       sum(case when p.cod_destino = 'H' then 1 else 0 end) habitacional
+  from av30_proceso.proceso s
+  join av30_catastro.predio p 
+        on p.id_catastro = s.id_catastro
+       and p.tipo in ('RI', 'RP')
+       -- and p.cod_destino = 'H'
+  join av30_simulacion.predio ps
+        on ps.id_proceso = s.id_avaluo
+       and ps.rol = p.rol
+  join av30_simulacion.cuota_semestral cs
+        on cs.id_proceso = s.id_avaluo
+       and cs.rol = p.rol
+       and cs.cuota = 1
+       and cs.total > 0
+ where s.eac = '19'
+   and s.simulacion between 40 and 44
+ group by 1
+ order by 1;
