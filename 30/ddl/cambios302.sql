@@ -1635,10 +1635,13 @@ select s.simulacion,
        sum(a.avaluo_bienes_comunes_construccion),
        sum(a.avaluo)
   from av30_proceso.proceso s
+  join av30_proceso.eac eac 
+        on eac.eac = s.eac
   join av30_catastro.predio p 
         on p.id_catastro = s.id_catastro 
        and p.tipo in ('RI', 'RP')
        and p.cod_destino = 'H'
+       and p.ano_vigencia_desde < eac.ano  
   join av30_simulacion.predio_avaluo a
         on a.id_proceso = s.id_avaluo 
        and a.rol = p.rol
@@ -1655,9 +1658,12 @@ select s.simulacion,
        count(*) total,
        sum(case when p.cod_destino = 'H' then 1 else 0 end) habitacional
   from av30_proceso.proceso s
+  join av30_proceso.eac eac 
+        on eac.eac = s.eac
   join av30_catastro.predio p 
         on p.id_catastro = s.id_catastro
        and p.tipo in ('RI', 'RP')
+       and p.ano_vigencia_desde < eac.ano  
        -- and p.cod_destino = 'H'
   join av30_simulacion.predio ps
         on ps.id_proceso = s.id_avaluo

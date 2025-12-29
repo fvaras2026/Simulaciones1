@@ -113,13 +113,10 @@ begin
            and t.detalle = coalesce(e.detalle, '')
      where s.id = p_id_proceso;
     
-    select coalesce(max(t.avaluo_desde), 0)
+    select coalesce(e.monto_cambio_tasa, 0)
       into l_cambio_tasa_habitacional
-      from av30_proceso.proceso s
-      join av30_param_giro.tasas t
-            on t.id_param = s.id_param_tasa
-	       and t.cod_destino = 'H'
-     where s.id = p_id_proceso;
+      from av30_simulacion.exenciones_y_tasas e 
+     where e.id_proceso = p_id_proceso;
 
     insert into av30_simulacion.cuota_semestral(
            id_proceso,

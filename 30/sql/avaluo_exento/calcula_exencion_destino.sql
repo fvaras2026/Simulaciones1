@@ -44,43 +44,6 @@ procedure calcula_exencion_destino(
 ) modifies sql data
 proc_label:
 begin
-    /*
-    insert into av30_simulacion.predio_exencion_destino(
-           id_proceso,
-           rol,
-           avaluo,
-           cod_comuna,
-           cod_destino,
-           tasa,
-           avaluo_exento)
-
-    select s.id,
-           p.rol,
-           a.avaluo,
-           t.cod_comuna,
-           t.cod_destino,
-           0 as tasa,
-           case when t.avaluo1 is null then a.avaluo else least(a.avaluo, t.avaluo1) end
-      from av30_proceso.proceso s
-      join av30_catastro.predio p
-            on p.id_catastro = s.id_catastro
-           and p.cod_comuna = p_cod_comuna
-      join av30_simulacion.predio_avaluo a
-            on a.id_proceso = s.id
-           and a.rol = p.rol
-      join av30_param_giro.tasas t
-            on t.id_proceso = s.id
-           and (t.cod_destino = p.cod_destino
-                -- alternativas adicionales en destino habitacional
-                or (t.cod_destino = 'H' and p.otro like '%H%' and a.avaluo <= t.avaluo1) 
-               )
-           and t.cod_comuna = p.cod_comuna
-           and t.avaluo1 > 0 -- se esta calculando exencion
-           -- condicion adicional para destino habitacional: tipo no es bien comun ni parte
-           and (t.cod_destino <> 'H' or p.tipo not in ('BC', 'PA'))
-     where s.id = p_id_proceso;
-    */
-
     if tarea_cerrada(p_id_proceso, p_cod_comuna, 'calcula_exencion_destino, predios habitacionales') then
         leave proc_label;
     end if;

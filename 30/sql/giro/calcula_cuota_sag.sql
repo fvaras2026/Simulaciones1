@@ -117,8 +117,6 @@ begin
                       )
                      ) -- fin de diferencia: a.avaluo - greatest(t.avaluo_desde, e.avaluo_exento)
                  ) -- fin de sum
-                 -- el calculo de IPC pasa a ejecutarse luego del calculo de la cuota
-                 -- * coalesce(ipc.factor_actualizacion, 1)
                  * 0.25 -- cuota trimestral
            ) -- fin de round
       from av30_proceso.proceso s
@@ -129,14 +127,8 @@ begin
       join av30_catastro.predio p
             on p.id_catastro = s.id_catastro
            and p.cod_comuna = p_cod_comuna 
-           -- predio con destino habitacional
-           and p.cod_destino = 'H'
-           -- 18/07/2025: el uso de p.otro solo aplica a la exencion, no a las tasas!
-           -- and (p.cod_destino = 'H' or (p.otro like '%H%')) -- and a.avaluo <= t.avaluo_hasta)) TODO: confirmar
-                                                            -- que la condicion avaluo < t.avaluo_hasta no va,
-                                                            -- solo corresponde para el calculo de exencion
-           -- condicion adicional para destino habitacional: tipo no es bien comun ni parte
-           and p.tipo not in ('BC', 'PA')
+           and p.cod_destino = 'H'        -- destino habitacional (p.otro aplica solo a exencion, no a tasas)
+           and p.tipo not in ('BC', 'PA') -- omitimos bienes comunes y partes
       join av30_simulacion.predio_avaluo a
             on a.id_proceso = s.id_avaluo
            and a.rol = p.rol

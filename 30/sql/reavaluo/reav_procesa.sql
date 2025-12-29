@@ -165,40 +165,8 @@ begin
     end loop;
     close l_cur_comuna;
 
-    /*
-    -- calculo de montos exento y de cambio de tasa
-    -- TODO: revisar esto, en funcion de refactoring!
-    start transaction;
-    if l_calcula_montos_exencion = 1 then
-        call avaluo30.calcula_montos_exencion(p_id_proceso);
-    else
-        update av30_proceso.proceso s
-          join av30_proceso.eac eac
-                on eac.eac = s.eac
-          join av30_proceso.param_proceso pp
-                on pp.id = s.id_param_proceso
-          left join av30_general.cambio_moneda inf
-                on inf.moneda1 = pp.moneda_monto_exencion
-               and inf.moneda2 = eac.moneda
-          left join av30_general.cambio_moneda def
-                on def.moneda1 = eac.moneda
-               and def.moneda2 = pp.moneda_monto_exencion
-           set s.monto_exencion_ext = pp.monto_exencion * coalesce(inf.factor_actualizacion, 1) / coalesce(def.factor_actualizacion, 1)
-         where s.id = p_id_proceso;
-    end if;
-    commit;
-    */
-
     call avaluo30.registra_tasas_proceso(p_id_proceso);
     commit;
-
-    -- se registran las tasas por comuna y destino
-    -- (debe hacerse despues del calculo de montos de exencion,
-    -- que modifica los puntos de cambio de tasa)
-    -- call registra_tasas(p_id_proceso);
-    -- TODO: registrar tasas en tabla av30_param_giro.tasas
-    --       a partir de parametros (usando monto exencion calculado,
-    --       si corresponde)
 
     -- calculo de avaluo exento y contribuciones por comuna
     set l_done := false;

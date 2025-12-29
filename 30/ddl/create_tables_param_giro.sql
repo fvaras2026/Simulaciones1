@@ -6,7 +6,6 @@ drop table if exists av30_param_giro.param_bam_predio cascade;
 drop table if exists av30_param_giro.param_bam cascade;
 drop table if exists av30_param_giro.sin_sobretasa cascade;
 drop table if exists av30_param_giro.tramo_tasa;
-drop table if exists av30_param_giro.tasas cascade;
 */
 
 -- create tables
@@ -56,35 +55,6 @@ create table av30_param_giro.sin_sobretasa (
     foreign key fk_ssts_prmc(id_param) references av30_proceso.param_compuesto(id),
     primary key (id_param, rol)
 );
-
-create table av30_param_giro.tasas (
-    id_param mediumint not null,
-    cod_destino varchar(5) not null,
-    avaluo_desde decimal(20,0) not null, -- moneda EAC (que puede diferir de moneda simulacion)
-    avaluo_hasta decimal(20,0),          -- moneda EAC (que puede diferir de moneda simulacion)
-    tasa decimal(5,3) not null,
-    foreign key fk_tasa_prmc(id_param) references av30_proceso.param_compuesto(id),
-    primary key (id_param, cod_destino, avaluo_desde)
-);
-
--- tabla desnormalizada, asume 3 rangos (y 2 tasas, min y max):
---   0       <= avaluo < avaluo1: tasa = 0
---   avaluo1 <= avaluo < avaluo2: tasa = tasa1 (min)
---   avaluo2 <= avaluo:           tasa = tasa2 (max)
--- se crean todas las combinaciones, para agilizar las busquedas
--- (se simplifican los joins, no hay nulls)
-create table av30_param_giro.tasas
-(
-    id_proceso mediumint not null,
-    cod_comuna varchar(5) not null,
-    cod_destino varchar(5) not null,
-    avaluo1 decimal(20,0) not null,
-    tasa1 decimal(5,3) not null,
-    avaluo2 decimal(20,0),
-    tasa2 decimal(5,3),
-    primary key (id_proceso, cod_comuna, cod_destino)
-);
-*/
 
 /*
 alter table beneficio_adulto_mayor 
