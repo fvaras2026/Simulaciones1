@@ -1447,6 +1447,36 @@ select s.id as id_proceso,
    set pa.avaluo_alges_bc = t.avaluo_alges_bc,
        pa.avaluo_sii_bc = t.avaluo_sii_bc;
 
+select pm.piso_maximo,
+       count(*),
+       avg((coalesce(aa.avaluo_construccion) + coalesce(aa.avaluo_bienes_comunes_construccion, 0)) /
+           (coalesce(ab.avaluo_construccion) + coalesce(ab.avaluo_bienes_comunes_construccion, 0))) razon_avg,
+       sum(coalesce(aa.avaluo_construccion) + coalesce(aa.avaluo_bienes_comunes_construccion, 0)) /
+       sum(coalesce(ab.avaluo_construccion) + coalesce(ab.avaluo_bienes_comunes_construccion, 0)) razon_avg_pond
+  from av30_proceso.proceso sa
+  join av30_proceso.proceso sb
+        on sb.eac = '19'
+       and sb.simulacion = 56
+  join av30_catastro.predio p
+        on p.id_catastro = sa.id_catastro
+	   and p.tipo in ('RI', 'RP')
+  join av30_catastro_ext.piso_maximo pm
+        on pm.id_catastro = sa.id_catastro
+	   and pm.rol = p.rol
+  join av30_simulacion.predio_avaluo aa
+        on aa.id_proceso = sa.id_avaluo
+	   and aa.rol = p.rol
+  join av30_simulacion.predio_avaluo ab
+        on ab.id_proceso = sb.id_avaluo
+	   and ab.rol = p.rol
+ where sa.eac = '19'
+   and sa.simulacion = 55
+ group by 1
+ order by 1
+  into outfile '/Users/Shared/factor_construccion_altura_alges.csv' 
+fields terminated by ';' 
+ lines terminated by '\n';
+
 -- 22/12/2025
 
 create table avaluo30.afectos_41_42 as
