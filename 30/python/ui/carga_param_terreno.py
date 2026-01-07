@@ -50,7 +50,6 @@ def carga_datos_terreno_lineas():
                         'factor_guia_terreno': 'coeficiente guía terreno',
                         },
                 format = {'num_linea': lambda n : '{:,}'.format(int(n)) if n else '',
-                          'cod_excepcion': lambda n : '{:,}'.format(n) if n else '',
                           'factor_excepcion': lambda n : '{:,}'.format(float(n)) if n else '',
                           'factor_guia_terreno': lambda n : '{:,}'.format(float(n)) if n else '',
                         }
