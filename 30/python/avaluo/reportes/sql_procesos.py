@@ -24,6 +24,7 @@ select s.id,
        -- s.id_param_factor_superficie,
        s.id_param_valor_construccion,
        s.id_param_valor_terreno,
+       s.id_param_ubicacion,
        s.id_param_bam
        -- s.tasa_baja,
        -- s.tasa
@@ -62,6 +63,7 @@ select s.id,
        -- s.id_param_factor_superficie,
        s.id_param_valor_construccion,
        s.id_param_valor_terreno,
+       s.id_param_ubicacion,
        s.id_param_bam
        -- s.tasa_baja,
        -- s.tasa
@@ -100,6 +102,7 @@ select s.id,
        -- s.id_param_factor_superficie,
        s.id_param_valor_construccion,
        s.id_param_valor_terreno,
+       s.id_param_ubicacion,
        s.id_param_bam
        -- s.tasa_baja,
        -- s.tasa
@@ -135,6 +138,7 @@ HEADERS_PROCESOS = [
     # 'pCSU',
     'pVCO',
     'pVTE',
+    'pUBI',
     'pBAM',
     # 'TH1',
     # 'TH2',

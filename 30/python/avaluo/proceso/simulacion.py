@@ -198,10 +198,16 @@ if __name__ == '__main__':
                         metavar='ID_PARAM_VALOR_TERRENO',
                         help='establece el id_param de valores de terreno')
 
+    parser.add_argument('--id_param_ubi',
+                        dest='id_param_ubicacion',
+                        type=int,
+                        metavar='ID_PARAM_UBICACION',
+                        help='establece el id_param de los cambios de ubicación')
+
     parser.add_argument('--id_param_proceso',
                         dest='id_param_proceso',
                         type=int,
-                        metavar='ID',
+                        metavar='ID_PARAM_PROCESO',
                         help='establece el id de la tabla param_proceso')
 
     parser.add_argument('--MLC',
