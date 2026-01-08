@@ -25,7 +25,8 @@ select s.id,
        s.id_param_valor_construccion,
        s.id_param_valor_terreno,
        s.id_param_ubicacion,
-       s.id_param_bam
+       s.id_param_bam,
+       s.id_param_dfl2
        -- s.tasa_baja,
        -- s.tasa
   from av30_proceso.proceso s
@@ -64,7 +65,8 @@ select s.id,
        s.id_param_valor_construccion,
        s.id_param_valor_terreno,
        s.id_param_ubicacion,
-       s.id_param_bam
+       s.id_param_bam,
+       s.id_param_dfl2
        -- s.tasa_baja,
        -- s.tasa
   from av30_proceso.proceso s
@@ -103,7 +105,8 @@ select s.id,
        s.id_param_valor_construccion,
        s.id_param_valor_terreno,
        s.id_param_ubicacion,
-       s.id_param_bam
+       s.id_param_bam,
+       s.id_param_dfl2
        -- s.tasa_baja,
        -- s.tasa
   from av30_proceso.proceso s
@@ -140,6 +143,7 @@ HEADERS_PROCESOS = [
     'pVTE',
     'pUBI',
     'pBAM',
+    'pDFL2',
     # 'TH1',
     # 'TH2',
 ]

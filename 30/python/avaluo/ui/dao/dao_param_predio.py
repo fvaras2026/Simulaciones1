@@ -55,3 +55,25 @@ set id_param = {id_param},
     rol = concat(lpad(@comuna, 5, '0'), lpad(@manzana, 5, '0'), lpad(@predio, 5, '0')),
     cod_ubicacion = substr(@cod_ubicacion, 1, 1)
 '''
+
+'''
+-- borrador para carga de DFL/2:
+
+load data infile 'E:/Reavaluo_SNE_2023/REAV_2026/param/51/SIMUS_3ER_DFL2_2026.txt' 
+into table av30_param_predio.dfl2
+character set utf8
+fields terminated by '|'
+lines terminated by '\n' 
+(
+    @linea
+)
+set id_param      = 545,
+    rol           = substr(@linea, 1, 15),
+    fraccion_dfl2 = convert(substr(@linea, 21, 4), decimal(4)) / 10000.0;
+
+update av30_param_predio.dfl2 d
+  join av30_general.rol_cambio_comuna rcc 
+        on rcc.rol_actual = d.rol
+   set d.rol = rcc.rol_cnp
+ where d.id_param = 545;
+'''

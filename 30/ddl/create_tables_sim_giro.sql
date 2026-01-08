@@ -41,63 +41,11 @@ create table av30_simulacion.cuota_base (
     rol varchar(15) not null,        -- rol cnp
     es_futuro decimal(1,0) not null,
 
-    /*
-    avaluo_anterior_moneda_eac decimal(20,0),
-    avaluo_exento_anterior_moneda_eac decimal(20,0),
-    avaluo_moneda_eac decimal(20,0) not null,
-    avaluo_exento_moneda_eac decimal(20,0) not null,
-    */
-
     avaluo_anterior decimal(20,0),
     avaluo_exento_anterior decimal(20,0),
     cuota_comparacion decimal(20,0),
     cuota_base_calc decimal(20,0) not null,    
     cuota_base decimal(20,0) as (case when es_futuro = 0 then cuota_base_calc else 0 end),
-
-    /*
-    avaluo decimal(20,0) not null,
-    avaluo_exento decimal(20,0) not null,
-
-    piso_avaluo_tasa1 decimal(20,0) not null,
-    tasa1 decimal(5,3) not null,
-    piso_avaluo_tasa2 decimal(20,0),
-    tasa2 decimal(5,3),
-
-    -- parte1 decimal(20,0) not null,
-    -- parte2 decimal(20,0),
-
-    -- si piso_avaluo_tasa2 is null -> parte1 = max(0, avaluo_total - max(avaluo_exento, piso_avaluo_tasa1))
-    parte1 decimal(20,0) as (
-        greatest(0,
-                 least(avaluo, coalesce(piso_avaluo_tasa2, avaluo))
-                 - greatest(coalesce(avaluo_exento, 0), coalesce(piso_avaluo_tasa1, 0))
-        )
-    ),
-    parte2 decimal(20,0) as (
-        -- si piso_avaluo_tasa2 is null -> parte2 = max(0, avaluo_total - avaluo_total) = 0
-        greatest(0,
-                 avaluo
-                 - greatest(coalesce(avaluo_exento, 0), coalesce(piso_avaluo_tasa2, avaluo))
-        )
-    ),
-
-    cuota_sag_calc decimal(20,0) as (
-        round(
-          (coalesce(tasa1 * parte1, 0) + coalesce(tasa2 * parte2, 0))
-          * 0.01 -- las tasas son porcentuales
-          * 0.5  -- para pasar de anual a semestral
-        )
-    ),
-
-    -- cuota_semestral llevada a par
-    cuota_sag_semestral decimal(20,0) as (
-        round(cuota_sag_calc / 2.0) * 2
-    ),
-
-    cuota_sag_anual decimal(20,0) as (
-        2 * cuota_sag_semestral
-    ),
-    */
 
     primary key (id_proceso, rol)
 );

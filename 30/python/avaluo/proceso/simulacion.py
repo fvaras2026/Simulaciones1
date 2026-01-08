@@ -168,6 +168,12 @@ if __name__ == '__main__':
                         metavar='ID_PARAM_CML',
                         help='establece el id_param de coeficientes de construcción ML')
 
+    parser.add_argument('--id_param_dfl',
+                        dest='id_param_dfl2',
+                        type=int,
+                        metavar='ID_PARAM_DFL2',
+                        help='establece el id_param de dfl/2')
+
     parser.add_argument('--id_param_dtl',
                         dest='id_param_datos_terreno_linea',
                         type=int,
