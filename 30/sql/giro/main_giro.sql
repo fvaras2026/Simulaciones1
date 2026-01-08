@@ -67,23 +67,29 @@ begin
            tasa_baja,
            tasa,
            id_param_proceso,
+           id_param_bam,
+           id_param_sne,
+           id_param_sin_sobretasa,
            es_final
     )
     select 
-           eac,
+           s.eac,
            l_simulacion,
-           id_catastro,
-           id, -- p_id_proceso_base
-           tipo,
-           descripcion,
+           s.id_catastro,
+           s.id, -- p_id_proceso_base
+           s.tipo,
+           s.descripcion,
            sysdate(), -- revisar esto!
-           cuota_base_minima,
+           s.cuota_base_minima,
            p_tasa1,
            p_tasa2,
-           p_id_param_proceso,
+           coalesce(p_id_param_proceso, s.id_param_proceso),
+           s.id_param_bam,
+           s.id_param_sne,
+           s.id_param_sin_sobretasa,
            0
-      from av30_proceso.proceso
-     where id = p_id_proceso;
+      from av30_proceso.proceso s
+     where s.id = p_id_proceso;
 
     set p_id_proceso_giro = last_insert_id();
     
