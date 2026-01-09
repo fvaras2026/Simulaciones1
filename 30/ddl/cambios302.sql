@@ -1682,6 +1682,41 @@ select s.simulacion,
    and s.simulacion between 40 and 44
  group by 1, 2;
 
+select s.simulacion,
+       -- s.descripcion,
+       s.id,
+       s.id_avaluo,
+       coalesce(s.tasa_baja, pp.tasa_habitacional_tramo1) tasa1,
+       s.tasa tasa2,
+       count(*),
+       sum(cs.cuota_sin_alza_gradual) cuota_comparacion,
+       sum(cs2.neta) cuota_simulacion_neta,
+       (sum(cs2.neta) / sum(cs.cuota_sin_alza_gradual) - 1) * 100 as variacion_giro
+  from av30_proceso.proceso s
+  join av30_proceso.param_proceso pp
+        on pp.id = s.id_param_proceso
+  join av30_catastro.predio p
+        on p.id_catastro = s.id_catastro
+       and p.tipo in ('RI', 'RP')
+       and p.ano_vigencia_desde < 2026
+  join av30_simulacion.predio ps
+        on ps.id_proceso = s.id_avaluo
+       and ps.rol = p.rol
+  join av30_catastro.catastro_cuota_sag ccs 
+        on ccs.id_catastro = s.id_catastro
+       and ccs.activo = 1
+  left join av30_catastro.cuota_sag cs 
+        on cs.id_catastro_cuota_sag = ccs.id
+       and cs.rol = p.rol
+  left join av30_simulacion.cuota_semestral cs2
+        on cs2.id_proceso = s.id
+       and cs2.rol = p.rol
+       and cs2.cuota = 1
+ where s.eac = '19'
+   and s.simulacion between 47 and 50
+ group by 1, 2, 3, 4, 5
+ order by 1;
+
 -- # predios, # predios afectos
 -- TODO: revisar inconsistencia con SAS, tal vez SAS omita futuros
 select s.simulacion,

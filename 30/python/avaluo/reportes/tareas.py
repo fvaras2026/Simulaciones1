@@ -6,22 +6,30 @@ from bd import bd_connection
 from .print_sql import exec_print_sql
 
 _SQL_SELECT_TAREAS = '''
-select id,
-       id_proceso,
-       cod_comuna,
-       tarea,
-       inicio,
-       fin,
-       duracion
-  from avaluo30.tarea
- order by id desc
+select t.id,
+       t.id_proceso,
+       dr.nombre,
+       t.cod_comuna,
+       c.nombre,
+       t.tarea,
+       t.inicio,
+       t.fin,
+       t.duracion
+  from avaluo30.tarea t
+  join av30_general.comuna c
+        on c.codigo = t.cod_comuna
+  join av30_general.direccion_regional dr 
+        on dr.codigo = c.cod_direccion_regional
+ order by t.id desc
  limit {num_tareas}
 ''' 
 
 _HEADERS_TAREAS = [
     'id',
     'id_proceso',
+    'direccion_regional',
     'cod_comuna',
+    'comuna',
     'tarea',
     'inicio',
     'fin',
