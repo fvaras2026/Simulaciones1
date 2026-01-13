@@ -196,12 +196,12 @@ select p.cod_comuna,
        'S',
        case when dfl.codigo is null then 'N' else 'S' end es_dfl2,
        case when (p.ano_vigencia_desde > eac.ano and pp.es_simulacion0 = 0) or p.ano_vigencia_desde >= eac.ano then 'S' else 'N' end as vigencia_futura,
-       coalesce(pt.cod_ah, ' ') area_homogenea,
+       coalesce(lts.cod_ah, ' ') area_homogenea,
        case when p.tiene_bien_comun = 1 then 'S' else 'N' end tiene_bien_comun,
        case when p.tipo = 'RP' then 'S' else 'N' end es_padre,       
        coalesce(car.tipo_carta, '') tipo_carta,
        p.eac_base eac_origen,
-       coalesce(pe.cod_ah, '') area_homogenea_vig,
+       coalesce(lt.cod_ah, '') area_homogenea_vig,
        coalesce(cs1.total, 0) as contrib_con_bam,
        coalesce(lpad(pe1.cod_exencion, 3, '0'), ' ') exencion1,
        coalesce(pe1.ano_exencion, ' ') fin_exencion1,
@@ -237,12 +237,19 @@ select p.cod_comuna,
         on cs1.id_proceso = s.id
        and cs1.rol = p.rol
        and cs1.cuota = 1
-  left join av30_catastro_ext.predio_terreno pe -- predio catastro
-        on pe.id_catastro = s.id_catastro
-       and pe.rol = p.rol
-  left join av30_simulacion_ext.predio_terreno pt
-        on pt.id_proceso = s.id_avaluo
+  left join av30_catastro_ext.predio_terreno pt
+        on pt.id_catastro = s.id_catastro
        and pt.rol = p.rol
+  left join av30_catastro.linea lt
+        on lt.id_catastro = s.id_catastro 
+       and lt.rol = pt.rol_superficie_maxima 
+       and lt.tipo_terreno = 1
+       and lt.num_linea = pt.num_linea_superficie_maxima 
+  left join av30_simulacion.linea lts
+        on lts.id_proceso = s.id_avaluo 
+       and lts.rol = pt.rol_superficie_maxima 
+       and lts.tipo_terreno = 1
+       and lts.num_linea = pt.num_linea_superficie_maxima 
   left join av30_simulacion.carta car
         on car.id_proceso = s.id
        and car.rol = p.rol
@@ -484,7 +491,7 @@ select p.cod_comuna_cnp,
        coalesce(p.anulacion_sobretasa, ' ') anulacion_sobretasa,
        coalesce(p.avaluo_global, 0) avaluo_global,
        coalesce(p.avaluo_global, 0) avaluo_global_vig, -- ?
-       coalesce(pe.cod_ah, ' ') ah,
+       coalesce(lt.cod_ah, ' ') ah,
        coalesce(p.tipo_abandono, ' ') tipo_abandono,
        coalesce(p.inicio_sobretasa, 0) inicio_sobretasa,
        coalesce(p.fin_periodo, 0) fin_sobretasa,
@@ -501,6 +508,14 @@ select p.cod_comuna_cnp,
   left join av30_catastro_ext.predio pe
         on pe.id_catastro = s.id_catastro
        and pe.rol = p.rol
+  left join av30_catastro_ext.predio_terreno pt
+        on pt.id_catastro = s.id_catastro
+       and pt.rol = p.rol
+  left join av30_catastro.linea lt
+        on lt.id_catastro = s.id_catastro 
+       and lt.rol = pt.rol_superficie_maxima 
+       and lt.tipo_terreno = 1
+       and lt.num_linea = pt.num_linea_superficie_maxima 
   left join av30_catastro.predio_exencion pe1
         on pe1.id_catastro = s.id_catastro
        and pe1.rol = p.rol
@@ -727,7 +742,7 @@ select p.cod_comuna_cnp,
        coalesce(p.anulacion_sobretasa, ' ') anulacion_sobretasa,
        coalesce(a.avaluo_global, 0) avaluo_global,
        coalesce(p.avaluo_global, 0) avaluo_global_vig,
-       coalesce(pe.cod_ah, ' ') ah,
+       coalesce(lts.cod_ah, ' ') ah,
        coalesce(p.tipo_abandono, ' ') tipo_abandono,
        coalesce(p.inicio_sobretasa, 0) inicio_sobretasa,
        coalesce(p.fin_periodo, 0) fin_sobretasa,
@@ -747,6 +762,14 @@ select p.cod_comuna_cnp,
   left join av30_catastro_ext.predio pe
         on pe.id_catastro = s.id_catastro
        and pe.rol = p.rol
+  left join av30_catastro_ext.predio_terreno pt
+        on pt.id_catastro = s.id_catastro
+       and pt.rol = p.rol
+  left join av30_simulacion.linea lts
+        on lts.id_proceso = s.id_avaluo 
+       and lts.rol = pt.rol_superficie_maxima 
+       and lts.tipo_terreno = 1
+       and lts.num_linea = pt.num_linea_superficie_maxima 
   left join av30_catastro.predio_exencion pe1
         on pe1.id_catastro = s.id_catastro
        and pe1.rol = p.rol
