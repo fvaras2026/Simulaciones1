@@ -36,17 +36,14 @@ create table av30_simulacion.tasas_eac (
 
 create table av30_simulacion.cuota_base (
     -- valores ajustados a la moneda de giro
-
     id_proceso mediumint not null,
     rol varchar(15) not null,        -- rol cnp
     es_futuro decimal(1,0) not null,
-
     avaluo_anterior decimal(20,0),
     avaluo_exento_anterior decimal(20,0),
     cuota_comparacion decimal(20,0),
     cuota_base_calc decimal(20,0) not null,    
     cuota_base decimal(20,0) as (case when es_futuro = 0 then cuota_base_calc else 0 end),
-
     primary key (id_proceso, rol)
 );
 

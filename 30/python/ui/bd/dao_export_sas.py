@@ -31,10 +31,14 @@ select s.id as id_simulacion,
        s.simulacion,
        eac.eac_negocio,
        s.descripcion as nombre_simulacion,
-       et.exencion_habitacional avaluo1,
-       et.tasa_habitacional_tramo1,
-       et.monto_cambio_tasa avaluo2,
-       et.tasa_habitacional_tramo2,
+       -- et.exencion_habitacional avaluo1,
+       -- et.tasa_habitacional_tramo1,
+       -- et.monto_cambio_tasa avaluo2,
+       -- et.tasa_habitacional_tramo2,
+       t1.avaluo_desde avaluo1,
+       t1.tasa tasa_habitacional_tramo1,
+       t2.avaluo_desde avaluo2,
+       t2.tasa tasa_habitacional_tramo2,
        -- coalesce(tnh.tasa, '') tasa_no_habitacional,
        pp.factor_terreno as ajuste_terreno,
        pp.factor_construccion as ajuste_construccion,
@@ -52,15 +56,25 @@ select s.id as id_simulacion,
        0 as cuota_1,
        0 as cuota_2,
        pp.es_simulacion0,
-       et.exencion_habitacional monto_exencion_habitacional,
-       et.monto_cambio_tasa
+       -- et.exencion_habitacional monto_exencion_habitacional,
+       -- et.monto_cambio_tasa
+       t1.avaluo_desde monto_exencion_habitacional,
+       t2.avaluo_desde monto_cambio_tasa
   from av30_proceso.proceso s
   join av30_proceso.eac eac
         on eac.eac = s.eac
   join av30_proceso.param_proceso pp
         on pp.id = s.id_param_proceso
-  join av30_simulacion.exenciones_y_tasas et
-        on et.id_proceso = s.id_avaluo
+  join av30_simulacion.tasas t1
+        on t1.id_proceso = s.id 
+       and t1.cod_destino = 'H' 
+       and t1.avaluo_hasta is not null
+  join av30_simulacion.tasas t2
+        on t2.id_proceso = s.id 
+       and t2.cod_destino = 'H' 
+       and t2.avaluo_hasta is null
+  -- join av30_simulacion.exenciones_y_tasas et
+  --       on et.id_proceso = s.id_avaluo
   left join av30_general.cambio_moneda ipc_eac_sim
         on ipc_eac_sim.moneda1 = eac.moneda
        and ipc_eac_sim.moneda2 = pp.moneda_simulacion

@@ -16,9 +16,9 @@ select t.id,
        t.fin,
        t.duracion
   from avaluo30.tarea t
-  join av30_general.comuna c
+  left join av30_general.comuna c
         on c.codigo = t.cod_comuna
-  join av30_general.direccion_regional dr 
+  left join av30_general.direccion_regional dr 
         on dr.codigo = c.cod_direccion_regional
  order by t.id desc
  limit {num_tareas}

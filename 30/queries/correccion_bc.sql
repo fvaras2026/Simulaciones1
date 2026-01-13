@@ -75,3 +75,30 @@ select *
  where id_catastro = 14
    and rol_predio = '012010028300110'
    and rol_bien_comun = '012010028390025';
+
+-- 12/01/2026
+
+create table av30_stage.bc_correcciones (
+    eac varchar(10) not null,
+    comuna varchar(5) not null,
+    rol varchar(15) not null,
+    rol_bc varchar(15) not null,
+    factor_prorrateo decimal(8,6) not null,
+    primary key (eac, rol, rol_bc)
+);
+
+alter table av30_stage.bc_correcciones add index idx_stgbcc_eac(comuna);
+
+insert into av30_stage.bc_correcciones(
+       eac,
+       comuna,
+       rol,
+       rol_bc,
+       factor_prorrateo
+)
+select eac,
+       comuna,
+       rol,
+       rol_bc,
+       factor_prorrateo
+  from av30_stage.bien_comun_correcciones;

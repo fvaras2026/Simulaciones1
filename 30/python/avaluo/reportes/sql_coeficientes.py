@@ -53,7 +53,7 @@ select s.id_avaluo,
  where s.eac = %(eac)s
    -- and s.simulacion between 0 and 99
  order by s.simulacion desc
- limit 5) s
+ limit {num_simulaciones}) s
   left join av30_simulacion.linea_construccion c
         on c.id_proceso = s.id_avaluo
  group by 1) c
