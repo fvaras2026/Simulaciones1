@@ -1,6 +1,8 @@
 -- 29/12/2025
 
-select 'rol',
+select 'comuna CNP',
+       'manzana CNP',
+       'predio CNP',
        'año inicio vigencia',
        'vigencia',
        'linea',
@@ -8,7 +10,9 @@ select 'rol',
  union all 
 select *
   from (
-select p.rol,
+select p.cod_comuna_cnp,
+       p.manzana_cnp,
+       p.num_predio_cnp,
        p.ano_vigencia_desde,
        case when p.ano_vigencia_desde < e.ano then 'vigente' else 'futuro' end vigencia,
        l.num_linea,
@@ -18,6 +22,7 @@ select p.rol,
         on e.eac = s.eac
   join av30_catastro.predio p 
         on p.id_catastro = s.id_catastro 
+       and p.tipo <> 'RP' 
   join av30_catastro.linea l 
         on l.id_catastro = s.id_catastro
        and l.rol = p.rol 

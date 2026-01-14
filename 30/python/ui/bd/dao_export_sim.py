@@ -551,11 +551,12 @@ select 'comuna_cnp',
        'calidad_construccion',
        'ano_construccion',
        'superficie_volumen',
-       'piso',
+       'piso_maximo',
        'coef_guia_comercial',
        'coef_corrector_comercial',
        'coef_otro',
        'coef_depreciacion',
+       'coef_construccion_altura',
        'destino',
        'condicion_especial',
        'estado_conservacion',
@@ -593,11 +594,12 @@ select p.cod_comuna_cnp,
        coalesce(l.calidad, 0) calidad,
        coalesce(l.ano_construccion, 0) ano_construccion,
        case when l.tipo_construccion = 1 then coalesce(a.superficie, l.superficie, 0) else 0 end superficie_construccion, -- TODO: revisar!
-       coalesce(l.numero_piso, 0) pisos,
+       coalesce(pm.piso_maximo, '') piso_maximo,
        case when l.tipo_construccion = 0 then '' else coalesce(lc.factor_guia_comercial, 1.00) end coef_guia_comercial,
        case when l.tipo_construccion = 0 then '' else coalesce(lc.factor_corrector_comercial, 1.00) end coef_corrector_comercial,
        case when l.tipo_construccion = 0 then '' else coalesce(lc.factor_otros, 1.00) end coef_otros,
        case when l.tipo_construccion = 0 then '' else coalesce(lc.factor_depreciacion, 1.000) end coef_depreciacion,
+       case when l.tipo_construccion = 0 then '' else coalesce(lc.factor_pisos, 1.000) end coef_construccion_altura,
        coalesce(l.cod_destino, '') destino,
        case when l.tipo_construccion = 0 then '' else coalesce(l.cod_condicion, '') end condicion_especial,
        '' estado_conservacion, -- TODO: revisar!
@@ -629,6 +631,9 @@ select p.cod_comuna_cnp,
        and ls.rol = p.rol
        and ls.tipo = l.tipo
        and ls.num_linea = l.num_linea
+  left join av30_catastro_ext.piso_maximo pm 
+        on pm.id_catastro = s.id_catastro 
+       and pm.rol = p.rol
   left join av30_simulacion.linea_avaluo a
         on a.id_proceso = s.id_avaluo
        and a.rol = p.rol
@@ -748,7 +753,7 @@ select p.cod_comuna_cnp,
        coalesce(p.fin_periodo, 0) fin_sobretasa,
        round(coalesce(pe1.factor_exencion * 100, 0), 2) factor_exencion1,
        round(coalesce(pe2.factor_exencion * 100, 0), 2) factor_exencion2,
-       coalesce(p.piso_maximo, 0) piso,
+       coalesce(pm.piso_maximo, '') piso,
        '---' marca_municipal
   from av30_proceso.proceso s
   join av30_catastro.predio p
@@ -765,6 +770,9 @@ select p.cod_comuna_cnp,
   left join av30_catastro_ext.predio_terreno pt
         on pt.id_catastro = s.id_catastro
        and pt.rol = p.rol
+  left join av30_catastro_ext.piso_maximo pm 
+        on pm.id_catastro = s.id_catastro 
+       and pm.rol = p.rol
   left join av30_simulacion.linea lts
         on lts.id_proceso = s.id_avaluo 
        and lts.rol = pt.rol_superficie_maxima 
