@@ -92,7 +92,7 @@ select 'comuna_actual',
        'tipo_carta',
        'eac_origen',
        'area_homogenea_origen',
-       'contribucion_con_bam',
+       'contribucion_bam',
        'cod_exencion1',
        'fin_exencion1',
        'cod_exencion2',
@@ -114,14 +114,14 @@ select p.cod_comuna,
        end as avaluo_vig,
        case when p.ano_vigencia_desde >= eac.ano 
            then 0 
-           else least(round(coalesce(p.avaluo_exento_dw, 0) * coalesce(ipc_ex.factor_actualizacion, ipc1.factor_actualizacion, 1)),
+           else least(round(coalesce(p.avaluo_exento_dw, 0) * coalesce(ipc_ex.factor_actualizacion, 1)),
                       round(coalesce(p.avaluo, 0) * coalesce(ipc1.factor_actualizacion, 1)))
        end as avaluo_exento_vig,
        case when p.ano_vigencia_desde >= eac.ano 
            then 0 
            else greatest(
                 round(coalesce(p.avaluo, 0) * coalesce(ipc1.factor_actualizacion, 1)) 
-                - round(coalesce(p.avaluo_exento_dw, 0) * coalesce(ipc_ex.factor_actualizacion, ipc1.factor_actualizacion, 1)),
+                - round(coalesce(p.avaluo_exento_dw, 0) * coalesce(ipc_ex.factor_actualizacion, 1)),
                 0)
        end as avaluo_afecto_vig,
        -- esta columna es el avaluo exento ajustado, evalua si la exencion sigye siendo valida para esta simulacion, 
@@ -130,7 +130,7 @@ select p.cod_comuna,
            then 0 
            else greatest(
                 round(coalesce(p.avaluo, 0) * coalesce(ipc1.factor_actualizacion, 1)) 
-                - round(coalesce(p.avaluo_exento_dw, 0) * coalesce(ipc_ex.factor_actualizacion, ipc1.factor_actualizacion, 1)),
+                - round(coalesce(p.avaluo_exento_dw, 0) * coalesce(ipc_ex.factor_actualizacion, 1)),
                 0)
        end as avaluo_afecto_vig_ajust,
        coalesce(a.avaluo, 0) as avaluo_sim,
@@ -202,7 +202,7 @@ select p.cod_comuna,
        coalesce(car.tipo_carta, '') tipo_carta,
        p.eac_base eac_origen,
        coalesce(lt.cod_ah, '') area_homogenea_vig,
-       coalesce(cs1.total, 0) as contrib_con_bam,
+       case when cs1.bam_aplica = 1 then coalesce(cs1.total, 0) else 0 end as contrib_bam,
        coalesce(lpad(pe1.cod_exencion, 3, '0'), ' ') exencion1,
        coalesce(pe1.ano_exencion, ' ') fin_exencion1,
        coalesce(lpad(pe2.cod_exencion, 3, '0'), ' ') exencion2,
