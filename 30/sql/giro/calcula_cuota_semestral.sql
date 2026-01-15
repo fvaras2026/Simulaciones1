@@ -228,7 +228,9 @@ begin
       left join av30_param_giro.bam bam
             on bam.id_param = s.id_param_bam
            and bam.rol = pc.rol
-           and pc.cod_destino = 'H' -- BAM solo aplica a predios habitacionales
+           -- 14/01/2026: se elimina la siguiente condicion desde EAC 2026
+           and (pc.cod_destino = 'H' -- BAM solo aplica a predios habitacionales
+                or e.ano >= 2026)
       left join av30_param_predio.sne sne
             on sne.id_param = s.id_param_sne
            and sne.rol = p.rol 
