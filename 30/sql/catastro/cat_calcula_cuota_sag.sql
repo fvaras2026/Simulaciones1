@@ -137,23 +137,29 @@ begin
                   round(coalesce(ipc.factor_actualizacion, 1) * p.avaluo_terreno)      as avaluo_terreno,
                   round(coalesce(ipc.factor_actualizacion, 1) * p.avaluo_construccion) as avaluo_construccion,
                   round(coalesce(ipc.factor_actualizacion, 1) * p.avaluo)              as avaluo,
-                  round(coalesce(case when p.moneda_avaluo_exento_dw = c.moneda 
-                                      then 1.0 
-                                      else ipc_av_ex_vigente.factor_actualizacion end, 
-                                 ipc.factor_actualizacion, 1) * p.avaluo_exento_dw)    as avaluo_exento
+                  case when e.rol is not null
+                      -- avaluo exento ajustado
+                      then round(coalesce(ipc.factor_actualizacion, 1) * e.avaluo_exento)
+                      -- avaluo exento vigente
+                      else round(coalesce(ipc_av_ex_vigente.factor_actualizacion, 1) * p.avaluo_exento_dw)
+                  end as avaluo_exento
              from av30_catastro.catastro_cuota_sag c
              join av30_catastro.predio p -- predio catastro
                    on p.id_catastro = c.id_catastro
                   and p.cod_comuna = p_cod_comuna
+             left join av30_catastro_ext.predio_avaluo_exento e
+                   on e.id_catastro = c.id_catastro 
+                  and e.rol = p.rol
              join av30_proceso.eac eab -- eac base (origen)
                    on eab.eac = p.eac_base
              left join av30_general.cambio_moneda ipc -- cambio moneda desde eac base a eac
                    on ipc.moneda1 = eab.moneda
                   and ipc.moneda2 = c.moneda
              left join av30_general.cambio_moneda ipc_av_ex_vigente
-                   on ipc_av_ex_vigente.moneda1 = p.moneda_avaluo_exento_dw
+                   on ipc_av_ex_vigente.moneda1 = coalesce(p.moneda_avaluo_exento_dw, eab.moneda)
                   and ipc_av_ex_vigente.moneda2 = c.moneda
             where c.id_catastro = p_id_catastro
+              and c.activo = 1
            ) x
       join av30_proceso.tasas_eac t
             on t.eac = x.eac_base

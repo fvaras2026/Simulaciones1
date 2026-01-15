@@ -284,10 +284,7 @@ select s.id as id_simulacion,
        end avv_avaluo,
        case when p.ano_vigencia_desde <= eac.ano 
            then round(coalesce(p.avaluo_exento_dw, 0) 
-                      * case when p.moneda_avaluo_exento_dw is null
-                            then coalesce(ipc_vigente.factor_actualizacion, 1.0)
-                            else coalesce(ipc_av_ex_vigente.factor_actualizacion, 1.0)
-                        end)
+                      * coalesce(ipc_av_ex_vigente.factor_actualizacion, 1.0))
            else 0 
        end avv_exento,
        case when p.moneda_avaluo_exento_dw = eac.moneda 
@@ -550,7 +547,7 @@ select s.id as id_simulacion,
         on ipc_vigente.moneda1 = eab.moneda
        and ipc_vigente.moneda2 = eac.moneda
   left join av30_general.cambio_moneda ipc_av_ex_vigente
-        on ipc_av_ex_vigente.moneda1 = p.moneda_avaluo_exento_dw
+        on ipc_av_ex_vigente.moneda1 = coalesce(p.moneda_avaluo_exento_dw, eab.moneda)
        and ipc_av_ex_vigente.moneda2 = eac.moneda
  where s.eac = {eac}
    and s.simulacion in {simulaciones}

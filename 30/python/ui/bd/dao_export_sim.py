@@ -284,7 +284,7 @@ select p.cod_comuna,
         on ipc1.moneda1 = eab.moneda
        and ipc1.moneda2 = eac.moneda
   left join av30_general.cambio_moneda ipc_ex 
-        on ipc_ex.moneda1 = p.moneda_avaluo_exento_dw
+        on ipc_ex.moneda1 = coalesce(p.moneda_avaluo_exento_dw, eab.moneda)
        and ipc_ex.moneda2 = eac.moneda
   left join av30_general.cambio_moneda ipc2 -- cambio moneda desde eac destino a moneda actual
         on ipc2.moneda1 = eac.moneda
