@@ -116,3 +116,89 @@ create table av30_catastro_ext.filtro_predio (
     primary key (id_catastro, rol)
 );
 
+-- -----------------------------------------------------------------------------
+-- avaluo exento recalculado
+
+create table av30_catastro_ext.predio_exencion_factores (
+    id_catastro mediumint not null,
+    rol varchar(15) not null,
+    cod_exencion varchar(5) not null,
+    ano_exencion decimal(4,0),
+    factor_exencion decimal(10,6),
+    fraccion_dfl2 decimal(5,4),
+    factor_dfl2_500 decimal(10,8),
+    avaluo_exento decimal(20,0)
+);
+
+alter table av30_catastro_ext.predio_exencion_factores add index idx_cpef(id_catastro, rol);
+
+create table av30_catastro_ext.predio_exencion_factor (
+    id_catastro mediumint not null,
+    rol varchar(15) not null,
+    avaluo decimal(20,0) not null,
+    cod_exencion varchar(5) not null,
+    ano_exencion decimal(4,0),
+    factor_exencion decimal(10,6) not null,
+    fraccion_dfl2 decimal(5,4),
+    factor_dfl2_500 decimal(10,8),
+    avaluo_exento decimal(20,0),
+    primary key (id_catastro, rol)
+);
+
+create table av30_catastro_ext.predio_exencion_factor_dfl2_500 (
+    id_catastro mediumint not null,
+    rol varchar(15) not null,
+    factor decimal(10,8) not null,
+    primary key (id_catastro, rol)
+);
+
+create table av30_catastro_ext.predio_exencion_destino (
+    id_catastro mediumint not null,
+    rol varchar(15) not null,
+    avaluo decimal(20,0) not null,
+    cod_comuna varchar(5),
+    cod_destino varchar(5) not null,
+    avaluo_exento decimal(20,0) not null,
+    primary key (id_catastro, rol, cod_destino)
+);
+
+create table av30_catastro_ext.predio_exencion_partes (
+    id_catastro mediumint not null,
+    rol varchar(15) not null,        -- rol cnp
+    avaluo decimal(20,0) not null,
+    avaluo_exento decimal(20,0) not null,
+    primary key (id_catastro, rol)
+);
+
+create table av30_catastro_ext.predio_exencion_plena (
+    id_catastro mediumint not null,
+    rol varchar(15) not null,        -- rol cnp
+    avaluo decimal(20,0) not null,
+    avaluo_exento decimal(20,0) not null,
+    primary key (id_catastro, rol)
+);
+
+create table av30_catastro_ext.predio_avaluo_exento (
+    id_catastro mediumint not null,
+    rol varchar(15) not null,        -- rol cnp
+    avaluo_exento decimal(20,0) not null,
+    avaluo_exento_linea decimal(20,0),
+    avaluo_exento_comuna decimal(20,0),
+    avaluo_exento_destino decimal(20,0),
+    avaluo_exento_factor decimal(20,0),
+    avaluo_exento_partes decimal(20,0),
+    avaluo_exento_plenos_derechos decimal(20,0),
+
+    tipo_avaluo_exento varchar(5) as (
+        case avaluo_exento
+             when avaluo_exento_linea           then 'LINEA'
+             when avaluo_exento_comuna          then 'COMNA'
+             when avaluo_exento_destino         then 'DESTN'
+             when avaluo_exento_factor          then 'FACTR'
+             when avaluo_exento_partes          then 'PARTE'
+             when avaluo_exento_plenos_derechos then 'PLEDE'
+             else ''
+        end),
+
+    primary key (id_catastro, rol)
+);
