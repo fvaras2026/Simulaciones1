@@ -128,11 +128,13 @@ select p.cod_comuna,
        -- de lo contrario la descarta y usa la de destino, u otra mejor si hubiese
        case when p.ano_vigencia_desde >= eac.ano 
            then 0 
-           else greatest(
-                round(coalesce(p.avaluo, 0) * coalesce(ipc1.factor_actualizacion, 1)) 
-                - round(coalesce(p.avaluo_exento_dw, 0) * coalesce(ipc_ex.factor_actualizacion, 1)),
-                0)
-       end as avaluo_afecto_vig_ajust,
+           else least(round(coalesce(p.avaluo, 0) * coalesce(ipc1.factor_actualizacion, 1)),
+                      case when pae.rol is not null 
+                             then round(coalesce(pae.avaluo_exento, 0) * coalesce(ipc1.factor_actualizacion, 1))
+                             else round(coalesce(p.avaluo_exento_dw, 0) * coalesce(ipc_ex.factor_actualizacion, 1))
+                      end
+                )
+       end as avaluo_exento_vig_ajust,
        coalesce(a.avaluo, 0) as avaluo_sim,
        coalesce(e.avaluo_exento, 0) as avaluo_exento_sim,
        coalesce(a.avaluo, 0) - coalesce(e.avaluo_exento, 0) as avaluo_afecto_sim,
@@ -227,6 +229,9 @@ select p.cod_comuna,
   join av30_simulacion.predio_avaluo a 
         on a.id_proceso = s.id_avaluo 
        and a.rol = p.rol 
+  left join av30_catastro_ext.predio_avaluo_exento pae
+        on pae.id_catastro = s.id_catastro
+       and pae.rol = p.rol
   left join av30_simulacion.predio_avaluo_exento e
         on e.id_proceso = s.id_avaluo 
        and e.rol = p.rol 
