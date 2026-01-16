@@ -192,6 +192,12 @@ if __name__ == '__main__':
                         metavar='ID_PARAM_FACTOR_SUPERFICIE',
                         help='establece el id_param del coef de superficie (version 1)')
 
+    parser.add_argument('--id_param_sne',
+                        dest='id_param_sne',
+                        type=int,
+                        metavar='ID_PARAM_SNE',
+                        help='establece el id_param de SNE')
+
     parser.add_argument('--id_param_vc',
                         dest='id_param_valor_construccion',
                         type=int,

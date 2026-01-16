@@ -85,6 +85,7 @@ if __name__ == '__main__':
                                  'datos_terreno_predio', 'DTP',
                                  'factor_pisos',         'CCA',
                                  'sin_coef_altura',      'SCA',
+                                 'sne',                  'SNE',
                                  'valor_terreno',        'VT',
                                  ])
     args = parser.parse_args()
@@ -100,6 +101,8 @@ if __name__ == '__main__':
         args.nombre = 'datos_terreno_predio'
     if args.nombre == 'SCA':
         args.nombre = 'sin_coef_altura'
+    if args.nombre == 'SNE':
+        args.nombre = 'sne'
     if args.nombre == 'VT':
         args.nombre = 'valor_terreno'
     args = vars(args)

@@ -36,6 +36,7 @@ create table av30_param_predio.sne (
 create table av30_param_predio.sne (
     id_param mediumint not null,
     rol varchar(15) not null,
+    tiene_sobretasa int not null,
     foreign key fk_sne_prmc(id_param) references av30_proceso.param_compuesto(id),
     primary key (id_param, rol)
 );

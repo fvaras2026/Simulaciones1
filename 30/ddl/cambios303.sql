@@ -179,6 +179,8 @@ update avaluo30.dif_avaluo_exento d
  where d.tipo_avaluo_exento in ('COMNA', 'PLEDE')
    and c.total = 0;
 
+RENAME TABLE av30_catastro_ext.predio_avaluo_exento TO av30_catastro_ext.predio_avaluo_exento_bak;
+
 insert into av30_catastro_ext.predio_avaluo_exento(
        id_catastro,
        rol,
@@ -209,3 +211,139 @@ select e.id_catastro,
                 where pe.id_catastro = 26
                   and pe.rol = e.rol
                   and pe.ano_exencion = 2025);
+
+insert into av30_catastro.bien_comun (
+    id_catastro,
+    rol_predio,
+    rol_bien_comun,
+    factor_prorrateo
+)
+select
+    id_catastro,
+    rol_predio,
+    rol_bien_comun,
+    factor_prorrateo
+  from av30_catastro.bien_comun_bak
+ where id_catastro <= 22;
+
+    insert into av30_catastro.bien_comun(
+           id_catastro,
+           rol_predio,
+           rol_bien_comun,
+           factor_prorrateo
+           )
+    select distinct
+           p.id_catastro,
+           p.rol,
+           bc.rol_bc,
+           bc.factor_prorrateo
+      from av30_catastro.predio p
+      join av30_stage.bien_comun bc
+            on bc.rol = p.rol
+           and bc.eac = p.eac_base
+     where p.id_catastro = 26;
+
+load data infile 'E:/Reavaluo_SNE_2023/REAV_2026/param/60/sne.csv'
+into table av30_param_predio.sne
+character set utf8
+fields terminated by ';'
+lines terminated by '\n'
+ignore 1 rows
+(
+    @rol_actual,
+    @cmn_actual,
+    @mnz_actual,
+    @prd_actual,
+    @cmn_cnp,
+    @mnz_cnp,
+    @prd_cnp,
+    @sobretasa
+)
+set id_param = 578,
+    rol = concat(lpad(@cmn_cnp, 5, '0'),
+                 lpad(@mnz_cnp, 5, '0'),
+                 lpad(@prd_cnp, 5, '0')),
+    tiene_sobretasa = case when @sobretasa = 'SI' then 1 else 0 end;
+
+-- 16/01/2026:
+select s.simulacion,
+       s.descripcion,
+       t1.avaluo_desde exencion_habitacional,
+       t2.avaluo_desde cambio_tasa,
+       t1.tasa tasa1,
+       t2.tasa tasa2,
+       count(*),
+       sum(round(p.avaluo * ipc.factor_actualizacion)) avaluo_vig,
+       sum(case when pae.rol is not null 
+                then round(pae.avaluo_exento * ipc.factor_actualizacion)
+                else round(p.avaluo_exento_dw * ipc_ex.factor_actualizacion)
+           end) avaluo_exento_vig,
+       sum(cs.cuota_sin_alza_gradual) cuota_neta_sin_beneficio_vig,
+       sum(c.neta) cuota_neta_con_beneficio_vig,
+       sum(c.total) cuota_vig,
+       sum(a.avaluo) avaluo_sim,
+       sum(e.avaluo_exento) avaluo_exento_sim,
+       sum(cs2.cuota_semestral) cuota_neta_sin_beneficio_sim,
+       sum(c2.neta) cuota_neta_con_beneficio_sim,
+       sum(c2.total) cuota_sim
+  from av30_proceso.proceso s
+  join av30_proceso.eac eac
+        on eac.eac = s.eac
+  join av30_simulacion.tasas t1 
+        on t1.id_proceso = s.id
+       and t1.cod_destino = 'H'
+       and t1.avaluo_hasta is not null
+  join av30_simulacion.tasas t2
+        on t2.id_proceso = s.id
+       and t2.cod_destino = 'H'
+       and t2.avaluo_hasta is null
+  join av30_catastro.catastro_cuota_sag ccs 
+        on ccs.id_catastro = s.id_catastro
+       and ccs.activo = 1
+  join av30_catastro.catastro_cuota cc
+        on cc.id_catastro = s.id_catastro
+       and cc.activo = 1
+  join av30_catastro.predio p
+        on p.id_catastro = s.id_catastro
+       and p.tipo in ('RI', 'RP')
+       and p.ano_vigencia_desde < eac.ano
+       -- and p.cod_comuna = '01101'
+       -- and p.manzana = '00001'
+  left join av30_proceso.eac eab
+        on eab.eac = p.eac_base
+  join av30_simulacion.predio ps
+        on ps.id_proceso = s.id_avaluo
+       and ps.rol = p.rol
+  left join av30_catastro_ext.predio_avaluo_exento pae
+        on pae.id_catastro = s.id_catastro
+       and pae.rol = p.rol
+  left join av30_simulacion.predio_avaluo a
+        on a.id_proceso = s.id_avaluo 
+       and a.rol = p.rol
+  left join av30_simulacion.predio_avaluo_exento e
+        on e.id_proceso = s.id_avaluo 
+       and e.rol = p.rol
+  left join av30_catastro.cuota_sag cs 
+        on cs.id_catastro_cuota_sag = ccs.id
+       and cs.rol = p.rol
+  left join av30_catastro.cuota c
+        on c.id_catastro_cuota = cc.id
+       and c.rol = p.rol
+       and c.num_cuota = 1
+  left join av30_simulacion.cuota_sag cs2
+        on cs2.id_proceso = s.id
+       and cs2.rol = p.rol
+  left join av30_simulacion.cuota_semestral c2
+        on c2.id_proceso = s.id
+       and c2.rol = p.rol
+       and c2.cuota = 1
+  left join av30_general.cambio_moneda ipc -- cambio moneda desde eac vigente a eac destino
+        on ipc.moneda1 = eab.moneda
+       and ipc.moneda2 = eac.moneda
+  left join av30_general.cambio_moneda ipc_ex 
+        on ipc_ex.moneda1 = coalesce(p.moneda_avaluo_exento_dw, eab.moneda)
+       and ipc_ex.moneda2 = eac.moneda
+ where s.eac = '19'
+   and s.simulacion between 57 and 58
+ group by 1, 2, 3, 4, 5, 6
+ order by 1;

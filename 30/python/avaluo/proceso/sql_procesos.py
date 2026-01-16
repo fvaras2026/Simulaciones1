@@ -21,6 +21,7 @@ select s.id,
        s.id_param_valor_construccion,
        s.id_param_valor_terreno,
        s.id_param_ubicacion,
+       s.id_param_sne,
        s.id_param_bam
   from av30_proceso.proceso s
  where s.eac = %s
@@ -52,6 +53,7 @@ select s.id,
        s.id_param_valor_construccion,
        s.id_param_valor_terreno,
        s.id_param_ubicacion,
+       s.id_param_sne,
        s.id_param_bam
   from av30_proceso.proceso s
  where s.eac = %s
@@ -83,6 +85,7 @@ select s.id,
        s.id_param_valor_construccion,
        s.id_param_valor_terreno,
        s.id_param_ubicacion,
+       s.id_param_sne,
        s.id_param_bam
   from av30_proceso.proceso s
  where s.id = %s
@@ -111,6 +114,7 @@ HEADERS_PROCESOS = [
     'pVCO',
     'pVTE',
     'pUBI',
+    'pSNE',
     'pBAM',
 ]
 
