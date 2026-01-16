@@ -335,6 +335,7 @@ begin
            and ps.rol = p.rol
       join av30_catastro.catastro_cuota_sag ccs
             on ccs.id_catastro = s.id_catastro
+           and ccs.activo = 1 
       left join av30_catastro.cuota_sag sag
             on sag.id_catastro_cuota_sag = ccs.id
            and sag.rol = p.rol
