@@ -40,6 +40,7 @@ begin
     declare l_avaluo_habitacional_simulacion decimal(20);
     declare l_exencion_habitacional_simulacion decimal(20);
     declare l_monto_cambio_tasa_simulacion decimal(20);
+    declare l_variacion_avaluo_habitacional decimal(5,2);
 
     if avaluo30.tarea_cerrada(p_id_proceso, '0', 'registra_tasas_proceso') then
         leave proc_label;
@@ -78,8 +79,11 @@ begin
 
         elseif l_serie = 'N' then
             -- serie no agricola
-            select avaluo30.get_monto_exencion_habitacional(e.eac_base),
-                   avaluo30.get_monto_cambio_tasa(e.eac_base),
+            -- por ahora, valores en duro, a falta de corregir modelo, TODO: corregir modelo!
+            select --  59143557, -- valor 2025/2 -- avaluo30.get_monto_exencion_habitacional(e.eac_base),
+                   -- 211226957, -- valor 2025/2 -- avaluo30.get_monto_cambio_tasa(e.eac_base),
+                    60030710, -- valor 2026/1 -- avaluo30.get_monto_exencion_habitacional(e.eac_base),
+                   214395361, -- valor 2026/1 -- avaluo30.get_monto_cambio_tasa(e.eac_base),
                    coalesce(s.tasa_baja, 
                             pp.tasa_habitacional_tramo1, 
                             avaluo30.get_tasa_habitacional_tramo1(e.eac_base)),
@@ -123,27 +127,35 @@ begin
             --       y calculamos montos de exencion habitacional y de cambio de tasa
 
             -- calculamos avaluo habitacional vigente y simulacion
-            select sum(p.avaluo),
+            select sum(round(p.avaluo * ipc.factor_actualizacion)),
                    sum(a.avaluo)
               into l_avaluo_habitacional_vigente,
                    l_avaluo_habitacional_simulacion
               from av30_proceso.proceso s
-              join av30_proceso.eac e 
-                    on e.eac = s.eac
+              join av30_proceso.eac eac
+                    on eac.eac = s.eac
               join av30_catastro.predio p
                     on p.id_catastro = s.id_catastro
                    and p.tipo not in ('BC', 'PA')
-                   and p.ano_vigencia_desde < e.ano
+                   and p.ano_vigencia_desde < eac.ano
                    and p.cod_destino = 'H'
               join av30_simulacion.predio_avaluo a
                     on a.id_proceso = s.id_avaluo
                    and a.rol = p.rol 
+              left join av30_proceso.eac eab
+                    on eab.eac = p.eac_base
+              left join av30_general.cambio_moneda ipc -- cambio moneda desde eac vigente a eac destino
+                    on ipc.moneda1 = eab.moneda
+                   and ipc.moneda2 = eac.moneda
              where s.id = p_id_proceso;
+
+            set l_variacion_avaluo_habitacional := round(l_avaluo_habitacional_simulacion / l_avaluo_habitacional_vigente, 2);
 
             -- actualizamos av30_simulacion.exenciones_y_tasas con montos calculados
             update av30_simulacion.exenciones_y_tasas
                set avaluo_habitacional_vigente = l_avaluo_habitacional_vigente,
                    avaluo_habitacional_simulacion = l_avaluo_habitacional_simulacion,
+                   /*
                    exencion_habitacional = 
                        round(exencion_habitacional_vigente 
                              * l_avaluo_habitacional_simulacion 
@@ -152,7 +164,20 @@ begin
                        round(monto_cambio_tasa_vigente 
                              * l_avaluo_habitacional_simulacion 
                              / l_avaluo_habitacional_vigente)
+                   */
+                   variacion_avaluo_habitacional = l_variacion_avaluo_habitacional,
+                   exencion_habitacional = round(l_exencion_habitacional_vigente * l_variacion_avaluo_habitacional),
+                   monto_cambio_tasa =  round(l_monto_cambio_tasa_vigente * l_variacion_avaluo_habitacional)
              where id_proceso = p_id_proceso;
+
+/*
+-- por hoy (20/01/2026):
+            update av30_simulacion.exenciones_y_tasas
+               set exencion_habitacional = 60030710, --  59143557
+                   monto_cambio_tasa =    214395361  -- 211226957
+             where id_proceso = p_id_proceso;
+-- hasta aqui por hoy (09/01/2026):
+*/
 
             -- tasa habitacional tramo 1
             insert into av30_simulacion.tasas (

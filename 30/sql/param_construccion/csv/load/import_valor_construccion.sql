@@ -1,5 +1,3 @@
-truncate table av30_param_construccion.valor_construccion;
-
 load data infile '/Users/Shared/valor_construccion.csv'
 into table av30_param_construccion.valor_construccion
 character set utf8

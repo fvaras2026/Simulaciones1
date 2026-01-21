@@ -79,16 +79,20 @@ if __name__ == '__main__':
 
     parser.add_argument('nombre', 
                         type=str,
-                        choices=['coef_construccion_ml', 'CML',
+                        choices=['bam',                  'BAM',
+                                 'coef_construccion_ml', 'CML',
                                  'dfl2',                 'DFL',
                                  'datos_terreno_linea',  'DTL',
                                  'datos_terreno_predio', 'DTP',
                                  'factor_pisos',         'CCA',
                                  'sin_coef_altura',      'SCA',
                                  'sne',                  'SNE',
+                                 'valor_construccion',   'VC',
                                  'valor_terreno',        'VT',
                                  ])
     args = parser.parse_args()
+    if args.nombre == 'BAM':
+        args.nombre = 'bam'
     if args.nombre == 'CML':
         args.nombre = 'coef_construccion_ml'
     if args.nombre == 'CCA':
@@ -103,6 +107,8 @@ if __name__ == '__main__':
         args.nombre = 'sin_coef_altura'
     if args.nombre == 'SNE':
         args.nombre = 'sne'
+    if args.nombre == 'VC':
+        args.nombre = 'valor_construccion'
     if args.nombre == 'VT':
         args.nombre = 'valor_terreno'
     args = vars(args)

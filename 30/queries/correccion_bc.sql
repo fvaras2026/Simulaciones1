@@ -101,4 +101,5 @@ select eac,
        rol,
        rol_bc,
        factor_prorrateo
-  from av30_stage.bien_comun_correcciones;
+  from av30_stage.bien_comun_correcciones
+ where eac in ('14', '15');

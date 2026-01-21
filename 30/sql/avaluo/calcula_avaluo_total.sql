@@ -82,7 +82,8 @@ begin
            avb.avaluo_terreno,
            avb.avaluo_construccion,
            avb.avaluo,
-           p.avaluo_global,
+           -- p.avaluo_global,
+           round(p.avaluo_global * coalesce(ipc.factor_actualizacion, 1.0)) avaluo_global,
            fag.factor_avaluo_global,
 
            coalesce(avl.avaluo_terreno, 0)
@@ -99,17 +100,13 @@ begin
       from av30_proceso.proceso s
       left join av30_proceso.param_proceso pp
             on pp.id = s.id_param_proceso
-      join av30_proceso.eac
+      join av30_proceso.eac eac
             on eac.eac = s.eac  
       join av30_catastro.predio p
             on p.id_catastro = s.id_catastro
            and p.cod_comuna = p_cod_comuna
-      /*
-      join av30_proceso.eac_base e 
-            on e.id_proceso = s.id
-           and e.eac_base = p.eac_base
-           and e.procesar = 1
-      */
+      left join av30_proceso.eac eab
+            on eab.eac = p.eac_base
       left join av30_proceso.factor_avaluo_global fag
             on fag.id_param = s.id_param_factor_avaluo_global
            and fag.eac_base = p.eac_base
@@ -126,6 +123,9 @@ begin
             on avp.id_proceso = s.id
            and avp.rol = p.rol
 
+      left join av30_general.cambio_moneda ipc -- cambio moneda desde eac vigente a eac destino
+            on ipc.moneda1 = eab.moneda
+           and ipc.moneda2 = eac.moneda
       -- actualizacion valor UF a moneda EAC
       left join av30_general.cambio_moneda cam
             -- on cam.moneda1 = case when pp.beneficio_casa_patronal is not null then pp.moneda_beneficio_casa_patronal else s.moneda_construccion end
@@ -184,7 +184,8 @@ begin
            avb.avaluo_terreno,
            avb.avaluo_construccion,
            avb.avaluo,
-           p.avaluo_global,
+           -- p.avaluo_global,
+           round(p.avaluo_global * ipc.factor_actualizacion) avaluo_global,
            fag.factor_avaluo_global,
 
            coalesce(avl.avaluo_terreno, 0)
@@ -201,10 +202,12 @@ begin
       from av30_proceso.proceso s
       left join av30_proceso.param_proceso pp
             on pp.id = s.id_param_proceso
-      join av30_proceso.eac
-            on eac.eac = s.eac  
+      join av30_proceso.eac eac
+            on eac.eac = s.eac
       join av30_catastro.predio p
             on p.id_catastro = s.id_catastro
+      left join av30_proceso.eac eab
+            on eab.eac = p.eac_base
       left join av30_proceso.factor_avaluo_global fag
             on fag.id_param = s.id_param_factor_avaluo_global
            and fag.eac_base = p.eac_base
@@ -221,6 +224,9 @@ begin
             on avp.id_proceso = s.id
            and avp.rol = p.rol
 
+      left join av30_general.cambio_moneda ipc -- cambio moneda desde eac vigente a eac destino
+            on ipc.moneda1 = eab.moneda
+           and ipc.moneda2 = eac.moneda
       -- actualizacion valor UF a moneda EAC
       left join av30_general.cambio_moneda cam
             -- on cam.moneda1 = case when pp.beneficio_casa_patronal is not null then pp.moneda_beneficio_casa_patronal else s.moneda_construccion end

@@ -248,6 +248,7 @@ create table av30_simulacion.exenciones_y_tasas (
     -- columnas necesarias para calcular aquellas que crecen con el avaluo
     avaluo_habitacional_vigente decimal(20),    -- se calcula si requerido
     avaluo_habitacional_simulacion decimal(20), -- se calcula si requerido
+    variacion_avaluo_habitacional decimal(5,2), -- se calcula si requerido
     exencion_habitacional_vigente decimal(20),  -- parametro (TODO: despues tomar de configuracion)
     monto_cambio_tasa_vigente decimal(20),      -- parametro (TODO: despues tomar de configuracion)
     foreign key fk_exta_proc(id_proceso) references av30_proceso.proceso(id)

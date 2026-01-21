@@ -212,6 +212,27 @@ select e.id_catastro,
                   and pe.rol = e.rol
                   and pe.ano_exencion = 2025);
 
+-- los que tienen avaluo ajustado 0 tienen que registrarse!
+-- esto deberia hacerse de otra forma, hay que dejar de omitir los 
+-- que tienen avaluo exento ajustado = 0 en la primera insercion
+-- (porque despues identificamos si hubo variacion a partir de la existencia
+-- del registro)
+insert into av30_catastro_ext.predio_avaluo_exento(
+       id_catastro,
+       rol,
+       avaluo_exento
+)
+select 26, t.rol, 0
+  from (
+select distinct pe.rol
+  from av30_catastro.predio_exencion pe
+ where pe.id_catastro = 26
+   and pe.ano_exencion = 2025) t
+  left join av30_catastro_ext.predio_avaluo_exento pae
+        on pae.id_catastro = 26
+       and pae.rol = t.rol
+ where pae.rol is null; 
+
 insert into av30_catastro.bien_comun (
     id_catastro,
     rol_predio,
@@ -268,6 +289,7 @@ set id_param = 578,
 -- 16/01/2026:
 select s.simulacion,
        s.descripcion,
+       pp.moneda_simulacion,
        t1.avaluo_desde exencion_habitacional,
        t2.avaluo_desde cambio_tasa,
        t1.tasa tasa1,
@@ -287,6 +309,8 @@ select s.simulacion,
        sum(c2.neta) cuota_neta_con_beneficio_sim,
        sum(c2.total) cuota_sim
   from av30_proceso.proceso s
+  join av30_proceso.param_proceso pp 
+        on pp.id = s.id_param_proceso
   join av30_proceso.eac eac
         on eac.eac = s.eac
   join av30_simulacion.tasas t1 
@@ -345,5 +369,271 @@ select s.simulacion,
        and ipc_ex.moneda2 = eac.moneda
  where s.eac = '19'
    and s.simulacion between 57 and 58
- group by 1, 2, 3, 4, 5, 6
+ group by 1, 2, 3, 4, 5, 6, 7
  order by 1;
+
+-- 19/01/2026
+
+update av30_proceso.param_proceso
+   set nombre = 'sim 64',
+       ano_proceso = 2026,
+       moneda_simulacion = 20261,
+       exencion_plenos_derechos = 266341,
+       moneda_exencion_plenos_derechos = 20261,
+       cuota_base_minima = 19094,
+       moneda_cuota_base_minima = 20261,
+       cuota_vigente_minima = round(cuota_vigente_minima * 1.015),
+       moneda_cuota_vigente_minima = 20261
+ where id = 74;
+
+create table avaluo30.predios_afectos as
+select distinct
+       p.rol,
+       p.tipo,
+       p.rol_padre,
+       p.cod_comuna,
+       cm.nombre as comuna,
+       p.cod_destino,
+       -- l.num_linea,
+       l.cod_ah,
+       round(p.avaluo * ipc.factor_actualizacion) avaluo_total,
+       round(p.avaluo_exento_dw * ipc_ex.factor_actualizacion) avaluo_exento,
+       coalesce(cu.total, 0) contribucion
+  from av30_catastro.catastro c
+  join av30_proceso.eac eac
+        on eac.eac = c.eac
+  join av30_catastro.catastro_cuota cc 
+        on cc.id_catastro = c.id
+       and cc.activo = 1
+  join av30_catastro.predio p
+        on p.id_catastro = c.id
+  left join av30_proceso.eac eab
+        on eab.eac = p.eac_base
+  join av30_general.comuna cm 
+        on cm.codigo = p.cod_comuna
+  join av30_catastro.linea l
+        on l.id_catastro = c.id
+       and l.rol = p.rol
+       and l.tipo_terreno = 1
+  join avaluo30.ah_afectada aa 
+        on aa.comuna = cm.nombre
+       and aa.cod_ah = l.cod_ah
+  left join av30_catastro.cuota cu 
+        on cu.id_catastro_cuota = cc.id
+       and cu.rol = p.rol
+  left join av30_general.cambio_moneda ipc -- cambio moneda desde eac vigente a eac destino
+        on ipc.moneda1 = eab.moneda
+       and ipc.moneda2 = eac.moneda
+  left join av30_general.cambio_moneda ipc_ex 
+        on ipc_ex.moneda1 = coalesce(p.moneda_avaluo_exento_dw, eab.moneda)
+       and ipc_ex.moneda2 = eac.moneda
+ where c.id = 26;
+
+alter table avaluo30.predios_afectos add primary key (rol, cod_ah);
+
+alter table avaluo30.predios_afectos add tiene_bien_comun int;
+
+insert into avaluo30.predios_afectos(
+       rol,
+       tipo,
+       tiene_bien_comun,
+       rol_padre,
+       cod_comuna,
+       comuna,
+       cod_destino,
+       cod_ah,
+       avaluo_total,
+       avaluo_exento,
+       contribucion
+)
+select distinct
+       p.rol,
+       p.tipo,
+       1,
+       p.rol_padre,
+       p.cod_comuna,
+       cm.nombre as comuna,
+       p.cod_destino,
+       -- l.num_linea,
+       pa.cod_ah,
+       round(p.avaluo * ipc.factor_actualizacion) avaluo_total,
+       round(p.avaluo_exento_dw * ipc_ex.factor_actualizacion) avaluo_exento,
+       coalesce(cu.total, 0) contribucion
+  from av30_catastro.catastro c
+  join av30_proceso.eac eac
+        on eac.eac = c.eac
+  join av30_catastro.catastro_cuota cc 
+        on cc.id_catastro = c.id
+       and cc.activo = 1
+  join avaluo30.predios_afectos pa
+        on pa.tipo = 'BC' 
+  join av30_catastro.bien_comun bc
+        on bc.id_catastro = c.id 
+       and bc.rol_bien_comun = pa.rol
+  join av30_catastro.predio p
+        on p.id_catastro = c.id
+       and p.rol = bc.rol_predio
+       and p.tiene_bien_comun = 1
+  left join av30_proceso.eac eab
+        on eab.eac = p.eac_base
+  join av30_general.comuna cm 
+        on cm.codigo = p.cod_comuna
+  left join av30_catastro.cuota cu 
+        on cu.id_catastro_cuota = cc.id
+       and cu.rol = p.rol
+  left join av30_general.cambio_moneda ipc -- cambio moneda desde eac vigente a eac destino
+        on ipc.moneda1 = eab.moneda
+       and ipc.moneda2 = eac.moneda
+  left join av30_general.cambio_moneda ipc_ex 
+        on ipc_ex.moneda1 = coalesce(p.moneda_avaluo_exento_dw, eab.moneda)
+       and ipc_ex.moneda2 = eac.moneda
+  left join avaluo30.predios_afectos pa0
+        on pa0.rol = p.rol
+       and pa0.cod_ah = pa.cod_ah 
+ where c.id = 26
+   and pa0.rol is null;
+
+insert into avaluo30.predios_afectos(
+       rol,
+       tipo,
+       rol_padre,
+       cod_comuna,
+       comuna,
+       cod_destino,
+       cod_ah,
+       avaluo_total,
+       avaluo_exento,
+       contribucion
+)
+select distinct
+       p.rol,
+       p.tipo,
+       p.rol_padre,
+       p.cod_comuna,
+       cm.nombre as comuna,
+       p.cod_destino,
+       -- l.num_linea,
+       pa.cod_ah,
+       round(p.avaluo * ipc.factor_actualizacion) avaluo_total,
+       round(p.avaluo_exento_dw * ipc_ex.factor_actualizacion) avaluo_exento,
+       coalesce(cu.total, 0) contribucion
+  from av30_catastro.catastro c
+  join av30_proceso.eac eac
+        on eac.eac = c.eac
+  join av30_catastro.catastro_cuota cc 
+        on cc.id_catastro = c.id
+       and cc.activo = 1
+  join av30_catastro.predio h
+        on h.id_catastro = c.id 
+       and h.tipo = 'PA'
+  join avaluo30.predios_afectos pa
+        on pa.rol = h.rol
+       and pa.tipo = 'PA' 
+  join av30_catastro.predio p
+        on p.id_catastro = c.id
+       and p.rol = h.rol_padre
+  left join av30_proceso.eac eab
+        on eab.eac = p.eac_base
+  join av30_general.comuna cm 
+        on cm.codigo = p.cod_comuna
+  left join av30_catastro.cuota cu 
+        on cu.id_catastro_cuota = cc.id
+       and cu.rol = p.rol
+  left join av30_general.cambio_moneda ipc -- cambio moneda desde eac vigente a eac destino
+        on ipc.moneda1 = eab.moneda
+       and ipc.moneda2 = eac.moneda
+  left join av30_general.cambio_moneda ipc_ex 
+        on ipc_ex.moneda1 = coalesce(p.moneda_avaluo_exento_dw, eab.moneda)
+       and ipc_ex.moneda2 = eac.moneda
+ where c.id = 26;
+
+select pa.rol,
+       case pa.tipo 
+            when 'RI' then 'individual'
+            when 'BC' then 'padre'
+            when 'RP' then 'padre'
+            when 'PA' then 'hijo'
+            else '-'
+       end tipo,
+       pa.cod_comuna,
+       pa.comuna,
+       pa.cod_destino,
+       pa.cod_ah,
+       pa.avaluo_total,
+       pa.avaluo_exento,
+       pa.contribucion
+  from avaluo30.predios_afectos pa
+ order by pa.rol, pa.cod_ah
+  into outfile 'E:/Reavaluo_SNE_2023/REAV_2026/varios/predios_afectados.csv' 
+fields terminated by ';' 
+ lines terminated by '\n';
+
+RENAME TABLE av30_catastro.bien_comun TO av30_catastro.bien_comun_bak2;
+
+create table av30_catastro.bien_comun (
+    id_catastro mediumint not null,
+    rol_predio varchar(15) not null,
+    rol_bien_comun varchar(15) not null,
+    factor_prorrateo decimal(8,6) not null,
+    primary key (id_catastro, rol_predio, rol_bien_comun)
+);
+
+alter table av30_catastro.bien_comun add index idx_biecmn_predio(id_catastro, rol_predio);
+alter table av30_catastro.bien_comun add index idx_biecmn_biecmn(id_catastro, rol_bien_comun);
+
+-- IPC BAM
+insert into av30_param_giro.bam(
+       id_param,
+       rol,
+       contribucion_neta,
+       contribucion_adicional,
+       contribucion_sobretasa
+)
+select 579 id_param,
+       b.rol,
+       round(ipc.factor_actualizacion * b.contribucion_neta) contribucion_neta,
+       round(ipc.factor_actualizacion * b.contribucion_adicional) contribucion_adicional,
+       round(ipc.factor_actualizacion * b.contribucion_sobretasa) contribucion_sobretasa
+  from av30_param_giro.bam b 
+  join av30_general.cambio_moneda ipc 
+        on ipc.moneda1 = 20252
+       and ipc.moneda2 = 20261
+ where b.id_param = 510;
+
+-- IPC valores construccion
+insert into av30_param_construccion.valor_construccion (
+       id_param,
+       cod_clase,
+       calidad,
+       valor
+)
+select 580 id_param,
+       v.cod_clase,
+       v.calidad,
+       round(ipc.factor_actualizacion * v.valor)
+  from av30_param_construccion.valor_construccion v
+  join av30_general.cambio_moneda ipc 
+        on ipc.moneda1 = 20252
+       and ipc.moneda2 = 20261
+ where v.id_param = 443;
+
+-- IPC valores terreno
+insert into av30_param_terreno.valor_terreno (
+       id_param,
+       cod_comuna,
+       cod_ah,
+       superficie_minima,
+       superficie_maxima,
+       valor
+)
+select 581 id_param,
+       v.cod_comuna,
+       v.cod_ah,
+       v.superficie_minima,
+       v.superficie_maxima,
+       round(ipc.factor_actualizacion * v.valor)
+  from av30_param_terreno.valor_terreno v
+  join av30_general.cambio_moneda ipc 
+        on ipc.moneda1 = 20252
+       and ipc.moneda2 = 20261
+ where v.id_param = 515;

@@ -21,7 +21,7 @@ select p.id_catastro,
         on l.id_catastro = p.id_catastro
        and l.rol = p.rol
  where p.id_catastro = 26
- group by 1, 2;
+ group by 1, 2, 3, 4;
 
 update av30_catastro_ext.piso_maximo u
   join (select p.rol, 
