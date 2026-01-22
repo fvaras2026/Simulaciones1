@@ -284,11 +284,6 @@ if __name__ == '__main__':
                         action=argparse.BooleanOptionalAction,
                         help='indica interacción con el usuario')
 
-    parser.add_argument('-x, --exec',
-                        dest='exec',
-                        action=argparse.BooleanOptionalAction,
-                        help='indica que se procese la simulación')
-
     parser.add_argument('--VIN',
                         dest='usa_valores_indicados',
                         action='store_true',

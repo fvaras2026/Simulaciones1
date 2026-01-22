@@ -1,5 +1,82 @@
--- av30_simulacion.linea_avaluo
+-- av30_simulacion.linea
  
+rename table av30_simulacion.linea to av30_simulacion.linea_bak;
+
+create table av30_simulacion.linea (
+    id_proceso mediumint not null,
+    rol varchar(15) not null,        -- rol cnp
+    tipo varchar(5) not null comment 'CO (construccion), TA (terreno agricola), TN (terreno no agricola)',
+    num_linea decimal(4,0) not null,
+    frente decimal(8,2),
+    cod_ah varchar(6),
+    cod_excepcion varchar(5),
+    factor_excepcion decimal(4,2),
+    factor_guia_terreno decimal(5,2),
+    factor_altura decimal(5,2),
+    factor_guia_comercial decimal(6,2),
+    factor_corrector_comercial decimal(6,2),
+    factor_comuna decimal(5,2),
+    factor_condicion decimal(5,2),
+    primary key (id_proceso, rol, tipo, num_linea)
+);
+
+alter table av30_simulacion.linea
+    add cod_comuna_cnp varchar(5) as (substr(rol, 1, 5)),
+    add manzana_cnp varchar(5) as (substr(rol, 6, 5)),
+    add num_predio_cnp varchar(5) as (substr(rol, 11, 5)),
+    add tipo_construccion decimal(1,0) as (case when tipo = 'CO' then 1 else 0 end), 
+    add tipo_terreno decimal(1,0) as (case when tipo in ('TA','TN') then 1 else 0 end),
+    add tipo_suelo decimal(1,0) as (tipo_terreno);
+
+insert into av30_simulacion.linea(
+       id_proceso,
+       rol,
+       tipo,
+       num_linea,
+       frente,
+       cod_ah,
+       cod_excepcion,
+       factor_excepcion,
+       factor_guia_terreno,
+       factor_altura,
+       factor_guia_comercial,
+       factor_corrector_comercial,
+       factor_comuna,
+       factor_condicion
+)
+select l.id_proceso,
+       l.rol,
+       l.tipo,
+       l.num_linea,
+       l.frente,
+       l.cod_ah,
+       l.cod_excepcion,
+       l.factor_excepcion,
+       l.factor_guia_terreno,
+       l.factor_altura,
+       l.factor_guia_comercial,
+       l.factor_corrector_comercial,
+       l.factor_comuna,
+       l.factor_condicion
+  from av30_proceso.proceso s
+  join av30_simulacion.linea_bak l
+        on l.id_proceso = s.id
+ where s.es_final = 1
+   and s.id_avaluo = s.id;
+
+select s.eac,
+       s.simulacion,
+       count(*)
+  from av30_simulacion.linea a
+  join av30_proceso.proceso s
+        on s.id_avaluo = a.id_proceso
+ group by 1, 2
+ order by 1, 2;
+
+drop table av30_simulacion.linea_bak;
+
+-- av30_simulacion.linea_avaluo
+
 rename table av30_simulacion.linea_avaluo to av30_simulacion.linea_avaluo_bak;
 
 create table av30_simulacion.linea_avaluo (
@@ -47,7 +124,77 @@ select l.id_proceso,
  where s.es_final = 1
    and s.id_avaluo = s.id;
 
+select s.eac,
+       s.simulacion,
+       count(*)
+  from av30_simulacion.linea_avaluo a
+  join av30_proceso.proceso s
+        on s.id_avaluo = a.id_proceso
+ group by 1, 2
+ order by 1, 2;
+
 drop table av30_simulacion.linea_avaluo_bak;
+
+-- av30_simulacion.linea_construccion
+
+rename table av30_simulacion.linea_construccion to av30_simulacion.linea_construccion_bak;
+
+create table av30_simulacion.linea_construccion (
+    id_proceso mediumint not null,
+    rol varchar(15) not null,
+    num_linea decimal(4,0) not null,
+    -- factores construccion
+    factor_comuna decimal(5,2),
+    factor_condicion decimal(5,2),
+    factor_corrector_comercial decimal(6,2),
+    factor_depreciacion decimal(6,3),
+    factor_guia_comercial decimal(6,2),
+    factor_otros decimal(6,2),
+    factor_pisos decimal(6,2),
+    valor_unitario decimal(20,4) not null,
+    primary key (id_proceso, rol, num_linea)
+);
+
+insert into av30_simulacion.linea_construccion(
+       id_proceso,
+       rol,
+       num_linea,
+       factor_comuna,
+       factor_condicion,
+       factor_corrector_comercial,
+       factor_depreciacion,
+       factor_guia_comercial,
+       factor_otros,
+       factor_pisos,
+       valor_unitario
+)
+select l.id_proceso,
+       l.rol,
+       l.num_linea,
+       l.factor_comuna,
+       l.factor_condicion,
+       l.factor_corrector_comercial,
+       l.factor_depreciacion,
+       l.factor_guia_comercial,
+       l.factor_otros,
+       l.factor_pisos,
+       l.valor_unitario
+  from av30_proceso.proceso s
+  join av30_simulacion.linea_construccion_bak l
+        on l.id_proceso = s.id
+ where s.es_final = 1
+   and s.id_avaluo = s.id;
+
+select s.eac,
+       s.simulacion,
+       count(*)
+  from av30_simulacion.linea_construccion a
+  join av30_proceso.proceso s
+        on s.id_avaluo = a.id_proceso
+ group by 1, 2
+ order by 1, 2;
+
+drop table av30_simulacion.linea_construccion_bak;
 
 -- av30_simulacion.linea_factor
 
@@ -87,7 +234,80 @@ select l.id_proceso,
  where s.es_final = 1
    and s.id_avaluo = s.id;
 
-drop table av30_simulacion.linea_avaluo_bak;
+select s.eac,
+       s.simulacion,
+       count(*)
+  from av30_simulacion.linea_factor a
+  join av30_proceso.proceso s
+        on s.id_avaluo = a.id_proceso
+ group by 1, 2
+ order by 1, 2;
+
+drop table av30_simulacion.linea_factor_bak;
+
+-- av30_simulacion.linea_terreno
+
+rename table av30_simulacion.linea_terreno to av30_simulacion.linea_terreno_bak;
+
+create table av30_simulacion.linea_terreno (
+    id_proceso mediumint not null,
+    rol varchar(15) not null,
+    num_linea decimal(4,0) not null,
+    -- factores terreno
+    factor_altura decimal(5,2),
+    factor_ah decimal(5,2),
+    factor_corrector_terreno decimal(5,2),
+    factor_excepcion decimal(5,2),
+    factor_frente_fondo decimal(5,2),
+    factor_guia_terreno decimal(5,2),
+    factor_superficie decimal(5,2),
+    factor_rebaja_camino decimal(5,2),
+    valor_unitario decimal(20,4) not null,
+    primary key (id_proceso, rol, num_linea)
+);
+
+insert into av30_simulacion.linea_terreno(
+       id_proceso,
+       rol,
+       num_linea,
+       factor_altura,
+       factor_ah,
+       factor_corrector_terreno,
+       factor_excepcion,
+       factor_frente_fondo,
+       factor_guia_terreno,
+       factor_superficie,
+       factor_rebaja_camino,
+       valor_unitario
+)
+select l.id_proceso,
+       l.rol,
+       l.num_linea,
+       l.factor_altura,
+       l.factor_ah,
+       l.factor_corrector_terreno,
+       l.factor_excepcion,
+       l.factor_frente_fondo,
+       l.factor_guia_terreno,
+       l.factor_superficie,
+       l.factor_rebaja_camino,
+       l.valor_unitario
+  from av30_proceso.proceso s
+  join av30_simulacion.linea_terreno_bak l
+        on l.id_proceso = s.id
+ where s.es_final = 1
+   and s.id_avaluo = s.id;
+
+select s.eac,
+       s.simulacion,
+       count(*)
+  from av30_simulacion.linea_terreno a
+  join av30_proceso.proceso s
+        on s.id_avaluo = a.id_proceso
+ group by 1, 2
+ order by 1, 2;
+
+drop table av30_simulacion.linea_terreno_bak;
 
 -- av30_simulacion.predio_avaluo
 
@@ -153,3 +373,59 @@ select b.id_proceso,
         on b.id_proceso = s.id
  where s.es_final = 1
    and s.id_avaluo = s.id;
+
+select s.eac,
+       s.simulacion,
+       count(*)
+  from av30_simulacion.predio_avaluo a
+  join av30_proceso.proceso s
+        on s.id_avaluo = a.id_proceso
+ group by 1, 2
+ order by 1, 2;
+
+drop table av30_simulacion.predio_avaluo_bak;
+
+-- av30_simulacion.predio_avaluo_lineas
+
+rename table av30_simulacion.predio_avaluo_lineas to av30_simulacion.predio_avaluo_lineas_bak;
+
+create table av30_simulacion.predio_avaluo_lineas (
+    id_proceso mediumint not null,
+    rol varchar(15) not null,        -- rol cnp
+    tipo varchar(5) not null,
+    avaluo_terreno decimal(20,0) not null,
+    avaluo_construccion_patronal decimal(20,0) not null,
+    avaluo_construccion_no_patronal decimal(20,0) not null,
+    primary key (id_proceso, rol)
+);
+
+insert into av30_simulacion.predio_avaluo_lineas(
+       id_proceso,
+       rol,
+       tipo,
+       avaluo_terreno,
+       avaluo_construccion_patronal,
+       avaluo_construccion_no_patronal
+)
+select b.id_proceso,
+       b.rol,
+       b.tipo,
+       b.avaluo_terreno,
+       b.avaluo_construccion_patronal,
+       b.avaluo_construccion_no_patronal
+  from av30_proceso.proceso s
+  join av30_simulacion.predio_avaluo_lineas_bak b
+        on b.id_proceso = s.id
+ where s.es_final = 1
+   and s.id_avaluo = s.id;
+
+select s.eac,
+       s.simulacion,
+       count(*)
+  from av30_simulacion.predio_avaluo_lineas a
+  join av30_proceso.proceso s
+        on s.id_avaluo = a.id_proceso
+ group by 1, 2
+ order by 1, 2;
+
+drop table av30_simulacion.predio_avaluo_lineas_bak;

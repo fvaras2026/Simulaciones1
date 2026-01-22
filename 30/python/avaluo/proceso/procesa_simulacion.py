@@ -134,7 +134,6 @@ def procesa_simulacion(*,
                        connection=None,
                        cursor=None,
                        io=False,
-                       exec=True,
                        solo_crea_proceso=False,
                        eac=_EAC,
                        id_catastro=None,
@@ -180,52 +179,6 @@ def procesa_simulacion(*,
                        descripcion_proceso=None,
                        args=None,
                        ):
-    if not exec:
-        # se muestra param_proceso seleccionado
-        # con modificaciones indicadas si hay
-        param_proceso = {}
-        if id_param_proceso:
-            print(f'parámetros proceso: id = {id_param_proceso}:')
-            _, dicts = exec_print_sql(cursor, 
-                           sql_param_proceso.SQL_SELECT_PARAM_PROCESO, 
-                           args=[id_param_proceso], 
-                           headers=sql_param_proceso.HEADERS_PARAM_PROCESO)
-        elif simulacion is not None:
-            print(f'parámetros proceso simulación {simulacion}:')
-            _, dicts = exec_print_sql(cursor, 
-                           sql_param_proceso.SQL_SELECT_PARAM_PROCESO_SIMULACION, 
-                           args=[eac, simulacion], 
-                           headers=sql_param_proceso.HEADERS_PARAM_PROCESO)
-        else:
-            print('parámetros proceso: última simulación:')
-            _, dicts = exec_print_sql(cursor, 
-                           sql_param_proceso.SQL_SELECT_ULTIMO_PARAM_PROCESO_USADO, 
-                           args=[eac], 
-                           headers=sql_param_proceso.HEADERS_PARAM_PROCESO)
-        param_proceso = dicts[0]
-
-        # modificaciones:
-        set_param(param_proceso, args, _COLUMNAS_PARAM_PROCESO)
-        if ano_proceso is not None:
-            if 'ano_depreciacion' not in param_proceso:
-                param_proceso['ano_depreciacion'] = ano_proceso
-            if 'moneda_simulacion' not in param_proceso:
-                param_proceso['moneda_simulacion'] = ano_proceso * 10 + 1
-
-        print()
-        print('param_proceso a utilizar:')
-        print_param_proceso(param_proceso)
-        print()
-
-        if simulacion is not None:
-            print(f'simulación {simulacion}:')
-            exec_print_sql(cursor, 
-                           sql_procesos.SQL_SELECT_SIMULACION, 
-                           args=[eac, simulacion], 
-                           headers=sql_procesos.HEADERS_PROCESOS)
-        return
-
-    # exec es True
     # se crea un proceso, eventualmente tambien un param proceso,
     # se muestran, se pide confirmacion antes de ejecutar
 
