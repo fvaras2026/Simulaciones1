@@ -170,14 +170,14 @@ begin
                    monto_cambio_tasa =  round(l_monto_cambio_tasa_vigente * l_variacion_avaluo_habitacional)
              where id_proceso = p_id_proceso;
 
-/*
 -- por hoy (20/01/2026):
+/*
             update av30_simulacion.exenciones_y_tasas
                set exencion_habitacional = 60030710, --  59143557
                    monto_cambio_tasa =    214395361  -- 211226957
              where id_proceso = p_id_proceso;
--- hasta aqui por hoy (09/01/2026):
 */
+-- hasta aqui por hoy (20/01/2026):
 
             -- tasa habitacional tramo 1
             insert into av30_simulacion.tasas (

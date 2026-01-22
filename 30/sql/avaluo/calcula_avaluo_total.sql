@@ -93,7 +93,7 @@ begin
                         * coalesce(cam.factor_actualizacion, 1)   -- ajuste hacia adelante
                         / coalesce(camd.factor_actualizacion, 1), -- ajuste hacia atras
                       0)
-           + coalesce(p.avaluo_global, 0) * coalesce(fag.factor_avaluo_global, 1)
+           + round(coalesce(p.avaluo_global, 0) * coalesce(ipc.factor_actualizacion, 1.0)) * coalesce(fag.factor_avaluo_global, 1)
            + coalesce(avb.avaluo, 0)
            + coalesce(avp.avaluo, 0)
            
@@ -195,7 +195,7 @@ begin
                         * coalesce(cam.factor_actualizacion, 1)   -- ajuste hacia adelante
                         / coalesce(camd.factor_actualizacion, 1), -- ajuste hacia atras
                       0)
-           + coalesce(p.avaluo_global, 0) * coalesce(fag.factor_avaluo_global, 1)
+           + round(coalesce(p.avaluo_global, 0) * coalesce(ipc.factor_actualizacion, 1.0)) * coalesce(fag.factor_avaluo_global, 1)
            + coalesce(avb.avaluo, 0)
            + coalesce(avp.avaluo, 0)
            
