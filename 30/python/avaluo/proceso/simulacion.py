@@ -295,7 +295,6 @@ if __name__ == '__main__':
                         help='desactiva el uso de valores indicados (para sim 0)')
     parser.set_defaults(usa_valores_indicados=None)
 
-    parser.set_defaults(exec=False)
     args = vars(parser.parse_args())
 
     procesa_simulacion(**args)

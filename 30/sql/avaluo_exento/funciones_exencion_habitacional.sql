@@ -9,17 +9,23 @@ delimiter //
 create 
 -- definer = jnavarro 
 function avaluo30.get_monto_exencion_habitacional(
-    p_eac varchar(5)
+    p_eac varchar(5),
+    p_moneda_destino int
 ) returns decimal(20) deterministic
 begin
     declare l_monto_exencion_habitacional decimal(20);
 
-    select t.avaluo_hasta
+    select round(t.avaluo_hasta * coalesce(ipc.factor_actualizacion, 1))
       into l_monto_exencion_habitacional
-      from av30_proceso.tasas_eac t
-     where t.eac = p_eac
-       and t.cod_destino = 'H'
-       and t.tasa = 0;
+      from av30_proceso.eac eac
+      join av30_proceso.tasas_eac t
+            on t.eac = eac.eac
+           and t.cod_destino = 'H'
+           and t.tasa = 0
+      left join av30_general.cambio_moneda ipc
+            on ipc.moneda1 = eac.moneda
+           and ipc.moneda2 = p_moneda_destino
+     where eac.eac = p_eac;
 
     return l_monto_exencion_habitacional;
 end;
@@ -28,19 +34,25 @@ end;
 create 
 -- definer = jnavarro 
 function avaluo30.get_monto_cambio_tasa(
-    p_eac varchar(5)
+    p_eac varchar(5),
+    p_moneda_destino int
 ) returns decimal(20) deterministic
 begin
     declare l_monto_cambio_tasa decimal(20);
 
-    select t.avaluo_hasta
+    select round(t.avaluo_hasta * coalesce(ipc.factor_actualizacion, 1))
       into l_monto_cambio_tasa
-      from av30_proceso.tasas_eac t
-     where t.eac = p_eac
-       and t.cod_destino = 'H'
-       and t.tasa > 0
-       and t.avaluo_hasta is not null;
-
+      from av30_proceso.eac eac
+      join av30_proceso.tasas_eac t
+            on t.eac = eac.eac
+           and t.cod_destino = 'H'
+           and t.tasa > 0
+           and t.avaluo_hasta is not null
+      left join av30_general.cambio_moneda ipc
+            on ipc.moneda1 = eac.moneda
+           and ipc.moneda2 = p_moneda_destino
+     where eac.eac = p_eac;
+    
     return l_monto_cambio_tasa;
 end;
 //
