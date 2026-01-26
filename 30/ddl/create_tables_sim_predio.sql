@@ -30,10 +30,12 @@ create table av30_simulacion.predio (
     primary key (id_proceso, rol)
 );
 
+/*
 alter table av30_simulacion.predio
     add cod_comuna_cnp varchar(5) as (substr(rol, 1, 5)),
     add manzana_cnp varchar(5) as (substr(rol, 6, 5)),
     add num_predio_cnp varchar(5) as (substr(rol, 11, 5));
+*/
 
 alter table av30_simulacion.predio add index idx_prd_cmn(id_proceso, cod_comuna);
 

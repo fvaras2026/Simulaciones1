@@ -1,3 +1,51 @@
+-- av30_param_terreno.datos_terreno_predio
+ 
+rename table av30_param_terreno.datos_terreno_predio to av30_param_terreno.datos_terreno_predio_bak;
+
+create table av30_param_terreno.datos_terreno_predio (
+    id_param mediumint not null,
+    rol varchar(15) not null,
+    cod_ah varchar(6),
+    cod_excepcion varchar(5),
+    factor_excepcion decimal(4,2),
+    factor_guia_terreno decimal(4,2),
+    foreign key fk_dtpr_prmc(id_param) references av30_proceso.param_compuesto(id),
+    primary key (id_param, rol)
+);
+
+insert into av30_param_terreno.datos_terreno_predio(
+       id_param,
+       rol,
+       cod_ah,
+       cod_excepcion,
+       factor_excepcion,
+       factor_guia_terreno
+)
+select d.id_param,
+       d.rol,
+       d.cod_ah,
+       d.cod_excepcion,
+       d.factor_excepcion,
+       d.factor_guia_terreno
+  from (
+select distinct s.id_param_datos_terreno_predio
+  from av30_proceso.proceso s
+ where s.es_final = 1
+   and s.id_avaluo = s.id) p
+  join av30_param_terreno.datos_terreno_predio_bak d
+        on d.id_param = p.id_param_datos_terreno_predio;
+
+select s.eac,
+       s.simulacion,
+       count(*)
+  from av30_param_terreno.datos_terreno_predio d
+  join av30_proceso.proceso s
+        on s.id_param_datos_terreno_predio = d.id_param
+ group by 1, 2
+ order by 1, 2;
+
+drop table av30_param_terreno.datos_terreno_predio_bak;
+
 -- av30_simulacion.linea
  
 rename table av30_simulacion.linea to av30_simulacion.linea_bak;
@@ -309,6 +357,53 @@ select s.eac,
 
 drop table av30_simulacion.linea_terreno_bak;
 
+-- av30_simulacion.predio
+
+rename table av30_simulacion.predio to av30_simulacion.predio_bak;
+
+create table av30_simulacion.predio (
+    id_proceso mediumint not null,
+    rol varchar(15) not null,        -- rol cnp
+    tipo varchar(5) not null,
+    cod_comuna varchar(5) not null,  -- comuna actual
+    cod_ubicacion varchar(5) check (cod_ubicacion is null or cod_ubicacion in ('E','R','U')) comment 'R (rural), U (urbana), E (extension urbana)',
+    es_futuro decimal(1,0) not null,
+    primary key (id_proceso, rol)
+);
+
+alter table av30_simulacion.predio add index idx_prd_cmn(id_proceso, cod_comuna);
+
+insert into av30_simulacion.predio(
+       id_proceso,
+       rol,
+       tipo,
+       cod_comuna,
+       cod_ubicacion,
+       es_futuro
+)
+select b.id_proceso,
+       b.rol,
+       b.tipo,
+       b.cod_comuna,
+       b.cod_ubicacion,
+       b.es_futuro
+  from av30_proceso.proceso s
+  join av30_simulacion.predio_bak b
+        on b.id_proceso = s.id
+ where s.es_final = 1
+   and s.id_avaluo = s.id;
+
+select s.eac,
+       s.simulacion,
+       count(*)
+  from av30_simulacion.predio a
+  join av30_proceso.proceso s
+        on s.id_avaluo = a.id_proceso
+ group by 1, 2
+ order by 1, 2;
+
+drop table av30_simulacion.predio_bak;
+
 -- av30_simulacion.predio_avaluo
 
 rename table av30_simulacion.predio_avaluo to av30_simulacion.predio_avaluo_bak;
@@ -438,6 +533,17 @@ select b.id_proceso,
  where s.es_final = 1
    and s.id_avaluo = s.id;
 
+select s.eac,
+       s.simulacion,
+       count(*)
+  from av30_simulacion.predio_avaluo_exento a
+  join av30_proceso.proceso s
+        on s.id_avaluo = a.id_proceso
+ group by 1, 2
+ order by 1, 2;
+
+drop table av30_simulacion.predio_avaluo_exento_bak;
+
 -- av30_simulacion.predio_avaluo_lineas
 
 rename table av30_simulacion.predio_avaluo_lineas to av30_simulacion.predio_avaluo_lineas_bak;
@@ -482,3 +588,45 @@ select s.eac,
  order by 1, 2;
 
 drop table av30_simulacion.predio_avaluo_lineas_bak;
+
+-- av30_simulacion.predio_exencion_destino
+
+rename table av30_simulacion.predio_exencion_destino to av30_simulacion.predio_exencion_destino_bak;
+
+create table av30_simulacion.predio_exencion_destino (
+    id_proceso mediumint not null,
+    rol varchar(15) not null,        -- rol cnp
+    avaluo decimal(20,0) not null,
+    cod_destino varchar(5) not null,
+    avaluo_exento decimal(20,0) not null,
+    primary key (id_proceso, rol, cod_destino)
+);
+
+insert into av30_simulacion.predio_exencion_destino(
+       id_proceso,
+       rol,
+       avaluo,
+       cod_destino,
+       avaluo_exento
+)
+select b.id_proceso,
+       b.rol,
+       b.avaluo,
+       b.cod_destino,
+       b.avaluo_exento
+  from av30_proceso.proceso s
+  join av30_simulacion.predio_exencion_destino_bak b
+        on b.id_proceso = s.id
+ where s.es_final = 1
+   and s.id_avaluo = s.id;
+
+select s.eac,
+       s.simulacion,
+       count(*)
+  from av30_simulacion.predio_exencion_destino a
+  join av30_proceso.proceso s
+        on s.id_avaluo = a.id_proceso
+ group by 1, 2
+ order by 1, 2;
+
+drop table av30_simulacion.predio_exencion_destino_bak;

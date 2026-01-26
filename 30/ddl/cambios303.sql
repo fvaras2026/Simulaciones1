@@ -637,3 +637,28 @@ select 581 id_param,
         on ipc.moneda1 = 20252
        and ipc.moneda2 = 20261
  where v.id_param = 515;
+
+select -- s.id,
+       -- s.eac,
+       s.simulacion,
+       s.id_param_bam bam,                            -- 579 (sim 64)
+       -- s.id_param_damnificado,
+       s.id_param_datos_terreno_linea datos_lineas,   -- 575 (sim 59)
+       s.id_param_datos_terreno_predio datos_predios, -- 577 (sim 60)
+       s.id_param_dfl2 dfl2,                          -- 545 (sim 51)
+       -- s.id_param_factor_altura
+       -- s.id_param_factor_avaluo_global 
+       -- s.id_param_factor_comercial
+       -- s.id_param_factor_construccion
+       s.id_param_factor_depreciacion depreciacion,   -- 394
+       s.id_param_factor_pisos constr_altura,         -- 509 (sim 43)
+       s.id_param_sin_coef_altura,                    -- 562 (sim 57)
+       -- s.id_param_sin_sobretasa,
+       s.id_param_sne,                                -- 578 (sim 60)
+       s.id_param_ubicacion,                          -- 565 (sim 57)
+       s.id_param_valor_construccion,                 -- 582 (sim 66)
+       s.id_param_valor_terreno                       -- 583 (sim 66)
+  from av30_proceso.proceso s
+ where s.eac = '19'
+   and s.simulacion >= 40
+ order by s.id desc;
