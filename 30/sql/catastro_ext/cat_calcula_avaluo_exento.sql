@@ -6,8 +6,7 @@ delimiter //
 create 
 -- definer = jnavarro 
 procedure avaluo30.cat_calcula_avaluo_exento_pais(
-    p_id_catastro int,
-    p_id_param_comuna_exenta int
+    p_id_catastro int
 )
 modifies sql data
 proc_label:
@@ -33,7 +32,7 @@ begin
         -- call avaluo30.cat_calcula_exencion_factor(         p_id_catastro, l_cod_comuna);
         -- call avaluo30.cat_calcula_exencion_partes(         p_id_catastro, l_cod_comuna);
         -- call avaluo30.cat_calcula_exencion_plena(          p_id_catastro, l_cod_comuna);
-        call avaluo30.cat_calcula_avaluo_exento(           p_id_catastro, p_id_param_comuna_exenta, l_cod_comuna);
+        call avaluo30.cat_calcula_avaluo_exento(           p_id_catastro, l_cod_comuna);
         commit;
     end loop;
     
@@ -45,7 +44,6 @@ create
 -- definer = jnavarro 
 procedure avaluo30.cat_calcula_avaluo_exento(
     p_id_catastro int,
-    p_id_param_comuna_exenta int,
     p_cod_comuna varchar(5)
 ) modifies sql data
 proc_label:
@@ -61,7 +59,7 @@ begin
            rol,
            avaluo_exento,
            avaluo_exento_comuna,
-           -- avaluo_exento_linea,
+           -- avaluo_exento_linea,  -- 
            avaluo_exento_destino,
            avaluo_exento_factor,
            avaluo_exento_partes,
@@ -90,12 +88,17 @@ begin
            epa.avaluo_exento,
            epd.avaluo_exento
       from av30_catastro.catastro c
+      left join av30_proceso.param_compuesto pce
+            on pce.eac = c.eac
+           and pce.nombre = 'comuna_exenta'
+           and pce.activo = 1      
       join av30_catastro.predio p
             on p.id_catastro = c.id
            and p.cod_comuna = p_cod_comuna
       left join av30_param_giro.comuna_exenta ce
-            on ce.id_param = p_id_param_comuna_exenta
+            on ce.id_param = coalesce(pce.id_ref, pce.id)
            and ce.cod_comuna = p.cod_comuna
+      -- TODO: activar predio_exencion_linea, para que quede operativo en reavaluo agricola
       -- left join av30_catastro_ext.predio_exencion_linea el
       --       on el.id_catastro = c.id
       --      and el.rol = p.rol 

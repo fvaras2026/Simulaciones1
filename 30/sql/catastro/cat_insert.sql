@@ -106,10 +106,14 @@ begin
         call avaluo30.cat_registra_superficie_terreno(     l_id_catastro, l_cod_comuna);
         call avaluo30.cat_registra_superficie_construccion(l_id_catastro, l_cod_comuna);
         call avaluo30.cat_registra_partes(                 l_id_catastro, l_cod_comuna);
+        call avaluo30.cat_calcula_avaluo_exento(           l_id_catastro, l_cod_comuna);
         call avaluo30.cat_calcula_cuota_sag(               l_id_catastro, l_cod_comuna);
         call avaluo30.cat_ins_predios_terreno(             l_id_catastro, l_cod_comuna);
+
+        -- TODO: revisar si esto aplica
         -- call avaluo30.cat_registra_tipo_sne(               l_id_catastro, l_cod_comuna);
 
+        -- TODO: revisar si esto aplica
         -- registro de informacion para reportes (no usada en calculos)
         -- call registra_factores_predios(     l_id_catastro, l_cod_comuna);
         -- call registra_destino_predio_lineas(l_id_catastro, l_cod_comuna);
