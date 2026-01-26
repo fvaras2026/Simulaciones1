@@ -15,8 +15,8 @@ delimiter //
 --         exenciones_y_tasas.tasa_habitacional_tramo2 
 --         exenciones_y_tasas.tasa_no_habitacional
 
--- En simulaciones de tipo 0, se generan los datos en av30_simulacion.tasas_eac,
--- tomando los datos se toman desde av30_proceso.tasas_eac.
+-- En simulaciones de tipo 0, se se toman los datos desde av30_proceso.tasas_eac.
+-- TODO: corregir el siguiente comentario, no estamos usando calcula_monto_exencion!
 -- Si param_proceso.calcula_monto_exencion = 1, entonces se considera exenciones_y_tasas
 -- para los montos de exencion y cambio de tasa.
 
@@ -31,6 +31,7 @@ begin
     declare l_es_simulacion0 int;
     declare l_calcula_monto_exencion int;
     declare l_serie varchar(5);
+    declare l_eac varchar(5);
     declare l_moneda_eac int;
     declare l_exencion_habitacional_vigente decimal(20);
     declare l_monto_cambio_tasa_vigente decimal(20);
@@ -52,10 +53,12 @@ begin
     select pp.es_simulacion0,
            pp.calcula_monto_exencion,
            eac.serie,
+           eac.eac,
            eac.moneda
       into l_es_simulacion0,
            l_calcula_monto_exencion,
            l_serie,
+           l_eac,
            l_moneda_eac
       from av30_proceso.proceso s
       join av30_proceso.param_proceso pp 
@@ -68,12 +71,15 @@ begin
     if coalesce(l_es_simulacion0, 0) = 0 then
         if l_serie = 'A' then
             -- serie agricola
+            -- TODO: agregar insert en exenciones_y_tasas
             insert into av30_simulacion.tasas (
                    id_proceso,
+                   eac,
                    cod_destino,
                    avaluo_desde,
                    tasa)
             select et.id_proceso,
+                   l_eac,
                    '*',
                    et.exencion_agricola,
                    et.tasa_agricola
@@ -188,11 +194,13 @@ begin
             -- tasa habitacional tramo 1
             insert into av30_simulacion.tasas (
                    id_proceso,
+                   eac,
                    cod_destino,
                    avaluo_desde,
                    avaluo_hasta,
                    tasa)
             select et.id_proceso,
+                   l_eac,
                    'H',
                    et.exencion_habitacional,
                    et.monto_cambio_tasa,
@@ -203,10 +211,12 @@ begin
             -- tasa habitacional tramo 2
             insert into av30_simulacion.tasas (
                    id_proceso,
+                   eac,
                    cod_destino,
                    avaluo_desde,
                    tasa)
             select et.id_proceso,
+                   l_eac,
                    'H',
                    et.monto_cambio_tasa,
                    et.tasa_habitacional_tramo2
@@ -216,10 +226,12 @@ begin
             -- tasa no habitacional
             insert into av30_simulacion.tasas (
                    id_proceso,
+                   eac,
                    cod_destino,
                    avaluo_desde,
                    tasa)
             select et.id_proceso,
+                   l_eac,
                    '*',
                    0,
                    et.tasa_no_habitacional
@@ -228,62 +240,34 @@ begin
         end if;
 
     else
-    -- Simulacion 0 (solo si l_calcula_monto_exencion, en caso contrario
-    -- el giro se calcula directamente sobre tabla av30_proceso.tasas_eac).
-    -- Por ahora, tomo directamente la data de EACs 14 y 15,
-    -- TODO: obtener estos datos desde los predios del catastro (EAC base),
-    -- dejarlos en una tabla temporal, y hacer join con ella para los inserts que siguen.
-        if l_serie = 'A' then
-            -- serie agricola, pendiente hasta que se corrija
-            -- manejo en duro de EACs 14 y 15
-            set l_es_simulacion0 = l_es_simulacion0; --  a modo de pass
-
-
-        elseif l_serie = 'N' then
-            -- serie no agricola
-            if l_calcula_monto_exencion = 1 then
-                insert into av30_simulacion.tasas_eac (
-                       id_proceso,
-                       eac,
-                       cod_destino,
-                       avaluo_desde,
-                       avaluo_hasta,
-                       tasa)
-                select p_id_proceso,
-                       te.eac,
-                       te.cod_destino,
-                       case when te.avaluo_desde = 0 then 0 
-                            when te.avaluo_hasta is not null then et.exencion_habitacional 
-                            else et.monto_cambio_tasa
-                       end av_desde,
-                       case when te.avaluo_hasta is null then null
-                            else et.monto_cambio_tasa
-                       end av_hasta,
-                       te.tasa
-                  from av30_proceso.tasas_eac te
-                  join av30_simulacion.exenciones_y_tasas et
-                        on et.id_proceso = p_id_proceso
-                 where te.eac in ('14', '15')
-                   and te.tasa > 0;
-            else
-                insert into av30_simulacion.tasas_eac (
-                       id_proceso,
-                       eac,
-                       cod_destino,
-                       avaluo_desde,
-                       avaluo_hasta,
-                       tasa)
-                select p_id_proceso,
-                       te.eac,
-                       te.cod_destino,
-                       te.avaluo_desde,
-                       te.avaluo_hasta,
-                       te.tasa
-                  from av30_proceso.tasas_eac te
-                 where te.eac in ('14', '15')
-                   and te.tasa > 0;
-            end if;
-        end if;
+        -- simulacion 0
+        insert into av30_simulacion.tasas (
+               id_proceso,
+               eac,
+               cod_destino,
+               avaluo_desde,
+               avaluo_hasta,
+               tasa)
+        select t.id_proceso,
+               te.eac,
+               te.cod_destino,
+               te.avaluo_desde,
+               te.avaluo_hasta,
+               te.tasa
+          from (
+        select distinct 
+               s.id id_proceso, 
+               p.eac_base
+          from av30_proceso.proceso s
+          join av30_catastro.predio p
+                on p.id_catastro = s.id_catastro
+          join av30_simulacion.predio ps
+                on ps.id_proceso = s.id_avaluo
+               and ps.rol = p.rol
+         where s.id = p_id_proceso) t
+          join av30_proceso.tasas_eac te
+                on te.eac = t.eac_base
+               and te.tasa > 0;
     end if;
 
     call avaluo30.cierra_tarea(p_id_proceso, '0', 'registra_tasas_proceso');

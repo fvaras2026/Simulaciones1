@@ -137,6 +137,7 @@ begin
            and e.rol = p.rol
       join av30_simulacion.tasas t
             on t.id_proceso = s.id
+           and t.eac = case when coalesce(pp.es_simulacion0, 0) = 0 then s.eac else p.eac_base end
            and t.cod_destino = 'H'
            and t.tasa > 0
            and (t.avaluo_desde < a.avaluo)
@@ -194,6 +195,7 @@ begin
            and e.rol = p.rol
       join av30_simulacion.tasas t
             on t.id_proceso = s.id
+           and t.eac = case when coalesce(pp.es_simulacion0, 0) = 0 then s.eac else p.eac_base end
            and t.cod_destino = '*'
            -- predio con destino no habitacional
            and t.tasa > 0
