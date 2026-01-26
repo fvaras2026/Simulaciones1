@@ -156,7 +156,6 @@ create table av30_catastro_ext.predio_exencion_destino (
     id_catastro mediumint not null,
     rol varchar(15) not null,
     avaluo decimal(20,0) not null,
-    cod_comuna varchar(5),
     cod_destino varchar(5) not null,
     avaluo_exento decimal(20,0) not null,
     primary key (id_catastro, rol, cod_destino)

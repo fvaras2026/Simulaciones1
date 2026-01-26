@@ -181,9 +181,7 @@ create table av30_simulacion.predio_exencion_destino (
     id_proceso mediumint not null,
     rol varchar(15) not null,        -- rol cnp
     avaluo decimal(20,0) not null,
-    cod_comuna varchar(5),
     cod_destino varchar(5) not null,
-    tasa decimal(5,3) not null,
     avaluo_exento decimal(20,0) not null,
     primary key (id_proceso, rol, cod_destino)
 );

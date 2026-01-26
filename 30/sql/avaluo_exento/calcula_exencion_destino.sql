@@ -56,13 +56,11 @@ begin
            rol,
            avaluo,
            cod_destino,
-           tasa,
            avaluo_exento)
     select s.id,
            p.rol,
            a.avaluo,
            'H' as cod_destino,
-           0 as tasa,
            least(a.avaluo, coalesce(et.exencion_habitacional, a.avaluo))
       from av30_proceso.proceso s
       join av30_proceso.param_proceso pp 

@@ -385,6 +385,59 @@ select s.eac,
 
 drop table av30_simulacion.predio_avaluo_bak;
 
+-- av30_simulacion.predio_avaluo_exento
+
+rename table av30_simulacion.predio_avaluo_exento to av30_simulacion.predio_avaluo_exento_bak;
+
+create table av30_simulacion.predio_avaluo_exento (
+    id_proceso mediumint not null,
+    rol varchar(15) not null,        -- rol cnp
+    avaluo_exento decimal(20,0) not null,
+    avaluo_exento_linea decimal(20,0),
+    avaluo_exento_comuna decimal(20,0),
+    avaluo_exento_destino decimal(20,0),
+    avaluo_exento_factor decimal(20,0),
+    avaluo_exento_partes decimal(20,0),
+    avaluo_exento_plenos_derechos decimal(20,0),
+    tipo_avaluo_exento varchar(5) as (
+        case avaluo_exento
+             when avaluo_exento_linea           then 'LINEA'
+             when avaluo_exento_comuna          then 'COMNA'
+             when avaluo_exento_destino         then 'DESTN'
+             when avaluo_exento_factor          then 'FACTR'
+             when avaluo_exento_partes          then 'PARTE'
+             when avaluo_exento_plenos_derechos then 'PLEDE'
+             else ''
+        end),
+    primary key (id_proceso, rol)
+);
+
+insert into av30_simulacion.predio_avaluo_exento(
+       id_proceso,
+       rol,
+       avaluo_exento,
+       avaluo_exento_linea,
+       avaluo_exento_comuna,
+       avaluo_exento_destino,
+       avaluo_exento_factor,
+       avaluo_exento_partes,
+       avaluo_exento_plenos_derechos
+)
+select b.id_proceso,
+       b.rol,
+       b.avaluo_exento,
+       b.avaluo_exento_linea,
+       b.avaluo_exento_comuna,
+       b.avaluo_exento_destino,
+       b.avaluo_exento_factor,
+       b.avaluo_exento_partes,
+       b.avaluo_exento_plenos_derechos
+  from av30_proceso.proceso s
+  join av30_simulacion.predio_avaluo_exento_bak b
+        on b.id_proceso = s.id
+ where s.es_final = 1
+   and s.id_avaluo = s.id;
+
 -- av30_simulacion.predio_avaluo_lineas
 
 rename table av30_simulacion.predio_avaluo_lineas to av30_simulacion.predio_avaluo_lineas_bak;
