@@ -151,3 +151,98 @@ HEADERS_PROCESOS = [
     # 'TH1',
     # 'TH2',
 ]
+
+'''
+select s.simulacion,
+       s.descripcion,
+       pp.moneda_simulacion,
+       t1.avaluo_desde exencion_habitacional,
+       t2.avaluo_desde cambio_tasa,
+       t1.tasa tasa1,
+       t2.tasa tasa2,
+       count(*),
+       -- vigente
+       sum(round(p.avaluo * ipc.factor_actualizacion)) avaluo_vig,
+       sum(case when pae.rol is not null 
+                then round(pae.avaluo_exento * ipc.factor_actualizacion)
+                else round(p.avaluo_exento_dw * ipc_ex.factor_actualizacion)
+           end) avaluo_exento_vig,
+       sum(cs.cuota_sin_alza_gradual) cuota_neta_sin_beneficio_vig,
+       sum(c.neta) cuota_neta_con_beneficio_vig,
+       sum(c.total) cuota_vig,
+       sum(case when coalesce(c.total, 0) > 0 then 1 else 0 end) afectos_vig,
+       sum(case when coalesce(c.total, 0) > 0 then 0 else 1 end) exentos_vig,
+       -- simulacion
+       sum(a.avaluo) avaluo_sim,
+       sum(e.avaluo_exento) avaluo_exento_sim,
+       sum(cs2.cuota_semestral) cuota_neta_sin_beneficio_sim,
+       sum(c2.neta) cuota_neta_con_beneficio_sim,
+       sum(c2.total) cuota_sim,
+       sum(case when coalesce(c2.total, 0) > 0 then 1 else 0 end) afectos_sim,
+       sum(case when coalesce(c2.total, 0) > 0 then 0 else 1 end) exentos_sim,
+       sum(case when coalesce(c.total, 0) > 0 and coalesce(c2.total, 0) > 0 then 1 else 0 end) afectos_vig_sim,
+       sum(case when coalesce(c.total, 0) = 0 and coalesce(c2.total, 0) = 0 then 1 else 0 end) exentos_vig_sim
+  from av30_proceso.proceso s
+  join av30_proceso.param_proceso pp 
+        on pp.id = s.id_param_proceso
+  join av30_proceso.eac eac
+        on eac.eac = s.eac
+  join av30_simulacion.tasas t1 
+        on t1.id_proceso = s.id
+       and t1.cod_destino = 'H'
+       and t1.avaluo_hasta is not null
+  join av30_simulacion.tasas t2
+        on t2.id_proceso = s.id
+       and t2.cod_destino = 'H'
+       and t2.avaluo_hasta is null
+  join av30_catastro.catastro_cuota_sag ccs 
+        on ccs.id_catastro = s.id_catastro
+       and ccs.activo = 1
+  join av30_catastro.catastro_cuota cc
+        on cc.id_catastro = s.id_catastro
+       and cc.activo = 1
+  join av30_catastro.predio p
+        on p.id_catastro = s.id_catastro
+       and p.tipo in ('RI', 'RP')
+       and p.ano_vigencia_desde < eac.ano
+       -- and p.cod_comuna = '01101'
+       -- and p.manzana = '00001'
+  left join av30_proceso.eac eab
+        on eab.eac = p.eac_base
+  join av30_simulacion.predio ps
+        on ps.id_proceso = s.id_avaluo
+       and ps.rol = p.rol
+  left join av30_catastro_ext.predio_avaluo_exento pae
+        on pae.id_catastro = s.id_catastro
+       and pae.rol = p.rol
+  left join av30_simulacion.predio_avaluo a
+        on a.id_proceso = s.id_avaluo 
+       and a.rol = p.rol
+  left join av30_simulacion.predio_avaluo_exento e
+        on e.id_proceso = s.id_avaluo 
+       and e.rol = p.rol
+  left join av30_catastro.cuota_sag cs 
+        on cs.id_catastro_cuota_sag = ccs.id
+       and cs.rol = p.rol
+  left join av30_catastro.cuota c
+        on c.id_catastro_cuota = cc.id
+       and c.rol = p.rol
+       and c.num_cuota = 1
+  left join av30_simulacion.cuota_sag cs2
+        on cs2.id_proceso = s.id
+       and cs2.rol = p.rol
+  left join av30_simulacion.cuota_semestral c2
+        on c2.id_proceso = s.id
+       and c2.rol = p.rol
+       and c2.cuota = 1
+  left join av30_general.cambio_moneda ipc -- cambio moneda desde eac vigente a eac destino
+        on ipc.moneda1 = eab.moneda
+       and ipc.moneda2 = eac.moneda
+  left join av30_general.cambio_moneda ipc_ex 
+        on ipc_ex.moneda1 = coalesce(p.moneda_avaluo_exento_dw, eab.moneda)
+       and ipc_ex.moneda2 = eac.moneda
+ where s.eac = '19'
+   and s.simulacion = 68
+ group by 1, 2, 3, 4, 5, 6, 7
+ order by 1
+'''
