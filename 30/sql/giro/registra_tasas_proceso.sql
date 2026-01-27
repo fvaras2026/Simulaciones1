@@ -241,6 +241,7 @@ begin
 
     else
         -- simulacion 0
+        -- TODO: agregar insert en exenciones_y_tasas
         insert into av30_simulacion.tasas (
                id_proceso,
                eac,

@@ -357,6 +357,8 @@ select s.id as id_simulacion,
   from av30_proceso.proceso s
   join av30_proceso.eac 
         on eac.eac = s.eac
+  join av30_proceso.param_proceso pp
+        on pp.id = s.id_param_proceso
   join av30_catastro.predio p -- predio catastro
         on p.id_catastro = s.id_catastro
        -- and p.cod_comuna = '15108'
@@ -545,10 +547,14 @@ select s.id as id_simulacion,
        and frc.cod_factor = 'RECAM'
   left join av30_general.cambio_moneda ipc_vigente -- cambio moneda desde eac base a eac
         on ipc_vigente.moneda1 = eab.moneda
-       and ipc_vigente.moneda2 = eac.moneda
+       -- se usa moneda de la simulacion y no del EAC, puede haber cambiado el semestre
+       -- and ipc_vigente.moneda2 = eac.moneda
+       and ipc_vigente.moneda2 = pp.moneda_simulacion
   left join av30_general.cambio_moneda ipc_av_ex_vigente
         on ipc_av_ex_vigente.moneda1 = coalesce(p.moneda_avaluo_exento_dw, eab.moneda)
-       and ipc_av_ex_vigente.moneda2 = eac.moneda
+       -- se usa moneda de la simulacion y no del EAC, puede haber cambiado el semestre
+       -- and ipc_av_ex_vigente.moneda2 = eac.moneda
+       and ipc_av_ex_vigente.moneda2 = pp.moneda_simulacion
  where s.eac = {eac}
    and s.simulacion in {simulaciones}
    and bc1p.rol_bien_comun is null
