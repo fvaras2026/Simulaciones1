@@ -62,8 +62,8 @@ select p.rol,
        c.cod_direccion_regional,
        coalesce(ls.cod_ah, '') ah,
        coalesce(p.tiene_bien_comun, 0) tiene_bc,
-       -- coalesce(pm.piso_maximo, '') piso_maximo,
-       coalesce(p.piso_maximo, '') piso_maximo,
+       coalesce(pm.piso_maximo, '') piso_maximo,
+       -- coalesce(p.piso_maximo, '') piso_maximo,
        coalesce(min(lc.cod_clase), '') cod_clase,
        coalesce(min(lc.calidad), '') calidad,
        case when coalesce(max(fpi.factor), 1) <> 1 then 1 else 0 end cca,
@@ -79,9 +79,9 @@ select p.rol,
        and ps.rol = p.rol
   join av30_muestras.muestra m 
         on m.rol = p.rol
-  -- left join av30_catastro_ext.piso_maximo pm
-  --       on pm.id_catastro = s.id_catastro
-  --      and pm.rol = p.rol 
+  left join av30_catastro_ext.piso_maximo pm
+        on pm.id_catastro = s.id_catastro
+       and pm.rol = p.rol 
   left join av30_catastro_ext.predio_terreno t
         on t.id_catastro = s.id_catastro
        and t.rol = p.rol
@@ -102,8 +102,8 @@ select p.rol,
         on fpi.id_param = s.id_param_factor_pisos
        and fpi.cod_clase = lc.cod_clase
        and fpi.calidad = lc.calidad
-       and fpi.piso_desde <= coalesce(p.piso_maximo, 0) 
-       and (fpi.piso_hasta is null or coalesce(p.piso_maximo, 0) <= fpi.piso_hasta)
+       and fpi.piso_desde <= coalesce(pm.piso_maximo, 0) 
+       and (fpi.piso_hasta is null or coalesce(pm.piso_maximo, 0) <= fpi.piso_hasta)
  where s.eac = {eac}
    and s.simulacion = {simulacion}
  group by 1, 2, 3, 4, 5, 6, 7, 8, 9, 13, 14
