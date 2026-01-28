@@ -181,12 +181,15 @@ begin
            and l.rol = p_rol
            and l.tipo_construccion = 1
            and l.num_linea = p_linea
+      left join av30_catastro_ext.piso_maximo pm 
+            on pm.id_catastro = s.id_catastro
+           and pm.rol = p.rol 
       join av30_param_terreno.factor_pisos fpi -- factor de altura configurado a nivel de area homogenea
             on fpi.id_proceso = s.id
            and (fpi.cod_clase is null or fpi.cod_clase = l.cod_clase)
            and (fpi.calidad is null or fpi.calidad = l.calidad)
-           and fpi.piso_desde <= coalesce(p.piso_maximo, 0)
-           and (fpi.piso_hasta is null or coalesce(p.piso_maximo, 0) <= fpi.piso_hasta)
+           and fpi.piso_desde <= coalesce(pm.piso_maximo, 0)
+           and (fpi.piso_hasta is null or coalesce(pm.piso_maximo, 0) <= fpi.piso_hasta)
       left join av30_param_construccion.sin_coef_altura sca
             on sca.id_param = s.id_param_sin_coef_altura
            and sca.rol = p.rol

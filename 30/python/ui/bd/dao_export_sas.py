@@ -258,8 +258,8 @@ select s.id as id_simulacion,
        coalesce(p.ano_vigencia_hasta, ''),
        case when p.ano_vigencia_desde <= eac.ano then 0 else 1 end vigencia_futura,
        -- TODO: usar parametro param_proceso.calcula_piso_maximo para ver de donde obtener el piso maximo
-       coalesce(p.piso_maximo, ''),
-       -- coalesce(pm.piso_maximo, ''),
+       -- coalesce(p.piso_maximo, ''),
+       coalesce(pm.piso_maximo, ''),
        coalesce(ef.cod_exencion, ''),
        coalesce(ef.ano_exencion, ''),
        coalesce(ef.factor_exencion, ''),
@@ -362,9 +362,9 @@ select s.id as id_simulacion,
   join av30_catastro.predio p -- predio catastro
         on p.id_catastro = s.id_catastro
        -- and p.cod_comuna = '15108'
-  -- left join av30_catastro_ext.piso_maximo pm
-  --       on pm.id_catastro = s.id_catastro
-  --      and pm.rol = p.rol 
+  left join av30_catastro_ext.piso_maximo pm
+        on pm.id_catastro = s.id_catastro
+       and pm.rol = p.rol 
   join av30_simulacion.predio ps
         on ps.id_proceso = s.id_avaluo
        and ps.rol = p.rol
