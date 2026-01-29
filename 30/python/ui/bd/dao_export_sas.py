@@ -801,8 +801,11 @@ select s.id as id_simulacion,
        and frc.rol = p.rol
        and frc.cod_factor = 'RECAM'
        and l.tipo_terreno = 1
-  left join av30_general.exencion e
-        on e.codigo = l.cod_exencion
+  -- left join av30_general.exencion e
+  left join av30_param_predio.exencion e
+        on e.id_param = s.id_param_exencion
+       and e.tipo = 'P' 
+       and e.codigo = l.cod_exencion
        and (e.exencion_dfl2 = 0 or p.cod_destino = 'H') -- descarta exenciones dfl2 para predios no habitacionales 
   left join av30_general.cambio_moneda ipc -- cambio moneda desde eac base a eac
         on ipc.moneda1 = eab.moneda

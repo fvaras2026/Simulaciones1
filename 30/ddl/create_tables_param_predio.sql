@@ -18,6 +18,16 @@ create table av30_param_predio.dfl2 (
     primary key (id_param, rol)
 );
 
+create table av30_param_predio.exencion (
+    id_param mediumint not null,
+    tipo varchar(1) not null, -- valores: L (linea), P (predio)
+    codigo varchar(5) not null,
+    nombre varchar(50) null,
+    factor decimal(4,2) not null,
+    exencion_dfl2 decimal(1,0) not null, 
+    primary key (id_param, tipo, codigo)
+);
+
 /*
 -- sitios no edificados
 create table av30_param_predio.sne (

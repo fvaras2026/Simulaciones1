@@ -55,6 +55,22 @@ procedure avaluo30.cat_ins_predios_exencion(
 modifies sql data
 proc_label:
 begin
+    declare l_id_param_exencion int;
+
+    select pc.id
+      into l_id_param_exencion
+      from av30_catastro.catastro c
+      join av30_proceso.param_compuesto pc
+            on pc.eac = c.eac
+           and pc.nombre = 'exencion'
+           and pc.activo = 1
+     where c.id = p_id_catastro;
+
+    if l_id_param_exencion is null then
+        signal sqlstate '45001' 
+           set message_text = 'no se ha definido param_compuesto ''exencion'' para EAC';
+    end if;
+    
     if avaluo30.tarea_cerrada(p_id_catastro, p_cod_comuna_cnp, 'cat_ins_predios_exencion') then
         leave proc_label;
     end if;
@@ -78,8 +94,11 @@ begin
            p.peac_agno_term_exencion1,
            e.factor
       from av30_stage.predio p
-      left join av30_general.exencion e
-            on e.codigo = lpad(p.peac_tiex_codigo1, 3, '0')
+      -- left join av30_general.exencion e
+      join av30_param_predio.exencion e
+            on e.id_param = l_id_param_exencion
+           and e.tipo = 'P'
+           and e.codigo = lpad(p.peac_tiex_codigo1, 3, '0')
      where p.comuna = p_cod_comuna_cnp
        and p.peac_tiex_codigo1 <> '';
 
@@ -102,51 +121,15 @@ begin
            p.peac_agno_term_exencion2,
            e.factor
       from av30_stage.predio p
-      left join av30_general.exencion e
-            on e.codigo = lpad(p.peac_tiex_codigo2, 3, '0')
+      -- left join av30_general.exencion e
+      join av30_param_predio.exencion e
+            on e.id_param = l_id_param_exencion
+           and e.tipo = 'P'
+           and e.codigo = lpad(p.peac_tiex_codigo2, 3, '0')
      where p.comuna = p_cod_comuna_cnp
        and p.peac_tiex_codigo2 <> '';
 
     call avaluo30.cierra_tarea(p_id_catastro, p_cod_comuna_cnp, 'cat_ins_predios_exencion, insert exencion 2');
-
-    /* se elimina lo que sigue, es dependiente del EAC, no corresponde a catastro!
-    call inicia_tarea(p_id_proceso, p_cod_comuna_cnp, 'cat_ins_predios_exencion, update predio');
-
-    update av30_proceso.proceso c
-      join av30_proceso.eac eac
-            on eac.eac = c.eac
-      join av30_catastro.predio p
-            on p.id_proceso = c.id
-           and p.cod_comuna_cnp = p_cod_comuna_cnp
-      join av30_catastro.predio_exencion e
-            on e.id_proceso = p.id_proceso
-           and e.rol = p.rol
-      join av30_general.exencion ex
-            on ex.codigo = e.cod_exencion
-           and (e.ano_exencion is null or e.ano_exencion >= eac.ano) -- descarta exenciones vencidas
-           and (ex.exencion_dfl2 = 0 or p.cod_destino = 'H')         -- descarta exenciones dfl2 para predios no habitacionales 
-       set p.cod_exencion = e.cod_exencion,
-           p.factor_exencion = e.factor_exencion,
-           p.ano_exencion = e.ano_exencion   
-     where p.id_proceso = p_id_proceso
-       and p.cod_comuna_cnp = p_cod_comuna_cnp
-       and not exists (
-           select 1
-             from av30_catastro.predio_exencion e0
-             join av30_general.exencion ex0
-                   on ex0.codigo = e0.cod_exencion
-                  and (e0.ano_exencion is null or e0.ano_exencion >= eac.ano) -- descarta exenciones vencidas
-                  and (ex0.exencion_dfl2 = 0 or p.cod_destino = 'H')          -- descarta exenciones dfl2 para predios no habitacionales 
-            where e0.id_proceso = p.id_proceso
-              and e0.rol = p.rol
-              and (e0.factor_exencion > e.factor_exencion or
-                   (e0.factor_exencion = e.factor_exencion and e0.cod_exencion < e.cod_exencion) or
-                   (e0.factor_exencion = e.factor_exencion and e0.cod_exencion = e.cod_exencion and e0.ano_exencion > e.ano_exencion)
-                  )
-       );
-
-    call cierra_tarea(p_id_proceso, p_cod_comuna_cnp, 'cat_ins_predios_exencion, update predio');
-    */
 
     call avaluo30.cierra_tarea(p_id_catastro, p_cod_comuna_cnp, 'cat_ins_predios_exencion');
 end;

@@ -655,8 +655,11 @@ select concat(
        and l.tipo_terreno = 1
   left join av30_param_suelo.clase_suelo cs
         on cs.codigo = l.cod_clase
-  left join av30_general.exencion ex 
-        on ex.codigo = l.cod_exencion 
+  -- left join av30_general.exencion ex 
+  left join av30_param_predio.exencion ex 
+        on ex.id_param = s.id_param_exencion
+       and ex.tipo = 'P'
+       and ex.codigo = l.cod_exencion 
   left join av30_general.cambio_moneda cam -- cambio moneda desde eac destino a moneda actual
         on cam.moneda1 = eac.moneda
        and cam.moneda2 = pp.moneda_simulacion

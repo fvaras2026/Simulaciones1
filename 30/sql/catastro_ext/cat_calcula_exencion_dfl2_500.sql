@@ -42,6 +42,22 @@ procedure avaluo30.cat_calcula_exencion_factor_dfl2_500(
 ) modifies sql data
 proc_label:
 begin
+    declare l_id_param_exencion int;
+
+    select pc.id
+      into l_id_param_exencion
+      from av30_catastro.catastro c
+      join av30_proceso.param_compuesto pc
+            on pc.eac = c.eac
+           and pc.nombre = 'exencion'
+           and pc.activo = 1
+     where c.id = p_id_catastro;
+
+    if l_id_param_exencion is null then
+        signal sqlstate '45001' 
+           set message_text = 'no se ha definido param_compuesto ''exencion'' para EAC';
+    end if;
+    
     if avaluo30.tarea_cerrada(p_id_catastro, p_cod_comuna, 'cat_calcula_exencion_factor_dfl2_500') then
         leave proc_label;
     end if;
@@ -66,8 +82,11 @@ begin
       join av30_catastro.predio_exencion pe
             on pe.id_catastro = c.id
            and pe.rol = p.rol
-      join av30_general.exencion ex
-            on ex.codigo = pe.cod_exencion
+      -- join av30_general.exencion ex
+      join av30_param_predio.exencion ex
+            on ex.id_param = l_id_param_exencion
+           and ex.tipo = 'P' 
+           and ex.codigo = pe.cod_exencion
            -- descarta exenciones vencidas
            and eac.ano <= coalesce(pe.ano_exencion, 3000)
            -- exenciones dfl2

@@ -297,8 +297,11 @@ select p.cod_comuna,
   left join av30_general.cambio_moneda ipc3 -- cambio moneda desde eac destino a moneda actual
         on ipc3.moneda1 = pp.moneda_cuota_vigente_minima
        and ipc3.moneda2 = pp.moneda_simulacion
-  left join av30_general.exencion dfl
-        on dfl.codigo = pef.cod_exencion
+  -- left join av30_general.exencion dfl
+  left join av30_param_predio.exencion dfl
+        on dfl.id_param = s.id_param_exencion
+       and dfl.tipo = 'P' 
+       and dfl.codigo = pef.cod_exencion
        and dfl.exencion_dfl2 = 1
        and pef.ano_exencion > eac.ano 
  where s.eac = {eac}

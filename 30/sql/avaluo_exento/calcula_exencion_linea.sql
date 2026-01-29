@@ -81,8 +81,11 @@ begin
            and a.rol = p.rol
            and a.tipo = l.tipo
            and a.num_linea = l.num_linea
-      join av30_general.exencion_lineas e
-            on e.codigo = l.cod_exencion
+      -- join av30_general.exencion_lineas e
+      join av30_param_predio.exencion e
+            on e.id_param = s.id_param_exencion
+           and e.tipo = 'L' 
+           and e.codigo = l.cod_exencion
       left join av30_simulacion.predio_factor frc
             on frc.id_proceso = s.id
            and frc.rol = p.rol

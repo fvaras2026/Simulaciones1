@@ -56,6 +56,7 @@ begin
            -- param predio
            id_param_damnificado,
            id_param_dfl2,
+           id_param_exencion,
            id_param_sne,
            id_param_tipo_sne_carta,
            id_param_ubicacion,
@@ -107,6 +108,7 @@ begin
            -- param predio
            p.id_param_damnificado,
            p.id_param_dfl2,
+           p.id_param_exencion,
            p.id_param_sne,
            p.id_param_tipo_sne_carta,
            p.id_param_ubicacion,
