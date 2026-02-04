@@ -247,3 +247,27 @@ select s.id,
    and s.simulacion between 68 and 76
  group by 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11
  order by 1;
+
+-- resumen
+select r.simulacion,
+       r.descripcion,
+       r.monto_exencion,
+       r.monto_cambio_tasa,
+       r.tasa1,
+       r.tasa2,
+       r.num_predios,
+       r.avaluo_total_vig,
+       r.avaluo_exento_vig,
+       r.cuota_neta_calc_vig,
+       r.num_predios_afectos_vig,
+       r.num_predios - r.num_predios_afectos_vig num_predios_exentos_vig,
+       r.avaluo_total_sim,
+       r.avaluo_exento_sim,
+       r.cuota_neta_calc_sim,
+       r.num_predios_afectos_sim,
+       r.num_predios - r.num_predios_afectos_sim num_predios_exentos_sim,
+       r.num_predios_afectos_vig_sim,
+       r.num_predios_exentos_vig_sim
+  from av30_simulacion_ext.sim_resumen_predios_ppales r
+ where r.simulacion >= 77
+ order by r.simulacion;

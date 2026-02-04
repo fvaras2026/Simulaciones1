@@ -466,23 +466,23 @@ select s.id as id_simulacion,
        and tvh2.cod_destino = 'H'
        and tvh2.tasa > 0
        and tvh2.avaluo_hasta is null
-  left join av30_param_giro.tasas t1
-        on t1.id_param = s.id_param_tasa
+  left join av30_simulacion.tasas t1
+        on t1.id_proceso = s.id
        and t1.cod_destino = '*'
        and t1.tasa > 0
        and t1.avaluo_hasta is not null
-  left join av30_param_giro.tasas th1
-        on th1.id_param = s.id_param_tasa
+  left join av30_simulacion.tasas th1
+        on th1.id_proceso = s.id
        and th1.cod_destino = 'H'
        and th1.tasa > 0
        and th1.avaluo_hasta is not null
-  left join av30_param_giro.tasas th2
-        on th2.id_param = s.id_param_tasa
+  left join av30_simulacion.tasas th2
+        on th2.id_proceso = s.id
        and th2.cod_destino = 'H'
        and th2.tasa > 0
        and th2.avaluo_hasta is null
-  left join av30_param_giro.tasas t2
-        on t2.id_param = s.id_param_tasa
+  left join av30_simulacion.tasas t2
+        on t2.id_proceso = s.id
        and t2.cod_destino = '*'
        and t2.tasa > 0
        and t2.avaluo_hasta is null

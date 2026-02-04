@@ -25,7 +25,7 @@ procedure main_giro(
     p_moneda int,
     p_tasa1 decimal(5,3),
     p_tasa2 decimal(5,3),
-    p_id_param_proceso int -- por ahora es param
+    p_id_param_proceso int
 )
 modifies sql data
 begin

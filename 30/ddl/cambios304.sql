@@ -66,3 +66,28 @@ select 589 id_param,
        factor,
        0 exencion_dfl2
   from av30_general.exencion_lineas;
+
+-- 30/01/2026
+
+select p.rol,
+       case p.tipo
+           when 'RI' then 'individual'
+           when 'RP' then 'padre'
+           when 'PA' then 'hijo'
+           when 'BC' then 'bien comun'
+           else p.tipo
+       end as tipo,
+       p.piso_maximo,
+       pm.piso_maximo
+  from av30_catastro.catastro c
+  join av30_catastro.predio p
+        on p.id_catastro = c.id
+  left join av30_catastro_ext.piso_maximo pm 
+        on pm.id_catastro = c.id 
+       and pm.rol = p.rol
+ where c.id = 26
+   and coalesce(p.piso_maximo, 0) <> coalesce(pm.piso_maximo, 0)
+ order by 1
+  into outfile 'E:/Reavaluo_SNE_2023/REAV_2026/varios/dif_piso_maximo.csv' 
+fields terminated by ';' 
+ lines terminated by '\n';
