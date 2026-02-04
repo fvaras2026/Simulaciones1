@@ -119,12 +119,6 @@ begin
            and lin.rol = pre.rol
            and lin.tipo = lic.tipo
            and lin.num_linea = lic.num_linea
-      /*
-      join av30_param_terreno.area_homogenea aho
-            on aho.id_proceso = s.id
-           and aho.cod_comuna = pre.cod_comuna 
-           and aho.cod_ah = lin.cod_ah
-      */
       join av30_proceso.param_compuesto vte
             on vte.id = s.id_param_valor_terreno
       left join av30_param_terreno.valor_terreno vah

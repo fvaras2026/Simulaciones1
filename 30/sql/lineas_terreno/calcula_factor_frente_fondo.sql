@@ -107,10 +107,10 @@ begin
             on fff.id_param = s.id_param_factor_frente_fondo
            and fff.cuociente_desde <= lic.cuoc_frente_fondo
            and (lic.cuoc_frente_fondo < fff.cuociente_hasta or fff.cuociente_hasta is null) 
-      join av30_param_terreno.area_homogenea aho
-            on aho.id_param = s.id_param_area_homogenea
-           and aho.cod_comuna = pre.cod_comuna
-           and aho.cod_ah = lin.cod_ah
+      join av30_param_terreno.valor_terreno vt
+            on vt.id_param = s.id_param_valor_terreno
+           and vt.cod_comuna = pre.cod_comuna
+           and vt.cod_ah = lin.cod_ah
       -- otras lineas de terreno, para verificar que no haya
       left join av30_catastro.linea lin2
             on lin2.id_catastro = s.id_catastro
@@ -123,7 +123,7 @@ begin
      where s.id = p_id_proceso
        -- se verifica que superficie del predio no sobrepase el doble 
        -- de la superficie maxima definida para el area homogenea
-       and pre.superficie <= 2 * aho.superficie_maxima
+       and pre.superficie <= 2 * vt.superficie_maxima
        -- se verifica que predio tenga solo una linea de terreno
        and lin2.rol is null
        -- and (s.procesa_solo_sne = 0 or sne.id_proceso is not null)
@@ -193,10 +193,10 @@ begin
             on fff.id_param = s.id_param_factor_frente_fondo
            and fff.cuociente_desde <= lic.cuoc_frente_fondo
            and (lic.cuoc_frente_fondo < fff.cuociente_hasta or fff.cuociente_hasta is null) 
-      join av30_param_terreno.area_homogenea aho
-            on aho.id_param = s.id_param_area_homogenea
-           and aho.cod_comuna = pre.cod_comuna
-           and aho.cod_ah = lin.cod_ah
+      join av30_param_terreno.valor_terreno vt
+            on vt.id_param = s.id_param_valor_terreno
+           and vt.cod_comuna = pre.cod_comuna
+           and vt.cod_ah = lin.cod_ah
       -- otras lineas de terreno, para verificar que no haya
       left join av30_catastro.linea lin2
             on lin2.id_catastro = s.id_catastro
@@ -206,7 +206,7 @@ begin
      where s.id = p_id_proceso
        -- se verifica que superficie del predio no sobrepase el doble 
        -- de la superficie maxima definida para el area homogenea
-       and pre.superficie <= 2 * aho.superficie_maxima
+       and pre.superficie <= 2 * vt.superficie_maxima
        -- se verifica que predio tenga solo una linea de terreno
        and lin2.rol is null
        -- and (s.procesa_solo_sne = 0 or sne.id_proceso is not null)
@@ -245,10 +245,10 @@ begin
            and fff.cuociente_desde <= lin.cuoc_frente_fondo
            and (lin.cuoc_frente_fondo < fff.cuociente_hasta or fff.cuociente_hasta is null) 
 
-      join av30_param_terreno.area_homogenea aho
-            on aho.id_param = s.id_param_area_homogenea
-           and aho.cod_comuna = pre.cod_comuna
-           and aho.cod_ah = lin.cod_ah
+      join av30_param_terreno.valor_terreno vt
+            on vt.id_param = s.id_param_valor_terreno
+           and vt.cod_comuna = pre.cod_comuna
+           and vt.cod_ah = lin.cod_ah
 
       -- otras lineas de terreno, para verificar que no haya
       left join av30_catastro.linea lin2
@@ -260,7 +260,7 @@ begin
      where s.id = p_id_proceso
        -- se verifica que superficie del predio no sobrepase el doble 
        -- de la superficie maxima definida para el area homogenea
-       and pre.superficie <= 2 * aho.superficie_maxima
+       and pre.superficie <= 2 * vt.superficie_maxima
        -- se verifica que predio tenga solo una linea de terreno
        and lin2.rol is null;
     

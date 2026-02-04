@@ -1,25 +1,3 @@
-/*
-create table av30_muestras.area_homogenea as
-select ah.id_proceso, 
-       ah.cod_comuna,
-       ah.cod_ah,
-       ah.valor_uf,
-       count(*) as num_sne
-  from av30_param_terreno.area_homogenea ah
-  join av30_param_terreno.datos_linea d
-        on d.id_proceso = ah.id_proceso
-       and d.cod_comuna = ah.cod_comuna
-       and d.cod_ah = ah.cod_ah
-  join av30_param_predio.sne sne
-        on sne.id_proceso = ah.id_proceso 
-       and sne.rol = d.rol 
- where ah.id_proceso = 74
- group by 1, 2, 3;
-
-alter table av30_muestras.area_homogenea
-  add primary key(id_proceso, cod_comuna, cod_ah);
-*/
-
 create table av30_muestras.predio_ah as
 select p.rol,
        p.tipo,
