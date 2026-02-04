@@ -119,6 +119,22 @@ create table av30_catastro_ext.filtro_predio (
 -- -----------------------------------------------------------------------------
 -- avaluo exento recalculado
 
+create table av30_catastro_ext.predio_avaluo_exento_recalc (
+    id_catastro mediumint not null,
+    rol varchar(15) not null,
+    primary key (id_catastro, rol)
+);
+
+create table av30_catastro_ext.predio_factor (
+    id_catastro mediumint not null,
+    rol varchar(15) not null,
+    cod_factor varchar(5) not null,
+    factor_calc decimal(6,3),
+    factor_ext decimal(6,3),
+    factor decimal(6,3) as (coalesce(factor_ext, factor_calc)),
+    primary key (id_catastro, rol, cod_factor)
+);
+
 create table av30_catastro_ext.predio_exencion_factores (
     id_catastro mediumint not null,
     rol varchar(15) not null,
@@ -149,6 +165,25 @@ create table av30_catastro_ext.predio_exencion_factor_dfl2_500 (
     id_catastro mediumint not null,
     rol varchar(15) not null,
     factor decimal(10,8) not null,
+    primary key (id_catastro, rol)
+);
+
+create table av30_catastro_ext.predio_exencion_lineas (
+    id_catastro mediumint not null,
+    rol varchar(15) not null, 
+    tipo varchar(5) not null,
+    num_linea decimal(4,0) not null,
+    avaluo decimal(20,0) not null,
+    cod_exencion varchar(5) not null,
+    factor_exencion decimal(10,6),
+    avaluo_exento decimal(20,0) as (factor_exencion * avaluo),
+    primary key (id_catastro, rol, tipo, num_linea)
+);
+
+create table av30_catastro_ext.predio_exencion_linea (
+    id_catastro mediumint not null,
+    rol varchar(15) not null,
+    avaluo_exento decimal(20,0) not null,
     primary key (id_catastro, rol)
 );
 

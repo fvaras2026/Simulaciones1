@@ -6,8 +6,7 @@ delimiter //
 create 
 -- definer = jnavarro 
 procedure avaluo30.cat_calcula_exencion_factor_pais(
-    p_id_catastro int,
-    p_id_param_dfl2 int
+    p_id_catastro int
 )
 modifies sql data
 proc_label:
@@ -27,7 +26,7 @@ begin
             leave read_loop;
         end if;
 
-        call avaluo30.cat_calcula_exencion_factor(p_id_catastro, p_id_param_dfl2, l_cod_comuna);
+        call avaluo30.cat_calcula_exencion_factor(p_id_catastro, l_cod_comuna);
         commit;
     end loop;
     
@@ -39,7 +38,6 @@ create
 -- definer = jnavarro 
 procedure avaluo30.cat_calcula_exencion_factor(
     p_id_catastro int,
-    p_id_param_dfl2 int,
     p_cod_comuna varchar(5)
 ) modifies sql data
 proc_label:
@@ -88,6 +86,9 @@ begin
       join av30_catastro.predio p
             on p.id_catastro = c.id
            and p.cod_comuna = p_cod_comuna
+      join av30_catastro_ext.predio_avaluo_exento_recalc per
+            on per.id_catastro = c.id
+           and per.rol = p.rol
       join av30_catastro.predio_exencion pe
             on pe.id_catastro = c.id
            and pe.rol = p.rol
@@ -100,8 +101,12 @@ begin
            and eac.ano  <= coalesce(pe.ano_exencion, 3000)
            -- descarta exenciones dfl2 para predios no habitacionales 
            and (ex.exencion_dfl2 = 0 or p.cod_destino = 'H')
+      left join av30_proceso.param_compuesto pdfl2 
+            on pdfl2.eac = c.eac
+           and pdfl2.nombre = 'dfl2'
+           and pdfl2.activo = 1
       left join av30_param_predio.dfl2 dfl2 
-            on dfl2.id_param = p_id_param_dfl2
+            on dfl2.id_param = pdfl2.id
            and dfl2.rol = p.rol
            and ex.exencion_dfl2 = 1
       left join av30_catastro_ext.predio_exencion_factor_dfl2_500 d500

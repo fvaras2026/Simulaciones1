@@ -70,6 +70,9 @@ begin
             on p.id_catastro = c.id
            and p.cod_comuna = p_cod_comuna
            and p.tipo not in ('BC', 'PA')
+      join av30_catastro_ext.predio_avaluo_exento_recalc per
+            on per.id_catastro = c.id
+           and per.rol = p.rol
       left join av30_general.cambio_moneda inf -- inflacion exencion plenos derechos
             on inf.moneda1 = pp.moneda_exencion_plenos_derechos
            and inf.moneda2 = eac.moneda

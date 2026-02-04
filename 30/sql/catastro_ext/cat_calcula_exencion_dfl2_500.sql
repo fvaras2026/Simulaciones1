@@ -79,6 +79,9 @@ begin
       join av30_catastro.predio p
             on p.id_catastro = c.id
            and p.cod_comuna = p_cod_comuna 
+      join av30_catastro_ext.predio_avaluo_exento_recalc per
+            on per.id_catastro = c.id
+           and per.rol = p.rol
       join av30_catastro.predio_exencion pe
             on pe.id_catastro = c.id
            and pe.rol = p.rol

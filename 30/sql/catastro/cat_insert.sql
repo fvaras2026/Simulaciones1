@@ -88,6 +88,24 @@ begin
     call avaluo30.completa_superficie_predios(l_id_catastro);
     commit;
 
+    -- TODO: llevar lo siguiente a un procedimiento
+    --       que corrija lo insertado,
+    --       agregar inicia_tarea / cierra_tarea
+    start transaction;
+    update av30_catastro.predio
+       set tipo_bak = tipo,
+           tipo = 'BC',
+           tiene_bien_comun = 0
+     where id_catastro = l_id_catastro
+       and cod_destino = 'K'
+       and tipo <> 'BC'
+       and tiene_bien_comun = 1
+       and cast(num_predio as unsigned) > 90000;
+    commit;
+
+    -- crea conjunto de recalculo de avaluo exento
+    call avaluo30.cat_crea_conjunto_recalc_av_ex(l_id_catastro);
+
     set l_done := false;
     open l_cur_comuna;
     comuna_loop_2: loop
@@ -126,23 +144,7 @@ begin
 
     call avaluo30.cat_calcula_piso_maximo(l_id_catastro);
 
-    start transaction;
     call avaluo30.cierra_tarea(l_id_catastro, '0', 'cat_insert');
-    commit;
-
-    -- TODO: llevar lo siguiente a un procedimiento
-    --       que corrija lo insertado,
-    --       agregar inicia_tarea / cierra_tarea
-    update av30_catastro.predio
-       set tipo_bak = tipo,
-           tipo = 'BC',
-           tiene_bien_comun = 0
-     where id_catastro = l_id_catastro
-       and cod_destino = 'K'
-       and tipo <> 'BC'
-       and tiene_bien_comun = 1
-       and cast(num_predio as unsigned) > 90000;
-
     commit;
 end;
 //
@@ -209,6 +211,7 @@ begin
        and cast(num_predio as unsigned) > 90000;
 
     commit;
+
 end;
 //
 
