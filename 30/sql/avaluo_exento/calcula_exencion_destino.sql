@@ -50,7 +50,7 @@ begin
 
     call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_exencion_destino, predios habitacionales');
 
-    -- predios habitacionales
+    -- predios habitacionales en reavaluo no agricola
     insert into av30_simulacion.predio_exencion_destino(
            id_proceso,
            rol,
@@ -61,51 +61,45 @@ begin
            p.rol,
            a.avaluo,
            'H' as cod_destino,
-           least(a.avaluo, coalesce(et.exencion_habitacional, a.avaluo))
+           least(a.avaluo, et.exencion_habitacional)
       from av30_proceso.proceso s
-      join av30_proceso.param_proceso pp 
-            on pp.id = s.id_param_proceso
+      join av30_simulacion.exenciones_y_tasas et 
+            on et.id_proceso = s.id
+           -- proceso con exencion habitacional definida
+           and et.exencion_habitacional > 0
       join av30_catastro.predio p
             on p.id_catastro = s.id_catastro
            and p.cod_comuna = p_cod_comuna
+           -- condicion para destino habitacional: tipo no es bien comun ni hijo
+           and p.tipo not in ('BC', 'PA')
       join av30_simulacion.predio_avaluo a
             on a.id_proceso = s.id
            and a.rol = p.rol
-      join av30_simulacion.exenciones_y_tasas et 
-            on et.id_proceso = s.id
      where s.id = p_id_proceso
        -- predio con destino habitacional
-       and (p.cod_destino = 'H' or (p.otro like '%H%' and a.avaluo <= et.exencion_habitacional)) 
-       -- condicion adicional para destino habitacional: tipo no es bien comun ni parte
-       and p.tipo not in ('BC', 'PA');
+       and (p.cod_destino = 'H' or (p.otro like '%H%' and a.avaluo <= et.exencion_habitacional));
     
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_exencion_destino, predios habitacionales');
 
-    -- TODO: reponer lo que sigue, para exencion agricola
-    /*
-    call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_exencion_destino, predios no habitacionales');
+    call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_exencion_destino, reavaluo agricola');
 
-    -- predios no habitacionales
+    -- reavaluo agricola
     insert into av30_simulacion.predio_exencion_destino(
            id_proceso,
            rol,
            avaluo,
            cod_destino,
-           tasa,
            avaluo_exento)
     select s.id,
            p.rol,
            a.avaluo,
-           case when pp.es_simulacion0 = 0 then t.cod_destino else te.cod_destino end, 
-           0 as tasa,
-           least(a.avaluo, coalesce(case when pp.es_simulacion0 = 0 
-                                         then t.avaluo_hasta
-                                         else te.avaluo_hasta
-                                    end, 
-                                    a.avaluo))
+           p.cod_destino,
+           least(a.avaluo, et.exencion_agricola)
       from av30_proceso.proceso s
-      join av30_proceso.param_proceso pp 
-            on pp.id = s.id_param_proceso
+      join av30_simulacion.exenciones_y_tasas et 
+            on et.id_proceso = s.id
+           -- proceso con exencion agricola definida
+           and et.exencion_agricola > 0
       join av30_catastro.predio p
             on p.id_catastro = s.id_catastro
            and p.cod_comuna = p_cod_comuna
@@ -114,25 +108,9 @@ begin
       join av30_simulacion.predio_avaluo a
             on a.id_proceso = s.id
            and a.rol = p.rol
-      left join av30_param_giro.tasas t
-            on pp.es_simulacion0 = 0 
-           and t.id_param = s.id_param_tasa
-           and t.tasa = 0
-           and t.cod_destino = '*'
-      left join av30_proceso.tasas_eac te
-            on pp.es_simulacion0 = 1 
-           and te.eac = p.eac_base
-           and te.tasa = 0
-           and te.cod_destino = '*'
-      left join av30_simulacion.predio_exencion_destino e
-            on e.id_proceso = s.id
-           and e.rol = p.rol
-     where s.id = p_id_proceso
-       and case when pp.es_simulacion0 = 0 then t.tasa else te.tasa end = 0
-       and e.rol is null;
+     where s.id = p_id_proceso;
 
-    call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_exencion_destino, predios no habitacionales');
-    */
+    call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_exencion_destino, reavaluo agricola');
 end;
 //
 
