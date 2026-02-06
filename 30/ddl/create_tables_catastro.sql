@@ -4,9 +4,13 @@ use av30_catastro;
 /*
 drop table if exists av30_catastro.bien_comun cascade;
 drop table if exists av30_catastro.cuota cascade;
-drop table if exists av30_catastro.giro cascade;
+drop table if exists av30_catastro.cuota_sag cascade;
+drop table if exists av30_catastro.catastro_cuota cascade;
+drop table if exists av30_catastro.catastro_cuota_sag cascade;
 drop table if exists av30_catastro.linea cascade;
+drop table if exists av30_catastro.predio_exencion cascade;
 drop table if exists av30_catastro.predio cascade;
+drop table if exists av30_catastro.catastro cascade;
 */
 
 -- create tables
@@ -35,19 +39,6 @@ create table av30_catastro.bien_comun (
 
 alter table av30_catastro.bien_comun add index idx_biecmn_predio(id_catastro, rol_predio);
 alter table av30_catastro.bien_comun add index idx_biecmn_biecmn(id_catastro, rol_bien_comun);
-
-/*
-create table av30_catastro.giro (
-    id_catastro mediumint not null,
-    rol varchar(15) not null,        -- rol cnp
-
-    avaluo decimal(20,0) not null,
-    avaluo_exento decimal(20,0) not null,
-    cuota_sin_alza_gradual decimal(20,0),
-
-    primary key (id_catastro, rol)
-);
-*/
 
 create table av30_catastro.linea (
     id_catastro mediumint not null,
@@ -296,3 +287,51 @@ create table av30_catastro.muestra (
     rol varchar(15) not null,
     primary key (id_catastro, rol)
 );
+
+-- -----------------------------------------------------------------------------
+-- 5. foreign keys
+
+alter table av30_catastro.predio
+    add foreign key fk_pred_cata (id_catastro)
+        references av30_catastro.catastro (id)
+        on delete cascade;
+
+alter table av30_catastro.bien_comun
+    add foreign key fk_bbcc_pred (id_catastro, rol_predio)
+        references av30_catastro.predio (id_catastro, rol)
+        on delete cascade;
+
+alter table av30_catastro.bien_comun
+    add foreign key fk_bbcc_bien (id_catastro, rol_bien_comun)
+        references av30_catastro.predio (id_catastro, rol)
+        on delete cascade;
+
+alter table av30_catastro.linea
+    add foreign key fk_line_pred (id_catastro, rol)
+        references av30_catastro.predio (id_catastro, rol)
+        on delete cascade;
+
+alter table av30_catastro.predio_exencion
+    add foreign key fk_prex_pred (id_catastro, rol)
+        references av30_catastro.predio (id_catastro, rol)
+        on delete cascade;
+
+alter table av30_catastro.catastro_cuota
+    add foreign key fk_ccuo_cata (id_catastro)
+        references av30_catastro.catastro (id)
+        on delete cascade;
+
+alter table av30_catastro.catastro_cuota_sag
+    add foreign key fk_ccus_cata (id_catastro)
+        references av30_catastro.catastro (id)
+        on delete cascade;
+
+alter table av30_catastro.cuota
+    add foreign key fk_cuot_ccuo (id_catastro_cuota)
+        references av30_catastro.catastro_cuota (id)
+        on delete cascade;
+
+alter table av30_catastro.cuota_sag
+    add foreign key fk_cuos_ccus (id_catastro_cuota_sag)
+        references av30_catastro.catastro_cuota_sag (id)
+        on delete cascade;

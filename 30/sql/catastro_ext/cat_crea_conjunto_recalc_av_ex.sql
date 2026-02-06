@@ -26,7 +26,7 @@ begin
        and exists (select 1
                      from av30_catastro.predio_exencion pe
                     where pe.id_catastro = c.id
-                      and pe.rol = e.rol
+                      and pe.rol = p.rol
                       and pe.ano_exencion = eac.ano - 1);
 
     call avaluo30.cierra_tarea(p_id_catastro, '0', 'cat_crea_conjunto_recalc_av_ex');

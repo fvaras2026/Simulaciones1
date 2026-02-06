@@ -51,12 +51,12 @@ begin
 
     call avaluo30.inicia_tarea(p_id_catastro, p_cod_comuna, 'cat_calcula_factor_distancia_camino');
     -- insert para comunas de grupos particulares
-    insert into av30_simulacion.predio_factor (
+    insert into av30_catastro_ext.predio_factor (
            id_catastro,
            rol,
            cod_factor,
            factor_calc)
-    select s.id,
+    select c.id,
            p.rol,
            'RECAM',
            round(1 - rca.porcentaje_rebaja / 100, 2)
@@ -85,7 +85,7 @@ begin
      where c.id = p_id_catastro;
 
     -- insert datos default
-    insert into av30_simulacion.predio_factor (
+    insert into av30_catastro_ext.predio_factor (
            id_catastro,
            rol,
            cod_factor,

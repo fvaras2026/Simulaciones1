@@ -48,13 +48,13 @@ begin
         leave proc_label;
     end if;
 
-    call avaluo30.cat_calcula_factor_distancia_camino( p_id_catastro, l_cod_comuna);
-    call avaluo30.cat_calcula_exencion_linea(          p_id_catastro, l_cod_comuna);
-    call avaluo30.cat_calcula_exencion_destino(        p_id_catastro, l_cod_comuna);
-    call avaluo30.cat_calcula_exencion_factor_dfl2_500(p_id_catastro, l_cod_comuna);
-    call avaluo30.cat_calcula_exencion_factor(         p_id_catastro, l_cod_comuna);
-    call avaluo30.cat_calcula_exencion_partes(         p_id_catastro, l_cod_comuna);
-    call avaluo30.cat_calcula_exencion_plena(          p_id_catastro, l_cod_comuna);
+    call avaluo30.cat_calcula_factor_distancia_camino( p_id_catastro, p_cod_comuna);
+    call avaluo30.cat_calcula_exencion_linea(          p_id_catastro, p_cod_comuna);
+    call avaluo30.cat_calcula_exencion_destino(        p_id_catastro, p_cod_comuna);
+    call avaluo30.cat_calcula_exencion_factor_dfl2_500(p_id_catastro, p_cod_comuna);
+    call avaluo30.cat_calcula_exencion_factor(         p_id_catastro, p_cod_comuna);
+    call avaluo30.cat_calcula_exencion_partes(         p_id_catastro, p_cod_comuna);
+    call avaluo30.cat_calcula_exencion_plena(          p_id_catastro, p_cod_comuna);
 
     call avaluo30.inicia_tarea(p_id_catastro, p_cod_comuna, 'cat_calcula_avaluo_exento');
 
