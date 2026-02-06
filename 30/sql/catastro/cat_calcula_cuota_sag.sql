@@ -7,7 +7,8 @@ delimiter //
 create 
 -- definer = jnavarro 
 procedure avaluo30.cat_calcula_cuota_sag_pais(
-    p_id_catastro int
+    p_id_catastro int,
+    p_exencion_plenos_derechos decimal(20,0)
 )
 modifies sql data
 proc_label:
@@ -26,7 +27,7 @@ begin
 
     call avaluo30.inicia_reinicia_tarea(p_id_catastro, '0', 'cat_calcula_cuota_sag_pais');
 
-    call avaluo30.cat_calcula_cuota_sag_base(p_id_catastro);
+    call avaluo30.cat_calcula_cuota_sag_base(p_id_catastro, p_exencion_plenos_derechos);
 
     open l_cur_comuna;
     read_loop: loop
@@ -49,7 +50,8 @@ end;
 create 
 -- definer = jnavarro 
 procedure avaluo30.cat_calcula_cuota_sag_base(
-    p_id_catastro int
+    p_id_catastro int,
+    p_exencion_plenos_derechos decimal(20,0)
 )
 modifies sql data
 proc_label:
@@ -70,10 +72,12 @@ begin
            id_catastro,
            fecha_creacion,
            moneda,
+           exencion_plenos_derechos,
            activo)
     select c.id,
            sysdate(),
            e.moneda,
+           p_exencion_plenos_derechos,
            1
       from av30_catastro.catastro c 
       join av30_proceso.eac e

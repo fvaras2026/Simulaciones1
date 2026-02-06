@@ -215,13 +215,14 @@ create table av30_catastro.predio_exencion (
 alter table av30_catastro.predio_exencion add index idx_pex(id_catastro, rol);
 
 -- -----------------------------------------------------------------------------
--- 2. cuotas sin alza gradual
+-- 2. cuotas vigentes
 
 create table av30_catastro.catastro_cuota_sag (
     id mediumint not null auto_increment,
     id_catastro mediumint not null,
     fecha_creacion datetime not null,
-    moneda decimal(5,0) not null, -- moneda de cuotas SAG (parece coincidir con moneda EAC...)
+    moneda decimal(5,0) not null,           -- moneda de cuotas SAG (parece coincidir con moneda EAC...)
+    exencion_plenos_derechos decimal(20,0), -- monto exencion plenos derechos -- confirmar moneda!
     nombre varchar(100),
     activo decimal(1,0) not null,
     primary key (id)
@@ -266,6 +267,58 @@ create table av30_catastro.cuota (
     total decimal(20,0),
     primary key (id_catastro_cuota, rol, num_cuota)
 );
+
+/*
+-- 06 feb 2026:
+-- TODO: reemplazar catastro_cuota y catastro_cuota_sag por una sola tabla,
+--       a la que apuntaran las tablas de cuotas totales
+--       y de cuotas netas sin beneficio,
+--       ademas se registrara el monto de exencion plena utilizado
+--       en el recalculo de avaluo exento
+create table av30_catastro.catastro_cuotas (
+    id mediumint not null auto_increment,
+    id_catastro mediumint not null,
+    fecha_creacion datetime not null,
+    moneda_original decimal(5,0) not null, -- semestre moneda recibida desde DW
+    moneda decimal(5,0) not null,          -- semestre moneda utilizada para cuotas
+                                           -- TODO: revisar si en cuotas sin beneficio
+                                           --       se usa esta moneda o moneda EAC
+    nombre varchar(100),
+    activo decimal(1,0) not null,
+    monto_exencion_plena decimal(20,0),    -- monto exencion plena, en moneda de cuotas
+    primary key (id)
+);
+
+-- 06 feb 2026: las tablas de cuotas cambian de la siguiente forma:
+create table av30_catastro.cuota (
+    id_catastro_cuotas mediumint not null,
+    rol varchar(15) not null,        -- rol cnp
+    id_catastro mediumint not null,
+    num_cuota mediumint not null,
+    neta decimal(20,0),
+    sobretasa decimal(20,0),
+    adicional decimal(20,0),         -- sobretasa adicional, 0.025%
+    total decimal(20,0),
+    primary key (id_catastro_cuotas, rol, num_cuota)
+);
+
+-- FKs a catastro, id_catastro_cuotas y predio: ...
+
+create table av30_catastro.cuota_neta_sin_benef (
+    id_catastro_cuotas mediumint not null,
+    rol varchar(15) not null, -- rol cnp
+    id_catastro mediumint not null,
+    avaluo_terreno decimal(20,0) not null,
+    avaluo_construccion decimal(20,0) not null,
+    avaluo decimal(20,0) not null,
+    avaluo_exento decimal(20,0),
+    cuota_sin_alza_gradual decimal(20,0),
+    primary key (id_catastro_cuotas, rol)
+);
+
+-- FKs a catastro, id_catastro_cuotas y predio: ...
+
+*/
 
 -- -----------------------------------------------------------------------------
 -- 4. otras tablas, no dependen del catastro

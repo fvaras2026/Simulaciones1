@@ -16,6 +16,7 @@ procedure avaluo30.cat_insert(
     p_fecha_catastro datetime,
     p_moneda_original_giro decimal(5,0),
     p_moneda_simulacion decimal(5,0),
+    p_exencion_plenos_derechos decimal(20,0), -- TODO: aclarar si se entrega en moneda EAC o moneda simulacion (actual)
     p_nombre varchar(100),
     p_cod_direccion_regional varchar(5),
     p_cod_comuna varchar(5)
@@ -56,7 +57,7 @@ begin
     start transaction;
     call avaluo30.cat_ins_predios_pais(l_id_catastro);
     call avaluo30.cat_ins_contribuciones_base(l_id_catastro, p_moneda_original_giro, p_moneda_simulacion);
-    call avaluo30.cat_calcula_cuota_sag_base(l_id_catastro);
+    call avaluo30.cat_calcula_cuota_sag_base(l_id_catastro, p_exencion_plenos_derechos);
     commit;
 
     open l_cur_comuna;
