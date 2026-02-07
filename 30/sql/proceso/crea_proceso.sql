@@ -120,6 +120,10 @@ begin
             on dfl.nombre = 'dfl2' 
            and dfl.eac = pp.eac 
            and dfl.activo = 1
+      left join av30_proceso.param_compuesto exn
+            on exn.nombre = 'exencion' 
+           and exn.eac = pp.eac 
+           and exn.activo = 1
       left join av30_proceso.param_compuesto sne
             on sne.nombre = 'sne' 
            and sne.eac = pp.eac 
@@ -193,6 +197,7 @@ begin
            -- param predio
            id_param_damnificado,
            id_param_dfl2,
+           id_param_exencion,
            id_param_sne,
            id_param_tipo_sne_carta,
            id_param_ubicacion,
@@ -243,6 +248,7 @@ begin
            -- param predio
            coalesce(dam.id_ref, dam.id),
            coalesce(dfl.id_ref, dfl.id),
+           coalesce(exn.id_ref, exn.id),
            coalesce(sne.id_ref, sne.id),
            coalesce(tsc.id_ref, tsc.id),
            coalesce(ubi.id_ref, ubi.id),
@@ -342,6 +348,10 @@ begin
             on dfl.nombre = 'dfl2' 
            and dfl.eac = pp.eac 
            and dfl.activo = 1
+      left join av30_proceso.param_compuesto exn
+            on exn.nombre = 'exencion' 
+           and exn.eac = pp.eac 
+           and exn.activo = 1
       left join av30_proceso.param_compuesto sne
             on sne.nombre = 'sne' 
            and sne.eac = pp.eac 
