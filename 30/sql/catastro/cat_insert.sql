@@ -31,17 +31,24 @@ begin
       order by 1;
     declare continue handler for not found set l_done = true;
 
+    update av30_catastro.catastro c
+       set c.activo = 0
+     where c.eac = p_eac
+       and c.activo = 1;
+
     insert into av30_catastro.catastro (
            fecha_catastro,
            fecha_creacion,
            eac,
            tipo,
-           nombre)
+           nombre,
+           activo)
     values(p_fecha_catastro,
            sysdate(),
            p_eac,
            'catastro',
-           p_nombre);
+           p_nombre,
+           1);
 
     set l_id_catastro = last_insert_id();
 
