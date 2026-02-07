@@ -73,25 +73,6 @@ def exec_sql(cursor, sql, args):
 
     return rows, [dict(zip(column_names, r)) for r in rows]
 
-def exec_print_sql(cursor, sql, args, headers=None, format=None):
-    rows, dicts = exec_sql(cursor, sql, args)
-    if (not headers):
-        headers = [desc[0] for desc in cursor.description]
-
-    if format:
-        frows = format(rows)
-    else:
-        def format_value(x):
-            return f"{x:.0f}" if x is not None and isinstance(x, int) else str(x)
-        frows = [[format_value(c) for c in row] for row in rows]
-
-    print(tabulate(frows, headers=headers))
-
-    return rows, dicts
-
-def print_param_proceso(param_proceso):
-    print(tabulate(param_proceso.items(), headers=['variable', 'valor']))
-
 def obtiene_cambios(args, objeto, columnas):
     cambios = {}
     for c in columnas:
