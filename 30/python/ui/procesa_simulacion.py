@@ -28,14 +28,7 @@ _COLUMNAS_PARAM_PROCESO = ['ano_depreciacion',
                            'version_factor_superficie',
                           ]
 
-def exec_sql(cursor, sql, args):
-    cursor.execute(sql, args)
-    column_names = [desc[0] for desc in cursor.description]
-    # se obtiene el result set, y las tuplas se transforman en listas,
-    # para poder modificar los datos
-    rows = [list(r) for r in cursor.fetchall()]
-
-    columnas_a_transformar = {
+_COLUMNAS_A_TRANSFORMAR = {
         'calcula_factor_frente_fondo'         : 'bool',
         'eac'                                 : 'int',
         'es_simulacion0'                      : 'bool', 
@@ -53,33 +46,50 @@ def exec_sql(cursor, sql, args):
         'usa_factor_guia_terreno'             : 'bool',
         'usa_valores_indicados'               : 'bool',
         'version_factor_superficie'           : 'int',
-    }
+}
+
+def _transforma_columna(valor, nombre_columna):
+    if valor is not None and nombre_columna in _COLUMNAS_A_TRANSFORMAR:
+        match _COLUMNAS_A_TRANSFORMAR[nombre_columna]:
+            case 'bool':
+                if valor == 0:
+                    return False
+                elif valor == 1:
+                    return True
+            case 'int':
+                return int(valor)
+            case 'float':
+                return float(valor)
+
+    return valor
+
+def exec_sql(cursor, sql, args):
+    cursor.execute(sql, args)
+    column_names = [desc[0] for desc in cursor.description]
+    # se obtiene el result set, y las tuplas se transforman en listas,
+    # para poder modificar los datos
+    rows = [list(r) for r in cursor.fetchall()]
 
     for row in rows:
-        for col in columnas_a_transformar:
-            if col in column_names:
-                i = column_names.index(col)
-                match columnas_a_transformar[col]:
-                    case 'bool':
-                        if row[i] == 0:
-                            row[i] = False
-                        elif row[i] == 1:
-                            row[i] = True
-                    case 'int':
-                        if row[i] is not None:
-                            row[i] = int(row[i])
-                    case 'float':
-                        if row[i] is not None:
-                            row[i] = float(row[i])
+        for col in column_names:
+            i = column_names.index(col)
+            row[i] = _transforma_columna(row[i], col)
 
     return rows, [dict(zip(column_names, r)) for r in rows]
 
 def obtiene_cambios(args, objeto, columnas):
+    # print('*** obtiene_cambios ***')
     cambios = {}
     for c in columnas:
         if c in args:
             v = args[c]
+            # normalizamos tipos antes de comparar
+            if v is not None and objeto is not None and objeto[c] is not None:
+                v = _transforma_columna(v, c)
+                objeto[c] = _transforma_columna(objeto[c], c)
             if v is not None and (objeto is None or v != objeto[c]):
+                # print(f'cambio detectado en {c}: {objeto[c] if objeto else None} -> {v}')
+                # print(f'- tipos: {type(objeto[c]) if objeto else None} -> {type(v)}')
                 cambios[c] = v
                 if v == -1:
                     cambios[c] = None
@@ -202,7 +212,9 @@ def procesa_simulacion(*,
                   ' con los siguientes cambios:')
             for c in cambios:
                 print(f'    {c}: {cambios[c]}')
+            ''' comento esto mientras pruebo, para no tener que confirmar cada vez...
             nombre = input('\ningrese un nombre para el nuevo registro param_proceso: ').strip().lower()
+            '''
 
         # se genera un nuevo param_proceso copiando el param_proceso base
         id_nuevo_param_proceso = sql_param_proceso.copia_param_proceso(cursor, 
@@ -273,10 +285,12 @@ def procesa_simulacion(*,
         else:
             print('alcance: nacional')
 
+        ''' comento esto mientras pruebo, para no tener que confirmar cada vez...
         continuar = input('¿desea continuar (s/n)?').strip().lower()
         if continuar != 's':
             connection.rollback()
             return id_proceso_creado
+        '''
 
     sql_procesos.update_proceso(cursor, id_proceso_creado, cambios)
 
@@ -291,8 +305,8 @@ def procesa_simulacion(*,
         print(f'simulando rol={rol}'
               f', comuna={cod_comuna}'
               f', conjunto_predios={id_conjunto_predios}...')
-    print('simulando...')
-    sql_procesos.simula(cursor, id_proceso_creado)
-    print('simulacion finalizada')
+    # sql_procesos.simula(cursor, id_proceso_creado)
+    if io:
+        print('simulacion finalizada')
     connection.commit()
     return id_proceso_creado

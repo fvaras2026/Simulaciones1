@@ -195,8 +195,8 @@ select pp.nombre,
        pp.moneda_cuota_base_minima,
        pp.cuota_vigente_minima,
        pp.moneda_cuota_vigente_minima,
-       pp.tasa_habitacional_tramo1,
-       pp.tasa_habitacional_tramo2
+       s.tasa_baja tasa_habitacional_tramo1,
+       s.tasa      tasa_habitacional_tramo2
   from av30_proceso.proceso s 
   join av30_proceso.param_proceso pp 
         on pp.id = s.id_param_proceso
@@ -206,8 +206,8 @@ select pp.nombre,
  limit 1
 '''
 
-_SQL_SELECT_TASA_SIMULACION = '''
-select tasa 
+_SQL_SELECT_TASAS_SIMULACION = '''
+select tasa_baja, tasa
   from av30_proceso.proceso 
  where eac=%s 
  order by id desc 
@@ -217,8 +217,8 @@ def get_param_simulacion(cursor, eac):
     cursor.execute(_SQL_SELECT_PARAM_SIMULACION, (eac, ))
     param = cursor.fetchone()
 
-    cursor.execute(_SQL_SELECT_TASA_SIMULACION, (eac, ))
-    tasa = cursor.fetchone()
+    cursor.execute(_SQL_SELECT_TASAS_SIMULACION, (eac, ))
+    tasas = cursor.fetchone()
 
     d = {}
     # TODO: mejorar programacion!
@@ -234,9 +234,8 @@ def get_param_simulacion(cursor, eac):
     d['moneda_cuota_base_minima']          = int(param[9]) if param[9] else None
     d['cuota_vigente_minima']              = int(param[10]) if param[10] else None
     d['moneda_cuota_vigente_minima']       = int(param[11]) if param[11] else None
-    d['tasa_habitacional_tramo1']          = int(param[12]) if param[12] else None
-    d['tasa_habitacional_tramo2']          = int(param[13]) if param[13] else None
-    d['tasa']                              = tasa[0]
+    d['tasa_habitacional_tramo1']          = tasas[0]
+    d['tasa_habitacional_tramo2']          = tasas[1]
 
     return d
 

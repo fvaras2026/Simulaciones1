@@ -33,7 +33,8 @@ class Simulacion(tk.Frame):
         # self._calcula_monto_exencion   = tk.BooleanVar(value=False)
         # self._monto_exencion           = tk.IntVar()
         self._exencion_plenos_derechos = tk.IntVar(    value=param_simulacion['exencion_plenos_derechos'])
-        self._tasa                     = tk.DoubleVar( value=param_simulacion['tasa'])
+        self._tasa1                    = tk.DoubleVar( value=param_simulacion['tasa_habitacional_tramo1'])
+        self._tasa2                    = tk.DoubleVar( value=param_simulacion['tasa_habitacional_tramo2'])
         self._cuota_base_minima        = tk.IntVar(    value=param_simulacion['cuota_base_minima'])
         self._descripcion_simulacion   = tk.StringVar( value='2026, sim {sim}')
 
@@ -53,7 +54,8 @@ class Simulacion(tk.Frame):
         '''
         self.add_param('Monto de exención de plenos derechos', self._exencion_plenos_derechos, justify=tk.RIGHT)
         # retiramos la tasa mientras estamos con sim 0 (tasa es la del EAC que corresponda)
-        # self.add_param('Tasa',                                 self._tasa,                     justify=tk.RIGHT)
+        self.add_param('Tasa 1',                               self._tasa1,                    justify=tk.RIGHT)
+        self.add_param('Tasa 2',                               self._tasa2,                    justify=tk.RIGHT)
         self.add_param('Cuota base mínima',                    self._cuota_base_minima,        justify=tk.RIGHT)
         self.add_param('Descripción simulación',               self._descripcion_simulacion)
         self.add_param('')
@@ -102,7 +104,8 @@ class Simulacion(tk.Frame):
         factor_construccion      = self._factor_construccion.get()
         exp_calc_coef_superficie = self._exp_calc_coef_superficie.get()
         exencion_plenos_derechos = self._exencion_plenos_derechos.get()
-        tasa                     = self._tasa.get()
+        tasa1                    = float(self._tasa1.get())
+        tasa2                    = float(self._tasa2.get())
         cuota_base_minima        = self._cuota_base_minima.get()
         descripcion              = self._descripcion_simulacion.get()
         if (not descripcion) or not descripcion.strip():
@@ -147,8 +150,8 @@ class Simulacion(tk.Frame):
         win_main.tkprintln(f"Procesando simulación {sim}, tasa={tasa}, param='{p_nombre_param}', descripcion='{descripcion}'...")
         '''
 
-        # TODO: corregir mensaje, descripcion no esta expandiendo la sim
-        win_main.tkprintln(f"Procesando simulación {sim}, tasa={tasa}, descripcion='" + f'{descripcion}' + "'...")
+        desc = descripcion.replace('{sim}', str(sim))
+        win_main.tkprintln(f"Procesando simulación {sim}, tasas={tasa1}/{tasa2}, descripcion='{desc}'...")
 
         # id_simulacion = 404
         if _do_sql:
@@ -173,13 +176,13 @@ class Simulacion(tk.Frame):
             id_simulacion = procesa_simulacion.procesa_simulacion(
                 connection=connection,
                 cursor=cursor,
-                # io=True,
-                eac=reav_config.eac,
+                io=True, # mientras pruebo
+                eac=int(reav_config.eac),
                 factor_terreno=factor_terreno,
                 factor_construccion=factor_construccion,
                 # por ahora tasas en duro
-                tasa_baja=0.8,
-                tasa=0.9,
+                tasa_baja=tasa1,
+                tasa=tasa2,
                 exponente_calculo_coef_superficie=exp_calc_coef_superficie,
                 # TODO: agregar soporte de exencion plenos derechos y cuota base minima
                 # exencion_plenos_derechos=exencion_plenos_derechos,
@@ -193,8 +196,11 @@ class Simulacion(tk.Frame):
 
         win_main.tkprintln(f'Simulación {sim} procesada')
 
+        '''
+        comento esto mientras pruebo...
         if id_simulacion:
             self.presenta_totales(cursor, id_simulacion)
+        '''
 
         # TODO: reponer exportacion
 
