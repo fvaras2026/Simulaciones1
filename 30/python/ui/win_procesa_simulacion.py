@@ -5,7 +5,7 @@ import time
 
 import busy_cursor
 import export_sas
-import export_sim
+import procesa_simulacion
 import reav_config
 import win_main
 
@@ -33,7 +33,8 @@ class Simulacion(tk.Frame):
         # self._calcula_monto_exencion   = tk.BooleanVar(value=False)
         # self._monto_exencion           = tk.IntVar()
         self._exencion_plenos_derechos = tk.IntVar(    value=param_simulacion['exencion_plenos_derechos'])
-        self._tasa                     = tk.DoubleVar( value=param_simulacion['tasa'])
+        self._tasa1                    = tk.DoubleVar( value=param_simulacion['tasa_habitacional_tramo1'])
+        self._tasa2                    = tk.DoubleVar( value=param_simulacion['tasa_habitacional_tramo2'])
         self._cuota_base_minima        = tk.IntVar(    value=param_simulacion['cuota_base_minima'])
         self._descripcion_simulacion   = tk.StringVar( value='2026, sim {sim}')
 
@@ -53,7 +54,8 @@ class Simulacion(tk.Frame):
         '''
         self.add_param('Monto de exención de plenos derechos', self._exencion_plenos_derechos, justify=tk.RIGHT)
         # retiramos la tasa mientras estamos con sim 0 (tasa es la del EAC que corresponda)
-        # self.add_param('Tasa',                                 self._tasa,                     justify=tk.RIGHT)
+        self.add_param('Tasa 1',                               self._tasa1,                    justify=tk.RIGHT)
+        self.add_param('Tasa 2',                               self._tasa2,                    justify=tk.RIGHT)
         self.add_param('Cuota base mínima',                    self._cuota_base_minima,        justify=tk.RIGHT)
         self.add_param('Descripción simulación',               self._descripcion_simulacion)
         self.add_param('')
@@ -102,21 +104,24 @@ class Simulacion(tk.Frame):
         factor_construccion      = self._factor_construccion.get()
         exp_calc_coef_superficie = self._exp_calc_coef_superficie.get()
         exencion_plenos_derechos = self._exencion_plenos_derechos.get()
-        tasa                     = self._tasa.get()
+        tasa1                    = float(self._tasa1.get())
+        tasa2                    = float(self._tasa2.get())
         cuota_base_minima        = self._cuota_base_minima.get()
         descripcion              = self._descripcion_simulacion.get()
         if (not descripcion) or not descripcion.strip():
             descripcion = '2026, sim {sim}'
 
+        ''' el manejo de los datos activos pasa a la funcion procesa_simulacion
         param_ultima_simulacion = dao_simulacion.get_param_simulacion(cursor, reav_config.eac)
         p_nombre_param = param_ultima_simulacion['nombre']
+        '''
 
         sql = "select max(simulacion) from av30_proceso.proceso where eac = %s and tipo = 'simulacion'"
         cursor.execute(sql, (reav_config.eac, ))
         sim = int(cursor.fetchone()[0]) + 1
 
-        # TODO: no comparar con param ultima simulacion, sino con param ativo!
-        
+        ''' la creacion de param_proceso, si se requiere, ahora pasa a la funcion procesa_simulacion
+        # TODO: no comparar con param ultima simulacion, sino con param activo!
         # si hay cambios en param_proceso, se inserta registro
         if (    factor_terreno           != param_ultima_simulacion['factor_terreno']           or
                 factor_construccion      != param_ultima_simulacion['factor_construccion']      or
@@ -143,8 +148,12 @@ class Simulacion(tk.Frame):
             connection.commit()
 
         win_main.tkprintln(f"Procesando simulación {sim}, tasa={tasa}, param='{p_nombre_param}', descripcion='{descripcion}'...")
+        '''
 
-        id_simulacion = 404
+        desc = descripcion.replace('{sim}', str(sim))
+        win_main.tkprintln(f"Procesando simulación {sim}, tasas={tasa1}/{tasa2}, descripcion='{desc}'...")
+
+        # id_simulacion = 404
         if _do_sql:
             # esto no esta funcionando, la salida ocurre al finalizar el procedimiento almacenado,
             # no se por que, por el momento omitimos la salida detallada de _print_output
@@ -153,6 +162,7 @@ class Simulacion(tk.Frame):
             # t = threading.Thread(target=_print_output, args=(id_tarea, ), daemon=True)
             # t.start()
 
+            ''' lo que sigue pasa a la funcion procesa_simulacion
             args = cursor.callproc('avaluo30.sim_pais',  # procedimiento
                                     [p_nombre_param,
                                     tasa,
@@ -161,6 +171,23 @@ class Simulacion(tk.Frame):
                                     ]
             )
             id_simulacion = args[3]
+            '''
+
+            id_simulacion = procesa_simulacion.procesa_simulacion(
+                connection=connection,
+                cursor=cursor,
+                io=True, # mientras pruebo
+                eac=int(reav_config.eac),
+                factor_terreno=factor_terreno,
+                factor_construccion=factor_construccion,
+                # por ahora tasas en duro
+                tasa_baja=tasa1,
+                tasa=tasa2,
+                exponente_calculo_coef_superficie=exp_calc_coef_superficie,
+                # TODO: agregar soporte de exencion plenos derechos y cuota base minima
+                # exencion_plenos_derechos=exencion_plenos_derechos,
+                # cuota_base_minima=cuota_base_minima,
+            )
 
             # por algun motivo, el join() impide que se realice el print en _out
             # t.join()
@@ -169,7 +196,11 @@ class Simulacion(tk.Frame):
 
         win_main.tkprintln(f'Simulación {sim} procesada')
 
-        self.presenta_totales(cursor, id_simulacion)
+        '''
+        comento esto mientras pruebo...
+        if id_simulacion:
+            self.presenta_totales(cursor, id_simulacion)
+        '''
 
         # TODO: reponer exportacion
 

@@ -16,6 +16,7 @@ procedure avaluo30.cat_insert(
     p_fecha_catastro datetime,
     p_moneda_original_giro decimal(5,0),
     p_moneda_simulacion decimal(5,0),
+    p_exencion_plenos_derechos decimal(20,0), -- TODO: aclarar si se entrega en moneda EAC o moneda simulacion (actual)
     p_nombre varchar(100),
     p_cod_direccion_regional varchar(5),
     p_cod_comuna varchar(5)
@@ -30,17 +31,24 @@ begin
       order by 1;
     declare continue handler for not found set l_done = true;
 
+    update av30_catastro.catastro c
+       set c.activo = 0
+     where c.eac = p_eac
+       and c.activo = 1;
+
     insert into av30_catastro.catastro (
            fecha_catastro,
            fecha_creacion,
            eac,
            tipo,
-           nombre)
+           nombre,
+           activo)
     values(p_fecha_catastro,
            sysdate(),
            p_eac,
            'catastro',
-           p_nombre);
+           p_nombre,
+           1);
 
     set l_id_catastro = last_insert_id();
 
@@ -56,7 +64,7 @@ begin
     start transaction;
     call avaluo30.cat_ins_predios_pais(l_id_catastro);
     call avaluo30.cat_ins_contribuciones_base(l_id_catastro, p_moneda_original_giro, p_moneda_simulacion);
-    call avaluo30.cat_calcula_cuota_sag_base(l_id_catastro);
+    call avaluo30.cat_calcula_cuota_sag_base(l_id_catastro, p_exencion_plenos_derechos);
     commit;
 
     open l_cur_comuna;
@@ -87,6 +95,24 @@ begin
     call avaluo30.cat_correcciones(l_id_catastro);
     call avaluo30.completa_superficie_predios(l_id_catastro);
     commit;
+
+    -- TODO: llevar lo siguiente a un procedimiento
+    --       que corrija lo insertado,
+    --       agregar inicia_tarea / cierra_tarea
+    start transaction;
+    update av30_catastro.predio
+       set tipo_bak = tipo,
+           tipo = 'BC',
+           tiene_bien_comun = 0
+     where id_catastro = l_id_catastro
+       and cod_destino = 'K'
+       and tipo <> 'BC'
+       and tiene_bien_comun = 1
+       and cast(num_predio as unsigned) > 90000;
+    commit;
+
+    -- crea conjunto de recalculo de avaluo exento
+    call avaluo30.cat_crea_conjunto_recalc_av_ex(l_id_catastro);
 
     set l_done := false;
     open l_cur_comuna;
@@ -126,23 +152,7 @@ begin
 
     call avaluo30.cat_calcula_piso_maximo(l_id_catastro);
 
-    start transaction;
     call avaluo30.cierra_tarea(l_id_catastro, '0', 'cat_insert');
-    commit;
-
-    -- TODO: llevar lo siguiente a un procedimiento
-    --       que corrija lo insertado,
-    --       agregar inicia_tarea / cierra_tarea
-    update av30_catastro.predio
-       set tipo_bak = tipo,
-           tipo = 'BC',
-           tiene_bien_comun = 0
-     where id_catastro = l_id_catastro
-       and cod_destino = 'K'
-       and tipo <> 'BC'
-       and tiene_bien_comun = 1
-       and cast(num_predio as unsigned) > 90000;
-
     commit;
 end;
 //
@@ -209,6 +219,7 @@ begin
        and cast(num_predio as unsigned) > 90000;
 
     commit;
+
 end;
 //
 

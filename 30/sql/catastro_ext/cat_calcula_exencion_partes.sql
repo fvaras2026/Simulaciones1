@@ -62,6 +62,9 @@ begin
             on p.id_catastro = c.id
            and p.tipo = 'RP'
            and p.cod_comuna = p_cod_comuna
+      join av30_catastro_ext.predio_avaluo_exento_recalc per
+            on per.id_catastro = c.id
+           and per.rol = p.rol
       join av30_catastro.predio pa
             on pa.id_catastro = c.id
            and pa.tipo = 'PA'

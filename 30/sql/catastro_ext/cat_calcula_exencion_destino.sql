@@ -64,6 +64,9 @@ begin
       join av30_catastro.predio p
             on p.id_catastro = c.id
            and p.cod_comuna = p_cod_comuna
+      join av30_catastro_ext.predio_avaluo_exento_recalc pe
+            on pe.id_catastro = c.id
+           and pe.rol = p.rol
       join av30_proceso.tasas_eac t
             on t.eac = p.eac_base
            and t.cod_destino = 'H'

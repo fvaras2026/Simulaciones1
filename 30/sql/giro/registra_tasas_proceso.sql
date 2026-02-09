@@ -29,7 +29,6 @@ procedure avaluo30.registra_tasas_proceso(
 proc_label:
 begin
     declare l_es_simulacion0 int;
-    declare l_calcula_monto_exencion int;
     declare l_serie varchar(5);
     declare l_eac varchar(5);
     declare l_moneda_eac int;
@@ -51,12 +50,10 @@ begin
     call avaluo30.inicia_tarea(p_id_proceso, '0', 'registra_tasas_proceso');
 
     select pp.es_simulacion0,
-           pp.calcula_monto_exencion,
            eac.serie,
            eac.eac,
            eac.moneda
       into l_es_simulacion0,
-           l_calcula_monto_exencion,
            l_serie,
            l_eac,
            l_moneda_eac

@@ -4,9 +4,13 @@ use av30_catastro;
 /*
 drop table if exists av30_catastro.bien_comun cascade;
 drop table if exists av30_catastro.cuota cascade;
-drop table if exists av30_catastro.giro cascade;
+drop table if exists av30_catastro.cuota_sag cascade;
+drop table if exists av30_catastro.catastro_cuota cascade;
+drop table if exists av30_catastro.catastro_cuota_sag cascade;
 drop table if exists av30_catastro.linea cascade;
+drop table if exists av30_catastro.predio_exencion cascade;
 drop table if exists av30_catastro.predio cascade;
+drop table if exists av30_catastro.catastro cascade;
 */
 
 -- create tables
@@ -35,19 +39,6 @@ create table av30_catastro.bien_comun (
 
 alter table av30_catastro.bien_comun add index idx_biecmn_predio(id_catastro, rol_predio);
 alter table av30_catastro.bien_comun add index idx_biecmn_biecmn(id_catastro, rol_bien_comun);
-
-/*
-create table av30_catastro.giro (
-    id_catastro mediumint not null,
-    rol varchar(15) not null,        -- rol cnp
-
-    avaluo decimal(20,0) not null,
-    avaluo_exento decimal(20,0) not null,
-    cuota_sin_alza_gradual decimal(20,0),
-
-    primary key (id_catastro, rol)
-);
-*/
 
 create table av30_catastro.linea (
     id_catastro mediumint not null,
@@ -224,13 +215,14 @@ create table av30_catastro.predio_exencion (
 alter table av30_catastro.predio_exencion add index idx_pex(id_catastro, rol);
 
 -- -----------------------------------------------------------------------------
--- 2. cuotas sin alza gradual
+-- 2. cuotas vigentes
 
 create table av30_catastro.catastro_cuota_sag (
     id mediumint not null auto_increment,
     id_catastro mediumint not null,
     fecha_creacion datetime not null,
-    moneda decimal(5,0) not null, -- moneda de cuotas SAG (parece coincidir con moneda EAC...)
+    moneda decimal(5,0) not null,           -- moneda de cuotas SAG (parece coincidir con moneda EAC...)
+    exencion_plenos_derechos decimal(20,0), -- monto exencion plenos derechos -- confirmar moneda!
     nombre varchar(100),
     activo decimal(1,0) not null,
     primary key (id)
@@ -276,6 +268,58 @@ create table av30_catastro.cuota (
     primary key (id_catastro_cuota, rol, num_cuota)
 );
 
+/*
+-- 06 feb 2026:
+-- TODO: reemplazar catastro_cuota y catastro_cuota_sag por una sola tabla,
+--       a la que apuntaran las tablas de cuotas totales
+--       y de cuotas netas sin beneficio,
+--       ademas se registrara el monto de exencion plena utilizado
+--       en el recalculo de avaluo exento
+create table av30_catastro.catastro_cuotas (
+    id mediumint not null auto_increment,
+    id_catastro mediumint not null,
+    fecha_creacion datetime not null,
+    moneda_original decimal(5,0) not null, -- semestre moneda recibida desde DW
+    moneda decimal(5,0) not null,          -- semestre moneda utilizada para cuotas
+                                           -- TODO: revisar si en cuotas sin beneficio
+                                           --       se usa esta moneda o moneda EAC
+    nombre varchar(100),
+    activo decimal(1,0) not null,
+    monto_exencion_plena decimal(20,0),    -- monto exencion plena, en moneda de cuotas
+    primary key (id)
+);
+
+-- 06 feb 2026: las tablas de cuotas cambian de la siguiente forma:
+create table av30_catastro.cuota (
+    id_catastro_cuotas mediumint not null,
+    rol varchar(15) not null,        -- rol cnp
+    id_catastro mediumint not null,
+    num_cuota mediumint not null,
+    neta decimal(20,0),
+    sobretasa decimal(20,0),
+    adicional decimal(20,0),         -- sobretasa adicional, 0.025%
+    total decimal(20,0),
+    primary key (id_catastro_cuotas, rol, num_cuota)
+);
+
+-- FKs a catastro, id_catastro_cuotas y predio: ...
+
+create table av30_catastro.cuota_neta_sin_benef (
+    id_catastro_cuotas mediumint not null,
+    rol varchar(15) not null, -- rol cnp
+    id_catastro mediumint not null,
+    avaluo_terreno decimal(20,0) not null,
+    avaluo_construccion decimal(20,0) not null,
+    avaluo decimal(20,0) not null,
+    avaluo_exento decimal(20,0),
+    cuota_sin_alza_gradual decimal(20,0),
+    primary key (id_catastro_cuotas, rol)
+);
+
+-- FKs a catastro, id_catastro_cuotas y predio: ...
+
+*/
+
 -- -----------------------------------------------------------------------------
 -- 4. otras tablas, no dependen del catastro
 
@@ -296,3 +340,51 @@ create table av30_catastro.muestra (
     rol varchar(15) not null,
     primary key (id_catastro, rol)
 );
+
+-- -----------------------------------------------------------------------------
+-- 5. foreign keys
+
+alter table av30_catastro.predio
+    add foreign key fk_pred_cata (id_catastro)
+        references av30_catastro.catastro (id)
+        on delete cascade;
+
+alter table av30_catastro.bien_comun
+    add foreign key fk_bbcc_pred (id_catastro, rol_predio)
+        references av30_catastro.predio (id_catastro, rol)
+        on delete cascade;
+
+alter table av30_catastro.bien_comun
+    add foreign key fk_bbcc_bien (id_catastro, rol_bien_comun)
+        references av30_catastro.predio (id_catastro, rol)
+        on delete cascade;
+
+alter table av30_catastro.linea
+    add foreign key fk_line_pred (id_catastro, rol)
+        references av30_catastro.predio (id_catastro, rol)
+        on delete cascade;
+
+alter table av30_catastro.predio_exencion
+    add foreign key fk_prex_pred (id_catastro, rol)
+        references av30_catastro.predio (id_catastro, rol)
+        on delete cascade;
+
+alter table av30_catastro.catastro_cuota
+    add foreign key fk_ccuo_cata (id_catastro)
+        references av30_catastro.catastro (id)
+        on delete cascade;
+
+alter table av30_catastro.catastro_cuota_sag
+    add foreign key fk_ccus_cata (id_catastro)
+        references av30_catastro.catastro (id)
+        on delete cascade;
+
+alter table av30_catastro.cuota
+    add foreign key fk_cuot_ccuo (id_catastro_cuota)
+        references av30_catastro.catastro_cuota (id)
+        on delete cascade;
+
+alter table av30_catastro.cuota_sag
+    add foreign key fk_cuos_ccus (id_catastro_cuota_sag)
+        references av30_catastro.catastro_cuota_sag (id)
+        on delete cascade;

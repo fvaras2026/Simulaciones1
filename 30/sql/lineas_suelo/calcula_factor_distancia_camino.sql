@@ -67,17 +67,6 @@ begin
            and p.cod_comuna = p_cod_comuna 
       join av30_param_suelo.tipo_camino_map tcm
             on tcm.codigo1 = p.tipo_camino
-      /*
-      join av30_param_suelo.comuna_grupo_comunas cgc
-            on cgc.id_proceso = s.id
-           and cgc.cod_comuna = p.cod_comuna            
-      join av30_param_suelo.rebaja_camino rca
-            on rca.id_proceso = s.id
-           and rca.cod_grupo_comunas = cgc.cod_grupo_comunas
-           and rca.tipo_camino = tcm.codigo2
-           and rca.distancia_desde <= p.distancia_a_camino
-           and (rca.distancia_hasta is null or p.distancia_a_camino < rca.distancia_hasta)
-      */
       join av30_param_suelo.factor_distancia_camino_comuna cgc
             on cgc.id_param = s.id_param_factor_distancia_camino
            and cgc.cod_comuna = p.cod_comuna            
@@ -105,17 +94,6 @@ begin
            and p.cod_comuna = p_cod_comuna 
       join av30_param_suelo.tipo_camino_map tcm
             on tcm.codigo1 = p.tipo_camino
-      /*
-      join av30_param_suelo.rebaja_camino rca
-            on rca.id_proceso = s.id
-           and rca.cod_grupo_comunas is null
-           and rca.tipo_camino = tcm.codigo2
-           and rca.distancia_desde <= p.distancia_a_camino
-           and (rca.distancia_hasta is null or p.distancia_a_camino < rca.distancia_hasta)
-      left join av30_param_suelo.comuna_grupo_comunas cgc
-            on cgc.id_proceso = s.id
-           and cgc.cod_comuna = p.cod_comuna
-      */
       join av30_param_suelo.factor_distancia_camino rca
             on rca.id_param = s.id_param_factor_distancia_camino
            and rca.cod_grupo_comunas is null
