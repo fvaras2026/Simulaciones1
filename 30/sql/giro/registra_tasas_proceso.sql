@@ -32,8 +32,10 @@ begin
     declare l_serie varchar(5);
     declare l_eac varchar(5);
     declare l_moneda_eac int;
+    declare l_exencion_agricola decimal(20);
     declare l_exencion_habitacional_vigente decimal(20);
     declare l_monto_cambio_tasa_vigente decimal(20);
+    declare l_tasa_agricola decimal(5,3);
     declare l_tasa_habitacional_tramo1 decimal(5,3);
     declare l_tasa_habitacional_tramo2 decimal(5,3);
     declare l_tasa_no_habitacional decimal(5,3);
@@ -68,7 +70,32 @@ begin
     if coalesce(l_es_simulacion0, 0) = 0 then
         if l_serie = 'A' then
             -- serie agricola
-            -- TODO: agregar insert en exenciones_y_tasas
+            select coalesce(pp.monto_exencion,
+                            pp.monto_exencion_vigente,
+                            avaluo30.get_monto_exencion_agricola(e.eac_base, l_moneda_eac)),
+                   coalesce(s.tasa, 
+                            pp.tasa_agricola, 
+                            avaluo30.get_tasa_agricola(e.eac_base))
+              into l_exencion_agricola,
+                   l_tasa_agricola
+              from av30_proceso.proceso s
+              join av30_proceso.param_proceso pp
+                    on pp.id = s.id_param_proceso
+              join av30_proceso.eac e
+                    on e.eac = s.eac
+             where s.id = p_id_proceso;
+            
+            -- actualizamos av30_simulacion.exenciones_y_tasas con montos en parametros
+            insert into av30_simulacion.exenciones_y_tasas(
+                   id_proceso,
+                   exencion_agricola,
+                   tasa_agricola
+            ) values (
+                   p_id_proceso,
+                   l_exencion_agricola,
+                   l_tasa_agricola
+            );
+            
             insert into av30_simulacion.tasas (
                    id_proceso,
                    eac,
@@ -238,7 +265,42 @@ begin
 
     else
         -- simulacion 0
-        -- TODO: agregar insert en exenciones_y_tasas
+        if l_serie = 'A' then
+            -- serie agricola
+            insert into av30_simulacion.exenciones_y_tasas(
+                   id_proceso,
+                   exencion_agricola,
+                   tasa_agricola
+            )
+            select s.id,
+                   avaluo30.get_monto_exencion_agricola(eac.eac_base, null), 
+                   avaluo30.get_tasa_agricola(eac.eac_base)
+              from av30_proceso.proceso s
+              join av30_proceso.eac eac
+                    on eac.eac = s.eac
+             where s.id = p_id_proceso;
+        elseif l_serie = 'N' then
+            -- serie no agricola
+            insert into av30_simulacion.exenciones_y_tasas(
+                   id_proceso,
+                   exencion_habitacional,
+                   monto_cambio_tasa,
+                   tasa_habitacional_tramo1,
+                   tasa_habitacional_tramo2,
+                   tasa_no_habitacional
+            )
+            select s.id,
+                   avaluo30.get_monto_exencion_habitacional(eac.eac_base, null), -- null para obtener valores en moneda original
+                   avaluo30.get_monto_cambio_tasa(eac.eac_base, null),
+                   avaluo30.get_tasa_habitacional_tramo1(eac.eac_base),
+                   avaluo30.get_tasa_habitacional_tramo2(eac.eac_base),
+                   avaluo30.get_tasa_no_habitacional(eac.eac_base)
+              from av30_proceso.proceso s
+              join av30_proceso.eac eac
+                    on eac.eac = s.eac
+             where s.id = p_id_proceso;
+        end if;
+
         insert into av30_simulacion.tasas (
                id_proceso,
                eac,
