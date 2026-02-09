@@ -18,6 +18,9 @@ _COLUMNAS_PARAM_PROCESO = ['ano_depreciacion',
                            'factor_terreno',
                            'moneda_simulacion',
                            'monto_exencion',
+                           'monto_cambio_tasa',
+                           'exencion_plenos_derechos',
+                           'cuota_base_minima',
                            'usa_condicion_especial_construccion',
                            'usa_datos_catastro',
                            'usa_factor_altura',
@@ -36,6 +39,9 @@ _COLUMNAS_A_TRANSFORMAR = {
         'factor_construccion'                 : 'float',
         'factor_terreno'                      : 'float',
         'monto_exencion'                      : 'int',
+        'monto_cambio_tasa'                   : 'int',
+        'exencion_plenos_derechos'            : 'int',
+        'cuota_base_minima'                   : 'int',
         'tasa'                                : 'float',
         'tasa_baja'                           : 'float',
         'usa_condicion_especial_construccion' : 'bool',
@@ -77,7 +83,14 @@ def exec_sql(cursor, sql, args):
     return rows, [dict(zip(column_names, r)) for r in rows]
 
 def obtiene_cambios(args, objeto, columnas):
+    # args: diccionario con los parametros de la invocacion a procesa_simulacion
+    # objeto: diccionario con los datos del param_proceso base, o None si no hay un param_proceso base
+    # columnas: lista de columnas a comparar entre args y objeto
+
     # print('*** obtiene_cambios ***')
+    # print(f'args: {args}')
+    # print(f'objeto: {objeto}')
+    # print(f'columnas: {columnas}')
     cambios = {}
     for c in columnas:
         if c in args:
@@ -86,13 +99,19 @@ def obtiene_cambios(args, objeto, columnas):
             if v is not None and objeto is not None and objeto[c] is not None:
                 v = _transforma_columna(v, c)
                 objeto[c] = _transforma_columna(objeto[c], c)
-            if v is not None and (objeto is None or v != objeto[c]):
+            # if v is not None and (objeto is None or v != objeto[c]):
+            if (objeto is None or  # si objeto param_proceso de la bd null, todo es cambio
+                (v is None and objeto[c] is not None) or       
+                (v is not None and objeto[c] is None) or       
+                v != objeto[c]):
                 # print(f'cambio detectado en {c}: {objeto[c] if objeto else None} -> {v}')
                 # print(f'- tipos: {type(objeto[c]) if objeto else None} -> {type(v)}')
                 cambios[c] = v
                 if v == -1:
+                    # -1 es usado para deshabilitar un parametro (id_param_... = None)
                     cambios[c] = None
-    
+
+    # print(f'cambios: {cambios}')
     return cambios
 
 def set_param(dict_destino, dict_origen, columnas):
@@ -154,6 +173,9 @@ def procesa_simulacion(*,
                        factor_terreno=None,
                        moneda_simulacion=None,
                        monto_exencion=None,
+                       monto_cambio_tasa=None,
+                       exencion_plenos_derechos=None,
+                       cuota_base_minima=None,
                        calcula_factor_frente_fondo=None,
                        tasa=None,
                        tasa_baja=None,
@@ -172,6 +194,9 @@ def procesa_simulacion(*,
                        ):
     # se crea un proceso, eventualmente tambien un param proceso,
     # se muestran, se pide confirmacion antes de ejecutar
+
+    print('*** procesa_simulacion ***')
+    print(f'args: {args}')
 
     # determinamos param proceso a usar como base
     if id_param_proceso:

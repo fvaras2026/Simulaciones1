@@ -29,13 +29,22 @@ class Simulacion(tk.Frame):
         self._factor_terreno           = tk.DoubleVar( value=param_simulacion['factor_terreno'])
         self._factor_construccion      = tk.DoubleVar( value=param_simulacion['factor_construccion'])
         self._exp_calc_coef_superficie = tk.DoubleVar( value=param_simulacion['exponente_calculo_coef_superficie'])
+        self._min_coef_superficie      = tk.DoubleVar( value=param_simulacion['min_coef_superficie'])
         # self._calcula_monto_exencion   = tk.BooleanVar(value=False)
-        # self._monto_exencion           = tk.IntVar()
-        self._exencion_plenos_derechos = tk.IntVar(    value=param_simulacion['exencion_plenos_derechos'])
         self._tasa1                    = tk.DoubleVar( value=param_simulacion['tasa_habitacional_tramo1'])
         self._tasa2                    = tk.DoubleVar( value=param_simulacion['tasa_habitacional_tramo2'])
+        self._monto_exencion           = tk.IntVar(    value=param_simulacion['monto_exencion'])
+        self._monto_cambio_tasa        = tk.IntVar(    value=param_simulacion['monto_cambio_tasa'])
+        self._exencion_plenos_derechos = tk.IntVar(    value=param_simulacion['exencion_plenos_derechos'])
         self._cuota_base_minima        = tk.IntVar(    value=param_simulacion['cuota_base_minima'])
         self._descripcion_simulacion   = tk.StringVar( value='2026, sim {sim}')
+
+        # monto_exencion y monto_cambio_tasa pueden ser None,
+        # para indicar que el programa debe calcular esos valores,
+        # aplicando la variacion del avaluo habitacional
+        # sobre los valores vigentes de exencion y tramo de cambio de tasa
+        self._monto_exencion_entry     = tk.Entry(self._frame, textvariable=self._monto_exencion)
+        self._monto_cambio_tasa_entry  = tk.Entry(self._frame, textvariable=self._monto_cambio_tasa)
 
         self._param_row = 0
 
@@ -46,15 +55,17 @@ class Simulacion(tk.Frame):
         self.add_param('Factor valores terreno',               self._factor_terreno,           justify=tk.RIGHT)
         self.add_param('Factor valores construcción',          self._factor_construccion,      justify=tk.RIGHT)
         self.add_param('Exponente coef superficie',            self._exp_calc_coef_superficie, justify=tk.RIGHT)
+        self.add_param('Mínimo coef superficie',               self._min_coef_superficie,      justify=tk.RIGHT)
         '''
         self.add_param('Calcula monto de exención',
                     ttk.Checkbutton(self._frame, variable=self._calcula_monto_exencion, onvalue=True))
-        self.add_param('Monto de exención',                    self._monto_exencion,           justify=tk.RIGHT)
         '''
-        self.add_param('Monto de exención de plenos derechos', self._exencion_plenos_derechos, justify=tk.RIGHT)
         # retiramos la tasa mientras estamos con sim 0 (tasa es la del EAC que corresponda)
         self.add_param('Tasa 1',                               self._tasa1,                    justify=tk.RIGHT)
         self.add_param('Tasa 2',                               self._tasa2,                    justify=tk.RIGHT)
+        self.add_param('Monto de exención',                    self._monto_exencion,           justify=tk.RIGHT)
+        self.add_param('Monto de cambio de tasa',              self._monto_cambio_tasa,        justify=tk.RIGHT)
+        self.add_param('Monto de exención de plenos derechos', self._exencion_plenos_derechos, justify=tk.RIGHT)
         self.add_param('Cuota base mínima',                    self._cuota_base_minima,        justify=tk.RIGHT)
         self.add_param('Descripción simulación',               self._descripcion_simulacion)
         self.add_param('')
@@ -102,9 +113,16 @@ class Simulacion(tk.Frame):
         factor_terreno           = self._factor_terreno.get()
         factor_construccion      = self._factor_construccion.get()
         exp_calc_coef_superficie = self._exp_calc_coef_superficie.get()
-        exencion_plenos_derechos = self._exencion_plenos_derechos.get()
+        min_coef_superficie      = self._min_coef_superficie.get()
         tasa1                    = float(self._tasa1.get())
         tasa2                    = float(self._tasa2.get())
+        monto_exencion           = None
+        if self._monto_exencion_entry.get().strip() != "":
+            monto_exencion       = self._monto_exencion.get()
+        monto_cambio_tasa        = None
+        if self._monto_cambio_tasa_entry.get().strip() != "":
+            monto_cambio_tasa    = self._monto_cambio_tasa.get()
+        exencion_plenos_derechos = self._exencion_plenos_derechos.get()
         cuota_base_minima        = self._cuota_base_minima.get()
         descripcion              = self._descripcion_simulacion.get()
         if (not descripcion) or not descripcion.strip():
@@ -180,12 +198,14 @@ class Simulacion(tk.Frame):
                 factor_terreno=factor_terreno,
                 factor_construccion=factor_construccion,
                 # por ahora tasas en duro
+                exponente_calculo_coef_superficie=exp_calc_coef_superficie,
+                min_coef_superficie=min_coef_superficie,
                 tasa_baja=tasa1,
                 tasa=tasa2,
-                exponente_calculo_coef_superficie=exp_calc_coef_superficie,
-                # TODO: agregar soporte de exencion plenos derechos y cuota base minima
-                # exencion_plenos_derechos=exencion_plenos_derechos,
-                # cuota_base_minima=cuota_base_minima,
+                monto_exencion=monto_exencion,
+                monto_cambio_tasa=monto_cambio_tasa,
+                exencion_plenos_derechos=exencion_plenos_derechos,
+                cuota_base_minima=cuota_base_minima,
             )
 
             # por algun motivo, el join() impide que se realice el print en _out

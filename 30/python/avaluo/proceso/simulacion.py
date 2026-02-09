@@ -117,6 +117,12 @@ if __name__ == '__main__':
                         metavar='ID_CONJUNTO_PREDIOS',
                         help='id conjunto de predios a procesar')
 
+    parser.add_argument('--cuota_base_minima',
+                        dest='cuota_base_minima',
+                        type=int,
+                        metavar='CUOTA_BASE_MINIMA',
+                        help='establece la cuota base minima')
+
     parser.add_argument('-d, --ano_depreciacion',
                         dest='ano_depreciacion',
                         type=int,
@@ -236,8 +242,20 @@ if __name__ == '__main__':
     parser.add_argument('--monto_exencion',
                         dest='monto_exencion',
                         type=int,
-                        metavar='MONTO',
+                        metavar='MONTO_EXENCION',
                         help='establece el monto de exención (habitacional o agrícola, dependiendo de la serie)')
+
+    parser.add_argument('--monto_cambio_tasa',
+                        dest='monto_cambio_tasa',
+                        type=int,
+                        metavar='MONTO_CAMBIO_TASA',
+                        help='establece el monto de cambio de tasa habitacional')
+
+    parser.add_argument('--monto_ex_plenos_derechos',
+                        dest='exencion_plenos_derechos',
+                        type=int,
+                        metavar='MONTO_EXENCION_PLENOS_DERECHOS',
+                        help='establece el monto de exención de plenos derechos')
 
     parser.add_argument('-r, --rol',
                         dest='rol',

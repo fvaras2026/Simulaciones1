@@ -189,11 +189,12 @@ select pp.nombre,
        pp.ano_proceso,
        pp.moneda_simulacion,
        pp.exponente_calculo_coef_superficie,
+       pp.min_coef_superficie,
+       pp.monto_exencion,
+       pp.monto_cambio_tasa,
        pp.exencion_plenos_derechos,
        pp.cuota_base_minima,
-       pp.cuota_vigente_minima,
-       s.tasa_baja tasa_habitacional_tramo1,
-       s.tasa      tasa_habitacional_tramo2
+       pp.cuota_vigente_minima
   from av30_proceso.proceso s 
   join av30_proceso.param_proceso pp 
         on pp.id = s.id_param_proceso
@@ -218,28 +219,17 @@ def get_param_simulacion(cursor, eac):
     tasas = cursor.fetchone()
 
     d = {}
-    '''
-    # TODO: mejorar programacion!
-    d['nombre']                            = param[0]
-    d['factor_terreno']                    = param[1]
-    d['factor_construccion']               = param[2]
-    d['ano_proceso']                       = int(param[3]) if param[3] else None
-    d['moneda_simulacion']                 = int(param[4]) if param[4] else None
-    d['exponente_calculo_coef_superficie'] = float(param[5]) if param[5] else None
-    d['exencion_plenos_derechos']          = int(param[6]) if param[6] else None
-    d['cuota_base_minima']                 = int(param[7]) if param[7] else None
-    d['cuota_vigente_minima']              = int(param[8]) if param[8] else None
-    d['tasa_habitacional_tramo1']          = tasas[0]
-    d['tasa_habitacional_tramo2']          = tasas[1]
-    '''
     config = [
         # config columnas, en el mismo orden que el SELECT (se recuperan por posicion)
-        ['nombre']
+        ['nombre'],
         ['factor_terreno'],
         ['factor_construccion'],
         ['ano_proceso', int],
         ['moneda_simulacion', int],
         ['exponente_calculo_coef_superficie', float],
+        ['min_coef_superficie', float],
+        ['monto_exencion', int],
+        ['monto_cambio_tasa', int],
         ['exencion_plenos_derechos', int],
         ['cuota_base_minima', int],
         ['cuota_vigente_minima', int],
