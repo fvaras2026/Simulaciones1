@@ -4,9 +4,9 @@ from tkinter import ttk
 import time
 
 from bd.bd_connection import get_connection, get_new_connection
+from proceso import procesa_simulacion
 from . import busy_cursor
 from . import export_sas
-from . import procesa_simulacion
 from . import reav_config
 from . import win_main
 from .dao import dao_simulacion, dao_simulacion_sas
