@@ -46,7 +46,6 @@ begin
            usa_factor_comercial,
            usa_factor_guia_terreno,
            usa_valores_indicados,
-           calcula_factor_frente_fondo,
            calcula_monto_exencion)
     select nombre,
            eac,
@@ -83,7 +82,6 @@ begin
            usa_factor_comercial,
            usa_factor_guia_terreno,
            usa_valores_indicados,
-           calcula_factor_frente_fondo,
            calcula_monto_exencion
       from av30_proceso.param_proceso p
      where p.id = p_id or p_id = 0

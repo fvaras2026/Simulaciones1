@@ -19,7 +19,6 @@ select id,
        usa_factor_altura,
        usa_condicion_especial_construccion,
        usa_factor_comercial,
-       calcula_factor_frente_fondo,
        usa_factor_guia_terreno,
        usa_valores_indicados,
        coalesce(version_factor_superficie, 0) version_factor_superficie,
@@ -49,7 +48,6 @@ select id,
        usa_factor_altura,
        usa_condicion_especial_construccion,
        usa_factor_comercial,
-       calcula_factor_frente_fondo,
        usa_factor_guia_terreno,
        usa_valores_indicados,
        coalesce(version_factor_superficie, 0) version_factor_superficie,
@@ -81,7 +79,6 @@ select pp.id,
        pp.usa_factor_altura,
        pp.usa_condicion_especial_construccion,
        pp.usa_factor_comercial,
-       pp.calcula_factor_frente_fondo,
        pp.usa_factor_guia_terreno,
        pp.usa_valores_indicados,
        coalesce(pp.version_factor_superficie, 0) version_factor_superficie,
@@ -116,7 +113,6 @@ select pp.id,
        pp.usa_factor_altura,
        pp.usa_condicion_especial_construccion,
        pp.usa_factor_comercial,
-       pp.calcula_factor_frente_fondo,
        pp.usa_factor_guia_terreno,
        pp.usa_valores_indicados,
        coalesce(pp.version_factor_superficie, 0) version_factor_superficie,
@@ -151,7 +147,6 @@ HEADERS_PARAM_PROCESO = [
     'CAL?',   # coef altura
     'CCE?',   # coef condicion especial construccion
     'CCO?',   # coef comercial
-    'CFF?',   # coef frente fondo
     'CGT?',   # coef guia terreno
     'VIN?',   # valores indicados
     'VCS',    # version coef superficie

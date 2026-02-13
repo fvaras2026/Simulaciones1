@@ -69,16 +69,6 @@ if __name__ == '__main__':
                         help='deshabilita coeficientes comerciales (corrector y guía) (construcción)')
     parser.set_defaults(usa_factor_comercial=None)
 
-    parser.add_argument('--CFF',
-                        dest='calcula_factor_frente_fondo',
-                        action='store_true',
-                        help='habilita coeficiente de frente fondo (terreno)')
-    parser.add_argument('--CFF-',
-                        dest='calcula_factor_frente_fondo',
-                        action='store_false',
-                        help='deshabilita coeficiente de frente fondo (terreno)')
-    parser.set_defaults(calcula_factor_frente_fondo=None)
-
     parser.add_argument('--CGT',
                         dest='usa_factor_guia_terreno',
                         action='store_true',

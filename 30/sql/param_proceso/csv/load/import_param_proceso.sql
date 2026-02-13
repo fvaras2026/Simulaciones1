@@ -14,7 +14,6 @@ ignore 1 rows
     usa_datos_catastro,
     factor_terreno,
     factor_construccion,
-    calcula_factor_frente_fondo,
     @ano_proceso,
     moneda_simulacion,
     @beneficio_casa_patronal,

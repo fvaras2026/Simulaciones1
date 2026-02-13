@@ -270,7 +270,6 @@ insert into av30_proceso.param_proceso(
        usa_factor_comercial,
        usa_factor_guia_terreno,
        usa_valores_indicados,
-       calcula_factor_frente_fondo,
        -- calcula_monto_exencion,
        tasa_habitacional_tramo1,
        tasa_habitacional_tramo2
@@ -296,7 +295,6 @@ select %(nombre)s,
        pp.usa_factor_comercial,
        pp.usa_factor_guia_terreno,
        pp.usa_valores_indicados,
-       pp.calcula_factor_frente_fondo,
        -- pp.calcula_monto_exencion,
        -- TODO: por ahora copiamos las tasas desde la bd, hay que traerlas desde param!
        pp.tasa_habitacional_tramo1,

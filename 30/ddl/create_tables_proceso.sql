@@ -45,10 +45,11 @@ create table av30_proceso.uso_coeficiente (
     coeficiente varchar(5) not null,
     serie varchar(1) not null,
     detalle varchar(10) not null,
+    vers varchar(10) not null,
     nombre_coeficiente varchar(100),
     ano_inicio decimal(4),
     ano_fin decimal(4),
-    primary key (coeficiente, serie, detalle)
+    primary key (coeficiente, serie, detalle, vers)
 );
 
 create table av30_proceso.tasas_eac (
@@ -134,7 +135,6 @@ create table av30_proceso.param_proceso (
                                                   -- 2: version con calculo exponencial
     exponente_calculo_coef_superficie decimal(15,10),
     min_coef_superficie decimal(5,2),
-    calcula_factor_frente_fondo decimal(1,0) not null default 0,
     calcula_monto_exencion decimal(1,0) not null default 0,
 
     primary key (id)
@@ -369,8 +369,7 @@ insert into avaluo30.proceso(
     monto_uf,
     moneda_simulacion,
     procesa_solo_sne,
-    calcula_avaluo_exento_habitacional,
-    calcula_factor_frente_fondo
+    calcula_avaluo_exento_habitacional
 )
 values(
     -1,        -- id
@@ -393,7 +392,6 @@ values(
     29766.28,  -- monto UF
     20231,     -- moneda giro
     1,         -- procesa solo SNE
-    0,         -- calcula avaluo exento habitacional
-    0          -- calcula coef frente fondo
+    0          -- calcula avaluo exento habitacional
     );
 */

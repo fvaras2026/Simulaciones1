@@ -12,7 +12,6 @@ def exec_sql(cursor, sql, args=None):
     rows = [list(r) for r in cursor.fetchall()]
 
     columnas_a_transformar = {
-        'calcula_factor_frente_fondo'         : 'bool',
         'eac'                                 : 'int',
         'es_simulacion0'                      : 'bool', 
         'factor_construccion'                 : 'float',

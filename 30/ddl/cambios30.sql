@@ -1315,8 +1315,7 @@ insert into av30_proceso.param_proceso (
     usa_factor_altura,
     usa_factor_comercial,
     usa_factor_guia_terreno,
-    usa_valores_indicados,
-    calcula_factor_frente_fondo)
+    usa_valores_indicados)
 select 
     'NAG 2026, sim 16',
     eac,
@@ -1336,8 +1335,7 @@ select
     0,
     0, -- usa_factor_comercial,
     1, -- usa_factor_guia_terreno,
-    1, -- usa_valores_indicados,
-    0 -- calcula_factor_frente_fondo
+    1  -- usa_valores_indicados,
   from av30_proceso.param_proceso 
  where id = 33;
 

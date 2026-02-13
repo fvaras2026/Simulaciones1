@@ -2215,7 +2215,6 @@ Fuente: `/Users/juancla/proyectos/sii/reavaluo/git/simulaciones/30/ddl/create_ta
 | usa_factor_guia_terreno | decimal(1,0) |  |
 | usa_valores_indicados | decimal(1,0) |  |
 | min_coef_superficie | decimal(5,2) |  |
-| calcula_factor_frente_fondo | decimal(1,0) | not null default 0 |
 | calcula_monto_exencion | decimal(1,0) | not null default 0 |
 
 Constraints de tabla:

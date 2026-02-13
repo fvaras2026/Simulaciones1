@@ -16,7 +16,6 @@ begin
     declare l_procesa_terreno int;
     declare l_usa_ml_construccion int;
     declare l_usa_parametros_terreno int;
-    declare l_calcula_factor_frente_fondo int;
     declare l_calcula_montos_exencion int;
     declare l_calcula_contribuciones int;
     declare l_ano_depreciacion int;
@@ -69,7 +68,6 @@ begin
     select ts.procesa_suelo,
            ts.procesa_terreno,
            s.usa_ml_construccion,
-           pp.calcula_factor_frente_fondo,
            case when pp.monto_exencion is null then 1 else 0 end,
            case when coalesce(s.tasa, 0) > 0 then 1 else 0 end,
            case when pp.ano_depreciacion is not null then pp.ano_depreciacion
@@ -79,7 +77,6 @@ begin
       into l_procesa_suelo,
            l_procesa_terreno,
            l_usa_ml_construccion,
-           l_calcula_factor_frente_fondo,
            l_calcula_montos_exencion,
            l_calcula_contribuciones,
            l_ano_depreciacion
@@ -94,8 +91,6 @@ begin
       left join av30_proceso.eac eb
             on eb.eac = e.eac_base
      where s.id = p_id_proceso;
-
-    set l_calcula_factor_frente_fondo := avaluo30.coeficiente_a_evaluar(p_id_proceso, 'FREFO');
 
     -- calculo de avaluo lineas por comuna
     open l_cur_comuna;
@@ -123,9 +118,7 @@ begin
 
         -- calcula avaluo de terreno
         if l_procesa_terreno = 1 then
-            if l_calcula_factor_frente_fondo <> 0 then
-                call avaluo30.calcula_factor_frente_fondo(p_id_proceso, l_cod_comuna);
-            end if;
+            call avaluo30.calcula_factor_frente_fondo(    p_id_proceso, l_cod_comuna);
             call avaluo30.calcula_factor_superficie(      p_id_proceso, l_cod_comuna);
             call avaluo30.calcula_avaluo_terreno(         p_id_proceso, l_cod_comuna);
         end if;
@@ -228,26 +221,21 @@ procedure avaluo30.reav_procesa_todo(
 ) modifies sql data
 begin
     declare l_usa_ml_construccion int;
-    declare l_calcula_factor_frente_fondo int;
 
     select s.usa_ml_construccion
       into l_usa_ml_construccion
       from av30_proceso.proceso s
      where s.id = p_id_proceso;
 
-    set l_calcula_factor_frente_fondo := avaluo30.coeficiente_a_evaluar(p_id_proceso, 'FREFO');
-
     -- calcula avaluo terreno
-    if l_calcula_factor_frente_fondo <> 0 then
-        if p_print_log = 1 then
-            call avaluo30.inicia_tarea(p_id_proceso, '-', 'calcula_factor_frente_fondo');
-        end if;
-        call avaluo30.calcula_factor_frente_fondo_todo(p_id_proceso);
-        if p_print_log = 1 then
-            call avaluo30.cierra_tarea(p_id_proceso, '-', 'calcula_factor_frente_fondo');
-        end if;
-        commit;
+    if p_print_log = 1 then
+        call avaluo30.inicia_tarea(p_id_proceso, '-', 'calcula_factor_frente_fondo');
     end if;
+    call avaluo30.calcula_factor_frente_fondo_todo(p_id_proceso);
+    if p_print_log = 1 then
+        call avaluo30.cierra_tarea(p_id_proceso, '-', 'calcula_factor_frente_fondo');
+    end if;
+    commit;
 
     if p_print_log = 1 then
         call avaluo30.inicia_tarea(p_id_proceso, '-', 'calcula_factor_superficie');

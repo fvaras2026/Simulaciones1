@@ -9,7 +9,6 @@ _EAC = '19'
 
 _COLUMNAS_PARAM_PROCESO = ['ano_depreciacion',
                            'ano_proceso',
-                           'calcula_factor_frente_fondo',
                            'eac',
                            'es_simulacion0',
                            'exponente_calculo_coef_superficie',
@@ -31,7 +30,6 @@ _COLUMNAS_PARAM_PROCESO = ['ano_depreciacion',
                           ]
 
 _COLUMNAS_A_TRANSFORMAR = {
-        'calcula_factor_frente_fondo'         : 'bool',
         'eac'                                 : 'int',
         'es_simulacion0'                      : 'bool', 
         'exponente_calculo_coef_superficie'   : 'float',
@@ -199,7 +197,6 @@ def procesa_simulacion(*,
                        monto_cambio_tasa=None,
                        exencion_plenos_derechos=None,
                        cuota_base_minima=None,
-                       calcula_factor_frente_fondo=None,
                        tasa=None,
                        tasa_baja=None,
                        usa_condicion_especial_construccion=None,

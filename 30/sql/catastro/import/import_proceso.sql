@@ -30,7 +30,7 @@ ignore 1 rows
        usa_datos_catastro, 
        usa_parametros_terreno, 
        calcula_avaluo_exento_habitacional, 
-       calcula_factor_frente_fondo, 
+       -- calcula_factor_frente_fondo, 
        calcula_contribuciones, 
        @calcula_cuota_comparacion, 
        @ano_depreciacion
