@@ -20,7 +20,6 @@ select id,
        usa_factor_comercial,
        usa_factor_guia_terreno,
        usa_valores_indicados,
-       coalesce(version_factor_superficie, 0) version_factor_superficie,
        exponente_calculo_coef_superficie
   from av30_proceso.param_proceso
  where id = %(id)s 
@@ -48,7 +47,6 @@ select id,
        usa_factor_comercial,
        usa_factor_guia_terreno,
        usa_valores_indicados,
-       coalesce(version_factor_superficie, 0) version_factor_superficie,
        exponente_calculo_coef_superficie
   from av30_proceso.param_proceso
  where eac = %(eac)s
@@ -78,7 +76,6 @@ select pp.id,
        pp.usa_factor_comercial,
        pp.usa_factor_guia_terreno,
        pp.usa_valores_indicados,
-       coalesce(pp.version_factor_superficie, 0) version_factor_superficie,
        pp.exponente_calculo_coef_superficie
   from av30_proceso.proceso s
   join av30_proceso.param_proceso pp
@@ -110,7 +107,6 @@ select pp.id,
        pp.usa_factor_comercial,
        pp.usa_factor_guia_terreno,
        pp.usa_valores_indicados,
-       coalesce(pp.version_factor_superficie, 0) version_factor_superficie,
        pp.exponente_calculo_coef_superficie
   from av30_proceso.proceso s
   join av30_proceso.param_proceso pp
@@ -142,7 +138,6 @@ HEADERS_PARAM_PROCESO = [
     'CCO?',   # coef comercial
     'CGT?',   # coef guia terreno
     'VIN?',   # valores indicados
-    'VCS',    # version coef superficie
     'CS exp', # exponente coef superficie
 ]
 

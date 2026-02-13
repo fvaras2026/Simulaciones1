@@ -23,7 +23,6 @@ def exec_sql(cursor, sql, args=None):
         'usa_factor_comercial'                : 'bool',
         'usa_factor_guia_terreno'             : 'bool',
         'usa_valores_indicados'               : 'bool',
-        'version_factor_superficie'           : 'int',
     }
 
     for row in rows:

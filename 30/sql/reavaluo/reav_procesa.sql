@@ -112,15 +112,15 @@ begin
 
         -- calcula factores de suelo
         if l_procesa_suelo = 1 then
-            call avaluo30.calcula_factor_distancia_camino(p_id_proceso, l_cod_comuna);
-            call avaluo30.calcula_avaluo_suelo(           p_id_proceso, l_cod_comuna);
+            call avaluo30.calcula_factor_distancia_camino(  p_id_proceso, l_cod_comuna);
+            call avaluo30.calcula_avaluo_suelo(             p_id_proceso, l_cod_comuna);
         end if;
 
         -- calcula avaluo de terreno
         if l_procesa_terreno = 1 then
-            call avaluo30.calcula_factor_frente_fondo(    p_id_proceso, l_cod_comuna);
-            call avaluo30.calcula_factor_superficie(      p_id_proceso, l_cod_comuna);
-            call avaluo30.calcula_avaluo_terreno(         p_id_proceso, l_cod_comuna);
+            call avaluo30.calcula_factor_frente_fondo(      p_id_proceso, l_cod_comuna);
+            call avaluo30.calcula_factor_superficie_funcion(p_id_proceso, l_cod_comuna);
+            call avaluo30.calcula_avaluo_terreno(           p_id_proceso, l_cod_comuna);
         end if;
 
         -- calcula avaluo de construccion
@@ -238,11 +238,11 @@ begin
     commit;
 
     if p_print_log = 1 then
-        call avaluo30.inicia_tarea(p_id_proceso, '-', 'calcula_factor_superficie');
+        call avaluo30.inicia_tarea(p_id_proceso, '-', 'calcula_factor_superficie_funcion');
     end if;
-    call avaluo30.calcula_factor_superficie_todo(p_id_proceso);
+    call avaluo30.calcula_factor_superficie_funcion_todo(p_id_proceso);
     if p_print_log = 1 then
-        call avaluo30.cierra_tarea(p_id_proceso, '-', 'calcula_factor_superficie');
+        call avaluo30.cierra_tarea(p_id_proceso, '-', 'calcula_factor_superficie_funcion');
     end if;
     commit;
 

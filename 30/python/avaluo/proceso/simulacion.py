@@ -79,12 +79,6 @@ if __name__ == '__main__':
                         help='deshabilita coeficiente guía terreno')
     parser.set_defaults(usa_factor_guia_terreno=None)
 
-    parser.add_argument('--CSU',
-                        dest='version_factor_superficie',
-                        type=int,
-                        choices=[0, 1, 2],
-                        help='versión a usar para el coef de superficie: 0 (nada), 1 (tramos), 2 (fórmula)')
-
     parser.add_argument('--CSU_exp',
                         dest='exponente_calculo_coef_superficie',
                         type=float,
