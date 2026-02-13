@@ -170,7 +170,6 @@ begin
             on pp.id = s.id_param_proceso
       join av30_catastro.predio pre
             on pre.id_catastro = s.id_catastro
-           and pre.cod_comuna = p_cod_comuna
            and pre.tipo not in ('BC', 'PA', 'RP')
            and pre.tiene_bien_comun is null
       join av30_proceso.eac eac

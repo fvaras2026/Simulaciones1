@@ -335,9 +335,9 @@ begin
     commit;
 
     call avaluo30.registra_tasas_proceso(p_id_proceso);
-    call avaluo30.calcula_avaluo_exento_pais(p_id_proceso);
 
     -- TODO: completar...
+    -- call avaluo30.calcula_avaluo_exento_pais(p_id_proceso);
 end;
 //
 

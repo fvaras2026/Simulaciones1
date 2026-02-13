@@ -349,7 +349,7 @@ def procesa_simulacion(*,
         print(f'simulando rol={rol}'
               f', comuna={cod_comuna}'
               f', conjunto_predios={id_conjunto_predios}...')
-    # sql_procesos.simula(cursor, id_proceso_creado)
+    sql_procesos.simula(cursor, id_proceso_creado)
     if io:
         print('simulacion finalizada')
     connection.commit()
