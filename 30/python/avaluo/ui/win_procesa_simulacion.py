@@ -179,8 +179,8 @@ class Simulacion(tk.Frame):
         win_main.tkprintln(f"Procesando simulación {sim}, tasa={tasa}, param='{p_nombre_param}', descripcion='{descripcion}'...")
         '''
 
-        desc = descripcion.replace('{sim}', str(sim))
-        win_main.tkprintln(f"Procesando simulación {sim}, tasas={tasa1}/{tasa2}, descripcion='{desc}'...")
+        descripcion_expandida = descripcion.replace('{sim}', str(sim))
+        win_main.tkprintln(f"Procesando simulación {sim}, tasas={tasa1}/{tasa2}, descripcion='{descripcion_expandida}'...")
 
         # id_simulacion = 404
         if _do_sql:
@@ -221,6 +221,7 @@ class Simulacion(tk.Frame):
                 rol = rol,
                 cod_comuna=cod_comuna,
                 id_conjunto_predios=id_conjunto_predios,
+                descripcion_proceso=descripcion_expandida
             )
 
             # por algun motivo, el join() impide que se realice el print en _out
