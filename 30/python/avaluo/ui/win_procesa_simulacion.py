@@ -37,6 +37,9 @@ class Simulacion(tk.Frame):
         self._monto_cambio_tasa        = tk.IntVar(    value=param_simulacion['monto_cambio_tasa'])
         self._exencion_plenos_derechos = tk.IntVar(    value=param_simulacion['exencion_plenos_derechos'])
         self._cuota_base_minima        = tk.IntVar(    value=param_simulacion['cuota_base_minima'])
+        self._rol                      = tk.StringVar()
+        self._cod_comuna               = tk.StringVar()
+        self._id_conjunto_predios      = tk.StringVar()
         self._descripcion_simulacion   = tk.StringVar( value='2026, sim {sim}')
 
         # monto_exencion y monto_cambio_tasa pueden ser None,
@@ -67,6 +70,9 @@ class Simulacion(tk.Frame):
         self.add_param('Monto de cambio de tasa',              self._monto_cambio_tasa,        justify=tk.RIGHT)
         self.add_param('Monto de exención de plenos derechos', self._exencion_plenos_derechos, justify=tk.RIGHT)
         self.add_param('Cuota base mínima',                    self._cuota_base_minima,        justify=tk.RIGHT)
+        self.add_param('Rol a procesar',                       self._rol,                      justify=tk.RIGHT)
+        self.add_param('Comuna a procesar',                    self._cod_comuna,               justify=tk.RIGHT)
+        self.add_param('Conjunto de predios a procesar',       self._id_conjunto_predios,      justify=tk.RIGHT)
         self.add_param('Descripción simulación',               self._descripcion_simulacion)
         self.add_param('')
 
@@ -124,6 +130,12 @@ class Simulacion(tk.Frame):
             monto_cambio_tasa    = self._monto_cambio_tasa.get()
         exencion_plenos_derechos = self._exencion_plenos_derechos.get()
         cuota_base_minima        = self._cuota_base_minima.get()
+        rol                      = self._rol.get()
+        cod_comuna               = self._cod_comuna.get()
+        id_conjunto_predios      = self._id_conjunto_predios.get()
+        print(f'rol: {rol}')
+        print(f'cod_comuna: {cod_comuna}')
+        print(f'id_conjunto_predios: {id_conjunto_predios}')
         descripcion              = self._descripcion_simulacion.get()
         if (not descripcion) or not descripcion.strip():
             descripcion = '2026, sim {sim}'
@@ -206,6 +218,9 @@ class Simulacion(tk.Frame):
                 monto_cambio_tasa=monto_cambio_tasa,
                 exencion_plenos_derechos=exencion_plenos_derechos,
                 cuota_base_minima=cuota_base_minima,
+                rol = rol,
+                cod_comuna=cod_comuna,
+                id_conjunto_predios=id_conjunto_predios,
             )
 
             # por algun motivo, el join() impide que se realice el print en _out

@@ -95,21 +95,22 @@ def obtiene_cambios(args, objeto, columnas):
     for c in columnas:
         if c in args:
             v = args[c]
-            # normalizamos tipos antes de comparar
-            if v is not None and objeto is not None and objeto[c] is not None:
-                v = _transforma_columna(v, c)
-                objeto[c] = _transforma_columna(objeto[c], c)
-            # if v is not None and (objeto is None or v != objeto[c]):
-            if (objeto is None or  # si objeto param_proceso de la bd null, todo es cambio
-                (v is None and objeto[c] is not None) or       
-                (v is not None and objeto[c] is None) or       
-                v != objeto[c]):
-                # print(f'cambio detectado en {c}: {objeto[c] if objeto else None} -> {v}')
-                # print(f'- tipos: {type(objeto[c]) if objeto else None} -> {type(v)}')
-                cambios[c] = v
-                if v == -1:
-                    # -1 es usado para deshabilitar un parametro (id_param_... = None)
-                    cambios[c] = None
+            if v is not None: # si v es None, el parametro no fue indicado, no representa un cambio
+                              # TODO: revisar, lo anterior es el caso general, pero parece que en algun caso None implica cambios...
+                # normalizamos tipos antes de comparar
+                if objeto is not None and objeto[c] is not None:
+                    v = _transforma_columna(v, c)
+                    objeto[c] = _transforma_columna(objeto[c], c)
+                # if v is not None and (objeto is None or v != objeto[c]):
+                if (objeto is None or  # si objeto param_proceso de la bd null, todo es cambio
+                    objeto[c] is None or       
+                    v != objeto[c]):
+                    # print(f'cambio detectado en {c}: {objeto[c] if objeto else None} -> {v}')
+                    # print(f'- tipos: {type(objeto[c]) if objeto else None} -> {type(v)}')
+                    cambios[c] = v
+                    if v == -1:
+                        # -1 es usado para deshabilitar un parametro (id_param_... = None)
+                        cambios[c] = None
 
     # print(f'cambios: {cambios}')
     return cambios
@@ -119,11 +120,33 @@ def set_param(dict_destino, dict_origen, columnas):
         if c in dict_origen:
             dict_destino[c] = dict_origen[c]
 
-# wrapper que completa la conexion,
-# ademas agrega un parametro 'args' con el diccionario de parametros, para facilitar el procesamiento
-def set_connection(func):
+# wrapper que completa la conexion, normaliza algunos parametros,
+# y agrega un parametro 'args' con el diccionario de parametros, para facilitar el procesamiento
+def set_conn_y_args(func):
     @functools.wraps(func)
     def inner(*args, **kwargs):
+        if 'cod_comuna' in kwargs:
+            s = kwargs['cod_comuna']
+            if s:
+                kwargs['cod_comuna'] = s.zfill(5)
+            else:
+                kwargs['cod_comuna'] = None # si param = '' (desde GUI), se reemplaza por None
+
+        if 'rol' in kwargs:
+            s = kwargs['rol']
+            if s:
+                kwargs['rol'] = s.zfill(15)
+            else:
+                kwargs['rol'] = None # si param = '' (desde GUI), se reemplaza por None
+
+        if 'id_conjunto_predios' in kwargs:
+            s = kwargs['id_conjunto_predios']
+            if s:
+                if isinstance(s, str):
+                    kwargs['id_conjunto_predios'] = int(s)
+            else:
+                kwargs['id_conjunto_predios'] = None # si param = '' (desde GUI), se reemplaza por None
+
         if 'connection' not in kwargs:
             with bd_connection.get_connection() as connection:
                 with connection.cursor() as cursor:
@@ -139,7 +162,7 @@ def set_connection(func):
         return func(*args, **kwargs, args=kwargs)
     return inner
 
-@set_connection
+@set_conn_y_args
 def procesa_simulacion(*,
                        connection=None,
                        cursor=None,
