@@ -5,10 +5,10 @@ import mysql.connector
 # TODO: configurar conexion!
 
 user     = "root"
-# password = "sdav2020"
-password = "Da1jo4NT!"
-# host     = "10.21.1.80"
-host     = "localhost"
+password = "sdav2020"
+# password = "Da1jo4NT!"
+host     = "10.21.1.80"
+# host     = "localhost"
 database = "avaluo30"
 
 def get_connection():
