@@ -87,7 +87,7 @@ begin
            and pre.tiene_bien_comun is null
       join av30_proceso.eac eac
             on eac.eac = case when pp.es_simulacion0 = 0 then pp.eac else pre.eac_base end
-      join av30_proceso.uso_coeficiente uc 
+      join av30_proceso.coeficiente uc 
             on uc.coeficiente = 'FREFO' 
            and uc.serie in ('*', eac.serie)
            and uc.detalle in ('*', eac.detalle)
@@ -174,7 +174,7 @@ begin
            and pre.tiene_bien_comun is null
       join av30_proceso.eac eac
             on eac.eac = case when pp.es_simulacion0 = 0 then pp.eac else pre.eac_base end
-      join av30_proceso.uso_coeficiente uc 
+      join av30_proceso.coeficiente uc 
             on uc.coeficiente = 'FREFO' 
            and uc.serie in ('*', eac.serie)
            and uc.detalle in ('*', eac.detalle)

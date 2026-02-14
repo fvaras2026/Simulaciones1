@@ -91,3 +91,18 @@ select p.rol,
   into outfile 'E:/Reavaluo_SNE_2023/REAV_2026/varios/dif_piso_maximo.csv' 
 fields terminated by ';' 
  lines terminated by '\n';
+
+-- 14/02/2026
+
+-- TODO: completar con otros coeficientes, integrar en proceso
+insert into av30_simulacion.uso_coeficientes (
+       id_proceso,
+       frente_fondo,
+       superficie
+) values (
+       27644,
+       avaluo30.coeficiente_a_evaluar(27644, 'FREFO', '1'),
+       coalesce(
+           avaluo30.coeficiente_a_evaluar(27644, 'SUPER', 'tramos'),
+           avaluo30.coeficiente_a_evaluar(27644, 'SUPER', 'funcion'))
+);
