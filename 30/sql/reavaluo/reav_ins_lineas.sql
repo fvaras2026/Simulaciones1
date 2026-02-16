@@ -56,15 +56,11 @@ begin
                 then l.cod_excepcion
                 else coalesce(dlt_lin.cod_excepcion, dlt_pre.cod_excepcion)
            end cod_excepcion,
-           case when pp.usa_factor_altura = 1
-                -- 04/11, cambio para probar con factor de altura que debio ser
-                /*
+           case when uc.altura = '1'
                 then case when pp.usa_datos_catastro = 1 
                           then l.factor_altura
                           else fal_aho.factor
                      end
-                */
-                then fal_aho.factor
                 else 1
            end factor_altura,
            case when pp.usa_datos_catastro = 1 
@@ -121,7 +117,9 @@ begin
                 else 1
            end
       from av30_proceso.proceso s
-      left join av30_proceso.param_proceso pp
+      join av30_simulacion.uso_coeficientes uc
+            on uc.id_proceso = s.id
+      join av30_proceso.param_proceso pp
             on pp.id = s.id_param_proceso
       join av30_simulacion.predio p
             on p.id_proceso = s.id
@@ -254,7 +252,7 @@ begin
                 then l.cod_excepcion
                 else coalesce(dlt_lin.cod_excepcion, dlt_pre.cod_excepcion)
            end cod_excepcion,
-           case when pp.usa_factor_altura = 1
+           case when uc.altura = '1'
                 then case when pp.usa_datos_catastro = 1 
                           then l.factor_altura
                           else fal_aho.factor
@@ -315,7 +313,9 @@ begin
                 else 1
            end
       from av30_proceso.proceso s
-      left join av30_proceso.param_proceso pp
+      join av30_simulacion.uso_coeficientes uc
+            on uc.id_proceso = s.id
+      join av30_proceso.param_proceso pp
             on pp.id = s.id_param_proceso
       join av30_simulacion.predio p
             on p.id_proceso = s.id

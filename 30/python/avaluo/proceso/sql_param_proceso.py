@@ -16,7 +16,6 @@ select id,
        exponente_calculo_coef_superficie,
        min_coef_superficie,
        usa_datos_catastro,
-       usa_factor_altura,
        usa_condicion_especial_construccion,
        usa_factor_comercial,
        usa_factor_guia_terreno,
@@ -44,7 +43,6 @@ select id,
        exponente_calculo_coef_superficie,
        min_coef_superficie,
        usa_datos_catastro,
-       usa_factor_altura,
        usa_condicion_especial_construccion,
        usa_factor_comercial,
        usa_factor_guia_terreno,
@@ -74,7 +72,6 @@ select pp.id,
        pp.exponente_calculo_coef_superficie,
        pp.min_coef_superficie,
        pp.usa_datos_catastro,
-       pp.usa_factor_altura,
        pp.usa_condicion_especial_construccion,
        pp.usa_factor_comercial,
        pp.usa_factor_guia_terreno,
@@ -107,7 +104,6 @@ select pp.id,
        pp.exponente_calculo_coef_superficie,
        pp.min_coef_superficie,
        pp.usa_datos_catastro,
-       pp.usa_factor_altura,
        pp.usa_condicion_especial_construccion,
        pp.usa_factor_comercial,
        pp.usa_factor_guia_terreno,
@@ -140,12 +136,10 @@ HEADERS_PARAM_PROCESO = [
     'exp CSU',
     'min CSU',
     'catastro?',
-    'CAL?',   # coef altura
     'CCE?',   # coef condicion especial construccion
     'CCO?',   # coef comercial
     'CGT?',   # coef guia terreno
     'VIN?',   # valores indicados
-    'VCS',    # version coef superficie
     'CS exp', # exponente coef superficie
 ]
 

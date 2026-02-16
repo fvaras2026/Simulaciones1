@@ -51,5 +51,4 @@ fields terminated by '|'
 
 -- ojo, faltan al menos las siguientes columnas:
 -- - usa_condicion_especial_construccion
--- - usa_factor_altura
 -- - usa_factor_guia_terreno

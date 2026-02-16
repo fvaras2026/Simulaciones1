@@ -19,7 +19,6 @@ def exec_sql(cursor, sql, args=None):
         'monto_exencion'                      : 'int',
         'usa_condicion_especial_construccion' : 'bool',
         'usa_datos_catastro'                  : 'bool',
-        'usa_factor_altura'                   : 'bool',
         'usa_factor_comercial'                : 'bool',
         'usa_factor_guia_terreno'             : 'bool',
         'usa_valores_indicados'               : 'bool',

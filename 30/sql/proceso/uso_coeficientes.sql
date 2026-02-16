@@ -54,10 +54,12 @@ begin
     -- TODO: completar con otros coeficientes
     insert into av30_simulacion.uso_coeficientes (
            id_proceso,
+           altura,
            frente_fondo,
            superficie
     ) values (
            p_id_proceso,
+           avaluo30.coeficiente_vigente(p_id_proceso, 'ALTRA', '1'),
            avaluo30.coeficiente_vigente(p_id_proceso, 'FREFO', '1'),
            coalesce(
                avaluo30.coeficiente_vigente(p_id_proceso, 'SUPER', 'tramos'),
@@ -76,6 +78,7 @@ begin
     declare l_version varchar(10);
 
     select case p_coeficiente
+               when 'ALTRA' then uc.altura
                when 'FREFO' then uc.frente_fondo
                when 'SUPER' then uc.superficie
                else null

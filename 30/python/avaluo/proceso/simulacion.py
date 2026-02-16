@@ -29,16 +29,6 @@ if __name__ == '__main__':
                         metavar='COEF',
                         help='establece coeficiente de construcción')
 
-    parser.add_argument('--CAL',
-                        dest='usa_factor_altura',
-                        action='store_true',
-                        help='habilita coeficiente de altura (terreno)')
-    parser.add_argument('--CAL-',
-                        dest='usa_factor_altura',
-                        action='store_false',
-                        help='deshabilita coeficiente de altura (terreno)')
-    parser.set_defaults(usa_factor_altura=None)
-
     parser.add_argument('--catastro',
                         dest='usa_datos_catastro',
                         action='store_true',
