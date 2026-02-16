@@ -3,6 +3,7 @@ use avaluo30;
 delimiter ;
 drop procedure if exists avaluo30.calcula_cuota_sag;
 drop procedure if exists avaluo30.calcula_cuota_sag_pais;
+drop procedure if exists avaluo30.calcula_cuota_sag_todo;
 
 delimiter //
 create 
@@ -210,6 +211,128 @@ begin
      group by 1, 2, 3, 4;
     
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_sag, predios no habitacionales');
+end;
+//
+
+create 
+-- definer = jnavarro 
+procedure calcula_cuota_sag_todo(
+    p_id_proceso int
+) modifies sql data
+proc_label:
+begin
+    declare l_cuota int;
+
+    insert into av30_simulacion.cuota_sag(
+           id_proceso,
+           rol,
+           avaluo,
+           avaluo_exento,
+           cuota_trimestral
+    )
+    select s.id,
+           p.rol,
+           a.avaluo,
+           coalesce(e.avaluo_exento, 0),
+           round(sum(0.01 -- tasas son porcentuales
+                   * t.tasa
+                   * (least(
+                          a.avaluo,
+                          coalesce(t.avaluo_hasta, a.avaluo)
+                      )
+                      - 
+                      greatest(
+                          t.avaluo_desde,
+                          coalesce(e.avaluo_exento, 0)
+                      )
+                     ) -- fin de diferencia: a.avaluo - greatest(t.avaluo_desde, e.avaluo_exento)
+                 ) -- fin de sum
+                 * 0.25 -- cuota trimestral
+           ) -- fin de round
+      from av30_proceso.proceso s
+      join av30_proceso.param_proceso pp 
+            on pp.id = s.id_param_proceso
+      join av30_proceso.eac eac 
+            on eac.eac = s.eac
+      join av30_catastro.predio p
+            on p.id_catastro = s.id_catastro
+           and p.cod_destino = 'H'        -- destino habitacional (p.otro aplica solo a exencion, no a tasas)
+           and p.tipo not in ('BC', 'PA') -- omitimos bienes comunes y partes
+      join av30_simulacion.predio_avaluo a
+            on a.id_proceso = s.id_avaluo
+           and a.rol = p.rol
+      left join av30_simulacion.predio_avaluo_exento e
+            on e.id_proceso = s.id_avaluo
+           and e.rol = p.rol
+      join av30_simulacion.tasas t
+            on t.id_proceso = s.id
+           and t.eac = case when coalesce(pp.es_simulacion0, 0) = 0 then s.eac else p.eac_base end
+           and t.cod_destino = 'H'
+           and t.tasa > 0
+           and (t.avaluo_desde < a.avaluo)
+           and (t.avaluo_hasta is null or coalesce(e.avaluo_exento, 0) < t.avaluo_hasta)
+     where s.id = p_id_proceso
+       and a.avaluo > coalesce(e.avaluo_exento, 0)
+     group by 1, 2, 3, 4;
+    
+    insert into av30_simulacion.cuota_sag(
+           id_proceso,
+           rol,
+           avaluo,
+           avaluo_exento,
+           cuota_trimestral
+    )
+    select s.id,
+           p.rol,
+           a.avaluo,
+           coalesce(e.avaluo_exento, 0),
+           round(sum(0.01 -- tasas son porcentuales
+                   * t.tasa
+                   * (least(
+                          a.avaluo,
+                          coalesce(t.avaluo_hasta, a.avaluo)
+                      )
+                      - 
+                      greatest(
+                          t.avaluo_desde,
+                          coalesce(e.avaluo_exento, 0)
+                      )
+                     ) -- fin de diferencia: a.avaluo - greatest(t.avaluo_desde, e.avaluo_exento)
+                 ) -- fin de sum
+                 -- el calculo de IPC pasa a ejecutarse luego del calculo de la cuota
+                 -- * coalesce(ipc.factor_actualizacion, 1)
+                 * 0.25 -- cuota trimestral
+           ) -- fin de round
+      from av30_proceso.proceso s
+      join av30_proceso.param_proceso pp 
+            on pp.id = s.id_param_proceso
+      join av30_proceso.eac eac 
+            on eac.eac = s.eac
+      join av30_catastro.predio p
+            on p.id_catastro = s.id_catastro
+           and p.cod_comuna = p_cod_comuna 
+           and p.cod_destino <> 'H'
+      join av30_simulacion.predio_avaluo a
+            on a.id_proceso = s.id_avaluo
+           and a.rol = p.rol
+      left join av30_simulacion.predio_avaluo_exento e
+            on e.id_proceso = s.id_avaluo
+           and e.rol = p.rol
+      join av30_simulacion.tasas t
+            on t.id_proceso = s.id
+           and t.eac = case when coalesce(pp.es_simulacion0, 0) = 0 then s.eac else p.eac_base end
+           and t.cod_destino = '*'
+           -- predio con destino no habitacional
+           and t.tasa > 0
+           and (t.avaluo_desde < a.avaluo)
+           and (t.avaluo_hasta is null or coalesce(e.avaluo_exento, 0) < t.avaluo_hasta)
+      left join av30_simulacion.cuota_sag sag
+            on sag.id_proceso = s.id
+           and sag.rol = p.rol
+     where s.id = p_id_proceso
+       and a.avaluo > coalesce(e.avaluo_exento, 0)
+       and sag.rol is null
+     group by 1, 2, 3, 4;
 end;
 //
 

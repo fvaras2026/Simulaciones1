@@ -3,6 +3,7 @@ use avaluo30;
 delimiter ;
 drop procedure if exists avaluo30.calcula_cuota_base;
 drop procedure if exists avaluo30.calcula_cuota_base_pais;
+drop procedure if exists avaluo30.calcula_cuota_base_todo;
 
 delimiter //
 create 
@@ -342,6 +343,77 @@ begin
      where s.id = p_id_proceso;
  
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_base');
+end;
+//
+
+create 
+-- definer = jnavarro 
+procedure calcula_cuota_base_todo(
+    p_id_proceso int
+) modifies sql data
+proc_label:
+begin
+    declare l_cuota int;
+    declare l_cuota_base_minima decimal(8,0);
+    declare l_ipc_eac decimal(9,6);
+
+    select coalesce(ipc.factor_actualizacion, 1)
+      into l_ipc_eac
+      from av30_proceso.proceso s
+      join av30_proceso.eac eac
+            on eac.eac = s.eac
+      join av30_proceso.param_proceso pp
+            on pp.id = s.id_param_proceso
+      left join av30_general.cambio_moneda ipc -- cambio moneda desde moneda eac a moneda giro
+            on ipc.moneda1 = eac.moneda
+           and ipc.moneda2 = pp.moneda_simulacion
+     where s.id = p_id_proceso;
+
+    select coalesce(ipc.factor_actualizacion, 1) * pp.cuota_base_minima
+      into l_cuota_base_minima
+      from av30_proceso.proceso s
+      join av30_proceso.param_proceso pp
+            on pp.id = s.id_param_proceso
+      left join av30_general.cambio_moneda ipc -- cambio moneda desde moneda cuota base minima a moneda giro
+            on ipc.moneda1 = pp.moneda_cuota_base_minima
+           and ipc.moneda2 = pp.moneda_simulacion
+     where s.id = p_id_proceso;
+
+    insert into av30_simulacion.cuota_base(
+           id_proceso,
+           rol,
+           es_futuro,
+           avaluo_anterior,
+           avaluo_exento_anterior,
+           cuota_comparacion,
+           cuota_base_calc
+    )
+    select s.id as id_proceso,
+           p.rol,
+           ps.es_futuro,
+           -- avaluo vigente y cuota comparacion, moneda simulacion (giro)
+           coalesce(sag.avaluo, 0)        * l_ipc_eac as avaluo_anterior,
+           -- TODO: revisar, el avaluo exento anterior puede estar en diferentes monedas!
+           coalesce(sag.avaluo_exento, 0) * l_ipc_eac as avaluo_exento_anterior,
+           coalesce(sag.cuota_sin_alza_gradual, 0)          * l_ipc_eac as cuota_comparacion,
+           greatest(coalesce(sag.cuota_sin_alza_gradual, 0) * l_ipc_eac,
+                    l_cuota_base_minima) as cuota_base_calc
+      from av30_proceso.proceso s
+      join av30_catastro.catastro sc
+            on sc.id = s.id_catastro
+      join av30_catastro.predio p
+            on p.id_catastro = s.id_catastro
+           and p.tipo not in ('BC', 'PA')
+      join av30_simulacion.predio ps
+            on ps.id_proceso = s.id_avaluo
+           and ps.rol = p.rol
+      join av30_catastro.catastro_cuota_sag ccs
+            on ccs.id_catastro = s.id_catastro
+           and ccs.activo = 1 
+      left join av30_catastro.cuota_sag sag
+            on sag.id_catastro_cuota_sag = ccs.id
+           and sag.rol = p.rol
+     where s.id = p_id_proceso;
 end;
 //
 

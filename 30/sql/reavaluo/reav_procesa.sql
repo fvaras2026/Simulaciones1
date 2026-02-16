@@ -406,6 +406,33 @@ begin
         call avaluo30.cierra_tarea(p_id_proceso, '-', 'calcula_avaluo_exento');
     end if;
     commit;
+
+    if p_print_log = 1 then
+        call avaluo30.inicia_tarea(p_id_proceso, '-', 'calcula_cuota_base');
+    end if;
+    call avaluo30.calcula_cuota_base_todo(p_id_proceso);
+    if p_print_log = 1 then
+        call avaluo30.cierra_tarea(p_id_proceso, '-', 'calcula_cuota_base');
+    end if;
+    commit;
+
+    if p_print_log = 1 then
+        call avaluo30.inicia_tarea(p_id_proceso, '-', 'calcula_cuota_sag');
+    end if;
+    call avaluo30.calcula_cuota_sag_todo(p_id_proceso);
+    if p_print_log = 1 then
+        call avaluo30.cierra_tarea(p_id_proceso, '-', 'calcula_cuota_sag');
+    end if;
+    commit;
+
+    if p_print_log = 1 then
+        call avaluo30.inicia_tarea(p_id_proceso, '-', 'calcula_cuota_semestral');
+    end if;
+    call avaluo30.calcula_cuota_semestral_todo(p_id_proceso);
+    if p_print_log = 1 then
+        call avaluo30.cierra_tarea(p_id_proceso, '-', 'calcula_cuota_semestral');
+    end if;
+    commit;
 end;
 //
 
