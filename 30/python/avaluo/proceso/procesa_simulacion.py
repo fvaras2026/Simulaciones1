@@ -26,7 +26,6 @@ _COLUMNAS_PARAM_PROCESO = ['ano_depreciacion',
                            'usa_factor_comercial',
                            'usa_factor_guia_terreno',
                            'usa_valores_indicados',
-                           'version_factor_superficie',
                           ]
 
 _COLUMNAS_A_TRANSFORMAR = {
@@ -48,7 +47,6 @@ _COLUMNAS_A_TRANSFORMAR = {
         'usa_factor_comercial'                : 'bool',
         'usa_factor_guia_terreno'             : 'bool',
         'usa_valores_indicados'               : 'bool',
-        'version_factor_superficie'           : 'int',
 }
 
 def _transforma_columna(valor, nombre_columna):
@@ -205,7 +203,6 @@ def procesa_simulacion(*,
                        usa_factor_guia_terreno=None,
                        usa_ml_construccion=None,
                        usa_valores_indicados=None,
-                       version_factor_superficie=None,
                        rol=None,
                        cod_comuna=None,
                        id_conjunto_predios=None,

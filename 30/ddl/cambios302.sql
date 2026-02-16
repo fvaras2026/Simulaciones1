@@ -1,6 +1,4 @@
 -- 30/10/2025
-alter table av30_proceso.param_proceso add version_factor_superficie decimal(1,0);
-
 insert into av30_simulacion.cp_conjunto_predios(id_catastro, descripcion) 
 values(14, 'predios con cambio en factor de altura');
 
