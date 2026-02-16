@@ -226,6 +226,8 @@ begin
       from av30_proceso.proceso s
      where s.id = p_id_proceso;
 
+    call avaluo30.insert_coeficientes_proceso(p_id_proceso);
+
     -- calcula avaluo terreno
     if p_print_log = 1 then
         call avaluo30.inicia_tarea(p_id_proceso, '-', 'calcula_factor_frente_fondo');

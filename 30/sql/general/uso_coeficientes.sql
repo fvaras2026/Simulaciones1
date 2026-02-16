@@ -4,6 +4,7 @@ delimiter ;
 drop function if exists avaluo30.coeficiente_a_evaluar;
 
 drop function if exists avaluo30.coeficiente_vigente;
+drop function if exists avaluo30.get_version_coeficiente_usada;
 drop procedure if exists avaluo30.insert_coeficientes_proceso;
 
 delimiter //
