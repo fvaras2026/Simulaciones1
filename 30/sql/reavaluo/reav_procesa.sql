@@ -16,7 +16,6 @@ begin
     declare l_procesa_terreno int;
     declare l_usa_ml_construccion int;
     declare l_usa_parametros_terreno int;
-    declare l_calcula_montos_exencion int;
     declare l_calcula_contribuciones int;
     declare l_ano_depreciacion int;
     declare l_cod_comuna varchar(5);
@@ -65,10 +64,11 @@ begin
     call avaluo30.inicia_reinicia_tarea(p_id_proceso, '0', 'reav_procesa');
     commit;
     
+    call avaluo30.insert_coeficientes_proceso(p_id_proceso);
+
     select ts.procesa_suelo,
            ts.procesa_terreno,
            s.usa_ml_construccion,
-           case when pp.monto_exencion is null then 1 else 0 end,
            case when coalesce(s.tasa, 0) > 0 then 1 else 0 end,
            case when pp.ano_depreciacion is not null then pp.ano_depreciacion
                 when pp.es_simulacion0 = 0 then pp.ano_proceso
@@ -77,7 +77,6 @@ begin
       into l_procesa_suelo,
            l_procesa_terreno,
            l_usa_ml_construccion,
-           l_calcula_montos_exencion,
            l_calcula_contribuciones,
            l_ano_depreciacion
       from av30_proceso.proceso s

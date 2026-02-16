@@ -1,11 +1,18 @@
 delimiter ;
+
+-- TODO: eliminar este drop
 drop function if exists avaluo30.coeficiente_a_evaluar;
+
+drop function if exists avaluo30.coeficiente_vigente;
+drop procedure if exists avaluo30.insert_coeficientes_proceso;
 
 delimiter //
 
 create 
 -- definer = jnavarro 
-function avaluo30.coeficiente_a_evaluar(
+-- retorna la version (el parametro) si es que el coeficiente esta vigente, 
+-- o null si no lo esta
+function avaluo30.coeficiente_vigente(
     p_id_proceso int,
     p_coeficiente varchar(5),
     p_version varchar(10)
@@ -31,6 +38,50 @@ begin
            and case when pp.es_simulacion0 = 0 then eac.ano else eab.ano end 
                between coalesce(c.ano_inicio, 0) and coalesce(c.ano_fin, 3000) 
      where s.id = p_id_proceso;
+
+    return l_version;
+end;
+//
+
+create 
+-- definer = jnavarro 
+procedure avaluo30.insert_coeficientes_proceso(
+    p_id_proceso int
+)
+modifies sql data
+begin
+    -- TODO: completar con otros coeficientes
+    insert into av30_simulacion.uso_coeficientes (
+           id_proceso,
+           frente_fondo,
+           superficie
+    ) values (
+           p_id_proceso,
+           avaluo30.coeficiente_vigente(p_id_proceso, 'FREFO', '1'),
+           coalesce(
+               avaluo30.coeficiente_vigente(p_id_proceso, 'SUPER', 'tramos'),
+               avaluo30.coeficiente_vigente(p_id_proceso, 'SUPER', 'funcion'))
+    );
+end;
+//
+
+create 
+-- definer = jnavarro 
+function avaluo30.get_version_coeficiente_usada(
+    p_id_proceso int,
+    p_coeficiente varchar(5)
+) returns varchar(10) deterministic
+begin
+    declare l_version varchar(10);
+
+    select case p_coeficiente
+               when 'FREFO' then uc.frente_fondo
+               when 'SUPER' then uc.superficie
+               else null
+           end
+      into l_version
+      from av30_simulacion.uso_coeficientes uc
+     where uc.id_proceso = p_id_proceso;
 
     return l_version;
 end;

@@ -1,10 +1,16 @@
 use avaluo30;
 
 delimiter ;
+
+-- eliminar estos 3 drop
 drop procedure if exists avaluo30.calcula_factor_superficie;
-drop procedure if exists avaluo30.calcula_factor_superficie_pais;
 drop procedure if exists avaluo30.calcula_factor_superficie_todo;
 drop function if exists avaluo30.factor_superficie;
+
+drop procedure if exists avaluo30.calcula_factor_superficie_pais;
+drop procedure if exists avaluo30.calcula_factor_superficie_tramos;
+drop procedure if exists avaluo30.calcula_factor_superficie_tramos_todo;
+drop function if exists avaluo30.factor_superficie_tramos;
 
 delimiter //
 create 
@@ -31,6 +37,8 @@ begin
         end if;
 
         call calcula_factor_superficie(p_id_proceso, l_cod_comuna);
+        call calcula_factor_superficie_tramos(p_id_proceso, l_cod_comuna);
+        call calcula_factor_superficie_funcion(p_id_proceso, l_cod_comuna);
         commit;
     end loop;
     
@@ -40,7 +48,7 @@ end;
 
 create 
 -- definer = jnavarro 
-procedure calcula_factor_superficie(
+procedure calcula_factor_superficie_tramos(
     p_id_proceso int,
     p_cod_comuna varchar(5)
 ) modifies sql data
@@ -95,53 +103,55 @@ begin
     -- TODO: chequear que la superficie no tenga decimales (si tuviese, los límites de los rangos
     -- deberian coincidir, y habria que usar condicion: min < superficie <= max)
 
-    insert into av30_simulacion.linea_factor (
-           id_proceso,
-           rol,
-           tipo,
-           num_linea,
-           cod_factor,
-           factor_calc)
-    select s.id,
-           lin.rol,
-           lin.tipo,
-           lin.num_linea,
-           'SUPER',
-           round(fsu.suma / pre.superficie_agregada, 2)
-      from av30_proceso.proceso s
-      join av30_simulacion.linea lin
-            on lin.id_proceso = s.id_avaluo
-           and lin.tipo_terreno = 1
-      join av30_catastro.predio pre
-            on pre.id_catastro = s.id_catastro
-           and pre.cod_comuna = p_cod_comuna 
-           and pre.rol = lin.rol
-           and pre.tipo != 'BC'
-           and pre.tiene_bien_comun is null
-      join (select l.rol,
-                   l.num_linea,
-                   sum(f.factor * (least(coalesce(f.superficie_hasta, p.superficie_agregada), p.superficie_agregada) - f.superficie_desde + 1)) suma
-              from av30_proceso.proceso s
-              join av30_simulacion.linea l
-                    on l.id_proceso = s.id_avaluo
-                   and l.tipo_terreno = 1
-              join av30_catastro.predio p
-                    on p.id_catastro = s.id_catastro
-                   and p.cod_comuna = p_cod_comuna 
-                   and p.rol = l.rol
-              join av30_param_terreno.factor_superficie f
-                    -- on f.id_proceso = s.id_avaluo
-                    on f.id_param = s.id_param_factor_superficie
-                   and f.cod_comuna = p.cod_comuna
-                   and f.cod_ah = l.cod_ah
-                   and f.superficie_desde <= p.superficie_agregada
-             where s.id = p_id_proceso
-             group by l.rol, 
-                   l.num_linea) fsu
-            on fsu.rol = lin.rol
-           and fsu.num_linea = lin.num_linea
-     where s.id = p_id_proceso
-       and round(fsu.suma / pre.superficie_agregada, 2) <> 1;
+    if avaluo30.get_version_coeficiente_usada(p_id_proceso, 'SUPER') = 'funcion' then
+        insert into av30_simulacion.linea_factor (
+               id_proceso,
+               rol,
+               tipo,
+               num_linea,
+               cod_factor,
+               factor_calc)
+        select s.id,
+               lin.rol,
+               lin.tipo,
+               lin.num_linea,
+               'SUPER',
+               round(fsu.suma / pre.superficie_agregada, 2)
+          from av30_proceso.proceso s
+          join av30_simulacion.linea lin
+                on lin.id_proceso = s.id_avaluo
+               and lin.tipo_terreno = 1
+          join av30_catastro.predio pre
+                on pre.id_catastro = s.id_catastro
+               and pre.cod_comuna = p_cod_comuna 
+               and pre.rol = lin.rol
+               and pre.tipo != 'BC'
+               and pre.tiene_bien_comun is null
+          join (select l.rol,
+                       l.num_linea,
+                       sum(f.factor * (least(coalesce(f.superficie_hasta, p.superficie_agregada), p.superficie_agregada) - f.superficie_desde + 1)) suma
+                  from av30_proceso.proceso s
+                  join av30_simulacion.linea l
+                        on l.id_proceso = s.id_avaluo
+                       and l.tipo_terreno = 1
+                  join av30_catastro.predio p
+                        on p.id_catastro = s.id_catastro
+                       and p.cod_comuna = p_cod_comuna 
+                       and p.rol = l.rol
+                  join av30_param_terreno.factor_superficie f
+                        -- on f.id_proceso = s.id_avaluo
+                        on f.id_param = s.id_param_factor_superficie
+                       and f.cod_comuna = p.cod_comuna
+                       and f.cod_ah = l.cod_ah
+                       and f.superficie_desde <= p.superficie_agregada
+                 where s.id = p_id_proceso
+                 group by l.rol, 
+                       l.num_linea) fsu
+                on fsu.rol = lin.rol
+               and fsu.num_linea = lin.num_linea
+         where s.id = p_id_proceso
+           and round(fsu.suma / pre.superficie_agregada, 2) <> 1;
+    end if;
 
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_factor_superficie');
 end;
@@ -149,61 +159,63 @@ end;
 
 create 
 -- definer = jnavarro 
-procedure calcula_factor_superficie_todo(
+procedure calcula_factor_superficie_tramos_todo(
     p_id_proceso int
 ) modifies sql data
 proc_label:
 begin
-    insert into av30_simulacion.linea_factor (
-           id_proceso,
-           rol,
-           tipo,
-           num_linea,
-           cod_factor,
-           factor_calc)
-    select s.id,
-           lin.rol,
-           lin.tipo,
-           lin.num_linea,
-           'SUPER',
-           round(fsu.suma / pre.superficie_agregada, 2)
-      from av30_proceso.proceso s
-      join av30_simulacion.linea lin
-            on lin.id_proceso = s.id_avaluo
-           and lin.tipo_terreno = 1
-      join av30_catastro.predio pre
-            on pre.id_catastro = s.id_catastro
-           and pre.rol = lin.rol
-           and pre.tipo != 'BC'
-           and pre.tiene_bien_comun is null
-      join (select l.rol,
-                   l.num_linea,
-                   sum(f.factor * (least(coalesce(f.superficie_hasta, p.superficie_agregada), p.superficie_agregada) - f.superficie_desde + 1)) suma
-              from av30_proceso.proceso s
-              join av30_simulacion.linea l
-                    on l.id_proceso = s.id_avaluo
-                   and l.tipo_terreno = 1
-              join av30_catastro.predio p
-                    on p.id_catastro = s.id_catastro
-                   and p.rol = l.rol
-              join av30_param_terreno.factor_superficie f
-                    on f.id_param = s.id_param_factor_superficie
-                   and f.cod_comuna = p.cod_comuna
-                   and f.cod_ah = l.cod_ah
-                   and f.superficie_desde <= p.superficie_agregada
-             where s.id = p_id_proceso
-             group by l.rol, 
-                   l.num_linea) fsu
-            on fsu.rol = lin.rol
-           and fsu.num_linea = lin.num_linea
-     where s.id = p_id_proceso
-       and round(fsu.suma / pre.superficie_agregada, 2) <> 1;
+    if avaluo30.get_version_coeficiente_usada(p_id_proceso, 'SUPER') = 'funcion' then
+        insert into av30_simulacion.linea_factor (
+               id_proceso,
+               rol,
+               tipo,
+               num_linea,
+               cod_factor,
+               factor_calc)
+        select s.id,
+               lin.rol,
+               lin.tipo,
+               lin.num_linea,
+               'SUPER',
+               round(fsu.suma / pre.superficie_agregada, 2)
+          from av30_proceso.proceso s
+          join av30_simulacion.linea lin
+                on lin.id_proceso = s.id_avaluo
+               and lin.tipo_terreno = 1
+          join av30_catastro.predio pre
+                on pre.id_catastro = s.id_catastro
+               and pre.rol = lin.rol
+               and pre.tipo != 'BC'
+               and pre.tiene_bien_comun is null
+          join (select l.rol,
+                       l.num_linea,
+                       sum(f.factor * (least(coalesce(f.superficie_hasta, p.superficie_agregada), p.superficie_agregada) - f.superficie_desde + 1)) suma
+                  from av30_proceso.proceso s
+                  join av30_simulacion.linea l
+                        on l.id_proceso = s.id_avaluo
+                       and l.tipo_terreno = 1
+                  join av30_catastro.predio p
+                        on p.id_catastro = s.id_catastro
+                       and p.rol = l.rol
+                  join av30_param_terreno.factor_superficie f
+                        on f.id_param = s.id_param_factor_superficie
+                       and f.cod_comuna = p.cod_comuna
+                       and f.cod_ah = l.cod_ah
+                       and f.superficie_desde <= p.superficie_agregada
+                 where s.id = p_id_proceso
+                 group by l.rol, 
+                       l.num_linea) fsu
+                on fsu.rol = lin.rol
+               and fsu.num_linea = lin.num_linea
+         where s.id = p_id_proceso
+           and round(fsu.suma / pre.superficie_agregada, 2) <> 1;
+    end if;
 end;
 //
 
 create 
 -- definer = jnavarro 
-function factor_superficie(
+function factor_superficie_tramos(
     p_id_proceso int,
     p_rol varchar(15),
     p_num_linea int
