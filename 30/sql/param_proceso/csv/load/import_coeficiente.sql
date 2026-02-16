@@ -1,6 +1,6 @@
-truncate table av30_proceso.tasas_eac;
+truncate table av30_proceso.coeficiente;
 
-load data infile '/Users/Shared/uso_coeficiente.csv'
+load data infile '/Users/Shared/coeficiente.csv'
 into table av30_proceso.coeficiente
 character set utf8
 fields terminated by '|' optionally enclosed by '"'
