@@ -112,7 +112,7 @@ begin
            --      then l.factor_condicion
            --      else coc.factor
            -- end factor_condicion
-           case when pp.usa_condicion_especial_construccion = 1
+           case when uc.condicion_especial_construccion = '1'
                 then coc.factor  -- lo tomamos desde parametros, al parecer el dato no esta en el DW
                 else 1
            end
@@ -308,7 +308,7 @@ begin
            --      then l.factor_condicion
            --      else coc.factor
            -- end factor_condicion
-           case when pp.usa_condicion_especial_construccion = 1
+           case when uc.condicion_especial_construccion = '1'
                 then coc.factor  -- lo tomamos desde parametros, al parecer el dato no esta en el DW
                 else 1
            end

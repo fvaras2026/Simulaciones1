@@ -39,16 +39,6 @@ if __name__ == '__main__':
                         help='usa datos de la simulación, calcula coeficientes')
     parser.set_defaults(usa_datos_catastro=None)
 
-    parser.add_argument('--CCE',
-                        dest='usa_condicion_especial_construccion',
-                        action='store_true',
-                        help='habilita coeficiente de condición especial (construcción)')
-    parser.add_argument('--CCE-',
-                        dest='usa_condicion_especial_construccion',
-                        action='store_false',
-                        help='deshabilita coeficiente de condición especial (construcción)')
-    parser.set_defaults(usa_condicion_especial_construccion=None)
-
     parser.add_argument('--CCO',
                         dest='usa_factor_comercial',
                         action='store_true',

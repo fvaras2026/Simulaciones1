@@ -12,16 +12,15 @@ def exec_sql(cursor, sql, args=None):
     rows = [list(r) for r in cursor.fetchall()]
 
     columnas_a_transformar = {
-        'eac'                                 : 'int',
-        'es_simulacion0'                      : 'bool', 
-        'factor_construccion'                 : 'float',
-        'factor_terreno'                      : 'float',
-        'monto_exencion'                      : 'int',
-        'usa_condicion_especial_construccion' : 'bool',
-        'usa_datos_catastro'                  : 'bool',
-        'usa_factor_comercial'                : 'bool',
-        'usa_factor_guia_terreno'             : 'bool',
-        'usa_valores_indicados'               : 'bool',
+        'eac'                     : 'int',
+        'es_simulacion0'          : 'bool', 
+        'factor_construccion'     : 'float',
+        'factor_terreno'          : 'float',
+        'monto_exencion'          : 'int',
+        'usa_datos_catastro'      : 'bool',
+        'usa_factor_comercial'    : 'bool',
+        'usa_factor_guia_terreno' : 'bool',
+        'usa_valores_indicados'   : 'bool',
     }
 
     for row in rows:

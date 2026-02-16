@@ -41,5 +41,4 @@ ignore 1 rows
 commit;
 
 -- ojo, faltan al menos las siguientes columnas:
--- - usa_condicion_especial_construccion
 -- - usa_factor_guia_terreno

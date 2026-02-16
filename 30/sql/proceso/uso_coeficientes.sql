@@ -54,16 +54,21 @@ begin
     -- TODO: completar con otros coeficientes
     insert into av30_simulacion.uso_coeficientes (
            id_proceso,
+           -- terreno
            altura,
            frente_fondo,
-           superficie
+           superficie,
+           -- construccion
+           condicion_especial_construccion
+
     ) values (
            p_id_proceso,
            avaluo30.coeficiente_vigente(p_id_proceso, 'ALTRA', '1'),
            avaluo30.coeficiente_vigente(p_id_proceso, 'FREFO', '1'),
            coalesce(
                avaluo30.coeficiente_vigente(p_id_proceso, 'SUPER', 'tramos'),
-               avaluo30.coeficiente_vigente(p_id_proceso, 'SUPER', 'funcion'))
+               avaluo30.coeficiente_vigente(p_id_proceso, 'SUPER', 'funcion')),
+           avaluo30.coeficiente_vigente(p_id_proceso, 'CNDEC', '1')
     );
 end;
 //
@@ -78,9 +83,12 @@ begin
     declare l_version varchar(10);
 
     select case p_coeficiente
+               -- terreno
                when 'ALTRA' then uc.altura
                when 'FREFO' then uc.frente_fondo
                when 'SUPER' then uc.superficie
+               -- construccion
+               when 'CNDEC' then uc.condicion_especial_construccion
                else null
            end
       into l_version
