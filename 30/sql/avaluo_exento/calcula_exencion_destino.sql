@@ -3,6 +3,7 @@ use avaluo30;
 delimiter ;
 drop procedure if exists avaluo30.calcula_exencion_destino;
 drop procedure if exists avaluo30.calcula_exencion_destino_pais;
+drop procedure if exists avaluo30.calcula_exencion_destino_todo;
 
 delimiter //
 create 
@@ -111,6 +112,69 @@ begin
      where s.id = p_id_proceso;
 
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_exencion_destino, reavaluo agricola');
+end;
+//
+
+create 
+-- definer = jnavarro 
+procedure calcula_exencion_destino_todo(
+    p_id_proceso int
+) modifies sql data
+proc_label:
+begin
+    -- predios habitacionales en reavaluo no agricola
+    insert into av30_simulacion.predio_exencion_destino(
+           id_proceso,
+           rol,
+           avaluo,
+           cod_destino,
+           avaluo_exento)
+    select s.id,
+           p.rol,
+           a.avaluo,
+           'H' as cod_destino,
+           least(a.avaluo, et.exencion_habitacional)
+      from av30_proceso.proceso s
+      join av30_simulacion.exenciones_y_tasas et 
+            on et.id_proceso = s.id
+           -- proceso con exencion habitacional definida
+           and et.exencion_habitacional > 0
+      join av30_catastro.predio p
+            on p.id_catastro = s.id_catastro
+           -- condicion para destino habitacional: tipo no es bien comun ni hijo
+           and p.tipo not in ('BC', 'PA')
+      join av30_simulacion.predio_avaluo a
+            on a.id_proceso = s.id
+           and a.rol = p.rol
+     where s.id = p_id_proceso
+       -- predio con destino habitacional
+       and (p.cod_destino = 'H' or (p.otro like '%H%' and a.avaluo <= et.exencion_habitacional));
+    
+    -- reavaluo agricola
+    insert into av30_simulacion.predio_exencion_destino(
+           id_proceso,
+           rol,
+           avaluo,
+           cod_destino,
+           avaluo_exento)
+    select s.id,
+           p.rol,
+           a.avaluo,
+           p.cod_destino,
+           least(a.avaluo, et.exencion_agricola)
+      from av30_proceso.proceso s
+      join av30_simulacion.exenciones_y_tasas et 
+            on et.id_proceso = s.id
+           -- proceso con exencion agricola definida
+           and et.exencion_agricola > 0
+      join av30_catastro.predio p
+            on p.id_catastro = s.id_catastro
+           -- predio con destino no habitacional
+           and p.cod_destino <> 'H'
+      join av30_simulacion.predio_avaluo a
+            on a.id_proceso = s.id
+           and a.rol = p.rol
+     where s.id = p_id_proceso;
 end;
 //
 

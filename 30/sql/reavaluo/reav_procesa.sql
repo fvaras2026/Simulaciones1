@@ -335,10 +335,77 @@ begin
     end if;
     commit;
 
+    if p_print_log = 1 then
+        call avaluo30.inicia_tarea(p_id_proceso, '-', 'registra_tasas_proceso');
+    end if;
     call avaluo30.registra_tasas_proceso(p_id_proceso);
+    if p_print_log = 1 then
+        call avaluo30.cierra_tarea(p_id_proceso, '-', 'registra_tasas_proceso');
+    end if;
+    commit;
 
-    -- TODO: completar...
-    -- call avaluo30.calcula_avaluo_exento_pais(p_id_proceso);
+    if p_print_log = 1 then
+        call avaluo30.inicia_tarea(p_id_proceso, '-', 'calcula_exencion_linea');
+    end if;
+    call avaluo30.calcula_exencion_linea_todo(p_id_proceso);
+    if p_print_log = 1 then
+        call avaluo30.cierra_tarea(p_id_proceso, '-', 'calcula_exencion_linea');
+    end if;
+    commit;
+
+    if p_print_log = 1 then
+        call avaluo30.inicia_tarea(p_id_proceso, '-', 'calcula_exencion_destino');
+    end if;
+    call avaluo30.calcula_exencion_destino_todo(p_id_proceso);
+    if p_print_log = 1 then
+        call avaluo30.cierra_tarea(p_id_proceso, '-', 'calcula_exencion_destino');
+    end if;
+    commit;
+
+    if p_print_log = 1 then
+        call avaluo30.inicia_tarea(p_id_proceso, '-', 'calcula_exencion_factor_dfl2_500');
+    end if;
+    call avaluo30.calcula_exencion_factor_dfl2_500_todo(p_id_proceso);
+    if p_print_log = 1 then
+        call avaluo30.cierra_tarea(p_id_proceso, '-', 'calcula_exencion_factor_dfl2_500');
+    end if;
+    commit;
+
+    if p_print_log = 1 then
+        call avaluo30.inicia_tarea(p_id_proceso, '-', 'calcula_exencion_factor');
+    end if;
+    call avaluo30.calcula_exencion_factor_todo(p_id_proceso);
+    if p_print_log = 1 then
+        call avaluo30.cierra_tarea(p_id_proceso, '-', 'calcula_exencion_factor');
+    end if;
+    commit;
+
+    if p_print_log = 1 then
+        call avaluo30.inicia_tarea(p_id_proceso, '-', 'calcula_exencion_partes');
+    end if;
+    call avaluo30.calcula_exencion_partes_todo(p_id_proceso);
+    if p_print_log = 1 then
+        call avaluo30.cierra_tarea(p_id_proceso, '-', 'calcula_exencion_partes');
+    end if;
+    commit;
+
+    if p_print_log = 1 then
+        call avaluo30.inicia_tarea(p_id_proceso, '-', 'calcula_exencion_plena');
+    end if;
+    call avaluo30.calcula_exencion_plena_todo(p_id_proceso);
+    if p_print_log = 1 then
+        call avaluo30.cierra_tarea(p_id_proceso, '-', 'calcula_exencion_plena');
+    end if;
+    commit;
+
+    if p_print_log = 1 then
+        call avaluo30.inicia_tarea(p_id_proceso, '-', 'calcula_avaluo_exento');
+    end if;
+    call avaluo30.calcula_avaluo_exento_todo(p_id_proceso);
+    if p_print_log = 1 then
+        call avaluo30.cierra_tarea(p_id_proceso, '-', 'calcula_avaluo_exento');
+    end if;
+    commit;
 end;
 //
 

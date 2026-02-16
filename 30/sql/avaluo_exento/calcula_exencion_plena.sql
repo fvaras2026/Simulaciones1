@@ -3,8 +3,7 @@ use avaluo30;
 delimiter ;
 drop procedure if exists avaluo30.calcula_exencion_plena;
 drop procedure if exists avaluo30.calcula_exencion_plena_pais;
-drop procedure if exists avaluo30.calcula_exencion_plenos_derechos;
-drop procedure if exists avaluo30.calcula_exencion_plenos_derechos_pais;
+drop procedure if exists avaluo30.calcula_exencion_plena_todo;
 
 delimiter //
 create 
@@ -86,6 +85,45 @@ begin
                      / coalesce(def.factor_actualizacion, 1);
 
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_exencion_plena');   
+end;
+//
+
+create 
+-- definer = jnavarro 
+procedure calcula_exencion_plena_todo(
+    p_id_proceso int
+) modifies sql data
+proc_label:
+begin
+    insert into av30_simulacion.predio_exencion_plena(
+           id_proceso,
+           rol,
+           avaluo,
+           avaluo_exento)
+    select s.id,
+           p.rol,
+           a.avaluo,
+           a.avaluo
+      from av30_proceso.proceso s
+      join av30_proceso.eac eac
+            on eac.eac = s.eac
+      left join av30_proceso.param_proceso pp
+            on pp.id = s.id_param_proceso
+      join av30_catastro.predio p
+            on p.id_catastro = s.id_catastro
+           and p.tipo not in ('BC', 'PA')
+      join av30_simulacion.predio_avaluo a
+            on a.id_proceso = s.id
+           and a.rol = p.rol
+      left join av30_general.cambio_moneda inf -- inflacion exencion plenos derechos
+            on inf.moneda1 = pp.moneda_exencion_plenos_derechos
+           and inf.moneda2 = eac.moneda
+      left join av30_general.cambio_moneda def -- deflacion exencion plenos derechos
+            on def.moneda1 = eac.moneda
+           and def.moneda2 = pp.moneda_exencion_plenos_derechos
+     where s.id = p_id_proceso
+       and a.avaluo <= pp.exencion_plenos_derechos * coalesce(inf.factor_actualizacion, 1) 
+                     / coalesce(def.factor_actualizacion, 1);
 end;
 //
 

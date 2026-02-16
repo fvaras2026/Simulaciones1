@@ -3,6 +3,7 @@ use avaluo30;
 delimiter ;
 drop procedure if exists avaluo30.calcula_exencion_linea;
 drop procedure if exists avaluo30.calcula_exencion_linea_pais;
+drop procedure if exists avaluo30.calcula_exencion_linea_todo;
 
 delimiter //
 create 
@@ -112,6 +113,74 @@ begin
            p.rol;
 
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_exencion_linea');   
+end;
+//
+
+create 
+-- definer = jnavarro 
+procedure calcula_exencion_linea_todo(
+    p_id_proceso int
+) modifies sql data
+proc_label:
+begin
+    insert into av30_simulacion.predio_exencion_lineas(
+           id_proceso,
+           rol,
+           tipo,
+           num_linea,
+           avaluo,
+           cod_exencion,
+           factor_exencion)
+    select s.id,
+           p.rol,
+           l.tipo,
+           l.num_linea,
+           a.avaluo * coalesce(frc.factor, 1),
+           l.cod_exencion,
+           e.factor
+      from av30_proceso.proceso s
+      join av30_proceso.eac eac 
+            on eac.eac = s.eac
+           and eac.serie = 'A'    -- exencion a nivel de lineas solo para serie agricola
+      join av30_catastro.predio p
+            on p.id_catastro = s.id_catastro
+      join av30_catastro.linea l
+            on l.id_catastro = s.id_catastro
+           and l.rol = p.rol
+           and l.tipo_terreno = 1 -- exencion solo para lineas de terreno
+      join av30_simulacion.linea_avaluo a
+            on a.id_proceso = s.id
+           and a.rol = p.rol
+           and a.tipo = l.tipo
+           and a.num_linea = l.num_linea
+      -- join av30_general.exencion_lineas e
+      join av30_param_predio.exencion e
+            on e.id_param = s.id_param_exencion
+           and e.tipo = 'L' 
+           and e.codigo = l.cod_exencion
+      left join av30_simulacion.predio_factor frc
+            on frc.id_proceso = s.id
+           and frc.rol = p.rol
+           and frc.cod_factor = 'RECAM'
+           and l.tipo_terreno = 1
+     where s.id = p_id_proceso;
+
+    insert into av30_simulacion.predio_exencion_linea(
+           id_proceso,
+           rol,
+           avaluo_exento)
+    select s.id,
+           p.rol,
+           sum(e.avaluo_exento)
+      from av30_proceso.proceso s
+      join av30_catastro.predio p
+            on p.id_catastro = s.id_catastro
+      join av30_simulacion.predio_exencion_lineas e
+            on e.id_proceso = s.id
+           and e.rol = p.rol
+     where s.id = p_id_proceso
+     group by s.id, 
+           p.rol;
 end;
 //
 
