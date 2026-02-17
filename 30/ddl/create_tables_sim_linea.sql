@@ -105,7 +105,7 @@ create table av30_simulacion.linea_construccion (
     factor_depreciacion decimal(6,3),
     factor_guia_comercial decimal(6,2),
     factor_otros decimal(6,2),
-    factor_pisos decimal(6,2),
+    factor_construccion_altura decimal(6,2),
 
     valor_unitario decimal(20,4) not null,
 

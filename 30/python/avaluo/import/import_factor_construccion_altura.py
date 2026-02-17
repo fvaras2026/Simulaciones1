@@ -3,7 +3,7 @@
 import argparse
 
 from . import config
-from . import sql_factor_pisos
+from . import sql_factor_construccion_altura
 from bd import bd_connection
 from proceso.crea_param_compuesto import crea_param_compuesto
 
@@ -23,9 +23,9 @@ if __name__ == '__main__':
 
     with bd_connection.get_connection() as connection:
         with connection.cursor() as cursor:
-            id_param = crea_param_compuesto(nombre='factor_pisos')
+            id_param = crea_param_compuesto(nombre='factor_construccion_altura')
             print(f'param compuesto creado: {id_param}')
 
-            cursor.execute(sql_factor_pisos.SQL_FACTOR_PISOS_LOAD.format(archivo=archivo, id_param=id_param))
+            cursor.execute(sql_factor_construccion_altura.SQL_FACTOR_PISOS_LOAD.format(archivo=archivo, id_param=id_param))
             connection.commit()
-            print('coeficientes de construccion en altura insertados en av30_param_construccion.factor_pisos')
+            print('coeficientes de construccion en altura insertados en av30_param_construccion.factor_construccion_altura')

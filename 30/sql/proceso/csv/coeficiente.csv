@@ -2,10 +2,15 @@ coeficiente|serie|detalle|tipo|vers|nombre coeficiente|ano_inicio|ano_fin
 CNDEC|*|*|C|1|condicion especial construccion||
 COALT|*|*|C|1|construccion en altura|2026|
 CRCMR|*|*|C|1|corrector comercial||2025
+DEPRE|*|*|C|1|depreciacion||
 GICMR|*|*|C|1|guia comercial||2025
-GRCMN|*|*|C|1|grupo comunal||2025
+GRCMN|N|*|C|1|grupo comunal||2025
+OTROS|*|*|C|1|otros||
+DCMNO|A|*|T|1|distancia a camino||
 ALTRA|N|*|T|1|altura||2025
+CEXPC|N|*|T|1|caso excepcional||
+CRTER|N|*|T|1|corrector terreno||
 FREFO|N|*|T|1|frente fondo||2025
-GITER|*|*|T|1|guia terreno||2025
+GITER|N|*|T|1|guia terreno||2025
 SUPER|N|*|T|tramos|superficie||2025
 SUPER|N|*|T|funcion|superficie|2026|

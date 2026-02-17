@@ -3,7 +3,6 @@ grant all privileges on avaluo30.* to jnavarro@localhost;
 
 create database av30_catastro;
 create database av30_catastro_ext;
-create database av30_factor_pisos;
 create database av30_general;
 create database av30_muestras;
 create database av30_param_construccion;
@@ -19,7 +18,6 @@ create database av30_verificacion;
 
 grant all privileges on av30_catastro.*           to jnavarro@localhost;
 grant all privileges on av30_catastro_ext.*       to jnavarro@localhost;
-grant all privileges on av30_factor_pisos.*       to jnavarro@localhost;
 grant all privileges on av30_general.*            to jnavarro@localhost;
 grant all privileges on av30_muestras.*           to jnavarro@localhost;
 grant all privileges on av30_param_construccion.* to jnavarro@localhost;

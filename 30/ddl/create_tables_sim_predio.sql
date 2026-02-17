@@ -25,9 +25,8 @@ create table av30_simulacion.uso_coeficientes (
 
     -- versiones coeficientes terreno
     altura                          varchar(10),
-    area_homogenea                  varchar(10),
+    caso_excepcional                varchar(10),
     corrector_terreno               varchar(10),
-    excepcional                     varchar(10),
     frente_fondo                    varchar(10),
     guia_terreno                    varchar(10),
     superficie                      varchar(10),

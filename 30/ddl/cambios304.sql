@@ -106,3 +106,37 @@ insert into av30_simulacion.uso_coeficientes (
            avaluo30.coeficiente_a_evaluar(27644, 'SUPER', 'tramos'),
            avaluo30.coeficiente_a_evaluar(27644, 'SUPER', 'funcion'))
 );
+
+-- 17/02/2026
+
+select p.rol_actual,
+       p.cod_ubicacion,
+       p.cod_destino,
+       p.propietario,
+       p.direccion,
+       p.superficie,
+       p.superficie_construccion,
+       p.avaluo_terreno,
+       p.avaluo_construccion,
+       round((p.avaluo - p.avaluo_terreno - p.avaluo_construccion) / pbc.avaluo * pbc.avaluo_terreno) as avaluo_bc_terreno,
+       p.avaluo - p.avaluo_terreno - p.avaluo_construccion - round((p.avaluo - p.avaluo_terreno - p.avaluo_construccion) / pbc.avaluo * pbc.avaluo_terreno) as avaluo_bc_construccion,
+       p.avaluo - p.avaluo_terreno - p.avaluo_construccion as avaluo_bc,
+       p.avaluo,
+       p.avaluo_exento_dw
+  from av30_catastro.catastro c
+  join av30_catastro.predio p 
+        on p.id_catastro = c.id
+  join avaluo30.predio pr
+        on pr.rol = p.rol_actual
+  left join av30_catastro.bien_comun bc
+        on bc.id_catastro = c.id
+       and bc.rol_predio = p.rol
+  left join av30_catastro.predio pbc
+        on pbc.id_catastro = c.id
+       and pbc.rol = bc.rol_bien_comun
+ where c.eac = '19'
+   and c.activo = 1
+ order by 1
+  into outfile 'E:/Reavaluo_SNE_2023/REAV_2026/varios/predios_afectados.csv' 
+fields terminated by ';' 
+lines terminated by '\n';

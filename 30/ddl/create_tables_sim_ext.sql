@@ -15,6 +15,7 @@ create table av30_simulacion_ext.predio_linea_terreno (
     primary key (id_proceso, rol, rol_asociado, num_linea)
 );
 
+-- TODO: revisar si esta tabla se esta usando...
 create table av30_simulacion_ext.predio_terreno (
     id_proceso mediumint not null,
     rol varchar(15) not null, -- rol cnp
@@ -30,7 +31,7 @@ create table av30_simulacion_ext.predio_terreno (
     factor_guia_terreno decimal(5,2),
     factor_rebaja_camino decimal(5,2),
     factor_superficie decimal(5,2),
-    factor_pisos decimal(6,2),
+    factor_construccion_altura decimal(6,2),
 
     valor_unitario decimal(10,0),
     primary key (id_proceso, rol)

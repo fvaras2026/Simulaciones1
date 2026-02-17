@@ -73,7 +73,7 @@ create table av30_param_construccion.factor_depreciacion (
 );
 
 -- estructura de factores de pisos (coef de construccion en altura, CCA)
-create table av30_param_construccion.factor_pisos (
+create table av30_param_construccion.factor_construccion_altura (
     id_param mediumint not null,
     cod_clase varchar(5),
     calidad decimal(2,0),
@@ -83,7 +83,7 @@ create table av30_param_construccion.factor_pisos (
     foreign key fk_fcca_prmc(id_param) references av30_proceso.param_compuesto(id)
 );
 
-alter table av30_param_construccion.factor_pisos add index idx_fcca_pk(id_param, cod_clase, calidad, piso_desde);
+alter table av30_param_construccion.factor_construccion_altura add index idx_fcca_pk(id_param, cod_clase, calidad, piso_desde);
 
 create table av30_param_construccion.sin_coef_altura (
     id_param mediumint not null,

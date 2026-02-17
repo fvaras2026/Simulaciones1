@@ -36,7 +36,7 @@ select c.cod_direccion_regional,
        coalesce(pm.piso_maximo, '') piso_maximo_corregido,
        ls.tipo tipo_linea,
        ls.num_linea,
-       coalesce(lc.factor_pisos, 1),
+       coalesce(lc.factor_construccion_altura, 1),
        a.avaluo
   from av30_proceso.proceso s
   join av30_proceso.eac eac

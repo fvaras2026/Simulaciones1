@@ -59,7 +59,8 @@ begin
            frente_fondo,
            superficie,
            -- construccion
-           condicion_especial_construccion
+           condicion_especial_construccion,
+           construccion_altura
 
     ) values (
            p_id_proceso,
@@ -68,7 +69,8 @@ begin
            coalesce(
                avaluo30.coeficiente_vigente(p_id_proceso, 'SUPER', 'tramos'),
                avaluo30.coeficiente_vigente(p_id_proceso, 'SUPER', 'funcion')),
-           avaluo30.coeficiente_vigente(p_id_proceso, 'CNDEC', '1')
+           avaluo30.coeficiente_vigente(p_id_proceso, 'CNDEC', '1'),
+           avaluo30.coeficiente_vigente(p_id_proceso, 'COALT', '1')
     );
 end;
 //
@@ -89,6 +91,7 @@ begin
                when 'SUPER' then uc.superficie
                -- construccion
                when 'CNDEC' then uc.condicion_especial_construccion
+               when 'COALT' then uc.construccion_altura
                else null
            end
       into l_version
