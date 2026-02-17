@@ -188,7 +188,7 @@ select c.nombre,
        coalesce(t.factor_depreciacion, 1),
        coalesce(t.factor_guia_comercial, 1),
        coalesce(t.factor_otros, 1),
-       coalesce(t.factor_pisos, 1),
+       coalesce(t.factor_construccion_altura, 1),
        l.avaluo,
        a.avaluo
   from av30_proceso.proceso s

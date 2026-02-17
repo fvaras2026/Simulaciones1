@@ -100,7 +100,7 @@ begin
            and fdp.eac = pp.eac 
            and fdp.activo = 1
       left join av30_proceso.param_compuesto fpi
-            on fpi.nombre = 'factor_pisos' 
+            on fpi.nombre = 'factor_construccion_altura' 
            and fpi.eac = pp.eac 
            and fpi.activo = 1
       left join av30_proceso.param_compuesto sca
@@ -190,8 +190,8 @@ begin
            -- param construccion
            id_param_factor_comercial,
            id_param_factor_construccion,
+           id_param_factor_construccion_altura,
            id_param_factor_depreciacion,
-           id_param_factor_pisos,
            id_param_sin_coef_altura,
            id_param_valor_construccion,
            -- param predio
@@ -241,8 +241,8 @@ begin
            -- param construccion
            coalesce(fco.id_ref, fco.id), -- factor comercial
            coalesce(fcc.id_ref, fcc.id), -- factor construccion
+           coalesce(fpi.id_ref, fpi.id), -- factor construccion altura
            coalesce(fdp.id_ref, fdp.id), -- factor depreciacion
-           coalesce(fpi.id_ref, fpi.id), -- factor pisos
            coalesce(sca.id_ref, sca.id), -- predios sin coef altura
            coalesce(vco.id_ref, vco.id), -- valores construccion
            -- param predio
@@ -323,14 +323,14 @@ begin
             on fcc.nombre = 'factor_construccion' 
            and fcc.eac = pp.eac 
            and fcc.activo = 1
+      left join av30_proceso.param_compuesto fpi
+            on fpi.nombre = 'factor_construccion_altura' 
+           and fpi.eac = pp.eac 
+           and fpi.activo = 1
       left join av30_proceso.param_compuesto fdp
             on fdp.nombre = 'factor_depreciacion' 
            and fdp.eac = pp.eac 
            and fdp.activo = 1
-      left join av30_proceso.param_compuesto fpi
-            on fpi.nombre = 'factor_pisos' 
-           and fpi.eac = pp.eac 
-           and fpi.activo = 1
       left join av30_proceso.param_compuesto sca
             on sca.nombre = 'sin_coef_altura' 
            and sca.eac = pp.eac 

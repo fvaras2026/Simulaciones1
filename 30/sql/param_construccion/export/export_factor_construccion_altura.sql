@@ -11,7 +11,7 @@ select cod_clase,
        piso_desde,
        coalesce(piso_hasta, ''),
        factor
-  from av30_param_construccion.factor_pisos
+  from av30_param_construccion.factor_construccion_altura
  where id_param = 509
  order by cod_clase, calidad) t
   into outfile 'E:/Reavaluo_SNE_2023/REAV_2026/param/68/constr_altura.csv' 

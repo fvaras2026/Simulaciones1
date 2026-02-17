@@ -698,7 +698,7 @@ select s.id as id_simulacion,
        coalesce(lt.factor_corrector_terreno, ''),
        -- factores lineas construccion
        coalesce(lc.factor_depreciacion, ''),
-       coalesce(lc.factor_pisos, ''),
+       coalesce(lc.factor_construccion_altura, ''),
        coalesce(lc.factor_guia_comercial, ''),
        coalesce(lc.factor_corrector_comercial, ''),
        coalesce(lc.factor_comuna, ''),

@@ -95,11 +95,11 @@ begin
            -- factores construccion
            factor_comuna,
            factor_condicion,
+           factor_construccion_altura,
            factor_corrector_comercial,
            factor_depreciacion,
            factor_guia_comercial,
            factor_otros,
-           factor_pisos,
            -- avaluo
            valor_unitario)
     select s.id,
@@ -107,11 +107,11 @@ begin
            lin.num_linea,
            lin.factor_comuna,
            lin.factor_condicion,
+           fpi.factor as factor_construccion_altura,
            lin.factor_corrector_comercial,
            fde.factor as factor_depreciacion,
            lin.factor_guia_comercial,
            lic.factor_otros,
-           fpi.factor as factor_pisos,
            -- version que replica calculo informatica (incluye ajuste en este punto, es raro)
            -- round(round(
            --     case when s.tipo_moneda_construccion = 'UF' then cal.valor_uf * s.monto_uf else cal.valor_pesos end
@@ -168,7 +168,7 @@ begin
            and fpi.rol = lin.rol
            and fpi.tipo = lin.tipo
            and fpi.num_linea = lin.num_linea
-           and fpi.cod_factor = 'PISOS'
+           and fpi.cod_factor = 'COALT'
       /*
       -- actualizacion valor UF a moneda EAC
       join av30_proceso.param_proceso pp
@@ -218,11 +218,11 @@ begin
                * lic.superficie 
                * coalesce(lco.factor_comuna, 1)
                * coalesce(lco.factor_condicion, 1)
+               * coalesce(lco.factor_construccion_altura, 1)
                * coalesce(lco.factor_corrector_comercial, 1)
                * coalesce(lco.factor_depreciacion, 1)
                * coalesce(lco.factor_guia_comercial, 1)
                * coalesce(lco.factor_otros, 1)
-               * coalesce(lco.factor_pisos, 1)
            )
       from av30_proceso.proceso s
       join av30_proceso.param_proceso pp
@@ -304,11 +304,11 @@ begin
            -- factores construccion
            factor_comuna,
            factor_condicion,
+           factor_construccion_altura,
            factor_corrector_comercial,
            factor_depreciacion,
            factor_guia_comercial,
            factor_otros,
-           factor_pisos,
            -- avaluo
            valor_unitario)
     select s.id,
@@ -316,11 +316,11 @@ begin
            lin.num_linea,
            lin.factor_comuna,
            lin.factor_condicion,
+           fpi.factor as factor_construccion_altura,
            lin.factor_corrector_comercial,
            fde.factor as factor_depreciacion,
            lin.factor_guia_comercial,
            lic.factor_otros,
-           fpi.factor as factor_pisos,
            round(
                vcc.valor -- TODO: reincorporar soporte de UF, si se justifica hacia adelante
              * coalesce(pp.factor_construccion, 1)
@@ -345,10 +345,6 @@ begin
       -- TODO: parametrizar uso de valores! como en construccion...
       join av30_proceso.param_compuesto vco
             on vco.id = s.id_param_valor_construccion
-      -- modificacion temporal, para sim 25
-      -- left join av30_factor_pisos.muestra m 
-      --       on m.rol = lin.rol
-      -- fin modificacion sim 25
       join av30_param_construccion.valor_construccion vcc
             on vcc.id_param = s.id_param_valor_construccion
            and vcc.cod_clase = lic.cod_clase
@@ -393,11 +389,11 @@ begin
                * lic.superficie 
                * coalesce(lco.factor_comuna, 1)
                * coalesce(lco.factor_condicion, 1)
+               * coalesce(lco.factor_construccion_altura, 1)
                * coalesce(lco.factor_corrector_comercial, 1)
                * coalesce(lco.factor_depreciacion, 1)
                * coalesce(lco.factor_guia_comercial, 1)
                * coalesce(lco.factor_otros, 1)
-               * coalesce(lco.factor_pisos, 1)
            )
       from av30_proceso.proceso s
       join av30_proceso.param_proceso pp

@@ -92,7 +92,7 @@ if __name__ == '__main__':
     # )
     param_construccion_menu.add_command(
         label='Coeficiente de construcción en altura...',
-        command=carga_param_construccion.carga_factor_pisos
+        command=carga_param_construccion.carga_factor_construccion_altura
     )
     param_construccion_menu.add_command(
         label='Predios sin coeficiente de construcción en altura...',

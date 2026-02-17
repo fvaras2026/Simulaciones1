@@ -49,8 +49,8 @@ begin
            -- param construccion
            id_param_factor_comercial,
            id_param_factor_construccion,
+           id_param_factor_construccion_altura,
            id_param_factor_depreciacion,
-           id_param_factor_pisos,
            id_param_sin_coef_altura,
            id_param_valor_construccion,
            -- param predio
@@ -101,8 +101,8 @@ begin
            -- param construccion
            p.id_param_factor_comercial,
            p.id_param_factor_construccion,
+           p.id_param_factor_construccion_altura,
            p.id_param_factor_depreciacion,
-           p.id_param_factor_pisos,
            p.id_param_sin_coef_altura,
            p.id_param_valor_construccion,
            -- param predio

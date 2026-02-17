@@ -4,13 +4,13 @@ from .carga_parametros import *
 from .dao import dao_param_construccion
 from .win_carga_parametros_result import *
 
-def carga_factor_pisos():
+def carga_factor_construccion_altura():
     with bd_connection.get_connection() as connection, busy_cursor.BusyCursor():
         carga_param = CargaParametros(
                           connection,
-                          'factor_pisos',
+                          'factor_construccion_altura',
                           titulo_archivo='coeficientes de construcción en altura', 
-                          sql_insert_archivo=dao_param_construccion.SQL_FACTOR_PISOS_INSERT_ARCHIVO,
+                          sql_insert_archivo=dao_param_construccion.SQL_FACTOR_CONSTRUCCION_ALTURA_INSERT_ARCHIVO,
         )
         result = carga_param.procesa()
         # result = (46, 47)
@@ -20,7 +20,7 @@ def carga_factor_pisos():
                 result[0],
                 ResultadoCargaParametros(
                     connection,
-                    tabla_param = 'av30_param_construccion.factor_pisos', 
+                    tabla_param = 'av30_param_construccion.factor_construccion_altura', 
                     llave = ('cod_clase', 'calidad', 'piso_desde'),
                     valores = ('piso_hasta', 'factor'),
                     id_param_1 = result[1], 

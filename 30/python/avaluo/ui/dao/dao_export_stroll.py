@@ -98,8 +98,8 @@ select p.rol,
         on lc.id_catastro = s.id_catastro 
        and lc.rol = p.rol 
        and lc.tipo_construccion = 1
-  left join av30_param_construccion.factor_pisos fpi
-        on fpi.id_param = s.id_param_factor_pisos
+  left join av30_param_construccion.factor_construccion_altura fpi
+        on fpi.id_param = s.id_param_factor_construccion_altura
        and fpi.cod_clase = lc.cod_clase
        and fpi.calidad = lc.calidad
        and fpi.piso_desde <= coalesce(pm.piso_maximo, 0) 

@@ -607,7 +607,7 @@ select p.cod_comuna_cnp,
        case when l.tipo_construccion = 0 then '' else coalesce(lc.factor_corrector_comercial, 1.00) end coef_corrector_comercial,
        case when l.tipo_construccion = 0 then '' else coalesce(lc.factor_otros, 1.00) end coef_otros,
        case when l.tipo_construccion = 0 then '' else coalesce(lc.factor_depreciacion, 1.000) end coef_depreciacion,
-       case when l.tipo_construccion = 0 then '' else coalesce(lc.factor_pisos, 1.000) end coef_construccion_altura,
+       case when l.tipo_construccion = 0 then '' else coalesce(lc.factor_construccion_altura, 1.000) end coef_construccion_altura,
        coalesce(l.cod_destino, '') destino,
        case when l.tipo_construccion = 0 then '' else coalesce(l.cod_condicion, '') end condicion_especial,
        '' estado_conservacion, -- TODO: revisar!

@@ -1,5 +1,5 @@
-load data infile '/Users/Shared/factor_pisos.csv'
-into table av30_param_construccion.factor_pisos
+load data infile '/Users/Shared/factor_construccion_altura.csv'
+into table av30_param_construccion.factor_construccion_altura
 character set utf8
 fields terminated by ';' optionally enclosed by '"'
 lines terminated by '\n'

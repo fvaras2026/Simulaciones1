@@ -1,6 +1,6 @@
-SQL_FACTOR_PISOS_INSERT_ARCHIVO = r'''
+SQL_FACTOR_CONSTRUCCION_ALTURA_INSERT_ARCHIVO = r'''
 load data infile '{archivo}'
-into table av30_param_construccion.factor_pisos
+into table av30_param_construccion.factor_construccion_altura
 character set utf8
 fields terminated by ';'
 lines terminated by '\n'

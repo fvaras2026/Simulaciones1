@@ -7,7 +7,7 @@ select t.simulacion,
        t.factor_frente_fondo        cff,
        t.factor_guia_terreno        cgt,
        t.factor_superficie          csu,
-       c.factor_pisos               cca,
+       c.factor_construccion_altura cca,
        c.factor_corrector_comercial ccc,
        c.factor_condicion           cce,
        c.factor_guia_comercial      ccm,
@@ -43,7 +43,7 @@ select s.simulacion,
        sum(case when c.factor_depreciacion <> 1 then 1 else 0 end) factor_depreciacion,
        sum(case when c.factor_guia_comercial <> 1 then 1 else 0 end) factor_guia_comercial,
        sum(case when c.factor_otros <> 1 then 1 else 0 end) factor_otros,
-       sum(case when c.factor_pisos <> 1 then 1 else 0 end) factor_pisos
+       sum(case when c.factor_construccion_altura <> 1 then 1 else 0 end) factor_construccion_altura
   from (
 select s.id_avaluo,
        s.simulacion

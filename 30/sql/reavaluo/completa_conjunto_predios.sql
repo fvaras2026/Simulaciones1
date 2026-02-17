@@ -1,10 +1,6 @@
 delimiter ;
 
 drop procedure if exists avaluo30.completa_conjunto_predios;
--- TODO: eliminar los siguientes drop...
-drop procedure if exists avaluo30.sim_completa_conjunto_predios;
-drop procedure if exists avaluo30.sim_crea_proceso_conjunto_predios;
-drop procedure if exists avaluo30.sim_procesa_conjunto_predios;
 
 delimiter //
 

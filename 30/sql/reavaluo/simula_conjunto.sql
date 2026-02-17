@@ -30,7 +30,7 @@ begin
 
     -- calcula factores de construccion
     call avaluo30.calcula_factor_depreciacion_todo(p_id_proceso);
-    call avaluo30.calcula_factor_pisos_todo(p_id_proceso);
+    call avaluo30.calcula_factor_construccion_altura_todo(p_id_proceso);
     call avaluo30.calcula_avaluo_construccion_todo(p_id_proceso);
 
     -- consolida avaluo

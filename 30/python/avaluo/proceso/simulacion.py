@@ -115,7 +115,7 @@ if __name__ == '__main__':
                         help='establece el id_param de BAM')
 
     parser.add_argument('--id_param_cca',
-                        dest='id_param_factor_pisos',
+                        dest='id_param_factor_construccion_altura',
                         type=int,
                         metavar='ID_PARAM_CCA',
                         help='establece el id_param del coef de construcción en altura')
