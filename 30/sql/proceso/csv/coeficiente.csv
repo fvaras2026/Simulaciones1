@@ -1,5 +1,9 @@
 coeficiente|serie|detalle|tipo|vers|nombre coeficiente|ano_inicio|ano_fin
 CNDEC|*|*|C|1|condicion especial construccion||
+COALT|*|*|C|1|construccion en altura|2026|
+CRCMR|*|*|C|1|corrector comercial||2025
+GICMR|*|*|C|1|guia comercial||2025
+GRCMN|*|*|C|1|grupo comunal||2025
 ALTRA|N|*|T|1|altura||2025
 FREFO|N|*|T|1|frente fondo||2025
 SUPER|N|*|T|tramos|superficie||2025

@@ -103,7 +103,7 @@ begin
     -- TODO: chequear que la superficie no tenga decimales (si tuviese, los límites de los rangos
     -- deberian coincidir, y habria que usar condicion: min < superficie <= max)
 
-    if avaluo30.get_version_coeficiente_usada(p_id_proceso, 'SUPER') = 'funcion' then
+    if avaluo30.get_version_coeficiente_usada(p_id_proceso, 'SUPER') = 'tramos' then
         insert into av30_simulacion.linea_factor (
                id_proceso,
                rol,
@@ -164,7 +164,7 @@ procedure calcula_factor_superficie_tramos_todo(
 ) modifies sql data
 proc_label:
 begin
-    if avaluo30.get_version_coeficiente_usada(p_id_proceso, 'SUPER') = 'funcion' then
+    if avaluo30.get_version_coeficiente_usada(p_id_proceso, 'SUPER') = 'tramos' then
         insert into av30_simulacion.linea_factor (
                id_proceso,
                rol,
