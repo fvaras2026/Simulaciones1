@@ -47,7 +47,6 @@ select l.tipo,
 
 -- factores terreno
 select sum(case when coalesce(l.factor_altura, 1)            <> coalesce(lt.factor_altura, 1)            then 1 else 0 end) dif_f_altura,
-       sum(case when coalesce(l.factor_ah, 1)                <> coalesce(lt.factor_ah, 1)                then 1 else 0 end) dif_f_ah,
        sum(case when coalesce(l.factor_corrector_terreno, 1) <> coalesce(lt.factor_corrector_terreno, 1) then 1 else 0 end) dif_f_corrector_terreno,
        sum(case when coalesce(l.factor_excepcion, 1)         <> coalesce(lt.factor_excepcion, 1)         then 1 else 0 end) dif_f_excepcion,
        sum(case when coalesce(l.factor_frente_fondo, 1)      <> coalesce(lt.factor_frente_fondo, 1)      then 1 else 0 end) dif_f_frente_fondo,

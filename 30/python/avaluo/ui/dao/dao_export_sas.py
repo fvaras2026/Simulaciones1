@@ -242,7 +242,7 @@ select s.id as id_simulacion,
        coalesce(pse.factor_excepcion, ''),
        coalesce(pse.factor_frente_fondo, ''),
        coalesce(pse.factor_superficie, ''),
-       coalesce(pse.factor_ah, ''),
+       '' as factor_ah,
        coalesce(pse.factor_guia_terreno, ''),
        coalesce(pse.factor_corrector_terreno, ''),
        coalesce(frc.factor, ''), -- factor rebaja camino (aun no cargamos av30_simulacion_ext.predio)

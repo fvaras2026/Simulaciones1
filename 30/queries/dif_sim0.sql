@@ -448,7 +448,6 @@ select s.simulacion,
        sum(case when l.tipo_terreno      = 1 then 1 else 0 end) count_t,
        sum(case when l.tipo_construccion = 1 then 1 else 0 end) count_c,
        -- factores terreno
-       sum(case when lt.factor_ah           <> 1 then lt.factor_ah else 0 end)           fah,
        sum(case when lt.factor_altura       <> 1 then lt.factor_altura else 0 end)       fal,
        sum(case when lt.factor_frente_fondo <> 1 then lt.factor_frente_fondo else 0 end) fff,
        sum(lt.valor_unitario) vut,

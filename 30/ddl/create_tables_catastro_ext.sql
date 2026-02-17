@@ -45,7 +45,6 @@ create table av30_catastro_ext.predio_terreno (
     num_linea_min int,
     cod_ah varchar(6), -- ah de linea de terreno, de parte, o de bien comun
     cod_excepcion varchar(5),
-    factor_ah decimal(5,2),
     factor_altura decimal(5,2),
     factor_corrector_terreno decimal(5,2),
     factor_excepcion decimal(4,2),

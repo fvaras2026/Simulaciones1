@@ -89,7 +89,6 @@ begin
            num_linea,
            cod_ah, -- ah de linea de terreno, de parte, o de bien comun
            cod_excepcion,
-           factor_ah,
            factor_altura,
            factor_corrector_terreno,
            factor_excepcion,
@@ -104,7 +103,6 @@ begin
            l.num_linea,
            l.cod_ah,
            l.cod_excepcion,
-           lt.factor_ah,
            lt.factor_altura,
            lt.factor_corrector_terreno,
            lt.factor_excepcion,
@@ -161,7 +159,6 @@ begin
            num_linea,
            cod_ah, -- ah de linea de terreno, de parte, o de bien comun
            cod_excepcion,
-           factor_ah,
            factor_altura,
            factor_corrector_terreno,
            factor_excepcion,
@@ -176,7 +173,6 @@ begin
            ls.num_linea,
            ls.cod_ah,
            ls.cod_excepcion,
-           lt.factor_ah,
            lt.factor_altura,
            lt.factor_corrector_terreno,
            lt.factor_excepcion,
@@ -296,7 +292,6 @@ begin
            num_linea,
            cod_ah, -- ah de linea de terreno, de parte, o de bien comun
            cod_excepcion,
-           factor_ah,
            factor_altura,
            factor_corrector_terreno,
            factor_excepcion,
@@ -311,7 +306,6 @@ begin
            ls.num_linea,
            ls.cod_ah,
            ls.cod_excepcion,
-           lt.factor_ah,
            lt.factor_altura,
            lt.factor_corrector_terreno,
            lt.factor_excepcion,

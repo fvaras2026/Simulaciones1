@@ -56,8 +56,6 @@ select c.nombre comuna,
        (lt.factor_corrector_terreno / l.factor_corrector_terreno - 1) * 100 as variacion_factor,
        -- l.factor_altura,
        -- ls.factor_altura,
-       -- l.factor_ah,
-       -- lt.factor_ah,
        -- l.factor_excepcion,
        -- lt.factor_excepcion  
        l.factor_corrector_terreno,
@@ -90,7 +88,6 @@ select c.nombre comuna,
  where l.avaluo <> a.avaluo
    and coalesce(l.factor_frente_fondo, 1) = 1
   -- and l.factor_altura <> ls.factor_altura
-  -- and coalesce(l.factor_ah, 1) <> coalesce(lt.factor_ah, 1)
    and coalesce(l.factor_corrector_terreno, 1) <> coalesce(lt.factor_corrector_terreno, 1)
   -- and coalesce(l.factor_excepcion, 1) <> coalesce(lt.factor_excepcion, 1) -- 11 casos, no parece explicar diferencias
  order by a.avaluo / l.avaluo desc,
@@ -109,8 +106,6 @@ select c.nombre comuna,
        -- (lt.factor_corrector_terreno / l.factor_corrector_terreno - 1) * 100 as variacion_factor,
        -- l.factor_altura,
        -- ls.factor_altura,
-       -- l.factor_ah,
-       -- lt.factor_ah,
        -- l.factor_excepcion,
        -- lt.factor_excepcion  
        -- l.factor_corrector_terreno,
@@ -143,7 +138,6 @@ select c.nombre comuna,
  where l.avaluo <> a.avaluo
   -- and coalesce(l.factor_frente_fondo, 1) = 1
   -- and l.factor_altura <> ls.factor_altura
-  -- and coalesce(l.factor_ah, 1) <> coalesce(lt.factor_ah, 1)
   -- and coalesce(l.factor_corrector_terreno, 1) <> coalesce(lt.factor_corrector_terreno, 1)
   -- and coalesce(l.factor_excepcion, 1) <> coalesce(lt.factor_excepcion, 1) -- 11 casos, no parece explicar diferencias
  order by a.avaluo / l.avaluo desc,

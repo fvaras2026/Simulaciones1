@@ -71,7 +71,6 @@ create table av30_catastro.linea (
     
     -- factores terreno
     factor_altura decimal(5,2),
-    factor_ah decimal(5,2),
     factor_corrector_terreno decimal(5,2),
     factor_excepcion decimal(5,2),
     factor_frente_fondo decimal(5,2),

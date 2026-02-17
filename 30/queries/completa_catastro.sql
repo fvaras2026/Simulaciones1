@@ -150,7 +150,6 @@ insert into av30_catastro.linea(
     fondo_ext,
     cod_excepcion,
     factor_altura,
-    factor_ah,
     factor_corrector_terreno,
     factor_excepcion,
     factor_frente_fondo,
@@ -185,7 +184,6 @@ select
     l.fondo_ext,
     l.cod_excepcion,
     l.factor_altura,
-    l.factor_ah,
     l.factor_corrector_terreno,
     l.factor_excepcion,
     l.factor_frente_fondo,
@@ -593,7 +591,6 @@ select /* p.rol,
        and l.fondo_ext <=> y.fondo_ext 
        and l.cod_excepcion <=> y.cod_excepcion 
        and l.factor_altura <=> y.factor_altura 
-       and l.factor_ah <=> y.factor_ah 
        and l.factor_corrector_terreno <=> y.factor_corrector_terreno 
        and l.factor_excepcion <=> y.factor_excepcion 
        and l.factor_frente_fondo <=> y.factor_frente_fondo 
@@ -641,7 +638,6 @@ select count(*)
        and p.num_partes <=> y.num_partes 
        and p.cod_ah <=> y.cod_ah 
        and p.cod_excepcion <=> y.cod_excepcion 
-       and p.factor_ah <=> y.factor_ah 
        and p.factor_altura <=> y.factor_altura 
        and p.factor_comuna <=> y.factor_comuna 
        and p.factor_corrector_terreno <=> y.factor_corrector_terreno 
@@ -766,7 +762,6 @@ select id_catastro,
        sum(fondo_ext),
        sum(cast(cod_excepcion as unsigned)) as cod_execpcion,
        sum(factor_altura),
-       sum(factor_ah),
        sum(factor_corrector_terreno),
        sum(factor_excepcion),
        sum(factor_frente_fondo),
@@ -833,7 +828,6 @@ select id_catastro,
        sum(num_bienes_comunes),
        sum(num_partes),
        sum(cast(cod_excepcion as unsigned)),
-       sum(factor_ah),
        sum(factor_altura),
        sum(factor_comuna),
        sum(factor_corrector_terreno),

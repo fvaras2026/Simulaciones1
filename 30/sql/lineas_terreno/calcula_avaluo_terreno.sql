@@ -59,7 +59,6 @@ begin
            num_linea,
 
            -- factores terreno
-           factor_ah,
            factor_altura,
            factor_corrector_terreno,
            factor_excepcion,
@@ -74,8 +73,6 @@ begin
            lin.rol,
            lin.num_linea,
 
-           -- aho.factor as factor_ah,
-           1 as factor_ah, -- pendiente reponer factores AH
            lin.factor_altura,
            case when coalesce(lin.factor_excepcion, 1) > 1 
                 then coalesce(lin.factor_altura, 1) * coalesce(lin.factor_excepcion, 1)
@@ -253,7 +250,6 @@ begin
            num_linea,
 
            -- factores terreno
-           factor_ah,
            factor_altura,
            factor_corrector_terreno,
            factor_excepcion,
@@ -268,8 +264,6 @@ begin
            lin.rol,
            lin.num_linea,
 
-           -- aho.factor as factor_ah,
-           1 as factor_ah, -- pendiente reponer factores AH
            lin.factor_altura,
            case when coalesce(lin.factor_excepcion, 1) > 1 
                 then coalesce(lin.factor_altura, 1) * coalesce(lin.factor_excepcion, 1)
