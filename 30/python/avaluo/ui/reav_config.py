@@ -1,7 +1,7 @@
-# _dir_local_base='V:'
-_dir_local_base='/Users/Shared'
-# _dir_servidor_base='E:/Reavaluo_SNE_2023'
-_dir_servidor_base='/Users/Shared'
+_dir_local_base='V:'
+# _dir_local_base='/Users/Shared'
+_dir_servidor_base='E:/Reavaluo_SNE_2023'
+# _dir_servidor_base='/Users/Shared'
 
 # valor inicial (UI permite seleccionar el reavaluo)
 eac = '19' # reavaluo 2026
@@ -30,8 +30,8 @@ reavaluos = [
     {'reavaluo': '2024 agrícola',    'eac': '16', 'dir': 'REAV_AGRICOLA_2024', 'moneda_terreno': 20241},
     {'reavaluo': '2024 SNE',         'eac': '17', 'dir': 'RAV_SNE_2024',       'moneda_terreno': 20221},
     {'reavaluo': '2025 SNE',         'eac': '18', 'dir': 'REAV_SNE_2025',      'moneda_terreno': 20221},
-    # {'reavaluo': '2026 no agrícola', 'eac': '19', 'dir': 'REAV_2026',          'moneda_terreno': 20252}, # 20261 cuando se tenga
-    {'reavaluo': '2026 no agrícola', 'eac': '19', 'dir': '',                   'moneda_terreno': 20252}, # 20261 cuando se tenga
+    {'reavaluo': '2026 no agrícola', 'eac': '19', 'dir': 'REAV_2026',          'moneda_terreno': 20252}, # 20261 cuando se tenga
+    # {'reavaluo': '2026 no agrícola', 'eac': '19', 'dir': '',                   'moneda_terreno': 20252}, # 20261 cuando se tenga
 ]
 
 def set_data(root=None):
