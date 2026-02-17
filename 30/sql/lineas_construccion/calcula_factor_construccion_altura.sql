@@ -57,49 +57,51 @@ begin
 
     call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_factor_construccion_altura');
 
-    insert into av30_simulacion.linea_factor (
-           id_proceso,
-           rol,
-           tipo,
-           num_linea,
-           cod_factor,
-           factor_calc)
-    select s.id,
-           lin.rol,
-           lin.tipo,
-           lin.num_linea,
-           'COALT',
-           round(fpi.factor, 2)
-      from av30_proceso.proceso s
-      join av30_simulacion.linea lin
-            on lin.id_proceso = s.id
-           and lin.tipo_construccion = 1
-      join av30_catastro.linea lic
-            on lic.id_catastro = s.id_catastro
-           and lic.rol = lin.rol
-           and lic.tipo = lin.tipo
-           and lic.num_linea = lin.num_linea
-      join av30_catastro.predio pre
-            on pre.id_catastro = s.id_catastro
-           and pre.rol = lin.rol
-           and pre.cod_comuna = p_cod_comuna 
-      left join av30_catastro_ext.piso_maximo pm 
-            on pm.id_catastro = s.id_catastro
-           and pm.rol = lin.rol 
-      join av30_param_construccion.factor_construccion_altura fpi
-            on fpi.id_param = s.id_param_factor_construccion_altura
-           and (fpi.cod_clase is null or fpi.cod_clase = lic.cod_clase)
-           and (fpi.calidad is null or fpi.calidad = lic.calidad)
-           -- TODO: parametrizar uso de piso maximo de catastro o corregido
-           -- and fpi.piso_desde <= coalesce(pre.piso_maximo, 0) 
-           -- and (fpi.piso_hasta is null or coalesce(pre.piso_maximo, 0) <= fpi.piso_hasta)
-           and fpi.piso_desde <= coalesce(pm.piso_maximo, 0) 
-           and (fpi.piso_hasta is null or coalesce(pm.piso_maximo, 0) <= fpi.piso_hasta)
-      left join av30_param_construccion.sin_coef_altura sca
-            on sca.id_param = s.id_param_sin_coef_altura
-           and sca.rol = pre.rol
-     where s.id = p_id_proceso
-       and sca.rol is null;
+    if avaluo30.get_version_coeficiente_usada(p_id_proceso, 'COALT') = '1' then
+        insert into av30_simulacion.linea_factor (
+               id_proceso,
+               rol,
+               tipo,
+               num_linea,
+               cod_factor,
+               factor_calc)
+        select s.id,
+               lin.rol,
+               lin.tipo,
+               lin.num_linea,
+               'COALT',
+               round(fpi.factor, 2)
+          from av30_proceso.proceso s
+          join av30_simulacion.linea lin
+                on lin.id_proceso = s.id
+               and lin.tipo_construccion = 1
+          join av30_catastro.linea lic
+                on lic.id_catastro = s.id_catastro
+               and lic.rol = lin.rol
+               and lic.tipo = lin.tipo
+               and lic.num_linea = lin.num_linea
+          join av30_catastro.predio pre
+                on pre.id_catastro = s.id_catastro
+               and pre.rol = lin.rol
+               and pre.cod_comuna = p_cod_comuna 
+          left join av30_catastro_ext.piso_maximo pm 
+                on pm.id_catastro = s.id_catastro
+               and pm.rol = lin.rol 
+          join av30_param_construccion.factor_construccion_altura fpi
+                on fpi.id_param = s.id_param_factor_construccion_altura
+               and (fpi.cod_clase is null or fpi.cod_clase = lic.cod_clase)
+               and (fpi.calidad is null or fpi.calidad = lic.calidad)
+               -- TODO: parametrizar uso de piso maximo de catastro o corregido
+               -- and fpi.piso_desde <= coalesce(pre.piso_maximo, 0) 
+               -- and (fpi.piso_hasta is null or coalesce(pre.piso_maximo, 0) <= fpi.piso_hasta)
+               and fpi.piso_desde <= coalesce(pm.piso_maximo, 0) 
+               and (fpi.piso_hasta is null or coalesce(pm.piso_maximo, 0) <= fpi.piso_hasta)
+          left join av30_param_construccion.sin_coef_altura sca
+                on sca.id_param = s.id_param_sin_coef_altura
+               and sca.rol = pre.rol
+         where s.id = p_id_proceso
+           and sca.rol is null;
+    end if;
 
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_factor_construccion_altura');
 end;
@@ -112,58 +114,60 @@ procedure calcula_factor_construccion_altura_todo(
 ) modifies sql data
 proc_label:
 begin
-    insert into av30_simulacion.linea_factor (
-           id_proceso,
-           rol,
-           tipo,
-           num_linea,
-           cod_factor,
-           factor_calc)
-    select s.id,
-           lin.rol,
-           lin.tipo,
-           lin.num_linea,
-           'COALT',
-           round(fpi.factor, 2)
-      from av30_proceso.proceso s
-      join av30_simulacion.linea lin
-            on lin.id_proceso = s.id
-           and lin.tipo_construccion = 1
-      join av30_catastro.linea lic
-            on lic.id_catastro = s.id_catastro
-           and lic.rol = lin.rol
-           and lic.tipo = lin.tipo
-           and lic.num_linea = lin.num_linea
-      join av30_catastro.predio pre
-            on pre.id_catastro = s.id_catastro
-           and pre.rol = lin.rol
-      -- modificacion temporal, para sim 25
-      -- left join av30_muestras.muestra m 
-      --       on m.rol = lin.rol
-      -- TODO: usar columna av30_proceso.param_proceso.calcula_piso_maximo,
-      --       para determinar si se usa av30_catastro.predio.piso_maximo o av30_catastro_ext.piso_maximo.piso_maximo
-      left join av30_catastro_ext.piso_maximo pm 
-            on pm.id_catastro = s.id_catastro
-           and pm.rol = lin.rol 
-      join av30_param_construccion.factor_construccion_altura fpi
-            on fpi.id_param = s.id_param_factor_construccion_altura
-           and (fpi.cod_clase is null or fpi.cod_clase = lic.cod_clase)
-           -- version estandar
-           and (fpi.calidad is null or fpi.calidad = lic.calidad)
-           -- modificacion temporal, para sim 24
-           -- and fpi.calidad = case when pre.tiene_bien_comun = 1 and pre.cod_destino in ('L', 'Z') then 1 else lic.calidad end
-           -- modificacion temporal, para sim 25
-           -- and fpi.calidad = case when pre.tiene_bien_comun = 1 and pre.cod_destino in ('L', 'Z') then coalesce(m.calidad_bc, lic.calidad) else lic.calidad end
-           -- hasta aqui la modificacion
-           -- and fpi.piso_desde <= coalesce(pre.piso_maximo, 0) 
-           -- and (fpi.piso_hasta is null or coalesce(pre.piso_maximo, 0) <= fpi.piso_hasta)
-           and fpi.piso_desde <= coalesce(pm.piso_maximo, 0) 
-           and (fpi.piso_hasta is null or coalesce(pm.piso_maximo, 0) <= fpi.piso_hasta)
-      left join av30_param_construccion.sin_coef_altura sca
-            on sca.id_param = s.id_param_sin_coef_altura
-           and sca.rol = pre.rol
-     where s.id = p_id_proceso
-       and sca.rol is null;
+    if avaluo30.get_version_coeficiente_usada(p_id_proceso, 'COALT') = '1' then
+        insert into av30_simulacion.linea_factor (
+               id_proceso,
+               rol,
+               tipo,
+               num_linea,
+               cod_factor,
+               factor_calc)
+        select s.id,
+               lin.rol,
+               lin.tipo,
+               lin.num_linea,
+               'COALT',
+               round(fpi.factor, 2)
+          from av30_proceso.proceso s
+          join av30_simulacion.linea lin
+                on lin.id_proceso = s.id
+               and lin.tipo_construccion = 1
+          join av30_catastro.linea lic
+                on lic.id_catastro = s.id_catastro
+               and lic.rol = lin.rol
+               and lic.tipo = lin.tipo
+               and lic.num_linea = lin.num_linea
+          join av30_catastro.predio pre
+                on pre.id_catastro = s.id_catastro
+               and pre.rol = lin.rol
+          -- modificacion temporal, para sim 25
+          -- left join av30_muestras.muestra m 
+          --       on m.rol = lin.rol
+          -- TODO: usar columna av30_proceso.param_proceso.calcula_piso_maximo,
+          --       para determinar si se usa av30_catastro.predio.piso_maximo o av30_catastro_ext.piso_maximo.piso_maximo
+          left join av30_catastro_ext.piso_maximo pm 
+                on pm.id_catastro = s.id_catastro
+               and pm.rol = lin.rol 
+          join av30_param_construccion.factor_construccion_altura fpi
+                on fpi.id_param = s.id_param_factor_construccion_altura
+               and (fpi.cod_clase is null or fpi.cod_clase = lic.cod_clase)
+               -- version estandar
+               and (fpi.calidad is null or fpi.calidad = lic.calidad)
+               -- modificacion temporal, para sim 24
+               -- and fpi.calidad = case when pre.tiene_bien_comun = 1 and pre.cod_destino in ('L', 'Z') then 1 else lic.calidad end
+               -- modificacion temporal, para sim 25
+               -- and fpi.calidad = case when pre.tiene_bien_comun = 1 and pre.cod_destino in ('L', 'Z') then coalesce(m.calidad_bc, lic.calidad) else lic.calidad end
+               -- hasta aqui la modificacion
+               -- and fpi.piso_desde <= coalesce(pre.piso_maximo, 0) 
+               -- and (fpi.piso_hasta is null or coalesce(pre.piso_maximo, 0) <= fpi.piso_hasta)
+               and fpi.piso_desde <= coalesce(pm.piso_maximo, 0) 
+               and (fpi.piso_hasta is null or coalesce(pm.piso_maximo, 0) <= fpi.piso_hasta)
+          left join av30_param_construccion.sin_coef_altura sca
+                on sca.id_param = s.id_param_sin_coef_altura
+               and sca.rol = pre.rol
+         where s.id = p_id_proceso
+           and sca.rol is null;
+    end if;
 end;
 //
 
