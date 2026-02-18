@@ -98,7 +98,10 @@ begin
            --      then l.factor_comuna
            --      else gco.factor
            -- end factor_comuna,
-           gco.factor, -- lo tomamos desde parametros, al parecer el dato no esta en el DW
+           case when uc.grupo_comunal = '1'
+                then gco.factor -- lo tomamos desde parametros, al parecer el dato no esta en el DW
+                else 1
+           end,
            -- case when s.usa_datos_catastro = 1 
            --      then l.factor_condicion
            --      else coc.factor
@@ -285,7 +288,10 @@ begin
            --      then l.factor_comuna
            --      else gco.factor
            -- end factor_comuna,
-           gco.factor, -- lo tomamos desde parametros, al parecer el dato no esta en el DW
+           case when uc.grupo_comunal = '1'
+                then gco.factor -- lo tomamos desde parametros, al parecer el dato no esta en el DW
+                else 1
+           end,
            -- case when s.usa_datos_catastro = 1 
            --      then l.factor_condicion
            --      else coc.factor
