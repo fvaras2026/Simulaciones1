@@ -39,16 +39,6 @@ if __name__ == '__main__':
                         help='usa datos de la simulación, calcula coeficientes')
     parser.set_defaults(usa_datos_catastro=None)
 
-    parser.add_argument('--CGT',
-                        dest='usa_factor_guia_terreno',
-                        action='store_true',
-                        help='habilita coeficiente guía terreno')
-    parser.add_argument('--CGT-',
-                        dest='usa_factor_guia_terreno',
-                        action='store_false',
-                        help='deshabilita coeficiente guía terreno')
-    parser.set_defaults(usa_factor_guia_terreno=None)
-
     parser.add_argument('--CSU_exp',
                         dest='exponente_calculo_coef_superficie',
                         type=float,

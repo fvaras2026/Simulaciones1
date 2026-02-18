@@ -73,7 +73,7 @@ begin
                           else ce.factor
                      end
            end factor_excepcion,
-           case when pp.usa_factor_guia_terreno = 1
+           case when uc.guia_terreno = '1'
                 then case when pp.usa_datos_catastro = 1 
                           then l.factor_guia_terreno
                           else coalesce(dlt_lin.factor_guia_terreno, dlt_pre.factor_guia_terreno)
@@ -260,7 +260,7 @@ begin
                           else ce.factor
                      end
            end factor_excepcion,
-           case when pp.usa_factor_guia_terreno = 1
+           case when uc.guia_terreno = '1'
                 then case when pp.usa_datos_catastro = 1 
                           then l.factor_guia_terreno
                           else coalesce(dlt_lin.factor_guia_terreno, dlt_pre.factor_guia_terreno)

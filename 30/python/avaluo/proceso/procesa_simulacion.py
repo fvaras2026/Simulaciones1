@@ -21,7 +21,6 @@ _COLUMNAS_PARAM_PROCESO = ['ano_depreciacion',
                            'exencion_plenos_derechos',
                            'cuota_base_minima',
                            'usa_datos_catastro',
-                           'usa_factor_guia_terreno',
                            'usa_valores_indicados',
                           ]
 
@@ -39,7 +38,6 @@ _COLUMNAS_A_TRANSFORMAR = {
         'tasa'                                : 'float',
         'tasa_baja'                           : 'float',
         'usa_datos_catastro'                  : 'bool',
-        'usa_factor_guia_terreno'             : 'bool',
         'usa_valores_indicados'               : 'bool',
 }
 
@@ -191,7 +189,6 @@ def procesa_simulacion(*,
                        cuota_base_minima=None,
                        tasa=None,
                        tasa_baja=None,
-                       usa_factor_guia_terreno=None,
                        usa_ml_construccion=None,
                        usa_valores_indicados=None,
                        rol=None,

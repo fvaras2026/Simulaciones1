@@ -39,6 +39,3 @@ ignore 1 rows
     monto_cambio_tasa = nullif(@monto_cambio_tasa, ''),
     moneda_monto_cambio_tasa = nullif(@moneda_monto_cambio_tasa, '');
 commit;
-
--- ojo, faltan al menos las siguientes columnas:
--- - usa_factor_guia_terreno

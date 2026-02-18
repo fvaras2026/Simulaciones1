@@ -126,7 +126,6 @@ create table av30_proceso.param_proceso (
     moneda_cuota_base_minima decimal(5,0),        -- si null, -> moneda simulacion
 
     usa_datos_catastro decimal(1,0) not null default 0,
-    usa_factor_guia_terreno decimal(1,0),
     usa_valores_indicados decimal(1,0),           -- para usar valores de param, aun en sim 0
     exponente_calculo_coef_superficie decimal(15,10),
     min_coef_superficie decimal(5,2),

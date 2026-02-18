@@ -16,7 +16,6 @@ select id,
        exponente_calculo_coef_superficie,
        min_coef_superficie,
        usa_datos_catastro,
-       usa_factor_guia_terreno,
        usa_valores_indicados,
        exponente_calculo_coef_superficie
   from av30_proceso.param_proceso
@@ -41,7 +40,6 @@ select id,
        exponente_calculo_coef_superficie,
        min_coef_superficie,
        usa_datos_catastro,
-       usa_factor_guia_terreno,
        usa_valores_indicados,
        exponente_calculo_coef_superficie
   from av30_proceso.param_proceso
@@ -68,7 +66,6 @@ select pp.id,
        pp.exponente_calculo_coef_superficie,
        pp.min_coef_superficie,
        pp.usa_datos_catastro,
-       pp.usa_factor_guia_terreno,
        pp.usa_valores_indicados,
        pp.exponente_calculo_coef_superficie
   from av30_proceso.proceso s
@@ -98,7 +95,6 @@ select pp.id,
        pp.exponente_calculo_coef_superficie,
        pp.min_coef_superficie,
        pp.usa_datos_catastro,
-       pp.usa_factor_guia_terreno,
        pp.usa_valores_indicados,
        pp.exponente_calculo_coef_superficie
   from av30_proceso.proceso s
@@ -128,7 +124,6 @@ HEADERS_PARAM_PROCESO = [
     'exp CSU',
     'min CSU',
     'catastro?',
-    'CGT?',   # coef guia terreno
     'VIN?',   # valores indicados
     'CS exp', # exponente coef superficie
 ]

@@ -40,7 +40,6 @@ begin
            cuota_base_minima,
            moneda_cuota_base_minima,
            usa_datos_catastro,
-           usa_factor_guia_terreno,
            usa_valores_indicados,
            calcula_monto_exencion)
     select nombre,
@@ -72,7 +71,6 @@ begin
            cuota_base_minima,
            moneda_cuota_base_minima,
            usa_datos_catastro,
-           usa_factor_guia_terreno,
            usa_valores_indicados,
            calcula_monto_exencion
       from av30_proceso.param_proceso p
