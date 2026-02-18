@@ -15,7 +15,6 @@ select id,
        es_simulacion0,
        exponente_calculo_coef_superficie,
        usa_datos_catastro,
-       usa_factor_comercial,
        usa_factor_guia_terreno,
        usa_valores_indicados,
        exponente_calculo_coef_superficie
@@ -40,7 +39,6 @@ select id,
        es_simulacion0,
        exponente_calculo_coef_superficie,
        usa_datos_catastro,
-       usa_factor_comercial,
        usa_factor_guia_terreno,
        usa_valores_indicados,
        exponente_calculo_coef_superficie
@@ -67,7 +65,6 @@ select pp.id,
        pp.es_simulacion0,
        pp.exponente_calculo_coef_superficie,
        pp.usa_datos_catastro,
-       pp.usa_factor_comercial,
        pp.usa_factor_guia_terreno,
        pp.usa_valores_indicados,
        pp.exponente_calculo_coef_superficie
@@ -96,7 +93,6 @@ select pp.id,
        -- pp.cuota_vigente_minima,
        pp.es_simulacion0,
        pp.usa_datos_catastro,
-       pp.usa_factor_comercial,
        pp.usa_factor_guia_terreno,
        pp.usa_valores_indicados,
        pp.exponente_calculo_coef_superficie
@@ -125,7 +121,6 @@ HEADERS_PARAM_PROCESO = [
     # 'cta vgte min',
     'sim 0?',
     'catastro?',
-    'CCO?',   # coef comercial
     'CGT?',   # coef guia terreno
     'VIN?',   # valores indicados
     'CS exp', # exponente coef superficie

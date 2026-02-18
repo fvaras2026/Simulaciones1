@@ -39,16 +39,6 @@ if __name__ == '__main__':
                         help='usa datos de la simulación, calcula coeficientes')
     parser.set_defaults(usa_datos_catastro=None)
 
-    parser.add_argument('--CCO',
-                        dest='usa_factor_comercial',
-                        action='store_true',
-                        help='habilita coeficientes comerciales (corrector y guía) (construcción)')
-    parser.add_argument('--CCO-',
-                        dest='usa_factor_comercial',
-                        action='store_false',
-                        help='deshabilita coeficientes comerciales (corrector y guía) (construcción)')
-    parser.set_defaults(usa_factor_comercial=None)
-
     parser.add_argument('--CGT',
                         dest='usa_factor_guia_terreno',
                         action='store_true',

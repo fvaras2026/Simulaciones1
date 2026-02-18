@@ -57,20 +57,29 @@ begin
            -- terreno
            altura,
            frente_fondo,
+           guia_terreno,
            superficie,
            -- construccion
            condicion_especial_construccion,
-           construccion_altura
-
+           construccion_altura,
+           corrector_comercial,
+           guia_comercial,
+           grupo_comunal
     ) values (
            p_id_proceso,
+           -- terreno
            avaluo30.coeficiente_vigente(p_id_proceso, 'ALTRA', '1'),
            avaluo30.coeficiente_vigente(p_id_proceso, 'FREFO', '1'),
+           avaluo30.coeficiente_vigente(p_id_proceso, 'GITER', '1'),
            coalesce(
                avaluo30.coeficiente_vigente(p_id_proceso, 'SUPER', 'tramos'),
                avaluo30.coeficiente_vigente(p_id_proceso, 'SUPER', 'funcion')),
+           -- construccion
            avaluo30.coeficiente_vigente(p_id_proceso, 'CNDEC', '1'),
-           avaluo30.coeficiente_vigente(p_id_proceso, 'COALT', '1')
+           avaluo30.coeficiente_vigente(p_id_proceso, 'COALT', '1'),
+           avaluo30.coeficiente_vigente(p_id_proceso, 'CRCMR', '1'),
+           avaluo30.coeficiente_vigente(p_id_proceso, 'GICMR', '1'),
+           avaluo30.coeficiente_vigente(p_id_proceso, 'GRCMN', '1')
     );
 end;
 //
@@ -88,10 +97,14 @@ begin
                -- terreno
                when 'ALTRA' then uc.altura
                when 'FREFO' then uc.frente_fondo
+               when 'GITER' then uc.guia_terreno
                when 'SUPER' then uc.superficie
                -- construccion
                when 'CNDEC' then uc.condicion_especial_construccion
                when 'COALT' then uc.construccion_altura
+               when 'CRCMR' then uc.corrector_comercial
+               when 'GICMR' then uc.guia_comercial
+               when 'GRCMN' then uc.grupo_comunal
                else null
            end
       into l_version

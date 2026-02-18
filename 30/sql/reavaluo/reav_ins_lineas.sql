@@ -65,13 +65,6 @@ begin
            end factor_altura,
            case when pp.usa_datos_catastro = 1 
                 then case when l.factor_excepcion = 0 then 1 else l.factor_excepcion end
-                -- 06/11: se considera factor de excepcion configurado
-                -- else coalesce(case when convert(dlt_lin.cod_excepcion, decimal(2)) = 0 and dlt_lin.factor_excepcion = 0 
-                --                    then 1 else dlt_lin.factor_excepcion end,
-                --               case when convert(dlt_pre.cod_excepcion, decimal(2)) = 0 and dlt_pre.factor_excepcion = 0 
-                --                    then 1 else dlt_pre.factor_excepcion end)
-                -- 17/11: para algunos codigos (91, 92) se considera factor informado, para el resto se considera factor configurado
-                -- else ce.factor
                 else case when coalesce(ce.usa_factor_reportado, 0) = 1
                           then coalesce(case when convert(dlt_lin.cod_excepcion, decimal(2)) = 0 and dlt_lin.factor_excepcion = 0 
                                              then 1 else dlt_lin.factor_excepcion end,
@@ -87,16 +80,14 @@ begin
                      end
                 else 1
            end factor_guia_terreno,
-           -- coalesce(fco_lin.factor_guia, fco_pre.factor_guia, fco_man.factor_guia, fco_com.factor_guia),
-           case when pp.usa_factor_comercial = 1
+           case when uc.guia_comercial = '1'
                 then case when pp.usa_datos_catastro = 1 
                           then l.factor_guia_comercial
                           else coalesce(fco_lin.factor_guia, fco_pre.factor_guia)
                      end
                 else 1
            end,
-           -- coalesce(fco_lin.factor_corrector, fco_pre.factor_corrector, fco_man.factor_corrector, fco_com.factor_corrector),
-           case when pp.usa_factor_comercial = 1
+           case when uc.corrector_comercial = '1'
                 then case when pp.usa_datos_catastro = 1 
                           then l.factor_corrector_comercial
                           else coalesce(fco_lin.factor_corrector, fco_pre.factor_corrector)
@@ -261,13 +252,6 @@ begin
            end factor_altura,
            case when pp.usa_datos_catastro = 1 
                 then case when l.factor_excepcion = 0 then 1 else l.factor_excepcion end
-                -- 06/11: se considera factor de excepcion configurado
-                -- else coalesce(case when convert(dlt_lin.cod_excepcion, decimal(2)) = 0 and dlt_lin.factor_excepcion = 0 
-                --                    then 1 else dlt_lin.factor_excepcion end,
-                --               case when convert(dlt_pre.cod_excepcion, decimal(2)) = 0 and dlt_pre.factor_excepcion = 0 
-                --                    then 1 else dlt_pre.factor_excepcion end)
-                -- 17/11: para algunos codigos (91, 92) se considera factor informado, para el resto se considera factor configurado
-                -- else ce.factor
                 else case when coalesce(ce.usa_factor_reportado, 0) = 1
                           then coalesce(case when convert(dlt_lin.cod_excepcion, decimal(2)) = 0 and dlt_lin.factor_excepcion = 0 
                                              then 1 else dlt_lin.factor_excepcion end,
@@ -283,16 +267,14 @@ begin
                      end
                 else 1
            end factor_guia_terreno,
-           -- coalesce(fco_lin.factor_guia, fco_pre.factor_guia, fco_man.factor_guia, fco_com.factor_guia),
-           case when pp.usa_factor_comercial = 1
+           case when uc.guia_comercial = '1'
                 then case when pp.usa_datos_catastro = 1 
                           then l.factor_guia_comercial
                           else coalesce(fco_lin.factor_guia, fco_pre.factor_guia)
                      end
                 else 1
            end,
-           -- coalesce(fco_lin.factor_corrector, fco_pre.factor_corrector, fco_man.factor_corrector, fco_com.factor_corrector),
-           case when pp.usa_factor_comercial = 1
+           case when uc.corrector_comercial = '1'
                 then case when pp.usa_datos_catastro = 1 
                           then l.factor_corrector_comercial
                           else coalesce(fco_lin.factor_corrector, fco_pre.factor_corrector)

@@ -164,3 +164,65 @@ set mprop_rut = trim(leading '0' from @rut),
     mprop_comuna_cnp = lpad(@comuna, 5, '0'),
     mprop_manzana_cnp = lpad(@manzana, 5, '0'),
     mprop_predio_cnp = lpad(@predio, 5, '0');
+
+-- 18/02/2026
+
+create table avaluo30.propietario(
+    rut varchar(15) not null,
+    dv varchar(1) not null,
+    apellido_paterno varchar(50),
+    apellido_materno varchar(50),
+    nombres varchar(100),
+    razon_social varchar(100),
+    primary key (rut)
+);
+
+load data infile 'E:/Reavaluo_SNE_2023/REAV_2026/varios/NOMBRE_PROPIETARIOS.csv'
+into table avaluo30.propietario
+character set utf8
+fields terminated by ';' optionally enclosed by '"'
+lines terminated by '\r\n'
+ignore 1 rows 
+(
+    rut,
+    dv,
+    @apellido_paterno,
+    @apellido_materno,
+    @nombres,
+    @razon_social
+)
+set apellido_paterno = nullif(trim(@apellido_paterno), ''),
+    apellido_materno = nullif(trim(@apellido_materno), ''),
+    nombres = nullif(trim(@nombres), ''),
+    razon_social = nullif(trim(@razon_social), '');
+
+select p.rol,
+       m.mprop_rut,
+       m.mprop_dv,
+       coalesce(prop.apellido_paterno, ''),
+       coalesce(prop.apellido_materno, ''),
+       coalesce(prop.nombres, ''),
+       coalesce(prop.razon_social, ''),
+       m.mprop_derechos
+  from av30_catastro.catastro c
+  join av30_catastro.predio p 
+        on p.id_catastro = c.id
+  join avaluo30.predio pr
+        on pr.rol = p.rol_actual
+  join s7b_catastro.multipropietario m 
+        on m.rol_cnp = p.rol
+  left join av30_catastro.bien_comun bc
+        on bc.id_catastro = c.id
+       and bc.rol_predio = p.rol
+  left join av30_catastro.predio pbc
+        on pbc.id_catastro = c.id
+       and pbc.rol = bc.rol_bien_comun
+  left join avaluo30.propietario prop
+        on prop.rut = m.mprop_rut
+       and prop.dv = m.mprop_dv
+ where c.eac = '19'
+   and c.activo = 1
+ order by 1, 2, 3
+  into outfile 'E:/Reavaluo_SNE_2023/REAV_2026/varios/propietarios_predios_afectados_2.csv' 
+fields terminated by ';' 
+lines terminated by '\n';

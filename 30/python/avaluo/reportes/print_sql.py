@@ -18,7 +18,6 @@ def exec_sql(cursor, sql, args=None):
         'factor_terreno'          : 'float',
         'monto_exencion'          : 'int',
         'usa_datos_catastro'      : 'bool',
-        'usa_factor_comercial'    : 'bool',
         'usa_factor_guia_terreno' : 'bool',
         'usa_valores_indicados'   : 'bool',
     }

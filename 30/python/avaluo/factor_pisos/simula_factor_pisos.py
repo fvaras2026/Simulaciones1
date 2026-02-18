@@ -42,7 +42,6 @@ def simula_factor_pisos(eac,
                 factor_construccion=0.6,
                 es_simulacion0=0,
                 usa_datos_catastro=0,
-                usa_factor_comercial=0,
                 usa_factor_guia_terreno=1,
                 # descripcion_proceso=f'{id_optimizacion}/{num_pisos}, f={factores}'
                 # por ahora id, hay que redondear los factores
