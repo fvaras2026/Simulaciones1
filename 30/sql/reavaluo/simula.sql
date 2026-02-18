@@ -29,6 +29,8 @@ begin
       from av30_proceso.proceso
      where id = p_id_proceso;
 
+    call avaluo30.insert_coeficientes_proceso(p_id_proceso);
+
     if l_rol is null and l_cod_comuna is null and l_id_conjunto_predios is null then
         -- caso general, operamos a nivel nacional
         call avaluo30.inicia_proceso_nacional(p_id_proceso);

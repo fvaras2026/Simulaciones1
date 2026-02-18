@@ -140,3 +140,27 @@ select p.rol_actual,
   into outfile 'E:/Reavaluo_SNE_2023/REAV_2026/varios/predios_afectados.csv' 
 fields terminated by ';' 
 lines terminated by '\n';
+
+load data infile 'E:/Reavaluo_SNE_2023/REAV_2026/varios/MULTIPROPIETARIO/MULTIPROPIETARIO.csv'
+into table s7b_catastro.multipropietario
+character set latin1
+fields terminated by ';'
+lines terminated by '\n'
+ignore 1 rows
+(
+    @comuna_a,
+    @manzana_a,
+    @predio_a,
+    @comuna,
+    @manzana,
+    @predio,
+    @rut,
+    @dv,
+    @derechos
+)
+set mprop_rut = trim(leading '0' from @rut),
+    mprop_dv = nullif(@dv, ''),
+    mprop_derechos = nullif(@derechos, '') / 100,
+    mprop_comuna_cnp = lpad(@comuna, 5, '0'),
+    mprop_manzana_cnp = lpad(@manzana, 5, '0'),
+    mprop_predio_cnp = lpad(@predio, 5, '0');

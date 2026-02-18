@@ -64,8 +64,6 @@ begin
     call avaluo30.inicia_reinicia_tarea(p_id_proceso, '0', 'reav_procesa');
     commit;
     
-    call avaluo30.insert_coeficientes_proceso(p_id_proceso);
-
     select ts.procesa_suelo,
            ts.procesa_terreno,
            s.usa_ml_construccion,
@@ -226,8 +224,6 @@ begin
       from av30_proceso.proceso s
      where s.id = p_id_proceso;
 
-    call avaluo30.insert_coeficientes_proceso(p_id_proceso);
-
     -- calcula avaluo terreno
     if p_print_log = 1 then
         call avaluo30.inicia_tarea(p_id_proceso, '-', 'calcula_factor_frente_fondo');
@@ -335,13 +331,7 @@ begin
     end if;
     commit;
 
-    if p_print_log = 1 then
-        call avaluo30.inicia_tarea(p_id_proceso, '-', 'registra_tasas_proceso');
-    end if;
     call avaluo30.registra_tasas_proceso(p_id_proceso);
-    if p_print_log = 1 then
-        call avaluo30.cierra_tarea(p_id_proceso, '-', 'registra_tasas_proceso');
-    end if;
     commit;
 
     if p_print_log = 1 then

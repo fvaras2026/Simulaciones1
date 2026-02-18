@@ -206,8 +206,8 @@ def procesa_simulacion(*,
     # se crea un proceso, eventualmente tambien un param proceso,
     # se muestran, se pide confirmacion antes de ejecutar
 
-    print('*** procesa_simulacion ***')
-    print(f'args: {args}')
+    # print('*** procesa_simulacion ***')
+    # print(f'args: {args}')
 
     # determinamos param proceso a usar como base
     if id_param_proceso:

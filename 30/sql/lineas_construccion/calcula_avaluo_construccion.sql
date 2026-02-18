@@ -363,7 +363,7 @@ begin
            and fpi.rol = lin.rol
            and fpi.tipo = lin.tipo
            and fpi.num_linea = lin.num_linea
-           and fpi.cod_factor = 'PISOS'
+           and fpi.cod_factor = 'COALT'
      where s.id = p_id_proceso;
 
     insert into av30_simulacion.linea_avaluo(
