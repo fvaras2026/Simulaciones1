@@ -88,9 +88,7 @@ begin
     declare l_cod_comuna varchar(5);
     declare l_done int default false;
     declare l_cur_comuna cursor for
-     -- select cod_comuna
      select codigo
-       -- from av30_general.comuna_proceso
        from av30_general.comuna
       order by 1;
     declare continue handler for not found set l_done = true;
