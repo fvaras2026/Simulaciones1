@@ -15,6 +15,78 @@ begin
     insert into av30_catastro_ext.piso_maximo(
            id_catastro,
            rol,
+           tipo,
+           tiene_bien_comun,
+           num_lineas_terreno,
+           piso_maximo_propio
+    )
+    select p.id_catastro,
+           p.rol,
+           p.tipo,
+           p.tiene_bien_comun,
+           coalesce(sum(case when l.tipo_terreno then 1 else 0 end), 0),
+           coalesce(max(case when l.tipo_construccion = 1 
+                              and coalesce(l.cod_condicion, '_') not in ('SB', 'PZ')
+                             then l.numero_piso 
+                             else 0 end
+                       ), 0)
+      from av30_catastro.predio p
+      left join av30_catastro.linea l
+            on l.id_catastro = p.id_catastro
+           and l.rol = p.rol
+     where p.id_catastro = p_id_catastro
+     group by 1, 2, 3, 4;
+
+    update av30_catastro_ext.piso_maximo u
+      join (select p.rol, 
+                   max(pm.piso_maximo_propio) piso_maximo
+              from av30_catastro.predio p 
+              join av30_catastro.bien_comun bc 
+                    on bc.id_catastro = p.id_catastro 
+                   and bc.rol_predio = p.rol 
+              join av30_catastro.predio b 
+                    on b.id_catastro = p.id_catastro
+                   and b.rol = bc.rol_bien_comun 
+                   and b.tipo = 'BC'
+              join av30_catastro_ext.piso_maximo pm
+                    on pm.id_catastro = p.id_catastro 
+                   and pm.rol = b.rol 
+             where p.id_catastro = p_id_catastro
+               and p.tiene_bien_comun = 1
+             group by 1
+            ) m on m.rol = u.rol
+       set u.piso_maximo_bc = m.piso_maximo
+     where u.id_catastro = p_id_catastro
+       and u.tiene_bien_comun = 1
+       and u.piso_maximo_bc is null; 
+
+    update av30_catastro_ext.piso_maximo p
+      join (select p.rol, 
+                   max(pm.piso_maximo_propio) piso_maximo
+              from av30_catastro.predio p 
+              join av30_catastro.predio h 
+                    on h.id_catastro = p.id_catastro
+                   and h.rol_padre = p.rol
+                   and h.tipo = 'PA'
+              join av30_catastro_ext.piso_maximo pm
+                    on pm.id_catastro = p.id_catastro 
+                   and pm.rol = h.rol 
+             where p.id_catastro = p_id_catastro
+               and p.tipo = 'RP'
+             group by 1
+            ) m on m.rol = p.rol
+       set p.piso_maximo_propio = m.piso_maximo
+     where p.id_catastro = p_id_catastro
+       and p.tipo = 'RP';
+
+    call avaluo30.cierra_tarea(p_id_catastro, '0', 'cat_calcula_piso_maximo, insert into piso_maximo');
+
+    /* version inicial
+    call avaluo30.inicia_tarea(p_id_catastro, '0', 'cat_calcula_piso_maximo, insert into piso_maximo');
+
+    insert into av30_catastro_ext.piso_maximo(
+           id_catastro,
+           rol,
            piso_maximo_propio
     )
     select p.id_catastro,
@@ -176,6 +248,7 @@ begin
 
     call avaluo30.cierra_tarea(p_id_catastro, '0', 'cat_calcula_piso_maximo, update av30_catastro_ext.piso_maximo para deptos');
     commit;
+    */
 end;
 //
 
