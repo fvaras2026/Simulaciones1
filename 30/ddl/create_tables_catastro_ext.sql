@@ -4,6 +4,7 @@
 
 -- create tables
 
+-- esta tabla no se ha estado usando...
 create table av30_catastro_ext.predio (
     id_catastro mediumint not null,
     rol varchar(15) not null,        -- rol cnp
@@ -37,25 +38,6 @@ create table av30_catastro_ext.predio_terreno (
     primary key (id_catastro, rol)
 );
 
-/*
-create table av30_catastro_ext.predio_terreno (
-    id_catastro mediumint not null,
-    rol varchar(15) not null,        -- rol cnp
-    -- datos para SAS
-    num_linea_min int,
-    cod_ah varchar(6), -- ah de linea de terreno, de parte, o de bien comun
-    cod_excepcion varchar(5),
-    factor_altura decimal(5,2),
-    factor_corrector_terreno decimal(5,2),
-    factor_excepcion decimal(4,2),
-    factor_frente_fondo decimal(5,2),
-    factor_guia_terreno decimal(5,2),
-    factor_rebaja_camino decimal(5,2),
-    factor_superficie decimal(5,2),
-    primary key (id_catastro, rol)
-);
-*/
-
 create table av30_catastro_ext.piso_maximo (
     id_catastro mediumint not null,
     rol varchar(15) not null,
@@ -71,12 +53,15 @@ create table av30_catastro_ext.piso_maximo (
     primary key (id_catastro, rol)
 );
 
+/* no se esta usando
 create table av30_catastro_ext.piso_maximo_omision (
     id_catastro mediumint not null,
     rol varchar(15) not null,
     primary key (id_catastro, rol)
 );
+*/
 
+/* usado en version inicial de calculo de piso maximo
 create table av30_catastro_ext.bien_comun (
     id_catastro mediumint not null,
     rol varchar(15) not null,
@@ -84,7 +69,9 @@ create table av30_catastro_ext.bien_comun (
     clase varchar(1), -- C/E: C (casa): tipo B, o tipo A sin lineas de construccion en piso 3 o superior; E (edificio): tipo A con alguna linea de construccion en piso 3+
     primary key (id_catastro, rol)
 );
+*/
 
+-- usado en avaluo construccion ml
 create table av30_catastro_ext.unidades_bc (
     id_catastro mediumint not null,
     rol varchar(15) not null,
@@ -93,6 +80,7 @@ create table av30_catastro_ext.unidades_bc (
     primary key (id_catastro, rol)
 );
 
+/*
 create table av30_catastro_ext.dif_factor_altura (
     id_catastro mediumint not null,
     rol varchar(15) not null,
@@ -114,6 +102,7 @@ create table av30_catastro_ext.filtro_predio (
     rol varchar(15) not null,
     primary key (id_catastro, rol)
 );
+*/
 
 -- -----------------------------------------------------------------------------
 -- avaluo exento recalculado
@@ -235,3 +224,66 @@ create table av30_catastro_ext.predio_avaluo_exento (
 
     primary key (id_catastro, rol)
 );
+
+-- -----------------------------------------------------------------------------
+-- foreign keys
+
+alter table av30_catastro_ext.predio
+    add foreign key fk_pred_pred (id_catastro, rol)
+        references av30_catastro.predio (id_catastro, rol)
+        on delete cascade;
+
+alter table av30_catastro_ext.predio_avaluo_exento_recalc
+    add foreign key fk_paer_pred (id_catastro, rol)
+        references av30_catastro.predio (id_catastro, rol)
+        on delete cascade;
+
+alter table av30_catastro_ext.predio_factor
+    add foreign key fk_prfa_paer (id_catastro, rol)
+        references av30_catastro_ext.predio_avaluo_exento_recalc (id_catastro, rol)
+        on delete cascade;
+
+alter table av30_catastro_ext.predio_exencion_factores
+    add foreign key fk_pefs_paer (id_catastro, rol)
+        references av30_catastro_ext.predio_avaluo_exento_recalc (id_catastro, rol)
+        on delete cascade;
+
+alter table av30_catastro_ext.predio_exencion_factor
+    add foreign key fk_pexf_paer (id_catastro, rol)
+        references av30_catastro_ext.predio_avaluo_exento_recalc (id_catastro, rol)
+        on delete cascade;
+
+alter table av30_catastro_ext.predio_exencion_factor_dfl2_500
+    add foreign key fk_pefd_paer (id_catastro, rol)
+        references av30_catastro_ext.predio_avaluo_exento_recalc (id_catastro, rol)
+        on delete cascade;
+
+alter table av30_catastro_ext.predio_exencion_lineas
+    add foreign key fk_pels_paer (id_catastro, rol)
+        references av30_catastro_ext.predio_avaluo_exento_recalc (id_catastro, rol)
+        on delete cascade;
+
+alter table av30_catastro_ext.predio_exencion_linea
+    add foreign key fk_peli_paer (id_catastro, rol)
+        references av30_catastro_ext.predio_avaluo_exento_recalc (id_catastro, rol)
+        on delete cascade;
+
+alter table av30_catastro_ext.predio_exencion_destino
+    add foreign key fk_pexd_paer (id_catastro, rol)
+        references av30_catastro_ext.predio_avaluo_exento_recalc (id_catastro, rol)
+        on delete cascade;
+
+alter table av30_catastro_ext.predio_exencion_partes
+    add foreign key fk_pexh_paer (id_catastro, rol)
+        references av30_catastro_ext.predio_avaluo_exento_recalc (id_catastro, rol)
+        on delete cascade;
+
+alter table av30_catastro_ext.predio_exencion_plena
+    add foreign key fk_pepl_paer (id_catastro, rol)
+        references av30_catastro_ext.predio_avaluo_exento_recalc (id_catastro, rol)
+        on delete cascade;
+
+alter table av30_catastro_ext.predio_avaluo_exento
+    add foreign key fk_paex_paer (id_catastro, rol)
+        references av30_catastro_ext.predio_avaluo_exento_recalc (id_catastro, rol)
+        on delete cascade;
