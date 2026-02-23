@@ -123,7 +123,7 @@ begin
 
         start transaction;
         -- insert datos desde catastro
-        call avaluo30.reav_ins_lineas(p_id_proceso, l_cod_comuna);
+        call avaluo30.reav_ins_lineas_comuna(p_id_proceso, l_cod_comuna);
         commit;
     end loop;
     close l_cur_comuna;

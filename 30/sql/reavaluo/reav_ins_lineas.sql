@@ -2,13 +2,14 @@
 
 delimiter ;
 drop procedure if exists avaluo30.reav_ins_lineas;
+drop procedure if exists avaluo30.reav_ins_lineas_comuna;
 drop procedure if exists avaluo30.reav_ins_lineas_todo;
 
 delimiter //
 
 create 
 -- definer = jnavarro 
-procedure avaluo30.reav_ins_lineas(
+procedure avaluo30.reav_ins_lineas_comuna(
     p_id_proceso int,
     p_cod_comuna varchar(5)
 )
