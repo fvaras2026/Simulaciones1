@@ -233,6 +233,21 @@ alter table av30_catastro_ext.predio
         references av30_catastro.predio (id_catastro, rol)
         on delete cascade;
 
+alter table av30_catastro_ext.predio_linea_terreno
+    add foreign key fk_prlt_pred (id_catastro, rol)
+        references av30_catastro.predio (id_catastro, rol)
+        on delete cascade;
+
+alter table av30_catastro_ext.predio_terreno
+    add foreign key fk_prte_pred (id_catastro, rol)
+        references av30_catastro.predio (id_catastro, rol)
+        on delete cascade;
+
+alter table av30_catastro_ext.piso_maximo
+    add foreign key fk_pmax_pred (id_catastro, rol)
+        references av30_catastro.predio (id_catastro, rol)
+        on delete cascade;
+
 alter table av30_catastro_ext.predio_avaluo_exento_recalc
     add foreign key fk_paer_pred (id_catastro, rol)
         references av30_catastro.predio (id_catastro, rol)

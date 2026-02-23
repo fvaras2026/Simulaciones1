@@ -301,6 +301,15 @@ drop trigger if exists av30_proceso.before_param_compuesto_update;
 update av30_proceso.param_compuesto set eac = '15.24' where eac = '17';
 update av30_proceso.param_compuesto set eac = '15.25' where eac = '18';
 update av30_proceso.param_compuesto set eac = '17' where eac = '19';
+drop trigger if exists av30_proceso.before_proceso_update;
+update av30_proceso.proceso set eac = '15.24' where eac = '17';
+update av30_proceso.proceso set eac = '15.25' where eac = '18';
+update av30_proceso.proceso set eac = '17' where eac = '19';
+drop trigger if exists av30_proceso.before_factor_avaluo_global_update;
+update av30_proceso.factor_avaluo_global set eac_base = '15.24' where eac_base = '17';
+update av30_proceso.factor_avaluo_global set eac_base = '15.25' where eac_base = '18';
+update av30_proceso.factor_avaluo_global set eac_base = '17' where eac_base = '19';
+update av30_simulacion.tasas set eac = '17' where eac = '19';
 
 alter table av30_catastro.catastro
     add foreign key fk_cata_eac (eac)
