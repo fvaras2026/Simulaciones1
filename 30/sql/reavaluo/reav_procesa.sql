@@ -193,7 +193,7 @@ begin
         -- por ahora insert, TODO: cambiar para que al comienzo haya un insert general
         -- en av30_simulacion_ext.predio, y luego haya update con las diferentes caracteristicas
         -- (se aparta de modelo funcional - solo inserts -, pero solo para generar datos para SAS)
-        -- call registra_sim_predios_ext(   p_id_proceso, l_cod_comuna);
+        -- call registra_sim_predios_ext_comuna(    p_id_proceso, l_cod_comuna);
         -- call registra_ah_predios_comuna(         p_id_proceso, l_cod_comuna);
         -- call registra_factores_predios_comuna(   p_id_proceso, l_cod_comuna);
         -- call registra_bien_comun_predios_comuna( p_id_proceso, l_cod_comuna);

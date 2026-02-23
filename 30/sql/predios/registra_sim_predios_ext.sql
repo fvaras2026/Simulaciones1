@@ -2,6 +2,7 @@
 
 delimiter ;
 drop procedure if exists avaluo30.registra_sim_predios_ext;
+drop procedure if exists avaluo30.registra_sim_predios_ext_comuna;
 drop procedure if exists avaluo30.registra_sim_predios_ext_pais;
 drop procedure if exists avaluo30.registra_sim_predios_ext_todo;
 
@@ -35,7 +36,7 @@ begin
             leave read_loop;
         end if;
 
-        call avaluo30.registra_sim_predios_ext(p_id_proceso, l_cod_comuna);
+        call avaluo30.registra_sim_predios_ext_comuna(p_id_proceso, l_cod_comuna);
         commit;
     end loop;
     
@@ -47,7 +48,7 @@ end;
 
 create 
 -- definer = jnavarro 
-procedure avaluo30.registra_sim_predios_ext(
+procedure avaluo30.registra_sim_predios_ext_comuna(
     p_id_proceso int,
     p_cod_comuna varchar(5)
 ) modifies sql data
