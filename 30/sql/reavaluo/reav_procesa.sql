@@ -172,7 +172,7 @@ begin
         call avaluo30.calcula_exencion_linea(          p_id_proceso, l_cod_comuna);
         call avaluo30.calcula_exencion_destino_comuna(        p_id_proceso, l_cod_comuna);
         call avaluo30.calcula_exencion_factor_dfl2_500_comuna(p_id_proceso, l_cod_comuna);
-        call avaluo30.calcula_exencion_factor(         p_id_proceso, l_cod_comuna);
+        call avaluo30.calcula_exencion_factor_comuna(         p_id_proceso, l_cod_comuna);
         call avaluo30.calcula_exencion_partes(         p_id_proceso, l_cod_comuna);
         -- TODO: calculo de exencion plena puede pasar a ser un join en calculo avaluo exento,
         --       como en version Oracle
