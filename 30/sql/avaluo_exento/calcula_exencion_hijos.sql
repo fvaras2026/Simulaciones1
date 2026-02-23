@@ -1,6 +1,12 @@
 use avaluo30;
 
 delimiter ;
+drop procedure if exists avaluo30.calcula_exencion_hijos;
+drop procedure if exists avaluo30.calcula_exencion_hijos_comuna;
+drop procedure if exists avaluo30.calcula_exencion_hijos_pais;
+drop procedure if exists avaluo30.calcula_exencion_hijos_todo;
+
+-- antiguos
 drop procedure if exists avaluo30.calcula_exencion_partes;
 drop procedure if exists avaluo30.calcula_exencion_partes_pais;
 drop procedure if exists avaluo30.calcula_exencion_partes_todo;
@@ -8,7 +14,7 @@ drop procedure if exists avaluo30.calcula_exencion_partes_todo;
 delimiter //
 create 
 -- definer = jnavarro 
-procedure calcula_exencion_partes_pais(
+procedure calcula_exencion_hijos_pais(
     p_id_proceso int
 )
 modifies sql data
@@ -29,7 +35,7 @@ begin
             leave read_loop;
         end if;
 
-        call calcula_exencion_partes(p_id_proceso, l_cod_comuna);
+        call calcula_exencion_hijos_comuna(p_id_proceso, l_cod_comuna);
         commit;
     end loop;
     
@@ -39,17 +45,17 @@ end;
 
 create 
 -- definer = jnavarro 
-procedure calcula_exencion_partes(
+procedure calcula_exencion_hijos_comuna(
     p_id_proceso int,
     p_cod_comuna varchar(5)
 ) modifies sql data
 proc_label:
 begin
-    if tarea_cerrada(p_id_proceso, p_cod_comuna, 'calcula_exencion_partes') then
+    if tarea_cerrada(p_id_proceso, p_cod_comuna, 'calcula_exencion_hijos') then
         leave proc_label;
     end if;
 
-    call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_exencion_partes');
+    call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_exencion_hijos');
 
     insert into av30_simulacion.predio_exencion_partes(
            id_proceso,
@@ -79,13 +85,13 @@ begin
      where s.id = p_id_proceso
      group by s.id, p.rol;
 
-    call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_exencion_partes');   
+    call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_exencion_hijos');   
 end;
 //
 
 create 
 -- definer = jnavarro 
-procedure calcula_exencion_partes_todo(
+procedure calcula_exencion_hijos_todo(
     p_id_proceso int
 ) modifies sql data
 proc_label:
