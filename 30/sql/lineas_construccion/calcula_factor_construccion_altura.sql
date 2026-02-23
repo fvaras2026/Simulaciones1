@@ -7,6 +7,7 @@ drop procedure if exists avaluo30.calcula_factor_pisos_todo;
 drop function if exists avaluo30.factor_pisos;
 
 drop procedure if exists avaluo30.calcula_factor_construccion_altura;
+drop procedure if exists avaluo30.calcula_factor_construccion_altura_comuna;
 drop procedure if exists avaluo30.calcula_factor_construccion_altura_pais;
 drop procedure if exists avaluo30.calcula_factor_construccion_altura_todo;
 drop function if exists avaluo30.factor_construccion_altura;
@@ -35,7 +36,7 @@ begin
             leave read_loop;
         end if;
 
-        call calcula_factor_construccion_altura(p_id_proceso, l_cod_comuna);
+        call calcula_factor_construccion_altura_comuna(p_id_proceso, l_cod_comuna);
         commit;
     end loop;
     
@@ -45,7 +46,7 @@ end;
 
 create 
 -- definer = jnavarro 
-procedure calcula_factor_construccion_altura(
+procedure calcula_factor_construccion_altura_comuna(
     p_id_proceso int,
     p_cod_comuna varchar(5)
 ) modifies sql data
