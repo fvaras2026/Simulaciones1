@@ -9,6 +9,7 @@ drop function if exists avaluo30.factor_superficie;
 
 drop procedure if exists avaluo30.calcula_factor_superficie_pais;
 drop procedure if exists avaluo30.calcula_factor_superficie_tramos;
+drop procedure if exists avaluo30.calcula_factor_superficie_tramos_comuna;
 drop procedure if exists avaluo30.calcula_factor_superficie_tramos_todo;
 drop function if exists avaluo30.factor_superficie_tramos;
 
@@ -36,9 +37,8 @@ begin
             leave read_loop;
         end if;
 
-        call calcula_factor_superficie(p_id_proceso, l_cod_comuna);
-        call calcula_factor_superficie_tramos(p_id_proceso, l_cod_comuna);
-        call calcula_factor_superficie_funcion(p_id_proceso, l_cod_comuna);
+        call calcula_factor_superficie_tramos_comuna(p_id_proceso, l_cod_comuna);
+        call calcula_factor_superficie_funcion_comuna(p_id_proceso, l_cod_comuna);
         commit;
     end loop;
     
@@ -48,7 +48,7 @@ end;
 
 create 
 -- definer = jnavarro 
-procedure calcula_factor_superficie_tramos(
+procedure calcula_factor_superficie_tramos_comuna(
     p_id_proceso int,
     p_cod_comuna varchar(5)
 ) modifies sql data

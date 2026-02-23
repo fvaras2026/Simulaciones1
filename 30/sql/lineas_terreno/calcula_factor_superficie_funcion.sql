@@ -7,13 +7,14 @@ drop procedure if exists avaluo30.calcula_factor_superficie;
 drop procedure if exists avaluo30.calcula_factor_superficie_todo;
 
 drop procedure if exists avaluo30.calcula_factor_superficie_funcion;
+drop procedure if exists avaluo30.calcula_factor_superficie_funcion_comuna;
 drop procedure if exists avaluo30.calcula_factor_superficie_funcion_todo;
 
 delimiter //
 
 create 
 -- definer = jnavarro 
-procedure calcula_factor_superficie_funcion(
+procedure calcula_factor_superficie_funcion_comuna(
     p_id_proceso int,
     p_cod_comuna varchar(5)
 ) modifies sql data

@@ -25,7 +25,8 @@ begin
     call avaluo30.reav_ins_lineas_todo(p_id_proceso);
 
     -- terreno
-    call avaluo30.calcula_factor_superficie_todo(p_id_proceso);
+    call avaluo30.calcula_factor_superficie_funcion_todo(p_id_proceso);
+    call avaluo30.calcula_factor_superficie_tramos_todo(p_id_proceso);
     call avaluo30.calcula_avaluo_terreno_todo(p_id_proceso);
 
     -- calcula factores de construccion
