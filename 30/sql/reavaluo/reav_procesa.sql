@@ -181,7 +181,7 @@ begin
 
         -- calcula contribuciones
         -- if l_calcula_contribuciones = 1 then
-            call avaluo30.calcula_cuota_base(          p_id_proceso, l_cod_comuna);
+            call avaluo30.calcula_cuota_base_comuna(          p_id_proceso, l_cod_comuna);
             call avaluo30.calcula_cuota_sag(           p_id_proceso, l_cod_comuna);
             call avaluo30.calcula_cuota_semestral(     p_id_proceso, l_cod_comuna);
             call avaluo30.registra_tipo_carta(         p_id_proceso, l_cod_comuna);
