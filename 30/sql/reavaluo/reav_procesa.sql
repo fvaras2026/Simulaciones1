@@ -177,7 +177,7 @@ begin
         -- TODO: calculo de exencion plena puede pasar a ser un join en calculo avaluo exento,
         --       como en version Oracle
         call avaluo30.calcula_exencion_plena(          p_id_proceso, l_cod_comuna);
-        call avaluo30.calcula_avaluo_exento(           p_id_proceso, l_cod_comuna);
+        call avaluo30.calcula_avaluo_exento_comuna(           p_id_proceso, l_cod_comuna);
 
         -- calcula contribuciones
         -- if l_calcula_contribuciones = 1 then
