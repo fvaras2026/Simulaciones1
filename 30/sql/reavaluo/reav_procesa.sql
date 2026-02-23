@@ -119,7 +119,7 @@ begin
         end if;
 
         -- calcula avaluo de construccion
-        call avaluo30.calcula_factor_depreciacion(          p_id_proceso, l_ano_depreciacion, l_cod_comuna);
+        call avaluo30.calcula_factor_depreciacion_comuna(          p_id_proceso, l_ano_depreciacion, l_cod_comuna);
         call avaluo30.calcula_factor_construccion_altura_comuna(   p_id_proceso, l_cod_comuna);
         call avaluo30.calcula_avaluo_construccion_comuna(          p_id_proceso, l_cod_comuna);
         if coalesce(l_usa_ml_construccion, 0) = 1 then

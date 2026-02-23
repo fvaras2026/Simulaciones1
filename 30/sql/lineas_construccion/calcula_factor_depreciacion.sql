@@ -2,6 +2,7 @@ use avaluo30;
 
 delimiter ;
 drop procedure if exists avaluo30.calcula_factor_depreciacion;
+drop procedure if exists avaluo30.calcula_factor_depreciacion_comuna;
 drop procedure if exists avaluo30.calcula_factor_depreciacion_pais;
 drop procedure if exists avaluo30.calcula_factor_depreciacion_todo;
 drop function if exists avaluo30.factor_depreciacion;
@@ -39,7 +40,7 @@ begin
             leave read_loop;
         end if;
 
-        call calcula_factor_depreciacion(p_id_proceso, l_ano_depreciacion, l_cod_comuna);
+        call calcula_factor_depreciacion_comuna(p_id_proceso, l_ano_depreciacion, l_cod_comuna);
         commit;
     end loop;
     
@@ -47,7 +48,7 @@ begin
 end;
 //
 
-create procedure calcula_factor_depreciacion(
+create procedure calcula_factor_depreciacion_comuna(
     p_id_proceso int,
     p_ano_depreciacion int,
     p_cod_comuna varchar(5)
