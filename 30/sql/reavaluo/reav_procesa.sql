@@ -145,9 +145,9 @@ begin
         end if;
 
         start transaction;
-        call avaluo30.calcula_avaluo_lineas(p_id_proceso, l_procesa_suelo, l_procesa_terreno, l_cod_comuna);
+        call avaluo30.calcula_avaluo_lineas_comuna(p_id_proceso, l_procesa_suelo, l_procesa_terreno, l_cod_comuna);
         call avaluo30.calcula_avaluo_bc_comuna(    p_id_proceso, l_cod_comuna);
-        call avaluo30.calcula_avaluo_partes(p_id_proceso, l_cod_comuna);
+        call avaluo30.calcula_avaluo_hijos_comuna( p_id_proceso, l_cod_comuna);
         call avaluo30.calcula_avaluo_total( p_id_proceso, l_cod_comuna);
         commit;
     end loop;
@@ -314,7 +314,7 @@ begin
     if p_print_log = 1 then
         call avaluo30.inicia_tarea(p_id_proceso, '-', 'calcula_avaluo_hijos');
     end if;
-    call avaluo30.calcula_avaluo_partes_todo(p_id_proceso);
+    call avaluo30.calcula_avaluo_hijos_todo(p_id_proceso);
     if p_print_log = 1 then
         call avaluo30.cierra_tarea(p_id_proceso, '-', 'calcula_avaluo_hijos');
     end if;

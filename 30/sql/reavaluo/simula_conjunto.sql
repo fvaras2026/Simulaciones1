@@ -36,7 +36,7 @@ begin
     -- consolida avaluo
     call avaluo30.calcula_avaluo_lineas_todo(p_id_proceso);
     call avaluo30.calcula_avaluo_bc_todo(p_id_proceso);
-    call avaluo30.calcula_avaluo_partes_todo(p_id_proceso);
+    call avaluo30.calcula_avaluo_hijos_todo(p_id_proceso);
     call avaluo30.calcula_avaluo_total_todo(p_id_proceso);
 end;
 //

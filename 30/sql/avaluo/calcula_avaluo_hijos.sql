@@ -1,4 +1,10 @@
 delimiter ;
+drop procedure if exists avaluo30.calcula_avaluo_hijos;
+drop procedure if exists avaluo30.calcula_avaluo_hijos_comuna;
+drop procedure if exists avaluo30.calcula_avaluo_hijos_pais;
+drop procedure if exists avaluo30.calcula_avaluo_hijos_todo;
+
+-- antiguo
 drop procedure if exists avaluo30.calcula_avaluo_partes;
 drop procedure if exists avaluo30.calcula_avaluo_partes_pais;
 drop procedure if exists avaluo30.calcula_avaluo_partes_todo;
@@ -6,7 +12,7 @@ drop procedure if exists avaluo30.calcula_avaluo_partes_todo;
 delimiter //
 create 
 -- definer = jnavarro 
-procedure avaluo30.calcula_avaluo_partes_pais(
+procedure avaluo30.calcula_avaluo_hijos_pais(
     p_id_proceso int
 )
 modifies sql data
@@ -27,7 +33,7 @@ begin
             leave read_loop;
         end if;
 
-        call avaluo30.calcula_avaluo_partes(p_id_proceso, l_cod_comuna);
+        call avaluo30.calcula_avaluo_hijos_comuna(p_id_proceso, l_cod_comuna);
         commit;
     end loop;
     
@@ -37,17 +43,17 @@ end;
 
 create 
 -- definer = jnavarro 
-procedure avaluo30.calcula_avaluo_partes(
+procedure avaluo30.calcula_avaluo_hijos_comuna(
     p_id_proceso int,
     p_cod_comuna varchar(5)
 ) modifies sql data
 proc_label:
 begin
-    if avaluo30.tarea_cerrada(p_id_proceso, p_cod_comuna, 'calcula_avaluo_partes') then
+    if avaluo30.tarea_cerrada(p_id_proceso, p_cod_comuna, 'calcula_avaluo_hijos') then
         leave proc_label;
     end if;
 
-    call avaluo30.inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_avaluo_partes');
+    call avaluo30.inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_avaluo_hijos');
 
     -- se calcula avaluo de predios compuestos 
     -- TODO: revisar manejo de beneficio casa patronal en predios compuestos, 
@@ -99,13 +105,13 @@ begin
      group by s.id,
            pp.rol;
 
-    call avaluo30.cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_avaluo_partes');
+    call avaluo30.cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_avaluo_hijos');
 end;
 //
 
 create 
 -- definer = jnavarro 
-procedure avaluo30.calcula_avaluo_partes_todo(
+procedure avaluo30.calcula_avaluo_hijos_todo(
     p_id_proceso int
 ) modifies sql data
 proc_label:
