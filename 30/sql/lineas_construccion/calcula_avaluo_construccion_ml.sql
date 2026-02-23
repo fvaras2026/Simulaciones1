@@ -2,6 +2,7 @@ use avaluo30;
 
 delimiter ;
 drop procedure if exists avaluo30.calcula_avaluo_construccion_ml;
+drop procedure if exists avaluo30.calcula_avaluo_construccion_ml_comuna;
 drop procedure if exists avaluo30.calcula_avaluo_construccion_ml_pais;
 drop procedure if exists avaluo30.calcula_avaluo_construccion_ml_todo;
 
@@ -29,7 +30,7 @@ begin
             leave read_loop;
         end if;
 
-        call calcula_avaluo_construccion_ml(p_id_proceso, l_cod_comuna);
+        call calcula_avaluo_construccion_ml_comuna(p_id_proceso, l_cod_comuna);
         commit;
     end loop;
     
@@ -37,7 +38,7 @@ begin
 end;
 //
 
-create procedure calcula_avaluo_construccion_ml(
+create procedure calcula_avaluo_construccion_ml_comuna(
     p_id_proceso int,
     p_cod_comuna varchar(5)
 ) modifies sql data

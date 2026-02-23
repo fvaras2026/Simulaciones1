@@ -124,7 +124,7 @@ begin
         call avaluo30.calcula_avaluo_construccion(          p_id_proceso, l_cod_comuna);
         if coalesce(l_usa_ml_construccion, 0) = 1 then
             -- version machine learning
-            call avaluo30.calcula_avaluo_construccion_ml(   p_id_proceso, l_cod_comuna);
+            call avaluo30.calcula_avaluo_construccion_ml_comuna(   p_id_proceso, l_cod_comuna);
         end if;
         commit;
     end loop;
