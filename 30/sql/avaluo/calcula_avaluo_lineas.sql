@@ -2,6 +2,7 @@ use avaluo30;
 
 delimiter ;
 drop procedure if exists avaluo30.calcula_avaluo_lineas;
+drop procedure if exists avaluo30.calcula_avaluo_lineas_comuna;
 drop procedure if exists avaluo30.calcula_avaluo_lineas_pais;
 drop procedure if exists avaluo30.calcula_avaluo_lineas_todo;
 
@@ -43,7 +44,7 @@ begin
             leave read_loop;
         end if;
 
-        call calcula_avaluo_lineas(p_id_proceso, l_procesa_suelo, l_procesa_terreno, l_cod_comuna);
+        call calcula_avaluo_lineas_comuna(p_id_proceso, l_procesa_suelo, l_procesa_terreno, l_cod_comuna);
         commit;
     end loop;
     
@@ -53,7 +54,7 @@ end;
 
 create 
 -- definer = jnavarro 
-procedure calcula_avaluo_lineas(
+procedure calcula_avaluo_lineas_comuna(
     p_id_proceso int,
     p_procesa_suelo int,
     p_procesa_terreno int,
