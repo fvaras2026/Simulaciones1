@@ -296,8 +296,8 @@ begin
            l.tipo,
            l.num_linea,
            l.superficie,
-           round(v.valor_unitario * uf.valor),
-           round(round(v.valor_unitario * uf.valor)
+           round(v.valor_unitario * uf.valor * coalesce(pp.factor_construccion, 1)),
+           round(round(v.valor_unitario * uf.valor * coalesce(pp.factor_construccion, 1))
                * l.superficie 
                -- * coalesce(c.factor_comuna, 1) -- TODO: reponer, se elimina por config!
                * coalesce(c.factor_condicion, 1)
@@ -566,8 +566,8 @@ begin
            l.tipo,
            l.num_linea,
            l.superficie,
-           round(v.valor_unitario * uf.valor),
-           round(round(v.valor_unitario * uf.valor)
+           round(v.valor_unitario * uf.valor * coalesce(pp.factor_construccion, 1)),
+           round(round(v.valor_unitario * uf.valor * coalesce(pp.factor_construccion, 1))
                * l.superficie 
                -- * coalesce(c.factor_comuna, 1) -- TODO: reponer, se elimina por config!
                * coalesce(c.factor_condicion, 1)
