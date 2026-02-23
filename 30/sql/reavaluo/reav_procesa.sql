@@ -113,7 +113,7 @@ begin
 
         -- calcula avaluo de terreno
         if l_procesa_terreno = 1 then
-            call avaluo30.calcula_factor_frente_fondo(      p_id_proceso, l_cod_comuna);
+            call avaluo30.calcula_factor_frente_fondo_comuna(      p_id_proceso, l_cod_comuna);
             call avaluo30.calcula_factor_superficie_funcion(p_id_proceso, l_cod_comuna);
             call avaluo30.calcula_avaluo_terreno_comuna(           p_id_proceso, l_cod_comuna);
         end if;
