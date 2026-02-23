@@ -146,7 +146,7 @@ begin
 
         start transaction;
         call avaluo30.calcula_avaluo_lineas(p_id_proceso, l_procesa_suelo, l_procesa_terreno, l_cod_comuna);
-        call avaluo30.calcula_avaluo_bc(    p_id_proceso, l_cod_comuna);
+        call avaluo30.calcula_avaluo_bc_comuna(    p_id_proceso, l_cod_comuna);
         call avaluo30.calcula_avaluo_partes(p_id_proceso, l_cod_comuna);
         call avaluo30.calcula_avaluo_total( p_id_proceso, l_cod_comuna);
         commit;
