@@ -343,9 +343,19 @@ create table av30_catastro.muestra (
 -- -----------------------------------------------------------------------------
 -- 5. foreign keys
 
+alter table av30_catastro.catastro
+    add foreign key fk_cata_eac (eac)
+        references av30_proceso.eac (eac)
+        on delete cascade;
+
 alter table av30_catastro.predio
     add foreign key fk_pred_cata (id_catastro)
         references av30_catastro.catastro (id)
+        on delete cascade;
+
+alter table av30_catastro.predio
+    add foreign key fk_pred_eac (eac_base)
+        references av30_proceso.eac (eac)
         on delete cascade;
 
 alter table av30_catastro.bien_comun

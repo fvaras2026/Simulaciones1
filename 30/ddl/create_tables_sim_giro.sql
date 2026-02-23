@@ -120,3 +120,11 @@ create table av30_simulacion.carta(
     tipo_carta varchar(2) not null,
     primary key (id_proceso, rol)
 );
+
+-- -----------------------------------------------------------------------------
+-- foreign keys
+
+alter table av30_simulacion.tasas
+    add foreign key fk_tasa_eac (eac)
+        references av30_proceso.eac (eac)
+        on delete cascade;

@@ -290,6 +290,54 @@ create table avaluo30.historia (
     primary key (id)
 );
 
+-- -----------------------------------------------------------------------------
+-- foreign keys
+
+alter table av30_proceso.eac
+    add foreign key fk_eacb_eac (eac_base)
+        references av30_proceso.eac (eac)
+        on delete cascade;
+
+alter table av30_proceso.eac
+    add foreign key fk_eacn_eac (eac_negocio)
+        references av30_proceso.eac (eac)
+        on delete cascade;
+
+alter table av30_proceso.tasas_eac
+    add foreign key fk_teac_eac (eac)
+        references av30_proceso.eac (eac)
+        on delete cascade;
+
+alter table av30_proceso.valor_construccion_eac
+    add foreign key fk_vcea_eac (eac)
+        references av30_proceso.eac (eac)
+        on delete cascade;
+
+alter table av30_proceso.valor_terreno_eac
+    add foreign key fk_vtea_eac (eac)
+        references av30_proceso.eac (eac)
+        on delete cascade;
+
+alter table av30_proceso.param_proceso
+    add foreign key fk_ppea_eac (eac)
+        references av30_proceso.eac (eac)
+        on delete cascade;
+
+alter table av30_proceso.param_compuesto
+    add foreign key fk_pcmp_eac (eac)
+        references av30_proceso.eac (eac)
+        on delete cascade;
+
+alter table av30_proceso.proceso
+    add foreign key fk_proc_eac (eac)
+        references av30_proceso.eac (eac)
+        on delete cascade;
+
+alter table av30_proceso.factor_avaluo_global
+    add foreign key fk_favg_eac (eac_base)
+        references av30_proceso.eac (eac)
+        on delete cascade;
+
 /*
 create table proceso_export (
     id_proceso mediumint

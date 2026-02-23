@@ -271,3 +271,93 @@ select p.id_catastro,
  where p.id_catastro = 26
    and p.tiene_bien_comun = 1
  group by 1, 2, 3;
+
+-- 22/02/2026
+
+update av30_proceso.eac
+   set eac = '15.24'
+ where eac_negocio = '15'
+   and ano = 2024
+   and eac <> eac_negocio;
+
+update av30_proceso.eac
+   set eac = '15.25'
+ where eac_negocio = '15'
+   and ano = 2025
+   and eac <> eac_negocio;
+
+update av30_proceso.eac
+   set eac = '17'
+ where eac_negocio = '17'
+   and eac <> eac_negocio;
+
+update av30_catastro.catastro set eac = '17' where eac = '19';
+update av30_proceso.tasas_eac set eac = '15.24' where eac = '17';
+update av30_proceso.tasas_eac set eac = '15.25' where eac = '18';
+update av30_proceso.param_proceso set eac = '15.24' where eac = '17';
+update av30_proceso.param_proceso set eac = '15.25' where eac = '18';
+update av30_proceso.param_proceso set eac = '17' where eac = '19';
+drop trigger if exists av30_proceso.before_param_compuesto_update;
+update av30_proceso.param_compuesto set eac = '15.24' where eac = '17';
+update av30_proceso.param_compuesto set eac = '15.25' where eac = '18';
+update av30_proceso.param_compuesto set eac = '17' where eac = '19';
+
+alter table av30_catastro.catastro
+    add foreign key fk_cata_eac (eac)
+        references av30_proceso.eac (eac)
+        on delete cascade;
+
+alter table av30_catastro.predio
+    add foreign key fk_pred_eac (eac_base)
+        references av30_proceso.eac (eac)
+        on delete cascade;
+
+alter table av30_proceso.eac
+    add foreign key fk_eacb_eac (eac_base)
+        references av30_proceso.eac (eac)
+        on delete cascade;
+
+alter table av30_proceso.eac
+    add foreign key fk_eacn_eac (eac_negocio)
+        references av30_proceso.eac (eac)
+        on delete cascade;
+
+alter table av30_proceso.tasas_eac
+    add foreign key fk_teac_eac (eac)
+        references av30_proceso.eac (eac)
+        on delete cascade;
+
+alter table av30_proceso.valor_construccion_eac
+    add foreign key fk_vcea_eac (eac)
+        references av30_proceso.eac (eac)
+        on delete cascade;
+
+alter table av30_proceso.valor_terreno_eac
+    add foreign key fk_vtea_eac (eac)
+        references av30_proceso.eac (eac)
+        on delete cascade;
+
+alter table av30_proceso.param_proceso
+    add foreign key fk_ppea_eac (eac)
+        references av30_proceso.eac (eac)
+        on delete cascade;
+
+alter table av30_proceso.param_compuesto
+    add foreign key fk_pcmp_eac (eac)
+        references av30_proceso.eac (eac)
+        on delete cascade;
+
+alter table av30_proceso.proceso
+    add foreign key fk_proc_eac (eac)
+        references av30_proceso.eac (eac)
+        on delete cascade;
+
+alter table av30_proceso.factor_avaluo_global
+    add foreign key fk_favg_eac (eac_base)
+        references av30_proceso.eac (eac)
+        on delete cascade;
+
+alter table av30_simulacion.tasas
+    add foreign key fk_tasa_eac (eac)
+        references av30_proceso.eac (eac)
+        on delete cascade;
