@@ -2,6 +2,7 @@ use avaluo30;
 
 delimiter ;
 drop procedure if exists avaluo30.calcula_exencion_destino;
+drop procedure if exists avaluo30.calcula_exencion_destino_comuna;
 drop procedure if exists avaluo30.calcula_exencion_destino_pais;
 drop procedure if exists avaluo30.calcula_exencion_destino_todo;
 
@@ -29,7 +30,7 @@ begin
             leave read_loop;
         end if;
 
-        call calcula_exencion_destino(p_id_proceso, l_cod_comuna);
+        call calcula_exencion_destino_comuna(p_id_proceso, l_cod_comuna);
         commit;
     end loop;
     
@@ -39,7 +40,7 @@ end;
 
 create 
 -- definer = jnavarro 
-procedure calcula_exencion_destino(
+procedure calcula_exencion_destino_comuna(
     p_id_proceso int,
     p_cod_comuna varchar(5)
 ) modifies sql data
