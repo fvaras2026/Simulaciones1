@@ -1,6 +1,12 @@
 use avaluo30;
 
 delimiter ;
+drop procedure if exists avaluo30.calcula_exencion_plenos_derechos;
+drop procedure if exists avaluo30.calcula_exencion_plenos_derechos_comuna;
+drop procedure if exists avaluo30.calcula_exencion_plenos_derechos_pais;
+drop procedure if exists avaluo30.calcula_exencion_plenos_derechos_todo;
+
+-- antiguo...
 drop procedure if exists avaluo30.calcula_exencion_plena;
 drop procedure if exists avaluo30.calcula_exencion_plena_pais;
 drop procedure if exists avaluo30.calcula_exencion_plena_todo;
@@ -8,7 +14,7 @@ drop procedure if exists avaluo30.calcula_exencion_plena_todo;
 delimiter //
 create 
 -- definer = jnavarro 
-procedure calcula_exencion_plena_pais(
+procedure calcula_exencion_plenos_derechos_pais(
     p_id_proceso int
 )
 modifies sql data
@@ -29,7 +35,7 @@ begin
             leave read_loop;
         end if;
 
-        call calcula_exencion_plena(p_id_proceso, l_cod_comuna);
+        call calcula_exencion_plenos_derechos_comuna(p_id_proceso, l_cod_comuna);
         commit;
     end loop;
     
@@ -41,17 +47,17 @@ end;
 --       como en version Oracle
 create 
 -- definer = jnavarro 
-procedure calcula_exencion_plena(
+procedure calcula_exencion_plenos_derechos_comuna(
     p_id_proceso int,
     p_cod_comuna varchar(5)
 ) modifies sql data
 proc_label:
 begin
-    if tarea_cerrada(p_id_proceso, p_cod_comuna, 'calcula_exencion_plena') then
+    if tarea_cerrada(p_id_proceso, p_cod_comuna, 'calcula_exencion_plenos_derechos') then
         leave proc_label;
     end if;
 
-    call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_exencion_plena');
+    call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_exencion_plenos_derechos');
 
     insert into av30_simulacion.predio_exencion_plena(
            id_proceso,
@@ -84,13 +90,13 @@ begin
        and a.avaluo <= pp.exencion_plenos_derechos * coalesce(inf.factor_actualizacion, 1) 
                      / coalesce(def.factor_actualizacion, 1);
 
-    call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_exencion_plena');   
+    call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_exencion_plenos_derechos');   
 end;
 //
 
 create 
 -- definer = jnavarro 
-procedure calcula_exencion_plena_todo(
+procedure calcula_exencion_plenos_derechos_todo(
     p_id_proceso int
 ) modifies sql data
 proc_label:

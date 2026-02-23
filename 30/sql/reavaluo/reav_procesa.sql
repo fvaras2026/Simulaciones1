@@ -176,7 +176,7 @@ begin
         call avaluo30.calcula_exencion_hijos_comuna(          p_id_proceso, l_cod_comuna);
         -- TODO: calculo de exencion plena puede pasar a ser un join en calculo avaluo exento,
         --       como en version Oracle
-        call avaluo30.calcula_exencion_plena(          p_id_proceso, l_cod_comuna);
+        call avaluo30.calcula_exencion_plenos_derechos_comuna(p_id_proceso, l_cod_comuna);
         call avaluo30.calcula_avaluo_exento_comuna(           p_id_proceso, l_cod_comuna);
 
         -- calcula contribuciones
@@ -378,11 +378,11 @@ begin
     commit;
 
     if p_print_log = 1 then
-        call avaluo30.inicia_tarea(p_id_proceso, '-', 'calcula_exencion_plena');
+        call avaluo30.inicia_tarea(p_id_proceso, '-', 'calcula_exencion_plenos_derechos');
     end if;
-    call avaluo30.calcula_exencion_plena_todo(p_id_proceso);
+    call avaluo30.calcula_exencion_plenos_derechos_todo(p_id_proceso);
     if p_print_log = 1 then
-        call avaluo30.cierra_tarea(p_id_proceso, '-', 'calcula_exencion_plena');
+        call avaluo30.inicia_tarea(p_id_proceso, '-', 'calcula_exencion_plenos_derechos');
     end if;
     commit;
 

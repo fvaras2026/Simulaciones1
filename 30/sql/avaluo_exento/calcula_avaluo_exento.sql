@@ -35,7 +35,7 @@ begin
         call avaluo30.calcula_exencion_factor_dfl2_500_comuna(p_id_proceso, l_cod_comuna);
         call avaluo30.calcula_exencion_factor_comuna(         p_id_proceso, l_cod_comuna);
         call avaluo30.calcula_exencion_hijos_comuna(          p_id_proceso, l_cod_comuna);
-        call avaluo30.calcula_exencion_plena(          p_id_proceso, l_cod_comuna);
+        call avaluo30.calcula_exencion_plenos_derechos_comuna(p_id_proceso, l_cod_comuna);
         call avaluo30.calcula_avaluo_exento_comuna(           p_id_proceso, l_cod_comuna);
         commit;
     end loop;
