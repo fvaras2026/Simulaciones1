@@ -14,7 +14,7 @@ select t.id,
        t.tarea,
        t.inicio,
        t.fin,
-       t.duracion
+       round(t.duracion / 1000) duracion
   from avaluo30.tarea t
   left join av30_general.comuna c
         on c.codigo = t.cod_comuna
@@ -26,14 +26,14 @@ select t.id,
 
 _HEADERS_TAREAS = [
     'id',
-    'id_proceso',
-    'direccion_regional',
-    'cod_comuna',
+    'id proceso',
+    'direccion regional',
+    'cod comuna',
     'comuna',
     'tarea',
     'inicio',
     'fin',
-    'duracion'
+    'duracion (s)'
 ]
 
 if __name__ == '__main__':

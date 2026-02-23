@@ -226,3 +226,48 @@ select p.rol,
   into outfile 'E:/Reavaluo_SNE_2023/REAV_2026/varios/propietarios_predios_afectados_2.csv' 
 fields terminated by ';' 
 lines terminated by '\n';
+
+-- 20/02/2026
+
+insert into av30_catastro_ext.unidades_bc (
+       id_catastro,
+       rol,
+       tipo,
+       num_unidades
+)
+select p.id_catastro,
+       p.rol,
+       p.tipo,
+       count(*)
+  from av30_catastro.predio p
+  join av30_catastro.bien_comun bc
+        on bc.id_catastro = p.id_catastro
+       and bc.rol_bien_comun = p.rol
+  join av30_catastro.predio u 
+        on u.id_catastro = p.id_catastro
+       and u.rol = bc.rol_predio
+       and u.tiene_bien_comun = 1
+ where p.id_catastro = 26
+   and p.tipo = 'BC'
+ group by 1, 2, 3;
+
+insert into av30_catastro_ext.unidades_bc (
+       id_catastro,
+       rol,
+       tipo,
+       num_unidades
+)
+select p.id_catastro,
+       p.rol,
+       p.tipo,
+       sum(ubc.num_unidades)
+  from av30_catastro.predio p
+  join av30_catastro.bien_comun bc
+        on bc.id_catastro = p.id_catastro
+       and bc.rol_predio = p.rol
+  join av30_catastro_ext.unidades_bc ubc 
+        on ubc.id_catastro = p.id_catastro
+       and ubc.rol = bc.rol_bien_comun 
+ where p.id_catastro = 26
+   and p.tiene_bien_comun = 1
+ group by 1, 2, 3;

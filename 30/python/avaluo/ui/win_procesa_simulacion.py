@@ -33,8 +33,8 @@ class Simulacion(tk.Frame):
         # self._calcula_monto_exencion   = tk.BooleanVar(value=False)
         self._tasa1                    = tk.DoubleVar( value=param_simulacion['tasa_habitacional_tramo1'])
         self._tasa2                    = tk.DoubleVar( value=param_simulacion['tasa_habitacional_tramo2'])
-        self._monto_exencion           = tk.IntVar(    value=param_simulacion['monto_exencion'])
-        self._monto_cambio_tasa        = tk.IntVar(    value=param_simulacion['monto_cambio_tasa'])
+        self._monto_exencion           = tk.StringVar( value=param_simulacion['monto_exencion'])
+        self._monto_cambio_tasa        = tk.StringVar( value=param_simulacion['monto_cambio_tasa'])
         self._exencion_plenos_derechos = tk.IntVar(    value=param_simulacion['exencion_plenos_derechos'])
         self._cuota_base_minima        = tk.IntVar(    value=param_simulacion['cuota_base_minima'])
         self._rol                      = tk.StringVar()
@@ -124,10 +124,10 @@ class Simulacion(tk.Frame):
         tasa2                    = float(self._tasa2.get())
         monto_exencion           = None
         if self._monto_exencion_entry.get().strip() != "":
-            monto_exencion       = self._monto_exencion.get()
+            monto_exencion       = int(self._monto_exencion.get())
         monto_cambio_tasa        = None
         if self._monto_cambio_tasa_entry.get().strip() != "":
-            monto_cambio_tasa    = self._monto_cambio_tasa.get()
+            monto_cambio_tasa    = int(self._monto_cambio_tasa.get())
         exencion_plenos_derechos = self._exencion_plenos_derechos.get()
         cuota_base_minima        = self._cuota_base_minima.get()
         rol                      = self._rol.get()
