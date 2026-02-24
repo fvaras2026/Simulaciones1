@@ -395,7 +395,7 @@ begin
            id_param_factor_distancia_camino,
            id_param_valor_suelo,
            -- param terreno
-           id_param_area_homogenea,
+           -- id_param_area_homogenea,
            id_param_datos_terreno_predio,
            id_param_datos_terreno_linea,
            id_param_factor_altura,
@@ -442,7 +442,7 @@ begin
            coalesce(fdc.id_ref, fdc.id),
            coalesce(vsu.id_ref, vsu.id),
            -- param terreno
-           coalesce(aho.id_ref, aho.id),
+           -- coalesce(aho.id_ref, aho.id),
            coalesce(dtp.id_ref, dtp.id),
            coalesce(dtl.id_ref, dtl.id),
            coalesce(fal.id_ref, fal.id),
@@ -493,10 +493,12 @@ begin
            and vsu.eac = pp.eac 
            and vsu.activo = 1
       -- param terreno
+      /*
       left join av30_proceso.param_compuesto aho
             on aho.nombre = 'area_homogenea' 
            and aho.eac = pp.eac 
            and aho.activo = 1
+      */
       left join av30_proceso.param_compuesto dtp
             on dtp.nombre = 'datos_terreno_predio' 
            and dtp.eac = pp.eac 
@@ -632,7 +634,7 @@ begin
            id_param_factor_avaluo_global,
            id_param_factor_distancia_camino,
            id_param_valor_suelo,
-           id_param_area_homogenea,
+           -- id_param_area_homogenea,
            id_param_datos_terreno_predio,
            id_param_datos_terreno_linea,
            id_param_factor_altura,
@@ -677,7 +679,7 @@ begin
            s.id_param_factor_avaluo_global,
            s.id_param_factor_distancia_camino,
            s.id_param_valor_suelo,
-           s.id_param_area_homogenea,
+           -- s.id_param_area_homogenea,
            s.id_param_datos_terreno_predio,
            s.id_param_datos_terreno_linea,
            s.id_param_factor_altura,

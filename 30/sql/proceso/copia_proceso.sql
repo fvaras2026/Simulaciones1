@@ -38,7 +38,7 @@ begin
            id_param_factor_distancia_camino,
            id_param_valor_suelo,
            -- param terreno
-           id_param_area_homogenea,
+           -- id_param_area_homogenea,
            id_param_datos_terreno_predio,
            id_param_datos_terreno_linea,
            id_param_factor_altura,
@@ -90,7 +90,7 @@ begin
            p.id_param_factor_distancia_camino,
            p.id_param_valor_suelo,
            -- param terreno
-           p.id_param_area_homogenea,
+           -- p.id_param_area_homogenea,
            p.id_param_datos_terreno_predio,
            p.id_param_datos_terreno_linea,
            p.id_param_factor_altura,

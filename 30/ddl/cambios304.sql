@@ -358,8 +358,7 @@ alter table av30_proceso.param_compuesto
 
 alter table av30_proceso.proceso
     add foreign key fk_proc_eac (eac)
-        references av30_proceso.eac (eac)
-        on delete cascade;
+        references av30_proceso.eac (eac);
 
 alter table av30_proceso.factor_avaluo_global
     add foreign key fk_favg_eac (eac_base)
@@ -368,10 +367,110 @@ alter table av30_proceso.factor_avaluo_global
 
 alter table av30_simulacion.tasas
     add foreign key fk_tasa_eac (eac)
-        references av30_proceso.eac (eac)
-        on delete cascade;
+        references av30_proceso.eac (eac);
 
 -- 24/02/2026
 
 ALTER TABLE `av30_proceso`.`tipo_serie` 
 RENAME TO  `av30_proceso`.`serie` ;
+
+ALTER TABLE `av30_proceso`.`proceso` 
+DROP COLUMN `id_param_area_homogenea`,
+DROP COLUMN `z_ipc_eac_base`,
+DROP COLUMN `z_monto_tasa_baja_ext`,
+DROP COLUMN `z_monto_tasa_baja_base`,
+DROP COLUMN `z_monto_exencion_ext`,
+DROP COLUMN `z_monto_exencion_base`,
+DROP COLUMN `z_avaluo_simulado`,
+DROP COLUMN `z_avaluo_vigente`,
+DROP COLUMN `z_moneda_terreno`,
+DROP COLUMN `z_moneda_construccion`;
+
+ALTER TABLE `av30_proceso`.`proceso` 
+CHANGE COLUMN `rol` `rol` VARCHAR(15) NULL DEFAULT NULL AFTER `id_param_proceso`,
+CHANGE COLUMN `cod_comuna` `cod_comuna` VARCHAR(5) NULL DEFAULT NULL AFTER `rol`,
+CHANGE COLUMN `id_conjunto_predios` `id_conjunto_predios` MEDIUMINT NULL DEFAULT NULL AFTER `cod_comuna`;
+
+ALTER TABLE `av30_proceso`.`proceso` 
+CHANGE COLUMN `id_catastro` `id_catastro` MEDIUMINT NOT NULL AFTER `simulacion`,
+CHANGE COLUMN `id_avaluo` `id_avaluo` MEDIUMINT NOT NULL AFTER `id_catastro`,
+CHANGE COLUMN `tasa_baja` `tasa_baja` DECIMAL(5,3) NULL DEFAULT NULL AFTER `id_conjunto_predios`;
+
+ALTER TABLE `av30_proceso`.`proceso` 
+CHANGE COLUMN `id_catastro` `id_catastro` MEDIUMINT NOT NULL AFTER `simulacion`,
+CHANGE COLUMN `id_avaluo` `id_avaluo` MEDIUMINT NOT NULL AFTER `id_catastro`,
+CHANGE COLUMN `tipo` `tipo` VARCHAR(50) NOT NULL AFTER `id_conjunto_predios`,
+CHANGE COLUMN `es_final` `es_final` DECIMAL(1,0) NOT NULL AFTER `tipo`,
+CHANGE COLUMN `descripcion` `descripcion` VARCHAR(100) NOT NULL AFTER `es_final`,
+CHANGE COLUMN `fecha_proceso` `fecha_proceso` DATETIME NOT NULL AFTER `fecha_insert`,
+CHANGE COLUMN `finalizado` `finalizado` DECIMAL(1,0) NULL DEFAULT NULL AFTER `fecha_proceso`,
+CHANGE COLUMN `eliminado` `eliminado` DECIMAL(1,0) NULL DEFAULT NULL AFTER `finalizado`,
+CHANGE COLUMN `tasa_baja` `tasa_baja` DECIMAL(5,3) NULL DEFAULT NULL AFTER `eliminado`;
+
+alter table av30_proceso.coeficiente
+    add foreign key fk_coef_srie (serie)
+        references av30_proceso.serie (codigo);
+
+alter table av30_proceso.eac
+    add foreign key fk_eac_srie (serie)
+        references av30_proceso.serie (codigo);
+
+alter table av30_proceso.proceso
+    add foreign key fk_proc_proc (id_avaluo)
+        references av30_proceso.proceso (id);
+
+alter table av30_proceso.proceso
+    add foreign key fk_proc_cata (id_catastro)
+        references av30_catastro.catastro (id);
+
+alter table av30_proceso.proceso
+    add foreign key fk_proc_pprc (id_param_proceso)
+        references av30_proceso.param_proceso (id);
+
+alter table av30_proceso.proceso
+    add foreign key fk_proc_pfag (id_param_factor_avaluo_global)
+        references av30_proceso.param_compuesto (id);
+
+alter table av30_proceso.proceso
+    add foreign key fk_proc_pfdc (id_param_factor_distancia_camino)
+        references av30_proceso.param_compuesto (id);
+
+alter table av30_proceso.proceso
+    add foreign key fk_proc_pvsu (id_param_valor_suelo)
+        references av30_proceso.param_compuesto (id);
+
+alter table av30_proceso.proceso
+    add foreign key fk_proc_pdtp (id_param_datos_terreno_predio)
+        references av30_proceso.param_compuesto (id);
+
+alter table av30_proceso.proceso
+    add foreign key fk_proc_pdtl (id_param_datos_terreno_linea)
+        references av30_proceso.param_compuesto (id);
+
+alter table av30_proceso.proceso
+    add foreign key fk_proc_pfal (id_param_factor_altura)
+        references av30_proceso.param_compuesto (id);
+
+alter table av30_proceso.proceso
+    add foreign key fk_proc_pfff (id_param_factor_frente_fondo)
+        references av30_proceso.param_compuesto (id);
+
+alter table av30_proceso.proceso
+    add foreign key fk_proc_pfsu (id_param_factor_superficie)
+        references av30_proceso.param_compuesto (id);
+
+alter table av30_proceso.proceso
+    add foreign key fk_proc_pfre (id_param_frente)
+        references av30_proceso.param_compuesto (id);
+
+alter table av30_proceso.proceso
+    add foreign key fk_proc_pvte (id_param_valor_terreno)
+        references av30_proceso.param_compuesto (id);
+
+alter table av30_proceso.factor_avaluo_global
+    add foreign key fk_favg_prmc (id_param)
+        references av30_proceso.param_compuesto(id);
+
+ALTER TABLE `av30_proceso`.`eac` 
+CHANGE COLUMN `eac_base` `eac_base` VARCHAR(10) NULL DEFAULT NULL AFTER `eac_negocio`,
+CHANGE COLUMN `procesa_solo_sne` `procesa_solo_sne` DECIMAL(1,0) NOT NULL DEFAULT '0' AFTER `max_incremento_cuota_n`;

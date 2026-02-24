@@ -35,9 +35,9 @@ create table av30_proceso.eac (
     ano decimal(4,0) not null,
     descripcion varchar(100),
     moneda decimal(5,0) /* not null */,  -- semestre moneda: 20231, ...
-    procesa_solo_sne decimal(1,0) not null default 0,
     max_incremento_cuota_1 decimal(3,2),
     max_incremento_cuota_n decimal(3,2),
+    procesa_solo_sne decimal(1,0) not null default 0,
     primary key (eac)
 );
 
@@ -145,7 +145,6 @@ create table av30_proceso.param_compuesto (
     -- informacion particular para ciertos parametros
     tipo_moneda_montos varchar(5), -- '$', 'UF', o algun otro, por el momento solo soportamos '$'
     moneda_montos decimal(5,0),    -- semestre moneda, si tipo_moneda_montos = '$'
-    foreign key fk_pcmp_pcmp(id_ref) references av30_proceso.param_compuesto(id),
     primary key (id)
 );
 
@@ -157,18 +156,36 @@ create table av30_proceso.proceso (
     -- simulacion informatica, o identificador logico interno si es de avaluaciones
     simulacion decimal(5,1) not null default -1,
 
+    -- id simulacion catastro asociado
+    id_catastro mediumint not null,
+
+    -- id simulacion avaluo, en caso que se trate de una simulacion de tasas de contribuciones
+    id_avaluo mediumint not null,
+
     id_param_proceso mediumint not null,
 
     rol varchar(15),
     cod_comuna varchar(5),
     id_conjunto_predios mediumint,
 
+    tipo varchar(50) not null,
+    es_final decimal(1,0) not null,
+    descripcion varchar(100) not null,
+    fecha_insert datetime not null default (concat(curdate(), ' ', curtime())),
+    fecha_proceso datetime not null,
+    finalizado decimal(1,0),
+    eliminado decimal(1,0),
+    
     tasa decimal(5,3),
     tasa_baja decimal(5,3),
 
     usa_ml_construccion decimal(1),
 
     -- parametros proceso
+    -- TODO: revisar si tiene sentido que esto sea un parametro,
+    --       o FAG esta simplemente relacionado al EAC,
+    --       revisar tambien si es correcto,
+    --       ahora estamos aplicando IPC al avaluo global
     id_param_factor_avaluo_global mediumint,       -- factores avaluo global, por EAC base
 
     -- parametros suelo (agricola)
@@ -176,7 +193,7 @@ create table av30_proceso.proceso (
     id_param_valor_suelo mediumint,                -- valores de suelo por comuna, sector y clase
 
     -- parametros terreno (no agricola)
-    id_param_area_homogenea mediumint,             -- areas homogeneas
+    -- id_param_area_homogenea mediumint,             -- areas homogeneas
     id_param_datos_terreno_predio mediumint,       -- datos de terreno a nivel de predio
     id_param_datos_terreno_linea mediumint,        -- datos de terreno a nivel de linea
     id_param_factor_altura mediumint,              -- factor de altura, por comuna, area homogenea, y tramo de piso
@@ -208,24 +225,10 @@ create table av30_proceso.proceso (
     id_param_bam mediumint,                        -- predios con beneficio adulto mayor
     id_param_sin_sobretasa mediumint,              -- predios sin sobretasa
 
-    -- id simulacion catastro asociado
-    id_catastro mediumint not null,
-
-    -- id simulacion avaluo, en caso que se trate de una simulacion de tasas de contribuciones
-    id_avaluo mediumint not null,
-
     -- id test base, con los resultados esperados (para procesos de tipo test)
     id_test_base mediumint,                        -- -> av30_proceso.proceso.id
     id_test mediumint,                             -- -> av30_proceso.test.id
 
-    tipo varchar(50) not null,
-    es_final decimal(1,0) not null,
-    descripcion varchar(100) not null,
-    fecha_insert datetime not null default (concat(curdate(), ' ', curtime())),
-    fecha_proceso datetime not null,
-    finalizado decimal(1,0),
-    eliminado decimal(1,0),
-    
     ind_detencion decimal(1,0),
 
     /*
@@ -267,7 +270,6 @@ create table av30_proceso.factor_avaluo_global (
     id_param mediumint not null,
     eac_base varchar(10) not null,
     factor_avaluo_global decimal(9,6) not null,
-    foreign key fk_favg_prmc(id_param) references av30_proceso.param_compuesto(id),
     primary key (id_param, eac_base)
 );
 
@@ -292,6 +294,11 @@ create table avaluo30.historia (
 
 -- -----------------------------------------------------------------------------
 -- foreign keys
+
+alter table av30_proceso.coeficiente
+    add foreign key fk_coef_srie (serie)
+        references av30_proceso.serie (codigo)
+        on delete cascade;
 
 alter table av30_proceso.eac
     add foreign key fk_eac_srie (serie)
@@ -333,15 +340,76 @@ alter table av30_proceso.param_compuesto
         references av30_proceso.eac (eac)
         on delete cascade;
 
+alter table av30_proceso.param_compuesto
+    add foreign key fk_pcmp_pcmp (id_ref)
+        references av30_proceso.param_compuesto(id);
+
 alter table av30_proceso.proceso
     add foreign key fk_proc_eac (eac)
-        references av30_proceso.eac (eac)
-        on delete cascade;
+        references av30_proceso.eac (eac);
+
+alter table av30_proceso.proceso
+    add foreign key fk_proc_cata (id_catastro)
+        references av30_catastro.catastro (id);
+
+alter table av30_proceso.proceso
+    add foreign key fk_proc_proc (id_avaluo)
+        references av30_proceso.proceso (id);
+
+alter table av30_proceso.proceso
+    add foreign key fk_proc_pprc (id_param_proceso)
+        references av30_proceso.param_proceso (id);
+
+alter table av30_proceso.proceso
+    add foreign key fk_proc_pfag (id_param_factor_avaluo_global)
+        references av30_proceso.param_compuesto (id);
+
+alter table av30_proceso.proceso
+    add foreign key fk_proc_pfdc (id_param_factor_distancia_camino)
+        references av30_proceso.param_compuesto (id);
+
+alter table av30_proceso.proceso
+    add foreign key fk_proc_pvsu (id_param_valor_suelo)
+        references av30_proceso.param_compuesto (id);
+
+alter table av30_proceso.proceso
+    add foreign key fk_proc_pdtp (id_param_datos_terreno_predio)
+        references av30_proceso.param_compuesto (id);
+
+alter table av30_proceso.proceso
+    add foreign key fk_proc_pdtl (id_param_datos_terreno_linea)
+        references av30_proceso.param_compuesto (id);
+
+alter table av30_proceso.proceso
+    add foreign key fk_proc_pfal (id_param_factor_altura)
+        references av30_proceso.param_compuesto (id);
+
+alter table av30_proceso.proceso
+    add foreign key fk_proc_pfff (id_param_factor_frente_fondo)
+        references av30_proceso.param_compuesto (id);
+
+alter table av30_proceso.proceso
+    add foreign key fk_proc_pfsu (id_param_factor_superficie)
+        references av30_proceso.param_compuesto (id);
+
+alter table av30_proceso.proceso
+    add foreign key fk_proc_pfre (id_param_frente)
+        references av30_proceso.param_compuesto (id);
+
+alter table av30_proceso.proceso
+    add foreign key fk_proc_pvte (id_param_valor_terreno)
+        references av30_proceso.param_compuesto (id);
+
+-- TODO: completar FKs de av30_proceso.proceso,
+--       faltan parametros de construccion, predio, y giro
 
 alter table av30_proceso.factor_avaluo_global
     add foreign key fk_favg_eac (eac_base)
-        references av30_proceso.eac (eac)
-        on delete cascade;
+        references av30_proceso.eac (eac);
+
+alter table av30_proceso.factor_avaluo_global
+    add foreign key fk_favg_prmc (id_param)
+        references av30_proceso.param_compuesto(id);
 
 /*
 create table proceso_export (
