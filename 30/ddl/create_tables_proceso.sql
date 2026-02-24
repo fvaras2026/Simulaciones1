@@ -295,11 +295,6 @@ create table avaluo30.historia (
 -- -----------------------------------------------------------------------------
 -- foreign keys
 
-alter table av30_proceso.coeficiente
-    add foreign key fk_coef_srie (serie)
-        references av30_proceso.serie (codigo)
-        on delete cascade;
-
 alter table av30_proceso.eac
     add foreign key fk_eac_srie (serie)
         references av30_proceso.serie (codigo)

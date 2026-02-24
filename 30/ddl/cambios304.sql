@@ -407,10 +407,6 @@ CHANGE COLUMN `finalizado` `finalizado` DECIMAL(1,0) NULL DEFAULT NULL AFTER `fe
 CHANGE COLUMN `eliminado` `eliminado` DECIMAL(1,0) NULL DEFAULT NULL AFTER `finalizado`,
 CHANGE COLUMN `tasa_baja` `tasa_baja` DECIMAL(5,3) NULL DEFAULT NULL AFTER `eliminado`;
 
-alter table av30_proceso.coeficiente
-    add foreign key fk_coef_srie (serie)
-        references av30_proceso.serie (codigo);
-
 alter table av30_proceso.eac
     add foreign key fk_eac_srie (serie)
         references av30_proceso.serie (codigo);
