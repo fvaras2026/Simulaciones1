@@ -1,7 +1,7 @@
-truncate table av30_proceso.tipo_serie;
+truncate table av30_proceso.serie;
 
-load data infile '/Users/Shared/tipo_serie.csv'
-into table av30_proceso.tipo_serie
+load data infile '/Users/Shared/serie.csv'
+into table av30_proceso.serie
 character set utf8
 fields terminated by '|' optionally enclosed by '"'
 lines terminated by '\n'

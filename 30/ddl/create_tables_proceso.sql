@@ -9,12 +9,12 @@ drop table if exists av30_proceso.proceso cascade;
 drop table if exists av30_proceso.tasas cascade;
 drop table if exists av30_proceso.tasa cascade;
 drop table if exists av30_proceso.eac cascade;
-drop table if exists av30_proceso.tipo_serie cascade;
+drop table if exists av30_proceso.serie cascade;
 */
 
 -- create tables
 
-create table av30_proceso.tipo_serie (
+create table av30_proceso.serie (
     codigo varchar(1) not null check (codigo in ('A','N')) comment 'A (agricola), N (no agricola)',
     detalle varchar(10) not null, -- completa (opcionalmente) la llave: SNE, etc.
     nombre varchar(100),
@@ -292,6 +292,11 @@ create table avaluo30.historia (
 
 -- -----------------------------------------------------------------------------
 -- foreign keys
+
+alter table av30_proceso.eac
+    add foreign key fk_eac_srie (serie)
+        references av30_proceso.serie (codigo)
+        on delete cascade;
 
 alter table av30_proceso.eac
     add foreign key fk_eacb_eac (eac_base)

@@ -1,4 +1,4 @@
-insert into av30_proceso.tipo_serie(
+insert into av30_proceso.serie(
               codigo, 
               detalle,
               nombre, 
@@ -17,7 +17,7 @@ values(
               0,
               0);
 
-insert into av30_proceso.tipo_serie(
+insert into av30_proceso.serie(
               codigo, 
               detalle,
               nombre, 

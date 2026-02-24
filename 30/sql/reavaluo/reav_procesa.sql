@@ -80,7 +80,7 @@ begin
             on pp.id = s.id_param_proceso
       join av30_proceso.eac e
             on e.eac = s.eac
-      join av30_proceso.tipo_serie ts
+      join av30_proceso.serie ts
             on ts.codigo = e.serie
            and ts.detalle = coalesce(e.detalle, '')
       left join av30_proceso.eac eb

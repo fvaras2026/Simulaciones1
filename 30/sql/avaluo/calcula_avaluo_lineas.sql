@@ -32,7 +32,7 @@ begin
       from av30_proceso.proceso s
       join av30_proceso.eac e
             on e.eac = s.eac
-      join av30_proceso.tipo_serie ts
+      join av30_proceso.serie ts
             on ts.codigo = e.serie
            and ts.detalle = coalesce(e.detalle, '')
      where s.id = p_id_proceso;

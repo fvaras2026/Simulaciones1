@@ -370,3 +370,8 @@ alter table av30_simulacion.tasas
     add foreign key fk_tasa_eac (eac)
         references av30_proceso.eac (eac)
         on delete cascade;
+
+-- 24/02/2026
+
+ALTER TABLE `av30_proceso`.`tipo_serie` 
+RENAME TO  `av30_proceso`.`serie` ;

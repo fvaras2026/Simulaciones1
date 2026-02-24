@@ -110,7 +110,7 @@ begin
       from av30_proceso.proceso s
       join av30_proceso.eac e
             on e.eac = s.eac
-      join av30_proceso.tipo_serie t
+      join av30_proceso.serie t
             on t.codigo = e.serie
            and t.detalle = coalesce(e.detalle, '')
      where s.id = p_id_proceso;
@@ -497,7 +497,7 @@ begin
       from av30_proceso.proceso s
       join av30_proceso.eac e
             on e.eac = s.eac
-      join av30_proceso.tipo_serie t
+      join av30_proceso.serie t
             on t.codigo = e.serie
            and t.detalle = coalesce(e.detalle, '')
      where s.id = p_id_proceso;

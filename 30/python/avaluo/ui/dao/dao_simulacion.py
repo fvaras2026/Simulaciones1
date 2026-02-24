@@ -304,7 +304,7 @@ select ts.procesa_suelo
   from av30_proceso.proceso s
   join av30_proceso.eac eac 
         on eac.eac = s.eac
-  join av30_proceso.tipo_serie ts 
+  join av30_proceso.serie ts 
         on ts.codigo = eac.serie 
        and ts.detalle = eac.detalle 
  where s.eac = %(eac)s
@@ -320,7 +320,7 @@ select ts.procesa_terreno
   from av30_proceso.proceso s
   join av30_proceso.eac eac 
         on eac.eac = s.eac
-  join av30_proceso.tipo_serie ts 
+  join av30_proceso.serie ts 
         on ts.codigo = eac.serie 
        and ts.detalle = eac.detalle 
  where s.eac = %(eac)s
