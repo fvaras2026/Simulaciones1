@@ -40,9 +40,8 @@ begin
 
     if l_rol is not null then 
         call avaluo30.reav_ins_predios_rol(p_id_proceso, l_rol);
-    end if;
 
-    if l_id_conjunto_predios is not null then 
+    elseif l_id_conjunto_predios is not null then 
         -- completa conjunto de predios, luego inicia el proceso con el conjunto, y luego procesa
         /*
         -- por ahora dejamos de completar el conjunto, asumimos que esta correcto
@@ -63,13 +62,12 @@ begin
         if p_print_log = 1 then
             call avaluo30.cierra_tarea(p_id_proceso, '-', 'reav_ins_predios_conjunto');
         end if;
-        commit;
-    end if;
     
-    if l_cod_comuna is not null then
+    elseif l_cod_comuna is not null then
         -- se procesa comuna
         call avaluo30.reav_ins_predios(p_id_proceso, l_cod_comuna, null);
     end if;
+    commit;
 
     -- insertamos lineas y procesamos
     if p_print_log = 1 then
@@ -79,8 +77,8 @@ begin
     if p_print_log = 1 then
         call avaluo30.cierra_tarea(p_id_proceso, '-', 'reav_ins_lineas');
     end if;
-    call avaluo30.reav_ins_lineas_todo(p_id_proceso);
     commit;
+
     call avaluo30.reav_procesa_todo(p_id_proceso, p_print_log);
     commit;
 end;

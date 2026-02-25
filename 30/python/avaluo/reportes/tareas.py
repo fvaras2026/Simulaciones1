@@ -8,6 +8,7 @@ from .print_sql import exec_print_sql
 _SQL_SELECT_TAREAS = '''
 select t.id,
        t.id_proceso,
+       s.simulacion,
        dr.nombre,
        t.cod_comuna,
        c.nombre,
@@ -16,6 +17,8 @@ select t.id,
        left(t.fin, 23) fin,
        round(t.duracion / 1000) duracion
   from avaluo30.tarea t
+  join av30_proceso.proceso s 
+        on s.id = t.id_proceso
   left join av30_general.comuna c
         on c.codigo = t.cod_comuna
   left join av30_general.direccion_regional dr 
@@ -25,8 +28,9 @@ select t.id,
 ''' 
 
 _HEADERS_TAREAS = [
-    'id',
-    'id proceso',
+    'tarea',
+    'proc',
+    'sim',
     'direccion regional',
     'cod comuna',
     'comuna',

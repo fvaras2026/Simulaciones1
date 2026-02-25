@@ -402,12 +402,12 @@ begin
       from av30_proceso.proceso s
       join av30_catastro.catastro sc
             on sc.id = s.id_catastro
-      join av30_catastro.predio p
-            on p.id_catastro = s.id_catastro
-           and p.tipo not in ('BC', 'PA')
       join av30_simulacion.predio ps
             on ps.id_proceso = s.id_avaluo
-           and ps.rol = p.rol
+      join av30_catastro.predio p
+            on p.id_catastro = s.id_catastro
+           and p.rol = ps.rol
+           and p.tipo not in ('BC', 'PA')
       join av30_catastro.catastro_cuota_sag ccs
             on ccs.id_catastro = s.id_catastro
            and ccs.activo = 1 
