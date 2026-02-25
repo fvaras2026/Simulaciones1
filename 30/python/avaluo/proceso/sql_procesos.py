@@ -118,6 +118,12 @@ HEADERS_PROCESOS = [
     'pBAM',
 ]
 
+SQL_SELECT_ULTIMA_SIMULACION = '''
+select max(s.simulacion)
+  from av30_proceso.proceso s
+ where s.eac = %s
+'''
+
 def crea_proceso(cursor, id_param_proceso):
     result = cursor.callproc('avaluo30.crea_proceso', 
                              [
@@ -166,6 +172,14 @@ def set_descripcion_proceso(cursor, id_proceso, descripcion):
                        'id': id_proceso,
                        'descripcion': descripcion
                    })
+
+def select_ultima_simulacion(cursor, eac):
+    cursor.execute(SQL_SELECT_ULTIMA_SIMULACION, (eac,))
+    row = cursor.fetchone()
+    if row is not None:
+        return row[0]
+    else:
+        return None
 
 def simula(cursor, id_proceso):
     registra_tareas = 1 # ver si esta funcion es invocada tambien desde optimizacion,

@@ -80,7 +80,7 @@ if __name__ == '__main__':
                         dest='eac',
                         type=int,
                         default=_EAC,
-                        help='establece EAC interno (default: 17) (pendiente reemplazar por EAC negocio)')
+                        help='establece EAC interno (default: 17)')
 
     parser.add_argument('--id_catastro',
                         dest='id_catastro',
