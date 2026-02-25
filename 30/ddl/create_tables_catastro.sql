@@ -345,18 +345,15 @@ create table av30_catastro.muestra (
 
 alter table av30_catastro.catastro
     add foreign key fk_cata_eac (eac)
-        references av30_proceso.eac (eac)
-        on delete cascade;
+        references av30_proceso.eac (eac);
 
 alter table av30_catastro.predio
     add foreign key fk_pred_cata (id_catastro)
-        references av30_catastro.catastro (id)
-        on delete cascade;
+        references av30_catastro.catastro (id);
 
 alter table av30_catastro.predio
     add foreign key fk_pred_eac (eac_base)
-        references av30_proceso.eac (eac)
-        on delete cascade;
+        references av30_proceso.eac (eac);
 
 alter table av30_catastro.bien_comun
     add foreign key fk_bbcc_pred (id_catastro, rol_predio)
@@ -365,8 +362,7 @@ alter table av30_catastro.bien_comun
 
 alter table av30_catastro.bien_comun
     add foreign key fk_bbcc_bien (id_catastro, rol_bien_comun)
-        references av30_catastro.predio (id_catastro, rol)
-        on delete cascade;
+        references av30_catastro.predio (id_catastro, rol);
 
 alter table av30_catastro.linea
     add foreign key fk_line_pred (id_catastro, rol)
@@ -380,20 +376,16 @@ alter table av30_catastro.predio_exencion
 
 alter table av30_catastro.catastro_cuota
     add foreign key fk_ccuo_cata (id_catastro)
-        references av30_catastro.catastro (id)
-        on delete cascade;
+        references av30_catastro.catastro (id);
 
 alter table av30_catastro.catastro_cuota_sag
     add foreign key fk_ccus_cata (id_catastro)
-        references av30_catastro.catastro (id)
-        on delete cascade;
+        references av30_catastro.catastro (id);
 
 alter table av30_catastro.cuota
     add foreign key fk_cuot_ccuo (id_catastro_cuota)
-        references av30_catastro.catastro_cuota (id)
-        on delete cascade;
+        references av30_catastro.catastro_cuota (id);
 
 alter table av30_catastro.cuota_sag
     add foreign key fk_cuos_ccus (id_catastro_cuota_sag)
-        references av30_catastro.catastro_cuota_sag (id)
-        on delete cascade;
+        references av30_catastro.catastro_cuota_sag (id);

@@ -12,8 +12,8 @@ select t.id,
        t.cod_comuna,
        c.nombre,
        t.tarea,
-       t.inicio,
-       t.fin,
+       left(t.inicio, 23) inicio,
+       left(t.fin, 23) fin,
        round(t.duracion / 1000) duracion
   from avaluo30.tarea t
   left join av30_general.comuna c

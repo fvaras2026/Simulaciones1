@@ -23,7 +23,7 @@ def carga_catastro():
         with (connection.cursor() as cursor, busy_cursor.BusyCursor()):
             print('cargando catastro en esquema av30_catastro...')
             cursor.callproc('avaluo30.cat_insert',          # procedimiento
-                            ('19',                          # EAC
+                            ('17',                          # EAC
                              '2025-04-22 00:00:00',         # fecha catastro
                              20251,                         # moneda giro
                              20251,                         # moneda simulacion
