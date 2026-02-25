@@ -5,7 +5,7 @@ from . import sql_param_proceso
 from . import sql_procesos
 from bd import bd_connection
 
-_EAC = '19'
+_EAC = '17'
 
 _COLUMNAS_PARAM_PROCESO = ['ano_depreciacion',
                            'ano_proceso',

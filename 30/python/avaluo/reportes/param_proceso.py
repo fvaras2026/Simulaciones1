@@ -6,7 +6,7 @@ from bd import bd_connection
 from . import sql_param_proceso
 from .print_sql import exec_print_sql
 
-_EAC = '19'
+_EAC = '17'
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description='param_proceso simulaciones')

@@ -7,7 +7,7 @@ from . import dao_conjunto_predios
 from . import dao_optimizacion
 from . import simula_factor_pisos
 
-_EAC = '19'
+_EAC = '17'
 _CLASE_CONSTRUCCION = 'B'
 
 def optimiza_pisos(connection,

@@ -134,7 +134,7 @@ select p.rol,
        and lt.rol = t.rol_superficie_maxima 
        and lt.num_linea = t.num_linea_superficie_maxima
        and coalesce(lt.factor_superficie, 1) <> 1
- where s.eac = '19'
+ where s.eac = '17'
    and s.simulacion = 23
    -- and p.tiene_bien_comun = 1
    -- and p.superficie <> p.superficie_agregada

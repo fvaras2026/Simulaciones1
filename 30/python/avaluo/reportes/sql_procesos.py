@@ -237,7 +237,7 @@ select s.simulacion,
   left join av30_general.cambio_moneda ipc_ex 
         on ipc_ex.moneda1 = coalesce(p.moneda_avaluo_exento_dw, eab.moneda)
        and ipc_ex.moneda2 = eac.moneda
- where s.eac = '19'
+ where s.eac = '17'
    and s.simulacion = 68
  group by 1, 2, 3, 4, 5, 6, 7
  order by 1

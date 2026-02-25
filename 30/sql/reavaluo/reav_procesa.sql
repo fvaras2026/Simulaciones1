@@ -383,7 +383,7 @@ begin
     end if;
     call avaluo30.calcula_exencion_plenos_derechos_todo(p_id_proceso);
     if p_print_log = 1 then
-        call avaluo30.inicia_tarea(p_id_proceso, '-', 'calcula_exencion_plenos_derechos');
+        call avaluo30.cierra_tarea(p_id_proceso, '-', 'calcula_exencion_plenos_derechos');
     end if;
     commit;
 

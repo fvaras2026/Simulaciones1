@@ -5,7 +5,7 @@ import time
 from bd_connection import get_connection
 from simula_factor_pisos import simula_factor_pisos
 
-_EAC = '19'
+_EAC = '17'
 _CLASE_CONSTRUCCION = 'B'
 
 def verifica_existe_clase_calidad(cursor, id_conjunto_predios, clase, calidad):

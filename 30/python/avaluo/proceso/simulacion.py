@@ -5,7 +5,7 @@ import time
 
 from .procesa_simulacion import procesa_simulacion
 
-_EAC = '19'
+_EAC = '17'
 
 if __name__ == '__main__':
     start = time.perf_counter()
@@ -80,7 +80,7 @@ if __name__ == '__main__':
                         dest='eac',
                         type=int,
                         default=_EAC,
-                        help='establece EAC interno (default: 19) (pendiente reemplazar por EAC negocio)')
+                        help='establece EAC interno (default: 17) (pendiente reemplazar por EAC negocio)')
 
     parser.add_argument('--id_catastro',
                         dest='id_catastro',

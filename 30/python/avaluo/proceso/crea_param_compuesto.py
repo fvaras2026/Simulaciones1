@@ -5,7 +5,7 @@ import argparse
 from bd import bd_connection
 from datetime import date
 
-_EAC = '19'
+_EAC = '17'
 
 SQL_CREA_PARAM_COMPUESTO = '''
 insert into av30_proceso.param_compuesto (
@@ -63,7 +63,7 @@ if __name__ == '__main__':
                         dest='eac',
                         type=int,
                         default=_EAC,
-                        help='establece EAC interno (default: 19) (pendiente reemplazar por EAC negocio)')
+                        help='establece EAC interno (default: 17) (pendiente reemplazar por EAC negocio)')
 
     parser.add_argument('-i, --id_ref',
                         dest='id_ref',

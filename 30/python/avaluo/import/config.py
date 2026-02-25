@@ -1,3 +1,3 @@
-EAC = '19'
+EAC = '17'
 CARPETA_IMPORT = 'E:/mysql-8.0.43-winx64/load'
 MONEDA_MONTOS = 20252

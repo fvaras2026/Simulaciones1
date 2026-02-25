@@ -72,6 +72,13 @@ begin
     end if;
 
     -- insertamos lineas y procesamos
+    if p_print_log = 1 then
+        call avaluo30.inicia_tarea(p_id_proceso, '-', 'reav_ins_lineas');
+    end if;
+    call avaluo30.reav_ins_lineas_todo(p_id_proceso);
+    if p_print_log = 1 then
+        call avaluo30.cierra_tarea(p_id_proceso, '-', 'reav_ins_lineas');
+    end if;
     call avaluo30.reav_ins_lineas_todo(p_id_proceso);
     commit;
     call avaluo30.reav_procesa_todo(p_id_proceso, p_print_log);

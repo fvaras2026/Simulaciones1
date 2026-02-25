@@ -221,19 +221,16 @@ begin
            num_linea,
            cod_ah,
            frente,
-           
            -- factores terreno
            cod_excepcion,
            factor_altura,
            factor_excepcion,
            factor_guia_terreno,
-           
            -- factores construccion
            factor_guia_comercial,
            factor_corrector_comercial,
            factor_comuna,
            factor_condicion)
-
     select s.id,
            l.rol,
            l.tipo,
@@ -349,7 +346,6 @@ begin
            and fal_aho.piso_desde <= coalesce(pc.piso_maximo, 0) 
            -- and (fal_aho.piso_hasta is null or coalesce(pm.piso_maximo, 0) <= fal_aho.piso_hasta)
            and (fal_aho.piso_hasta is null or coalesce(pc.piso_maximo, 0) <= fal_aho.piso_hasta)
-
       left join av30_param_construccion.factor_comercial_linea fco_lin -- factores comerciales configurados a nivel de linea
             on l.tipo_construccion = 1
            and fco_lin.id_param = s.id_param_factor_comercial

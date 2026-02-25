@@ -292,7 +292,7 @@ select %(nombre)s,
        pp.tasa_habitacional_tramo1,
        pp.tasa_habitacional_tramo2
   from av30_proceso.param_proceso pp 
- where pp.eac = '19' -- por ahora en duro
+ where pp.eac = '17' -- por ahora en duro
    and pp.nombre = 'default'
 '''
 
