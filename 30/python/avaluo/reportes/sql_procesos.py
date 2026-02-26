@@ -71,9 +71,8 @@ select s.id,
   join av30_proceso.param_proceso pp
         on pp.id = s.id_param_proceso
  where s.eac = %s
-   and s.simulacion = %s
+   and s.simulacion in {simulacion}
  order by s.id desc
- limit 1
 '''
 
 SQL_SELECT_SIMULACION_POR_ID = '''
