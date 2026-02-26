@@ -18,7 +18,7 @@ _EAC = '17'
 def detiene_simulacion():
     start = time.perf_counter()
 
-    parser = argparse.ArgumentParser(description='elimina simulacion')
+    parser = argparse.ArgumentParser(description='detiene simulacion')
     
     parser.add_argument('-e, --eac',
                         dest='eac',
@@ -26,11 +26,11 @@ def detiene_simulacion():
                         default=_EAC,
                         help='establece EAC interno (default: 17)')
 
-    parser.add_argument('-s, --simulacion',
-                        dest='simulacion',
+    parser.add_argument(dest='simulacion',
                         type=int,
+                        nargs='?',
                         metavar='SIM',
-                        help='indica la simulación a eliminar (si no se indica, programa propone la ultima)')
+                        help='indica la simulación a detener (si no se indica, programa propone la ultima)')
 
     args = vars(parser.parse_args())
     eac = args['eac']

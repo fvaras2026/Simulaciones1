@@ -19,9 +19,9 @@ if __name__ == '__main__':
                         default=_EAC,
                         help='establece EAC interno (default: 17)')
 
-    parser.add_argument('-s, --simulacion',
-                        dest='simulacion',
+    parser.add_argument(dest='simulacion',
                         type=int,
+                        nargs='?',
                         metavar='SIM',
                         help='indica la simulación a eliminar (si no se indica, programa propone la ultima)')
 
