@@ -111,10 +111,14 @@ begin
            case when l.ano_construccion between 1981 and 2000 then 1 else 0 end, -- 1980 - 1999
            case when l.ano_construccion between 2001 and 2010 then 1 else 0 end, -- 2000 - 2009
            case when l.ano_construccion > 2010                then 1 else 0 end, -- 2010 - ...
+           -- 25/02/2026: comento siguiente linea y usamos piso maximo 1
            coalesce(pm.piso_maximo, 1),    -- TODO: confirmar
+           -- 1, -- TODO: reponer linea de arriba
            -- coalesce(p.piso_maximo, 1),  -- TODO: confirmar
            -- l.numero_piso,               -- TODO: confirmar
+           -- 25/02/2026: comento siguiente linea y usamos num unidades 1
            coalesce(ubc.num_unidades, 1),
+           -- 1, -- TODO: reponer linea de arriba
            case when cc.cod_clase_ml = 'AC' then 1 else 0 end, -- acero
            case when cc.cod_clase_ml = 'AD' then 1 else 0 end, -- adobe
            case when cc.cod_clase_ml = 'AL' then 1 else 0 end, -- albanileria

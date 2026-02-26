@@ -41,4 +41,4 @@ if __name__ == '__main__':
             connection.commit()
 
     end = time.perf_counter()
-    print(f"duración: {end - start:.6f} seconds")
+    print(f"duración: {end - start:.6f} segundos")

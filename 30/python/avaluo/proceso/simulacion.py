@@ -264,4 +264,4 @@ if __name__ == '__main__':
     end = time.perf_counter()
 
     if args['io']:
-        print(f"duración: {end - start:.6f} seconds")
+        print(f"duración: {end - start:.6f} segundos")
