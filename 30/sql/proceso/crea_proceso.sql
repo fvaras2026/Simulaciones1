@@ -55,10 +55,6 @@ begin
            and vsu.eac = pp.eac 
            and vsu.activo = 1
       -- param terreno
-      left join av30_proceso.param_compuesto aho
-            on aho.nombre = 'area_homogenea' 
-           and aho.eac = pp.eac 
-           and aho.activo = 1
       left join av30_proceso.param_compuesto dtp
             on dtp.nombre = 'datos_terreno_predio' 
            and dtp.eac = pp.eac 
@@ -150,10 +146,6 @@ begin
             on sst.nombre = 'sin_sobretasa' 
            and sst.eac = pp.eac 
            and sst.activo = 1
-      join av30_proceso.param_compuesto tas
-            on tas.nombre = 'tasa' 
-           and tas.eac = pp.eac 
-           and tas.activo = 1
      where pp.id = p_id_param_proceso;
 
     if coalesce(l_count_procesos, 0) = 0 then 
@@ -204,7 +196,7 @@ begin
            id_param_ubicacion,
            -- param giro
            id_param_comuna_exenta,
-           id_param_tasa,
+           -- id_param_tasa,
            id_param_bam,
            id_param_sin_sobretasa,
            -- otros
@@ -255,7 +247,7 @@ begin
            coalesce(ubi.id_ref, ubi.id),
            -- param giro
            coalesce(cex.id_ref, cex.id),
-           coalesce(tas.id_ref, tas.id),
+           -- coalesce(tas.id_ref, tas.id),
            coalesce(bam.id_ref, bam.id),
            coalesce(sst.id_ref, sst.id),
            -- otros
@@ -380,10 +372,12 @@ begin
             on sst.nombre = 'sin_sobretasa' 
            and sst.eac = pp.eac 
            and sst.activo = 1
+      /*
       join av30_proceso.param_compuesto tas
             on tas.nombre = 'tasa' 
            and tas.eac = pp.eac 
            and tas.activo = 1
+      */
      where pp.id = p_id_param_proceso;
 
     set p_id_proceso_creado := last_insert_id();
