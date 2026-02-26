@@ -143,7 +143,7 @@ HEADERS_PROCESOS = [
     # 'TH2',
 ]
 
-'''
+SQL_SELECT_RESULTADOS = '''
 select s.simulacion,
        s.descripcion,
        pp.moneda_simulacion,
@@ -159,20 +159,20 @@ select s.simulacion,
                 else round(p.avaluo_exento_dw * ipc_ex.factor_actualizacion)
            end) avaluo_exento_vig,
        sum(cs.cuota_sin_alza_gradual) cuota_neta_sin_beneficio_vig,
-       sum(c.neta) cuota_neta_con_beneficio_vig,
-       sum(c.total) cuota_vig,
+       -- sum(c.neta) cuota_neta_con_beneficio_vig,
+       -- sum(c.total) cuota_vig,
        sum(case when coalesce(c.total, 0) > 0 then 1 else 0 end) afectos_vig,
        sum(case when coalesce(c.total, 0) > 0 then 0 else 1 end) exentos_vig,
        -- simulacion
        sum(a.avaluo) avaluo_sim,
        sum(e.avaluo_exento) avaluo_exento_sim,
        sum(cs2.cuota_semestral) cuota_neta_sin_beneficio_sim,
-       sum(c2.neta) cuota_neta_con_beneficio_sim,
-       sum(c2.total) cuota_sim,
+       -- sum(c2.neta) cuota_neta_con_beneficio_sim,
+       -- sum(c2.total) cuota_sim,
        sum(case when coalesce(c2.total, 0) > 0 then 1 else 0 end) afectos_sim,
-       sum(case when coalesce(c2.total, 0) > 0 then 0 else 1 end) exentos_sim,
-       sum(case when coalesce(c.total, 0) > 0 and coalesce(c2.total, 0) > 0 then 1 else 0 end) afectos_vig_sim,
-       sum(case when coalesce(c.total, 0) = 0 and coalesce(c2.total, 0) = 0 then 1 else 0 end) exentos_vig_sim
+       sum(case when coalesce(c2.total, 0) > 0 then 0 else 1 end) exentos_sim
+       -- sum(case when coalesce(c.total, 0) > 0 and coalesce(c2.total, 0) > 0 then 1 else 0 end) afectos_vig_sim,
+       -- sum(case when coalesce(c.total, 0) = 0 and coalesce(c2.total, 0) = 0 then 1 else 0 end) exentos_vig_sim
   from av30_proceso.proceso s
   join av30_proceso.param_proceso pp 
         on pp.id = s.id_param_proceso
@@ -196,8 +196,6 @@ select s.simulacion,
         on p.id_catastro = s.id_catastro
        and p.tipo in ('RI', 'RP')
        and p.ano_vigencia_desde < eac.ano
-       -- and p.cod_comuna = '01101'
-       -- and p.manzana = '00001'
   left join av30_proceso.eac eab
         on eab.eac = p.eac_base
   join av30_simulacion.predio ps
@@ -232,8 +230,31 @@ select s.simulacion,
   left join av30_general.cambio_moneda ipc_ex 
         on ipc_ex.moneda1 = coalesce(p.moneda_avaluo_exento_dw, eab.moneda)
        and ipc_ex.moneda2 = eac.moneda
- where s.eac = '17'
-   and s.simulacion = 68
+ where s.eac = %s
+   and s.simulacion in {simulacion}
  group by 1, 2, 3, 4, 5, 6, 7
- order by 1
+ order by 1 desc
 '''
+
+HEADERS_RESULTADOS = [
+    'sim',
+    'descripcion',
+    'mnd sim',
+    'ex habit',
+    'cmb tasa',
+    'tasa 1',
+    'tasa 2',
+    '# predios',
+    'av vig',
+    'av ex vig',
+    'cuota neta vig',
+    '# afe vig',
+    '# exe vig',
+    'av sim',
+    'av ex sim',
+    'cuota neta sim',
+    '# afe sim',
+    '# exe sim',
+    # '# afe vig sim',
+    # '# exe vig sim',
+]
