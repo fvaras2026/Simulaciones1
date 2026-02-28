@@ -367,3 +367,6 @@ CHANGE COLUMN `procesa_solo_sne` `procesa_solo_sne` DECIMAL(1,0) NOT NULL DEFAUL
 ALTER TABLE `av30_proceso`.`proceso` 
 CHANGE COLUMN `tasa` `tasa2` DECIMAL(5,3) NULL DEFAULT NULL ,
 CHANGE COLUMN `tasa_baja` `tasa1` DECIMAL(5,3) NULL DEFAULT NULL ;
+
+ALTER TABLE `av30_proceso`.`proceso` 
+CHANGE COLUMN `tasa1` `tasa1` DECIMAL(5,3) NULL DEFAULT NULL AFTER `descripcion`;

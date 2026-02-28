@@ -13,7 +13,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description='simulaciones')
     
     # TODO: faltan parametros: monto_cambio_tasa, monto_exencion_vigente, monto_cambio_tasa_vigente,
-    #                          tasa1, tasa2, ver si las tasas van a param_proceso o a proceso,
+    #                          tasa1, tasa2, ver si las s van a param_proceso o a proceso,
     #                          tal vez diferentes tasas, unas a param_proceso, otras a proceso
 
     parser.add_argument('-a, --ano_proceso',
@@ -230,13 +230,13 @@ if __name__ == '__main__':
                         help='establece coeficiente de terreno')
 
     parser.add_argument('--tasa_h1',
-                        dest='tasa_baja',
+                        dest='tasa1',
                         type=float,
                         metavar='TASA_HABITACIONAL_1',
                         help='tasa habitacional tramo 1')
 
     parser.add_argument('--tasa_h2',
-                        dest='tasa',
+                        dest='tasa2',
                         type=float,
                         metavar='TASA_HABITACIONAL_2',
                         help='tasa habitacional tramo 2')

@@ -212,8 +212,8 @@ class Simulacion(tk.Frame):
                 # por ahora tasas en duro
                 exponente_calculo_coef_superficie=exp_calc_coef_superficie,
                 min_coef_superficie=min_coef_superficie,
-                tasa_baja=tasa1,
-                tasa=tasa2,
+                tasa1=tasa1,
+                tasa2=tasa2,
                 monto_exencion=monto_exencion,
                 monto_cambio_tasa=monto_cambio_tasa,
                 exencion_plenos_derechos=exencion_plenos_derechos,
