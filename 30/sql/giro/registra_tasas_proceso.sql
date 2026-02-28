@@ -73,7 +73,7 @@ begin
             select coalesce(pp.monto_exencion,
                             pp.monto_exencion_vigente,
                             avaluo30.get_monto_exencion_agricola(e.eac_base, l_moneda_eac)),
-                   coalesce(s.tasa, 
+                   coalesce(s.tasa1, 
                             pp.tasa_agricola, 
                             avaluo30.get_tasa_agricola(e.eac_base))
               into l_exencion_agricola,

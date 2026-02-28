@@ -361,3 +361,9 @@ CHANGE COLUMN `tasa_baja` `tasa_baja` DECIMAL(5,3) NULL DEFAULT NULL AFTER `elim
 ALTER TABLE `av30_proceso`.`eac` 
 CHANGE COLUMN `eac_base` `eac_base` VARCHAR(10) NULL DEFAULT NULL AFTER `eac_negocio`,
 CHANGE COLUMN `procesa_solo_sne` `procesa_solo_sne` DECIMAL(1,0) NOT NULL DEFAULT '0' AFTER `max_incremento_cuota_n`;
+
+-- 28/02/2026
+
+ALTER TABLE `av30_proceso`.`proceso` 
+CHANGE COLUMN `tasa` `tasa2` DECIMAL(5,3) NULL DEFAULT NULL ,
+CHANGE COLUMN `tasa_baja` `tasa1` DECIMAL(5,3) NULL DEFAULT NULL ;

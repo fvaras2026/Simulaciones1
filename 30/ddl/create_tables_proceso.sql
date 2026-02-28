@@ -176,8 +176,8 @@ create table av30_proceso.proceso (
     finalizado decimal(1,0),
     eliminado decimal(1,0),
     
-    tasa decimal(5,3),
-    tasa_baja decimal(5,3),
+    tasa1 decimal(5,3),
+    tasa2 decimal(5,3),
 
     usa_ml_construccion decimal(1),
 
