@@ -378,3 +378,18 @@ DROP COLUMN `moneda_exencion_plenos_derechos`,
 DROP COLUMN `moneda_monto_cambio_tasa`,
 DROP COLUMN `moneda_monto_exencion`,
 DROP COLUMN `moneda_beneficio_casa_patronal`;
+
+-- 02/03/2026
+
+ALTER TABLE `av30_param_construccion`.`factor_pisos` 
+RENAME TO  `av30_param_construccion`.`factor_construccion_altura` ;
+
+ALTER TABLE `av30_param_construccion`.`factor_construccion_grupo_comunas` 
+RENAME TO  `av30_param_construccion`.`grupo_comunal` ;
+
+ALTER TABLE `av30_param_construccion`.`factor_construccion` 
+RENAME TO  `av30_param_construccion`.`factor_grupo_comunal` ;
+
+alter table av30_param_predio.exencion
+    add foreign key fk_exnc_prmc (id_param)
+        references av30_proceso.param_compuesto(id);

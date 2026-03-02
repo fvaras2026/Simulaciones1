@@ -25,6 +25,7 @@ create table av30_param_predio.exencion (
     nombre varchar(50) null,
     factor decimal(4,2) not null,
     exencion_dfl2 decimal(1,0) not null, 
+    foreign key fk_exnc_prmc(id_param) references av30_proceso.param_compuesto(id),
     primary key (id_param, tipo, codigo)
 );
 
