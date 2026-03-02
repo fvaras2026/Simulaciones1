@@ -1,7 +1,7 @@
-truncate table av30_param_construccion.factor_construccion;
+truncate table av30_param_construccion.factor_grupo_comunal;
 
-load data infile '/Users/Shared/factor_construccion.csv'
-into table av30_param_construccion.factor_construccion
+load data infile '/Users/Shared/factor_grupo_comunal.csv'
+into table av30_param_construccion.factor_grupo_comunal
 character set utf8
 fields terminated by '|' optionally enclosed by '"'
 lines terminated by '\n'

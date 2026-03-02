@@ -532,7 +532,7 @@ select p.cod_comuna_cnp,
         on pe2.id_catastro = s.id_catastro
        and pe2.rol = p.rol
        and pe2.numero = 2
-  left join av30_param_construccion.factor_construccion_grupo_comunas cgc
+  left join av30_param_construccion.grupo_comunal cgc
         on cgc.id_param = s.id_param_factor_construccion 
        and cgc.cod_comuna = p.cod_comuna
  where s.eac = {eac}
@@ -798,7 +798,7 @@ select p.cod_comuna_cnp,
         on e.id_proceso = s.id_avaluo
        and e.rol = p.rol
   -- left join av30_param_construccion.comuna_grupo_comunas cgc
-  left join av30_param_construccion.factor_construccion_grupo_comunas cgc
+  left join av30_param_construccion.grupo_comunal cgc
         -- on cgc.id_proceso = s.id_avaluo
         on cgc.id_param = s.id_param_factor_construccion
        and cgc.cod_comuna = p.cod_comuna

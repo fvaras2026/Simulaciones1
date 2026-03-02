@@ -187,11 +187,11 @@ begin
            and fco_pre.id_param = s.id_param_factor_comercial
            -- and fco_pre.rol = pc.rol_actual
            and fco_pre.rol = pc.rol
-      left join av30_param_construccion.factor_construccion_grupo_comunas cgc
+      left join av30_param_construccion.grupo_comunal cgc
             on l.tipo_construccion = 1
            and cgc.id_param = s.id_param_factor_construccion
            and cgc.cod_comuna = pc.cod_comuna
-      left join av30_param_construccion.factor_construccion gco
+      left join av30_param_construccion.factor_grupo_comunal gco
             on l.tipo_construccion = 1
            and gco.id_param = s.id_param_factor_construccion
            and gco.cod_grupo_comunas = cgc.cod_grupo_comunas
@@ -357,11 +357,11 @@ begin
            and fco_pre.id_param = s.id_param_factor_comercial
            -- and fco_pre.rol = pc.rol_actual
            and fco_pre.rol = pc.rol
-      left join av30_param_construccion.factor_construccion_grupo_comunas cgc
+      left join av30_param_construccion.grupo_comunal cgc
             on l.tipo_construccion = 1
            and cgc.id_param = s.id_param_factor_construccion
            and cgc.cod_comuna = pc.cod_comuna
-      left join av30_param_construccion.factor_construccion gco
+      left join av30_param_construccion.factor_grupo_comunal gco
             on l.tipo_construccion = 1
            and gco.id_param = s.id_param_factor_construccion
            and gco.cod_grupo_comunas = cgc.cod_grupo_comunas

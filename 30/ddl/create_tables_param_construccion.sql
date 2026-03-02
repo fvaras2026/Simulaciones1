@@ -5,8 +5,8 @@ use av30_param_construccion;
 drop table if exists av30_param_construccion.clase_construccion cascade;
 drop table if exists av30_param_construccion.factor_comercial cascade;
 drop table if exists av30_param_construccion.factores_comercial cascade;
-drop table if exists av30_param_construccion.factor_construccion cascade;
-drop table if exists av30_param_construccion.factor_construccion_grupo_comunas cascade;
+drop table if exists av30_param_construccion.factor_grupo_comunal cascade;
+drop table if exists av30_param_construccion.grupo_comunal cascade;
 drop table if exists av30_param_construccion.factor_depreciacion cascade;
 drop table if exists av30_param_construccion.valor_construccion cascade;
 */
@@ -44,7 +44,7 @@ create table av30_param_construccion.factor_comercial_linea (
 
 -- estructura de factores de construccion asociados a grupos de comunas: factor por grupo
 -- param compuesto, nombre = 'factor_construccion'
-create table av30_param_construccion.factor_construccion (
+create table av30_param_construccion.factor_grupo_comunal (
     id_param mediumint not null,
     cod_grupo_comunas varchar(5) not null,
     factor decimal(5,2) not null,
@@ -54,7 +54,7 @@ create table av30_param_construccion.factor_construccion (
 
 -- estructura de factores de construccion asociados a grupos de comunas: comunas en grupos
 -- param compuesto, nombre = 'factor_construccion'
-create table av30_param_construccion.factor_construccion_grupo_comunas (
+create table av30_param_construccion.grupo_comunal (
     id_param mediumint not null,
     cod_comuna varchar(5) not null,
     cod_grupo_comunas varchar(5) not null,

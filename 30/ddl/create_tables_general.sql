@@ -157,3 +157,7 @@ create table av30_general.uf (
     valor decimal(10,2) not null,
     primary key (semestre)
 );
+
+alter table av30_general.comuna
+    add foreign key fk_cmna_dreg (cod_direccion_regional)
+        references av30_general.direccion_regional (codigo);
