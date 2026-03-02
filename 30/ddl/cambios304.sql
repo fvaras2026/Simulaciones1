@@ -370,3 +370,11 @@ CHANGE COLUMN `tasa_baja` `tasa1` DECIMAL(5,3) NULL DEFAULT NULL ;
 
 ALTER TABLE `av30_proceso`.`proceso` 
 CHANGE COLUMN `tasa1` `tasa1` DECIMAL(5,3) NULL DEFAULT NULL AFTER `descripcion`;
+
+ALTER TABLE `av30_proceso`.`param_proceso` 
+DROP COLUMN `moneda_cuota_base_minima`,
+DROP COLUMN `moneda_cuota_vigente_minima`,
+DROP COLUMN `moneda_exencion_plenos_derechos`,
+DROP COLUMN `moneda_monto_cambio_tasa`,
+DROP COLUMN `moneda_monto_exencion`,
+DROP COLUMN `moneda_beneficio_casa_patronal`;

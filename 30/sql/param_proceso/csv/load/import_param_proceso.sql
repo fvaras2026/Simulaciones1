@@ -25,17 +25,17 @@ ignore 1 rows
     @monto_cambio_tasa,
     @moneda_monto_cambio_tasa,
     cuota_base_minima,
-    moneda_cuota_base_minima,
-    cuota_vigente_minima,
-    moneda_cuota_vigente_minima
+    -- moneda_cuota_base_minima,
+    cuota_vigente_minima
+    -- moneda_cuota_vigente_minima
 ) set
     ano_proceso = nullif(@ano_proceso, ''),
     beneficio_casa_patronal = nullif(@beneficio_casa_patronal, ''),
-    moneda_beneficio_casa_patronal = nullif(@moneda_beneficio_casa_patronal, ''),
+    -- moneda_beneficio_casa_patronal = nullif(@moneda_beneficio_casa_patronal, ''),
     monto_exencion = nullif(@monto_exencion, ''),
-    moneda_monto_exencion = nullif(@moneda_monto_exencion, ''),
+    -- moneda_monto_exencion = nullif(@moneda_monto_exencion, ''),
     exencion_plenos_derechos = nullif(@exencion_plenos_derechos, ''),
-    moneda_exencion_plenos_derechos = nullif(@moneda_exencion_plenos_derechos, ''),
+    -- moneda_exencion_plenos_derechos = nullif(@moneda_exencion_plenos_derechos, ''),
     monto_cambio_tasa = nullif(@monto_cambio_tasa, ''),
-    moneda_monto_cambio_tasa = nullif(@moneda_monto_cambio_tasa, '');
+    -- moneda_monto_cambio_tasa = nullif(@moneda_monto_cambio_tasa, '');
 commit;

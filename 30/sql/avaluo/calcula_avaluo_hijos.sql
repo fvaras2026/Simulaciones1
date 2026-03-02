@@ -70,9 +70,7 @@ begin
            sum(av.avaluo_terreno),
            sum(coalesce(av.avaluo_construccion_no_patronal, 0)
                + greatest(coalesce(av.avaluo_construccion_patronal, 0)
-                          - coalesce(pp.beneficio_casa_patronal, 0)
-                            * coalesce(cam.factor_actualizacion, 1)   -- ajuste hacia adelante
-                            / coalesce(camd.factor_actualizacion, 1), -- ajuste hacia atras
+                          - coalesce(pp.beneficio_casa_patronal, 0),
                           0))
       from av30_proceso.proceso s
       left join av30_proceso.param_proceso pp
@@ -90,17 +88,6 @@ begin
       join av30_simulacion.predio_avaluo_lineas av
             on av.id_proceso = s.id
            and av.rol = ph.rol
-
-      -- actualizacion valor UF a moneda EAC
-      left join av30_general.cambio_moneda cam
-            -- on cam.moneda1 = case when pp.beneficio_casa_patronal is not null then pp.moneda_beneficio_casa_patronal else s.moneda_construccion end
-            on cam.moneda1 = pp.moneda_beneficio_casa_patronal
-           and cam.moneda2 = e.moneda
-      left join av30_general.cambio_moneda camd -- ajuste hacia atras
-            on camd.moneda1 = e.moneda
-           -- and camd.moneda2 = case when pp.beneficio_casa_patronal is not null then pp.moneda_beneficio_casa_patronal else s.moneda_construccion end
-           and camd.moneda2 = pp.moneda_beneficio_casa_patronal
-
      where s.id = p_id_proceso
      group by s.id,
            pp.rol;
@@ -126,9 +113,7 @@ begin
            sum(av.avaluo_terreno),
            sum(coalesce(av.avaluo_construccion_no_patronal, 0)
                + greatest(coalesce(av.avaluo_construccion_patronal, 0)
-                          - coalesce(pp.beneficio_casa_patronal, 0)
-                            * coalesce(cam.factor_actualizacion, 1)   -- ajuste hacia adelante
-                            / coalesce(camd.factor_actualizacion, 1), -- ajuste hacia atras
+                          - coalesce(pp.beneficio_casa_patronal, 0),
                           0))
       from av30_proceso.proceso s
       left join av30_proceso.param_proceso pp
@@ -145,15 +130,6 @@ begin
       join av30_simulacion.predio_avaluo_lineas av
             on av.id_proceso = s.id
            and av.rol = ph.rol
-      -- actualizacion valor UF a moneda EAC
-      left join av30_general.cambio_moneda cam
-            -- on cam.moneda1 = case when pp.beneficio_casa_patronal is not null then pp.moneda_beneficio_casa_patronal else s.moneda_construccion end
-            on cam.moneda1 = pp.moneda_beneficio_casa_patronal
-           and cam.moneda2 = e.moneda
-      left join av30_general.cambio_moneda camd -- ajuste hacia atras
-            on camd.moneda1 = e.moneda
-           -- and camd.moneda2 = case when pp.beneficio_casa_patronal is not null then pp.moneda_beneficio_casa_patronal else s.moneda_construccion end
-           and camd.moneda2 = pp.moneda_beneficio_casa_patronal
      where s.id = p_id_proceso
      group by s.id,
            pp.rol;
