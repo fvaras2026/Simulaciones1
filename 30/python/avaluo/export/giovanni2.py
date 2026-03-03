@@ -81,7 +81,7 @@ select c.cod_direccion_regional,
         on eab.eac = p.eac_base 
   join av30_general.comuna c
         on c.codigo = p.cod_comuna 
-       and c.cod_direccion_regional = '15' 
+       -- and c.cod_direccion_regional = '15' 
   join av30_simulacion.predio_avaluo a 
         on a.id_proceso = s.id_avaluo 
        and a.rol = p.rol
