@@ -22,7 +22,7 @@ create table av30_catastro.catastro (
     id mediumint not null auto_increment,
     fecha_catastro datetime not null,
     fecha_creacion datetime not null,
-    eac varchar(10) not null, -- EAC que se generara al simular utilizando este catastro
+    eac varchar(10) not null, 
     tipo varchar(10),
     activo decimal(1,0),
     nombre varchar(100),
@@ -117,59 +117,26 @@ create table av30_catastro.predio (
     manzana varchar(5) not null,     -- manzana actual
     num_predio varchar(5) not null,  -- predio actual
     rol_padre varchar(15),
-    direccion varchar(100),
-    propietario varchar(100),
-    direccion_postal varchar(100),
-    cod_comuna_postal varchar(5),
-    cod_postal varchar(5),
-    rut_propietario varchar(20),
     eac_base varchar(10) not null,
-    tipo varchar(5) not null, -- tipo in ('BC','PA','PL','RI','RP')) comment 'BC (bien comun), RI (rol individual, sin subdivision), RP (rol padre: rol con subdivision logica), PA (parte de una subdivision logica), PL (pozo lastrero)',
-    tipo_bak varchar(5),
-    tipo_sne varchar(5),
+    tipo varchar(5) not null, -- tipo in ('BC','PA','PL','RI','RP'))
     tipo_camino varchar(5),
     distancia_a_camino decimal(10,2),
     tiene_bien_comun decimal(1),
     cod_destino varchar(5) not null,
-    cod_ubicacion varchar(5) check (cod_ubicacion is null or cod_ubicacion in ('E','R','U')) comment 'R (rural), U (urbana), E (extension urbana)',
+    cod_ubicacion varchar(5),
     superficie decimal(12,2) not null,
-    superficie_terreno decimal(12,2), -- suma de superficie de lineas de terreno, deberia coincidir con superficie
-    superficie_construccion decimal(12,2), -- suma de superficie de lineas de construccion
-    superficie_partes decimal(12,2), -- suma de superficie de partes (en predios compuestos)
-    volumen_construccion decimal(12,2), -- suma de volumen de lineas de construccion
     ano_vigencia_desde decimal(4,0),
     ano_vigencia_hasta decimal(4,0),
     piso_maximo decimal(3,0),
-    otro varchar(4),
-
-    /* no corresponde a catastro, factor exencion elegido depende de EAC, por vencimiento
-    cod_exencion varchar(5),
-    ano_exencion decimal(4,0),
-    factor_exencion decimal(10,6)
-    */
-
-    -- datos de avaluo para catastro
     avaluo_terreno decimal(20,0),
     avaluo_construccion decimal(20,0),
     avaluo_global decimal(20,0),
-    avaluo_agroindustrial decimal(20,0),
-    avaluo_casa_patronal decimal(20,0),
-    avaluo_obras_complementarias decimal(20,0),
-    avaluo_redondeo decimal(20,0),
     avaluo decimal(20,0),
     avaluo_exento_dw decimal(20,0),       -- avaluo exento registrado en DW
-    moneda_avaluo_exento_dw decimal(5,0), -- moneda en que esta expresado el avaluo exento en DW
-    avaluo_exento decimal(20,0),          -- avaluo exento estandarizado a moneda EAC
-
-    anulacion_sobretasa varchar(5),
-    tipo_abandono varchar(5),
-    inicio_sobretasa decimal(5,0),
-    fin_periodo decimal(5,0),
-
-    eliminado decimal(1),
-    fecha_eliminacion date,
-
-    primary key (id_catastro, rol)
+    moneda_avaluo_exento_dw decimal(5,0), -- moneda de avaluo exento en DW
+    primary key (id_catastro, rol),
+    foreign key fk_pred_cata (id_catastro)
+        references av30_catastro.catastro (id);
 );
 
 alter table av30_catastro.predio
