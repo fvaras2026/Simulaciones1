@@ -399,3 +399,7 @@ select '14',
 delete from av30_proceso.tasas_eac
  where eac in ('06', '10', '13', '16')
    and cod_destino = 'H';
+
+-- 10/03/2026
+
+alter table av30_param_construccion.factor_construccion_altura change column factor factor decimal(6,3) not null; 

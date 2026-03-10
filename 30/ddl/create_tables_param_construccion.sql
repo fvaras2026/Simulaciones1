@@ -79,7 +79,7 @@ create table av30_param_construccion.factor_construccion_altura (
     calidad decimal(2,0),
     piso_desde decimal(3,0) not null,
     piso_hasta decimal(3,0),
-    factor decimal(5,2) not null,
+    factor decimal(6,3) not null,
     foreign key fk_fcca_prmc(id_param) references av30_proceso.param_compuesto(id)
 );
 
