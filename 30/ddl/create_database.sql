@@ -11,6 +11,7 @@ create database av30_param_predio;
 create database av30_param_suelo;
 create database av30_param_terreno;
 create database av30_proceso;
+create database av30_result;
 create database av30_simulacion;
 create database av30_simulacion_ext;
 create database av30_stage;
