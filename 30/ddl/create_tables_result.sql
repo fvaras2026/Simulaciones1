@@ -11,7 +11,6 @@ drop table if exists av30_result.predio cascade;
 create table av30_result.predio (
     id_proceso mediumint not null,
     rol_cnp varchar(15) not null,
-    rol_actual varchar(15) not null,
     cod_comuna_actual varchar(5) not null,
     manzana_actual varchar(5) not null,
     num_predio_actual varchar(5) not null,
