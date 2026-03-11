@@ -189,6 +189,7 @@ begin
             on p.id_catastro = s.id_catastro
            and p.cod_comuna = p_cod_comuna 
            and p.cod_destino <> 'H'
+           and p.tipo not in ('BC', 'PA')
       join av30_simulacion.predio_avaluo a
             on a.id_proceso = s.id_avaluo
            and a.rol = p.rol
