@@ -15,7 +15,7 @@ create database av30_result;
 create database av30_simulacion;
 create database av30_simulacion_ext;
 create database av30_stage;
-create database av30_verificacion;
+create database avaluo30;
 
 grant all privileges on av30_catastro.*           to jnavarro@localhost;
 grant all privileges on av30_catastro_ext.*       to jnavarro@localhost;
