@@ -35,8 +35,7 @@ begin
             on s.tipo = 'simulacion'
            and s.eac = pp.eac
      where pp.id = p_id_param_proceso
-       -- and s.simulacion < 100; -- las simulaciones >= 100 son un espacio para otras simulaciones
-       ;
+       and s.simulacion < 1000; -- las simulaciones >= 1000 son un espacio para otras simulaciones
 
     select count(*)
       into l_count_procesos
@@ -165,7 +164,7 @@ begin
            rol,
            cod_comuna,
            id_conjunto_predios,
-           tasa,
+           tasa1,
            -- param proceso
            id_param_factor_avaluo_global,
            -- param suelo

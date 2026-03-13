@@ -240,9 +240,6 @@ create table av30_proceso.proceso (
     monto_exencion_con_ipc decimal(20,0) as (monto_exencion_base * coalesce(ipc_eac_base, 1)),
     monto_exencion_con_variacion decimal(20,0) as (monto_exencion_con_ipc * variacion_avaluo_no_futuro),
     monto_exencion decimal(20,0) as (coalesce(monto_exencion_ext, monto_exencion_con_variacion)),
-    monto_tasa_baja_con_ipc decimal(20,0) as (monto_tasa_baja_base * ipc_eac_base),
-    monto_tasa_baja_con_variacion decimal(20,0) as (monto_tasa_baja_con_ipc * variacion_avaluo_no_futuro),
-    monto_tasa_baja decimal(20,0) as (coalesce(monto_tasa_baja_ext, monto_tasa_baja_con_variacion)),
     */
 
     primary key (id)

@@ -145,7 +145,7 @@ class Simulacion(tk.Frame):
         p_nombre_param = param_ultima_simulacion['nombre']
         '''
 
-        sql = "select max(simulacion) from av30_proceso.proceso where eac = %s and tipo = 'simulacion'"
+        sql = "select max(simulacion) from av30_proceso.proceso where eac = %s and tipo = 'simulacion' and simulacion < 1000"
         cursor.execute(sql, (reav_config.eac, ))
         sim = int(cursor.fetchone()[0]) + 1
 

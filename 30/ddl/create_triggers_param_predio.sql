@@ -9,6 +9,9 @@ drop trigger if exists av30_param_predio.before_sne_update;
 drop trigger if exists av30_param_predio.before_ubicacion_delete;
 drop trigger if exists av30_param_predio.before_ubicacion_insert;
 drop trigger if exists av30_param_predio.before_ubicacion_update;
+drop trigger if exists av30_param_predio.before_ubicacion_predio_delete;
+drop trigger if exists av30_param_predio.before_ubicacion_predio_insert;
+drop trigger if exists av30_param_predio.before_ubicacion_predio_update;
 
 delimiter //
 

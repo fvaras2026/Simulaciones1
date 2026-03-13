@@ -205,7 +205,7 @@ select pp.nombre,
 '''
 
 _SQL_SELECT_TASAS_SIMULACION = '''
-select tasa_baja, tasa
+select tasa1, tasa2
   from av30_proceso.proceso 
  where eac=%s 
  order by id desc 

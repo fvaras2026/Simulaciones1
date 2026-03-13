@@ -30,8 +30,8 @@ begin
            rol,
            cod_comuna,
            id_conjunto_predios,
-           tasa,
-           tasa_baja,
+           tasa1,
+           tasa2,
            -- param proceso
            id_param_factor_avaluo_global,
            -- param suelo
@@ -82,8 +82,8 @@ begin
            null, -- rol
            null, -- cod_comuna
            null, -- id_conjunto_predios
-           p.tasa,
-           p.tasa_baja,
+           p.tasa1,
+           p.tasa2,
            -- param proceso
            p.id_param_factor_avaluo_global,
            -- param suelo

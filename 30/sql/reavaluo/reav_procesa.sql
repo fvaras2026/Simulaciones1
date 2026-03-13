@@ -185,7 +185,7 @@ begin
             call avaluo30.calcula_cuota_base_comuna(          p_id_proceso, l_cod_comuna);
             call avaluo30.calcula_cuota_sag_comuna(           p_id_proceso, l_cod_comuna);
             call avaluo30.calcula_cuota_semestral_comuna(     p_id_proceso, l_cod_comuna);
-            call avaluo30.registra_tipo_carta(         p_id_proceso, l_cod_comuna);
+            call avaluo30.registra_tipo_carta(                p_id_proceso, l_cod_comuna);
         -- end if;
 
         -- completa informacion de predios para reportes SAS
@@ -197,6 +197,9 @@ begin
         -- call registra_ah_predios_comuna(         p_id_proceso, l_cod_comuna);
         -- call registra_factores_predios_comuna(   p_id_proceso, l_cod_comuna);
         -- call registra_bien_comun_predios_comuna( p_id_proceso, l_cod_comuna);
+        commit;
+
+        call avaluo30.consolida_result_predios_comuna(        p_id_proceso, l_cod_comuna);
         commit;
     end loop;
     close l_cur_comuna;
@@ -420,6 +423,15 @@ begin
     call avaluo30.calcula_cuota_semestral_todo(p_id_proceso);
     if p_print_log = 1 then
         call avaluo30.cierra_tarea(p_id_proceso, '-', 'calcula_cuota_semestral');
+    end if;
+    commit;
+        
+    if p_print_log = 1 then
+        call avaluo30.inicia_tarea(p_id_proceso, '-', 'consolida_result_predios');
+    end if;
+    call avaluo30.consolida_result_predios_todo(p_id_proceso);
+    if p_print_log = 1 then
+        call avaluo30.cierra_tarea(p_id_proceso, '-', 'consolida_result_predios');
     end if;
     commit;
 end;
