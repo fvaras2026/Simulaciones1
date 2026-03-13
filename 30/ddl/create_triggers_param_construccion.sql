@@ -8,6 +8,12 @@ drop trigger   if exists av30_param_construccion.before_factor_comercial_predio_
 drop trigger   if exists av30_param_construccion.before_factor_grupo_comunal_delete;
 drop trigger   if exists av30_param_construccion.before_factor_grupo_comunal_insert;
 drop trigger   if exists av30_param_construccion.before_factor_grupo_comunal_update;
+drop trigger   if exists av30_param_construccion.before_factor_construccion_delete;
+drop trigger   if exists av30_param_construccion.before_factor_construccion_insert;
+drop trigger   if exists av30_param_construccion.before_factor_construccion_update;
+drop trigger   if exists av30_param_construccion.before_factor_construccion_grupo_comunas_delete;
+drop trigger   if exists av30_param_construccion.before_factor_construccion_grupo_comunas_insert;
+drop trigger   if exists av30_param_construccion.before_factor_construccion_grupo_comunas_update;
 drop trigger   if exists av30_param_construccion.before_grupo_comunal_delete;
 drop trigger   if exists av30_param_construccion.before_grupo_comunal_insert;
 drop trigger   if exists av30_param_construccion.before_grupo_comunal_update;

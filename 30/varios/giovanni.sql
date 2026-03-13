@@ -1149,3 +1149,54 @@ select s.id as id_simulacion,
   into outfile 'E:/Reavaluo_SNE_2023/REAV_2026/varios/predios_68_1068_gm.csv' 
 fields terminated by ';' 
  lines terminated by '\n';
+
+-- 12/03/2026
+
+select 'direccion_regional',
+       'destino',
+       'desde_avaluo_vigente',
+       'hasta_avaluo_vigente',
+       'desde_razon_avaluo',
+       'hasta_razon_avaluo',
+       'frecuencia'
+union all
+select * from (
+select dr.nombre dr,
+       d.nombre destino,
+       tav.desde desde_av,
+       tav.hasta hasta_av,
+       tva.desde desde_ra,
+       tva.hasta hasta_ra,
+       count(*) frec
+  from av30_proceso.proceso s
+  join av30_catastro.predio p
+        on p.id_catastro = s.id_catastro
+       -- and p.cod_comuna = '01101'
+  join av30_general.comuna cmn
+        on cmn.codigo = p.cod_comuna 
+  join av30_general.direccion_regional dr 
+        on dr.codigo = cmn.cod_direccion_regional 
+       -- and dr.nombre = 'ANTOFAGASTA'
+  join av30_general.destino d 
+        on d.codigo = p.cod_destino 
+  join av30_proceso.eac eab 
+        on eab.eac = p.eac_base
+  join av30_general.cambio_moneda ipc
+        on ipc.moneda1 = eab.moneda 
+       and ipc.moneda2 = 20261
+  join av30_simulacion.predio_avaluo a
+        on a.id_proceso = s.id_avaluo
+       and a.rol = p.rol
+  join avaluo30.tramo_avaluo_vigente tav
+        on tav.desde * 1000000 <= round(p.avaluo * ipc.factor_actualizacion)
+       and (tav.hasta is null or round(p.avaluo * ipc.factor_actualizacion) < tav.hasta * 1000000)
+  join avaluo30.tramo_variacion_avaluo tva 
+        on tva.desde <= a.avaluo / round(p.avaluo * ipc.factor_actualizacion)
+       and (tva.hasta is null or a.avaluo / round(p.avaluo * ipc.factor_actualizacion) < tva.hasta)
+ where s.eac = '17'
+   and s.simulacion = 68
+ group by 1, 2, 3, 4, 5, 6
+ order by 1, 2, 3, 4, 5, 6) t
+  into outfile 'E:/Reavaluo_SNE_2023/REAV_2026/varios/resumen_sim68.csv' 
+fields terminated by ';' 
+lines terminated by '\n';

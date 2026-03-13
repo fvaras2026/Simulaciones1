@@ -20,6 +20,7 @@ carpetas = [
     'predios',
     'proceso',
     'reavaluo',
+    'result',
     'simulacion_ext',
     'test',
     'tune_param',
