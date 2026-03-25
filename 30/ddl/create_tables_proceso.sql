@@ -345,10 +345,6 @@ alter table av30_proceso.proceso
         references av30_catastro.catastro (id);
 
 alter table av30_proceso.proceso
-    add foreign key fk_proc_proc (id_avaluo)
-        references av30_proceso.proceso (id);
-
-alter table av30_proceso.proceso
     add foreign key fk_proc_pprc (id_param_proceso)
         references av30_proceso.param_proceso (id);
 

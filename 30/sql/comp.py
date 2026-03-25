@@ -21,10 +21,6 @@ carpetas = [
     'proceso',
     'reavaluo',
     'result',
-    'simulacion_ext',
-    'test',
-    'tune_param',
-    'verificacion',
 ]
 
 for c in carpetas:

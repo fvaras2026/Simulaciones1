@@ -94,7 +94,7 @@ begin
            rol,
            num_linea,
            -- factores construccion
-           factor_comuna,
+           factor_grupo_comunal,
            factor_condicion,
            factor_construccion_altura,
            factor_corrector_comercial,
@@ -217,7 +217,7 @@ begin
            -- round(lco.valor_unitario * coalesce(s.factor_construccion, 1))
            round(lco.valor_unitario
                * lic.superficie 
-               * coalesce(lco.factor_comuna, 1)
+               * coalesce(lco.factor_grupo_comunal, 1)
                * coalesce(lco.factor_condicion, 1)
                * coalesce(lco.factor_construccion_altura, 1)
                * coalesce(lco.factor_corrector_comercial, 1)
@@ -303,7 +303,7 @@ begin
            rol,
            num_linea,
            -- factores construccion
-           factor_comuna,
+           factor_grupo_comunal,
            factor_condicion,
            factor_construccion_altura,
            factor_corrector_comercial,
@@ -388,7 +388,7 @@ begin
            -- avaluo
            round(lco.valor_unitario
                * lic.superficie 
-               * coalesce(lco.factor_comuna, 1)
+               * coalesce(lco.factor_grupo_comunal, 1)
                * coalesce(lco.factor_condicion, 1)
                * coalesce(lco.factor_construccion_altura, 1)
                * coalesce(lco.factor_corrector_comercial, 1)
