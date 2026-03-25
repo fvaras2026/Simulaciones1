@@ -89,6 +89,7 @@ begin
                 on lic.id_catastro = s.id_catastro
                and lic.rol = pre.rol
                and lic.tipo_terreno = 1
+               and lic.fondo > 0
           join av30_simulacion.linea lin
                 on lin.id_proceso = s.id
                and lin.rol = lic.rol
@@ -98,8 +99,8 @@ begin
                -- and lin.frente > 0
           join av30_param_terreno.factor_frente_fondo fff
                 on fff.id_param = s.id_param_factor_frente_fondo
-               and fff.cuociente_desde <= lic.cuoc_frente_fondo
-               and (lic.cuoc_frente_fondo < fff.cuociente_hasta or fff.cuociente_hasta is null) 
+               and fff.cuociente_desde <= lin.cuoc_frente_fondo
+               and (lin.cuoc_frente_fondo < fff.cuociente_hasta or fff.cuociente_hasta is null) 
           join av30_param_terreno.valor_terreno vt
                 on vt.id_param = s.id_param_valor_terreno
                and vt.cod_comuna = pre.cod_comuna

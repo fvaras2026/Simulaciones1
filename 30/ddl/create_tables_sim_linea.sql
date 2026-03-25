@@ -15,8 +15,9 @@ create table av30_simulacion.linea (
     tipo varchar(5) not null comment 'CO (construccion), TA (terreno agricola), TN (terreno no agricola)',
     num_linea decimal(4,0) not null,
     
-    -- se toma desde tabla frente (frente.csv)
+    -- se toma desde tabla frente (frente.csv), o de catastro
     frente decimal(8,2),
+    cuoc_frente_fondo decimal(8,3),
 
     -- se toma desde datos_linea_terreno (BRSIMDOSLINEAS.txt, BRSIMPLAPRED.txt)
     cod_ah varchar(6),

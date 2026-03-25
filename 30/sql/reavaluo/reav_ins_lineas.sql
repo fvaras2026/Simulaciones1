@@ -221,6 +221,7 @@ begin
            num_linea,
            cod_ah,
            frente,
+           cuoc_frente_fondo,
            -- factores terreno
            cod_excepcion,
            factor_altura,
@@ -240,6 +241,10 @@ begin
                 else coalesce(dlt_lin.cod_ah, dlt_pre.cod_ah)
            end cod_ah,
            coalesce(f.frente, l.frente),
+           case when l.tipo_terreno = 1 and l.fondo > 0
+                then coalesce(f.frente, l.frente) / l.fondo
+                else null 
+           end cuoc_frente_fondo,   
            case when pp.usa_datos_catastro = 1 
                 then l.cod_excepcion
                 else coalesce(dlt_lin.cod_excepcion, dlt_pre.cod_excepcion)

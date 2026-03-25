@@ -403,3 +403,8 @@ delete from av30_proceso.tasas_eac
 -- 10/03/2026
 
 alter table av30_param_construccion.factor_construccion_altura change column factor factor decimal(6,3) not null; 
+
+-- 16/03/2026
+
+alter table av30_simulacion.linea
+   add cuoc_frente_fondo decimal(8,3);
