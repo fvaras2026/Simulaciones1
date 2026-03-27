@@ -16,7 +16,6 @@ select id,
        exponente_calculo_coef_superficie,
        min_coef_superficie,
        usa_datos_catastro,
-       usa_valores_indicados,
        exponente_calculo_coef_superficie
   from av30_proceso.param_proceso
  where id = %s 
@@ -40,7 +39,6 @@ select id,
        exponente_calculo_coef_superficie,
        min_coef_superficie,
        usa_datos_catastro,
-       usa_valores_indicados,
        exponente_calculo_coef_superficie
   from av30_proceso.param_proceso
  where eac = %s 
@@ -66,7 +64,6 @@ select pp.id,
        pp.exponente_calculo_coef_superficie,
        pp.min_coef_superficie,
        pp.usa_datos_catastro,
-       pp.usa_valores_indicados,
        pp.exponente_calculo_coef_superficie
   from av30_proceso.proceso s
   join av30_proceso.param_proceso pp
@@ -95,7 +92,6 @@ select pp.id,
        pp.exponente_calculo_coef_superficie,
        pp.min_coef_superficie,
        pp.usa_datos_catastro,
-       pp.usa_valores_indicados,
        pp.exponente_calculo_coef_superficie
   from av30_proceso.proceso s
   join av30_proceso.param_proceso pp

@@ -408,3 +408,8 @@ alter table av30_param_construccion.factor_construccion_altura change column fac
 
 alter table av30_simulacion.linea
    add cuoc_frente_fondo decimal(8,3);
+
+-- 27/03/2026
+
+ALTER TABLE `av30_proceso`.`param_proceso` 
+DROP COLUMN `usa_valores_indicados`;

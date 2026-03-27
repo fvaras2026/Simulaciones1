@@ -176,6 +176,11 @@ if __name__ == '__main__':
                         dest='usa_ml_construccion',
                         action='store_true',
                         help='usa machine learning en avaluo construccion')
+    parser.add_argument('--MLC-',
+                        dest='usa_ml_construccion',
+                        action='store_false',
+                        help='usa calculo avaluo construccion estándar (sin ML)')
+    parser.set_defaults(usa_ml_construccion=None)
 
     parser.add_argument('--moneda_simulacion',
                         dest='moneda_simulacion',
@@ -245,17 +250,6 @@ if __name__ == '__main__':
                         dest='io',
                         action=argparse.BooleanOptionalAction,
                         help='indica interacción con el usuario')
-
-    parser.add_argument('--VIN',
-                        dest='usa_valores_indicados',
-                        action='store_true',
-                        help='para una simulación 0, indica que se usen los valores de terreno y construcción indicados, y no los del EAC original'
-                        )
-    parser.add_argument('--VIN-',
-                        dest='usa_valores_indicados',
-                        action='store_false',
-                        help='desactiva el uso de valores indicados (para sim 0)')
-    parser.set_defaults(usa_valores_indicados=None)
 
     args = vars(parser.parse_args())
 

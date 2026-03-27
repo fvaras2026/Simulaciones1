@@ -15,7 +15,6 @@ select id,
        es_simulacion0,
        exponente_calculo_coef_superficie,
        usa_datos_catastro,
-       usa_valores_indicados,
        exponente_calculo_coef_superficie
   from av30_proceso.param_proceso
  where id = %(id)s 
@@ -38,7 +37,6 @@ select id,
        es_simulacion0,
        exponente_calculo_coef_superficie,
        usa_datos_catastro,
-       usa_valores_indicados,
        exponente_calculo_coef_superficie
   from av30_proceso.param_proceso
  where eac = %(eac)s
@@ -63,7 +61,6 @@ select pp.id,
        pp.es_simulacion0,
        pp.exponente_calculo_coef_superficie,
        pp.usa_datos_catastro,
-       pp.usa_valores_indicados,
        pp.exponente_calculo_coef_superficie
   from av30_proceso.proceso s
   join av30_proceso.param_proceso pp
@@ -90,7 +87,6 @@ select pp.id,
        -- pp.cuota_vigente_minima,
        pp.es_simulacion0,
        pp.usa_datos_catastro,
-       pp.usa_valores_indicados,
        pp.exponente_calculo_coef_superficie
   from av30_proceso.proceso s
   join av30_proceso.param_proceso pp

@@ -34,7 +34,6 @@ begin
            cuota_vigente_minima,
            cuota_base_minima,
            usa_datos_catastro,
-           usa_valores_indicados,
            calcula_monto_exencion)
     select nombre,
            eac,
@@ -59,7 +58,6 @@ begin
            cuota_vigente_minima,
            cuota_base_minima,
            usa_datos_catastro,
-           usa_valores_indicados,
            calcula_monto_exencion
       from av30_proceso.param_proceso p
      where p.id = p_id or p_id = 0

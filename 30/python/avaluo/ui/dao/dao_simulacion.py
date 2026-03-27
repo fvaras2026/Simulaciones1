@@ -265,7 +265,6 @@ insert into av30_proceso.param_proceso(
        cuota_vigente_minima,
        moneda_cuota_vigente_minima,
        usa_datos_catastro,
-       usa_valores_indicados,
        -- calcula_monto_exencion,
        tasa_habitacional_tramo1,
        tasa_habitacional_tramo2
@@ -286,7 +285,6 @@ select %(nombre)s,
        pp.cuota_vigente_minima,
        pp.moneda_cuota_vigente_minima,
        pp.usa_datos_catastro,
-       pp.usa_valores_indicados,
        -- pp.calcula_monto_exencion,
        -- TODO: por ahora copiamos las tasas desde la bd, hay que traerlas desde param!
        pp.tasa_habitacional_tramo1,

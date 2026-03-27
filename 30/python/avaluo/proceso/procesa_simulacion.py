@@ -21,7 +21,6 @@ _COLUMNAS_PARAM_PROCESO = ['ano_depreciacion',
                            'exencion_plenos_derechos',
                            'cuota_base_minima',
                            'usa_datos_catastro',
-                           'usa_valores_indicados',
                           ]
 
 _COLUMNAS_A_TRANSFORMAR = {
@@ -38,7 +37,6 @@ _COLUMNAS_A_TRANSFORMAR = {
         'tasa1'                               : 'float',
         'tasa2'                               : 'float',
         'usa_datos_catastro'                  : 'bool',
-        'usa_valores_indicados'               : 'bool',
 }
 
 def _transforma_columna(valor, nombre_columna):
@@ -190,7 +188,6 @@ def procesa_simulacion(*,
                        tasa1=None,
                        tasa2=None,
                        usa_ml_construccion=None,
-                       usa_valores_indicados=None,
                        rol=None,
                        cod_comuna=None,
                        id_conjunto_predios=None,
@@ -314,12 +311,10 @@ def procesa_simulacion(*,
         else:
             print('alcance: nacional')
 
-        ''' comento esto mientras pruebo, para no tener que confirmar cada vez...
         continuar = input('¿desea continuar (s/n)?').strip().lower()
         if continuar != 's':
             connection.rollback()
             return id_proceso_creado
-        '''
 
     sql_procesos.update_proceso(cursor, id_proceso_creado, cambios)
 

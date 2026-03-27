@@ -94,7 +94,7 @@ begin
            -- case when s.tipo_moneda_terreno = 'UF' then aho.valor_uf * s.monto_uf else aho.valor_pesos end
            -- aho.valor_pesos
            round(
-               coalesce(case when pp.es_simulacion0 = 0 or pp.usa_valores_indicados = 1 then vah.valor else vs0.valor end, 0)
+               coalesce(case when pp.es_simulacion0 = 0 then vah.valor else vs0.valor end, 0)
                    -- * coalesce(aho.factor, 1) -- pendiente reponer factor AH
                    * coalesce(pp.factor_terreno, 1)
                    * coalesce(cam.factor_actualizacion, 1)   -- ajuste hacia adelante
@@ -134,10 +134,7 @@ begin
            and vs0.cod_comuna = p_cod_comuna
            and vs0.cod_ah = lin.cod_ah
       join av30_proceso.eac e
-            on e.eac = case when pp.es_simulacion0 = 0 or pp.usa_valores_indicados = 1
-                            then s.eac
-                            else pre.eac_base
-                       end
+            on e.eac = case when pp.es_simulacion0 = 0 then s.eac else pre.eac_base end
       left join av30_simulacion.linea_factor fff
             on fff.id_proceso = s.id
            and fff.rol = pre.rol
@@ -281,7 +278,7 @@ begin
            -- case when s.tipo_moneda_terreno = 'UF' then aho.valor_uf * s.monto_uf else aho.valor_pesos end
            -- aho.valor_pesos
            round(
-               coalesce(case when pp.es_simulacion0 = 0 or pp.usa_valores_indicados = 1 then vah.valor else vs0.valor end, 0)
+               coalesce(case when pp.es_simulacion0 = 0 then vah.valor else vs0.valor end, 0)
                    -- * coalesce(aho.factor, 1) -- pendiente reponer factor AH
                    * coalesce(pp.factor_terreno, 1)
                    * coalesce(cam.factor_actualizacion, 1)   -- ajuste hacia adelante
@@ -320,10 +317,7 @@ begin
            and vs0.cod_comuna = pre.cod_comuna
            and vs0.cod_ah = lin.cod_ah
       join av30_proceso.eac e
-            on e.eac = case when pp.es_simulacion0 = 0 or pp.usa_valores_indicados = 1
-                            then s.eac
-                            else pre.eac_base
-                       end
+            on e.eac = case when pp.es_simulacion0 = 0 then s.eac else pre.eac_base end
       left join av30_simulacion.linea_factor fff
             on fff.id_proceso = s.id
            and fff.rol = pre.rol
