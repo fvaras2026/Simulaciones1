@@ -413,3 +413,7 @@ alter table av30_simulacion.linea
 
 ALTER TABLE `av30_proceso`.`param_proceso` 
 DROP COLUMN `usa_valores_indicados`;
+
+-- 30/03/2026
+
+ALTER TABLE av30_simulacion.linea_construccion CHANGE factor_comuna factor_grupo_comunal decimal(5,2) NULL;

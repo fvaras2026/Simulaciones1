@@ -153,7 +153,7 @@ create trigger av30_proceso.before_proceso_update before update on av30_proceso.
            not(old.id = new.id and 
                old.eac <=> new.eac and
                old.id_param_proceso <=> new.id_param_proceso and
-               old.tasa <=> new.tasa and
+               old.tasa1 <=> new.tasa1 and
                old.id_catastro <=> new.id_catastro and
                old.tipo <=> new.tipo) and
            exists(select 1 from av30_simulacion.predio p where p.id_proceso = new.id_avaluo)
@@ -169,6 +169,216 @@ create trigger av30_proceso.before_proceso_update before update on av30_proceso.
                signal sqlstate '45000' 
                   set message_text = 'av30_proceso.proceso usado en simulaciones, no modificable!';
         end if;
+
+        if old.id_param_bam <=> new.id_param_bam then
+            if new.id_param_bam = -1 then
+                set new.id_param_bam = null;
+            elseif new.id_param_bam = 0 then
+                set new.id_param_bam = avaluo30.get_param_compuesto_activo(new.eac, 'bam');
+            end if;
+        end if;
+    
+        if old.id_param_coef_construccion_ml <=> new.id_param_coef_construccion_ml then
+            if new.id_param_coef_construccion_ml = -1 then
+                set new.id_param_coef_construccion_ml = null;
+            elseif new.id_param_coef_construccion_ml = 0 then
+                set new.id_param_coef_construccion_ml = avaluo30.get_param_compuesto_activo(new.eac, 'coef_construccion_ml');
+            end if;
+        end if;
+    
+        if old.id_param_comuna_exenta <=> new.id_param_comuna_exenta then
+            if new.id_param_comuna_exenta = -1 then
+                set new.id_param_comuna_exenta = null;
+            elseif new.id_param_comuna_exenta = 0 then
+                set new.id_param_comuna_exenta = avaluo30.get_param_compuesto_activo(new.eac, 'comuna_exenta');
+            end if;
+        end if;
+    
+        if old.id_param_damnificado <=> new.id_param_damnificado then
+            if new.id_param_damnificado = -1 then
+                set new.id_param_damnificado = null;
+            elseif new.id_param_damnificado = 0 then
+                set new.id_param_damnificado = avaluo30.get_param_compuesto_activo(new.eac, 'damnificado');
+            end if;
+        end if;
+    
+        if old.id_param_datos_terreno_linea <=> new.id_param_datos_terreno_linea then
+            if new.id_param_datos_terreno_linea = -1 then
+                set new.id_param_datos_terreno_linea = null;
+            elseif new.id_param_datos_terreno_linea = 0 then
+                set new.id_param_datos_terreno_linea = avaluo30.get_param_compuesto_activo(new.eac, 'datos_terreno_linea');
+            end if;
+        end if;
+    
+        if old.id_param_datos_terreno_predio <=> new.id_param_datos_terreno_predio then
+            if new.id_param_datos_terreno_predio = -1 then
+                set new.id_param_datos_terreno_predio = null;
+            elseif new.id_param_datos_terreno_predio = 0 then
+                set new.id_param_datos_terreno_predio = avaluo30.get_param_compuesto_activo(new.eac, 'datos_terreno_predio');
+            end if;
+        end if;
+    
+        if old.id_param_dfl2 <=> new.id_param_dfl2 then
+            if new.id_param_dfl2 = -1 then
+                set new.id_param_dfl2 = null;
+            elseif new.id_param_dfl2 = 0 then
+                set new.id_param_dfl2 = avaluo30.get_param_compuesto_activo(new.eac, 'dfl2');
+            end if;
+        end if;
+    
+        if old.id_param_exencion <=> new.id_param_exencion then
+            if new.id_param_exencion = -1 then
+                set new.id_param_exencion = null;
+            elseif new.id_param_exencion = 0 then
+                set new.id_param_exencion = avaluo30.get_param_compuesto_activo(new.eac, 'exencion');
+            end if;
+        end if;
+    
+        if old.id_param_factor_altura <=> new.id_param_factor_altura then
+            if new.id_param_factor_altura = -1 then
+                set new.id_param_factor_altura = null;
+            elseif new.id_param_factor_altura = 0 then
+                set new.id_param_factor_altura = avaluo30.get_param_compuesto_activo(new.eac, 'factor_altura');
+            end if;
+        end if;
+    
+        if old.id_param_factor_avaluo_global <=> new.id_param_factor_avaluo_global then
+            if new.id_param_factor_avaluo_global = -1 then
+                set new.id_param_factor_avaluo_global = null;
+            elseif new.id_param_factor_avaluo_global = 0 then
+                set new.id_param_factor_avaluo_global = avaluo30.get_param_compuesto_activo(new.eac, 'factor_avaluo_global');
+            end if;
+        end if;
+    
+        if old.id_param_factor_comercial <=> new.id_param_factor_comercial then
+            if new.id_param_factor_comercial = -1 then
+                set new.id_param_factor_comercial = null;
+            elseif new.id_param_factor_comercial = 0 then
+                set new.id_param_factor_comercial = avaluo30.get_param_compuesto_activo(new.eac, 'factor_comercial');
+            end if;
+        end if;
+    
+        -- TODO: renombrar a factor_grupo_comunal
+        if old.id_param_factor_construccion <=> new.id_param_factor_construccion then
+            if new.id_param_factor_construccion = -1 then
+                set new.id_param_factor_construccion = null;
+            elseif new.id_param_factor_construccion = 0 then
+                set new.id_param_factor_construccion = avaluo30.get_param_compuesto_activo(new.eac, 'factor_construccion');
+            end if;
+        end if;
+    
+        if old.id_param_factor_construccion_altura <=> new.id_param_factor_construccion_altura then
+            if new.id_param_factor_construccion_altura = -1 then
+                set new.id_param_factor_construccion_altura = null;
+            elseif new.id_param_factor_construccion_altura = 0 then
+                set new.id_param_factor_construccion_altura = avaluo30.get_param_compuesto_activo(new.eac, 'factor_construccion_altura');
+            end if;
+        end if;
+    
+        if old.id_param_factor_depreciacion <=> new.id_param_factor_depreciacion then
+            if new.id_param_factor_depreciacion = -1 then
+                set new.id_param_factor_depreciacion = null;
+            elseif new.id_param_factor_depreciacion = 0 then
+                set new.id_param_factor_depreciacion = avaluo30.get_param_compuesto_activo(new.eac, 'factor_depreciacion');
+            end if;
+        end if;
+    
+        if old.id_param_factor_distancia_camino <=> new.id_param_factor_distancia_camino then
+            if new.id_param_factor_distancia_camino = -1 then
+                set new.id_param_factor_distancia_camino = null;
+            elseif new.id_param_factor_distancia_camino = 0 then
+                set new.id_param_factor_distancia_camino = avaluo30.get_param_compuesto_activo(new.eac, 'factor_distancia_camino');
+            end if;
+        end if;
+    
+        if old.id_param_factor_frente_fondo <=> new.id_param_factor_frente_fondo then
+            if new.id_param_factor_frente_fondo = -1 then
+                set new.id_param_factor_frente_fondo = null;
+            elseif new.id_param_factor_frente_fondo = 0 then
+                set new.id_param_factor_frente_fondo = avaluo30.get_param_compuesto_activo(new.eac, 'factor_frente_fondo');
+            end if;
+        end if;
+    
+        if old.id_param_factor_superficie <=> new.id_param_factor_superficie then
+            if new.id_param_factor_superficie = -1 then
+                set new.id_param_factor_superficie = null;
+            elseif new.id_param_factor_superficie = 0 then
+                set new.id_param_factor_superficie = avaluo30.get_param_compuesto_activo(new.eac, 'factor_superficie');
+            end if;
+        end if;
+    
+        if old.id_param_frente <=> new.id_param_frente then
+            if new.id_param_frente = -1 then
+                set new.id_param_frente = null;
+            elseif new.id_param_frente = 0 then
+                set new.id_param_frente = avaluo30.get_param_compuesto_activo(new.eac, 'frente');
+            end if;
+        end if;
+    
+        if old.id_param_sin_coef_altura <=> new.id_param_sin_coef_altura then
+            if new.id_param_sin_coef_altura = -1 then
+                set new.id_param_sin_coef_altura = null;
+            elseif new.id_param_sin_coef_altura = 0 then
+                set new.id_param_sin_coef_altura = avaluo30.get_param_compuesto_activo(new.eac, 'sin_coef_altura');
+            end if;
+        end if;
+    
+        if old.id_param_sin_sobretasa <=> new.id_param_sin_sobretasa then
+            if new.id_param_sin_sobretasa = -1 then
+                set new.id_param_sin_sobretasa = null;
+            elseif new.id_param_sin_sobretasa = 0 then
+                set new.id_param_sin_sobretasa = avaluo30.get_param_compuesto_activo(new.eac, 'sin_sobretasa');
+            end if;
+        end if;
+    
+        if old.id_param_sne <=> new.id_param_sne then
+            if new.id_param_sne = -1 then
+                set new.id_param_sne = null;
+            elseif new.id_param_sne = 0 then
+                set new.id_param_sne = avaluo30.get_param_compuesto_activo(new.eac, 'sne');
+            end if;
+        end if;
+    
+        if old.id_param_tipo_sne_carta <=> new.id_param_tipo_sne_carta then
+            if new.id_param_tipo_sne_carta = -1 then
+                set new.id_param_tipo_sne_carta = null;
+            elseif new.id_param_tipo_sne_carta = 0 then
+                set new.id_param_tipo_sne_carta = avaluo30.get_param_compuesto_activo(new.eac, 'tipo_sne_carta');
+            end if;
+        end if;
+    
+        if old.id_param_ubicacion <=> new.id_param_ubicacion then
+            if new.id_param_ubicacion = -1 then
+                set new.id_param_ubicacion = null;
+            elseif new.id_param_ubicacion = 0 then
+                set new.id_param_ubicacion = avaluo30.get_param_compuesto_activo(new.eac, 'ubicacion');
+            end if;
+        end if;
+    
+        if old.id_param_valor_construccion <=> new.id_param_valor_construccion then
+            if new.id_param_valor_construccion = -1 then
+                set new.id_param_valor_construccion = null;
+            elseif new.id_param_valor_construccion = 0 then
+                set new.id_param_valor_construccion = avaluo30.get_param_compuesto_activo(new.eac, 'valor_construccion');
+            end if;
+        end if;
+    
+        if old.id_param_valor_suelo <=> new.id_param_valor_suelo then
+            if new.id_param_valor_suelo = -1 then
+                set new.id_param_valor_suelo = null;
+            elseif new.id_param_valor_suelo = 0 then
+                set new.id_param_valor_suelo = avaluo30.get_param_compuesto_activo(new.eac, 'valor_suelo');
+            end if;
+        end if;
+    
+        if old.id_param_valor_terreno <=> new.id_param_valor_terreno then
+            if new.id_param_valor_terreno = -1 then
+                set new.id_param_valor_terreno = null;
+            elseif new.id_param_valor_terreno = 0 then
+                set new.id_param_valor_terreno = avaluo30.get_param_compuesto_activo(new.eac, 'valor_terreno');
+            end if;
+        end if;
+    
     end;
 //
 
