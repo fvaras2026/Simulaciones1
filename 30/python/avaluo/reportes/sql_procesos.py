@@ -258,3 +258,51 @@ HEADERS_RESULTADOS = [
     # '# afe vig sim',
     # '# exe vig sim',
 ]
+
+# version 2:
+
+COLUMNAS_PROCESOS = [
+      # titulo, extension, contenido
+      ['id',          'main',    's.id'],
+      ['proc',        'main',    's.simulacion'],
+      ['sim',         'main',    's.simulacion'],
+      ['descripcion', 'main',    'substr(s.descripcion, 1, 65)'],
+      ['param',       'main',    's.id_param_proceso'],
+      ['rol/cmn',     'main',    'coalesce(s.rol, s.cod_comuna)'],
+      ['predios',     'detalle', 's.id_conjunto_predios'],
+      ['catastro',    'detalle', 's.id_catastro'],
+      ['MLC',         'detalle', 's.usa_ml_construccion'],
+      ['pMLC',        'main',    's.id_param_coef_construccion_ml'],
+      ['pDTL',        'main',    's.id_param_datos_terreno_linea'],
+      ['pDTP',        'main',    's.id_param_datos_terreno_predio'],
+      ['pCAL',        'detalle', 's.id_param_factor_altura'],
+      ['pCCA',        'main',    's.id_param_factor_construccion_altura'],
+      ['pSCA',        'main',    's.id_param_sin_coef_altura'],
+      ['pCCM',        'detalle', 's.id_param_factor_comercial'],
+      ['pCDE',        'main',    's.id_param_factor_depreciacion'],
+      ['pCFF',        'detalle', 's.id_param_factor_frente_fondo'],
+      ['pCGC',        'main',    's.id_param_factor_construccion'],
+      ['exp CSU',     'main',    'round(pp.exponente_calculo_coef_superficie, 3)'],
+      ['min CSU',     'main',    'round(pp.min_coef_superficie, 3)'],
+      ['pCSU',        'detalle', 's.id_param_factor_superficie'],
+      ['pVCO',        'main',    's.id_param_valor_construccion'],
+      ['pVTE',        'main',    's.id_param_valor_terreno'],
+      ['pUBI',        'main',    's.id_param_ubicacion'],
+      ['pSNE',        'main',    's.id_param_sne'],
+      ['pBAM',        'main',    's.id_param_bam'],
+      ['pDFL2',       'main',    's.id_param_dfl2'],
+      ['TH1',         'detalle', 'coalesce(s.tasa1, pp.tasa_habitacional_tramo1)'],
+      ['TH2',         'detalle', 'coalesce(s.tasa2, pp.tasa_habitacional_tramo2)'],
+]
+
+FROM_PROCESOS = '''
+  from av30_proceso.proceso s
+  join av30_proceso.param_proceso pp 
+        on pp.id = s.id_param_proceso
+ where s.eac = %s
+'''
+
+FIN_PROCESOS = '''
+ order by s.simulacion desc
+ limit {num_simulaciones}
+'''
