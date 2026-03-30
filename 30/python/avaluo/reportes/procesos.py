@@ -22,12 +22,22 @@ if __name__ == '__main__':
                         dest='resultados',
                         action=argparse.BooleanOptionalAction,
                         help='muestra resultados de la simulación (default: False)')
-    
-    parser.add_argument('-d',
-                        dest='detalle',
+
+    parser.add_argument('-c',
+                        dest='conjunto',
                         action=argparse.BooleanOptionalAction,
-                        help='muestra detalle de las simulaciones (default: False)')
-    
+                        help='muestra conjunto de predios de operación (default: False)')
+
+    parser.add_argument('-p',
+                        dest='param',
+                        action=argparse.BooleanOptionalAction,
+                        help='muestra parámetro adicionales (default: False)')
+
+    parser.add_argument('-t',
+                        dest='tasas',
+                        action=argparse.BooleanOptionalAction,
+                        help='muestra tasas (default: False)')
+
     parser.add_argument('-n',
                         dest='num_simulaciones',
                         type=int,
@@ -79,14 +89,20 @@ if __name__ == '__main__':
 
     sql = None
 
+    print(args)
+
     if not args.resultados: # args.resultados pendiente
-        extension = None
-        if args.detalle:
-            extension = 'detalle'
+        labels = []
+        if args.conjunto:
+            labels.append('conjunto')
+        if args.param:
+            labels.append('param')
+        if args.tasas:
+            labels.append('tasas')
 
-        headers = sql_select.crea_select_headers(sql_procesos.COLUMNAS_PROCESOS, extension)
+        headers = sql_select.crea_select_headers(sql_procesos.COLUMNAS_PROCESOS, labels)
 
-        sql = sql_select.crea_select(sql_procesos.COLUMNAS_PROCESOS, extension, sql_procesos.FROM_PROCESOS)
+        sql = sql_select.crea_select(sql_procesos.COLUMNAS_PROCESOS, labels, sql_procesos.FROM_PROCESOS)
         if args.simulacion:
             sim = str(args.simulacion).replace('[', '(').replace(']', ')')
             sql = sql_select.agrega_condicion(sql, f's.simulacion in {sim}')
