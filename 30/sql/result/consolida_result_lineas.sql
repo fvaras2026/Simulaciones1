@@ -127,7 +127,7 @@ begin
            lt.factor_guia_terreno,
            lt.factor_superficie,
            lt.factor_rebaja_camino,
-           lc.factor_condicion_especial,
+           lc.factor_condicion,
            lc.factor_construccion_altura,
            lc.factor_corrector_comercial,
            lc.factor_depreciacion,

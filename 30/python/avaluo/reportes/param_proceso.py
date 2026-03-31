@@ -18,7 +18,6 @@ if __name__ == '__main__':
                         metavar='NUM_PARAM_PROCESO',
                         help='número de param_proceso a mostrar')
 
-    parser.set_defaults(exec=False)
     args = parser.parse_args()
 
     with bd_connection.get_connection() as connection:
