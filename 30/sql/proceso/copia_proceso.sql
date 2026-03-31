@@ -121,7 +121,7 @@ begin
            p.id_catastro,
            -1, -- id_avaluo, se restablece luego con el id generado
            p.tipo,
-           p.es_final,
+           0, -- es_final
            p.descripcion,
            sysdate()
       from av30_proceso.proceso p 
