@@ -28,6 +28,11 @@ if __name__ == '__main__':
                         action=argparse.BooleanOptionalAction,
                         help='muestra conjunto de predios de operación (default: False)')
 
+    parser.add_argument('-f',
+                        dest='final',
+                        action=argparse.BooleanOptionalAction,
+                        help='muestra simulaciones finales (default: False)')
+
     parser.add_argument('-p',
                         dest='param',
                         action=argparse.BooleanOptionalAction,
@@ -41,7 +46,7 @@ if __name__ == '__main__':
     parser.add_argument('-n',
                         dest='num_simulaciones',
                         type=int,
-                        default=5,
+                        default=10,
                         metavar='NUM_SIMULACIONES',
                         help='número de simulaciones a mostrar')
 
@@ -99,6 +104,8 @@ if __name__ == '__main__':
             labels.append('param')
         if args.tasas:
             labels.append('tasas')
+        if args.final:
+            labels.append('eac')
 
         headers = sql_select.crea_select_headers(sql_procesos.COLUMNAS_PROCESOS, labels)
 
@@ -106,10 +113,14 @@ if __name__ == '__main__':
         if args.simulacion:
             sim = str(args.simulacion).replace('[', '(').replace(']', ')')
             sql = sql_select.agrega_condicion(sql, f's.simulacion in {sim}')
+        if args.final:
+            sql = sql_select.agrega_condicion(sql, 's.es_final = 1')
+        else:
+            sql = sql_select.agrega_condicion(sql, f"s.eac='{_EAC}'")
         sql = sql_select.cierra_select(sql, sql_procesos.FIN_PROCESOS)
         sql = sql.replace('{num_simulaciones}', args.num_simulaciones.__str__())
 
     if sql:
         with bd_connection.get_connection() as connection:
             with connection.cursor() as cursor:
-                exec_print_sql(cursor, sql, args=[_EAC], headers=headers)
+                exec_print_sql(cursor, sql, headers=headers)

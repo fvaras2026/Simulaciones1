@@ -264,6 +264,7 @@ HEADERS_RESULTADOS = [
 COLUMNAS_PROCESOS = [
       # titulo, label, contenido
       ['proc',        'main',     's.id'],
+      ['eac',         'eac',      'substr(s.eac, 1, 10)'],
       ['sim',         'main',     's.simulacion'],
       ['descripcion', 'main',     'substr(s.descripcion, 1, 65)'],
       ['param',       'main',     's.id_param_proceso'],
@@ -296,12 +297,12 @@ COLUMNAS_PROCESOS = [
 
 FROM_PROCESOS = '''
   from av30_proceso.proceso s
-  join av30_proceso.param_proceso pp 
+  left join av30_proceso.param_proceso pp 
         on pp.id = s.id_param_proceso
- where s.eac = %s
+ where s.simulacion >= 0
 '''
 
 FIN_PROCESOS = '''
- order by s.simulacion desc
+ order by s.eac, s.simulacion desc
  limit {num_simulaciones}
 '''
