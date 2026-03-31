@@ -302,7 +302,7 @@ begin
       left join av30_catastro_ext.piso_maximo pm
             on pm.id_catastro = s.id_catastro 
            and pm.rol = p.rol
-      left join av30_catastro_ext.predio_terreno pt -- predio catastro, data adicional terreno
+      join av30_catastro_ext.predio_terreno pt -- predio catastro, data adicional terreno
             on pt.id_catastro = s.id_catastro
            and pt.rol = p.rol
       left join av30_catastro.linea lt -- linea catastro, con superficie maxima
@@ -688,7 +688,7 @@ begin
       left join av30_catastro_ext.piso_maximo pm
             on pm.id_catastro = s.id_catastro 
            and pm.rol = p.rol
-      left join av30_catastro_ext.predio_terreno pt -- predio catastro, data adicional terreno
+      join av30_catastro_ext.predio_terreno pt -- predio catastro, data adicional terreno
             on pt.id_catastro = s.id_catastro
            and pt.rol = p.rol
       left join av30_catastro.linea lt -- linea catastro, con superficie maxima

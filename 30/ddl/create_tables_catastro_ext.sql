@@ -33,8 +33,8 @@ create table av30_catastro_ext.predio_terreno (
     rol varchar(15) not null, -- rol cnp
     -- datos para SAS
     rol_superficie_maxima varchar(15) not null,
-    num_linea_superficie_maxima int not null,
-    superficie decimal(11,2) not null,
+    num_linea_superficie_maxima int,
+    superficie decimal(11,2),
     primary key (id_catastro, rol)
 );
 

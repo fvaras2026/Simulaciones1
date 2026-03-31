@@ -76,7 +76,7 @@ begin
       left join av30_catastro_ext.predio_terreno p0
             on p0.id_catastro = p_id_catastro
            and p0.rol = p.rol
-      left join av30_catastro.linea l
+      join av30_catastro.linea l
             on l.id_catastro = p_id_catastro
            and l.rol = p.rol
            and l.tipo_terreno = 1
@@ -207,6 +207,26 @@ begin
        and l0.rol is null;
 
     call avaluo30.cierra_tarea(p_id_catastro, p_cod_comuna, 'cat_ins_predios_terreno, insert into predio_terreno, copropiedades y predios padre');
+
+    call avaluo30.inicia_tarea(p_id_catastro, p_cod_comuna, 'cat_ins_predios_terreno, insert into predio_terreno, predios sin terreno');
+
+    insert into av30_catastro_ext.predio_terreno(
+           id_catastro,
+           rol,
+           rol_superficie_maxima
+    )
+    select p.id_catastro,
+           p.rol,
+           p.rol
+      from av30_catastro.predio p
+      left join av30_catastro_ext.predio_terreno p0
+            on p0.id_catastro = p_id_catastro
+           and p0.rol = p.rol
+     where p.id_catastro = p_id_catastro
+       and p.cod_comuna = p_cod_comuna
+       and p0.rol is null;
+
+    call avaluo30.cierra_tarea(p_id_catastro, p_cod_comuna, 'cat_ins_predios_terreno, insert into predio_terreno, predios sin terreno');
 end;
 //
 
