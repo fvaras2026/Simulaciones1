@@ -200,6 +200,7 @@ begin
         commit;
 
         call avaluo30.consolida_result_predios_comuna(        p_id_proceso, l_cod_comuna);
+        call avaluo30.consolida_result_lineas_comuna(         p_id_proceso, l_cod_comuna);
         commit;
     end loop;
     close l_cur_comuna;
@@ -425,13 +426,22 @@ begin
         call avaluo30.cierra_tarea(p_id_proceso, '-', 'calcula_cuota_semestral');
     end if;
     commit;
-        
+
     if p_print_log = 1 then
         call avaluo30.inicia_tarea(p_id_proceso, '-', 'consolida_result_predios');
     end if;
     call avaluo30.consolida_result_predios_todo(p_id_proceso);
     if p_print_log = 1 then
         call avaluo30.cierra_tarea(p_id_proceso, '-', 'consolida_result_predios');
+    end if;
+    commit;
+
+    if p_print_log = 1 then
+        call avaluo30.inicia_tarea(p_id_proceso, '-', 'consolida_result_lineas');
+    end if;
+    call avaluo30.consolida_result_lineas_todo(p_id_proceso);
+    if p_print_log = 1 then
+        call avaluo30.cierra_tarea(p_id_proceso, '-', 'consolida_result_lineas');
     end if;
     commit;
 end;

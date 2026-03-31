@@ -76,7 +76,7 @@ begin
       left join av30_catastro_ext.predio_terreno p0
             on p0.id_catastro = p_id_catastro
            and p0.rol = p.rol
-      join av30_catastro.linea l
+      left join av30_catastro.linea l
             on l.id_catastro = p_id_catastro
            and l.rol = p.rol
            and l.tipo_terreno = 1
