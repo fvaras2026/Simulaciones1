@@ -46,7 +46,7 @@ create table av30_proceso.coeficiente (
     serie varchar(1) not null,
     detalle varchar(10) not null,
     tipo varchar(1) not null, -- 'T', 'C', 'P' (terreno, construccion, predio)
-    vers varchar(10) not null,
+    vers varchar(30) not null,
     nombre_coeficiente varchar(100),
     ano_inicio decimal(4),
     ano_fin decimal(4),

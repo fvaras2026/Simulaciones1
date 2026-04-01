@@ -346,7 +346,7 @@ select s.id as id_simulacion,
   left join av30_catastro_ext.predio pe -- predio catastro, data adicional
         on pe.id_catastro = s.id_catastro
        and pe.rol = p.rol_cnp
-  left join av30_catastro_ext.predio_terreno prt -- predio catastro, data adicional terreno
+  join av30_catastro_ext.predio_terreno prt -- predio catastro, data adicional terreno
         on prt.id_catastro = s.id_catastro
        and prt.rol = p.rol_cnp
   left join av30_simulacion.linea_terreno pse -- linea terreno simulacion, con superficie maxima
@@ -397,7 +397,7 @@ select s.id as id_simulacion,
    and s.simulacion in {simulaciones}
   into outfile '{directorio}/{archivo}' 
 fields terminated by ';' 
- lines terminated by '\n';
+ lines terminated by '\n'
 '''
 
 SQL_EXPORT_SAS_LINEAS = r'''

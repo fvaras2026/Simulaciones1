@@ -417,3 +417,79 @@ DROP COLUMN `usa_valores_indicados`;
 -- 30/03/2026
 
 ALTER TABLE av30_simulacion.linea_construccion CHANGE factor_comuna factor_grupo_comunal decimal(5,2) NULL;
+
+-- 01/04/2026
+
+ALTER TABLE av30_proceso.coeficiente MODIFY COLUMN vers varchar(30) NOT NULL;
+
+insert into av30_proceso.coeficiente(
+       coeficiente,
+       serie,
+       detalle,
+       tipo,
+       vers,
+       nombre_coeficiente,
+       ano_inicio
+) values (
+       'SUPER',
+       'N',
+       '*',
+       'T',
+       'funcion_progresiva',
+       'superficie',
+       2028
+);
+
+insert into av30_proceso.coeficiente(
+       coeficiente,
+       serie,
+       detalle,
+       tipo,
+       vers,
+       nombre_coeficiente,
+       ano_inicio
+) values (
+       'SUPER',
+       'N',
+       '*',
+       'T',
+       'tramos_generica',
+       'superficie',
+       2028
+);
+
+insert into av30_proceso.param_compuesto(
+       nombre,
+       fecha_creacion,
+       eac,
+       activo,
+       descripcion
+) values (
+       'factor_superficie_generico',
+       now(),
+       '17',
+       1,
+       'factor superficie por tramos, generico'       
+);
+
+insert into av30_param_terreno.factor_superficie_generico (id_param, desde, hasta, factor) values(602,  0,  1, 1.0);
+insert into av30_param_terreno.factor_superficie_generico (id_param, desde, hasta, factor) values(602,  1, 10, 0.8);
+insert into av30_param_terreno.factor_superficie_generico (id_param, desde, hasta, factor) values(602, 10, 20, 0.7);
+insert into av30_param_terreno.factor_superficie_generico (id_param, desde, hasta, factor) values(602, 20, 30, 0.6);
+insert into av30_param_terreno.factor_superficie_generico (id_param, desde, hasta, factor) values(602, 30, 40, 0.5);
+insert into av30_param_terreno.factor_superficie_generico (id_param, desde, hasta, factor) values(602, 40, 50, 0.4);
+
+ALTER TABLE av30_simulacion.uso_coeficientes MODIFY COLUMN altura varchar(30);
+ALTER TABLE av30_simulacion.uso_coeficientes MODIFY COLUMN corrector_terreno varchar(30);
+ALTER TABLE av30_simulacion.uso_coeficientes MODIFY COLUMN caso_excepcional varchar(30);
+ALTER TABLE av30_simulacion.uso_coeficientes MODIFY COLUMN frente_fondo varchar(30);
+ALTER TABLE av30_simulacion.uso_coeficientes MODIFY COLUMN guia_terreno varchar(30);
+ALTER TABLE av30_simulacion.uso_coeficientes MODIFY COLUMN superficie varchar(30);
+ALTER TABLE av30_simulacion.uso_coeficientes MODIFY COLUMN distancia_camino varchar(30);
+ALTER TABLE av30_simulacion.uso_coeficientes MODIFY COLUMN condicion_especial_construccion varchar(30);
+ALTER TABLE av30_simulacion.uso_coeficientes MODIFY COLUMN construccion_altura varchar(30);
+ALTER TABLE av30_simulacion.uso_coeficientes MODIFY COLUMN corrector_comercial varchar(30);
+ALTER TABLE av30_simulacion.uso_coeficientes MODIFY COLUMN depreciacion varchar(30);
+ALTER TABLE av30_simulacion.uso_coeficientes MODIFY COLUMN grupo_comunal varchar(30);
+ALTER TABLE av30_simulacion.uso_coeficientes MODIFY COLUMN guia_comercial varchar(30);
+ALTER TABLE av30_simulacion.uso_coeficientes MODIFY COLUMN otros varchar(30);

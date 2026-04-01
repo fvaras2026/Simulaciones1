@@ -107,25 +107,26 @@ begin
 
         -- calcula factores de suelo
         if l_procesa_suelo = 1 then
-            call avaluo30.calcula_factor_distancia_camino(  p_id_proceso, l_cod_comuna);
-            call avaluo30.calcula_avaluo_suelo(             p_id_proceso, l_cod_comuna);
+            call avaluo30.calcula_factor_distancia_camino(p_id_proceso, l_cod_comuna);
+            call avaluo30.calcula_avaluo_suelo(           p_id_proceso, l_cod_comuna);
         end if;
 
         -- calcula avaluo de terreno
         if l_procesa_terreno = 1 then
-            call avaluo30.calcula_factor_frente_fondo_comuna(      p_id_proceso, l_cod_comuna);
-            call avaluo30.calcula_factor_superficie_funcion_comuna(p_id_proceso, l_cod_comuna);
-            call avaluo30.calcula_factor_superficie_tramos_comuna( p_id_proceso, l_cod_comuna);
-            call avaluo30.calcula_avaluo_terreno_comuna(           p_id_proceso, l_cod_comuna);
+            call avaluo30.calcula_factor_frente_fondo_comuna(              p_id_proceso, l_cod_comuna);
+            call avaluo30.calcula_factor_superficie_funcion_comuna(        p_id_proceso, l_cod_comuna);
+            call avaluo30.calcula_factor_superficie_tramos_comuna(         p_id_proceso, l_cod_comuna);
+            call avaluo30.calcula_factor_superficie_tramos_generico_comuna(p_id_proceso, l_cod_comuna);
+            call avaluo30.calcula_avaluo_terreno_comuna(                   p_id_proceso, l_cod_comuna);
         end if;
 
         -- calcula avaluo de construccion
-        call avaluo30.calcula_factor_depreciacion_comuna(          p_id_proceso, l_ano_depreciacion, l_cod_comuna);
-        call avaluo30.calcula_factor_construccion_altura_comuna(   p_id_proceso, l_cod_comuna);
-        call avaluo30.calcula_avaluo_construccion_comuna(          p_id_proceso, l_cod_comuna);
+        call avaluo30.calcula_factor_depreciacion_comuna(       p_id_proceso, l_ano_depreciacion, l_cod_comuna);
+        call avaluo30.calcula_factor_construccion_altura_comuna(p_id_proceso, l_cod_comuna);
+        call avaluo30.calcula_avaluo_construccion_comuna(       p_id_proceso, l_cod_comuna);
         if coalesce(l_usa_ml_construccion, 0) = 1 then
             -- version machine learning
-            call avaluo30.calcula_avaluo_construccion_ml_comuna(   p_id_proceso, l_cod_comuna);
+            call avaluo30.calcula_avaluo_construccion_ml_comuna(p_id_proceso, l_cod_comuna);
         end if;
         commit;
     end loop;
@@ -237,6 +238,20 @@ begin
     end if;
     commit;
 
+    if p_print_log = 1 then
+        call avaluo30.inicia_tarea(p_id_proceso, '-', 'calcula_factor_superficie_tramos');
+    end if;
+    call avaluo30.calcula_factor_superficie_tramos_todo(p_id_proceso);
+    if p_print_log = 1 then
+        call avaluo30.cierra_tarea(p_id_proceso, '-', 'calcula_factor_superficie_tramos');
+    end if;
+    if p_print_log = 1 then
+        call avaluo30.inicia_tarea(p_id_proceso, '-', 'calcula_factor_superficie_tramos_generico');
+    end if;
+    call avaluo30.calcula_factor_superficie_tramos_generico_todo(p_id_proceso);
+    if p_print_log = 1 then
+        call avaluo30.cierra_tarea(p_id_proceso, '-', 'calcula_factor_superficie_tramos_generico');
+    end if;
     if p_print_log = 1 then
         call avaluo30.inicia_tarea(p_id_proceso, '-', 'calcula_factor_superficie_funcion');
     end if;

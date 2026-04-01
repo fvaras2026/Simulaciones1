@@ -16,11 +16,11 @@ create
 function avaluo30.coeficiente_vigente(
     p_id_proceso int,
     p_coeficiente varchar(5),
-    p_version varchar(10)
-) returns varchar(10) deterministic
+    p_version varchar(30)
+) returns varchar(30) deterministic
 reads sql data
 begin
-    declare l_version varchar(10);
+    declare l_version varchar(30);
 
     select c.vers
       into l_version
@@ -73,7 +73,10 @@ begin
            avaluo30.coeficiente_vigente(p_id_proceso, 'GITER', '1'),
            coalesce(
                avaluo30.coeficiente_vigente(p_id_proceso, 'SUPER', 'tramos'),
-               avaluo30.coeficiente_vigente(p_id_proceso, 'SUPER', 'funcion')),
+               avaluo30.coeficiente_vigente(p_id_proceso, 'SUPER', 'tramos_generica'),
+               avaluo30.coeficiente_vigente(p_id_proceso, 'SUPER', 'funcion'),
+               avaluo30.coeficiente_vigente(p_id_proceso, 'SUPER', 'funcion_progresiva')
+               ),
            -- construccion
            avaluo30.coeficiente_vigente(p_id_proceso, 'CNDEC', '1'),
            avaluo30.coeficiente_vigente(p_id_proceso, 'COALT', '1'),
@@ -89,9 +92,9 @@ create
 function avaluo30.get_version_coeficiente_usada(
     p_id_proceso int,
     p_coeficiente varchar(5)
-) returns varchar(10) deterministic
+) returns varchar(30) deterministic
 begin
-    declare l_version varchar(10);
+    declare l_version varchar(30);
 
     select case p_coeficiente
                -- terreno

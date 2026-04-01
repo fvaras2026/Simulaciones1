@@ -24,24 +24,24 @@ create table av30_simulacion.uso_coeficientes (
     id_proceso mediumint not null,
 
     -- versiones coeficientes terreno
-    altura                          varchar(10),
-    caso_excepcional                varchar(10),
-    corrector_terreno               varchar(10),
-    frente_fondo                    varchar(10),
-    guia_terreno                    varchar(10),
-    superficie                      varchar(10),
+    altura                          varchar(30),
+    caso_excepcional                varchar(30),
+    corrector_terreno               varchar(30),
+    frente_fondo                    varchar(30),
+    guia_terreno                    varchar(30),
+    superficie                      varchar(30),
 
     -- versiones coeficientes suelo agricola
-    distancia_camino                varchar(10),
+    distancia_camino                varchar(30),
 
     -- versiones coeficientes construccion
-    condicion_especial_construccion varchar(10),
-    construccion_altura             varchar(10),
-    corrector_comercial             varchar(10),
-    depreciacion                    varchar(10),
-    grupo_comunal                   varchar(10),
-    guia_comercial                  varchar(10),
-    otros                           varchar(10),
+    condicion_especial_construccion varchar(30),
+    construccion_altura             varchar(30),
+    corrector_comercial             varchar(30),
+    depreciacion                    varchar(30),
+    grupo_comunal                   varchar(30),
+    guia_comercial                  varchar(30),
+    otros                           varchar(30),
 
     primary key (id_proceso)
 );
