@@ -46,9 +46,9 @@ if __name__ == '__main__':
     parser.add_argument('-n',
                         dest='num_simulaciones',
                         type=int,
-                        default=10,
+                        default=20,
                         metavar='NUM_SIMULACIONES',
-                        help='número de simulaciones a mostrar')
+                        help='número de simulaciones a mostrar (default: 20)')
 
     args = parser.parse_args()
     

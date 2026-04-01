@@ -272,7 +272,7 @@ COLUMNAS_PROCESOS = [
       ['predios',     'conjunto', 's.id_conjunto_predios'],
       ['catastro',    'conjunto', 's.id_catastro'],
       ['MLC',         'param',    's.usa_ml_construccion'],
-      ['pMLC',        'main',     's.id_param_coef_construccion_ml'],
+      ['pMLC',        'param',    's.id_param_coef_construccion_ml'],
       ['pDTL',        'main',     's.id_param_datos_terreno_linea'],
       ['pDTP',        'main',     's.id_param_datos_terreno_predio'],
       ['pCAL',        'param',    's.id_param_factor_altura'],
