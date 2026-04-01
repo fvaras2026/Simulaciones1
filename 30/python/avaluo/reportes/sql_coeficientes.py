@@ -12,7 +12,7 @@ select t.simulacion,
        c.factor_condicion           cce,
        c.factor_guia_comercial      ccm,
        c.factor_depreciacion        cde,
-       c.factor_comuna              cgc,
+       c.factor_grupo_comunal       cgc,
        c.factor_otros               cot
   from (
 select s.simulacion,
@@ -37,7 +37,7 @@ select s.id_avaluo,
  group by 1, 2) t
   join (
 select s.simulacion,
-       sum(case when c.factor_comuna <> 1 then 1 else 0 end) factor_comuna,
+       sum(case when c.factor_grupo_comunal <> 1 then 1 else 0 end) factor_grupo_comunal,
        sum(case when c.factor_condicion <> 1 then 1 else 0 end) factor_condicion,
        sum(case when c.factor_corrector_comercial <> 1 then 1 else 0 end) factor_corrector_comercial,
        sum(case when c.factor_depreciacion <> 1 then 1 else 0 end) factor_depreciacion,

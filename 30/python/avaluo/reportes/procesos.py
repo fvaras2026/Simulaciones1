@@ -3,6 +3,7 @@
 import argparse
 
 from bd import bd_connection
+from . import sql_coeficientes
 from . import sql_procesos
 from . import sql_select
 from .print_sql import exec_print_sql
@@ -18,37 +19,42 @@ if __name__ == '__main__':
                         metavar='SIM',
                         help='simulaciones')
 
+    parser.add_argument('-c, --coef',
+                        dest='coeficientes',
+                        action=argparse.BooleanOptionalAction,
+                        help='muestra información de coeficientes (factores) (default: False)')
+
+    parser.add_argument('-f, --final',
+                        dest='final',
+                        action=argparse.BooleanOptionalAction,
+                        help='muestra simulaciones finales (default: False)')
+
+    parser.add_argument('-n, --num_simulaciones',
+                        dest='num_simulaciones',
+                        type=int,
+                        default=20,
+                        metavar='NUM_SIMULACIONES',
+                        help='número de simulaciones a mostrar (default: 20 (5 para coeficientes))')
+
+    parser.add_argument('-o, --operacion',
+                        dest='operacion',
+                        action=argparse.BooleanOptionalAction,
+                        help='muestra predios de operación: rol/comuna/conjunto (default: False)')
+
+    parser.add_argument('-p, --param',
+                        dest='param',
+                        action=argparse.BooleanOptionalAction,
+                        help='muestra parámetro adicionales (default: False)')
+
     parser.add_argument('-r, --resultados',
                         dest='resultados',
                         action=argparse.BooleanOptionalAction,
                         help='muestra resultados de la simulación (default: False)')
 
-    parser.add_argument('-c',
-                        dest='conjunto',
-                        action=argparse.BooleanOptionalAction,
-                        help='muestra conjunto de predios de operación (default: False)')
-
-    parser.add_argument('-f',
-                        dest='final',
-                        action=argparse.BooleanOptionalAction,
-                        help='muestra simulaciones finales (default: False)')
-
-    parser.add_argument('-p',
-                        dest='param',
-                        action=argparse.BooleanOptionalAction,
-                        help='muestra parámetro adicionales (default: False)')
-
-    parser.add_argument('-t',
+    parser.add_argument('-t, --tasas',
                         dest='tasas',
                         action=argparse.BooleanOptionalAction,
                         help='muestra tasas (default: False)')
-
-    parser.add_argument('-n',
-                        dest='num_simulaciones',
-                        type=int,
-                        default=20,
-                        metavar='NUM_SIMULACIONES',
-                        help='número de simulaciones a mostrar (default: 20)')
 
     args = parser.parse_args()
     
@@ -93,13 +99,19 @@ if __name__ == '__main__':
     '''
 
     sql = None
+    sqlargs = {}
 
-    print(args)
+    # print(args)
 
-    if not args.resultados: # args.resultados pendiente
+    if args.coeficientes:
+        sql = sql_coeficientes.SQL_SELECT_COEFICIENTES.replace('{num_simulaciones}', f'{5 if args.num_simulaciones == 20 else args.num_simulaciones}')
+        sqlargs = {'eac': _EAC} 
+        headers = sql_coeficientes.HEADERS_COEFICIENTES
+
+    elif not args.resultados: # args.resultados pendiente
         labels = []
-        if args.conjunto:
-            labels.append('conjunto')
+        if args.operacion:
+            labels.append('operacion')
         if args.param:
             labels.append('param')
         if args.tasas:
@@ -123,4 +135,4 @@ if __name__ == '__main__':
     if sql:
         with bd_connection.get_connection() as connection:
             with connection.cursor() as cursor:
-                exec_print_sql(cursor, sql, headers=headers)
+                exec_print_sql(cursor, sql, args=sqlargs, headers=headers)
