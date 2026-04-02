@@ -112,7 +112,6 @@ if __name__ == '__main__':
         sql = sql.replace('{simulaciones}', f' and {simulaciones} ' if simulaciones else '')
         sqlargs = {'eac': _EAC} 
         headers = sql_coeficientes.HEADERS_COEFICIENTES
-        print(sql)
 
     elif not args.resultados: # args.resultados pendiente
         labels = []

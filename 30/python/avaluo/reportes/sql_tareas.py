@@ -29,7 +29,7 @@ FIN_TAREAS = '''
 '''
 
 # tiempos simulaciones
-'''
+DURACION_SIMULACIONES = '''
 select round(s.simulacion) simulacion,
        count(*),
        min(t.inicio),
@@ -40,20 +40,26 @@ select round(s.simulacion) simulacion,
   join av30_proceso.proceso s 
         on s.id = t.id_proceso
  where s.simulacion >= 0
+       {simulacion}
  group by 1
- order by 1 desc;
+ order by 1 desc
 '''
 
+HEADERS_DURACION_SIMULACIONES = ['sim', '# tareas', 'inicio', 'fin', 'duración (s)', 'duración (min)']
+
 # tiempos tareas
-'''
-select t.tarea,
+DURACION_TAREAS = '''
+select s.simulacion,
+       t.tarea,
        count(*),
        round(sum(t.duracion) / 1000) as duracion
   from avaluo30.tarea t
   join av30_proceso.proceso s 
         on s.id = t.id_proceso
  where s.simulacion >= 0
-   and s.simulacion = 76
- group by 1
- order by 3 desc, 1;
+       {simulacion}
+ group by 1, 2
+ order by 1 desc, 4 desc, 2
 '''
+
+HEADERS_DURACION_TAREAS = ['sim', 'tarea', '# ejecuciones', 'duración (s)']

@@ -52,16 +52,16 @@ begin
     
     start transaction;
     
+    /*
     -- por ahora, para poder invocar reav_procesa
     update tarea set fin = null where id_proceso = p_id_proceso and tarea = 'reav_procesa';
-    
     if avaluo30.tarea_cerrada(p_id_proceso, '0', 'reav_procesa') then
         leave proc_label;
     end if;
-
     call avaluo30.inicia_reinicia_tarea(p_id_proceso, '0', 'reav_procesa');
     commit;
-    
+    */
+
     select ts.procesa_suelo,
            ts.procesa_terreno,
            s.usa_ml_construccion,
@@ -207,7 +207,7 @@ begin
     close l_cur_comuna;
 
     start transaction;
-    call avaluo30.cierra_tarea(p_id_proceso, '0', 'reav_procesa');
+    -- call avaluo30.cierra_tarea(p_id_proceso, '0', 'reav_procesa');
     call avaluo30.inicia_tarea(p_id_proceso, '0', 'simulacion finalizada');
     call avaluo30.cierra_tarea(p_id_proceso, '0', 'simulacion finalizada');
     commit;

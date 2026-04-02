@@ -493,3 +493,32 @@ ALTER TABLE av30_simulacion.uso_coeficientes MODIFY COLUMN depreciacion varchar(
 ALTER TABLE av30_simulacion.uso_coeficientes MODIFY COLUMN grupo_comunal varchar(30);
 ALTER TABLE av30_simulacion.uso_coeficientes MODIFY COLUMN guia_comercial varchar(30);
 ALTER TABLE av30_simulacion.uso_coeficientes MODIFY COLUMN otros varchar(30);
+
+-- 02/04/2026
+
+select p.rol_actual,
+       case p.tipo
+            when 'RI' then 'individual'
+            when 'RP' then 'padre'
+            when 'PA' then 'hijo'
+            when 'BC' then 'bien comun'
+       end tipo,
+       p.superficie,
+       p.cod_destino,
+       round(coalesce(ipc.factor_actualizacion, 1) * p.avaluo) as avaluo,
+       round(coalesce(ipc.factor_actualizacion, 1) * p.avaluo_terreno) as avaluo_terreno,
+       round(coalesce(ipc.factor_actualizacion, 1) * p.avaluo_construccion) as avaluo_construccion,
+       round(coalesce(ipc.factor_actualizacion, 1) * p.avaluo_global) as avaluo_global
+  from avaluo30.predio pr
+  join av30_catastro.predio p
+        on p.id_catastro = 26
+       and p.rol_actual = pr.rol
+  join av30_proceso.eac eac 
+        on eac.eac = p.eac_base
+  left join av30_general.cambio_moneda ipc
+        on ipc.moneda1 = eac.moneda 
+       and ipc.moneda2 = 20261
+ order by 1
+  into outfile 'E:/Reavaluo_SNE_2023/REAV_2026/varios/predios_20260402.csv' 
+fields terminated by ';' 
+ lines terminated by '\n'

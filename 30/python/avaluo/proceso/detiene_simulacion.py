@@ -30,7 +30,7 @@ def detiene_simulacion():
                         type=int,
                         nargs='?',
                         metavar='SIM',
-                        help='indica la simulación a detener (si no se indica, programa propone la ultima)')
+                        help='indica la simulación a detener (si no se indica, programa detiene la ultima)')
 
     args = vars(parser.parse_args())
     eac = args['eac']
