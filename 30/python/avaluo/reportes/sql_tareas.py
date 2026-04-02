@@ -27,3 +27,33 @@ FIN_TAREAS = '''
  order by t.id desc
  limit {num_tareas}
 '''
+
+# tiempos simulaciones
+'''
+select round(s.simulacion) simulacion,
+       count(*),
+       min(t.inicio),
+       max(t.fin),
+       round(timestampdiff(microsecond, min(t.inicio), max(t.fin)) / 1000000, 2) as duracion_segundos,
+       round(timestampdiff(second, min(t.inicio), max(t.fin)) / 60, 2) as duracion_minutos
+  from avaluo30.tarea t
+  join av30_proceso.proceso s 
+        on s.id = t.id_proceso
+ where s.simulacion >= 0
+ group by 1
+ order by 1 desc;
+'''
+
+# tiempos tareas
+'''
+select t.tarea,
+       count(*),
+       round(sum(t.duracion) / 1000) as duracion
+  from avaluo30.tarea t
+  join av30_proceso.proceso s 
+        on s.id = t.id_proceso
+ where s.simulacion >= 0
+   and s.simulacion = 76
+ group by 1
+ order by 3 desc, 1;
+'''
