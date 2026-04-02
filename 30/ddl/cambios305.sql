@@ -522,3 +522,9 @@ select p.rol_actual,
   into outfile 'E:/Reavaluo_SNE_2023/REAV_2026/varios/predios_20260402.csv' 
 fields terminated by ';' 
  lines terminated by '\n'
+
+alter table av30_catastro.predio 
+   add _rol_superficie_maxima varchar(15),
+   add _num_linea_superficie_maxima int,
+   add _superficie_maxima decimal(11,2),
+   add _piso_maximo_calculado decimal(3,0);

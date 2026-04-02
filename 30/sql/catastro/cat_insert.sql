@@ -145,6 +145,19 @@ begin
 
     call avaluo30.cat_calcula_piso_maximo(l_id_catastro);
 
+    set l_done := false;
+    open l_cur_comuna;
+    comuna_loop_3: loop
+        fetch l_cur_comuna into l_cod_comuna;
+        if l_done then
+            leave comuna_loop_3;
+        end if;
+
+        call avaluo30.cat_upd_predios_catastro(l_id_catastro, l_cod_comuna);    
+        commit;
+    end loop;        
+    close l_cur_comuna;
+
     call avaluo30.cierra_tarea(l_id_catastro, '0', 'cat_insert');
     commit;
 end;

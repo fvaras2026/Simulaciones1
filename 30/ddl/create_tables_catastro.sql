@@ -151,6 +151,11 @@ create table av30_catastro.predio (
     tipo_abandono varchar(5),
     inicio_sobretasa decimal(5,0),
     fin_periodo decimal(5,0),
+    -- datos adicionales determinados en av30_catastro_ext
+    _rol_superficie_maxima varchar(15),
+    _num_linea_superficie_maxima int,
+    _superficie_maxima decimal(11,2),
+    _piso_maximo_calculado decimal(3,0),
     eliminado decimal(1),
     fecha_eliminacion date,
     primary key (id_catastro, rol)
