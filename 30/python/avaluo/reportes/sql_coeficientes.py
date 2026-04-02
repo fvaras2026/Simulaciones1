@@ -29,7 +29,7 @@ select s.id_avaluo,
        substr(s.descripcion, 1, 65) descripcion
   from av30_proceso.proceso s
  where s.eac = %(eac)s
-   -- and s.simulacion between 0 and 99
+       {simulaciones}
  order by s.simulacion desc
  limit {num_simulaciones}) s
   join av30_simulacion.linea_terreno t
@@ -49,7 +49,7 @@ select s.id_avaluo,
        s.simulacion
   from av30_proceso.proceso s
  where s.eac = %(eac)s
-   -- and s.simulacion between 0 and 99
+       {simulaciones}
  order by s.simulacion desc
  limit {num_simulaciones}) s
   left join av30_simulacion.linea_construccion c

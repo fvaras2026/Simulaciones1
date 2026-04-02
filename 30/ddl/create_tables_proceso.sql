@@ -192,7 +192,7 @@ create table av30_proceso.proceso (
     id_param_valor_suelo mediumint,                -- valores de suelo por comuna, sector y clase
 
     -- parametros terreno (no agricola)
-    -- id_param_area_homogenea mediumint,             -- areas homogeneas
+    -- id_param_area_homogenea mediumint,          -- areas homogeneas
     id_param_datos_terreno_predio mediumint,       -- datos de terreno a nivel de predio
     id_param_datos_terreno_linea mediumint,        -- datos de terreno a nivel de linea
     id_param_factor_altura mediumint,              -- factor de altura, por comuna, area homogenea, y tramo de piso
@@ -202,7 +202,7 @@ create table av30_proceso.proceso (
     id_param_valor_terreno mediumint,              -- valores de terreno por comuna y area homogenea
 
     -- parametros construccion
-    id_param_coef_construccion_ml mediumint,       -- factor comercial, a nivel de predio/linea
+    id_param_coef_construccion_ml mediumint,       -- coef construccion ML (ALGES)
     id_param_factor_comercial mediumint,           -- factor comercial, a nivel de predio/linea
     id_param_factor_construccion mediumint,        -- factor construccion, por comuna
     id_param_factor_construccion_altura mediumint, -- factor construccion, tramos de pisos por clase y calidad

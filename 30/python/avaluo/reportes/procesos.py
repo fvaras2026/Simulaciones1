@@ -103,10 +103,16 @@ if __name__ == '__main__':
 
     # print(args)
 
+    simulaciones = None
+    if args.simulacion:
+        simulaciones = 's.simulacion in ' + str(args.simulacion).replace('[', '(').replace(']', ')')
+
     if args.coeficientes:
         sql = sql_coeficientes.SQL_SELECT_COEFICIENTES.replace('{num_simulaciones}', f'{5 if args.num_simulaciones == 20 else args.num_simulaciones}')
+        sql = sql.replace('{simulaciones}', f' and {simulaciones} ' if simulaciones else '')
         sqlargs = {'eac': _EAC} 
         headers = sql_coeficientes.HEADERS_COEFICIENTES
+        print(sql)
 
     elif not args.resultados: # args.resultados pendiente
         labels = []
@@ -123,8 +129,7 @@ if __name__ == '__main__':
 
         sql = sql_select.crea_select(sql_procesos.COLUMNAS_PROCESOS, labels, sql_procesos.FROM_PROCESOS)
         if args.simulacion:
-            sim = str(args.simulacion).replace('[', '(').replace(']', ')')
-            sql = sql_select.agrega_condicion(sql, f's.simulacion in {sim}')
+            sql = sql_select.agrega_condicion(sql, f'{simulaciones}')
         if args.final:
             sql = sql_select.agrega_condicion(sql, 's.es_final = 1')
         else:
