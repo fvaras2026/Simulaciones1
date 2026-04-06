@@ -47,7 +47,7 @@ select c.cod_direccion_regional,
        case when p.tiene_bien_comun = 1 then coalesce(pt.rol_superficie_maxima, '') else '' end rol_bc,
        coalesce(ls.cod_ah, '') cod_ah,
        p.cod_destino,
-       coalesce(pm.piso_maximo, 0) piso_maximo,
+       coalesce(p._piso_maximo_calculado, 0) piso_maximo,
        round(p.avaluo * coalesce(ipc.factor_actualizacion, 1)) avaluo_vigente,       
        coalesce(a.avaluo_terreno, 0) avaluo_terreno,
        coalesce(a.avaluo_construccion, 0) avaluo_construccion,
@@ -72,9 +72,6 @@ select c.cod_direccion_regional,
        and a.rol = p.rol
   join av30_muestras.muestra m 
         on m.rol = p.rol
-  left join av30_catastro_ext.piso_maximo pm 
-        on pm.id_catastro = s.id_catastro 
-       and pm.rol = p.rol
   left join av30_catastro_ext.predio_terreno pt 
         on pt.id_catastro = s.id_catastro 
        and pt.rol = p.rol 

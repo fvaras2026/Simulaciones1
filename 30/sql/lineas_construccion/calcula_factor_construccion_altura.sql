@@ -85,9 +85,6 @@ begin
                 on pre.id_catastro = s.id_catastro
                and pre.rol = lin.rol
                and pre.cod_comuna = p_cod_comuna 
-          left join av30_catastro_ext.piso_maximo pm 
-                on pm.id_catastro = s.id_catastro
-               and pm.rol = lin.rol 
           join av30_param_construccion.factor_construccion_altura fpi
                 on fpi.id_param = s.id_param_factor_construccion_altura
                and (fpi.cod_clase is null or fpi.cod_clase = lic.cod_clase)
@@ -95,8 +92,8 @@ begin
                -- TODO: parametrizar uso de piso maximo de catastro o corregido
                -- and fpi.piso_desde <= coalesce(pre.piso_maximo, 0) 
                -- and (fpi.piso_hasta is null or coalesce(pre.piso_maximo, 0) <= fpi.piso_hasta)
-               and fpi.piso_desde <= coalesce(pm.piso_maximo, 0) 
-               and (fpi.piso_hasta is null or coalesce(pm.piso_maximo, 0) <= fpi.piso_hasta)
+               and fpi.piso_desde <= coalesce(pre._piso_maximo_calculado, 0) 
+               and (fpi.piso_hasta is null or coalesce(pre._piso_maximo_calculado, 0) <= fpi.piso_hasta)
           left join av30_param_construccion.sin_coef_altura sca
                 on sca.id_param = s.id_param_sin_coef_altura
                and sca.rol = pre.rol
@@ -145,10 +142,7 @@ begin
           -- left join av30_muestras.muestra m 
           --       on m.rol = lin.rol
           -- TODO: usar columna av30_proceso.param_proceso.calcula_piso_maximo,
-          --       para determinar si se usa av30_catastro.predio.piso_maximo o av30_catastro_ext.piso_maximo.piso_maximo
-          left join av30_catastro_ext.piso_maximo pm 
-                on pm.id_catastro = s.id_catastro
-               and pm.rol = lin.rol 
+          --       para determinar si se usa av30_catastro.predio.piso_maximo o ..._piso_maximo_calculado
           join av30_param_construccion.factor_construccion_altura fpi
                 on fpi.id_param = s.id_param_factor_construccion_altura
                and (fpi.cod_clase is null or fpi.cod_clase = lic.cod_clase)
@@ -161,8 +155,8 @@ begin
                -- hasta aqui la modificacion
                -- and fpi.piso_desde <= coalesce(pre.piso_maximo, 0) 
                -- and (fpi.piso_hasta is null or coalesce(pre.piso_maximo, 0) <= fpi.piso_hasta)
-               and fpi.piso_desde <= coalesce(pm.piso_maximo, 0) 
-               and (fpi.piso_hasta is null or coalesce(pm.piso_maximo, 0) <= fpi.piso_hasta)
+               and fpi.piso_desde <= coalesce(pre._piso_maximo_calculado, 0) 
+               and (fpi.piso_hasta is null or coalesce(pre._piso_maximo_calculado, 0) <= fpi.piso_hasta)
           left join av30_param_construccion.sin_coef_altura sca
                 on sca.id_param = s.id_param_sin_coef_altura
                and sca.rol = pre.rol
@@ -193,15 +187,12 @@ begin
            and l.rol = p_rol
            and l.tipo_construccion = 1
            and l.num_linea = p_linea
-      left join av30_catastro_ext.piso_maximo pm 
-            on pm.id_catastro = s.id_catastro
-           and pm.rol = p.rol 
       join av30_param_construccion.factor_construccion_altura fpi -- factor de altura configurado a nivel de area homogenea
             on fpi.id_param = s.id_param_factor_construccion_altura
            and (fpi.cod_clase is null or fpi.cod_clase = l.cod_clase)
            and (fpi.calidad is null or fpi.calidad = l.calidad)
-           and fpi.piso_desde <= coalesce(pm.piso_maximo, 0)
-           and (fpi.piso_hasta is null or coalesce(pm.piso_maximo, 0) <= fpi.piso_hasta)
+           and fpi.piso_desde <= coalesce(p._piso_maximo_calculado, 0)
+           and (fpi.piso_hasta is null or coalesce(p._piso_maximo_calculado, 0) <= fpi.piso_hasta)
       left join av30_param_construccion.sin_coef_altura sca
             on sca.id_param = s.id_param_sin_coef_altura
            and sca.rol = p.rol

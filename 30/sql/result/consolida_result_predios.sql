@@ -199,7 +199,7 @@ begin
            ps.es_futuro,
            p.es_sne,
            p.piso_maximo piso_maximo_catastro,
-           pm.piso_maximo,
+           p._piso_maximo_calculado,
            crt.tipo_carta,
            m.valor avaluo_muestra_uf,
            round(m.valor * uf.valor) avaluo_muestra_pesos,
@@ -299,9 +299,6 @@ begin
       left join av30_simulacion.predio_avaluo_lineas al
             on al.id_proceso = s.id_avaluo
            and al.rol = p.rol
-      left join av30_catastro_ext.piso_maximo pm
-            on pm.id_catastro = s.id_catastro 
-           and pm.rol = p.rol
       join av30_catastro_ext.predio_terreno pt -- predio catastro, data adicional terreno
             on pt.id_catastro = s.id_catastro
            and pt.rol = p.rol
@@ -586,7 +583,7 @@ begin
            ps.es_futuro,
            p.es_sne,
            p.piso_maximo piso_maximo_catastro,
-           pm.piso_maximo,
+           p._piso_maximo_calculado piso_maximo_calculado,
            crt.tipo_carta,
            m.valor avaluo_muestra_uf,
            round(m.valor * uf.valor) avaluo_muestra_pesos,
@@ -685,9 +682,6 @@ begin
       left join av30_simulacion.predio_avaluo_lineas al
             on al.id_proceso = s.id_avaluo
            and al.rol = p.rol
-      left join av30_catastro_ext.piso_maximo pm
-            on pm.id_catastro = s.id_catastro 
-           and pm.rol = p.rol
       join av30_catastro_ext.predio_terreno pt -- predio catastro, data adicional terreno
             on pt.id_catastro = s.id_catastro
            and pt.rol = p.rol

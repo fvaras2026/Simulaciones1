@@ -112,7 +112,7 @@ begin
            case when l.ano_construccion between 2001 and 2010 then 1 else 0 end, -- 2000 - 2009
            case when l.ano_construccion > 2010                then 1 else 0 end, -- 2010 - ...
            -- 25/02/2026: comento siguiente linea y usamos piso maximo 1
-           coalesce(pm.piso_maximo, 1),    -- TODO: confirmar
+           coalesce(p._piso_maximo_calculado, 1),    -- TODO: confirmar
            -- 1, -- TODO: reponer linea de arriba
            -- coalesce(p.piso_maximo, 1),  -- TODO: confirmar
            -- l.numero_piso,               -- TODO: confirmar
@@ -133,9 +133,6 @@ begin
       left join av30_catastro_ext.unidades_bc ubc
             on ubc.id_catastro = s.id_catastro 
            and ubc.rol = p.rol
-      left join av30_catastro_ext.piso_maximo pm
-            on pm.id_catastro = s.id_catastro
-           and pm.rol = p.rol 
       join av30_general.comuna cm
             on cm.codigo = p.cod_comuna
       left join av30_param_construccion.zona_ml z 
@@ -396,7 +393,7 @@ begin
            case when l.ano_construccion between 1981 and 2000 then 1 else 0 end, -- 1980 - 1999
            case when l.ano_construccion between 2001 and 2010 then 1 else 0 end, -- 2000 - 2009
            case when l.ano_construccion > 2010                then 1 else 0 end, -- 2010 - ...
-           coalesce(pm.piso_maximo, 1),    -- version correcta
+           coalesce(p._piso_maximo_calculado, 1),    -- version correcta
            -- 1,                           -- version con piso maximo = 1
            -- l.numero_piso,               -- version compatibilidad ALGES
            coalesce(ubc.num_unidades, 1),  -- version correcta
@@ -417,9 +414,6 @@ begin
       left join av30_catastro_ext.unidades_bc ubc
             on ubc.id_catastro = s.id_catastro 
            and ubc.rol = p.rol
-      left join av30_catastro_ext.piso_maximo pm
-            on pm.id_catastro = s.id_catastro
-           and pm.rol = p.rol 
       join av30_general.comuna cm
             on cm.codigo = p.cod_comuna
       left join av30_param_construccion.zona_ml z 

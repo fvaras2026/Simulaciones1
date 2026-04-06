@@ -33,7 +33,7 @@ select c.cod_direccion_regional,
        p.tipo tipo_predio,
        coalesce(ls.cod_ah, '') cod_ah,
        coalesce(p.piso_maximo, '') piso_maximo_catastro,
-       coalesce(pm.piso_maximo, '') piso_maximo_corregido,
+       coalesce(p._piso_maximo_calculado, '') piso_maximo_corregido,
        ls.tipo tipo_linea,
        ls.num_linea,
        coalesce(lc.factor_construccion_altura, 1),
@@ -47,9 +47,6 @@ select c.cod_direccion_regional,
         on eab.eac = p.eac_base 
   join av30_general.comuna c
         on c.codigo = p.cod_comuna 
-  left join av30_catastro_ext.piso_maximo pm 
-        on pm.id_catastro = s.id_catastro 
-       and pm.rol = p.rol
   join av30_simulacion.linea ls
         on ls.id_proceso = s.id_avaluo 
        and ls.rol = p.rol

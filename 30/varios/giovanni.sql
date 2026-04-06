@@ -138,7 +138,7 @@ select s.id,
 
 -- 03/03/2026:
 
-select coalesce(pm.piso_maximo, p.piso_maximo) as piso_maximo,
+select coalesce(p._piso_maximo_calculado, p.piso_maximo) as piso_maximo,
        count(*),
        sum(coalesce(a96.avaluo_construccion, 0) + coalesce(a96.avaluo_bienes_comunes_construccion, 0)) as avaluo_construccion_96,
        sum(coalesce(a97.avaluo_construccion, 0) + coalesce(a97.avaluo_bienes_comunes_construccion, 0)) as avaluo_construccion_97,
@@ -161,9 +161,6 @@ select coalesce(pm.piso_maximo, p.piso_maximo) as piso_maximo,
         on p.id_catastro = s96.id_catastro
        and p.tipo not in ('BC', 'PA')
        and p.ano_vigencia_desde <= 2026
-  left join av30_catastro_ext.piso_maximo pm
-        on pm.id_catastro = s96.id_catastro
-       and pm.rol = p.rol
   join av30_simulacion.predio_avaluo a96
         on a96.id_proceso = s96.id_avaluo
        and a96.rol = p.rol
@@ -180,7 +177,7 @@ lines terminated by '\n';
 
 select dr.codigo, 
        dr.nombre,
-       coalesce(pm.piso_maximo, p.piso_maximo) as piso_maximo,
+       coalesce(p._piso_maximo_calculado, p.piso_maximo) as piso_maximo,
        count(*),
        sum(coalesce(a96.avaluo_construccion, 0) + coalesce(a96.avaluo_bienes_comunes_construccion, 0)) as avaluo_construccion_96,
        sum(coalesce(a97.avaluo_construccion, 0) + coalesce(a97.avaluo_bienes_comunes_construccion, 0)) as avaluo_construccion_97,
@@ -207,9 +204,6 @@ select dr.codigo,
         on cmn.codigo = p.cod_comuna
   join av30_general.direccion_regional dr 
         on dr.codigo = cmn.cod_direccion_regional
-  left join av30_catastro_ext.piso_maximo pm
-        on pm.id_catastro = s96.id_catastro
-       and pm.rol = p.rol
   join av30_simulacion.predio_avaluo a96
         on a96.id_proceso = s96.id_avaluo
        and a96.rol = p.rol
@@ -228,7 +222,7 @@ select dr.codigo,
        dr.nombre,
        cmn.codigo,
        cmn.nombre,
-       coalesce(pm.piso_maximo, p.piso_maximo) as piso_maximo,
+       coalesce(p._piso_maximo_calculado, p.piso_maximo) as piso_maximo,
        count(*),
        sum(coalesce(a96.avaluo_construccion, 0) + coalesce(a96.avaluo_bienes_comunes_construccion, 0)) as avaluo_construccion_96,
        sum(coalesce(a97.avaluo_construccion, 0) + coalesce(a97.avaluo_bienes_comunes_construccion, 0)) as avaluo_construccion_97,
@@ -255,9 +249,6 @@ select dr.codigo,
         on cmn.codigo = p.cod_comuna
   join av30_general.direccion_regional dr 
         on dr.codigo = cmn.cod_direccion_regional
-  left join av30_catastro_ext.piso_maximo pm
-        on pm.id_catastro = s96.id_catastro
-       and pm.rol = p.rol
   join av30_simulacion.predio_avaluo a96
         on a96.id_proceso = s96.id_avaluo
        and a96.rol = p.rol
@@ -455,7 +446,7 @@ select s.id as id_simulacion,
        case when p.ano_vigencia_desde <= eac.ano then 0 else 1 end vigencia_futura,
        -- TODO: usar parametro param_proceso.calcula_piso_maximo para ver de donde obtener el piso maximo
        -- coalesce(p.piso_maximo, ''),
-       coalesce(pm.piso_maximo, ''),
+       coalesce(p._piso_maximo_calculado, ''),
        coalesce(ef.cod_exencion, ''),
        coalesce(ef.ano_exencion, ''),
        coalesce(ef.factor_exencion, ''),
@@ -560,9 +551,6 @@ select s.id as id_simulacion,
   join av30_catastro.predio p -- predio catastro
         on p.id_catastro = s.id_catastro
        -- and p.cod_comuna = '01101'
-  left join av30_catastro_ext.piso_maximo pm
-        on pm.id_catastro = s.id_catastro
-       and pm.rol = p.rol 
   join av30_simulacion.predio ps
         on ps.id_proceso = s.id_avaluo
        and ps.rol = p.rol
@@ -942,7 +930,7 @@ select s.id as id_simulacion,
        case when p.ano_vigencia_desde <= eac.ano then 0 else 1 end vigencia_futura,
        -- TODO: usar parametro param_proceso.calcula_piso_maximo para ver de donde obtener el piso maximo
        -- coalesce(p.piso_maximo, ''),
-       coalesce(pm.piso_maximo, ''),
+       coalesce(p._piso_maximo_calculado, ''),
        coalesce(ef.cod_exencion, ''),
        coalesce(ef.ano_exencion, ''),
        coalesce(ef.factor_exencion, ''),
@@ -1017,9 +1005,6 @@ select s.id as id_simulacion,
         on pp.id = s.id_param_proceso
   join av30_catastro.predio p -- predio catastro
         on p.id_catastro = s.id_catastro
-  left join av30_catastro_ext.piso_maximo pm
-        on pm.id_catastro = s.id_catastro
-       and pm.rol = p.rol 
   join av30_simulacion.predio ps
         on ps.id_proceso = s.id_avaluo
        and ps.rol = p.rol

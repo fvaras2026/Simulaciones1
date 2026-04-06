@@ -100,7 +100,7 @@ select s.id as id_proceso,
        p.tipo,
        p.tiene_bien_comun,
        p.piso_maximo,
-       pm.piso_maximo piso_maximo_corregido,
+       p._piso_maximo_calculado piso_maximo_corregido,
        ubc.num_unidades unidades_en_bc,
        a.num_linea,
        l.superficie,
@@ -118,9 +118,6 @@ select s.id as id_proceso,
   left join av30_catastro_ext.unidades_bc ubc
         on ubc.id_catastro = s.id_catastro 
        and ubc.rol = p.rol
-  left join av30_catastro_ext.piso_maximo pm
-        on pm.id_catastro = s.id_catastro
-       and pm.rol = p.rol 
   join av30_catastro.linea l
         on l.id_catastro = s.id_catastro
        and l.rol = p.rol
@@ -159,7 +156,7 @@ select s.id as id_proceso,
        p.tipo,
        p.tiene_bien_comun,
        p.piso_maximo,
-       pm.piso_maximo piso_maximo_corregido,
+       p._piso_maximo_calculado piso_maximo_corregido,
        ubc.num_unidades unidades_en_bc,
        a.num_linea,
        l.superficie,
@@ -177,9 +174,6 @@ select s.id as id_proceso,
   left join av30_catastro_ext.unidades_bc ubc
         on ubc.id_catastro = s.id_catastro 
        and ubc.rol = p.rol
-  left join av30_catastro_ext.piso_maximo pm
-        on pm.id_catastro = s.id_catastro
-       and pm.rol = p.rol 
   join av30_catastro.linea l
         on l.id_catastro = s.id_catastro
        and l.rol = p.rol
@@ -650,7 +644,7 @@ select s.id as id_proceso,
        p.tipo,
        p.tiene_bien_comun,
        p.piso_maximo,
-       pm.piso_maximo piso_maximo_corregido,
+       p._piso_maximo_calculado piso_maximo_corregido,
        ubc.num_unidades unidades_en_bc,
        a.num_linea,
        l.superficie,
@@ -668,9 +662,6 @@ select s.id as id_proceso,
   left join av30_catastro_ext.unidades_bc ubc
         on ubc.id_catastro = s.id_catastro 
        and ubc.rol = p.rol
-  left join av30_catastro_ext.piso_maximo pm
-        on pm.id_catastro = s.id_catastro
-       and pm.rol = p.rol 
   join av30_catastro.linea l
         on l.id_catastro = s.id_catastro
        and l.rol = p.rol
