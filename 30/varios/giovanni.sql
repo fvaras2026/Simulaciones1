@@ -583,23 +583,20 @@ select s.id as id_simulacion,
   left join av30_catastro_ext.predio pe -- predio catastro, data adicional
         on pe.id_catastro = s.id_catastro
        and pe.rol = p.rol
-  left join av30_catastro_ext.predio_terreno prt -- predio catastro, data adicional terreno
-        on prt.id_catastro = s.id_catastro
-       and prt.rol = p.rol
   left join av30_catastro.linea pet -- linea catastro, con superficie maxima
         on pet.id_catastro = s.id_catastro
-       and pet.rol = prt.rol_superficie_maxima
+       and pet.rol = p._rol_superficie_maxima
        and pet.tipo_terreno = 1
-       and pet.num_linea = prt.num_linea_superficie_maxima
+       and pet.num_linea = p._num_linea_superficie_maxima
   left join av30_simulacion.linea_terreno pse -- linea terreno simulacion, con superficie maxima
         on pse.id_proceso = ps.id_proceso
-       and pse.rol = prt.rol_superficie_maxima
-       and pse.num_linea = prt.num_linea_superficie_maxima
+       and pse.rol = p._rol_superficie_maxima
+       and pse.num_linea = p._num_linea_superficie_maxima
   left join av30_simulacion.linea lss -- linea simulacion, con superficie maxima
         on lss.id_proceso = ps.id_proceso
-       and lss.rol = prt.rol_superficie_maxima
+       and lss.rol = p._rol_superficie_maxima
        and lss.tipo_terreno = 1
-       and lss.num_linea = prt.num_linea_superficie_maxima
+       and lss.num_linea = p._num_linea_superficie_maxima
   left join av30_general.caso_excepcional cex
         on cex.codigo = '0'  -- TODO: reponer pe.cod_excepcion en lugar de 0
   left join av30_catastro.bien_comun bc1
@@ -1040,23 +1037,20 @@ select s.id as id_simulacion,
   left join av30_catastro_ext.predio pe -- predio catastro, data adicional
         on pe.id_catastro = s.id_catastro
        and pe.rol = p.rol
-  left join av30_catastro_ext.predio_terreno prt -- predio catastro, data adicional terreno
-        on prt.id_catastro = s.id_catastro
-       and prt.rol = p.rol
   left join av30_catastro.linea pet -- linea catastro, con superficie maxima
         on pet.id_catastro = s.id_catastro
-       and pet.rol = prt.rol_superficie_maxima
+       and pet.rol = p._rol_superficie_maxima
        and pet.tipo_terreno = 1
-       and pet.num_linea = prt.num_linea_superficie_maxima
+       and pet.num_linea = p._num_linea_superficie_maxima
   left join av30_simulacion.linea_terreno pse -- linea terreno simulacion, con superficie maxima
         on pse.id_proceso = case when p.rol = '011010342000085' then s68.id_avaluo else ps.id_proceso end
-       and pse.rol = prt.rol_superficie_maxima
-       and pse.num_linea = prt.num_linea_superficie_maxima
+       and pse.rol = p._rol_superficie_maxima
+       and pse.num_linea = p._num_linea_superficie_maxima
   left join av30_simulacion.linea lss -- linea simulacion, con superficie maxima
         on lss.id_proceso = case when p.rol = '011010342000085' then s68.id_avaluo else ps.id_proceso end
-       and lss.rol = prt.rol_superficie_maxima
+       and lss.rol = p._rol_superficie_maxima
        and lss.tipo_terreno = 1
-       and lss.num_linea = prt.num_linea_superficie_maxima
+       and lss.num_linea = p._num_linea_superficie_maxima
   left join av30_general.caso_excepcional cex
         on cex.codigo = '0'  -- TODO: reponer pe.cod_excepcion en lugar de 0
   left join av30_catastro.bien_comun bc1

@@ -49,7 +49,7 @@ select c.cod_direccion_regional,
            else 'otro'
        end tipo,
        coalesce(p.tiene_bien_comun, 0) tiene_bien_comun,
-       case when p.tiene_bien_comun = 1 then coalesce(pt.rol_superficie_maxima, '') else '' end rol_bc,
+       case when p.tiene_bien_comun = 1 then coalesce(p._rol_superficie_maxima, '') else '' end rol_bc,
        coalesce(ls.cod_ah, '') cod_ah,
        p.cod_destino,
        coalesce(p._piso_maximo_calculado, '') piso_maximo,
@@ -91,14 +91,11 @@ select c.cod_direccion_regional,
   left join av30_muestras.muestra m 
         on m.rol = p.rol
        and m.valor > 0
-  left join av30_catastro_ext.predio_terreno pt 
-        on pt.id_catastro = s.id_catastro 
-       and pt.rol = p.rol 
   left join av30_simulacion.linea ls
         on ls.id_proceso = s.id_avaluo 
-       and ls.rol = pt.rol_superficie_maxima 
+       and ls.rol = p._rol_superficie_maxima 
        and ls.tipo_terreno = 1
-       and ls.num_linea = pt.num_linea_superficie_maxima 
+       and ls.num_linea = p._num_linea_superficie_maxima 
   left join av30_general.cambio_moneda ipc
         on ipc.moneda1 = eab.moneda 
        and ipc.moneda2 = eac.moneda 

@@ -299,19 +299,16 @@ begin
       left join av30_simulacion.predio_avaluo_lineas al
             on al.id_proceso = s.id_avaluo
            and al.rol = p.rol
-      join av30_catastro_ext.predio_terreno pt -- predio catastro, data adicional terreno
-            on pt.id_catastro = s.id_catastro
-           and pt.rol = p.rol
       left join av30_catastro.linea lt -- linea catastro, con superficie maxima
             on lt.id_catastro = s.id_catastro
-           and lt.rol = pt.rol_superficie_maxima
+           and lt.rol = p._rol_superficie_maxima
            and lt.tipo_terreno = 1
-           and lt.num_linea = pt.num_linea_superficie_maxima
+           and lt.num_linea = p._num_linea_superficie_maxima
       left join av30_simulacion.linea lts -- linea simulacion, con superficie maxima
             on lts.id_proceso = s.id_avaluo
-           and lts.rol = pt.rol_superficie_maxima
+           and lts.rol = p._rol_superficie_maxima
            and lts.tipo_terreno = 1
-           and lts.num_linea = pt.num_linea_superficie_maxima
+           and lts.num_linea = p._num_linea_superficie_maxima
       left join av30_catastro.bien_comun bc1
             on bc1.id_catastro = s.id_catastro
            and bc1.rol_predio = p.rol
@@ -682,19 +679,16 @@ begin
       left join av30_simulacion.predio_avaluo_lineas al
             on al.id_proceso = s.id_avaluo
            and al.rol = p.rol
-      join av30_catastro_ext.predio_terreno pt -- predio catastro, data adicional terreno
-            on pt.id_catastro = s.id_catastro
-           and pt.rol = p.rol
       left join av30_catastro.linea lt -- linea catastro, con superficie maxima
             on lt.id_catastro = s.id_catastro
-           and lt.rol = pt.rol_superficie_maxima
+           and lt.rol = p._rol_superficie_maxima
            and lt.tipo_terreno = 1
-           and lt.num_linea = pt.num_linea_superficie_maxima
+           and lt.num_linea = p._num_linea_superficie_maxima
       left join av30_simulacion.linea lts -- linea simulacion, con superficie maxima
             on lts.id_proceso = s.id_avaluo
-           and lts.rol = pt.rol_superficie_maxima
+           and lts.rol = p._rol_superficie_maxima
            and lts.tipo_terreno = 1
-           and lts.num_linea = pt.num_linea_superficie_maxima
+           and lts.num_linea = p._num_linea_superficie_maxima
       left join av30_catastro.bien_comun bc1
             on bc1.id_catastro = s.id_catastro
            and bc1.rol_predio = p.rol

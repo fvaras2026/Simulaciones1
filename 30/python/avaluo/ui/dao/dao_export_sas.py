@@ -346,18 +346,15 @@ select s.id as id_simulacion,
   left join av30_catastro_ext.predio pe -- predio catastro, data adicional
         on pe.id_catastro = s.id_catastro
        and pe.rol = p.rol_cnp
-  join av30_catastro_ext.predio_terreno prt -- predio catastro, data adicional terreno
-        on prt.id_catastro = s.id_catastro
-       and prt.rol = p.rol_cnp
   left join av30_simulacion.linea_terreno pse -- linea terreno simulacion, con superficie maxima
         on pse.id_proceso = s.id_avaluo
-       and pse.rol = prt.rol_superficie_maxima
-       and pse.num_linea = prt.num_linea_superficie_maxima
+       and pse.rol = p._rol_superficie_maxima
+       and pse.num_linea = p._num_linea_superficie_maxima
   left join av30_simulacion.linea lss -- linea simulacion, con superficie maxima
         on lss.id_proceso = s.id_avaluo
-       and lss.rol = prt.rol_superficie_maxima
+       and lss.rol = p._rol_superficie_maxima
        and lss.tipo_terreno = 1
-       and lss.num_linea = prt.num_linea_superficie_maxima
+       and lss.num_linea = p._num_linea_superficie_maxima
   left join av30_general.caso_excepcional cex
         on cex.codigo = lss.cod_excepcion
   join av30_simulacion.exenciones_y_tasas et

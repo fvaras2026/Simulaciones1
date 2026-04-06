@@ -195,9 +195,9 @@ create table av30_result.linea (
     -- llaves
      primary key (id_proceso, rol_cnp, tipo, num_linea),
      foreign key fk_line_proc (id_proceso)
-        references av30_proceso.proceso (id),
-     foreign key fk_line_pred (id_proceso, rol_cnp)
-        references av30_result.predio (id_proceso, rol_cnp)
+        references av30_proceso.proceso (id)
+     -- foreign key fk_line_pred (id_proceso, rol_cnp)
+     --   references av30_result.predio (id_proceso, rol_cnp)
 );
 
 alter table av30_result.linea

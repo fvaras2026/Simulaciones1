@@ -62,7 +62,7 @@ select p.rol,
        c.cod_direccion_regional,
        coalesce(ls.cod_ah, '') ah,
        coalesce(p.tiene_bien_comun, 0) tiene_bc,
-       coalesce(pm.piso_maximo, '') piso_maximo,
+       coalesce(p._piso_maximo_calculado, '') piso_maximo,
        -- coalesce(p.piso_maximo, '') piso_maximo,
        coalesce(min(lc.cod_clase), '') cod_clase,
        coalesce(min(lc.calidad), '') calidad,
@@ -79,21 +79,15 @@ select p.rol,
        and ps.rol = p.rol
   join av30_muestras.muestra m 
         on m.rol = p.rol
-  left join av30_catastro_ext.piso_maximo pm
-        on pm.id_catastro = s.id_catastro
-       and pm.rol = p.rol 
-  left join av30_catastro_ext.predio_terreno t
-        on t.id_catastro = s.id_catastro
-       and t.rol = p.rol
   left join av30_simulacion.linea_terreno lt
         on lt.id_proceso = s.id_avaluo
-       and lt.rol = t.rol_superficie_maxima 
-       and lt.num_linea = t.num_linea_superficie_maxima 
+       and lt.rol = p._rol_superficie_maxima 
+       and lt.num_linea = p._num_linea_superficie_maxima 
   left join av30_simulacion.linea ls
         on ls.id_proceso = s.id_avaluo
-       and ls.rol = t.rol_superficie_maxima 
+       and ls.rol = p._rol_superficie_maxima 
        and ls.tipo_terreno = 1
-       and ls.num_linea = t.num_linea_superficie_maxima 
+       and ls.num_linea = p._num_linea_superficie_maxima 
   left join av30_catastro.linea lc
         on lc.id_catastro = s.id_catastro 
        and lc.rol = p.rol 
@@ -102,8 +96,8 @@ select p.rol,
         on fpi.id_param = s.id_param_factor_construccion_altura
        and fpi.cod_clase = lc.cod_clase
        and fpi.calidad = lc.calidad
-       and fpi.piso_desde <= coalesce(pm.piso_maximo, 0) 
-       and (fpi.piso_hasta is null or coalesce(pm.piso_maximo, 0) <= fpi.piso_hasta)
+       and fpi.piso_desde <= coalesce(p._piso_maximo_calculado, 0) 
+       and (fpi.piso_hasta is null or coalesce(p._piso_maximo_calculado, 0) <= fpi.piso_hasta)
  where s.eac = {eac}
    and s.simulacion = {simulacion}
  group by 1, 2, 3, 4, 5, 6, 7, 8, 9, 13, 14
@@ -126,13 +120,10 @@ select p.rol,
         on p.id_catastro = s.id_catastro
   join av30_muestras.muestra m
         on m.rol = p.rol
-  join av30_catastro_ext.predio_terreno t
-        on t.id_catastro = s.id_catastro
-       and t.rol = p.rol
   join av30_simulacion.linea_terreno lt
         on lt.id_proceso = s.id_avaluo
-       and lt.rol = t.rol_superficie_maxima 
-       and lt.num_linea = t.num_linea_superficie_maxima
+       and lt.rol = p._rol_superficie_maxima 
+       and lt.num_linea = p._num_linea_superficie_maxima
        and coalesce(lt.factor_superficie, 1) <> 1
  where s.eac = '17'
    and s.simulacion = 23

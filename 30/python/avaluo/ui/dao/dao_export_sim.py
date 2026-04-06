@@ -242,19 +242,16 @@ select p.cod_comuna,
         on cs1.id_proceso = s.id
        and cs1.rol = p.rol
        and cs1.cuota = 1
-  left join av30_catastro_ext.predio_terreno pt
-        on pt.id_catastro = s.id_catastro
-       and pt.rol = p.rol
   left join av30_catastro.linea lt
         on lt.id_catastro = s.id_catastro 
-       and lt.rol = pt.rol_superficie_maxima 
+       and lt.rol = p._rol_superficie_maxima 
        and lt.tipo_terreno = 1
-       and lt.num_linea = pt.num_linea_superficie_maxima 
+       and lt.num_linea = p._num_linea_superficie_maxima 
   left join av30_simulacion.linea lts
         on lts.id_proceso = s.id_avaluo 
-       and lts.rol = pt.rol_superficie_maxima 
+       and lts.rol = p._rol_superficie_maxima 
        and lts.tipo_terreno = 1
-       and lts.num_linea = pt.num_linea_superficie_maxima 
+       and lts.num_linea = p._num_linea_superficie_maxima 
   left join av30_simulacion.carta car
         on car.id_proceso = s.id
        and car.rol = p.rol
@@ -516,14 +513,11 @@ select p.cod_comuna_cnp,
   left join av30_catastro_ext.predio pe
         on pe.id_catastro = s.id_catastro
        and pe.rol = p.rol
-  left join av30_catastro_ext.predio_terreno pt
-        on pt.id_catastro = s.id_catastro
-       and pt.rol = p.rol
   left join av30_catastro.linea lt
         on lt.id_catastro = s.id_catastro 
-       and lt.rol = pt.rol_superficie_maxima 
+       and lt.rol = p._rol_superficie_maxima 
        and lt.tipo_terreno = 1
-       and lt.num_linea = pt.num_linea_superficie_maxima 
+       and lt.num_linea = p._num_linea_superficie_maxima 
   left join av30_catastro.predio_exencion pe1
         on pe1.id_catastro = s.id_catastro
        and pe1.rol = p.rol
@@ -772,14 +766,11 @@ select p.cod_comuna_cnp,
   left join av30_catastro_ext.predio pe
         on pe.id_catastro = s.id_catastro
        and pe.rol = p.rol
-  left join av30_catastro_ext.predio_terreno pt
-        on pt.id_catastro = s.id_catastro
-       and pt.rol = p.rol
   left join av30_simulacion.linea lts
         on lts.id_proceso = s.id_avaluo 
-       and lts.rol = pt.rol_superficie_maxima 
+       and lts.rol = p._rol_superficie_maxima 
        and lts.tipo_terreno = 1
-       and lts.num_linea = pt.num_linea_superficie_maxima 
+       and lts.num_linea = p._num_linea_superficie_maxima 
   left join av30_catastro.predio_exencion pe1
         on pe1.id_catastro = s.id_catastro
        and pe1.rol = p.rol
