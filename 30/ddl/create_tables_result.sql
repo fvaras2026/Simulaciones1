@@ -37,6 +37,8 @@ create table av30_result.predio (
     es_sne decimal(1,0) not null,
     piso_maximo_catastro decimal(3,0),
     piso_maximo_calculado decimal(3,0),
+    rol_superficie_maxima varchar(15),
+    num_linea_superficie_maxima int,
     tipo_carta decimal(1),
     -- muestra
     avaluo_muestra_uf decimal(20,6),
