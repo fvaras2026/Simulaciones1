@@ -53,141 +53,168 @@ begin
     call avaluo30.inicia_tarea(p_id_proceso, p_cod_comuna, 'consolida_result_predios');
 
     insert into av30_result.predio (
-        id_proceso,
-        rol_cnp,
-        cod_comuna_actual,
-        manzana_actual,
-        num_predio_actual,
-        rol_cnp_padre,
-        eac_base,
-        tipo,
-        tipo_camino,
-        distancia_a_camino,
-        sector,
-        cod_clase,
-        tiene_bien_comun,
-        cod_destino,
-        cod_ubicacion_vigente,
-        cod_ubicacion_simulacion,
-        superficie,
-        superficie_agregada,
-        ano_vigencia_desde,
-        ano_vigencia_hasta,
-        ah_vigente,
-        ah_simulacion,
-        rol_cnp_bc1,
-        rol_cnp_bc2,
-        es_futuro,
-        es_sne,
-        rol_superficie_maxima,
-        num_linea_superficie_maxima,
-        piso_maximo_catastro,
-        piso_maximo_calculado,
-        tipo_carta,
-        -- muestra
-        avaluo_muestra_uf,
-        avaluo_muestra_pesos,
-        -- avaluo vigente
-        avaluo_terreno_vigente,
-        avaluo_construccion_vigente,
-        avaluo_vigente,
-        -- avaluo simulacion
-        avaluo_terreno_hijos,
-        avaluo_terreno,
-        avaluo_construccion_patronal,
-        avaluo_construccion_no_patronal,
-        avaluo_construccion_hijos,
-        avaluo_construccion,
-        avaluo_bc1_total,
-        factor_prorrateo_bc1,
-        avaluo_bc2_total,
-        factor_prorrateo_bc2,
-        avaluo_bienes_comunes_terreno,
-        avaluo_bienes_comunes_construccion,
-        avaluo_bienes_comunes,
-        avaluo_global,
-        factor_avaluo_global,
-        avaluo,
-        -- avaluo exento vigente
-        avaluo_exento_vigente,
-        -- avaluo exento simulacion
-        cod_exencion,
-        ano_exencion,
-        factor_exencion,
-        fraccion_dfl2,
-        factor_dfl2_500,
-        avaluo_exento_lineas,
-        avaluo_exento_comuna,
-        avaluo_exento_destino,
-        avaluo_exento_factor,
-        avaluo_exento_hijos,
-        avaluo_exento_plenos_derechos,
-        avaluo_exento,
-        tipo_avaluo_exento,
-        -- contribucion vigente (cuota semestral)
-        cuota_neta_vigente_sin_beneficios,
-        cuota_total_vigente,
-        -- contribucion simulacion (cuota semestral, valores sin beneficios)
-        cuota_neta,
-        cuota_adicional,
-        sobretasa,
-        -- contribucion simulacion (cuota semestral, valores con beneficios de adulto mayor y alza gradual)
-        cuota_base,
-        cuota_neta_1,
-        cuota_adicional_1,
-        sobretasa_1,
-        cuota_total_1,
-        concepto_1,
-        cuota_neta_2,
-        cuota_adicional_2,
-        sobretasa_2,
-        cuota_total_2,
-        concepto_2,
-        cuota_neta_3,
-        cuota_adicional_3,
-        sobretasa_3,
-        cuota_total_3,
-        concepto_3,
-        cuota_neta_4,
-        cuota_adicional_4,
-        sobretasa_4,
-        cuota_total_4,
-        concepto_4,
-        cuota_neta_5,
-        cuota_adicional_5,
-        sobretasa_5,
-        cuota_total_5,
-        concepto_5,
-        cuota_neta_6,
-        cuota_adicional_6,
-        sobretasa_6,
-        cuota_total_6,
-        concepto_6,
-        cuota_neta_7,
-        cuota_adicional_7,
-        sobretasa_7,
-        cuota_total_7,
-        concepto_7,
-        cuota_neta_8,
-        cuota_adicional_8,
-        sobretasa_8,
-        cuota_total_8,
-        concepto_8
+           id_proceso,
+           rol_cnp,
+           cod_comuna_actual,
+           nombre_comuna_actual,
+           cod_direccion_regional,
+           nombre_direccion_regional,
+           manzana_actual,
+           num_predio_actual,
+           rol_cnp_padre,
+           eac_base,
+           tipo,
+           tipo_camino,
+           nombre_camino,
+           distancia_a_camino,
+           sector,
+           cod_clase,
+           tiene_bien_comun,
+           cod_destino,
+           nombre_destino,
+           cod_ubicacion_vigente,
+           cod_ubicacion_simulacion,
+           superficie,
+           superficie_agregada,
+           ano_vigencia_desde,
+           ano_vigencia_hasta,
+           ah_vigente,
+           ah_simulacion,
+           rol_cnp_bc1,
+           rol_cnp_bc2,
+           es_futuro,
+           es_sne,
+           rol_superficie_maxima,
+           num_linea_superficie_maxima,
+           -- factores terreno (de linea de terreno con superficie maxima)
+           factor_altura,
+           cod_caso_excepcional,
+           nombre_caso_excepcional,
+           factor_caso_excepcional,
+           factor_corrector_terreno,
+           factor_frente_fondo,
+           factor_guia_terreno,
+           factor_superficie,
+           -- factor suelo (avaluo agricola), a nivel de predio
+           factor_distancia_camino,
+           valor_unitario_terreno,
+           piso_maximo_catastro,
+           piso_maximo_calculado,
+           tipo_carta,
+           -- muestra
+           avaluo_muestra_uf,
+           avaluo_muestra_pesos,
+           -- avaluo vigente
+           avaluo_terreno_vigente,
+           avaluo_construccion_vigente,
+           avaluo_vigente,
+           -- avaluo simulacion
+           avaluo_terreno_hijos,
+           avaluo_terreno,
+           avaluo_construccion_patronal,
+           avaluo_construccion_no_patronal,
+           avaluo_construccion_hijos,
+           avaluo_construccion,
+           avaluo_bc1_total,
+           factor_prorrateo_bc1,
+           avaluo_bc2_total,
+           factor_prorrateo_bc2,
+           avaluo_bienes_comunes_terreno,
+           avaluo_bienes_comunes_construccion,
+           avaluo_bienes_comunes,
+           avaluo_global,
+           factor_avaluo_global,
+           avaluo,
+           -- avaluo exento vigente
+           avaluo_exento_vigente,
+           -- avaluo exento simulacion
+           cod_exencion,
+           ano_exencion,
+           factor_exencion,
+           fraccion_dfl2,
+           factor_dfl2_500,
+           avaluo_exento_lineas,
+           avaluo_exento_comuna,
+           avaluo_exento_destino,
+           avaluo_exento_factor,
+           avaluo_exento_hijos,
+           avaluo_exento_plenos_derechos,
+           avaluo_exento,
+           tipo_avaluo_exento,
+           -- tasas
+           tasa_vig_tramo1,
+           tasa_vig_tramo2,
+           tasa_sim_tramo1,
+           tasa_sim_tramo2,
+           -- contribucion vigente (cuota semestral)
+           cuota_neta_vigente_sin_beneficios,
+           cuota_total_vigente,
+           -- contribucion simulacion (cuota semestral, valores sin beneficios)
+           cuota_neta,
+           cuota_adicional,
+           sobretasa,
+           -- contribucion simulacion (cuota semestral, valores con beneficios de adulto mayor y alza gradual)
+           cuota_base,
+           cuota_neta_1,
+           cuota_adicional_1,
+           sobretasa_1,
+           cuota_total_1,
+           concepto_1,
+           cuota_neta_2,
+           cuota_adicional_2,
+           sobretasa_2,
+           cuota_total_2,
+           concepto_2,
+           cuota_neta_3,
+           cuota_adicional_3,
+           sobretasa_3,
+           cuota_total_3,
+           concepto_3,
+           cuota_neta_4,
+           cuota_adicional_4,
+           sobretasa_4,
+           cuota_total_4,
+           concepto_4,
+           cuota_neta_5,
+           cuota_adicional_5,
+           sobretasa_5,
+           cuota_total_5,
+           concepto_5,
+           cuota_neta_6,
+           cuota_adicional_6,
+           sobretasa_6,
+           cuota_total_6,
+           concepto_6,
+           cuota_neta_7,
+           cuota_adicional_7,
+           sobretasa_7,
+           cuota_total_7,
+           concepto_7,
+           cuota_neta_8,
+           cuota_adicional_8,
+           sobretasa_8,
+           cuota_total_8,
+           concepto_8
     )
     select s.id,
            p.rol,
            p.cod_comuna,
+           cmn.nombre,
+           cmn.cod_direccion_regional,
+           dr.nombre,
            p.manzana,
            p.num_predio,
            p.rol_padre,
            p.eac_base,
            p.tipo,
            p.tipo_camino,
+           tca.nombre nombre_camino,
            p.distancia_a_camino,
            lt.sector,
            lt.cod_clase,
            coalesce(p.tiene_bien_comun, 0),
            p.cod_destino,
+           d.nombre nombre_destino,
            p.cod_ubicacion cod_ubicacion_vigente,
            ps.cod_ubicacion,
            p.superficie,
@@ -195,13 +222,24 @@ begin
            p.ano_vigencia_desde,
            p.ano_vigencia_hasta,
            lt.cod_ah cod_ah_vigente,
-           lts.cod_ah,
+           ls.cod_ah,
            b1.rol rol_bc1,
            b2.rol rol_bc2,
            ps.es_futuro,
            p.es_sne,
            p._rol_superficie_maxima,
            p._num_linea_superficie_maxima,
+           lts.factor_altura,
+           ls.cod_excepcion as cod_caso_excepcional,
+           cex.nombre as nombre_caso_excepcional,
+           lts.factor_excepcion as factor_caso_excepcional,
+           lts.factor_corrector_terreno,
+           lts.factor_frente_fondo,
+           lts.factor_guia_terreno,
+           lts.factor_superficie,
+           -- factor suelo (avaluo agricola), a nivel de predio
+           fdc.factor as factor_distancia_camino,
+           lts.valor_unitario,
            p.piso_maximo piso_maximo_catastro,
            p._piso_maximo_calculado,
            crt.tipo_carta,
@@ -240,6 +278,22 @@ begin
            e.avaluo_exento_plenos_derechos,
            coalesce(e.avaluo_exento, 0) avaluo_exento,
            e.tipo_avaluo_exento,
+           case when eac.serie = 'A'     then eac.tasa_agricola
+                when p.cod_destino = 'H' then eac.tasa_habitacional_tramo1
+                                         else eac.tasa_no_habitacional 
+           end as tasa_vig_tramo1,
+           case when eac.serie = 'A'     then eac.tasa_agricola
+                when p.cod_destino = 'H' then eac.tasa_habitacional_tramo2
+                                         else eac.tasa_no_habitacional 
+           end as tasa_vig_tramo2,
+           case when eac.serie = 'A'     then et.tasa_agricola
+                when p.cod_destino = 'H' then et.tasa_habitacional_tramo1
+                                         else et.tasa_no_habitacional 
+           end as tasa_sim_tramo1,
+           case when eac.serie = 'A'     then et.tasa_agricola
+                when p.cod_destino = 'H' then et.tasa_habitacional_tramo2
+                                         else et.tasa_no_habitacional 
+           end as tasa_sim_tramo2,
            round(coalesce(csb.cuota_sin_alza_gradual, 0) * coalesce(ipccsb.factor_actualizacion, 1)) cuota_neta_vig_sb,
            round(coalesce(cu.total, 0) * coalesce(ipccu.factor_actualizacion, 1)) cuota_total_vig,
            coalesce(net.cuota_semestral, 0) cuota_neta,
@@ -294,6 +348,18 @@ begin
       join av30_catastro.predio p 
             on p.id_catastro = s.id_catastro 
            and p.cod_comuna = p_cod_comuna
+      join av30_general.comuna cmn
+            on cmn.codigo = p.cod_comuna
+      join av30_general.direccion_regional dr
+            on dr.codigo = cmn.cod_direccion_regional
+      left join av30_general.destino d
+            on d.codigo = p.cod_destino
+      left join av30_param_suelo.tipo_camino_map tcm
+            on tcm.codigo1 = p.tipo_camino
+      left join av30_param_suelo.tipo_camino tca
+            on tca.codigo = tcm.codigo2
+      join av30_simulacion.exenciones_y_tasas et
+            on et.id_proceso = s.id
       join av30_simulacion.predio ps
             on ps.id_proceso = s.id_avaluo
            and ps.rol = p.rol
@@ -308,11 +374,21 @@ begin
            and lt.rol = p._rol_superficie_maxima
            and lt.tipo_terreno = 1
            and lt.num_linea = p._num_linea_superficie_maxima
-      left join av30_simulacion.linea lts -- linea simulacion, con superficie maxima
+      left join av30_simulacion.linea ls -- linea simulacion, con superficie maxima
+            on ls.id_proceso = s.id_avaluo
+           and ls.rol = p._rol_superficie_maxima
+           and ls.tipo_terreno = 1
+           and ls.num_linea = p._num_linea_superficie_maxima
+      left join av30_general.caso_excepcional cex
+            on cex.codigo = ls.cod_excepcion
+      left join av30_simulacion.linea_terreno lts -- linea terreno simulacion, con superficie maxima
             on lts.id_proceso = s.id_avaluo
            and lts.rol = p._rol_superficie_maxima
-           and lts.tipo_terreno = 1
            and lts.num_linea = p._num_linea_superficie_maxima
+      left join av30_simulacion.predio_factor fdc
+            on fdc.id_proceso = s.id_avaluo
+           and fdc.rol = p.rol
+           and fdc.cod_factor = 'RECAM'
       left join av30_catastro.bien_comun bc1
             on bc1.id_catastro = s.id_catastro
            and bc1.rol_predio = p.rol

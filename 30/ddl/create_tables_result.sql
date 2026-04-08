@@ -1,5 +1,3 @@
-use av30_catastro;
-
 -- drop tables
 /*
 drop table if exists av30_result.linea cascade;
@@ -12,17 +10,22 @@ create table av30_result.predio (
     id_proceso mediumint not null,
     rol_cnp varchar(15) not null,
     cod_comuna_actual varchar(5) not null,
+    nombre_comuna_actual varchar(100) not null,
+    cod_direccion_regional varchar(5) not null,
+    nombre_direccion_regional varchar(100) not null,
     manzana_actual varchar(5) not null,
     num_predio_actual varchar(5) not null,
     rol_cnp_padre varchar(15),
     eac_base varchar(10) not null,
     tipo varchar(5) not null,
     tipo_camino varchar(5),
+    nombre_camino varchar(100),
     distancia_a_camino decimal(10,2),
     sector varchar(3),
     cod_clase varchar(5),
     tiene_bien_comun decimal(1),
     cod_destino varchar(5) not null,
+    nombre_destino varchar(100),
     cod_ubicacion_vigente varchar(5),
     cod_ubicacion_simulacion varchar(5),
     superficie decimal(12,2) not null,
@@ -39,6 +42,18 @@ create table av30_result.predio (
     piso_maximo_calculado decimal(3,0),
     rol_superficie_maxima varchar(15),
     num_linea_superficie_maxima int,
+    cod_caso_excepcional varchar(5),
+    nombre_caso_excepcional varchar(500),
+    -- factores terreno (de linea de terreno con superficie maxima)
+    factor_altura decimal(5,2),
+    factor_caso_excepcional decimal(4,2),
+    factor_corrector_terreno decimal(5,2),
+    factor_frente_fondo decimal(5,2),
+    factor_guia_terreno decimal(5,2),
+    factor_superficie decimal(5,2),
+    -- factor suelo (avaluo agricola), a nivel de predio
+    factor_distancia_camino decimal(5,2),
+    valor_unitario_terreno decimal(20,4),
     tipo_carta decimal(1),
     -- muestra
     avaluo_muestra_uf decimal(20,6),
@@ -80,6 +95,11 @@ create table av30_result.predio (
     avaluo_exento_plenos_derechos decimal(20,0),
     avaluo_exento decimal(20,0) not null,
     tipo_avaluo_exento varchar(5),
+    -- tasas
+    tasa_vig_tramo1 decimal(5,3),
+    tasa_vig_tramo2 decimal(5,3),
+    tasa_sim_tramo1 decimal(5,3),
+    tasa_sim_tramo2 decimal(5,3),
     -- contribucion vigente (cuota semestral)
     cuota_neta_vigente_sin_beneficios decimal(20,0),
     cuota_total_vigente decimal(20,0),

@@ -204,17 +204,17 @@ select s.id as id_simulacion,
        p.tipo,
        -- TODO: usar p.tipo_sne en lugar de '' cuando se tenga disponible en la vista
        '' as tipo_sne, -- coalesce(p.tipo_sne, ''),
-       coalesce(tca.nombre, ''),
+       coalesce(p.nombre_camino, ''),
        coalesce(p.distancia_a_camino, ''),
        coalesce(p.rol_cnp_padre, ''),
-       coalesce(pe.num_lineas_terreno, ''),      -- TODO: agregar a av30_result.predio
-       coalesce(pe.num_lineas_construccion, ''), -- TODO: agregar a av30_result.predio
+       '' num_lineas_terreno,      -- coalesce(pe.num_lineas_terreno, ''),      -- TODO: agregar a av30_result.predio
+       '' num_lineas_construccion, -- coalesce(pe.num_lineas_construccion, ''), -- TODO: agregar a av30_result.predio
        p.cod_comuna_actual,
-       cmn.nombre as comuna,
+       p.nombre_comuna_actual,
        coalesce(p.sector, ''),
        coalesce(p.cod_clase, ''),
-       cmn.cod_direccion_regional,
-       dre.nombre as direccion_regional,
+       p.cod_direccion_regional,
+       p.nombre_direccion_regional,
        -- TODO: usar p.anulacion_sobretasa en lugar de '' cuando se tenga disponible en la vista
        '' as anulacion_sobretasa, -- coalesce(p.anulacion_sobretasa, ''),
        -- TODO: usar p.tipo_abandono en lugar de '' cuando se tenga disponible en la vista
@@ -223,42 +223,43 @@ select s.id as id_simulacion,
        '' as fin_periodo, -- coalesce(p.fin_periodo, ''),
        coalesce(p.ah_vigente, '') cod_ah_vigente,
        coalesce(p.ah_simulacion, '') cod_ah,
-       coalesce(pse.factor_altura, ''),
-       coalesce(lss.cod_excepcion, ''),
-       coalesce(concat(lss.cod_excepcion, ' - ', coalesce(cex.nombre, ' ')), '') as excepcion,
-       coalesce(pse.factor_excepcion, ''),
-       coalesce(pse.factor_frente_fondo, ''),
-       coalesce(pse.factor_superficie, ''),
+       coalesce(p.factor_altura, ''),
+       coalesce(p.cod_caso_excepcional, ''),
+       coalesce(concat(p.cod_caso_excepcional, ' - ', coalesce(p.nombre_caso_excepcional, ' ')), '') as excepcion,
+       coalesce(p.factor_caso_excepcional, ''),
+       coalesce(p.factor_frente_fondo, ''),
+       coalesce(p.factor_superficie, ''),
        '' as factor_ah,
-       coalesce(pse.factor_guia_terreno, ''),
-       coalesce(pse.factor_corrector_terreno, ''),
-       coalesce(frc.factor, ''), -- factor rebaja camino (aun no cargamos av30_simulacion_ext.predio)
-       coalesce(pse.valor_unitario, ''),
+       coalesce(p.factor_guia_terreno, ''),
+       coalesce(p.factor_corrector_terreno, ''),
+       coalesce(p.factor_distancia_camino, ''),
+       coalesce(p.valor_unitario_terreno, ''),
        coalesce(p.manzana_actual, ''),
        coalesce(p.num_predio_actual, ''),
        coalesce(p.cod_destino, ''),
-       coalesce(d.nombre, '') destino,
+       coalesce(p.nombre_destino, '') destino,
        coalesce(p.cod_ubicacion_vigente, '') ubicacion_vigente,
        coalesce(p.cod_ubicacion_simulacion, '') ubicacion_simulacion,
        coalesce(p.superficie, 0),
        coalesce(p.ano_vigencia_desde, ''),
        coalesce(p.ano_vigencia_hasta, ''),
-       case when p.ano_vigencia_desde <= eac.ano then 0 else 1 end vigencia_futura,
+       coalesce(p.es_futuro, 0),
        -- TODO: agregar piso maximo catastro
        coalesce(p.piso_maximo_calculado, ''),
        coalesce(p.cod_exencion, ''),
        coalesce(p.ano_exencion, ''),
        coalesce(p.factor_exencion, ''),
        -- TODO: ver caso agricola!
-       case when p.cod_destino = 'H' then coalesce(tvh1.tasa, 0) else coalesce(tv1.tasa, tv2.tasa, 0) end as tasa_vigente_1,
-       case when p.cod_destino = 'H' then coalesce(tvh2.tasa, 0) else coalesce(tv1.tasa, tv2.tasa, 0) end as tasa_vigente_2,
-       case when p.cod_destino = 'H' then et.tasa_habitacional_tramo1 else et.tasa_no_habitacional end as tasa_1,
-       case when p.cod_destino = 'H' then et.tasa_habitacional_tramo2 else et.tasa_no_habitacional end as tasa_2,
-       case when p.ano_vigencia_desde <= eac.ano then coalesce(p.avaluo_terreno_vigente, 0) else 0 end avv_terreno,
-       case when p.ano_vigencia_desde <= eac.ano then coalesce(p.avaluo_construccion_vigente, 0) else 0 end avv_construccion,
-       case when p.ano_vigencia_desde <= eac.ano then coalesce(p.avaluo_vigente, 0) else 0 end avv_avaluo,
-       case when p.ano_vigencia_desde <= eac.ano then coalesce(p.avaluo_exento_vigente, 0) else 0 end avv_exento,
-       coalesce(ipc_vigente.factor_actualizacion, 1.0) as ipc_avaluo_exento_vigente,
+       p.tasa_vig_tramo1,
+       p.tasa_vig_tramo2,
+       p.tasa_sim_tramo1,
+       p.tasa_sim_tramo2,
+       case when coalesce(p.es_futuro, 0) = 0 then coalesce(p.avaluo_terreno_vigente, 0) else 0 end avv_terreno,
+       case when coalesce(p.es_futuro, 0) = 0 then coalesce(p.avaluo_construccion_vigente, 0) else 0 end avv_construccion,
+       case when coalesce(p.es_futuro, 0) = 0 then coalesce(p.avaluo_vigente, 0) else 0 end avv_avaluo,
+       case when coalesce(p.es_futuro, 0) = 0 then coalesce(p.avaluo_exento_vigente, 0) else 0 end avv_exento,
+       -- coalesce(ipc_vigente.factor_actualizacion, 1.0) as ipc_avaluo_exento_vigente,
+       1 as ipc_avaluo_exento_vigente, -- por ahora, TODO: eliminar esta columna del reporte, los datos se entregan con IPC
        p.avaluo_terreno,
        p.avaluo_construccion_patronal,
        p.avaluo_construccion_no_patronal,
@@ -322,74 +323,34 @@ select s.id as id_simulacion,
        coalesce(p.cuota_adicional_8, ''),
        coalesce(p.sobretasa_8, ''),
        coalesce(p.cuota_total_8, ''),
-       coalesce(ipc_vigente.factor_actualizacion, 1.0) as ipc_hasta_eac
+       -- coalesce(ipc_vigente.factor_actualizacion, 1.0) as ipc_hasta_eac
+       1 as ipc_hasta_eac -- por ahora, TODO: eliminar esta columna del reporte, los datos se entregan con IPC
   from av30_proceso.proceso s
-  join av30_proceso.eac 
-        on eac.eac = s.eac
-  join av30_proceso.param_proceso pp
-        on pp.id = s.id_param_proceso
   join av30_result.predio p -- predio catastro
         on p.id_proceso = s.id
-  join av30_proceso.eac eab -- eac base (origen)
-        on eab.eac = p.eac_base
-  left join av30_general.comuna cmn
-        on cmn.codigo = p.cod_comuna_actual
-  left join av30_general.direccion_regional dre
-        on dre.codigo = cmn.cod_direccion_regional
-  left join av30_general.destino d
-        on d.codigo = p.cod_destino
-  left join av30_param_suelo.tipo_camino_map tcm
-        on tcm.codigo1 = p.tipo_camino
-  left join av30_param_suelo.tipo_camino tca
-        on tca.codigo = tcm.codigo2
-  -- TODO: agregar num_lineas_terreno, num_lineas_construccion a av30_result.predio
-  left join av30_catastro_ext.predio pe -- predio catastro, data adicional
-        on pe.id_catastro = s.id_catastro
-       and pe.rol = p.rol_cnp
-  left join av30_simulacion.linea_terreno pse -- linea terreno simulacion, con superficie maxima
-        on pse.id_proceso = s.id_avaluo
-       and pse.rol = p.rol_superficie_maxima
-       and pse.num_linea = p.num_linea_superficie_maxima
-  left join av30_simulacion.linea lss -- linea simulacion, con superficie maxima
-        on lss.id_proceso = s.id_avaluo
-       and lss.rol = p.rol_superficie_maxima
-       and lss.tipo_terreno = 1
-       and lss.num_linea = p.num_linea_superficie_maxima
-  left join av30_general.caso_excepcional cex
-        on cex.codigo = lss.cod_excepcion
-  join av30_simulacion.exenciones_y_tasas et
-        on et.id_proceso = s.id
+  -- join av30_simulacion.exenciones_y_tasas et
+  --       on et.id_proceso = s.id
   -- TOOO: replicar tasas y montos en av30_proceso.eac, a la manera de exenciones_y_tasas, para no requerir 4 joins
-  left join av30_proceso.tasas_eac tv1
-        on tv1.eac = p.eac_base
-       and tv1.cod_destino = '*'
-       and tv1.tasa > 0
-       and tv1.avaluo_hasta is not null
-  left join av30_proceso.tasas_eac tvh1
-        on tvh1.eac = p.eac_base
-       and tvh1.cod_destino = 'H'
-       and tvh1.tasa > 0
-       and tvh1.avaluo_hasta is not null
-  left join av30_proceso.tasas_eac tv2
-        on tv2.eac = p.eac_base
-       and tv2.cod_destino = '*'
-       and tv2.tasa > 0
-       and tv2.avaluo_hasta is null
-  left join av30_proceso.tasas_eac tvh2
-        on tvh2.eac = p.eac_base
-       and tvh2.cod_destino = 'H'
-       and tvh2.tasa > 0
-       and tvh2.avaluo_hasta is null
-  -- TODO: si factor de distancia a camino depende del predio (y no de la linea), llevarlo a av30_result.predio
-  left join av30_simulacion.predio_factor frc
-        on frc.id_proceso = s.id_avaluo
-       and frc.rol = p.rol_cnp
-       and frc.cod_factor = 'RECAM'
-  left join av30_general.cambio_moneda ipc_vigente -- cambio moneda desde eac base a eac
-        on ipc_vigente.moneda1 = eab.moneda
-       -- se usa moneda de la simulacion y no del EAC, puede haber cambiado el semestre
-       -- and ipc_vigente.moneda2 = eac.moneda
-       and ipc_vigente.moneda2 = pp.moneda_simulacion
+  -- left join av30_proceso.tasas_eac tv1
+  --       on tv1.eac = p.eac_base
+  --      and tv1.cod_destino = '*'
+  --      and tv1.tasa > 0
+  --      and tv1.avaluo_hasta is not null
+  -- left join av30_proceso.tasas_eac tvh1
+  --       on tvh1.eac = p.eac_base
+  --      and tvh1.cod_destino = 'H'
+  --      and tvh1.tasa > 0
+  --      and tvh1.avaluo_hasta is not null
+  -- left join av30_proceso.tasas_eac tv2
+  --       on tv2.eac = p.eac_base
+  --      and tv2.cod_destino = '*'
+  --      and tv2.tasa > 0
+  --      and tv2.avaluo_hasta is null
+  -- left join av30_proceso.tasas_eac tvh2
+  --       on tvh2.eac = p.eac_base
+  --      and tvh2.cod_destino = 'H'
+  --      and tvh2.tasa > 0
+  --      and tvh2.avaluo_hasta is null
  where s.eac = {eac}
    and s.simulacion in {simulaciones}
   into outfile '{directorio}/{archivo}' 

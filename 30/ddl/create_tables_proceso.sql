@@ -35,6 +35,17 @@ create table av30_proceso.eac (
     ano decimal(4,0) not null,
     descripcion varchar(100),
     moneda decimal(5,0) /* not null */,  -- semestre moneda: 20231, ...
+    -- valores destino habitacional
+    exencion_habitacional decimal(20),
+    monto_cambio_tasa decimal(20),
+    tasa_habitacional_tramo1 decimal(5,3),
+    tasa_habitacional_tramo2 decimal(5,3),
+    -- valores destinos no habitacionales
+    tasa_no_habitacional decimal(5,3),
+    -- valores serie agricola
+    exencion_agricola decimal(20),
+    tasa_agricola decimal(5,3),
+    -- parametros generales
     max_incremento_cuota_1 decimal(3,2),
     max_incremento_cuota_n decimal(3,2),
     procesa_solo_sne decimal(1,0) not null default 0,

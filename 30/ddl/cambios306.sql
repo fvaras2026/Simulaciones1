@@ -71,3 +71,20 @@ select
     avaluo
   from av30_catastro.linea_bak
  where id_catastro = 26;
+
+-- 07/04/2026
+
+alter table av30_proceso.eac
+    add exencion_habitacional decimal(20),
+    add monto_cambio_tasa_habitacional decimal(20),
+    add exencion_agricola decimal(20),
+    add tasa_habitacional_tramo1 decimal(5,3),
+    add tasa_habitacional_tramo2 decimal(5,3),
+    add tasa_no_habitacional decimal(5,3),
+    add tasa_agricola decimal(5,3);
+
+alter table av30_result.predio 
+    add tasa_vig_tramo1 decimal(5,3),
+    add tasa_vig_tramo2 decimal(5,3),
+    add tasa_sim_tramo1 decimal(5,3),
+    add tasa_sim_tramo2 decimal(5,3);
