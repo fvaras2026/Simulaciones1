@@ -328,29 +328,6 @@ select s.id as id_simulacion,
   from av30_proceso.proceso s
   join av30_result.predio p -- predio catastro
         on p.id_proceso = s.id
-  -- join av30_simulacion.exenciones_y_tasas et
-  --       on et.id_proceso = s.id
-  -- TOOO: replicar tasas y montos en av30_proceso.eac, a la manera de exenciones_y_tasas, para no requerir 4 joins
-  -- left join av30_proceso.tasas_eac tv1
-  --       on tv1.eac = p.eac_base
-  --      and tv1.cod_destino = '*'
-  --      and tv1.tasa > 0
-  --      and tv1.avaluo_hasta is not null
-  -- left join av30_proceso.tasas_eac tvh1
-  --       on tvh1.eac = p.eac_base
-  --      and tvh1.cod_destino = 'H'
-  --      and tvh1.tasa > 0
-  --      and tvh1.avaluo_hasta is not null
-  -- left join av30_proceso.tasas_eac tv2
-  --       on tv2.eac = p.eac_base
-  --      and tv2.cod_destino = '*'
-  --      and tv2.tasa > 0
-  --      and tv2.avaluo_hasta is null
-  -- left join av30_proceso.tasas_eac tvh2
-  --       on tvh2.eac = p.eac_base
-  --      and tvh2.cod_destino = 'H'
-  --      and tvh2.tasa > 0
-  --      and tvh2.avaluo_hasta is null
  where s.eac = {eac}
    and s.simulacion in {simulaciones}
   into outfile '{directorio}/{archivo}' 
@@ -436,126 +413,96 @@ select 'id_proceso',
  union all
 select s.id as id_simulacion,
        s.simulacion,
-       p.rol_actual as rol,
-       p.rol_cnp,
-       p.eac_base,
-       p.tipo,
-       p.ano_vigencia_desde,
-       case when p.ano_vigencia_desde < eac.ano then 0 else 1 end vigencia_futura,
-       coalesce(p.tiene_bien_comun, 0),
+       lr.rol_actual as rol,
+       lr.rol_cnp,
+       lr.eac_base,
+       lr.tipo_predio,
+       lr.ano_vigencia_predio_desde,
+       lr.es_futuro as vigencia_futura,
+       coalesce(lr.tiene_bien_comun, 0),
        lr.tipo,
        lr.num_linea,
        lr.ano_construccion,
-       p.cod_comuna_actual,
-       cmn.nombre as comuna,
+       lr.cod_comuna_actual,
+       lr.nombre_comuna_actual,
        lr.sector,
-       dre.nombre as direccion_regional,
-       coalesce(lr.cod_ah_vigente, '') cod_ah_vigente,
-       coalesce(lr.cod_ah, '') cod_ah_simulacion,
-       coalesce(p.ah_simulacion, '') cod_ah_predio_simulacion,
-       p.manzana_actual,
-       p.num_predio_actual,
-       coalesce(dep.nombre, '') as destino_predio,
+       lr.nombre_direccion_regional,
+       coalesce(lr.ah_vigente, '') ah_vigente,
+       coalesce(lr.ah_simulacion, '') ah_simulacion,
+       coalesce(lr.ah_predio_simulacion, '') ah_predio_simulacion,
+       lr.manzana_actual,
+       lr.num_predio_actual,
+       coalesce(lr.nombre_destino_predio, '') as destino_predio,
        coalesce(lr.cod_destino, '') as cod_destino_linea,
-       coalesce(del.nombre, '') as destino_linea,
+       coalesce(lr.nombre_destino, '') as destino_linea,
        coalesce(lr.cod_clase, ''),
-       coalesce(cls.descripcion, '') as clase,
+       coalesce(lr.descripcion_clase, ''),
        coalesce(lr.calidad, ''),
-       coalesce(p.superficie, ''),
-       coalesce(lr.superficie, l.superficie, ''),
-       coalesce(l.numero_piso, ''),
+       coalesce(lr.superficie_predio, ''),
+       coalesce(lr.superficie, ''),
+       coalesce(lr.numero_piso, ''),
        -- factores lineas terreno vigente
-       coalesce(l.factor_superficie, ''),
-       coalesce(cec.codigo, ''), -- l.cod_excepcion
-       coalesce(concat(cec.codigo, ' - ', coalesce(cec.nombre, ' ')), '') as excepcion_vigente,
-       coalesce(l.factor_excepcion, ''),
-       coalesce(l.factor_altura, ''),
-       coalesce(l.factor_comuna, ''),
-       coalesce(l.factor_guia_terreno, ''),
-       coalesce(l.factor_corrector_terreno, ''),
+       coalesce(lr.factor_superficie_vig, ''),
+       coalesce(lr.cod_caso_excepcional_vig, ''),
+       coalesce(concat(lr.cod_caso_excepcional_vig, ' - ', coalesce(lr.nombre_caso_excepcional_vig, ' ')), '') as excepcion_vigente,
+       coalesce(lr.factor_caso_excepcional_vig, ''),
+       coalesce(lr.factor_altura_vig, ''),
+       coalesce(lr.factor_grupo_comunal_vig, ''),
+       coalesce(lr.factor_guia_terreno_vig, ''),
+       coalesce(lr.factor_corrector_terreno_vig, ''),
        -- factores lineas construccion vigente
-       coalesce(l.factor_depreciacion, ''),
-       coalesce(l.factor_guia_comercial, ''),
-       coalesce(l.factor_corrector_comercial, ''),
-       coalesce(l.factor_comuna, ''),
-       coalesce(l.factor_otros, ''),
-       coalesce(l.cod_condicion, ''),
-       coalesce(l.factor_condicion, ''),
-       coalesce(l.factor_frente_fondo, ''),
+       coalesce(lr.factor_depreciacion_vig, ''),
+       coalesce(lr.factor_guia_comercial_vig, ''),
+       coalesce(lr.factor_corrector_comercial_vig, ''),
+       coalesce(lr.factor_grupo_comunal_vig, ''),
+       coalesce(lr.factor_otros_vig, ''),
+       coalesce(lr.cod_condicion_vig, ''),
+       coalesce(lr.factor_condicion_especial_vig, ''),
+       coalesce(lr.factor_frente_fondo_vig, ''),
        -- factores lineas terreno
-       coalesce(lr.factor_superficie, ''),
-       coalesce(lr.cod_caso_excepcional, ''),
-       coalesce(concat(lr.cod_caso_excepcional, ' - ', coalesce(cex.nombre, ' ')), '') as excepcion,
-       coalesce(lr.factor_caso_excepcional, ''),
-       coalesce(lr.factor_altura, ''),
-       coalesce(lr.factor_grupo_comunal, ''),
-       coalesce(lr.factor_guia_terreno, ''),
-       coalesce(lr.factor_corrector_terreno, ''),
+       coalesce(lr.factor_superficie_sim, ''),
+       coalesce(lr.cod_caso_excepcional_sim, ''),
+       coalesce(concat(lr.cod_caso_excepcional_sim, ' - ', coalesce(lr.nombre_caso_excepcional_sim, ' ')), '') as excepcion_sim,
+       coalesce(lr.factor_caso_excepcional_sim, ''),
+       coalesce(lr.factor_altura_sim, ''),
+       coalesce(lr.factor_grupo_comunal_sim, ''),
+       coalesce(lr.factor_guia_terreno_sim, ''),
+       coalesce(lr.factor_corrector_terreno_sim, ''),
        -- factores lineas construccion
-       coalesce(lr.factor_depreciacion, ''),
-       coalesce(lr.factor_construccion_altura, ''),
-       coalesce(lr.factor_guia_comercial, ''),
-       coalesce(lr.factor_corrector_comercial, ''),
-       coalesce(lr.factor_grupo_comunal, ''),
-       coalesce(lr.factor_otros, ''),
-       coalesce(lr.cod_condicion, ''),
-       coalesce(lr.factor_condicion_especial, ''),
-       coalesce(frc.factor, ''),
-       coalesce(e.factor, ''),
-       round(coalesce(l.avaluo, 0) * coalesce(ipc.factor_actualizacion, 1.0)) as avaluo_vigente,
+       coalesce(lr.factor_depreciacion_sim, ''),
+       coalesce(lr.factor_construccion_altura_sim, ''),
+       coalesce(lr.factor_guia_comercial_sim, ''),
+       coalesce(lr.factor_corrector_comercial_sim, ''),
+       coalesce(lr.factor_grupo_comunal_sim, ''),
+       coalesce(lr.factor_otros_sim, ''),
+       coalesce(lr.cod_condicion_sim, ''),
+       coalesce(lr.factor_condicion_especial_sim, ''),
+       coalesce(lr.factor_distancia_camino_sim, ''),
+       -- coalesce(e.factor, ''),
+       coalesce(lr.factor_exencion_predio, ''),
+       coalesce(lr.avaluo_vig, 0) as avaluo_vig,
        coalesce(lr.valor_unitario, '') as valor_unitario,
-       coalesce(lr.avaluo, '') as avaluo,
+       coalesce(lr.avaluo_sim, '') as avaluo_sim,
+       coalesce(lr.avaluo_predio_vig, '') as avaluo_predio_vig,
        -- datos predio
-       case when p.ano_vigencia_desde <= eac.ano 
-           then p.avaluo_vigente
+       case when coalesce(lr.es_futuro, 0) = 0
+           then lr.avaluo_predio_vig
            else 0 
        end as avaluo_predio_vigente,
-       p.avaluo as avaluo_predio,
-       coalesce(case when coalesce(p.es_futuro, 0) = 0 then p.cuota_total_vigente else 0 end, '') cuota_vigente,
-       coalesce(case when coalesce(p.es_futuro, 0) = 0 then p.cuota_neta_vigente_sin_beneficios else 0 end, '') cuota_comparacion,
-       coalesce(case when coalesce(p.es_futuro, 0) = 0 then p.cuota_neta else 0 end, '') cuota_neta_sin_alza_gradual,
-       coalesce(p.cuota_total_1, '') cuota1,
-       coalesce(ipc.factor_actualizacion, 1.0) as ipc_hasta_eac
+       lr.avaluo_predio_sim,
+       coalesce(case when coalesce(lr.es_futuro, 0) = 0 then lr.cuota_total_vig else 0 end, '') cuota_vigente,
+       coalesce(case when coalesce(lr.es_futuro, 0) = 0 then lr.cuota_neta_sin_benef_vig else 0 end, '') cuota_comparacion,
+       coalesce(case when coalesce(lr.es_futuro, 0) = 0 then lr.cuota_neta_sim else 0 end, '') cuota_neta_sin_alza_gradual,
+       coalesce(lr.cuota_total_1_sim, '') cuota1,
+       1 as ipc_hasta_eac
   from av30_proceso.proceso s
-  join av30_proceso.eac eac 
-        on eac.eac = s.eac
-  join av30_result.predio p
-        on p.id_proceso = s.id
-  join av30_proceso.eac eab -- eac anterior
-        on eab.eac = p.eac_base
-  join av30_catastro.linea l
-        on l.id_catastro = s.id_catastro 
-       and l.rol = p.rol_cnp
   join av30_result.linea lr
         on lr.id_proceso = s.id
-       and lr.rol_cnp = p.rol_cnp
-  left join av30_general.comuna cmn 
-        on cmn.codigo = p.cod_comuna_actual
-  left join av30_general.direccion_regional dre
-        on dre.codigo = cmn.cod_direccion_regional
-  left join av30_general.caso_excepcional cec
-        on cec.codigo = case when l.cod_excepcion = '00' then ' ' else l.cod_excepcion end
-  left join av30_general.caso_excepcional cex 
-        on cex.codigo = lr.cod_caso_excepcional
-  left join av30_general.destino dep 
-        on dep.codigo = p.cod_destino
-  left join av30_general.destino del 
-        on del.codigo = lr.cod_destino
-  left join av30_param_construccion.clase_construccion cls
-        on cls.cod_clase = l.cod_clase
-  left join av30_simulacion.predio_factor frc
-        on frc.id_proceso = s.id_avaluo
-       and frc.rol = p.rol_cnp
-       and frc.cod_factor = 'RECAM'
-       and l.tipo_terreno = 1
-  left join av30_param_predio.exencion e
-        on e.id_param = s.id_param_exencion
-       and e.tipo = 'P' 
-       and e.codigo = l.cod_exencion
-       and (e.exencion_dfl2 = 0 or p.cod_destino = 'H') -- descarta exenciones dfl2 para predios no habitacionales 
-  left join av30_general.cambio_moneda ipc -- cambio moneda desde eac base a eac
-        on ipc.moneda1 = eab.moneda
-       and ipc.moneda2 = eac.moneda
+  -- left join av30_param_predio.exencion e
+        -- on e.id_param = s.id_param_exencion
+       -- and e.tipo = 'P' 
+       -- and e.codigo = lr.cod_exencion
+       -- and (e.exencion_dfl2 = 0 or lr.cod_destino_predio = 'H') -- descarta exenciones dfl2 para predios no habitacionales 
  where s.eac = {eac}
    and s.simulacion in {simulaciones}
   into outfile '{directorio}/{archivo}' 
