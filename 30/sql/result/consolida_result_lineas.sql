@@ -52,6 +52,59 @@ begin
 
     call avaluo30.inicia_tarea(p_id_proceso, p_cod_comuna, 'consolida_result_lineas');
 
+    drop temporary table if exists tmp_predio_comuna;
+
+    create temporary table tmp_predio_comuna (
+        rol_cnp varchar(15) not null,
+        rol_actual varchar(15) not null,
+        manzana_actual varchar(5) not null,
+        num_predio_actual varchar(5) not null,
+        cod_direccion_regional varchar(5) not null,
+        nombre_direccion_regional varchar(100) not null,
+        tipo varchar(5) not null,
+        eac_base varchar(10) not null,
+        ano_vigencia_desde decimal(4,0),
+        es_futuro decimal(1,0) not null,
+        tiene_bien_comun decimal(1),
+        cod_destino varchar(5) not null,
+        nombre_destino varchar(100),
+        superficie decimal(12,2) not null,
+        superficie_agregada decimal(12,2) not null,
+        ah_simulacion varchar(6),
+        avaluo_vigente decimal(20,0),
+        avaluo decimal(20,0),
+        cuota_neta_vigente_sin_beneficios decimal(20,0),
+        cuota_total_vigente decimal(20,0),
+        cuota_neta decimal(20,0),
+        cuota_total_1 decimal(20,0),
+        primary key (rol_cnp)
+    )
+    select p.rol_cnp,
+           p.rol_actual,
+           p.manzana_actual,
+           p.num_predio_actual,
+           p.cod_direccion_regional,
+           p.nombre_direccion_regional,
+           p.tipo,
+           p.eac_base,
+           p.ano_vigencia_desde,
+           p.es_futuro,
+           p.tiene_bien_comun,
+           p.cod_destino,
+           p.nombre_destino,
+           p.superficie,
+           p.superficie_agregada,
+           p.ah_simulacion,
+           p.avaluo_vigente,
+           p.avaluo,
+           p.cuota_neta_vigente_sin_beneficios,
+           p.cuota_total_vigente,
+           p.cuota_neta,
+           p.cuota_total_1
+      from av30_result.predio p
+     where p.id_proceso = p_id_proceso
+       and p.cod_comuna_actual = p_cod_comuna;
+
     insert into av30_result.linea (
            id_proceso,
            rol_cnp,
@@ -232,16 +285,14 @@ begin
            p.cuota_neta as cuota_neta_sim,
            p.cuota_total_1 as cuota_total_1_sim
       from av30_proceso.proceso s
+      straight_join tmp_predio_comuna p
       join av30_proceso.param_proceso pp
             on pp.id = s.id_param_proceso 
       join av30_proceso.eac eac
             on eac.eac = s.eac
-      join av30_result.predio p
-            on p.id_proceso = s.id
-           and p.cod_comuna_actual = p_cod_comuna
-	  join av30_catastro.linea l
+      join av30_catastro.linea l
             on l.id_catastro = s.id_catastro
-	       and l.rol = p.rol_cnp
+           and l.rol = p.rol_cnp
       -- TODO: considerar clase de suelo si EAC agricola
       left join av30_param_construccion.clase_construccion cls
             on cls.cod_clase = l.cod_clase
@@ -289,6 +340,8 @@ begin
             on ipc.moneda1 = eab.moneda 
            and ipc.moneda2 = pp.moneda_simulacion
      where s.id = p_id_proceso;
+
+    drop temporary table if exists tmp_predio_comuna;
 
     call avaluo30.cierra_tarea(p_id_proceso, p_cod_comuna, 'consolida_result_lineas');
 end;
