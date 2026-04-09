@@ -300,25 +300,25 @@ begin
             on cmn.codigo = p_cod_comuna -- TODO: l.cod_comuna_actual! (por ahora no la tenemos registrada en catastro)
       left join av30_general.destino d
             on d.codigo = l.cod_destino
-	  join av30_simulacion.linea ls
+      join av30_simulacion.linea ls
             on ls.id_proceso = s.id_avaluo
-	       and ls.rol = p.rol_cnp
+           and ls.rol = p.rol_cnp
            and ls.tipo = l.tipo
            and ls.num_linea = l.num_linea
       join av30_simulacion.linea_avaluo a
             on a.id_proceso = s.id_avaluo
-	       and a.rol = p.rol_cnp
+           and a.rol = p.rol_cnp
            and a.tipo = l.tipo
            and a.num_linea = l.num_linea
       left join av30_simulacion.linea_terreno lt
             on lt.id_proceso = s.id_avaluo
            and l.tipo = 'TN'
-	       and lt.rol = p.rol_cnp
+           and lt.rol = p.rol_cnp
            and lt.num_linea = l.num_linea
       left join av30_simulacion.linea_construccion lc
             on lc.id_proceso = s.id_avaluo
            and l.tipo = 'CO'
-	       and lc.rol = p.rol_cnp
+           and lc.rol = p.rol_cnp
            and lc.num_linea = l.num_linea
       left join av30_simulacion.predio_factor fdc
             on fdc.id_proceso = s.id_avaluo
