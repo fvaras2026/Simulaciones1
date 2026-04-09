@@ -117,6 +117,15 @@ create table av30_param_terreno.factor_superficie_generico (
     primary key (id_param, desde)
 );
 
+create table av30_param_terreno.factor_superficie_funcion (
+    id_param mediumint not null,
+    cod_destino varchar(5) not null,
+    base decimal(5,3) not null,
+    exponente decimal(15,10) not null,
+    foreign key fk_fsuf_prmc(id_param) references av30_proceso.param_compuesto(id),
+    primary key (id_param, cod_destino)
+);
+
 create table av30_param_terreno.frente (
     id_param mediumint not null,
     rol varchar(15) not null,

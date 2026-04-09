@@ -478,12 +478,10 @@ select s.id as id_simulacion,
        coalesce(lr.cod_condicion_sim, ''),
        coalesce(lr.factor_condicion_especial_sim, ''),
        coalesce(lr.factor_distancia_camino_sim, ''),
-       -- coalesce(e.factor, ''),
-       coalesce(lr.factor_exencion_predio, ''),
+       coalesce(lr.factor_exencion, ''),
        coalesce(lr.avaluo_vig, 0) as avaluo_vig,
        coalesce(lr.valor_unitario, '') as valor_unitario,
        coalesce(lr.avaluo_sim, '') as avaluo_sim,
-       coalesce(lr.avaluo_predio_vig, '') as avaluo_predio_vig,
        -- datos predio
        case when coalesce(lr.es_futuro, 0) = 0
            then lr.avaluo_predio_vig
