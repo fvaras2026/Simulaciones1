@@ -52,6 +52,69 @@ begin
 
     call avaluo30.inicia_tarea(p_id_proceso, p_cod_comuna, 'consolida_result_predios');
 
+    drop temporary table if exists tmp_predio_comuna;
+
+    create temporary table tmp_predio_comuna (
+        rol varchar(15) not null,
+        cod_comuna varchar(5) not null,
+        manzana varchar(5) not null,
+        num_predio varchar(5) not null,
+        rol_padre varchar(15),
+        eac_base varchar(10) not null,
+        tipo varchar(5) not null,
+        tipo_camino varchar(5),
+        distancia_a_camino decimal(10,2),
+        tiene_bien_comun decimal(1),
+        cod_destino varchar(5) not null,
+        cod_ubicacion varchar(5),
+        superficie decimal(12,2) not null,
+        superficie_agregada decimal(12,2) not null,
+        ano_vigencia_desde decimal(4,0),
+        ano_vigencia_hasta decimal(4,0),
+        es_sne decimal(1,0) not null,
+        _rol_superficie_maxima varchar(15),
+        _num_linea_superficie_maxima decimal(4,0),
+        piso_maximo decimal(3,0),
+        _piso_maximo_calculado decimal(3,0),
+        avaluo_terreno decimal(20,0),
+        avaluo_construccion decimal(20,0),
+        avaluo decimal(20,0),
+        avaluo_exento_dw decimal(20,0),
+        moneda_avaluo_exento_dw varchar(10),
+        primary key (rol)
+    )
+    select p.rol,
+           p.cod_comuna,
+           p.manzana,
+           p.num_predio,
+           p.rol_padre,
+           p.eac_base,
+           p.tipo,
+           p.tipo_camino,
+           p.distancia_a_camino,
+           p.tiene_bien_comun,
+           p.cod_destino,
+           p.cod_ubicacion,
+           p.superficie,
+           p.superficie_agregada,
+           p.ano_vigencia_desde,
+           p.ano_vigencia_hasta,
+           p.es_sne,
+           p._rol_superficie_maxima,
+           p._num_linea_superficie_maxima,
+           p.piso_maximo,
+           p._piso_maximo_calculado,
+           p.avaluo_terreno,
+           p.avaluo_construccion,
+           p.avaluo,
+           p.avaluo_exento_dw,
+           p.moneda_avaluo_exento_dw
+      from av30_proceso.proceso s
+      join av30_catastro.predio p
+            on p.id_catastro = s.id_catastro
+           and p.cod_comuna = p_cod_comuna
+     where s.id = p_id_proceso;
+
     insert into av30_result.predio (
            id_proceso,
            rol_cnp,
@@ -341,13 +404,11 @@ begin
            cs8.total cuota_total_8,
            cs8.concepto concepto_8
       from av30_proceso.proceso s
+      straight_join tmp_predio_comuna p
       join av30_proceso.param_proceso pp
             on pp.id = s.id_param_proceso 
       join av30_proceso.eac eac 
             on eac.eac = s.eac
-      join av30_catastro.predio p 
-            on p.id_catastro = s.id_catastro 
-           and p.cod_comuna = p_cod_comuna
       join av30_general.comuna cmn
             on cmn.codigo = p.cod_comuna
       join av30_general.direccion_regional dr
@@ -501,6 +562,8 @@ begin
      where s.id = p_id_proceso
        and bc1p.rol_bien_comun is null
        and bc2p.rol_bien_comun is null;
+
+    drop temporary table if exists tmp_predio_comuna;
 
     call avaluo30.cierra_tarea(p_id_proceso, p_cod_comuna, 'consolida_result_predios');
 end;
