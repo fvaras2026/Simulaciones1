@@ -69,6 +69,19 @@ begin
 
     call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_factor_depreciacion');
 
+    drop temporary table if exists tmp_predio_comuna;
+
+    create temporary table tmp_predio_comuna (
+        rol varchar(15) not null,
+        primary key (rol)
+    )
+    select pre.rol
+      from av30_proceso.proceso s
+      join av30_catastro.predio pre
+            on pre.id_catastro = s.id_catastro
+           and pre.cod_comuna = p_cod_comuna
+     where s.id = p_id_proceso;
+
     /* codigo antiguo para mapeo clase/calidad, ponerlo al dia si se requiere
     call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_factor_depreciacion, update linea.[cod_clase_mapeo,calidad_mapeo]');
 
@@ -146,10 +159,12 @@ begin
                      (coalesce(p_ano_depreciacion, e.ano) - lic.ano_construccion) * fdp.depreciacion / 100
                     )
       from av30_proceso.proceso s
+      straight_join tmp_predio_comuna pre
       join av30_proceso.eac e
             on e.eac = s.eac
       join av30_simulacion.linea lin
             on lin.id_proceso = s.id
+           and lin.rol = pre.rol
            and lin.tipo_construccion = 1
       join av30_catastro.linea lic
             on lic.id_catastro = s.id_catastro
@@ -160,10 +175,6 @@ begin
            -- and lic.ano_construccion > 0
            -- clases P y W (piscinas y pavimento) no se deprecian, segun anexo 3
            and lic.cod_clase not in ('P', 'W')
-      join av30_catastro.predio pre
-            on pre.id_catastro = s.id_catastro
-           and pre.rol = lin.rol
-           and pre.cod_comuna = p_cod_comuna 
       join av30_param_construccion.clase_construccion cla
             on cla.cod_clase = lic.cod_clase
            and not cla.descripcion like 'FALT%'
@@ -171,6 +182,8 @@ begin
             on fdp.id_param = s.id_param_factor_depreciacion
            and fdp.cod_clase = lic.cod_clase
      where s.id = p_id_proceso;
+
+    drop temporary table if exists tmp_predio_comuna;
 
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_factor_depreciacion, update linea.factor_depreciacion_calc');
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_factor_depreciacion');

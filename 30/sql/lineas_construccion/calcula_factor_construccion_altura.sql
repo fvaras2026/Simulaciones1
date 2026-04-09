@@ -58,6 +58,21 @@ begin
 
     call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_factor_construccion_altura');
 
+    drop temporary table if exists tmp_predio_comuna;
+
+    create temporary table tmp_predio_comuna (
+        rol varchar(15) not null,
+        _piso_maximo_calculado decimal(3,0),
+        primary key (rol)
+    )
+    select pre.rol,
+           pre._piso_maximo_calculado
+      from av30_proceso.proceso s
+      join av30_catastro.predio pre
+            on pre.id_catastro = s.id_catastro
+           and pre.cod_comuna = p_cod_comuna
+     where s.id = p_id_proceso;
+
     if avaluo30.get_version_coeficiente_usada(p_id_proceso, 'COALT') = '1' then
         insert into av30_simulacion.linea_factor (
                id_proceso,
@@ -73,18 +88,16 @@ begin
                'COALT',
                round(fpi.factor, 2)
           from av30_proceso.proceso s
+          straight_join tmp_predio_comuna pre
           join av30_simulacion.linea lin
                 on lin.id_proceso = s.id
+               and lin.rol = pre.rol
                and lin.tipo_construccion = 1
           join av30_catastro.linea lic
                 on lic.id_catastro = s.id_catastro
                and lic.rol = lin.rol
                and lic.tipo = lin.tipo
                and lic.num_linea = lin.num_linea
-          join av30_catastro.predio pre
-                on pre.id_catastro = s.id_catastro
-               and pre.rol = lin.rol
-               and pre.cod_comuna = p_cod_comuna 
           join av30_param_construccion.factor_construccion_altura fpi
                 on fpi.id_param = s.id_param_factor_construccion_altura
                and (fpi.cod_clase is null or fpi.cod_clase = lic.cod_clase)
@@ -100,6 +113,8 @@ begin
          where s.id = p_id_proceso
            and sca.rol is null;
     end if;
+
+    drop temporary table if exists tmp_predio_comuna;
 
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_factor_construccion_altura');
 end;

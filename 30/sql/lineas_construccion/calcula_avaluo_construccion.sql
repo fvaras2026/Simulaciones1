@@ -67,6 +67,20 @@ begin
 
     call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_avaluo_construccion');
 
+    drop temporary table if exists tmp_predio_comuna;
+
+    create temporary table tmp_predio_comuna (
+        rol varchar(15) not null,
+        primary key (rol)
+    )
+    select pre.rol
+      from av30_proceso.proceso s
+      join av30_catastro.predio pre
+            on pre.id_catastro = s.id_catastro
+           and pre.tipo <> 'RP'
+           and pre.cod_comuna = p_cod_comuna
+     where s.id = p_id_proceso;
+
     select coalesce(infl.factor_actualizacion, 1),
            coalesce(defl.factor_actualizacion, 1)
       into l_inflacion,
@@ -136,16 +150,13 @@ begin
              / l_deflacion)
            as valor_unitario
       from av30_proceso.proceso s
+      straight_join tmp_predio_comuna pre
       join av30_proceso.param_proceso pp
             on pp.id = s.id_param_proceso
       join av30_simulacion.linea lin
             on lin.id_proceso = s.id
+           and lin.rol = pre.rol
            and lin.tipo_construccion = 1
-      join av30_catastro.predio pre
-            on pre.id_catastro = s.id_catastro
-           and pre.rol = lin.rol
-           and pre.tipo <> 'RP'
-           and pre.cod_comuna = p_cod_comuna 
       join av30_catastro.linea lic
             on lic.id_catastro = s.id_catastro
            and lic.rol = lin.rol
@@ -226,17 +237,15 @@ begin
                * coalesce(lco.factor_otros, 1)
            )
       from av30_proceso.proceso s
+      straight_join tmp_predio_comuna pre
       join av30_proceso.param_proceso pp
             on pp.id = s.id_param_proceso
       join av30_proceso.param_compuesto vco
             on vco.id = s.id_param_valor_construccion
       join av30_simulacion.linea lin
             on lin.id_proceso = s.id
+           and lin.rol = pre.rol
            and lin.tipo_construccion = 1
-      join av30_catastro.predio pre
-            on pre.id_catastro = s.id_catastro
-           and pre.rol = lin.rol
-           and pre.cod_comuna = p_cod_comuna 
       join av30_catastro.linea lic
             on lic.id_catastro = s.id_catastro
            and lic.rol = lin.rol
@@ -263,6 +272,8 @@ begin
            and camd.moneda2 = vco.moneda_montos
       */
      where s.id = p_id_proceso;
+
+    drop temporary table if exists tmp_predio_comuna;
 
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_avaluo_construccion');
 end;

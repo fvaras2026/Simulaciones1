@@ -24,6 +24,25 @@ begin
 
     call inicia_tarea(p_id_proceso, p_cod_comuna, 'reav_ins_lineas');
 
+    drop temporary table if exists tmp_predio_comuna;
+
+    create temporary table tmp_predio_comuna (
+        rol varchar(15) not null,
+        cod_comuna varchar(5) not null,
+        piso_maximo decimal(3,0),
+        _piso_maximo_calculado decimal(3,0),
+        primary key (rol)
+    )
+    select pc.rol,
+           pc.cod_comuna,
+           pc.piso_maximo,
+           pc._piso_maximo_calculado
+      from av30_proceso.proceso s
+      join av30_catastro.predio pc
+            on pc.id_catastro = s.id_catastro
+           and pc.cod_comuna = p_cod_comuna
+     where s.id = p_id_proceso;
+
     insert into av30_simulacion.linea(
            id_proceso,
            rol,
@@ -112,12 +131,14 @@ begin
                 else 1
            end
       from av30_proceso.proceso s
+      straight_join tmp_predio_comuna pc
       join av30_simulacion.uso_coeficientes uc
             on uc.id_proceso = s.id
       join av30_proceso.param_proceso pp
             on pp.id = s.id_param_proceso
       join av30_simulacion.predio p
             on p.id_proceso = s.id
+           and p.rol = pc.rol
            /* parametrizar!
            -- para pruebas
            and p.rol in (
@@ -127,10 +148,6 @@ begin
                '011010005700039',
                '012010028390025'
            ) */
-      join av30_catastro.predio pc
-            on pc.id_catastro = s.id_catastro
-           and pc.rol = p.rol
-           and pc.cod_comuna = p_cod_comuna
       join av30_catastro.linea l
             on l.id_catastro = s.id_catastro
            and l.rol = p.rol
@@ -194,6 +211,8 @@ begin
            and coc.codigo = l.cod_condicion
 
      where s.id = p_id_proceso;
+
+    drop temporary table if exists tmp_predio_comuna;
 
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'reav_ins_lineas');
 end;
