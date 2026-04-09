@@ -88,3 +88,38 @@ alter table av30_result.predio
     add tasa_vig_tramo2 decimal(5,3),
     add tasa_sim_tramo1 decimal(5,3),
     add tasa_sim_tramo2 decimal(5,3);
+
+-- 09/04/2026
+
+select cmn.cod_direccion_regional,
+       p.cod_comuna,
+       p.manzana,
+       p.num_predio,
+       p.rol,
+       l.num_linea,
+       coalesce(l.factor_superficie, 1) as factor_superficie_vig,
+       coalesce(lt.factor_superficie, 1) as factor_superficie_sim
+  from av30_proceso.proceso s
+  join av30_catastro.predio p
+        on p.id_catastro = s.id_catastro
+       and p.cod_comuna = '04201'
+  join av30_general.comuna cmn
+        on cmn.codigo = p.cod_comuna 
+  join av30_catastro.linea l
+        on l.id_catastro = s.id_catastro 
+       and l.rol = p.rol
+       and l.tipo = 'TN'
+  join av30_simulacion.linea ls
+        on ls.id_proceso = s.id_avaluo 
+       and ls.rol = p.rol
+       and ls.tipo = 'TN'
+       and ls.num_linea = l.num_linea 
+  left join av30_simulacion.linea_terreno lt
+        on lt.id_proceso = s.id_avaluo 
+       and lt.rol = p.rol
+       and lt.num_linea = l.num_linea 
+ where s.eac = '17'
+   and s.simulacion = 109
+  into outfile 'E:/Reavaluo_SNE_2023/REAV_2026/varios/sim109_coef_superficie.csv' 
+fields terminated by ';' 
+ lines terminated by '\n';

@@ -70,14 +70,23 @@ begin
                num_linea,
                cod_factor,
                factor_calc)
+        select t.id,
+               t.rol,
+               t.tipo,
+               t.num_linea,
+               'SUPER',
+               -- manejo progresivo para evitar saltos bruscos en el factor
+               round(t.factor + t.superficie_maxima / t.superficie_agregada * (1 - t.factor), 2)
+          from (
         select s.id,
                lin.rol,
                lin.tipo,
                lin.num_linea,
-               'SUPER',
-               round(coalesce(fd.base, fdd.base)
-                     + (1 - coalesce(fd.base, fdd.base)) 
-                       * power(pre.superficie_agregada / v.superficie_maxima, coalesce(fd.exponente, fdd.exponente)), 2)
+               v.superficie_maxima,
+               pre.superficie_agregada,
+               coalesce(fd.base, fdd.base)
+               + (1 - coalesce(fd.base, fdd.base)) 
+                 * power(pre.superficie_agregada / v.superficie_maxima, coalesce(fd.exponente, fdd.exponente)) as factor
           from av30_proceso.proceso s
           join av30_proceso.param_proceso pp
                 on pp.id = s.id_param_proceso
@@ -103,7 +112,8 @@ begin
                 on fdd.id_param = s.id_param_factor_superficie
                and fdd.cod_destino = '*' 
          where s.id = p_id_proceso
-           and (fd.id_param is not null or fdd.id_param is not null);
+           and (fd.id_param is not null or fdd.id_param is not null)
+        ) t;
     end if; 
 
     call avaluo30.cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_factor_superficie_funcion');
