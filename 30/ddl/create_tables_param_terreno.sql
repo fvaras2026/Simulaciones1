@@ -108,7 +108,7 @@ create table av30_param_terreno.factor_superficie (
     primary key (id_param, cod_comuna, cod_ah, superficie_desde)
 );
 
-create table av30_param_terreno.factor_superficie_generico (
+create table av30_param_terreno.factor_superficie_tramos (
     id_param mediumint not null,
     desde decimal(12) not null,
     hasta decimal(12),

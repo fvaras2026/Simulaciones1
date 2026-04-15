@@ -1,3 +1,16 @@
+SELECT
+  table_schema,
+  table_name,
+  ENGINE,
+  TABLE_ROWS,
+  ROUND((DATA_LENGTH + INDEX_LENGTH) / 1024 / 1024, 2) AS total_mb,
+  ROUND(DATA_LENGTH / 1024 / 1024, 2) AS data_mb,
+  ROUND(INDEX_LENGTH / 1024 / 1024, 2) AS index_mb
+FROM information_schema.TABLES
+WHERE table_schema NOT IN ('mysql','information_schema','performance_schema','sys')
+ORDER BY (DATA_LENGTH + INDEX_LENGTH) DESC
+LIMIT 50;
+
 -- av30_param_terreno.datos_terreno_predio
  
 rename table av30_param_terreno.datos_terreno_predio to av30_param_terreno.datos_terreno_predio_bak;
@@ -627,3 +640,97 @@ select s.eac,
  order by 1, 2;
 
 drop table av30_simulacion.predio_exencion_destino_bak;
+
+
+rename table av30_simulacion.cuota_semestral to av30_simulacion.cuota_semestral_bak;
+
+create table av30_simulacion.cuota_semestral (
+    id_proceso mediumint not null,
+    rol varchar(15) not null,
+    es_futuro decimal(1,0) not null,
+    ano_eac decimal(4,0) not null,
+    cuota decimal(3,0) not null,
+    sin_alza_gradual decimal(20,0) not null,
+    neta_calc decimal(20,0) not null,
+    adicional_calc decimal(20,0) not null,
+    sobretasa_calc decimal(20,0) not null,
+    neta_bam decimal(20,0),
+    adicional_bam decimal(20,0),
+    sobretasa_bam decimal(20,0),
+    concepto_ext varchar(1),
+    ano decimal(4,0) as (
+        ano_eac + truncate((cuota - 1) / 2, 0)),
+    semestre decimal(1,0) as (
+        mod(cuota - 1, 2) + 1),
+    bam_aplica decimal(1,0) as (
+        case
+            when cuota > 1
+                then 0
+            when neta_bam is null and adicional_bam is null and sobretasa_bam is null 
+                then 0
+            when neta_calc + adicional_calc + sobretasa_calc <=
+                 coalesce(neta_bam, 0) + coalesce(adicional_bam, 0) + coalesce(sobretasa_bam, 0) 
+                then 0
+                else 1 
+        end),
+    neta decimal(20,0) as (
+        case when bam_aplica = 1 then coalesce(neta_bam, 0) else neta_calc end),
+    adicional decimal(20,0) as (
+        case when bam_aplica = 1 then coalesce(adicional_bam, 0) else adicional_calc end),
+    sobretasa decimal(20,0) as (
+        case when bam_aplica = 1 then coalesce(sobretasa_bam, 0) else sobretasa_calc end),
+    total_sin_beneficios decimal(20,0) as (
+        sin_alza_gradual + adicional_calc + sobretasa_calc),
+    total decimal(20,0) as (
+        neta + adicional + sobretasa),
+    concepto_calc varchar(1) as (
+        case when bam_aplica = 1          then '4' -- adulto mayor
+             when total = 0               then '0' -- cuota = 0
+             when es_futuro = 1           then '1' -- sin beneficio
+             when neta < sin_alza_gradual then '2' -- alza gradual
+             else                              '1' -- sin beneficio
+        end),
+    concepto varchar(1) as (
+        coalesce(concepto_ext, concepto_calc)),
+    alza_gradual_aplica decimal(1,0) as (
+        case when concepto = '2' then 1 else 0 end),
+    primary key (id_proceso, rol, cuota)
+);
+
+alter table av30_simulacion.cuota_semestral add index idx_cuo_tot(id_proceso, total);
+
+insert into av30_simulacion.cuota_semestral(
+       id_proceso,
+       rol,
+       es_futuro,
+       ano_eac,
+       cuota,
+       sin_alza_gradual,
+       neta_calc,
+       adicional_calc,
+       sobretasa_calc,
+       neta_bam,
+       adicional_bam,
+       sobretasa_bam,
+       concepto_ext
+)
+select b.id_proceso,
+       b.rol,
+       b.es_futuro,
+       b.ano_eac,
+       b.cuota,
+       b.sin_alza_gradual,
+       b.neta_calc,
+       b.adicional_calc,
+       b.sobretasa_calc,
+       b.neta_bam,
+       b.adicional_bam,
+       b.sobretasa_bam,
+       b.concepto_ext
+  from av30_proceso.proceso s
+  join av30_simulacion.cuota_semestral_bak b
+        on b.id_proceso = s.id
+ where s.es_final = 1
+   and s.id_avaluo = s.id;
+
+drop table av30_simulacion.cuota_semestral_bak;

@@ -52,36 +52,36 @@ begin
 
     call avaluo30.inicia_tarea(p_id_proceso, p_cod_comuna, 'consolida_result_predios');
 
-    drop temporary table if exists tmp_predio_comuna;
+    drop temporary table if exists avaluo30.tmp_predio_comuna;
 
-    create temporary table tmp_predio_comuna (
-        rol varchar(15) not null,
-        cod_comuna varchar(5) not null,
-        manzana varchar(5) not null,
-        num_predio varchar(5) not null,
-        rol_padre varchar(15),
-        eac_base varchar(10) not null,
-        tipo varchar(5) not null,
-        tipo_camino varchar(5),
-        distancia_a_camino decimal(10,2),
-        tiene_bien_comun decimal(1),
-        cod_destino varchar(5) not null,
-        cod_ubicacion varchar(5),
-        superficie decimal(12,2) not null,
-        superficie_agregada decimal(12,2) not null,
-        ano_vigencia_desde decimal(4,0),
-        ano_vigencia_hasta decimal(4,0),
-        es_sne decimal(1,0) not null,
-        _rol_superficie_maxima varchar(15),
-        _num_linea_superficie_maxima decimal(4,0),
-        piso_maximo decimal(3,0),
-        _piso_maximo_calculado decimal(3,0),
-        avaluo_terreno decimal(20,0),
-        avaluo_construccion decimal(20,0),
-        avaluo decimal(20,0),
-        avaluo_exento_dw decimal(20,0),
-        moneda_avaluo_exento_dw varchar(10),
-        primary key (rol)
+    create temporary table avaluo30.tmp_predio_comuna (
+           rol varchar(15) not null,
+           cod_comuna varchar(5) not null,
+           manzana varchar(5) not null,
+           num_predio varchar(5) not null,
+           rol_padre varchar(15),
+           eac_base varchar(10) not null,
+           tipo varchar(5) not null,
+           tipo_camino varchar(5),
+           distancia_a_camino decimal(10,2),
+           tiene_bien_comun decimal(1),
+           cod_destino varchar(5) not null,
+           cod_ubicacion varchar(5),
+           superficie decimal(12,2) not null,
+           superficie_agregada decimal(12,2) not null,
+           ano_vigencia_desde decimal(4,0),
+           ano_vigencia_hasta decimal(4,0),
+           es_sne decimal(1,0) not null,
+           _rol_superficie_maxima varchar(15),
+           _num_linea_superficie_maxima decimal(4,0),
+           piso_maximo decimal(3,0),
+           _piso_maximo_calculado decimal(3,0),
+           avaluo_terreno decimal(20,0),
+           avaluo_construccion decimal(20,0),
+           avaluo decimal(20,0),
+           avaluo_exento_dw decimal(20,0),
+           moneda_avaluo_exento_dw varchar(10),
+           primary key (rol)
     )
     select p.rol,
            p.cod_comuna,
@@ -114,6 +114,148 @@ begin
             on p.id_catastro = s.id_catastro
            and p.cod_comuna = p_cod_comuna
      where s.id = p_id_proceso;
+
+    drop temporary table if exists avaluo30.tmp_c;
+
+    create temporary table avaluo30.tmp_cuotas_sim (
+           rol varchar(15) not null,
+           cuota_neta_vigente_sin_beneficios decimal(20,0),
+           cuota_total_vigente decimal(20,0),
+           -- contribucion simulacion, cuota base
+           cuota_base decimal(20,0),
+           -- contribucion simulacion (cuota semestral, valores sin beneficios)
+           cuota_neta decimal(20,0),
+           cuota_adicional decimal(20,0),
+           sobretasa decimal(20,0),
+           -- contribucion simulacion (cuota semestral, valores con beneficios de adulto mayor y alza gradual)
+           neta1 decimal(20,0),
+           adicional1 decimal(20,0),
+           sobretasa1 decimal(20,0),
+           total1 decimal(20,0),
+           concepto1 varchar(1),
+           neta2 decimal(20,0),
+           adicional2 decimal(20,0),
+           sobretasa2 decimal(20,0),
+           total2 decimal(20,0),
+           concepto2 varchar(1),
+           neta3 decimal(20,0),
+           adicional3 decimal(20,0),
+           sobretasa3 decimal(20,0),
+           total3 decimal(20,0),
+           concepto3 varchar(1),
+           neta4 decimal(20,0),
+           adicional4 decimal(20,0),
+           sobretasa4 decimal(20,0),
+           total4 decimal(20,0),
+           concepto4 varchar(1),
+           neta5 decimal(20,0),
+           adicional5 decimal(20,0),
+           sobretasa5 decimal(20,0),
+           total5 decimal(20,0),
+           concepto5 varchar(1),
+           neta6 decimal(20,0),
+           adicional6 decimal(20,0),
+           sobretasa6 decimal(20,0),
+           total6 decimal(20,0),
+           concepto6 varchar(1),
+           neta7 decimal(20,0),
+           adicional7 decimal(20,0),
+           sobretasa7 decimal(20,0),
+           total7 decimal(20,0),
+           concepto7 varchar(1),
+           neta8 decimal(20,0),
+           adicional8 decimal(20,0),
+           sobretasa8 decimal(20,0),
+           total8 decimal(20,0),
+           concepto8 varchar(1),
+           primary key (rol)
+    )
+    select p.rol,
+           round(coalesce(csb.cuota_sin_alza_gradual, 0) * coalesce(ipccsb.factor_actualizacion, 1)) cuota_neta_vigente_sin_beneficios,
+           round(coalesce(cu.total, 0) * coalesce(ipccu.factor_actualizacion, 1)) cuota_total_vigente,
+           cb.cuota_base,
+           coalesce(net.cuota_semestral, 0) cuota_neta,
+           coalesce(cs.adicional_calc, 0) cuota_adicional,
+           coalesce(cs.sobretasa_calc, 0) sobretasa,
+           max(case when cs.cuota = 1 then cs.neta      else 0  end) neta1,
+           max(case when cs.cuota = 1 then cs.adicional else 0  end) adicional1,
+           max(case when cs.cuota = 1 then cs.sobretasa else 0  end) sobretasa1,
+           max(case when cs.cuota = 1 then cs.total     else 0  end) total1,
+           max(case when cs.cuota = 1 then cs.concepto  else '' end) concepto1,
+           max(case when cs.cuota = 2 then cs.neta      else 0  end) neta2,
+           max(case when cs.cuota = 2 then cs.adicional else 0  end) adicional2,
+           max(case when cs.cuota = 2 then cs.sobretasa else 0  end) sobretasa2,
+           max(case when cs.cuota = 2 then cs.total     else 0  end) total2,
+           max(case when cs.cuota = 2 then cs.concepto  else '' end) concepto2,
+           max(case when cs.cuota = 3 then cs.neta      else 0  end) neta3,
+           max(case when cs.cuota = 3 then cs.adicional else 0  end) adicional3,
+           max(case when cs.cuota = 3 then cs.sobretasa else 0  end) sobretasa3,
+           max(case when cs.cuota = 3 then cs.total     else 0  end) total3,
+           max(case when cs.cuota = 3 then cs.concepto  else '' end) concepto3,
+           max(case when cs.cuota = 4 then cs.neta      else 0  end) neta4,
+           max(case when cs.cuota = 4 then cs.adicional else 0  end) adicional4,
+           max(case when cs.cuota = 4 then cs.sobretasa else 0  end) sobretasa4,
+           max(case when cs.cuota = 4 then cs.total     else 0  end) total4,
+           max(case when cs.cuota = 4 then cs.concepto  else '' end) concepto4,
+           max(case when cs.cuota = 5 then cs.neta      else 0  end) neta5,
+           max(case when cs.cuota = 5 then cs.adicional else 0  end) adicional5,
+           max(case when cs.cuota = 5 then cs.sobretasa else 0  end) sobretasa5,
+           max(case when cs.cuota = 5 then cs.total     else 0  end) total5,
+           max(case when cs.cuota = 5 then cs.concepto  else '' end) concepto5,
+           max(case when cs.cuota = 6 then cs.neta      else 0  end) neta6,
+           max(case when cs.cuota = 6 then cs.adicional else 0  end) adicional6,
+           max(case when cs.cuota = 6 then cs.sobretasa else 0  end) sobretasa6,
+           max(case when cs.cuota = 6 then cs.total     else 0  end) total6,
+           max(case when cs.cuota = 6 then cs.concepto  else '' end) concepto6,
+           max(case when cs.cuota = 7 then cs.neta      else 0  end) neta7,
+           max(case when cs.cuota = 7 then cs.adicional else 0  end) adicional7,
+           max(case when cs.cuota = 7 then cs.sobretasa else 0  end) sobretasa7,
+           max(case when cs.cuota = 7 then cs.total     else 0  end) total7,
+           max(case when cs.cuota = 7 then cs.concepto  else '' end) concepto7,
+           max(case when cs.cuota = 8 then cs.neta      else 0  end) neta8,
+           max(case when cs.cuota = 8 then cs.adicional else 0  end) adicional8,
+           max(case when cs.cuota = 8 then cs.sobretasa else 0  end) sobretasa8,
+           max(case when cs.cuota = 8 then cs.total     else 0  end) total8,
+           max(case when cs.cuota = 8 then cs.concepto  else '' end) concepto8
+      from av30_proceso.proceso s
+      join av30_proceso.param_proceso pp
+            on pp.id = s.id_param_proceso 
+      straight_join avaluo30.tmp_predio_comuna p
+      join av30_simulacion.predio ps
+            on ps.id_proceso = s.id_avaluo
+           and ps.rol = p.rol
+      left join av30_catastro.catastro_cuota_sag ccsb
+            on ccsb.id_catastro = s.id_catastro 
+           and ccsb.activo = 1
+      left join av30_catastro.cuota_sag csb
+            on csb.id_catastro_cuota_sag = ccsb.id 
+           and csb.rol = p.rol
+      left join av30_catastro.catastro_cuota cc
+            on cc.id_catastro = s.id_catastro 
+           and cc.activo = 1
+      left join av30_catastro.cuota cu
+            on cu.id_catastro_cuota = cc.id  
+           and cu.rol = p.rol
+      left join av30_simulacion.cuota_base cb
+            on cb.id_proceso = s.id
+           and cb.rol = p.rol
+      left join av30_simulacion.cuota_sag net
+            on net.id_proceso = s.id
+           and net.rol = p.rol
+           and p.tipo not in ('BC', 'PA') -- sobra pero sirve mientras hay datos antiguos en av30_simulacion.cuota_sag
+                                          -- para predios BC o PA 
+      left join av30_simulacion.cuota_semestral cs
+            on cs.id_proceso = s.id
+           and cs.rol = p.rol
+      left join av30_general.cambio_moneda ipccsb
+            on ipccsb.moneda1 = ccsb.moneda  
+           and ipccsb.moneda2 = pp.moneda_simulacion
+      left join av30_general.cambio_moneda ipccu
+            on ipccu.moneda1 = cc.moneda  
+           and ipccu.moneda2 = pp.moneda_simulacion
+     where s.id = p_id_proceso
+       and coalesce(csb.rol, cu.rol, cb.rol, net.rol, cs.rol) is not null
+     group by 1, 2, 3, 4;
 
     insert into av30_result.predio (
            id_proceso,
@@ -341,13 +483,13 @@ begin
            e.avaluo_exento_plenos_derechos,
            coalesce(e.avaluo_exento, 0) avaluo_exento,
            e.tipo_avaluo_exento,
-           case when eac.serie = 'A'     then eac.tasa_agricola
-                when p.cod_destino = 'H' then eac.tasa_habitacional_tramo1
-                                         else eac.tasa_no_habitacional 
+           case when eab.serie = 'A'     then eab.tasa_agricola
+                when p.cod_destino = 'H' then eab.tasa_habitacional_tramo1
+                                         else eab.tasa_no_habitacional 
            end as tasa_vig_tramo1,
-           case when eac.serie = 'A'     then eac.tasa_agricola
-                when p.cod_destino = 'H' then eac.tasa_habitacional_tramo2
-                                         else eac.tasa_no_habitacional 
+           case when eab.serie = 'A'     then eab.tasa_agricola
+                when p.cod_destino = 'H' then eab.tasa_habitacional_tramo2
+                                         else eab.tasa_no_habitacional 
            end as tasa_vig_tramo2,
            case when eac.serie = 'A'     then et.tasa_agricola
                 when p.cod_destino = 'H' then et.tasa_habitacional_tramo1
@@ -357,54 +499,58 @@ begin
                 when p.cod_destino = 'H' then et.tasa_habitacional_tramo2
                                          else et.tasa_no_habitacional 
            end as tasa_sim_tramo2,
-           round(coalesce(csb.cuota_sin_alza_gradual, 0) * coalesce(ipccsb.factor_actualizacion, 1)) cuota_neta_vig_sb,
-           round(coalesce(cu.total, 0) * coalesce(ipccu.factor_actualizacion, 1)) cuota_total_vig,
-           coalesce(net.cuota_semestral, 0) cuota_neta,
-           coalesce(cs1.adicional_calc, 0) cuota_adicional,
-           coalesce(cs1.sobretasa_calc, 0) sobretasa,
-           cb.cuota_base,
-           cs1.neta cuota_neta_1,
-           cs1.adicional cuota_adicional_1,
-           cs1.sobretasa sobretasa_1,
-           cs1.total cuota_total_1,
-           cs1.concepto concepto_1,
-           cs2.neta cuota_neta_2,
-           cs2.adicional cuota_adicional_2,
-           cs2.sobretasa sobretasa_2,
-           cs2.total cuota_total_2,
-           cs2.concepto concepto_2,
-           cs3.neta cuota_neta_3,
-           cs3.adicional cuota_adicional_3,
-           cs3.sobretasa sobretasa_3,
-           cs3.total cuota_total_3,
-           cs3.concepto concepto_3,
-           cs4.neta cuota_neta_4,
-           cs4.adicional cuota_adicional_4,
-           cs4.sobretasa sobretasa_4,
-           cs4.total cuota_total_4,
-           cs4.concepto concepto_4,
-           cs5.neta cuota_neta_5,
-           cs5.adicional cuota_adicional_5,
-           cs5.sobretasa sobretasa_5,
-           cs5.total cuota_total_5,
-           cs5.concepto concepto_5,
-           cs6.neta cuota_neta_6,
-           cs6.adicional cuota_adicional_6,
-           cs6.sobretasa sobretasa_6,
-           cs6.total cuota_total_6,
-           cs6.concepto concepto_6,
-           cs7.neta cuota_neta_7,
-           cs7.adicional cuota_adicional_7,
-           cs7.sobretasa sobretasa_7,
-           cs7.total cuota_total_7,
-           cs7.concepto concepto_7,
-           cs8.neta cuota_neta_8,
-           cs8.adicional cuota_adicional_8,
-           cs8.sobretasa sobretasa_8,
-           cs8.total cuota_total_8,
-           cs8.concepto concepto_8
+           -- contribucion vigente (cuota semestral)
+           coalesce(cs.cuota_neta_vigente_sin_beneficios, 0) cuota_neta_vigente_sin_beneficios,
+           coalesce(cs.cuota_total_vigente, 0) cuota_total_vigente,
+           -- contribucion simulacion (cuota semestral, valores sin beneficios)
+           cs.cuota_neta,
+           cs.cuota_adicional,
+           cs.sobretasa,
+           -- contribucion simulacion (cuota base)
+           cs.cuota_base,
+           -- contribucion simulacion (cuota semestral, valores con beneficios de adulto mayor y alza gradual)
+           cs.neta1,
+           cs.adicional1,
+           cs.sobretasa1,
+           cs.total1,
+           cs.concepto1,
+           cs.neta2,
+           cs.adicional2,
+           cs.sobretasa2,
+           cs.total2,
+           cs.concepto2,
+           cs.neta3,
+           cs.adicional3,
+           cs.sobretasa3,
+           cs.total3,
+           cs.concepto3,
+           cs.neta4,
+           cs.adicional4,
+           cs.sobretasa4,
+           cs.total4,
+           cs.concepto4,
+           cs.neta5,
+           cs.adicional5,
+           cs.sobretasa5,
+           cs.total5,
+           cs.concepto5,
+           cs.neta6,
+           cs.adicional6,
+           cs.sobretasa6,
+           cs.total6,
+           cs.concepto6,
+           cs.neta7,
+           cs.adicional7,
+           cs.sobretasa7,
+           cs.total7,
+           cs.concepto7,
+           cs.neta8,
+           cs.adicional8,
+           cs.sobretasa8,
+           cs.total8,
+           cs.concepto8
       from av30_proceso.proceso s
-      straight_join tmp_predio_comuna p
+      straight_join avaluo30.tmp_predio_comuna p
       join av30_proceso.param_proceso pp
             on pp.id = s.id_param_proceso 
       join av30_proceso.eac eac 
@@ -486,58 +632,8 @@ begin
       left join av30_simulacion.predio_exencion_factor pef 
             on pef.id_proceso = s.id_avaluo 
            and pef.rol = p.rol
-      left join av30_catastro.catastro_cuota_sag ccsb
-            on ccsb.id_catastro = s.id_catastro 
-           and ccsb.activo = 1
-      left join av30_catastro.cuota_sag csb
-            on csb.id_catastro_cuota_sag = ccsb.id 
-           and csb.rol = p.rol
-      left join av30_catastro.catastro_cuota cc
-            on cc.id_catastro = s.id_catastro 
-           and cc.activo = 1
-      left join av30_catastro.cuota cu
-            on cu.id_catastro_cuota = cc.id  
-           and cu.rol = p.rol
-      left join av30_simulacion.cuota_base cb
-            on cb.id_proceso = s.id
-           and cb.rol = p.rol
-      left join av30_simulacion.cuota_sag net
-            on net.id_proceso = s.id
-           and net.rol = p.rol
-           and p.tipo not in ('BC', 'PA') -- sobra pero sirve mientras hay datos antiguos en av30_simulacion.cuota_sag
-                                          -- para predios BC o PA 
-      left join av30_simulacion.cuota_semestral cs1
-            on cs1.id_proceso = s.id
-           and cs1.rol = p.rol
-           and cs1.cuota = 1
-      left join av30_simulacion.cuota_semestral cs2
-            on cs2.id_proceso = s.id
-           and cs2.rol = p.rol
-           and cs2.cuota = 2
-      left join av30_simulacion.cuota_semestral cs3
-            on cs3.id_proceso = s.id
-           and cs3.rol = p.rol
-           and cs3.cuota = 3
-      left join av30_simulacion.cuota_semestral cs4
-            on cs4.id_proceso = s.id
-           and cs4.rol = p.rol
-           and cs4.cuota = 4
-      left join av30_simulacion.cuota_semestral cs5
-            on cs5.id_proceso = s.id
-           and cs5.rol = p.rol
-           and cs5.cuota = 5
-      left join av30_simulacion.cuota_semestral cs6
-            on cs6.id_proceso = s.id
-           and cs6.rol = p.rol
-           and cs6.cuota = 6
-      left join av30_simulacion.cuota_semestral cs7
-            on cs7.id_proceso = s.id
-           and cs7.rol = p.rol
-           and cs7.cuota = 7
-      left join av30_simulacion.cuota_semestral cs8
-            on cs8.id_proceso = s.id
-           and cs8.rol = p.rol
-           and cs8.cuota = 8
+      left join avaluo30.tmp_cuotas_sim cs
+            on cs.rol = p.rol
       left join av30_simulacion.carta crt
             on crt.id_proceso = s.id 
            and crt.rol = p.rol
@@ -553,17 +649,12 @@ begin
       left join av30_general.cambio_moneda ipce
             on ipce.moneda1 = coalesce(p.moneda_avaluo_exento_dw, eab.moneda) 
            and ipce.moneda2 = pp.moneda_simulacion
-      left join av30_general.cambio_moneda ipccsb
-            on ipccsb.moneda1 = ccsb.moneda  
-           and ipccsb.moneda2 = pp.moneda_simulacion
-      left join av30_general.cambio_moneda ipccu
-            on ipccu.moneda1 = cc.moneda  
-           and ipccu.moneda2 = pp.moneda_simulacion
      where s.id = p_id_proceso
        and bc1p.rol_bien_comun is null
        and bc2p.rol_bien_comun is null;
 
-    drop temporary table if exists tmp_predio_comuna;
+    drop temporary table if exists avaluo30.tmp_predio_comuna;
+    drop temporary table if exists avaluo30.tmp_cuotas_sim;
 
     call avaluo30.cierra_tarea(p_id_proceso, p_cod_comuna, 'consolida_result_predios');
 end;

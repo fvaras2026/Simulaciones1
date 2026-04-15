@@ -48,8 +48,11 @@ begin
           join (select p.rol,
                        ls.num_linea,
                        sum(f.factor *
-                           (least(coalesce(f.hasta * vt.superficie_maxima, p.superficie_agregada), p.superficie_agregada) -
-                            f.desde * vt.superficie_maxima)) as suma
+                           (least(coalesce(f.hasta * vt.superficie_maxima, p.superficie_agregada), -- coalesce para tramos sin cota superior definida, se toma toda la superficie agregada
+                                  p.superficie_agregada                                            -- least para tramos en que la cota superior es mayor a la superficie agregada
+                                 ) -                                                               --     (tramo superior), se toma la superficie agregada
+                            f.desde * vt.superficie_maxima                                         -- se resta la cota inferior del tramo, para obtener la superficie
+                           )) as suma
                   from av30_proceso.proceso s
                   join av30_catastro.predio p
                         on p.id_catastro = s.id_catastro
@@ -64,7 +67,7 @@ begin
                         on vt.id_param = s.id_param_valor_terreno 
                        and vt.cod_comuna = p.cod_comuna
                        and vt.cod_ah = ls.cod_ah 
-                  join av30_param_terreno.factor_superficie_generico f
+                  join av30_param_terreno.factor_superficie_tramos f
                         on f.id_param = s.id_param_factor_superficie
                        and f.desde <= p.superficie_agregada / vt.superficie_maxima 
                  where s.id = p_id_proceso
@@ -126,7 +129,7 @@ begin
                         on vt.id_param = s.id_param_valor_terreno 
                        and vt.cod_comuna = p.cod_comuna
                        and vt.cod_ah = ls.cod_ah 
-                  join av30_param_terreno.factor_superficie_generico f
+                  join av30_param_terreno.factor_superficie_tramos f
                         on f.id_param = s.id_param_factor_superficie
                        and f.desde <= p.superficie_agregada / vt.superficie_maxima 
                  where s.id = p_id_proceso
