@@ -734,3 +734,78 @@ select b.id_proceso,
    and s.id_avaluo = s.id;
 
 drop table av30_simulacion.cuota_semestral_bak;
+
+
+rename table av30_simulacion.cuota_base to av30_simulacion.cuota_base_bak;
+
+create table av30_simulacion.cuota_base (
+    -- valores ajustados a la moneda de giro
+    id_proceso mediumint not null,
+    rol varchar(15) not null,        -- rol cnp
+    es_futuro decimal(1,0) not null,
+    avaluo_anterior decimal(20,0),
+    avaluo_exento_anterior decimal(20,0),
+    cuota_comparacion decimal(20,0),
+    cuota_base_calc decimal(20,0) not null,    
+    cuota_base decimal(20,0) as (case when es_futuro = 0 then cuota_base_calc else 0 end),
+    primary key (id_proceso, rol)
+);
+
+insert into av30_simulacion.cuota_base(
+       id_proceso,
+       rol,
+       es_futuro,
+       avaluo_anterior,
+       avaluo_exento_anterior,
+       cuota_comparacion,
+       cuota_base_calc
+)
+select b.id_proceso,
+       b.rol,
+       b.es_futuro,
+       b.avaluo_anterior,
+       b.avaluo_exento_anterior,
+       b.cuota_comparacion,
+       b.cuota_base_calc
+  from av30_proceso.proceso s
+  join av30_simulacion.cuota_base_bak b
+        on b.id_proceso = s.id
+ where s.es_final = 1
+   and s.id_avaluo = s.id;
+
+drop table av30_simulacion.cuota_base_bak;
+
+
+rename table av30_simulacion.cuota_sag to av30_simulacion.cuota_sag_bak;
+
+create table av30_simulacion.cuota_sag (
+    id_proceso mediumint not null,
+    rol varchar(15) not null,        -- rol cnp
+    avaluo decimal(20,0) not null,
+    avaluo_exento decimal(20,0) not null,
+    cuota_trimestral decimal(20,0) not null,
+    cuota_semestral decimal(20,0) as (
+        cuota_trimestral * 2
+    ),
+    primary key (id_proceso, rol)
+);
+
+insert into av30_simulacion.cuota_sag(
+       id_proceso,
+       rol,
+       avaluo,
+       avaluo_exento,
+       cuota_trimestral
+)
+select b.id_proceso,
+       b.rol,
+       b.avaluo,
+       b.avaluo_exento,
+       b.cuota_trimestral
+  from av30_proceso.proceso s
+  join av30_simulacion.cuota_sag_bak b
+        on b.id_proceso = s.id
+ where s.es_final = 1
+   and s.id_avaluo = s.id;
+
+drop table av30_simulacion.cuota_sag_bak;

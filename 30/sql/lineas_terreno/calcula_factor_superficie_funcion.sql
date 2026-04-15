@@ -76,9 +76,9 @@ begin
                t.num_linea,
                'SUPER',
                -- manejo progresivo: el factor aplica a la parte de la superficie que excede la superficie maxima
-               -- round(t.factor + t.superficie_maxima / t.superficie_agregada * (1 - t.factor), 2)
+               round(t.factor + t.superficie_maxima / t.superficie_agregada * (1 - t.factor), 2)
                -- sin manejo progresivo
-               round(t.factor, 2)
+               -- round(t.factor, 2)
           from (
         select s.id,
                lin.rol,
