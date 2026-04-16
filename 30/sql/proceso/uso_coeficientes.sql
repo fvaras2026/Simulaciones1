@@ -74,8 +74,7 @@ begin
            coalesce(
                avaluo30.coeficiente_vigente(p_id_proceso, 'SUPER', 'tramos'),
                avaluo30.coeficiente_vigente(p_id_proceso, 'SUPER', 'tramos_generica'),
-               avaluo30.coeficiente_vigente(p_id_proceso, 'SUPER', 'funcion'),
-               avaluo30.coeficiente_vigente(p_id_proceso, 'SUPER', 'funcion_progresiva')
+               avaluo30.coeficiente_vigente(p_id_proceso, 'SUPER', 'funcion')
                ),
            -- construccion
            avaluo30.coeficiente_vigente(p_id_proceso, 'CNDEC', '1'),

@@ -259,3 +259,72 @@ select cmn.cod_direccion_regional,
   into outfile 'E:/Reavaluo_SNE_2023/REAV_2026/varios/sim115_coef_superficie.csv' 
 fields terminated by ';' 
  lines terminated by '\n';
+
+-- 15/04/2026
+
+select 'direccion_regional',
+       'comuna',
+       'manzana',
+       'predio',
+       'rol_CNP',
+       'linea',
+       'area_homogenea',
+       'superficie_maxima',
+       'superficie_linea',
+       'superficie_predio',
+       'factor_superficie_vigente',
+       'factor_superficie_simulacion',
+       'avaluo_terreno',
+       'avaluo_construccion',
+       'avaluo_bc_terreno',
+       'avaluo_bc_construccion',
+       'avaluo_total'
+ union all
+select cmn.cod_direccion_regional,
+       p.cod_comuna,
+       p.manzana,
+       p.num_predio,
+       p.rol,
+       l.num_linea,
+       coalesce(ls.cod_ah, ''),
+       vt.superficie_maxima,
+       l.superficie,
+       p.superficie_agregada,
+       coalesce(l.factor_superficie, 1) as factor_superficie_vig,
+       coalesce(lt.factor_superficie, 1) as factor_superficie_sim,
+       a.avaluo_terreno,
+       a.avaluo_construccion,
+       coalesce(a.avaluo_bienes_comunes_terreno, 0) avaluo_bc_terreno,
+       coalesce(a.avaluo_bienes_comunes_construccion, 0) avaluo_bc_construccion,
+       a.avaluo
+  from av30_proceso.proceso s
+  join av30_catastro.predio p
+        on p.id_catastro = s.id_catastro
+       and p.cod_comuna = '04201'
+  join av30_general.comuna cmn
+        on cmn.codigo = p.cod_comuna 
+  join av30_simulacion.predio_avaluo a
+        on a.id_proceso = s.id_avaluo 
+       and a.rol = p.rol
+  join av30_catastro.linea l
+        on l.id_catastro = s.id_catastro 
+       and l.rol = p.rol
+       and l.tipo = 'TN'
+  join av30_simulacion.linea ls
+        on ls.id_proceso = s.id_avaluo 
+       and ls.rol = p.rol
+       and ls.tipo = 'TN'
+       and ls.num_linea = l.num_linea 
+  join av30_simulacion.linea_terreno lt
+        on lt.id_proceso = s.id_avaluo 
+       and lt.rol = p.rol
+       and lt.num_linea = l.num_linea 
+  join av30_param_terreno.valor_terreno vt 
+        on vt.id_param = s.id_param_valor_terreno 
+       and vt.cod_comuna = p.cod_comuna
+       and vt.cod_ah = ls.cod_ah 
+ where s.eac = '17'
+   and s.simulacion = 114
+  into outfile 'E:/Reavaluo_SNE_2023/REAV_2026/varios/sim114_coef_superficie.csv' 
+fields terminated by ';' 
+ lines terminated by '\n';

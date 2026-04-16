@@ -90,8 +90,6 @@ begin
                + (1 - coalesce(fd.base, fdd.base)) 
                  * power(pre.superficie_agregada / v.superficie_maxima, coalesce(fd.exponente, fdd.exponente)) as factor
           from av30_proceso.proceso s
-          join av30_proceso.param_proceso pp
-                on pp.id = s.id_param_proceso
           join av30_catastro.predio pre
                 on pre.id_catastro = s.id_catastro
                and pre.cod_comuna = p_cod_comuna 
@@ -137,16 +135,26 @@ begin
                num_linea,
                cod_factor,
                factor_calc)
+        select t.id,
+               t.rol,
+               t.tipo,
+               t.num_linea,
+               'SUPER',
+               -- manejo progresivo: el factor aplica a la parte de la superficie que excede la superficie maxima
+               round(t.factor + t.superficie_maxima / t.superficie_agregada * (1 - t.factor), 2)
+               -- sin manejo progresivo
+               -- round(t.factor, 2)
+          from (
         select s.id,
                lin.rol,
                lin.tipo,
                lin.num_linea,
-               'SUPER',
-               greatest(round(power(pre.superficie_agregada / v.superficie_maxima, pp.exponente_calculo_coef_superficie), 2), 
-                        coalesce(pp.min_coef_superficie, 0))
+               v.superficie_maxima,
+               pre.superficie_agregada,
+               coalesce(fd.base, fdd.base)
+               + (1 - coalesce(fd.base, fdd.base)) 
+                 * power(pre.superficie_agregada / v.superficie_maxima, coalesce(fd.exponente, fdd.exponente)) as factor
           from av30_proceso.proceso s
-          join av30_proceso.param_proceso pp
-                on pp.id = s.id_param_proceso
           join av30_catastro.predio pre
                 on pre.id_catastro = s.id_catastro
                and pre.tipo != 'BC'
@@ -161,7 +169,15 @@ begin
                and v.cod_ah = lin.cod_ah
                and v.superficie_maxima < pre.superficie_agregada
                and v.superficie_maxima > 0
-         where s.id = p_id_proceso;
+          left join av30_param_terreno.factor_superficie_funcion fd
+                on fd.id_param = s.id_param_factor_superficie
+               and fd.cod_destino = pre.cod_destino 
+          left join av30_param_terreno.factor_superficie_funcion fdd
+                on fdd.id_param = s.id_param_factor_superficie
+               and fdd.cod_destino = '*' 
+         where s.id = p_id_proceso
+           and (fd.id_param is not null or fdd.id_param is not null)
+        ) t;
     end if;
 end;
 //
