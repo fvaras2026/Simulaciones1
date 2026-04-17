@@ -5,11 +5,18 @@ import mysql.connector
 # TODO: configurar conexion!
 
 user     = "root"
+# user     = "lfyanez"
+# password = "lfyanez"
 password = "sdav2020"
 # password = "Da1jo4NT!"
 host     = "10.21.1.80"
+# host     = "10.30.230.37"
 # host     = "localhost"
 database = "avaluo30"
+
+os_user = "mysql"
+os_password = "Mysql2025."
+ssh_port = 22
 
 def get_connection():
     return get_new_connection()

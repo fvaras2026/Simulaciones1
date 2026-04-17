@@ -58,46 +58,6 @@ if __name__ == '__main__':
 
     args = parser.parse_args()
     
-    '''
-    with bd_connection.get_connection() as connection:
-        with connection.cursor() as cursor:
-            if args.simulacion:
-                sim = str(args.simulacion).replace('[', '(').replace(']', ')')
-                if args.resultados:
-                    exec_print_sql(cursor, 
-                                   sql_procesos.SQL_SELECT_RESULTADOS.format(simulacion=sim),
-                                   args=[_EAC], 
-                                   headers=sql_procesos.HEADERS_RESULTADOS)
-                else:
-                    exec_print_sql(cursor, 
-                                   sql_procesos.SQL_SELECT_SIMULACION.format(simulacion=sim),
-                                   args=[_EAC], 
-                                   headers=sql_procesos.HEADERS_PROCESOS)
-            else:
-                exec_print_sql(cursor, 
-                               sql_procesos.SQL_SELECT_PROCESOS, 
-                               args=[_EAC], 
-                               headers=sql_procesos.HEADERS_PROCESOS)
-    '''
-
-    '''
-    print(args)
-
-    extension = None
-    if args.detalle:
-        extension = 'detalle'
-
-    print(sql_select.crea_select_headers(sql_procesos.COLUMNAS_PROCESOS, extension))
-    sql = sql_select.crea_select(sql_procesos.COLUMNAS_PROCESOS, extension, sql_procesos.FROM_PROCESOS)
-    if args.simulacion:
-        sim = str(args.simulacion).replace('[', '(').replace(']', ')')
-        sql = sql_select.agrega_condicion(sql, f's.simulacion in {sim}')
-    sql = sql_select.cierra_select(sql, sql_procesos.FIN_PROCESOS)
-    sql = sql.replace('{num_simulaciones}', args.num_simulaciones.__str__())
-
-    print(sql)
-    '''
-
     sql = None
     sqlargs = {}
 

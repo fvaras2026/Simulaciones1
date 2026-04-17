@@ -43,7 +43,6 @@ if __name__ == '__main__':
                         dest='exponente_calculo_coef_superficie',
                         type=float,
                         help='exponente a usar en cálculo de coef de superficie')
-
     parser.add_argument('--CSU_min',
                         dest='min_coef_superficie',
                         type=float,
@@ -140,7 +139,7 @@ if __name__ == '__main__':
                         dest='id_param_factor_superficie',
                         type=int,
                         metavar='ID_PARAM_FACTOR_SUPERFICIE',
-                        help='establece el id_param del coef de superficie (version 1)')
+                        help='establece el id_param del coef de superficie')
 
     parser.add_argument('--id_param_sne',
                         dest='id_param_sne',
