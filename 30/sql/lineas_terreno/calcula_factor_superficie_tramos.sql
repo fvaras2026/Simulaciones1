@@ -126,7 +126,7 @@ begin
                and pre.cod_comuna = p_cod_comuna 
                and pre.rol = lin.rol
                and pre.tipo != 'BC'
-               and pre.tiene_bien_comun is null
+               and coalesce(pre.tiene_bien_comun, 0) = 0
           join (select l.rol,
                        l.num_linea,
                        sum(f.factor * (least(coalesce(f.superficie_hasta, p.superficie_agregada), p.superficie_agregada) - f.superficie_desde + 1)) suma
@@ -186,7 +186,7 @@ begin
                 on pre.id_catastro = s.id_catastro
                and pre.rol = lin.rol
                and pre.tipo != 'BC'
-               and pre.tiene_bien_comun is null
+               and coalesce(pre.tiene_bien_comun, 0) = 0
           join (select l.rol,
                        l.num_linea,
                        sum(f.factor * (least(coalesce(f.superficie_hasta, p.superficie_agregada), p.superficie_agregada) - f.superficie_desde + 1)) suma

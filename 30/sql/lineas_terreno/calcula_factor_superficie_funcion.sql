@@ -94,7 +94,7 @@ begin
                 on pre.id_catastro = s.id_catastro
                and pre.cod_comuna = p_cod_comuna 
                and pre.tipo != 'BC'
-               and pre.tiene_bien_comun is null
+               and coalesce(pre.tiene_bien_comun, 0) = 0
           join av30_simulacion.linea lin
                 on lin.id_proceso = s.id_avaluo
                and lin.rol = pre.rol
@@ -162,7 +162,7 @@ begin
           join av30_catastro.predio pre
                 on pre.id_catastro = s.id_catastro
                and pre.tipo != 'BC'
-               and pre.tiene_bien_comun is null
+               and coalesce(pre.tiene_bien_comun, 0) = 0
           join av30_simulacion.linea lin
                 on lin.id_proceso = s.id_avaluo
                and lin.rol = pre.rol

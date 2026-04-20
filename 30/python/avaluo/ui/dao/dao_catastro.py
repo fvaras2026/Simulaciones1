@@ -125,6 +125,12 @@ set lp_avaluo_total = nullif(@lp_avaluo_total, ''),
     fecha_registro = str_to_date(@lp_fecha_carga_dw,'%d%b%Y:%T.%f')
 '''
 
+'''
+Antes de insertar archivo, se corrigen caracteres '\\' -> '/':
+mv BBRR_PREDIO_EAC.csv BBRR_PREDIO_EAC.csv.bak
+tr '\\' '/' < BBRR_PREDIO_EAC.csv.bak > BBRR_PREDIO_EAC.csv
+'''
+
 SQL_CATASTRO_PREDIO_EAC_INSERT_ARCHIVO = r'''
 load data infile '{archivo}' 
 into table av30_stage.predio
@@ -275,6 +281,12 @@ set peac_agno_calculo_exencion = nullif(@peac_agno_calculo_exencion, ''),
     peri_agno_mes = nullif(@peri_agno_mes, ''),
     peac_fecha_carga_dw = @peac_fecha_carga_dw,
     fecha_registro = str_to_date(@peac_fecha_carga_dw,'%d%b%Y:%T.%f')
+'''
+
+'''
+Antes de insertar archivo, se corrigen caracteres '\\' -> '/':
+mv BBRR_PREDIO_NACIONAL.csv BBRR_PREDIO_NACIONAL.csv.bak
+tr '\\' '/' < BBRR_PREDIO_NACIONAL.csv.bak > BBRR_PREDIO_NACIONAL.csv
 '''
 
 SQL_CATASTRO_PREDIO_NACIONAL_INSERT_ARCHIVO = r'''

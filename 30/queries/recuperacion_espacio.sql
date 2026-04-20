@@ -809,3 +809,59 @@ select b.id_proceso,
    and s.id_avaluo = s.id;
 
 drop table av30_simulacion.cuota_sag_bak;
+
+
+rename table av30_simulacion.carta to av30_simulacion.carta_bak;
+
+create table av30_simulacion.carta(
+    id_proceso mediumint not null,
+    rol varchar(15) not null,
+    tipo_carta varchar(2) not null,
+    primary key (id_proceso, rol)
+);
+
+insert into av30_simulacion.carta(
+       id_proceso,
+       rol,
+       tipo_carta
+)
+select b.id_proceso,
+       b.rol,
+       b.tipo_carta
+  from av30_proceso.proceso s
+  join av30_simulacion.carta_bak b
+        on b.id_proceso = s.id
+ where s.es_final = 1
+   and s.id_avaluo = s.id;
+
+drop table av30_simulacion.carta_bak;
+
+
+rename table av30_simulacion.predio_avaluo_bc to av30_simulacion.predio_avaluo_bc_bak;
+
+create table av30_simulacion.predio_avaluo_bc (
+    id_proceso mediumint not null,
+    rol varchar(15) not null,        -- rol cnp
+    avaluo_terreno decimal(20,0) not null,
+    avaluo decimal(20,0) not null,
+    avaluo_construccion decimal(20,0) as (avaluo - avaluo_terreno),
+    primary key (id_proceso, rol)
+);
+
+insert into av30_simulacion.predio_avaluo_bc(
+       id_proceso,
+       rol,
+       avaluo_terreno,
+       avaluo
+)
+select b.id_proceso,
+       b.rol,
+       coalesce(b.avaluo_terreno, 0),
+       b.avaluo
+  from av30_proceso.proceso s
+  join av30_simulacion.predio_avaluo_bc_bak b
+        on b.id_proceso = s.id
+ where s.es_final = 1
+   and s.id_avaluo = s.id;
+
+drop table av30_simulacion.predio_avaluo_bc_bak;
