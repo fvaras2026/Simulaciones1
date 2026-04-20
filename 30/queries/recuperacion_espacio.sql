@@ -865,3 +865,89 @@ select b.id_proceso,
    and s.id_avaluo = s.id;
 
 drop table av30_simulacion.predio_avaluo_bc_bak;
+
+
+rename table av30_simulacion.predio_exencion_factores to av30_simulacion.predio_exencion_factores_bak;
+
+create table av30_simulacion.predio_exencion_factores (
+    id_proceso mediumint not null,
+    rol varchar(15) not null,        -- rol cnp
+    cod_exencion varchar(5) not null,
+    ano_exencion decimal(4,0),
+    factor_exencion decimal(10,6),
+    fraccion_dfl2 decimal(5,4),
+    factor_dfl2_500 decimal(10,8),
+    avaluo_exento decimal(20,0)
+);
+
+alter table av30_simulacion.predio_exencion_factores add index idx_pef(id_proceso, rol);
+
+insert into av30_simulacion.predio_exencion_factores(
+       id_proceso,
+       rol,
+       cod_exencion,
+       ano_exencion,
+       factor_exencion,
+       fraccion_dfl2,
+       factor_dfl2_500,
+       avaluo_exento
+)
+select b.id_proceso,
+       b.rol,
+       b.cod_exencion,
+       b.ano_exencion,
+       b.factor_exencion,
+       b.fraccion_dfl2,
+       b.factor_dfl2_500,
+       b.avaluo_exento
+  from av30_proceso.proceso s
+  join av30_simulacion.predio_exencion_factores_bak b
+        on b.id_proceso = s.id
+ where s.es_final = 1
+   and s.id_avaluo = s.id;
+
+drop table av30_simulacion.predio_exencion_factores_bak;
+
+
+rename table av30_simulacion.predio_exencion_factor to av30_simulacion.predio_exencion_factor_bak;
+
+create table av30_simulacion.predio_exencion_factor (
+    id_proceso mediumint not null,
+    rol varchar(15) not null,        -- rol cnp
+    avaluo decimal(20,0) not null,
+    cod_exencion varchar(5) not null,
+    ano_exencion decimal(4,0),
+    factor_exencion decimal(10,6) not null,
+    fraccion_dfl2 decimal(5,4),
+    factor_dfl2_500 decimal(10,8),
+    avaluo_exento decimal(20,0),
+    primary key (id_proceso, rol)
+);
+
+insert into av30_simulacion.predio_exencion_factor(
+       id_proceso,
+       rol,
+       avaluo,
+       cod_exencion,
+       ano_exencion,
+       factor_exencion,
+       fraccion_dfl2,
+       factor_dfl2_500,
+       avaluo_exento
+)
+select b.id_proceso,
+       b.rol,
+       b.avaluo,
+       b.cod_exencion,
+       b.ano_exencion,
+       b.factor_exencion,
+       b.fraccion_dfl2,
+       b.factor_dfl2_500,
+       b.avaluo_exento
+  from av30_proceso.proceso s
+  join av30_simulacion.predio_exencion_factor_bak b
+        on b.id_proceso = s.id
+ where s.es_final = 1
+   and s.id_avaluo = s.id;
+
+drop table av30_simulacion.predio_exencion_factor_bak;

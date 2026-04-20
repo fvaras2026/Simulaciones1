@@ -328,3 +328,13 @@ select cmn.cod_direccion_regional,
   into outfile 'E:/Reavaluo_SNE_2023/REAV_2026/varios/sim114_coef_superficie.csv' 
 fields terminated by ';' 
  lines terminated by '\n';
+
+-- 20/04/2026
+
+call avaluo30.cat_insert('17',                          # EAC
+                         '2026-04-20 00:00:00',         # fecha catastro
+                         20261,                         # moneda giro
+                         20261,                         # moneda simulacion
+                         266341,                        # monto exencion plenos derechos  
+                         'catastro no agrícola 20-abr-2026'    # nombre catastro
+);
