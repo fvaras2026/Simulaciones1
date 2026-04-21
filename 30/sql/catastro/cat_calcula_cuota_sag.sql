@@ -72,12 +72,12 @@ begin
            id_catastro,
            fecha_creacion,
            moneda,
-           -- exencion_plenos_derechos,
+           exencion_plenos_derechos,
            activo)
     select c.id,
            sysdate(),
            e.moneda,
-           -- p_exencion_plenos_derechos,
+           p_exencion_plenos_derechos,
            1
       from av30_catastro.catastro c 
       join av30_proceso.eac e

@@ -8,7 +8,12 @@ procedure avaluo30.cat_crea_conjunto_recalc_av_ex(
     p_id_catastro int
 )
 modifies sql data
+proc_label:
 begin
+    if avaluo30.tarea_cerrada(p_id_catastro, '0', 'cat_crea_conjunto_recalc_av_ex') then
+        leave proc_label;
+    end if;
+
     call avaluo30.inicia_tarea(p_id_catastro, '0', 'cat_crea_conjunto_recalc_av_ex');
 
     insert into av30_catastro_ext.predio_avaluo_exento_recalc (
