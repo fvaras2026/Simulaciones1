@@ -82,6 +82,7 @@ create table av30_simulacion.predio_avaluo_lineas (
     avaluo_terreno decimal(20,0) not null,
     avaluo_construccion_patronal decimal(20,0) not null,
     avaluo_construccion_no_patronal decimal(20,0) not null,
+    avaluo_construccion_m3 decimal(20,0) not null, -- solo para construcciones OB, W, SA, SB, EA, EB
     primary key (id_proceso, rol)
 );
 
@@ -118,6 +119,7 @@ create table av30_simulacion.predio_avaluo (
 
     avaluo_lineas_terreno decimal(20,0) not null,
     avaluo_lineas_construccion decimal(20,0) not null,
+    avaluo_lineas_construccion_m3 decimal(20,0) not null, -- solo para construcciones OB, W, SA, SB, EA, EB
     avaluo_partes_terreno decimal(20,0),
     avaluo_partes_construccion decimal(20,0),
     avaluo_bienes_comunes_terreno decimal(20,0),

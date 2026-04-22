@@ -84,7 +84,8 @@ begin
            tipo,
            avaluo_terreno,
            avaluo_construccion_patronal,
-           avaluo_construccion_no_patronal)
+           avaluo_construccion_no_patronal,
+           avaluo_construccion_m3)
     select t.id_proceso,
            t.rol,
            t.tipo,
@@ -101,7 +102,8 @@ begin
            --       se aplicara correctamente.
            t.av_terreno * coalesce(frc.factor, 1),
            t.av_const_pat,
-           t.av_const_no_pat
+           t.av_const_no_pat,
+           t.av_const_m3
       from (
     select s.id as id_proceso,
            p.rol,
@@ -114,7 +116,11 @@ begin
            coalesce(sum(case when l.tipo_construccion = 1 and coalesce(l.cod_destino, '-') <> 'P' 
                              then coalesce(aml.avaluo, a.avaluo)
                              else 0 
-                        end), 0) av_const_no_pat
+                        end), 0) av_const_no_pat,
+           coalesce(sum(case when cm3.cod_clase is not null
+                             then coalesce(aml.avaluo, a.avaluo)
+                             else 0 
+                        end), 0) av_const_m3
       from av30_proceso.proceso s
       join av30_catastro.predio p
             on p.id_catastro = s.id_catastro
@@ -137,6 +143,10 @@ begin
            and aml.id_proceso = s.id
            and aml.rol = p.rol
            and aml.num_linea = l.num_linea
+      left join av30_general.clase_definicion cm3
+            on l.tipo_construccion = 1
+           and cm3.cod_clase = l.cod_clase
+           and cm3.unidad = 'm3'
      where s.id = p_id_proceso
      group by s.id,
            p.rol,
@@ -164,13 +174,15 @@ begin
            tipo,
            avaluo_terreno,
            avaluo_construccion_patronal,
-           avaluo_construccion_no_patronal)
+           avaluo_construccion_no_patronal,
+           avaluo_construccion_m3)
     select t.id_proceso,
            t.rol,
            t.tipo,
            t.av_terreno * coalesce(frc.factor, 1),
            t.av_const_pat,
-           t.av_const_no_pat
+           t.av_const_no_pat,
+           t.av_const_m3
       from (
     select s.id as id_proceso,
            p.rol,
@@ -183,7 +195,11 @@ begin
            coalesce(sum(case when l.tipo_construccion = 1 and coalesce(l.cod_destino, '-') <> 'P' 
                              then coalesce(aml.avaluo, a.avaluo)
                              else 0 
-                        end), 0) av_const_no_pat
+                        end), 0) av_const_no_pat,
+           coalesce(sum(case when cm3.cod_clase is not null
+                             then coalesce(aml.avaluo, a.avaluo)
+                             else 0 
+                        end), 0) av_const_m3
       from av30_proceso.proceso s
       join av30_catastro.predio p
             on p.id_catastro = s.id_catastro
@@ -205,6 +221,10 @@ begin
            and aml.id_proceso = s.id
            and aml.rol = p.rol
            and aml.num_linea = l.num_linea
+      left join av30_general.clase_definicion cm3
+            on l.tipo_construccion = 1
+           and cm3.cod_clase = l.cod_clase
+           and cm3.unidad = 'm3'
      where s.id = p_id_proceso
      group by s.id,
            p.rol,

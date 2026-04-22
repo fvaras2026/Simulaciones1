@@ -338,3 +338,86 @@ call avaluo30.cat_insert('17',                          # EAC
                          266341,                        # monto exencion plenos derechos  
                          'catastro no agrícola 20-abr-2026'    # nombre catastro
 );
+
+-- 21/04/2026
+
+alter table av30_simulacion.predio_avaluo
+    add avaluo_lineas_construccion_m3 decimal(20,0);
+
+alter table av30_simulacion.predio_avaluo_lineas
+    add avaluo_construccion_m3 decimal(20,0);
+
+update av30_simulacion.predio_avaluo_lineas a
+  join av30_proceso.proceso p
+        on p.id = a.id_proceso
+  join (
+select l.rol,
+       sum(a.avaluo) avaluo
+  from av30_proceso.proceso s
+  join av30_catastro.linea l
+        on l.id_catastro = s.id_catastro 
+       and l.tipo_construccion = 1
+  join av30_general.clase_definicion cm3
+        on cm3.cod_clase = l.cod_clase
+       and cm3.unidad = 'm3'
+  join av30_simulacion.linea_avaluo a
+        on a.id_proceso = s.id
+       and a.rol = l.rol 
+       and a.tipo = l.tipo
+       and a.num_linea = l.num_linea
+ where s.eac = '17'
+   and s.simulacion = 68
+ group by 1) t
+        on a.rol = t.rol
+   set a.avaluo_construccion_m3 = t.avaluo
+ where p.eac = '17'
+   and p.simulacion = 68;
+
+update av30_simulacion.predio_avaluo a
+  join av30_proceso.proceso s
+        on s.id = a.id_proceso
+  join av30_simulacion.predio_avaluo_lineas l
+        on l.id_proceso = s.id 
+       and l.rol = a.rol
+       and l.avaluo_construccion_m3 > 0
+   set a.avaluo_lineas_construccion_m3 = l.avaluo_construccion_m3
+ where s.eac = '17'
+   and s.simulacion = 68;
+
+alter table av30_catastro.bien_comun
+    add num_bien_comun mediumint;
+
+UPDATE av30_catastro.bien_comun bc
+  JOIN (
+      SELECT id_catastro, rol_predio, MIN(rol_bien_comun) AS min_rol_bien_comun
+        FROM av30_catastro.bien_comun
+       WHERE id_catastro = 26
+       GROUP BY id_catastro, rol_predio
+  ) x
+       ON x.id_catastro = bc.id_catastro
+      AND x.rol_predio = bc.rol_predio
+      AND x.min_rol_bien_comun = bc.rol_bien_comun
+  SET bc.num_bien_comun = 1
+WHERE bc.id_catastro = 26;
+
+UPDATE av30_catastro.bien_comun bc
+   SET bc.num_bien_comun = 2
+ WHERE bc.id_catastro = 26
+   and bc.num_bien_comun is null;
+
+update av30_result.predio rp
+  join av30_catastro.predio p 
+        on p.id_catastro = 26
+       and p.rol = rp.rol_cnp 
+   set rp.direccion = p.direccion,
+       rp.propietario = p.propietario,
+       rp.direccion_postal = p.direccion_postal,
+       rp.cod_comuna_postal = p.cod_comuna_postal,
+       rp.cod_postal = p.cod_postal,
+       rp.rut_propietario = p.rut_propietario,
+       rp.superficie_terreno = p.superficie_terreno,
+       rp.superficie_construccion = p.superficie_construccion,
+       rp.superficie_hijos = p.superficie_partes,
+       rp.volumen_construccion = p.volumen_construccion,
+       rp.tipo_sne = p.tipo_sne
+ where rp.id_proceso = 742;

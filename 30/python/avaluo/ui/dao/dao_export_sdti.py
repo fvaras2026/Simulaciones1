@@ -269,21 +269,27 @@ select concat(
                  and tipo_sne in (1,2,3)                  then cast(tipo_sne + 5 as char)
                 else                                           cast(tipo_sne as char)
            end,
-           -- por ahora en duro, solo vemos formato
-           -- 1. avaluo volumen construccion para clases OB, W, SA, SB, EA, EB
-           lpad('150000000', 15, '0'),
+           -- avaluo construccion medible en m3 (clases OB, W, SA, SB, EA, EB)
+           -- 1. avaluo lineas construccion medibles en m3
+           lpad(cast(coalesce(avaluo_lineas_construccion_m3, 0) as char), 15, '0'),
            -- 2. avaluo prorrateado BC 1
-           lpad('150000000', 15, '0'),
+           lpad(cast(coalesce(avaluo_bien_comun_1, 0) as char), 15, '0'),
            -- 3. avaluo prorrateado BC 2
-           lpad('150000000', 15, '0'),
+           lpad(cast(coalesce(avaluo_bien_comun_2, 0) as char), 15, '0'),
            -- 4. ubicacion (rural, urbano, extension urbana)
-           rpad('EXTENSION URBANA', 16, ' ')
+           rpad(case cod_ubicacion
+                    when 'E' then 'EXTENSION URBANA'
+                    when 'R' then 'RURAL'
+                    when 'U' then 'URBANA'
+                    else '*' 
+                end, 16, ' ')
        ) data
   from (
 -- parte 1: predios independientes, predios padres
 select prc.rol,
        eac.serie,
        eac.ano as ano_eac,
+       coalesce(pre.cod_ubicacion, prc.cod_ubicacion) as cod_ubicacion,
        pp.beneficio_casa_patronal,
        coalesce(dir.direccion, prc.direccion) as direccion,
        prc.ano_vigencia_desde,
@@ -308,6 +314,9 @@ select prc.rol,
             when prc.tipo = 'RP' then ava.avaluo_construccion
             else                      0
        end as avaluo_construccion_no_patronal, 
+       ava.avaluo_lineas_construccion_m3,
+       abc1.avaluo as avaluo_bien_comun_1,
+       abc2.avaluo as avaluo_bien_comun_2,
        ava.avaluo_bienes_comunes,
        ava.avaluo, 
        ave.avaluo_exento,
@@ -341,6 +350,20 @@ select prc.rol,
   left join av30_simulacion.predio_avaluo_lineas avl
         on avl.id_proceso = sav.id
        and avl.rol = prc.rol
+  left join av30_catastro.bien_comun bc1
+        on bc1.id_catastro = s.id_catastro
+       and bc1.rol_predio = prc.rol 
+       and bc1.num_bien_comun = 1
+  left join av30_catastro.bien_comun bc2
+        on bc2.id_catastro = s.id_catastro
+       and bc2.rol_predio = prc.rol 
+       and bc2.num_bien_comun = 2
+  left join av30_simulacion.predio_avaluo abc1
+        on abc1.id_proceso = s.id_avaluo
+       and abc1.rol = bc1.rol_bien_comun
+  left join av30_simulacion.predio_avaluo abc2
+        on abc2.id_proceso = s.id_avaluo
+       and abc2.rol = bc2.rol_bien_comun
   left join av30_catastro.direccion dir
         on dir.rol = prc.rol
   left join av30_param_predio.sne sne
@@ -382,6 +405,7 @@ select prc.rol,
 select par.rol,
        eac.serie,
        eac.ano as ano_eac,
+       coalesce(par.cod_ubicacion, prc.cod_ubicacion) as cod_ubicacion,
        pp.beneficio_casa_patronal,
        coalesce(dir.direccion, prc.direccion) as direccion,
        par.ano_vigencia_desde,
@@ -399,6 +423,9 @@ select par.rol,
        ava.avaluo_terreno,
        avl.avaluo_construccion_patronal, 
        avl.avaluo_construccion_no_patronal,
+       ava.avaluo_lineas_construccion_m3,
+       0 as avaluo_bien_comun_1,
+       0 as avaluo_bien_comun_2,
        ava.avaluo_bienes_comunes,
        ava.avaluo, 
        ave.avaluo_exento,
@@ -461,6 +488,7 @@ select par.rol,
 select prc.rol,
        eac.serie,
        eac.ano as ano_eac,
+       coalesce(pre.cod_ubicacion, prc.cod_ubicacion) as cod_ubicacion,
        pp.beneficio_casa_patronal,
        coalesce(dir.direccion, prc.direccion) as direccion,
        prc.ano_vigencia_desde,
@@ -478,6 +506,9 @@ select prc.rol,
        ava.avaluo_terreno,
        0 as avaluo_construccion_patronal,                          -- TODO: revisar, tal vez habria que ver construccion patronal!
        ava.avaluo_construccion as avaluo_construccion_no_patronal, -- TODO: revisar, tal vez habria que ver construccion no patronal!
+       ava.avaluo_lineas_construccion_m3,
+       0 as avaluo_bien_comun_1,
+       0 as avaluo_bien_comun_2,
        0 as avaluo_bienes_comunes,
        ava.avaluo, 
        ave.avaluo_exento,
@@ -499,6 +530,9 @@ select prc.rol,
        and prc.tipo = 'BC' 
   join av30_proceso.eac eab
         on eab.eac = prc.eac_base 
+  join av30_simulacion.predio pre
+        on pre.id_proceso = sav.id
+       and pre.rol = prc.rol
   join av30_simulacion.predio_avaluo ava
         on ava.id_proceso = sav.id
        and ava.rol = prc.rol

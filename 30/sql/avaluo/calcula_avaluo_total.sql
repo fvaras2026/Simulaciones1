@@ -59,6 +59,7 @@ begin
            tipo,
            avaluo_lineas_terreno,
            avaluo_lineas_construccion,
+           avaluo_lineas_construccion_m3,
            avaluo_partes_terreno,
            avaluo_partes_construccion,
            avaluo_bienes_comunes_terreno,
@@ -76,6 +77,7 @@ begin
            + greatest(coalesce(avl.avaluo_construccion_patronal, 0)
                       - coalesce(pp.beneficio_casa_patronal, 0),
                       0),
+           coalesce(avl.avaluo_construccion_m3, 0),
            avp.avaluo_terreno,
            avp.avaluo_construccion,
            avb.avaluo_terreno,
@@ -146,6 +148,7 @@ begin
            tipo,
            avaluo_lineas_terreno,
            avaluo_lineas_construccion,
+           avaluo_lineas_construccion_m3,
            avaluo_partes_terreno,
            avaluo_partes_construccion,
            avaluo_bienes_comunes_terreno,
@@ -163,6 +166,7 @@ begin
            + greatest(coalesce(avl.avaluo_construccion_patronal, 0)
                       - coalesce(pp.beneficio_casa_patronal, 0),
                       0),
+           coalesce(avl.avaluo_construccion_m3, 0),
            avp.avaluo_terreno,
            avp.avaluo_construccion,
            avb.avaluo_terreno,

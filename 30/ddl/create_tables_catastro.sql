@@ -33,6 +33,7 @@ create table av30_catastro.bien_comun (
     id_catastro mediumint not null,
     rol_predio varchar(15) not null,
     rol_bien_comun varchar(15) not null,
+    num_bien_comun mediumint not null, -- 1 o 2 (mientras esto no cambie)
     factor_prorrateo decimal(8,6) not null,
     primary key (id_catastro, rol_predio, rol_bien_comun)
 );

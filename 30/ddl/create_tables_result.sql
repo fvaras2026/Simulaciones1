@@ -6,6 +6,20 @@ drop table if exists av30_result.predio cascade;
 
 -- create tables
 
+-- agregar a predio:
+-- - tipo_sne
+
+    direccion varchar(100),
+    propietario varchar(100),
+    direccion_postal varchar(100),
+    cod_comuna_postal varchar(5),
+    cod_postal varchar(5),
+    rut_propietario varchar(20),    
+    superficie_terreno decimal(12,2), -- suma de superficie de lineas de terreno, deberia coincidir con superficie
+    superficie_construccion decimal(12,2), -- suma de superficie de lineas de construccion
+    superficie_hijos decimal(12,2), -- suma de superficie de hijos (en predios compuestos)
+    volumen_construccion decimal(12,2), -- suma de volumen de lineas de construccion
+
 create table av30_result.predio (
     id_proceso mediumint not null,
     rol_cnp varchar(15) not null,
@@ -16,8 +30,15 @@ create table av30_result.predio (
     manzana_actual varchar(5) not null,
     num_predio_actual varchar(5) not null,
     rol_cnp_padre varchar(15),
+    direccion varchar(100),
+    propietario varchar(100),
+    direccion_postal varchar(100),
+    cod_comuna_postal varchar(5),
+    cod_postal varchar(5),
+    rut_propietario varchar(20),    
     eac_base varchar(10) not null,
     tipo varchar(5) not null,
+    tipo_sne varchar(5),
     tipo_camino varchar(5),
     nombre_camino varchar(100),
     distancia_a_camino decimal(10,2),
@@ -29,6 +50,10 @@ create table av30_result.predio (
     cod_ubicacion_vigente varchar(5),
     cod_ubicacion_simulacion varchar(5),
     superficie decimal(12,2) not null,
+    superficie_terreno decimal(12,2), -- suma de superficie de lineas de terreno, deberia coincidir con superficie
+    superficie_construccion decimal(12,2), -- suma de superficie de lineas de construccion
+    superficie_hijos decimal(12,2), -- suma de superficie de hijos (en predios compuestos)
+    volumen_construccion decimal(12,2), -- suma de volumen de lineas de construccion
     superficie_agregada decimal(12,2) not null,
     ano_vigencia_desde decimal(4,0),
     ano_vigencia_hasta decimal(4,0),
