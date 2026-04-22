@@ -236,7 +236,7 @@ fields terminated by '|'
 
 SQL_EXPORT_CARTAS_2 = r'''
 select concat(
-           rol,
+           rol_cnp,
            lpad(cast(round(ipc_sim * coalesce(avaluo_terreno, 0)) as char), 15, '0'),
            lpad(cast(round(ipc_sim * (coalesce(avaluo_construccion_patronal, 0) + coalesce(avaluo_construccion_no_patronal, 0))) as char), 15, '0'),
            lpad(cast(round(case when serie = 'A'
@@ -256,7 +256,7 @@ select concat(
                           else 0
                      end as char), 15, '0'),
            lpad(cast(case when ano_vigencia_desde < ano_eac 
-                          then round(coalesce(monto_cuota_vigente, 0) / 2.0) 
+                          then round(coalesce(cuota_total_vigente, 0) / 2.0) 
                           else 0
                      end as char), 13, '0'),
            case when bam_aplica = 1                       then '4'
@@ -286,41 +286,41 @@ select concat(
        ) data
   from (
 -- parte 1: predios independientes, predios padres
-select prc.rol,
+select p.rol_cnp,
        eac.serie,
        eac.ano as ano_eac,
-       coalesce(pre.cod_ubicacion, prc.cod_ubicacion) as cod_ubicacion,
+       coalesce(p.cod_ubicacion_simulacion, p.cod_ubicacion_vigente) as cod_ubicacion,
        pp.beneficio_casa_patronal,
-       coalesce(dir.direccion, prc.direccion) as direccion,
-       prc.ano_vigencia_desde,
-       prc.superficie_terreno,
-       prc.superficie_construccion,
-       prc.volumen_construccion,
-       case when eac.serie = 'A'                                            then 0
-            when sne.rol is not null and coalesce(prc.tipo_sne, '_') = 'PA' then 2 -- propiedad abandonada
-            when sne.rol is not null and coalesce(prc.tipo_sne, '_') = 'PL' then 3 -- pozo lastrero
-            when sne.rol is not null                                        then 1 -- SNE
-            else                                                                 0 -- no SNE
+       coalesce(dir.direccion, p.direccion) as direccion,
+       p.ano_vigencia_desde,
+       p.superficie_terreno,
+       p.superficie_construccion,
+       p.volumen_construccion,
+       case when eac.serie = 'A'                                          then 0
+            when sne.rol is not null and coalesce(p.tipo_sne, '_') = 'PA' then 2 -- propiedad abandonada
+            when sne.rol is not null and coalesce(p.tipo_sne, '_') = 'PL' then 3 -- pozo lastrero
+            when sne.rol is not null                                      then 1 -- SNE
+            else                                                               0 -- no SNE
        end as tipo_sne,
-       prc.avaluo as avaluo_vigente,
+       p.avaluo_vigente,
        -- av30_catastro.cuota esta en moneda actual, por ahora no es necesario IPC, ordenar esto!
-       can.total as monto_cuota_vigente, -- anteriormente se consideraba un valor minimo
-       ava.avaluo_terreno,
-       case when prc.tipo = 'RI' then avl.avaluo_construccion_patronal
-            when prc.tipo = 'RP' then 0
-            else                      0
+       p.cuota_total_vigente,
+       p.avaluo_terreno,
+       case when p.tipo = 'RI' then p.avaluo_construccion_patronal
+            when p.tipo = 'RP' then 0
+            else                    0
        end as avaluo_construccion_patronal, 
-       case when prc.tipo = 'RI' then avl.avaluo_construccion_no_patronal
-            when prc.tipo = 'RP' then ava.avaluo_construccion
-            else                      0
+       case when p.tipo = 'RI' then p.avaluo_construccion_no_patronal
+            when p.tipo = 'RP' then p.avaluo_construccion
+            else                    0
        end as avaluo_construccion_no_patronal, 
        ava.avaluo_lineas_construccion_m3,
        abc1.avaluo as avaluo_bien_comun_1,
        abc2.avaluo as avaluo_bien_comun_2,
-       ava.avaluo_bienes_comunes,
-       ava.avaluo, 
-       ave.avaluo_exento,
-       case when cs1.total > 0 -- anteriormente se comparaba con un valor minimo
+       p.avaluo_bienes_comunes,
+       p.avaluo, 
+       p.avaluo_exento,
+       case when p.cuota_total_1 > 0 -- anteriormente se comparaba con un valor minimo
             then 1
             else 0
        end as afecto,
@@ -336,56 +336,32 @@ select prc.rol,
         on sav.id = coalesce(s.id_avaluo, s.id)
   join av30_proceso.eac 
         on eac.eac = sav.eac
-  join av30_catastro.predio prc -- predio anterior (catastro)
-        on prc.id_catastro = s.id_catastro
-       and prc.tipo in ('RI', 'RP') 
+  join av30_result.predio p
+        on p.id_proceso = s.id
+       and p.tipo in ('RI', 'RP') 
   join av30_proceso.eac eab
-        on eab.eac = prc.eac_base 
-  join av30_simulacion.predio pre
-        on pre.id_proceso = sav.id
-       and pre.rol = prc.rol
+        on eab.eac = p.eac_base 
   join av30_simulacion.predio_avaluo ava
         on ava.id_proceso = sav.id
-       and ava.rol = prc.rol
-  left join av30_simulacion.predio_avaluo_lineas avl
-        on avl.id_proceso = sav.id
-       and avl.rol = prc.rol
-  left join av30_catastro.bien_comun bc1
-        on bc1.id_catastro = s.id_catastro
-       and bc1.rol_predio = prc.rol 
-       and bc1.num_bien_comun = 1
-  left join av30_catastro.bien_comun bc2
-        on bc2.id_catastro = s.id_catastro
-       and bc2.rol_predio = prc.rol 
-       and bc2.num_bien_comun = 2
+       and ava.rol = p.rol_cnp
   left join av30_simulacion.predio_avaluo abc1
         on abc1.id_proceso = s.id_avaluo
-       and abc1.rol = bc1.rol_bien_comun
+       and abc1.rol = p.rol_cnp_bc1
   left join av30_simulacion.predio_avaluo abc2
         on abc2.id_proceso = s.id_avaluo
-       and abc2.rol = bc2.rol_bien_comun
+       and abc2.rol = p.rol_cnp_bc2
   left join av30_catastro.direccion dir
-        on dir.rol = prc.rol
+        on dir.rol = p.rol_cnp
   left join av30_param_predio.sne sne
         on sne.id_param = sav.id_param_sne
-       and sne.rol = prc.rol
-  left join av30_catastro.catastro_cuota ccu
-        on ccu.id_catastro = s.id_catastro
-       and ccu.activo = 1
-  left join av30_catastro.cuota can
-        on can.id_catastro_cuota = ccu.id
-       and can.rol = prc.rol
-       and can.num_cuota = 1 -- o 2 pq archivo corresponde a cuota 2? confirmar!
+       and sne.rol = p.rol_cnp
   left join av30_simulacion.cuota_semestral cs1
         on cs1.id_proceso = s.id
-       and cs1.rol = prc.rol
+       and cs1.rol = p.rol_cnp
        and cs1.cuota = 1
-  left join av30_simulacion.predio_avaluo_exento ave
-        on ave.id_proceso = sav.id
-       and ave.rol = prc.rol
   left join av30_param_predio.damnificado dmn
         on dmn.id_param = s.id_param_damnificado
-       and dmn.rol = prc.rol
+       and dmn.rol = p.rol_cnp
   left join av30_general.cambio_moneda ipc_vig -- cambio moneda desde eac origen a moneda actual
         on ipc_vig.moneda1 = eab.moneda
        and ipc_vig.moneda2 = pp.moneda_simulacion
@@ -402,33 +378,34 @@ select prc.rol,
    and s.simulacion = {simulacion}
  union all
 -- parte 2: predios hijos
-select par.rol,
+select h.rol_cnp,
        eac.serie,
        eac.ano as ano_eac,
-       coalesce(par.cod_ubicacion, prc.cod_ubicacion) as cod_ubicacion,
+       coalesce(h.cod_ubicacion_simulacion, h.cod_ubicacion_vigente, 
+                p.cod_ubicacion_simulacion, p.cod_ubicacion_vigente) as cod_ubicacion,
        pp.beneficio_casa_patronal,
-       coalesce(dir.direccion, prc.direccion) as direccion,
-       par.ano_vigencia_desde,
-       par.superficie_terreno,
-       par.superficie_construccion,
-       par.volumen_construccion,
-       case when eac.serie = 'A'                                            then 0
-            when sne.rol is not null and coalesce(prc.tipo_sne, '_') = 'PA' then 2 -- propiedad abandonada
-            when sne.rol is not null and coalesce(prc.tipo_sne, '_') = 'PL' then 3 -- pozo lastrero
-            when sne.rol is not null                                        then 1 -- SNE
-            else                                                                 0 -- no SNE
+       coalesce(dir.direccion, p.direccion) as direccion,
+       h.ano_vigencia_desde,
+       h.superficie_terreno,
+       h.superficie_construccion,
+       h.volumen_construccion,
+       case when eac.serie = 'A'                                          then 0
+            when sne.rol is not null and coalesce(p.tipo_sne, '_') = 'PA' then 2 -- propiedad abandonada
+            when sne.rol is not null and coalesce(p.tipo_sne, '_') = 'PL' then 3 -- pozo lastrero
+            when sne.rol is not null                                      then 1 -- SNE
+            else                                                               0 -- no SNE
        end as tipo_sne,
-       par.avaluo as avaluo_vigente,
+       h.avaluo_vigente,
        0 as monto_cuota_vigente,
-       ava.avaluo_terreno,
-       avl.avaluo_construccion_patronal, 
-       avl.avaluo_construccion_no_patronal,
+       h.avaluo_terreno,
+       h.avaluo_construccion_patronal, 
+       h.avaluo_construccion_no_patronal,
        ava.avaluo_lineas_construccion_m3,
        0 as avaluo_bien_comun_1,
        0 as avaluo_bien_comun_2,
-       ava.avaluo_bienes_comunes,
-       ava.avaluo, 
-       ave.avaluo_exento,
+       h.avaluo_bienes_comunes,
+       h.avaluo, 
+       h.avaluo_exento,
        0 as afecto,
        0 as bam_aplica,
        case when dmn.id_param is null then 0 else 1 end as damnificado,
@@ -442,36 +419,26 @@ select par.rol,
         on sav.id = coalesce(s.id_avaluo, s.id)
   join av30_proceso.eac 
         on eac.eac = sav.eac
-  join av30_catastro.predio prc -- predio anterior (catastro)
-        on prc.id_catastro = s.id_catastro
-       and prc.tipo = 'RP' 
+  join av30_result.predio p
+        on p.id_proceso = s.id
+       and p.tipo = 'RP' 
   join av30_proceso.eac eab
-        on eab.eac = prc.eac_base 
-  join av30_catastro.predio par
-        on par.id_catastro = s.id_catastro
-       and par.tipo = 'PA'
-       and par.rol_padre = prc.rol
+        on eab.eac = p.eac_base 
+  join av30_result.predio h
+        on h.id_proceso = s.id
+       and h.tipo = 'PA'
+       and h.rol_cnp_padre = p.rol_cnp
   join av30_simulacion.predio_avaluo ava
         on ava.id_proceso = sav.id
-       and ava.rol = par.rol
-  left join av30_simulacion.predio_avaluo_lineas avl
-        on avl.id_proceso = sav.id
-       and avl.rol = par.rol
+       and ava.rol = h.rol_cnp
   left join av30_catastro.direccion dir
-        on dir.rol = prc.rol
-  left join av30_simulacion.predio_avaluo_exento ave
-        on ave.id_proceso = sav.id
-       and ave.rol = par.rol
-  join av30_general.comuna cmn
-        on cmn.codigo = prc.cod_comuna
-  left join av30_general.destino dst
-        on dst.codigo = prc.cod_destino
+        on dir.rol = p.rol_cnp
   left join av30_param_predio.sne sne
         on sne.id_param = sav.id_param_sne
-       and sne.rol = prc.rol
+       and sne.rol = p.rol_cnp
   left join av30_param_predio.damnificado dmn
         on dmn.id_param = s.id_param_damnificado
-       and dmn.rol = prc.rol
+       and dmn.rol = p.rol_cnp
   left join av30_general.cambio_moneda ipc_vig -- cambio moneda desde eac origen a moneda actual
         on ipc_vig.moneda1 = eab.moneda
        and ipc_vig.moneda2 = pp.moneda_simulacion
@@ -485,33 +452,33 @@ select par.rol,
    and s.simulacion = {simulacion}
  union all
 -- parte 3: bienes comunes
-select prc.rol,
+select p.rol_cnp,
        eac.serie,
        eac.ano as ano_eac,
-       coalesce(pre.cod_ubicacion, prc.cod_ubicacion) as cod_ubicacion,
+       coalesce(p.cod_ubicacion_simulacion, p.cod_ubicacion_vigente) as cod_ubicacion,
        pp.beneficio_casa_patronal,
-       coalesce(dir.direccion, prc.direccion) as direccion,
-       prc.ano_vigencia_desde,
-       prc.superficie_terreno,
-       prc.superficie_construccion,
-       prc.volumen_construccion,
-       case when eac.serie = 'A'                                            then 0
-            when sne.rol is not null and coalesce(prc.tipo_sne, '_') = 'PA' then 2 -- propiedad abandonada
-            when sne.rol is not null and coalesce(prc.tipo_sne, '_') = 'PL' then 3 -- pozo lastrero
-            when sne.rol is not null                                        then 1 -- SNE
-            else                                                                 0 -- no SNE
+       coalesce(dir.direccion, p.direccion) as direccion,
+       p.ano_vigencia_desde,
+       p.superficie_terreno,
+       p.superficie_construccion,
+       p.volumen_construccion,
+       case when eac.serie = 'A'                                          then 0
+            when sne.rol is not null and coalesce(p.tipo_sne, '_') = 'PA' then 2 -- propiedad abandonada
+            when sne.rol is not null and coalesce(p.tipo_sne, '_') = 'PL' then 3 -- pozo lastrero
+            when sne.rol is not null                                      then 1 -- SNE
+            else                                                               0 -- no SNE
        end as tipo_sne,
-       prc.avaluo as avaluo_vigente,
+       p.avaluo_vigente,
        0 as monto_cuota_vigente,
-       ava.avaluo_terreno,
-       0 as avaluo_construccion_patronal,                          -- TODO: revisar, tal vez habria que ver construccion patronal!
-       ava.avaluo_construccion as avaluo_construccion_no_patronal, -- TODO: revisar, tal vez habria que ver construccion no patronal!
+       p.avaluo_terreno,
+       0 as avaluo_construccion_patronal,                        -- TODO: revisar, tal vez habria que ver construccion patronal!
+       p.avaluo_construccion as avaluo_construccion_no_patronal, -- TODO: revisar, tal vez habria que ver construccion no patronal!
        ava.avaluo_lineas_construccion_m3,
        0 as avaluo_bien_comun_1,
        0 as avaluo_bien_comun_2,
        0 as avaluo_bienes_comunes,
-       ava.avaluo, 
-       ave.avaluo_exento,
+       p.avaluo, 
+       p.avaluo_exento,
        0 as afecto,
        0 as bam_aplica,
        case when dmn.id_param is null then 0 else 1 end as damnificado,
@@ -525,30 +492,22 @@ select prc.rol,
         on sav.id = coalesce(s.id_avaluo, s.id)
   join av30_proceso.eac 
         on eac.eac = sav.eac
-  join av30_catastro.predio prc -- predio anterior (catastro)
-        on prc.id_catastro = s.id_catastro
-       and prc.tipo = 'BC' 
+  join av30_result.predio p
+        on p.id_proceso = s.id
+       and p.tipo = 'BC' 
   join av30_proceso.eac eab
-        on eab.eac = prc.eac_base 
-  join av30_simulacion.predio pre
-        on pre.id_proceso = sav.id
-       and pre.rol = prc.rol
+        on eab.eac = p.eac_base 
   join av30_simulacion.predio_avaluo ava
         on ava.id_proceso = sav.id
-       and ava.rol = prc.rol
-  join av30_general.comuna cmn
-        on cmn.codigo = prc.cod_comuna
+       and ava.rol = p.rol_cnp
   left join av30_catastro.direccion dir
-        on dir.rol = prc.rol
+        on dir.rol = p.rol_cnp
   left join av30_param_predio.sne sne
         on sne.id_param = sav.id_param_sne
-       and sne.rol = prc.rol
-  left join av30_simulacion.predio_avaluo_exento ave
-        on ave.id_proceso = sav.id
-       and ave.rol = prc.rol
+       and sne.rol = p.rol_cnp
   left join av30_param_predio.damnificado dmn
         on dmn.id_param = s.id_param_damnificado
-       and dmn.rol = prc.rol
+       and dmn.rol = p.rol_cnp
   left join av30_general.cambio_moneda ipc_vig -- cambio moneda desde eac origen a moneda actual
         on ipc_vig.moneda1 = eab.moneda
        and ipc_vig.moneda2 = pp.moneda_simulacion
