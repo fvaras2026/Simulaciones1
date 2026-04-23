@@ -200,8 +200,8 @@ begin
         -- call registra_bien_comun_predios_comuna( p_id_proceso, l_cod_comuna);
         commit;
 
-        call avaluo30.consolida_result_predios_comuna(        p_id_proceso, l_cod_comuna);
-        call avaluo30.consolida_result_lineas_comuna(         p_id_proceso, l_cod_comuna);
+        -- call avaluo30.consolida_result_predios_comuna(        p_id_proceso, l_cod_comuna);
+        -- call avaluo30.consolida_result_lineas_comuna(         p_id_proceso, l_cod_comuna);
         commit;
     end loop;
     close l_cur_comuna;

@@ -6,19 +6,18 @@ drop table if exists av30_result.predio cascade;
 
 -- create tables
 
--- agregar a predio:
--- - tipo_sne
-
-    direccion varchar(100),
-    propietario varchar(100),
-    direccion_postal varchar(100),
-    cod_comuna_postal varchar(5),
-    cod_postal varchar(5),
-    rut_propietario varchar(20),    
-    superficie_terreno decimal(12,2), -- suma de superficie de lineas de terreno, deberia coincidir con superficie
-    superficie_construccion decimal(12,2), -- suma de superficie de lineas de construccion
-    superficie_hijos decimal(12,2), -- suma de superficie de hijos (en predios compuestos)
-    volumen_construccion decimal(12,2), -- suma de volumen de lineas de construccion
+alter table av30_result.predio
+    add direccion varchar(100),
+    add propietario varchar(100),
+    add direccion_postal varchar(100),
+    add cod_comuna_postal varchar(5),
+    add cod_postal varchar(5),
+    add rut_propietario varchar(20),    
+    add superficie_terreno decimal(12,2), -- suma de superficie de lineas de terreno, deberia coincidir con superficie
+    add superficie_construccion decimal(12,2), -- suma de superficie de lineas de construccion
+    add superficie_hijos decimal(12,2), -- suma de superficie de hijos (en predios compuestos)
+    add volumen_construccion decimal(12,2), -- suma de volumen de lineas de construccion
+    add tipo_sne varchar(5);
 
 create table av30_result.predio (
     id_proceso mediumint not null,
@@ -187,8 +186,9 @@ alter table av30_result.predio
     add rol_actual varchar(15) as (concat(cod_comuna_actual, manzana_actual, num_predio_actual));
 
 alter table av30_result.predio add index idx_prd_cmn(id_proceso, cod_comuna_actual);
-alter table av30_result.predio add index idx_prd_rolact(id_proceso, rol_actual);
 alter table av30_result.predio add index idx_prd_cmncnp(id_proceso, cod_comuna_cnp);
+alter table av30_result.predio add index idx_prd_rolact(id_proceso, rol_actual);
+alter table av30_result.predio add index idx_prd_rolpdr(id_proceso, rol_cnp_padre);
 
 create table av30_result.linea (
     id_proceso mediumint not null,

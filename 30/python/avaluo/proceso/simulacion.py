@@ -39,6 +39,7 @@ if __name__ == '__main__':
                         help='usa datos de la simulación, calcula coeficientes')
     parser.set_defaults(usa_datos_catastro=None)
 
+    '''
     parser.add_argument('--CSU_exp',
                         dest='exponente_calculo_coef_superficie',
                         type=float,
@@ -47,6 +48,7 @@ if __name__ == '__main__':
                         dest='min_coef_superficie',
                         type=float,
                         help='valor mínimo para coef de superficie')
+    '''
 
     parser.add_argument('--comuna',
                         dest='cod_comuna',

@@ -76,9 +76,9 @@ begin
                t.num_linea,
                'SUPER',
                -- manejo progresivo: el factor aplica a la parte de la superficie que excede la superficie maxima
-               round(t.factor + t.superficie_maxima / t.superficie_agregada * (1 - t.factor), 1)
+               -- round(t.factor + t.superficie_maxima / t.superficie_agregada * (1 - t.factor), 2)
                -- sin manejo progresivo
-               -- round(t.factor, 1)
+               round(t.factor, 2)
           from (
         select s.id,
                lin.rol,
@@ -115,9 +115,9 @@ begin
            and (fd.id_param is not null or fdd.id_param is not null)
         ) t
        -- manejo progresivo: el factor aplica a la parte de la superficie que excede la superficie maxima
-       where round(t.factor + t.superficie_maxima / t.superficie_agregada * (1 - t.factor), 1) <> 1;
+       -- where round(t.factor + t.superficie_maxima / t.superficie_agregada * (1 - t.factor), 2) <> 1;
        -- sin manejo progresivo
-       -- where round(t.factor, 1) <> 1;
+       where round(t.factor, 2) <> 1;
     end if; 
 
     call avaluo30.cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_factor_superficie_funcion');
@@ -145,9 +145,9 @@ begin
                t.num_linea,
                'SUPER',
                -- manejo progresivo: el factor aplica a la parte de la superficie que excede la superficie maxima
-               round(t.factor + t.superficie_maxima / t.superficie_agregada * (1 - t.factor), 2)
+               -- round(t.factor + t.superficie_maxima / t.superficie_agregada * (1 - t.factor), 2)
                -- sin manejo progresivo
-               -- round(t.factor, 2)
+               round(t.factor, 2)
           from (
         select s.id,
                lin.rol,
@@ -181,9 +181,11 @@ begin
                and fdd.cod_destino = '*' 
          where s.id = p_id_proceso
            and (fd.id_param is not null or fdd.id_param is not null)
-           -- manejo progresivo: el factor aplica a la parte de la superficie que excede la superficie maxima
-           and round(t.factor + t.superficie_maxima / t.superficie_agregada * (1 - t.factor), 2) <> 1
-        ) t;
+        ) t
+       -- manejo progresivo: el factor aplica a la parte de la superficie que excede la superficie maxima
+       -- where round(t.factor + t.superficie_maxima / t.superficie_agregada * (1 - t.factor), 2) <> 1;
+       -- sin manejo progresivo
+       where round(t.factor, 2) <> 1;
     end if;
 end;
 //

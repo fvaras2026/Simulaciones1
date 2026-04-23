@@ -44,8 +44,48 @@ create procedure calcula_avaluo_construccion_ml_comuna(
 ) modifies sql data
 proc_label:
 begin
+    declare l_usa_ml_construccion int;
+    declare l_id_param_coef_construccion_ml int;
+
     if tarea_cerrada(p_id_proceso, p_cod_comuna, 'calcula_avaluo_construccion_ml') then
         leave proc_label;
+    end if;
+
+    -- verificamos que los parametros indiquen procesamiento ML para construccion
+    select s.usa_ml_construccion,
+           s.id_param_coef_construccion_ml
+      into l_usa_ml_construccion,
+           l_id_param_coef_construccion_ml
+      from av30_proceso.proceso s
+     where s.id = p_id_proceso;
+
+    if coalesce(l_usa_ml_construccion, 0) = 0 or l_id_param_coef_construccion_ml is null then
+        leave proc_label;
+    end if;
+
+    -- verificamos que el catastro incluya piso calculado
+    if not exists (
+        select 1
+          from av30_proceso.proceso s
+          join av30_catastro.predio p 
+                on p.id_catastro = s.id_catastro 
+               and p._piso_maximo_calculado is not null
+         where s.id = p_id_proceso
+    ) then
+        signal sqlstate '45001' 
+           set message_text = 'no se ha calculado piso maximo para el catastro indicado';
+    end if;
+
+    -- verificamos que el catastro incluya numero de unidades en BC
+    if not exists (
+        select 1
+          from av30_proceso.proceso s
+          join av30_catastro_ext.unidades_bc u
+                on u.id_catastro = s.id_catastro 
+         where s.id = p_id_proceso
+    ) then
+        signal sqlstate '45001' 
+           set message_text = 'no se ha calculado numero de unidades en BC para el catastro indicado';
     end if;
 
     call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_avaluo_construccion_ml');
@@ -338,6 +378,46 @@ create procedure calcula_avaluo_construccion_ml_todo(
 ) modifies sql data
 proc_label:
 begin
+    declare l_usa_ml_construccion int;
+    declare l_id_param_coef_construccion_ml int;
+
+    -- verificamos que los parametros indiquen procesamiento ML para construccion
+    select s.usa_ml_construccion,
+           s.id_param_coef_construccion_ml
+      into l_usa_ml_construccion,
+           l_id_param_coef_construccion_ml
+      from av30_proceso.proceso s
+     where s.id = p_id_proceso;
+
+    if coalesce(l_usa_ml_construccion, 0) = 0 or l_id_param_coef_construccion_ml is null then
+        leave proc_label;
+    end if;
+
+    -- verificamos que el catastro incluya piso calculado
+    if not exists (
+        select 1
+          from av30_proceso.proceso s
+          join av30_catastro.predio p 
+                on p.id_catastro = s.id_catastro 
+               and p._piso_maximo_calculado is not null
+         where s.id = p_id_proceso
+    ) then
+        signal sqlstate '45001' 
+           set message_text = 'no se ha calculado piso maximo para el catastro indicado';
+    end if;
+
+    -- verificamos que el catastro incluya numero de unidades en BC
+    if not exists (
+        select 1
+          from av30_proceso.proceso s
+          join av30_catastro_ext.unidades_bc u
+                on u.id_catastro = s.id_catastro 
+         where s.id = p_id_proceso
+    ) then
+        signal sqlstate '45001' 
+           set message_text = 'no se ha calculado numero de unidades en BC para el catastro indicado';
+    end if;
+
     insert into av30_simulacion.linea_construccion_ml(
            id_proceso,
            rol,

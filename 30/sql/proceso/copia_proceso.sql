@@ -47,6 +47,8 @@ begin
            id_param_frente,
            id_param_valor_terreno,
            -- param construccion
+           usa_ml_construccion,
+           id_param_coef_construccion_ml,
            id_param_factor_comercial,
            id_param_factor_construccion,
            id_param_factor_construccion_altura,
@@ -99,6 +101,8 @@ begin
            p.id_param_frente,
            p.id_param_valor_terreno,
            -- param construccion
+           p.usa_ml_construccion,
+           p.id_param_coef_construccion_ml,
            p.id_param_factor_comercial,
            p.id_param_factor_construccion,
            p.id_param_factor_construccion_altura,
