@@ -9,7 +9,7 @@ drop procedure if exists avaluo30.calcula_avaluo_lineas_todo;
 delimiter //
 create 
 -- definer = jnavarro 
-procedure calcula_avaluo_lineas_pais(
+procedure avaluo30.calcula_avaluo_lineas_pais(
     p_id_proceso int
 )
 modifies sql data
@@ -44,7 +44,7 @@ begin
             leave read_loop;
         end if;
 
-        call calcula_avaluo_lineas_comuna(p_id_proceso, l_procesa_suelo, l_procesa_terreno, l_cod_comuna);
+        call avaluo30.calcula_avaluo_lineas_comuna(p_id_proceso, l_procesa_suelo, l_procesa_terreno, l_cod_comuna);
         commit;
     end loop;
     
@@ -54,7 +54,7 @@ end;
 
 create 
 -- definer = jnavarro 
-procedure calcula_avaluo_lineas_comuna(
+procedure avaluo30.calcula_avaluo_lineas_comuna(
     p_id_proceso int,
     p_procesa_suelo int,
     p_procesa_terreno int,
@@ -162,7 +162,7 @@ end;
 
 create 
 -- definer = jnavarro 
-procedure calcula_avaluo_lineas_todo(
+procedure avaluo30.calcula_avaluo_lineas_todo(
     p_id_proceso int
 ) modifies sql data
 proc_label:

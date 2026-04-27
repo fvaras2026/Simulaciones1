@@ -155,6 +155,8 @@ create table av30_proceso.param_compuesto (
     -- informacion particular para ciertos parametros
     tipo_moneda_montos varchar(5), -- '$', 'UF', o algun otro, por el momento solo soportamos '$'
     moneda_montos decimal(5,0),    -- semestre moneda, si tipo_moneda_montos = '$'
+    -- informacion para el factor de superficie
+    valor_minimo decimal(5,2),
     primary key (id)
 );
 

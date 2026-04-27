@@ -10,7 +10,7 @@ drop procedure if exists avaluo30.calcula_avaluo_bc_todo;
 delimiter //
 create 
 -- definer = jnavarro 
-procedure calcula_avaluo_bc_pais(
+procedure avaluo30.calcula_avaluo_bc_pais(
     p_id_proceso int
 )
 modifies sql data
@@ -31,7 +31,7 @@ begin
             leave read_loop;
         end if;
 
-        call calcula_avaluo_bc_comuna(p_id_proceso, l_cod_comuna);
+        call avaluo30.calcula_avaluo_bc_comuna(p_id_proceso, l_cod_comuna);
         commit;
     end loop;
     
@@ -41,7 +41,7 @@ end;
 
 create 
 -- definer = jnavarro 
-procedure calcula_avaluo_bc_comuna(
+procedure avaluo30.calcula_avaluo_bc_comuna(
     p_id_proceso int,
     p_cod_comuna varchar(5)
 ) modifies sql data
@@ -109,7 +109,7 @@ end;
 
 create 
 -- definer = jnavarro 
-procedure calcula_avaluo_bc_todo(
+procedure avaluo30.calcula_avaluo_bc_todo(
     p_id_proceso int
 ) modifies sql data
 proc_label:
@@ -154,7 +154,7 @@ end;
 
 create 
 -- definer = jnavarro 
-function avaluo_bc(
+function avaluo30.avaluo_bc(
     p_rol varchar(15),
     p_id_proceso int
 ) returns decimal(5,2) deterministic

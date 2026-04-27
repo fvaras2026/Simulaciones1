@@ -86,9 +86,12 @@ begin
                lin.num_linea,
                v.superficie_maxima,
                pre.superficie_agregada,
-               coalesce(fd.base, fdd.base)
-               + (1 - coalesce(fd.base, fdd.base)) 
-                 * power(pre.superficie_agregada / v.superficie_maxima, coalesce(fd.exponente, fdd.exponente)) as factor
+               greatest(
+                   coalesce(pc.valor_minimo, 0), 
+                   coalesce(fd.base, fdd.base)
+                   + (1 - coalesce(fd.base, fdd.base)) 
+                     * power(pre.superficie_agregada / v.superficie_maxima, coalesce(fd.exponente, fdd.exponente))
+               ) as factor
           from av30_proceso.proceso s
           join av30_catastro.predio pre
                 on pre.id_catastro = s.id_catastro
@@ -105,6 +108,8 @@ begin
                and v.cod_ah = lin.cod_ah
                and v.superficie_maxima < pre.superficie_agregada
                and v.superficie_maxima > 0
+          join av30_proceso.param_compuesto pc
+                on pc.id = s.id_param_factor_superficie
           left join av30_param_terreno.factor_superficie_funcion fd
                 on fd.id_param = s.id_param_factor_superficie
                and fd.cod_destino = pre.cod_destino 
@@ -155,9 +160,12 @@ begin
                lin.num_linea,
                v.superficie_maxima,
                pre.superficie_agregada,
-               coalesce(fd.base, fdd.base)
-               + (1 - coalesce(fd.base, fdd.base)) 
-                 * power(pre.superficie_agregada / v.superficie_maxima, coalesce(fd.exponente, fdd.exponente)) as factor
+               greatest(
+                   coalesce(pc.valor_minimo, 0), 
+                   coalesce(fd.base, fdd.base)
+                   + (1 - coalesce(fd.base, fdd.base)) 
+                     * power(pre.superficie_agregada / v.superficie_maxima, coalesce(fd.exponente, fdd.exponente))
+               ) as factor
           from av30_proceso.proceso s
           join av30_catastro.predio pre
                 on pre.id_catastro = s.id_catastro
@@ -173,6 +181,8 @@ begin
                and v.cod_ah = lin.cod_ah
                and v.superficie_maxima < pre.superficie_agregada
                and v.superficie_maxima > 0
+          join av30_proceso.param_compuesto pc
+                on pc.id = s.id_param_factor_superficie
           left join av30_param_terreno.factor_superficie_funcion fd
                 on fd.id_param = s.id_param_factor_superficie
                and fd.cod_destino = pre.cod_destino 
