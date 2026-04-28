@@ -129,8 +129,8 @@ begin
       join av30_catastro.predio p
             on p.id_catastro = s.id_catastro
            and p.cod_comuna = p_cod_comuna 
-           and p.cod_destino = 'H'        -- destino habitacional (p.otro aplica solo a exencion, no a tasas)
-           and p.tipo not in ('BC', 'PA') -- omitimos bienes comunes y partes
+           and p.tipo not in ('BC', 'PA') -- omitimos BCs e hijos
+           and p.cod_destino = 'H'        -- destino habitacional
       join av30_simulacion.predio_avaluo a
             on a.id_proceso = s.id_avaluo
            and a.rol = p.rol
@@ -139,11 +139,13 @@ begin
            and e.rol = p.rol
       join av30_simulacion.tasas t
             on t.id_proceso = s.id
-           and t.eac = case when coalesce(pp.es_simulacion0, 0) = 0 then s.eac else p.eac_base end
-           and t.cod_destino = 'H'
+           and t.eac = case when coalesce(pp.es_simulacion0, 0) = 0 
+                            then s.eac else p.eac_base end
+           and t.cod_destino = 'H'        -- destino habitacional
            and t.tasa > 0
-           and (t.avaluo_desde < a.avaluo)
-           and (t.avaluo_hasta is null or coalesce(e.avaluo_exento, 0) < t.avaluo_hasta)
+           and t.avaluo_desde < a.avaluo
+           and (t.avaluo_hasta is null 
+                or coalesce(e.avaluo_exento, 0) < t.avaluo_hasta)
      where s.id = p_id_proceso
        and a.avaluo > coalesce(e.avaluo_exento, 0)
      group by 1, 2, 3, 4;
@@ -176,8 +178,6 @@ begin
                       )
                      ) -- fin de diferencia: a.avaluo - greatest(t.avaluo_desde, e.avaluo_exento)
                  ) -- fin de sum
-                 -- el calculo de IPC pasa a ejecutarse luego del calculo de la cuota
-                 -- * coalesce(ipc.factor_actualizacion, 1)
                  * 0.25 -- cuota trimestral
            ) -- fin de round
       from av30_proceso.proceso s
@@ -188,8 +188,8 @@ begin
       join av30_catastro.predio p
             on p.id_catastro = s.id_catastro
            and p.cod_comuna = p_cod_comuna 
-           and p.cod_destino <> 'H'
-           and p.tipo not in ('BC', 'PA')
+           and p.tipo not in ('BC', 'PA') -- omitimos BCs e hijos
+           and p.cod_destino <> 'H'       -- destino no habitacional
       join av30_simulacion.predio_avaluo a
             on a.id_proceso = s.id_avaluo
            and a.rol = p.rol
@@ -198,15 +198,16 @@ begin
            and e.rol = p.rol
       join av30_simulacion.tasas t
             on t.id_proceso = s.id
-           and t.eac = case when coalesce(pp.es_simulacion0, 0) = 0 then s.eac else p.eac_base end
-           and t.cod_destino = '*'
-           -- predio con destino no habitacional
+           and t.eac = case when coalesce(pp.es_simulacion0, 0) = 0 
+                            then s.eac else p.eac_base end
+           and t.cod_destino = '*'        -- destino no habitacional
            and t.tasa > 0
-           and (t.avaluo_desde < a.avaluo)
-           and (t.avaluo_hasta is null or coalesce(e.avaluo_exento, 0) < t.avaluo_hasta)
-      left join av30_simulacion.cuota_sag sag
-            on sag.id_proceso = s.id
-           and sag.rol = p.rol
+           and t.avaluo_desde < a.avaluo
+           and (t.avaluo_hasta is null 
+                or coalesce(e.avaluo_exento, 0) < t.avaluo_hasta)
+      -- left join av30_simulacion.cuota_sag sag
+      --       on sag.id_proceso = s.id
+      --      and sag.rol = p.rol
      where s.id = p_id_proceso
        and a.avaluo > coalesce(e.avaluo_exento, 0)
        and sag.rol is null

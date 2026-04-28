@@ -299,10 +299,8 @@ begin
            p.rol,
            p.es_futuro,
            e.ano ano_eac,
-
            -- cuota sin alza gradual
            sag.cuota_semestral sin_alza_gradual,
-           
            -- contribucion neta calculada
            case when p.es_futuro = 1
                 then sag.cuota_semestral
@@ -314,7 +312,6 @@ begin
                                  end
                                 ))
            end neta_calc,
-           
            -- contribucion adicional calculada
            case when l_incluye_adicional_025 = 0
                then 0
@@ -336,11 +333,8 @@ begin
                             / 2)                  -- obtiene cuota semestral
                        / 2) * 2                   -- redondea a par superior
            end adicional_calc,
-
            -- sobretasa calculada
            case when sne.id_param is not null -- sobretasa solo para SNE (TODO: confirmar!)
-                 -- la siguiente condicion cambia por la linea siguiente, se simplifica
-                 -- and n.id_param is null       -- no excluido de sobretasa
                  and sne.tiene_sobretasa = 1     -- no excluido de sobretasa
                  and coalesce(p.cod_ubicacion, pc.cod_ubicacion) = 'U'
                  and not ((coalesce(pc.anulacion_sobretasa, '_') like '%T%' or
@@ -348,7 +342,6 @@ begin
                           ) 
                           and (p.tipo = 'BC' or coalesce(pc.tiene_bien_comun, 0) = 1)
                          ) 
-
                  -- comentado el 17/07/2025:
                  -- TODO: revisar si se debe reponer el siguiente parrafo,
                  --       se elimino para habilitar la sobretasa en sim 0 
@@ -357,7 +350,6 @@ begin
                  --          ) 
                  --          and (coalesce(pc.fin_periodo, 0) = 0 or pc.fin_periodo >= e.ano * 10 + 1) -- TODO: confirmar, flexibilizar el semestre!!
                  --         )
-
                  and l_incluye_sobretasa = 1
                  -- en sim 0, consideramos sobretasa si es que en cuota vigente hay sobretasa
                  -- (dado que no contamos con lista de predios excluidos de sobretasa)
@@ -365,12 +357,10 @@ begin
                then sag.cuota_semestral
                else 0
            end sobretasa_calc,
-
            -- beneficio adulto mayor
            bam.contribucion_neta neta_bam,
            bam.contribucion_adicional adicional_bam,
            bam.contribucion_sobretasa sobretasa_bam,
-
            -- tiene_bam
            case when bam.contribucion_neta is null 
                  and bam.contribucion_adicional is null 
@@ -408,11 +398,6 @@ begin
       left join av30_param_predio.sne sne
             on sne.id_param = s.id_param_sne
            and sne.rol = p.rol 
-      -- la aplicacion de sobretasa se integra en av30_param_predio.sne (columna tiene_sobretasa),
-      -- por simplicidad
-      -- left join av30_param_giro.sin_sobretasa n
-      --       on n.id_param = s.id_param_sin_sobretasa
-      --      and n.rol = pc.rol
       left join av30_catastro.catastro_cuota cc 
             on pp.es_simulacion0 = 1
            and cc.id_catastro = s.id_catastro
@@ -426,7 +411,6 @@ begin
             on pp.es_simulacion0 = 1
            and ipc.moneda1 = e.moneda
            and ipc.moneda2 = cc.moneda
-
      where s.id = p_id_proceso) t
      where t.neta_calc + t.adicional_calc + t.sobretasa_calc > 0
        and (t.tiene_bam = 0 or t.cuota_bam > 0);
@@ -453,7 +437,6 @@ begin
                c.ano_eac,
                c.cuota + 1,
                c.sin_alza_gradual,
-               -- round(least(round(c.neta_calc * 1.1), c.sin_alza_gradual) / 2) * 2, 
                round(least(round(c.neta_calc * (1 + e.max_incremento_cuota_n)), c.sin_alza_gradual) / 2) * 2, 
                c.adicional_calc,
                c.sobretasa_calc
