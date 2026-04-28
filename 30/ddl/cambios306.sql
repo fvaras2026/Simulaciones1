@@ -421,3 +421,15 @@ update av30_result.predio rp
        rp.volumen_construccion = p.volumen_construccion,
        rp.tipo_sne = p.tipo_sne
  where rp.id_proceso = 742;
+
+--  42.237 clase P
+--   7.652 clase TA
+--   5.498 clase TE
+--   1.991 clase M
+--   1.485 clase EB
+--   1.247 clase SA
+--     824 clase EA
+--     634 clase SB
+--      57 clase L
+--      29 clase OP
+--       9 clase TL

@@ -33,7 +33,7 @@ create table av30_catastro.bien_comun (
     id_catastro mediumint not null,
     rol_predio varchar(15) not null,
     rol_bien_comun varchar(15) not null,
-    num_bien_comun mediumint not null, -- 1 o 2 (mientras esto no cambie)
+    num_bien_comun mediumint, -- 1 o 2 (mientras esto no cambie)
     factor_prorrateo decimal(8,6) not null,
     primary key (id_catastro, rol_predio, rol_bien_comun)
 );
@@ -54,14 +54,12 @@ create table av30_catastro.linea (
     -- datos linea construccion    
     ano_construccion decimal(4,0),
     cod_clase varchar(5),     -- usado tambien por lineas de suelo
-    cod_clase_bak varchar(5), -- respaldo antes de modificacion
     calidad decimal(2,0),
     numero_piso decimal(3,0), -- parece no estar usandose
     cod_condicion varchar(5),
 
     -- datos linea suelo
     sector varchar(3),
-    sector_bak varchar(3),   -- sector antes de modificacion
     -- cod_clase varchar(5), -- definido para linea construcion
 
     -- datos linea terreno
@@ -71,6 +69,7 @@ create table av30_catastro.linea (
     cod_excepcion varchar(5),
     
     -- factores terreno
+    factor_ah decimal(5,2),
     factor_altura decimal(5,2),
     factor_corrector_terreno decimal(5,2),
     factor_excepcion decimal(5,2),
@@ -126,6 +125,7 @@ create table av30_catastro.predio (
     rut_propietario varchar(20),    
     eac_base varchar(10) not null,
     tipo varchar(5) not null, -- tipo in ('BC','PA','PL','RI','RP'))
+    tipo_bak varchar(5),
     tipo_sne varchar(5),
     tipo_camino varchar(5),
     distancia_a_camino decimal(10,2),
@@ -144,6 +144,10 @@ create table av30_catastro.predio (
     avaluo_terreno decimal(20,0),
     avaluo_construccion decimal(20,0),
     avaluo_global decimal(20,0),
+    avaluo_agroindustrial decimal(20,0),
+    avaluo_casa_patronal decimal(20,0),
+    avaluo_obras_complementarias decimal(20,0),
+    avaluo_redondeo decimal(20,0),
     avaluo decimal(20,0),
     avaluo_exento_dw decimal(20,0),       -- avaluo exento registrado en DW
     moneda_avaluo_exento_dw decimal(5,0), -- moneda de avaluo exento en DW

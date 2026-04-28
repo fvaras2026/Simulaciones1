@@ -99,7 +99,6 @@ begin
     declare continue handler for not found set l_done = true;
 
     start transaction;
-    -- call avaluo30.inicia_tarea(p_id_proceso, '0', 'inicia_proceso_nacional');
     call avaluo30.completa_predios_sne(p_id_proceso);
     commit;
 
@@ -132,10 +131,6 @@ begin
         commit;
     end loop;
     close l_cur_comuna;
-
-    -- start transaction;
-    -- call avaluo30.cierra_tarea(p_id_proceso, '0', 'inicia_proceso_nacional');
-    -- commit;
 end;
 //
 
