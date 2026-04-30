@@ -100,7 +100,7 @@ create table av30_simulacion.linea_construccion (
     num_linea decimal(4,0) not null,
 
     -- factores construccion
-    factor_comuna decimal(5,2),
+    factor_grupo_comunal decimal(5,2),
     factor_condicion decimal(5,2),
     factor_corrector_comercial decimal(6,2),
     factor_depreciacion decimal(6,3),
