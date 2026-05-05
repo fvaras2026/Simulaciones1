@@ -32,7 +32,7 @@ fields terminated by '|'
  lines terminated by '\n'
 '''
 
-SQL_EXPORT_CARTAS_1 = r'''
+SQL_EXPORT_CARTAS_1_BAK = r'''
 -- parte 1: predios independientes, predios padres (join contribucion)
 select concat(
            prc.rol,
@@ -234,6 +234,164 @@ fields terminated by '|'
  lines terminated by '\n'
 '''
 
+SQL_EXPORT_CARTAS_1 = r'''
+select concat(
+           t.rol_cnp,
+           t.cod_comuna_actual,
+           t.manzana_actual,
+           t.num_predio_actual,
+           rpad(substr(cmn.nombre, 1, 40), 40, ' '),
+           case when pro.propietario is null and (trim(coalesce(t.propietario, '')) = '' or trim(t.propietario) like '---%---')
+               then rpad('NO REGISTRADO', 40, ' ')
+               else rpad(substr(coalesce(pro.propietario, t.propietario, ' '), 1, 40), 40, ' ')
+           end,
+           rpad(coalesce(t.cod_destino, ' '), 2, ' '),
+           rpad(substr(coalesce(dst.nombre, ' '), 1, 25), 25, ' '),
+           lpad(substr(coalesce(t.rut_propietario_num, '0'), 1, 9), 9, '0'),
+           coalesce(t.rut_propietario_dv, '0'),
+           lpad(cast(round(coalesce(ipc.factor_actualizacion, 1) * coalesce(t.avaluo, 0)) as char), 15, '0'),
+           lpad(t.tipo_carta, 2, '0'),
+           lpad(cast(t.cuota_trimestral as char), 13, '0'),
+           rpad(coalesce(tcm.nombre2, ' '), 25, ' '),                                             -- tipo camino
+           lpad(cast(coalesce(round(t.distancia_a_camino), 0) as char), 3, '0'),                  -- distancia a camino
+           lpad(cast(round(1 - coalesce(t.factor_distancia_camino, 1) * 10000) as char), 4, '0'), -- % rebaja por distancia a camino
+           -- avaluo construccion medible en m3 (clases OB, W, SA, SB, EA, EB)
+           -- 1. avaluo lineas construccion medibles en m3
+           lpad(cast(coalesce(t.avaluo_construccion_m3, 0) as char), 15, '0'),
+           -- 2. avaluo prorrateado BC 1
+           lpad(cast(coalesce(t.avaluo_bc1, 0) as char), 15, '0'),
+           -- 3. avaluo prorrateado BC 2
+           lpad(cast(coalesce(t.avaluo_bc2, 0) as char), 15, '0'),
+           -- 4. ubicacion (rural, urbano, extension urbana)
+           rpad(case t.cod_ubicacion
+                    when 'E' then 'EXTENSION URBANA'
+                    when 'R' then 'RURAL'
+                    when 'U' then 'URBANA'
+                    else '*' 
+                end, 16, ' ')
+       ) data
+  from (
+-- parte 1: predios independientes, predios padres
+select s.id as id_proceso,
+       s.id_param_proceso,
+       s.eac,
+       p.rol_cnp,
+       p.cod_comuna_actual,
+       p.manzana_actual,
+       p.num_predio_actual,
+       p.propietario,
+       p.cod_destino,
+       coalesce(p.cod_ubicacion_simulacion, p.cod_ubicacion_vigente) as cod_ubicacion,
+       p.rut_propietario_num,
+       p.rut_propietario_dv,
+       p.tipo_camino,
+       p.distancia_a_camino,
+       p.factor_distancia_camino,
+       p.avaluo_construccion_m3,
+       p.avaluo_bc1,
+       p.avaluo_bc2,
+       p.avaluo,
+       round((coalesce(case when p.bam_aplica = 1
+                            then p.cuota_neta_1
+                            else p.cuota_neta
+                       end, 
+                       0) +
+              coalesce(p.cuota_adicional_1, 0) +
+              coalesce(p.sobretasa_1, 0)
+             ) / 2.0) as cuota_trimestral,
+       p.tipo_carta
+  from av30_proceso.proceso s
+  join av30_result.predio p
+        on p.id_proceso = s.id
+       and p.tipo in ('RI', 'RP') 
+ where s.eac = {eac}
+   and s.simulacion = {simulacion}
+ union all
+-- parte 2: predios hijos
+select s.id as id_proceso,
+       s.id_param_proceso,
+       s.eac,
+       h.rol_cnp,
+       h.cod_comuna_actual,
+       h.manzana_actual,
+       h.num_predio_actual,
+       p.propietario,
+       h.cod_destino,
+       coalesce(h.cod_ubicacion_simulacion, h.cod_ubicacion_vigente) as cod_ubicacion,
+       p.rut_propietario_num,
+       p.rut_propietario_dv,
+       p.tipo_camino,
+       p.distancia_a_camino,
+       p.factor_distancia_camino,
+       h.avaluo_construccion_m3,
+       h.avaluo_bc1,
+       h.avaluo_bc2,
+       h.avaluo,
+       0 as cuota_trimestral,
+       '77' as tipo_carta
+  from av30_proceso.proceso s
+  join av30_result.predio p
+        on p.id_proceso = s.id
+       and p.tipo = 'RP' 
+  join av30_result.predio h
+        on h.id_proceso = s.id
+       and h.tipo = 'PA'
+       and h.rol_cnp_padre = p.rol_cnp
+ where s.eac = {eac}
+   and s.simulacion = {simulacion}
+ union all
+-- parte 3: bienes comunes
+select s.id as id_proceso,
+       s.id_param_proceso,
+       s.eac,
+       p.rol_cnp,
+       p.cod_comuna_actual,
+       p.manzana_actual,
+       p.num_predio_actual,
+       p.propietario,
+       p.cod_destino,
+       coalesce(p.cod_ubicacion_simulacion, p.cod_ubicacion_vigente) as cod_ubicacion,
+       p.rut_propietario_num,
+       p.rut_propietario_dv,
+       p.tipo_camino,
+       p.distancia_a_camino,
+       p.factor_distancia_camino,
+       p.avaluo_construccion_m3,
+       0 as avaluo_bc1,
+       0 as avaluo_bc2,
+       p.avaluo,
+       0 as cuota_trimestral,
+       '88' as tipo_carta
+  from av30_proceso.proceso s
+  join av30_result.predio p
+        on p.id_proceso = s.id
+       and p.tipo = 'BC' 
+ where s.eac = {eac}
+   and s.simulacion = {simulacion}
+) t
+  join av30_proceso.param_proceso pp 
+        on pp.id = t.id_param_proceso
+  join av30_proceso.eac eac
+        on eac.eac = t.eac
+  join av30_general.comuna cmn
+        on cmn.codigo = t.cod_comuna_actual 
+  left join av30_catastro.propietario pro
+        on pro.rol = t.rol_cnp
+  left join av30_general.destino dst
+        on dst.codigo = t.cod_destino
+  left join av30_param_suelo.tipo_camino_map tcmm
+        on tcmm.codigo1 = t.tipo_camino 
+  left join av30_param_suelo.tipo_camino tcm 
+        on tcm.codigo = tcmm.codigo2
+  left join av30_general.cambio_moneda ipc -- cambio moneda desde eac destino a moneda actual
+        on ipc.moneda1 = eac.moneda
+       and ipc.moneda2 = pp.moneda_simulacion
+ order by 1
+  into outfile '{directorio}/{archivo}' 
+fields terminated by '|' 
+ lines terminated by '\n'
+'''
+
 SQL_EXPORT_CARTAS_2 = r'''
 select concat(
            rol_cnp,
@@ -268,7 +426,7 @@ select concat(
                 when serie = 'N' 
                  and tipo_sne in (1,2,3)                  then cast(tipo_sne + 5 as char)
                 else                                           cast(tipo_sne as char)
-           end,
+           end /*,
            -- avaluo construccion medible en m3 (clases OB, W, SA, SB, EA, EB)
            -- 1. avaluo lineas construccion medibles en m3
            lpad(cast(coalesce(avaluo_lineas_construccion_m3, 0) as char), 15, '0'),
@@ -282,7 +440,7 @@ select concat(
                     when 'R' then 'RURAL'
                     when 'U' then 'URBANA'
                     else '*' 
-                end, 16, ' ')
+                end, 16, ' ') */
        ) data
   from (
 -- parte 1: predios independientes, predios padres
@@ -314,9 +472,6 @@ select p.rol_cnp,
             when p.tipo = 'RP' then p.avaluo_construccion
             else                    0
        end as avaluo_construccion_no_patronal, 
-       ava.avaluo_lineas_construccion_m3,
-       abc1.avaluo as avaluo_bien_comun_1,
-       abc2.avaluo as avaluo_bien_comun_2,
        p.avaluo_bienes_comunes,
        p.avaluo, 
        p.avaluo_exento,
@@ -324,7 +479,7 @@ select p.rol_cnp,
             then 1
             else 0
        end as afecto,
-       cs1.bam_aplica,
+       p.bam_aplica,
        case when dmn.id_param is null then 0 else 1 end as damnificado,
        coalesce(ipc_vig.factor_actualizacion, 1) as ipc_vig,
        coalesce(ipc_sim.factor_actualizacion, 1) as ipc_sim,
@@ -341,24 +496,11 @@ select p.rol_cnp,
        and p.tipo in ('RI', 'RP') 
   join av30_proceso.eac eab
         on eab.eac = p.eac_base 
-  join av30_simulacion.predio_avaluo ava
-        on ava.id_proceso = sav.id
-       and ava.rol = p.rol_cnp
-  left join av30_simulacion.predio_avaluo abc1
-        on abc1.id_proceso = s.id_avaluo
-       and abc1.rol = p.rol_cnp_bc1
-  left join av30_simulacion.predio_avaluo abc2
-        on abc2.id_proceso = s.id_avaluo
-       and abc2.rol = p.rol_cnp_bc2
   left join av30_catastro.direccion dir
         on dir.rol = p.rol_cnp
   left join av30_param_predio.sne sne
         on sne.id_param = sav.id_param_sne
        and sne.rol = p.rol_cnp
-  left join av30_simulacion.cuota_semestral cs1
-        on cs1.id_proceso = s.id
-       and cs1.rol = p.rol_cnp
-       and cs1.cuota = 1
   left join av30_param_predio.damnificado dmn
         on dmn.id_param = s.id_param_damnificado
        and dmn.rol = p.rol_cnp
@@ -400,9 +542,6 @@ select h.rol_cnp,
        h.avaluo_terreno,
        h.avaluo_construccion_patronal, 
        h.avaluo_construccion_no_patronal,
-       ava.avaluo_lineas_construccion_m3,
-       0 as avaluo_bien_comun_1,
-       0 as avaluo_bien_comun_2,
        h.avaluo_bienes_comunes,
        h.avaluo, 
        h.avaluo_exento,
@@ -428,9 +567,6 @@ select h.rol_cnp,
         on h.id_proceso = s.id
        and h.tipo = 'PA'
        and h.rol_cnp_padre = p.rol_cnp
-  join av30_simulacion.predio_avaluo ava
-        on ava.id_proceso = sav.id
-       and ava.rol = h.rol_cnp
   left join av30_catastro.direccion dir
         on dir.rol = p.rol_cnp
   left join av30_param_predio.sne sne
@@ -473,9 +609,6 @@ select p.rol_cnp,
        p.avaluo_terreno,
        0 as avaluo_construccion_patronal,                        -- TODO: revisar, tal vez habria que ver construccion patronal!
        p.avaluo_construccion as avaluo_construccion_no_patronal, -- TODO: revisar, tal vez habria que ver construccion no patronal!
-       ava.avaluo_lineas_construccion_m3,
-       0 as avaluo_bien_comun_1,
-       0 as avaluo_bien_comun_2,
        0 as avaluo_bienes_comunes,
        p.avaluo, 
        p.avaluo_exento,
@@ -497,9 +630,6 @@ select p.rol_cnp,
        and p.tipo = 'BC' 
   join av30_proceso.eac eab
         on eab.eac = p.eac_base 
-  join av30_simulacion.predio_avaluo ava
-        on ava.id_proceso = sav.id
-       and ava.rol = p.rol_cnp
   left join av30_catastro.direccion dir
         on dir.rol = p.rol_cnp
   left join av30_param_predio.sne sne

@@ -433,3 +433,38 @@ update av30_result.predio rp
 --      57 clase L
 --      29 clase OP
 --       9 clase TL
+
+-- 05/05/2026
+
+update av30_simulacion.predio_avaluo_bc a
+   set a.avaluo_terreno_bc1 = 0,
+       a.avaluo_terreno_bc2 = 0,
+       a.avaluo_bc1 = 0,
+       a.avaluo_bc2 = 0
+ where a.id_proceso = 742;
+
+update av30_simulacion.predio_avaluo_bc a
+  join av30_catastro.bien_comun bc
+        on bc.id_catastro = 26
+       and bc.rol_predio = a.rol 
+       and bc.num_bien_comun = 1
+  join av30_simulacion.predio_avaluo_lineas b
+        on b.id_proceso = a.id_proceso
+       and b.rol = bc.rol_bien_comun
+       and b.tipo = 'BC'
+   set a.avaluo_terreno_bc1 = truncate(bc.factor_prorrateo * coalesce(b.avaluo_terreno, 0), 0),
+       a.avaluo_bc1 = truncate(bc.factor_prorrateo * (coalesce(b.avaluo_terreno, 0) + coalesce(b.avaluo_construccion_no_patronal, 0)), 0) 
+ where a.id_proceso = 742;
+
+update av30_simulacion.predio_avaluo_bc a
+  join av30_catastro.bien_comun bc
+        on bc.id_catastro = 26
+       and bc.rol_predio = a.rol 
+       and bc.num_bien_comun = 2
+  join av30_simulacion.predio_avaluo_lineas b
+        on b.id_proceso = a.id_proceso
+       and b.rol = bc.rol_bien_comun
+       and b.tipo = 'BC'
+   set a.avaluo_terreno_bc2 = truncate(bc.factor_prorrateo * coalesce(b.avaluo_terreno, 0), 0),
+       a.avaluo_bc2 = truncate(bc.factor_prorrateo * (coalesce(b.avaluo_terreno, 0) + coalesce(b.avaluo_construccion_no_patronal, 0)), 0) 
+ where a.id_proceso = 742;
