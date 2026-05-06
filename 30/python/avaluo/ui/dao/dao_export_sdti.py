@@ -392,7 +392,7 @@ fields terminated by '|'
  lines terminated by '\n'
 '''
 
-SQL_EXPORT_CARTAS_2 = r'''
+SQL_EXPORT_CARTAS_2_BAK = r'''
 select concat(
            rol_cnp,
            lpad(cast(round(ipc_sim * coalesce(avaluo_terreno, 0)) as char), 15, '0'),
@@ -426,21 +426,7 @@ select concat(
                 when serie = 'N' 
                  and tipo_sne in (1,2,3)                  then cast(tipo_sne + 5 as char)
                 else                                           cast(tipo_sne as char)
-           end /*,
-           -- avaluo construccion medible en m3 (clases OB, W, SA, SB, EA, EB)
-           -- 1. avaluo lineas construccion medibles en m3
-           lpad(cast(coalesce(avaluo_lineas_construccion_m3, 0) as char), 15, '0'),
-           -- 2. avaluo prorrateado BC 1
-           lpad(cast(coalesce(avaluo_bien_comun_1, 0) as char), 15, '0'),
-           -- 3. avaluo prorrateado BC 2
-           lpad(cast(coalesce(avaluo_bien_comun_2, 0) as char), 15, '0'),
-           -- 4. ubicacion (rural, urbano, extension urbana)
-           rpad(case cod_ubicacion
-                    when 'E' then 'EXTENSION URBANA'
-                    when 'R' then 'RURAL'
-                    when 'U' then 'URBANA'
-                    else '*' 
-                end, 16, ' ') */
+           end
        ) data
   from (
 -- parte 1: predios independientes, predios padres
@@ -648,6 +634,110 @@ select p.rol_cnp,
    and s.simulacion = {simulacion}
 ) t
  order by 1
+  into outfile '{directorio}/{archivo}' 
+fields terminated by '|' 
+ lines terminated by '\n'
+'''
+
+SQL_EXPORT_CARTAS_2 = r'''
+select concat(
+           rol_cnp,
+           lpad(cast(coalesce(avaluo_terreno, 0) as char), 15, '0'),
+           lpad(cast(coalesce(avaluo_construccion_patronal, 0) + coalesce(avaluo_construccion_no_patronal, 0) as char), 15, '0'),
+           lpad(cast(round(case when serie = 'A'
+                               then least(coalesce(avaluo_construccion_patronal, 0), 
+                                          coalesce(beneficio_casa_patronal, 0))
+                               else coalesce(avaluo_bienes_comunes, 0)
+                           end
+                          ) as char), 15, '0'),
+           lpad(cast(coalesce(avaluo_exento, 0) as char), 15, '0'),
+           lpad(cast(coalesce(avaluo, 0) - coalesce(avaluo_exento, 0) as char), 15, '0'),
+           lpad(cast(round(100 * coalesce(superficie_terreno, 0)) as char), 12, '0'),
+           lpad(cast(round(100 * coalesce(superficie_construccion, 0)) as char), 12, '0'),
+           lpad(cast(round(100 * coalesce(volumen_construccion, 0)) as char), 12, '0'),
+           rpad(substr(coalesce(direccion, ' '), 1, 40), 40, ' '),
+           lpad(cast(case when ano_vigencia_desde < ano_eac 
+                          then round(ipc_vig * avaluo_vigente) 
+                          else 0
+                     end as char), 15, '0'),
+           lpad(cast(case when ano_vigencia_desde < ano_eac 
+                          then round(coalesce(cuota_total_vigente, 0) / 2.0) 
+                          else 0
+                     end as char), 13, '0'),
+           case when bam_aplica = 1      then '4'
+                when afecto = 0 
+                  or damnificado = 0
+                  or avaluo >= 200000000 then cast(tipo_sne as char)
+                when serie = 'A' 
+                 and tipo_sne = 0        then '1'
+                when serie = 'N' 
+                 and tipo_sne in (1,2,3) then cast(tipo_sne + 5 as char)
+                else                          cast(tipo_sne as char)
+           end
+       ) data
+  from (
+select p.rol_cnp,
+       eac.serie,
+       eac.ano as ano_eac,
+       coalesce(p.cod_ubicacion_simulacion, 
+                padre.cod_ubicacion_simulacion, 
+                p.cod_ubicacion_vigente,
+                padre.cod_ubicacion_vigente) as cod_ubicacion,
+       pp.beneficio_casa_patronal,
+       coalesce(dir.direccion, padre.direccion, p.direccion) as direccion,
+       p.ano_vigencia_desde,
+       p.superficie_terreno,
+       p.superficie_construccion,
+       p.volumen_construccion,
+       case when eac.serie = 'A'                                          then 0
+            when sne.rol is not null and coalesce(p.tipo_sne, '_') = 'PA' then 2 -- propiedad abandonada
+            when sne.rol is not null and coalesce(p.tipo_sne, '_') = 'PL' then 3 -- pozo lastrero
+            when sne.rol is not null                                      then 1 -- SNE
+            else                                                               0 -- no SNE
+       end as tipo_sne,
+       p.avaluo_vigente,
+       case when p.tipo in ('RI', 'RP') then coalesce(p.cuota_total_vigente, 0) else 0 end as cuota_total_vigente,
+       p.avaluo_terreno,
+       case when p.tipo = 'RP' then 0 else p.avaluo_construccion_patronal end as avaluo_construccion_patronal, 
+       case when p.tipo = 'RP' then p.avaluo_construccion else p.avaluo_construccion_no_patronal end as avaluo_construccion_no_patronal, 
+       p.avaluo_bienes_comunes,
+       p.avaluo, 
+       p.avaluo_exento,
+       case when p.cuota_total_1 > 0 -- anteriormente se comparaba con un valor minimo
+            then 1
+            else 0
+       end as afecto,
+       p.bam_aplica,
+       case when dmn.id_param is null then 0 else 1 end as damnificado,
+       coalesce(ipc_vig.factor_actualizacion, 1) as ipc_vig
+  from av30_proceso.proceso s
+  left join av30_proceso.param_proceso pp
+        on pp.id = s.id_param_proceso
+  join av30_proceso.eac 
+        on eac.eac = s.eac
+  join av30_result.predio p
+        on p.id_proceso = s.id
+  left join av30_result.predio padre
+        on p.tipo = 'PA'
+       and padre.id_proceso = s.id
+       and padre.rol_cnp = p.rol_cnp_padre
+       and padre.tipo = 'RP'
+  join av30_proceso.eac eab
+        on eab.eac = p.eac_base 
+  left join av30_catastro.direccion dir
+        on dir.rol = coalesce(padre.rol_cnp, p.rol_cnp)
+  left join av30_param_predio.sne sne
+        on sne.id_param = s.id_param_sne
+       and sne.rol = coalesce(padre.rol_cnp, p.rol_cnp)
+  left join av30_param_predio.damnificado dmn
+        on dmn.id_param = s.id_param_damnificado
+       and dmn.rol = coalesce(padre.rol_cnp, p.rol_cnp)
+  left join av30_general.cambio_moneda ipc_vig -- cambio moneda desde eac origen a moneda actual
+        on ipc_vig.moneda1 = eab.moneda
+       and ipc_vig.moneda2 = pp.moneda_simulacion
+ where s.eac = {eac}
+   and s.simulacion = {simulacion}
+) t
   into outfile '{directorio}/{archivo}' 
 fields terminated by '|' 
  lines terminated by '\n'
