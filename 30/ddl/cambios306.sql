@@ -516,3 +516,25 @@ select pm.rol,
        and coalesce(l.cod_condicion, '_') not in ('SB', 'PZ')
  where c.id = 28
  group by 1;
+
+select 'rol',
+       'tipo',
+       'piso_maximo_catastro',
+       'piso_maximo_calculado'
+ union all
+select p.rol,
+       case p.tipo
+           when 'RI' then 'individual'
+           when 'RP' then 'padre'
+           when 'PA' then 'hijo'
+           when 'BC' then 'bien comun'
+           else ''
+       end,
+       coalesce(p.piso_maximo, ''),
+       p._piso_maximo_calculado
+  from av30_catastro.predio p
+ where p.id_catastro = 28
+   and (_piso_maximo_calculado <> coalesce(piso_maximo, 0) or p.piso_maximo > 62)
+  into outfile 'E:/Reavaluo_SNE_2023/REAV_2026/varios/dif_piso_maximo_07052026.csv' 
+fields terminated by ';' 
+ lines terminated by '\n';

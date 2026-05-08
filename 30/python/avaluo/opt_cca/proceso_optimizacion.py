@@ -13,7 +13,7 @@ def procesa_optimizacion(simulacion, id_conjunto_predios, descripcion, num_itera
         cierra_proceso_optimizacion(connection, id_proceso_optimizacion)
 
 _SQL_INSERT_PROCESO = '''
-insert into av30_opt_cca.proceso_opt_cca (
+insert into av30_opt_cca.proceso (
        id_simulacion,
        id_conjunto_predios,
        descripcion,
@@ -44,7 +44,7 @@ def crea_proceso_optimizacion(connection, simulacion, id_conjunto_predios, descr
         return id_proceso_optimizacion
 
 _SQL_CIERRA_PROCESO = '''
-update av30_opt_cca.proceso_opt_cca
+update av30_opt_cca.proceso
    set fin = now()
  where id = %(id_proceso_optimizacion)s
 '''

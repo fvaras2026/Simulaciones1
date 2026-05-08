@@ -1,4 +1,14 @@
-create table av30_opt_cca.proceso_opt_cca (
+drop table if exists av30_opt_cca.predio_avaluo;
+drop table if exists av30_opt_cca.predio_avaluo_bc;
+drop table if exists av30_opt_cca.predio_avaluo_partes;
+drop table if exists av30_opt_cca.predio_avaluo_lineas;
+drop table if exists av30_opt_cca.linea_avaluo;
+drop table if exists av30_opt_cca.linea_construccion;
+drop table if exists av30_opt_cca.proceso_piso_iteracion;
+drop table if exists av30_opt_cca.proceso_piso;
+drop table if exists av30_opt_cca.proceso;
+
+create table av30_opt_cca.proceso (
     id int not null auto_increment,
     descripcion varchar(100),
     id_simulacion int not null,
@@ -16,21 +26,21 @@ create table av30_opt_cca.proceso_opt_cca (
     */
 );
 
-create table av30_opt_cca.opt_piso (
-    id_proceso_opt_cca int not null,
+create table av30_opt_cca.proceso_piso (
+    id_proceso int not null,
     piso int not null,
     num_predios int,
     inicio datetime(3),
     fin datetime(3),
     duracion int as (round(timestampdiff(microsecond, inicio, fin) / 1000)),
-    primary key (id_proceso_opt_cca, piso),
-    foreign key fk_opis_pocc(id_proceso_opt_cca) 
-        references av30_opt_cca.proceso_opt_cca(id)
+    primary key (id_proceso, piso),
+    foreign key fk_opis_pocc(id_proceso) 
+        references av30_opt_cca.proceso(id)
         on delete cascade
 );
 
-create table av30_opt_cca.opt_piso_iteracion (
-    id_proceso_opt_cca int not null,
+create table av30_opt_cca.proceso_piso_iteracion (
+    id_proceso int not null,
     piso int not null,
     iteracion int not null,
     factor_construccion_altura decimal(5,2) not null,
@@ -39,14 +49,15 @@ create table av30_opt_cca.opt_piso_iteracion (
     inicio datetime(3),
     fin datetime(3),
     duracion int as (round(timestampdiff(microsecond, inicio, fin) / 1000)),
-    primary key (id_proceso_opt_cca, piso, iteracion),
-    foreign key fk_opii_pocc(id_proceso_opt_cca) 
-        references av30_opt_cca.proceso_opt_cca(id)
+    primary key (id_proceso, piso, iteracion),
+    foreign key fk_opii_pocc(id_proceso) 
+        references av30_opt_cca.proceso(id)
         on delete cascade
 );
 
 create table av30_opt_cca.linea_construccion (
-    id_proceso_opt_cca int not null,
+    id_proceso int not null,
+    piso int not null,
     iteracion int not null,
     rol varchar(15) not null,
     num_linea decimal(4,0) not null,
@@ -59,14 +70,15 @@ create table av30_opt_cca.linea_construccion (
     factor_otros decimal(6,2),
     factor_construccion_altura decimal(6,2),
     valor_unitario decimal(20,4) not null,
-    primary key (id_proceso_opt_cca, iteracion, rol, num_linea),
-    foreign key fk_linc_pocc(id_proceso_opt_cca) 
-        references av30_opt_cca.proceso_opt_cca(id)
+    primary key (id_proceso, iteracion, rol, num_linea),
+    foreign key fk_linc_pocc(id_proceso) 
+        references av30_opt_cca.proceso(id)
         on delete cascade
 );
 
 create table av30_opt_cca.linea_avaluo (
-    id_proceso_opt_cca int not null,
+    id_proceso int not null,
+    piso int not null,
     iteracion int not null,
     rol varchar(15) not null,
     num_linea decimal(4,0) not null,
@@ -75,50 +87,54 @@ create table av30_opt_cca.linea_avaluo (
     valor_unitario decimal(10,0) not null,
     factor_actualizacion decimal(7,6),
     avaluo decimal(20,0) not null,
-    primary key (id_proceso_opt_cca, iteracion, rol, num_linea),
-    foreign key fk_lina_pocc(id_proceso_opt_cca) 
-        references av30_opt_cca.proceso_opt_cca(id)
+    primary key (id_proceso, iteracion, rol, num_linea),
+    foreign key fk_lina_pocc(id_proceso) 
+        references av30_opt_cca.proceso(id)
         on delete cascade
 );
 
 create table av30_opt_cca.predio_avaluo_lineas (
-    id_proceso_opt_cca int not null,
+    id_proceso int not null,
+    piso int not null,
     iteracion int not null,
     rol varchar(15) not null,
     avaluo_terreno decimal(20,0) not null,
     avaluo_construccion decimal(20,0) not null,
-    primary key (id_proceso_opt_cca, iteracion, rol),
-    foreign key fk_pali_pocc(id_proceso_opt_cca) 
-        references av30_opt_cca.proceso_opt_cca(id)
+    primary key (id_proceso, iteracion, rol),
+    foreign key fk_pali_pocc(id_proceso) 
+        references av30_opt_cca.proceso(id)
         on delete cascade
 );
 
 create table av30_opt_cca.predio_avaluo_bc (
-    id_proceso_opt_cca int not null,
+    id_proceso int not null,
+    piso int not null,
     iteracion int not null,
     rol varchar(15) not null,
     avaluo decimal(20,0) not null,
-    primary key (id_proceso_opt_cca, iteracion, rol),
-    foreign key fk_pabc_pocc(id_proceso_opt_cca) 
-        references av30_opt_cca.proceso_opt_cca(id)
+    primary key (id_proceso, iteracion, rol),
+    foreign key fk_pabc_pocc(id_proceso) 
+        references av30_opt_cca.proceso(id)
         on delete cascade
 );
 
 create table av30_opt_cca.predio_avaluo_partes (
-    id_proceso_opt_cca int not null,
+    id_proceso int not null,
+    piso int not null,
     iteracion int not null,
     rol varchar(15) not null,
     avaluo_terreno decimal(20,0) not null,
     avaluo_construccion decimal(20,0) not null,
     avaluo decimal(20,0) as (avaluo_terreno + avaluo_construccion),
-    primary key (id_proceso_opt_cca, iteracion, rol),
-    foreign key fk_papa_pocc(id_proceso_opt_cca) 
-        references av30_opt_cca.proceso_opt_cca(id)
+    primary key (id_proceso, iteracion, rol),
+    foreign key fk_papa_pocc(id_proceso) 
+        references av30_opt_cca.proceso(id)
         on delete cascade
 );
 
 create table av30_opt_cca.predio_avaluo (
-    id_proceso_opt_cca int not null,
+    id_proceso int not null,
+    piso int not null,
     iteracion int not null,
     rol varchar(15) not null,
     avaluo_lineas_terreno decimal(20,0) not null,
@@ -129,9 +145,9 @@ create table av30_opt_cca.predio_avaluo (
     avaluo_global decimal(20,0),
     factor_avaluo_global decimal(9,6),
     avaluo decimal(20,0) not null,
-    avaluo_muestra decimal(20,0) not null,
-    primary key (id_proceso_opt_cca, iteracion, rol),
-    foreign key fk_pava_pocc(id_proceso_opt_cca) 
-        references av30_opt_cca.proceso_opt_cca(id)
+    avaluo_muestra decimal(20,0),
+    primary key (id_proceso, iteracion, rol),
+    foreign key fk_pava_pocc(id_proceso) 
+        references av30_opt_cca.proceso(id)
         on delete cascade
 );

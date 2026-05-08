@@ -9,8 +9,8 @@ def procesa_optimizacion_piso(connection, id_proceso_optimizacion, piso):
     cierra_optimizacion_piso(connection, id_proceso_optimizacion, piso)
 
 _INSERT_OPTIMIZACION_PISO = '''
-insert into av30_opt_cca.opt_piso (
-    id_proceso_opt_cca,
+insert into av30_opt_cca.proceso_piso (
+    id_proceso,
     piso,
     inicio
 ) values (
@@ -29,9 +29,9 @@ def crea_optimizacion_piso(connection, id_proceso_optimizacion, piso):
         connection.commit()
 
 _CIERRA_OPTIMIZACION_PISO = '''
-update av30_opt_cca.opt_piso
+update av30_opt_cca.proceso_piso
    set fin = now()
- where id_proceso_opt_cca = %(id_proceso_optimizacion)s
+ where id_proceso = %(id_proceso_optimizacion)s
    and piso = %(piso)s
 '''
 
