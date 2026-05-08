@@ -27,7 +27,7 @@ begin
            coalesce(sum(case when l.tipo_terreno then 1 else 0 end), 0),
            coalesce(max(case when l.tipo_construccion = 1 
                               and coalesce(l.cod_condicion, '_') not in ('SB', 'PZ')
-                             then l.numero_piso 
+                             then case when l.numero_piso <= 62 then l.numero_piso else 1 end
                              else 0 end
                        ), 0)
       from av30_catastro.predio p

@@ -468,3 +468,51 @@ update av30_simulacion.predio_avaluo_bc a
    set a.avaluo_terreno_bc2 = truncate(bc.factor_prorrateo * coalesce(b.avaluo_terreno, 0), 0),
        a.avaluo_bc2 = truncate(bc.factor_prorrateo * (coalesce(b.avaluo_terreno, 0) + coalesce(b.avaluo_construccion_no_patronal, 0)), 0) 
  where a.id_proceso = 742;
+
+-- 07/05/2026
+
+alter table av30_catastro_ext.piso_maximo
+   add piso_maximo_propio_bak decimal(3,0),
+   add piso_maximo_bc_bak decimal(3,0),
+   add piso_maximo_bak decimal(3,0);
+
+update av30_catastro_ext.piso_maximo
+   set piso_maximo_propio_bak = piso_maximo_propio,
+       piso_maximo_bc_bak = piso_maximo_bc,
+       piso_maximo_bak = piso_maximo
+ where id_catastro = 28
+   and piso_maximo_propio > 62;
+
+update av30_catastro_ext.piso_maximo
+   set piso_maximo_propio = null,
+       piso_maximo_bc = null
+ where id_catastro = 28
+   and piso_maximo_bak is not null;
+
+update av30_catastro_ext.piso_maximo
+   set piso_maximo_propio_bak = piso_maximo_propio,
+       piso_maximo_bc_bak = piso_maximo_bc,
+       piso_maximo_bak = piso_maximo
+ where id_catastro = 28
+   and piso_maximo_bc > 62;
+
+update av30_catastro_ext.piso_maximo
+   set piso_maximo_propio = null,
+       piso_maximo_bc = null
+ where id_catastro = 28
+   and piso_maximo_bc > 62;
+
+create table avaluo30.piso_maximo_propio as
+select pm.rol,
+       max(case when l.numero_piso <= 62 then l.numero_piso else 1 end) piso_maximo
+  from av30_catastro.catastro c
+  join av30_catastro_ext.piso_maximo pm
+        on pm.id_catastro = c.id
+       and pm.piso_maximo_bak is not null
+  join av30_catastro.linea l
+        on l.id_catastro = c.id
+       and l.rol = pm.rol
+       and l.tipo_construccion = 1
+       and coalesce(l.cod_condicion, '_') not in ('SB', 'PZ')
+ where c.id = 28
+ group by 1;
