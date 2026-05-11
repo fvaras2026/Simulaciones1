@@ -97,11 +97,10 @@ begin
     start transaction;
     -- call cat_corrige_superficie_lineas(l_id_catastro);
     call avaluo30.cat_correcciones(l_id_catastro);
-    call avaluo30.completa_superficie_predios(l_id_catastro);
+    call avaluo30.cat_completa_superficie_predios(l_id_catastro);
     commit;
 
-    -- TODO: llevar lo siguiente a un procedimiento
-    --       que corrija lo insertado,
+    -- TODO: llevar lo siguiente a un procedimiento que corrija lo insertado,
     --       agregar inicia_tarea / cierra_tarea
     start transaction;
     update av30_catastro.predio

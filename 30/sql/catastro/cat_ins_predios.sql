@@ -16,6 +16,7 @@ begin
     declare l_cur_comuna cursor for
      select codigo
        from av30_general.comuna
+      -- where codigo = '01101'
       order by 1;
     declare continue handler for not found set l_done = true;
 
