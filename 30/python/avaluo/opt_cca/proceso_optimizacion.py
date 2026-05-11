@@ -1,14 +1,13 @@
 from bd import bd_connection
 from opt_cca.constantes import EAC
 from .optimizacion_piso import procesa_optimizacion_piso
-from .iteracion_piso import crea_iteracion_piso
 
 def procesa_optimizacion(simulacion, id_conjunto_predios, descripcion, num_iteraciones):
     with bd_connection.get_connection() as connection:
         id_proceso_optimizacion = crea_proceso_optimizacion(connection, simulacion, id_conjunto_predios, descripcion, num_iteraciones)
 
         # por ahora optimizo piso 10
-        procesa_optimizacion_piso(connection, id_proceso_optimizacion, piso=4)
+        procesa_optimizacion_piso(id_proceso_optimizacion, piso=4)
 
         cierra_proceso_optimizacion(connection, id_proceso_optimizacion)
 

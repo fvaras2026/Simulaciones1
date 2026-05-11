@@ -39,6 +39,17 @@ create table av30_opt_cca.proceso_piso (
         on delete cascade
 );
 
+create table av30_opt_cca.predio (
+    id_proceso int not null,
+    piso int not null,
+    rol varchar(15) not null,
+    avaluo_muestra decimal(20,0),
+    primary key (id_proceso, piso, rol),
+    foreign key fk_pred(id_proceso) 
+        references av30_opt_cca.proceso(id)
+        on delete cascade
+);
+
 create table av30_opt_cca.proceso_piso_iteracion (
     id_proceso int not null,
     piso int not null,

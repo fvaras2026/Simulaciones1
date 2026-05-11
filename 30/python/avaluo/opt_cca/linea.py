@@ -20,7 +20,7 @@ insert into av30_opt_cca.linea_construccion (
        factor_construccion_altura,
        valor_unitario
 )
-select o.id,
+select i.id_proceso,
        i.piso,
        i.iteracion,
        p.rol,
@@ -33,23 +33,18 @@ select o.id,
        lc.factor_otros,
        i.factor_construccion_altura,
        lc.valor_unitario
-  from av30_opt_cca.proceso o
-  join av30_opt_cca.proceso_piso_iteracion i
-        on i.id_proceso = o.id
-       and i.piso = %(piso)s
-       and i.iteracion = %(iteracion)s 
-  join av30_simulacion.cp_conjunto_predios ccp
-        on ccp.id = o.id_conjunto_predios
-  join av30_simulacion.cp_predio cp
-        on cp.id_conjunto_predios = ccp.id
-  join av30_catastro.predio p
-        on p.id_catastro = ccp.id_catastro
-       and p.rol = cp.rol
-       and p._piso_maximo_calculado = i.piso
+  from av30_opt_cca.proceso_piso_iteracion i
+  join av30_opt_cca.proceso o
+        on o.id = i.id_proceso
+  join av30_opt_cca.predio p
+        on p.id_proceso = i.id_proceso
+       and p.piso = i.piso
   join av30_simulacion.linea_construccion lc
         on lc.id_proceso = o.id_simulacion
        and lc.rol = p.rol 
- where o.id = %(id_proceso_optimizacion)s
+ where i.id_proceso = %(id_proceso_optimizacion)s
+   and i.piso = %(piso)s
+   and i.iteracion = %(iteracion)s 
 '''
 
 @print_duracion
@@ -75,9 +70,9 @@ insert into av30_opt_cca.linea_avaluo (
        factor_actualizacion,
        avaluo
 )
-select o.id,
-       i.piso,
-       i.iteracion,
+select l.id_proceso,
+       l.piso,
+       l.iteracion,
        l.rol,
        l.num_linea,
        a.superficie,
@@ -93,21 +88,17 @@ select o.id,
            * coalesce(l.factor_guia_comercial, 1)
            * coalesce(l.factor_otros, 1)
        )
-  from av30_opt_cca.proceso o
-  join av30_opt_cca.proceso_piso_iteracion i
-        on i.id_proceso = o.id
-       and i.piso = %(piso)s
-       and i.iteracion = %(iteracion)s 
-  join av30_opt_cca.linea_construccion l
-        on l.id_proceso = o.id
-       and l.piso = i.piso
-       and l.iteracion = i.iteracion
+  from av30_opt_cca.linea_construccion l
+  join av30_opt_cca.proceso o
+        on o.id = l.id_proceso
   join av30_simulacion.linea_avaluo a
         on a.id_proceso = o.id_simulacion
        and a.rol = l.rol
        and a.tipo = 'CO'
        and a.num_linea = l.num_linea 
- where o.id = %(id_proceso_optimizacion)s
+ where l.id_proceso = %(id_proceso_optimizacion)s
+   and l.piso = %(piso)s
+   and l.iteracion = %(iteracion)s 
 '''
 
 @print_duracion
