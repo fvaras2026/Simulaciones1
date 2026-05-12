@@ -6,19 +6,6 @@ drop table if exists av30_result.predio cascade;
 
 -- create tables
 
-alter table av30_result.predio
-    add direccion varchar(100),
-    add propietario varchar(100),
-    add direccion_postal varchar(100),
-    add cod_comuna_postal varchar(5),
-    add cod_postal varchar(5),
-    add rut_propietario varchar(20),    
-    add superficie_terreno decimal(12,2), -- suma de superficie de lineas de terreno, deberia coincidir con superficie
-    add superficie_construccion decimal(12,2), -- suma de superficie de lineas de construccion
-    add superficie_hijos decimal(12,2), -- suma de superficie de hijos (en predios compuestos)
-    add volumen_construccion decimal(12,2), -- suma de volumen de lineas de construccion
-    add tipo_sne varchar(5);
-
 create table av30_result.predio (
     id_proceso mediumint not null,
     rol_cnp varchar(15) not null,
@@ -37,7 +24,6 @@ create table av30_result.predio (
     rut_propietario varchar(20),    
     eac_base varchar(10) not null,
     tipo varchar(5) not null,
-    tipo_sne varchar(5),
     tipo_camino varchar(5),
     nombre_camino varchar(100),
     distancia_a_camino decimal(10,2),
@@ -62,6 +48,8 @@ create table av30_result.predio (
     rol_cnp_bc2 varchar(15),
     es_futuro decimal(1,0) not null,
     es_sne decimal(1,0) not null,
+    es_damnificado decimal(1,0) not null,
+    tipo_sne varchar(5),
     piso_maximo_catastro decimal(3,0),
     piso_maximo_calculado decimal(3,0),
     rol_superficie_maxima varchar(15),
@@ -78,7 +66,7 @@ create table av30_result.predio (
     -- factor suelo (avaluo agricola), a nivel de predio
     factor_distancia_camino decimal(5,2),
     valor_unitario_terreno decimal(20,4),
-    tipo_carta decimal(1),
+    tipo_carta varchar(2),
     -- muestra
     avaluo_muestra_uf decimal(20,6),
     avaluo_muestra_pesos decimal(20,0),
@@ -92,11 +80,12 @@ create table av30_result.predio (
     avaluo_construccion_patronal decimal(20,0) not null,
     avaluo_construccion_no_patronal decimal(20,0) not null,
     avaluo_construccion_hijos decimal(20,0) not null,
+    avaluo_construccion_m3 decimal(20,0) not null,
     avaluo_construccion decimal(20,0) not null,
-    avaluo_bc1_total decimal(20,0) not null,
     factor_prorrateo_bc1 decimal(9,6),
-    avaluo_bc2_total decimal(20,0) not null,
+    avaluo_bc1 decimal(20,0) not null,
     factor_prorrateo_bc2 decimal(9,6),
+    avaluo_bc2 decimal(20,0) not null,
     avaluo_bienes_comunes_terreno decimal(20,0) not null,
     avaluo_bienes_comunes_construccion decimal(20,0) not null,
     avaluo_bienes_comunes decimal(20,0) not null,
@@ -133,6 +122,7 @@ create table av30_result.predio (
     sobretasa decimal(20,0),
     -- contribucion simulacion (cuota semestral, valores con beneficios de adulto mayor y alza gradual)
     cuota_base decimal(20,0),
+    bam_aplica decimal(1,0),
     cuota_neta_1 decimal(20,0),
     cuota_adicional_1 decimal(20,0),
     sobretasa_1 decimal(20,0),
@@ -183,7 +173,9 @@ alter table av30_result.predio
     add cod_comuna_cnp varchar(5) as (substr(rol_cnp, 1, 5)),
     add manzana_cnp varchar(5) as (substr(rol_cnp, 6, 5)),
     add num_predio_cnp varchar(5) as (substr(rol_cnp, 11, 5)),
-    add rol_actual varchar(15) as (concat(cod_comuna_actual, manzana_actual, num_predio_actual));
+    add rol_actual varchar(15) as (concat(cod_comuna_actual, manzana_actual, num_predio_actual)),
+    add rut_propietario_num varchar(20) as (left(rut_propietario, length(rut_propietario) - 2)),
+    add rut_propietario_dv varchar(1) as (case when trim(rut_propietario) = '-' then ' ' else right(rut_propietario, 1) end);
 
 alter table av30_result.predio add index idx_prd_cmn(id_proceso, cod_comuna_actual);
 alter table av30_result.predio add index idx_prd_cmncnp(id_proceso, cod_comuna_cnp);

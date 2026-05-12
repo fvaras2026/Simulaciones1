@@ -210,7 +210,7 @@ begin
       --      and sag.rol = p.rol
      where s.id = p_id_proceso
        and a.avaluo > coalesce(e.avaluo_exento, 0)
-       and sag.rol is null
+       -- and sag.rol is null
      group by 1, 2, 3, 4;
     
     call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_cuota_sag, predios no habitacionales');
@@ -272,7 +272,7 @@ begin
            and t.eac = case when coalesce(pp.es_simulacion0, 0) = 0 then s.eac else p.eac_base end
            and t.cod_destino = 'H'
            and t.tasa > 0
-           and (t.avaluo_desde < a.avaluo)
+           and t.avaluo_desde < a.avaluo
            and (t.avaluo_hasta is null or coalesce(e.avaluo_exento, 0) < t.avaluo_hasta)
      where s.id = p_id_proceso
        and a.avaluo > coalesce(e.avaluo_exento, 0)
@@ -328,12 +328,12 @@ begin
            and t.tasa > 0
            and (t.avaluo_desde < a.avaluo)
            and (t.avaluo_hasta is null or coalesce(e.avaluo_exento, 0) < t.avaluo_hasta)
-      left join av30_simulacion.cuota_sag sag
-            on sag.id_proceso = s.id
-           and sag.rol = p.rol
+      -- left join av30_simulacion.cuota_sag sag
+      --       on sag.id_proceso = s.id
+      --      and sag.rol = p.rol
      where s.id = p_id_proceso
        and a.avaluo > coalesce(e.avaluo_exento, 0)
-       and sag.rol is null
+       -- and sag.rol is null
      group by 1, 2, 3, 4;
 end;
 //

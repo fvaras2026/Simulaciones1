@@ -16,6 +16,7 @@ begin
     declare l_cur_comuna cursor for
      select codigo
        from av30_general.comuna
+      -- where codigo = '01101'
       order by 1;
     declare continue handler for not found set l_done = true;
 
@@ -112,7 +113,6 @@ begin
            coalesce(rcc.num_predio_actual, p.predio),
            -- case when p.de_rol_cnp_padre != '000000000000000' then p.de_rol_cnp_padre else null end,
            p.peac_eacs_codigo,
-           
            case when p.peac_ind_copropiedad = 'B' then 'BC' -- revisar!
                 when p.peac_ind_padre_hijo  = 'P' then 'RP' -- revisar!
                 when p.peac_ind_padre_hijo  = 'H' then 'PA' -- revisar!
@@ -158,14 +158,6 @@ begin
       from av30_stage.predio p
       join av30_stage.predio_ext pe
             on pe.rol = p.rol
-      /* join av30_catastro.catastro ca
-            on ca.id = p_id_catastro
-      join av30_proceso.eac e
-            on e.eac = ca.eac */
-      /* join av30_proceso.eac_base e
-            on e.id_catastro = p_id_catastro
-           and e.eac_base = p.de_cod_eac
-           and e.eac = pr.eac */
       left join av30_stage.predio p0
             on p0.rol = p.rol
            and (p0.peac_eacs_codigo > p.peac_eacs_codigo or 
@@ -174,15 +166,7 @@ begin
             on rcc.cod_comuna_cnp = p.comuna
            and rcc.manzana_cnp = p.manzana
            and rcc.num_predio_cnp = p.predio
-      -- por ahora, cargo el catastro que se me entrega,
-      -- el filtro por SNE se realiza al generar los predios de la simulacion
-      -- left join av30_param_predio.sne sne
-            -- on sne.id_catastro = pr.id
-            -- on sne.id_param = pr.id_param_sne
-           -- and sne.rol = coalesce(rcc.rol_actual, p.rol)
      where p.comuna = p_cod_comuna_cnp
-       -- and (pr.procesa_solo_sne = 0 or p.rol = sne.rol)
-       -- and (e.procesa_solo_sne = 0 or p.rol = sne.rol)
        and p.rol_padre is null
        and p0.rol is null;
 
@@ -281,18 +265,6 @@ begin
       from av30_stage.predio p
       join av30_stage.predio_ext pe
             on pe.rol = p.rol
-      /* join av30_proceso.proceso pr
-            on pr.id = p_id_catastro */
-      /* join av30_proceso.eac_base e
-            on e.id_catastro = p_id_catastro
-           and e.eac_base = p.de_cod_eac
-           and e.eac = pr.eac */
-      /* join av30_proceso.eac e
-            on e.eac = pr.eac */
-      /* left join av30_param_predio.sne sne
-            -- on sne.id_catastro = pr.id
-            on sne.id_param = pr.id_param_sne
-           and sne.rol = p.rol_padre */
       left join av30_stage.predio p0
             on p0.rol = p.rol
            and (p0.peac_eacs_codigo > p.peac_eacs_codigo or 
@@ -302,7 +274,6 @@ begin
            and rcc.manzana_cnp = p.manzana
            and rcc.num_predio_cnp = p.predio
      where p.comuna = p_cod_comuna_cnp
-       -- and (e.procesa_solo_sne = 0 or p.rol = sne.rol)
        and p.rol_padre is not null
        and p0.rol is null;
 

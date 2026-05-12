@@ -28,7 +28,7 @@ for c in carpetas:
         if filename.endswith('.sql'):
             print(f'compilando {c}/{filename} ...')
             # subprocess.run(f'mysql -u root -p avaluo30 --password=Da1jo4NT! < {c}/{filename}', 
-            # subprocess.run(f'mysql -u root -p avaluo30 --password=sdav2020 < {c}/{filename}', 
-            subprocess.run(f'mysql --host=10.21.1.80 --database=avaluo30 --user=root --password=sdav2020 < {c}/{filename}', 
+            # subprocess.run(f'mysql --host=10.21.1.80 --database=avaluo30 --user=root --password=sdav2020 < {c}/{filename}', 
+            subprocess.run(f'mysql --host=10.30.230.37 --database=avaluo30 --user=lfyanez --password=lfyanez < {c}/{filename}', 
                            shell=True,
                            check=True)

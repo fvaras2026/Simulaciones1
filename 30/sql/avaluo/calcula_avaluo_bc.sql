@@ -1,5 +1,3 @@
-use avaluo30;
-
 delimiter ;
 drop function  if exists avaluo30.avaluo_bc;
 drop procedure if exists avaluo30.calcula_avaluo_bc;
@@ -47,34 +45,46 @@ procedure avaluo30.calcula_avaluo_bc_comuna(
 ) modifies sql data
 proc_label:
 begin
-    if tarea_cerrada(p_id_proceso, p_cod_comuna, 'calcula_avaluo_bc') then
+    if avaluo30.tarea_cerrada(p_id_proceso, p_cod_comuna, 'calcula_avaluo_bc') then
         leave proc_label;
     end if;
 
-    call inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_avaluo_bc');
+    call avaluo30.inicia_tarea(p_id_proceso, p_cod_comuna, 'calcula_avaluo_bc');
 
     -- se calcula avaluo de bienes comunes
     insert into av30_simulacion.predio_avaluo_bc(
            id_proceso,
            rol,
+           avaluo_terreno_bc1,
+           avaluo_terreno_bc2,
            avaluo_terreno,
-           -- avaluo construccion pasa a ser una columna calculada: avaluo - avaluo_terreno
-           -- avaluo_construccion,
+           avaluo_bc1,
+           avaluo_bc2,
            avaluo)
     select s.id,
            p.rol,
+           sum(case when c.num_bien_comun = 1 then truncate(c.factor_prorrateo * coalesce(b.avaluo_terreno, 0), 0) else 0 end),
+           sum(case when c.num_bien_comun = 2 then truncate(c.factor_prorrateo * coalesce(b.avaluo_terreno, 0), 0) else 0 end),
            sum(truncate(c.factor_prorrateo * coalesce(b.avaluo_terreno, 0), 0)),
-           /*
-           sum(truncate(c.factor_prorrateo *
-                        (coalesce(b.avaluo_construccion_no_patronal, 0)
-                         + greatest(coalesce(b.avaluo_construccion_patronal, 0)
-                                    - coalesce(pp.beneficio_casa_patronal, 0)
-                                      * coalesce(cam.factor_actualizacion, 1)   -- ajuste hacia adelante
-                                      / coalesce(camd.factor_actualizacion, 1), -- ajuste hacia atras
-                                    0)),
-                        0)),
-           */
            -- TODO: considerar reemplazar truncate por round, probablemente se usa truncate por razones historicas para coincidir con sistema COBOL
+           sum(case when c.num_bien_comun = 1 then
+               truncate(c.factor_prorrateo *
+                        (coalesce(b.avaluo_terreno, 0)
+                         + coalesce(b.avaluo_construccion_no_patronal, 0)
+                         + greatest(coalesce(b.avaluo_construccion_patronal, 0)
+                                    - coalesce(pp.beneficio_casa_patronal, 0),
+                                    0)),
+                        0)
+               else 0 end),
+           sum(case when c.num_bien_comun = 2 then
+               truncate(c.factor_prorrateo *
+                        (coalesce(b.avaluo_terreno, 0)
+                         + coalesce(b.avaluo_construccion_no_patronal, 0)
+                         + greatest(coalesce(b.avaluo_construccion_patronal, 0)
+                                    - coalesce(pp.beneficio_casa_patronal, 0),
+                                    0)),
+                        0)
+               else 0 end),
            sum(truncate(c.factor_prorrateo *
                         (coalesce(b.avaluo_terreno, 0)
                          + coalesce(b.avaluo_construccion_no_patronal, 0)
@@ -83,7 +93,7 @@ begin
                                     0)),
                         0))
       from av30_proceso.proceso s
-      left join av30_proceso.param_proceso pp
+      join av30_proceso.param_proceso pp
             on pp.id = s.id_param_proceso
       join av30_proceso.eac e
             on e.eac = s.eac  
@@ -103,7 +113,7 @@ begin
      group by s.id,
            p.rol;
 
-    call cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_avaluo_bc');
+    call avaluo30.cierra_tarea(p_id_proceso, p_cod_comuna, 'calcula_avaluo_bc');
 end;
 //
 
@@ -118,11 +128,36 @@ begin
     insert into av30_simulacion.predio_avaluo_bc(
            id_proceso,
            rol,
+           avaluo_terreno_bc1,
+           avaluo_terreno_bc2,
            avaluo_terreno,
+           avaluo_bc1,
+           avaluo_bc2,
            avaluo)
     select s.id,
            p.rol,
+           sum(case when c.num_bien_comun = 1 then truncate(c.factor_prorrateo * coalesce(b.avaluo_terreno, 0), 0) else 0 end),
+           sum(case when c.num_bien_comun = 2 then truncate(c.factor_prorrateo * coalesce(b.avaluo_terreno, 0), 0) else 0 end),
            sum(truncate(c.factor_prorrateo * coalesce(b.avaluo_terreno, 0), 0)),
+           -- TODO: considerar reemplazar truncate por round, probablemente se usa truncate por razones historicas para coincidir con sistema COBOL
+           sum(case when c.num_bien_comun = 1 then
+               truncate(c.factor_prorrateo *
+                        (coalesce(b.avaluo_terreno, 0)
+                         + coalesce(b.avaluo_construccion_no_patronal, 0)
+                         + greatest(coalesce(b.avaluo_construccion_patronal, 0)
+                                    - coalesce(pp.beneficio_casa_patronal, 0),
+                                    0)),
+                        0)
+               else 0 end),
+           sum(case when c.num_bien_comun = 2 then
+               truncate(c.factor_prorrateo *
+                        (coalesce(b.avaluo_terreno, 0)
+                         + coalesce(b.avaluo_construccion_no_patronal, 0)
+                         + greatest(coalesce(b.avaluo_construccion_patronal, 0)
+                                    - coalesce(pp.beneficio_casa_patronal, 0),
+                                    0)),
+                        0)
+               else 0 end),
            sum(truncate(c.factor_prorrateo *
                         (coalesce(b.avaluo_terreno, 0)
                          + coalesce(b.avaluo_construccion_no_patronal, 0)
@@ -131,7 +166,7 @@ begin
                                     0)),
                         0))
       from av30_proceso.proceso s
-      left join av30_proceso.param_proceso pp
+      join av30_proceso.param_proceso pp
             on pp.id = s.id_param_proceso
       join av30_proceso.eac e
             on e.eac = s.eac  

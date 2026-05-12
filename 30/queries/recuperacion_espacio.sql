@@ -130,7 +130,7 @@ select s.eac,
        count(*)
   from av30_simulacion.linea a
   join av30_proceso.proceso s
-        on s.id_avaluo = a.id_proceso
+        on s.id = a.id_proceso
  group by 1, 2
  order by 1, 2;
 
@@ -190,7 +190,7 @@ select s.eac,
        count(*)
   from av30_simulacion.linea_avaluo a
   join av30_proceso.proceso s
-        on s.id_avaluo = a.id_proceso
+        on s.id = a.id_proceso
  group by 1, 2
  order by 1, 2;
 
@@ -205,13 +205,13 @@ create table av30_simulacion.linea_construccion (
     rol varchar(15) not null,
     num_linea decimal(4,0) not null,
     -- factores construccion
-    factor_comuna decimal(5,2),
+    factor_grupo_comunal decimal(5,2),
     factor_condicion decimal(5,2),
     factor_corrector_comercial decimal(6,2),
     factor_depreciacion decimal(6,3),
     factor_guia_comercial decimal(6,2),
     factor_otros decimal(6,2),
-    factor_pisos decimal(6,2),
+    factor_construccion_altura decimal(6,2),
     valor_unitario decimal(20,4) not null,
     primary key (id_proceso, rol, num_linea)
 );
@@ -220,25 +220,25 @@ insert into av30_simulacion.linea_construccion(
        id_proceso,
        rol,
        num_linea,
-       factor_comuna,
+       factor_grupo_comunal,
        factor_condicion,
        factor_corrector_comercial,
        factor_depreciacion,
        factor_guia_comercial,
        factor_otros,
-       factor_pisos,
+       factor_construccion_altura,
        valor_unitario
 )
 select l.id_proceso,
        l.rol,
        l.num_linea,
-       l.factor_comuna,
+       l.factor_grupo_comunal,
        l.factor_condicion,
        l.factor_corrector_comercial,
        l.factor_depreciacion,
        l.factor_guia_comercial,
        l.factor_otros,
-       l.factor_pisos,
+       l.factor_construccion_altura,
        l.valor_unitario
   from av30_proceso.proceso s
   join av30_simulacion.linea_construccion_bak l
@@ -251,7 +251,7 @@ select s.eac,
        count(*)
   from av30_simulacion.linea_construccion a
   join av30_proceso.proceso s
-        on s.id_avaluo = a.id_proceso
+        on s.id = a.id_proceso
  group by 1, 2
  order by 1, 2;
 

@@ -60,14 +60,25 @@ begin
            manzana varchar(5) not null,
            num_predio varchar(5) not null,
            rol_padre varchar(15),
+           direccion varchar(100),
+           propietario varchar(100),
+           direccion_postal varchar(100),
+           cod_comuna_postal varchar(5),
+           cod_postal varchar(5),
+           rut_propietario varchar(20),    
            eac_base varchar(10) not null,
            tipo varchar(5) not null,
+           tipo_sne varchar(5),
            tipo_camino varchar(5),
            distancia_a_camino decimal(10,2),
            tiene_bien_comun decimal(1),
            cod_destino varchar(5) not null,
            cod_ubicacion varchar(5),
            superficie decimal(12,2) not null,
+           superficie_terreno decimal(12,2),
+           superficie_construccion decimal(12,2),
+           superficie_hijos decimal(12,2),
+           volumen_construccion decimal(12,2),
            superficie_agregada decimal(12,2) not null,
            ano_vigencia_desde decimal(4,0),
            ano_vigencia_hasta decimal(4,0),
@@ -88,14 +99,26 @@ begin
            p.manzana,
            p.num_predio,
            p.rol_padre,
+           -- coalesce(dir.direccion, p.direccion, padre.direccion),
+           p.direccion,
+           p.propietario,
+           p.direccion_postal,
+           p.cod_comuna_postal,
+           p.cod_postal,
+           p.rut_propietario,
            p.eac_base,
            p.tipo,
+           p.tipo_sne,
            p.tipo_camino,
            p.distancia_a_camino,
            p.tiene_bien_comun,
            p.cod_destino,
-           p.cod_ubicacion,
+           coalesce(p.cod_ubicacion, padre.cod_ubicacion),
            p.superficie,
+           p.superficie_terreno,
+           p.superficie_construccion,
+           p.superficie_partes,
+           p.volumen_construccion,
            p.superficie_agregada,
            p.ano_vigencia_desde,
            p.ano_vigencia_hasta,
@@ -113,9 +136,19 @@ begin
       join av30_catastro.predio p
             on p.id_catastro = s.id_catastro
            and p.cod_comuna = p_cod_comuna
+      join av30_simulacion.predio ps
+            on ps.id_proceso = s.id_avaluo
+           and ps.rol = p.rol
+      left join av30_catastro.predio padre
+            on p.tipo = 'PA'
+           and padre.id_catastro = s.id_catastro
+           and padre.rol = p.rol_padre
+           and padre.tipo = 'RP'
+      -- left join av30_catastro.direccion dir
+            -- on dir.rol = coalesce(p.rol, padre.rol)
      where s.id = p_id_proceso;
 
-    drop temporary table if exists avaluo30.tmp_c;
+    drop temporary table if exists avaluo30.tmp_cuotas_sim;
 
     create temporary table avaluo30.tmp_cuotas_sim (
            rol varchar(15) not null,
@@ -127,6 +160,7 @@ begin
            cuota_neta decimal(20,0),
            cuota_adicional decimal(20,0),
            sobretasa decimal(20,0),
+           bam_aplica decimal(1,0),
            -- contribucion simulacion (cuota semestral, valores con beneficios de adulto mayor y alza gradual)
            neta1 decimal(20,0),
            adicional1 decimal(20,0),
@@ -175,8 +209,9 @@ begin
            round(coalesce(cu.total, 0) * coalesce(ipccu.factor_actualizacion, 1)) cuota_total_vigente,
            cb.cuota_base,
            coalesce(net.cuota_semestral, 0) cuota_neta,
-           coalesce(cs.adicional_calc, 0) cuota_adicional,
-           coalesce(cs.sobretasa_calc, 0) sobretasa,
+           max(case when cs.cuota = 1 then cs.adicional_calc else 0 end) cuota_adicional,
+           max(case when cs.cuota = 1 then cs.sobretasa_calc else 0 end) sobretasa,
+           max(case when cs.cuota = 1 then cs.bam_aplica     else 0 end) bam_aplica,
            max(case when cs.cuota = 1 then cs.neta      else 0  end) neta1,
            max(case when cs.cuota = 1 then cs.adicional else 0  end) adicional1,
            max(case when cs.cuota = 1 then cs.sobretasa else 0  end) sobretasa1,
@@ -221,9 +256,6 @@ begin
       join av30_proceso.param_proceso pp
             on pp.id = s.id_param_proceso 
       straight_join avaluo30.tmp_predio_comuna p
-      join av30_simulacion.predio ps
-            on ps.id_proceso = s.id_avaluo
-           and ps.rol = p.rol
       left join av30_catastro.catastro_cuota_sag ccsb
             on ccsb.id_catastro = s.id_catastro 
            and ccsb.activo = 1
@@ -267,6 +299,12 @@ begin
            manzana_actual,
            num_predio_actual,
            rol_cnp_padre,
+           direccion,
+           propietario,
+           direccion_postal,
+           cod_comuna_postal,
+           cod_postal,
+           rut_propietario,
            eac_base,
            tipo,
            tipo_camino,
@@ -280,6 +318,10 @@ begin
            cod_ubicacion_vigente,
            cod_ubicacion_simulacion,
            superficie,
+           superficie_terreno,
+           superficie_construccion,
+           superficie_hijos,
+           volumen_construccion,
            superficie_agregada,
            ano_vigencia_desde,
            ano_vigencia_hasta,
@@ -289,6 +331,8 @@ begin
            rol_cnp_bc2,
            es_futuro,
            es_sne,
+           es_damnificado,
+           tipo_sne,
            rol_superficie_maxima,
            num_linea_superficie_maxima,
            -- factores terreno (de linea de terreno con superficie maxima)
@@ -319,11 +363,12 @@ begin
            avaluo_construccion_patronal,
            avaluo_construccion_no_patronal,
            avaluo_construccion_hijos,
+           avaluo_construccion_m3,
            avaluo_construccion,
-           avaluo_bc1_total,
            factor_prorrateo_bc1,
-           avaluo_bc2_total,
+           avaluo_bc1,
            factor_prorrateo_bc2,
+           avaluo_bc2,
            avaluo_bienes_comunes_terreno,
            avaluo_bienes_comunes_construccion,
            avaluo_bienes_comunes,
@@ -360,6 +405,7 @@ begin
            sobretasa,
            -- contribucion simulacion (cuota semestral, valores con beneficios de adulto mayor y alza gradual)
            cuota_base,
+           bam_aplica,
            cuota_neta_1,
            cuota_adicional_1,
            sobretasa_1,
@@ -410,6 +456,12 @@ begin
            p.manzana,
            p.num_predio,
            p.rol_padre,
+           p.direccion,
+           p.propietario,
+           p.direccion_postal,
+           p.cod_comuna_postal,
+           p.cod_postal,
+           p.rut_propietario,
            p.eac_base,
            p.tipo,
            p.tipo_camino,
@@ -421,17 +473,24 @@ begin
            p.cod_destino,
            d.nombre nombre_destino,
            p.cod_ubicacion cod_ubicacion_vigente,
-           ps.cod_ubicacion,
+           coalesce(ps.cod_ubicacion, padre.cod_ubicacion) cod_ubicacion_simulacion,
            p.superficie,
+           p.superficie_terreno,
+           p.superficie_construccion,
+           p.superficie_hijos,
+           p.volumen_construccion,
            p.superficie_agregada,
            p.ano_vigencia_desde,
            p.ano_vigencia_hasta,
            lt.cod_ah cod_ah_vigente,
            ls.cod_ah,
-           b1.rol rol_bc1,
-           b2.rol rol_bc2,
+           bc1.rol_bien_comun rol_bc1,
+           bc2.rol_bien_comun rol_bc2,
            ps.es_futuro,
-           p.es_sne,
+           -- p.es_sne,
+           case when sne.rol is not null then 1 else 0 end es_sne,
+           case when dmn.rol is not null then 1 else 0 end es_damnificado,
+           p.tipo_sne,
            p._rol_superficie_maxima,
            p._num_linea_superficie_maxima,
            lts.factor_altura,
@@ -458,11 +517,12 @@ begin
            coalesce(al.avaluo_construccion_patronal, 0) avaluo_construccion_patronal,
            coalesce(al.avaluo_construccion_no_patronal, 0) avaluo_construccion_no_patronal,
            coalesce(a.avaluo_partes_construccion, 0) avaluo_construccion_hijos,
-           a.avaluo_construccion,
-           coalesce(b1a.avaluo, 0) avaluo_bc1,
+           coalesce(a.avaluo_lineas_construccion_m3, 0) avaluo_construccion_m3,
+           coalesce(a.avaluo_construccion, 0) avaluo_construccion,
            bc1.factor_prorrateo factor_prorrateo_bc1,
-           coalesce(b2a.avaluo, 0) avaluo_bc2,
+           coalesce(abc.avaluo_bc1, 0) avaluo_bc1,
            bc2.factor_prorrateo factor_prorrateo_bc2,
+           coalesce(abc.avaluo_bc2, 0) avaluo_bc2,
            coalesce(a.avaluo_bienes_comunes_terreno, 0) avaluo_bc_terreno,
            coalesce(a.avaluo_bienes_comunes_construccion, 0) avaluo_bc_construccion,
            coalesce(a.avaluo_bienes_comunes, 0) avaluo_bc,
@@ -508,6 +568,7 @@ begin
            cs.sobretasa,
            -- contribucion simulacion (cuota base)
            cs.cuota_base,
+           cs.bam_aplica,
            -- contribucion simulacion (cuota semestral, valores con beneficios de adulto mayor y alza gradual)
            cs.neta1,
            cs.adicional1,
@@ -570,12 +631,20 @@ begin
       join av30_simulacion.predio ps
             on ps.id_proceso = s.id_avaluo
            and ps.rol = p.rol
+      left join av30_simulacion.predio padre
+            on p.tipo = 'PA'
+           and padre.id_proceso = s.id_avaluo
+           and padre.rol = p.rol_padre
+           and padre.tipo = 'RP'
       join av30_simulacion.predio_avaluo a
             on a.id_proceso = s.id_avaluo 
            and a.rol = p.rol
       left join av30_simulacion.predio_avaluo_lineas al
             on al.id_proceso = s.id_avaluo
            and al.rol = p.rol
+      left join av30_simulacion.predio_avaluo_bc abc
+            on abc.id_proceso = s.id_avaluo
+           and abc.rol = p.rol
       left join av30_catastro.linea lt -- linea catastro, con superficie maxima
             on lt.id_catastro = s.id_catastro
            and lt.rol = p._rol_superficie_maxima
@@ -599,33 +668,11 @@ begin
       left join av30_catastro.bien_comun bc1
             on bc1.id_catastro = s.id_catastro
            and bc1.rol_predio = p.rol
-      left join av30_catastro.predio b1
-            on b1.id_catastro = s.id_catastro
-           and b1.rol = bc1.rol_bien_comun
-           and b1.tipo = 'BC'
-      left join av30_simulacion.predio_avaluo b1a
-            on b1a.id_proceso = s.id_avaluo
-           and b1a.rol = bc1.rol_bien_comun
-      left join av30_catastro.bien_comun bc1p
-            on bc1p.id_catastro = s.id_catastro
-           and bc1p.rol_predio = p.rol
-           and bc1p.rol_bien_comun < bc1.rol_bien_comun
+           and bc1.num_bien_comun = 1
       left join av30_catastro.bien_comun bc2
             on bc2.id_catastro = s.id_catastro
            and bc2.rol_predio = p.rol
-           and bc2.rol_bien_comun > bc1.rol_bien_comun
-      left join av30_catastro.predio b2
-            on b2.id_catastro = s.id_catastro
-           and b2.rol = bc2.rol_bien_comun
-           and b2.tipo = 'BC'
-      left join av30_simulacion.predio_avaluo b2a
-            on b2a.id_proceso = s.id_avaluo
-           and b2a.rol = bc2.rol_bien_comun
-      left join av30_catastro.bien_comun bc2p
-            on bc2p.id_catastro = s.id_catastro
-           and bc2p.rol_predio = p.rol
-           and bc2p.rol_bien_comun <> bc1.rol_bien_comun
-           and bc2p.rol_bien_comun < bc2.rol_bien_comun
+           and bc2.num_bien_comun = 2
       left join av30_simulacion.predio_avaluo_exento e
             on e.id_proceso = s.id_avaluo 
            and e.rol = p.rol
@@ -634,6 +681,12 @@ begin
            and pef.rol = p.rol
       left join avaluo30.tmp_cuotas_sim cs
             on cs.rol = p.rol
+      left join av30_param_predio.sne sne
+            on sne.id_param = s.id_param_sne
+           and sne.rol = coalesce(padre.rol, p.rol)
+      left join av30_param_predio.damnificado dmn
+            on dmn.id_param = s.id_param_damnificado
+           and dmn.rol = coalesce(padre.rol, p.rol)
       left join av30_simulacion.carta crt
             on crt.id_proceso = s.id 
            and crt.rol = p.rol
@@ -649,9 +702,7 @@ begin
       left join av30_general.cambio_moneda ipce
             on ipce.moneda1 = coalesce(p.moneda_avaluo_exento_dw, eab.moneda) 
            and ipce.moneda2 = pp.moneda_simulacion
-     where s.id = p_id_proceso
-       and bc1p.rol_bien_comun is null
-       and bc2p.rol_bien_comun is null;
+     where s.id = p_id_proceso;
 
     drop temporary table if exists avaluo30.tmp_predio_comuna;
     drop temporary table if exists avaluo30.tmp_cuotas_sim;
