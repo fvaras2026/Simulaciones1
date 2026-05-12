@@ -22,7 +22,7 @@ if __name__ == '__main__':
                         type=int,
                         metavar='ITERACIONES',
                         help='número de iteraciones para la optimización',
-                        default=100)
+                        default=50)
 
     parser.add_argument('-p, --id_conjunto_predios',
                         dest='id_conjunto_predios',

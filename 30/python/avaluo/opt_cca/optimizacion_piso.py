@@ -1,16 +1,31 @@
+import optuna
 from bd import bd_connection
 from .iteracion_piso import procesa_iteracion_piso
 from .print_duracion import print_duracion
 
 def procesa_optimizacion_piso(id_proceso_optimizacion, piso):
     with bd_connection.get_connection() as connection:
+        print(f'optimizando piso {piso} para proceso {id_proceso_optimizacion}')
+
+        def objective(trial):
+            factor_cca = trial.suggest_float('factor_cca', 1.01, 2.0, step=0.01)
+            num_predios_avaluo_cercano = procesa_iteracion_piso(connection, 
+                                                                id_proceso_optimizacion, 
+                                                                piso, 
+                                                                factor_construccion_altura=factor_cca)
+            return num_predios_avaluo_cercano
+    
+        print(f'creando optimizacion_piso para piso {piso} para proceso {id_proceso_optimizacion}')
         crea_optimizacion_piso(connection, id_proceso_optimizacion, piso)
+        print('creando conjunto de predios...')
         crea_conjunto_predios(connection, id_proceso_optimizacion, piso)
 
-        # crea iteracion 1, factor construcción altura 1.9
-        procesa_iteracion_piso(connection, id_proceso_optimizacion, piso, iteracion=1, factor_construccion_altura=1.9)
+        print('iniciando optimización...')
+        study = optuna.create_study(direction='maximize')
+        study.optimize(objective, n_trials=get_num_iteraciones(connection, id_proceso_optimizacion))
 
         cierra_optimizacion_piso(connection, id_proceso_optimizacion, piso)
+        print(f'optimización piso {piso} finalizada. Mejor resultado: {study.best_value} predios con avaluo cercano, factor cca: {study.best_params["factor_cca"]}')
 
 _INSERT_OPTIMIZACION_PISO = '''
 insert into av30_opt_cca.proceso_piso (
@@ -95,12 +110,15 @@ select pp.id_proceso,
 @print_duracion
 def crea_conjunto_predios(connection, id_proceso_optimizacion, piso):
     with connection.cursor() as cursor:
+        print('truncando tabla av30_opt_cca.predio...')
         cursor.execute('truncate table av30_opt_cca.predio')
+        print(f'ejecutando: {_SQL_CREA_CONJUNTO_PREDIOS}')
         cursor.execute(_SQL_CREA_CONJUNTO_PREDIOS, {
             'id_proceso_optimizacion': id_proceso_optimizacion,
             'piso': piso,
         })
         connection.commit()
+        print(f'conjunto de predios creado para proceso {id_proceso_optimizacion} y piso {piso}')
 
 _CIERRA_OPTIMIZACION_PISO = '''
 update av30_opt_cca.proceso_piso
@@ -116,3 +134,16 @@ def cierra_optimizacion_piso(connection, id_proceso_optimizacion, piso):
             'piso': piso
         })
         connection.commit()
+
+_SQL_GET_NUM_ITERACIONES = '''
+select num_iteraciones
+  from av30_opt_cca.proceso
+ where id = %(id_proceso_optimizacion)s
+'''
+
+def get_num_iteraciones(connection, id_proceso_optimizacion):
+      with connection.cursor() as cursor:
+            cursor.execute(_SQL_GET_NUM_ITERACIONES, {
+                  'id_proceso_optimizacion': id_proceso_optimizacion
+            })
+            return cursor.fetchone()[0]

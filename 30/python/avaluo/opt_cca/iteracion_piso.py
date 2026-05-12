@@ -1,11 +1,28 @@
 from .linea import procesa_lineas
 from .predio import procesa_predios
 
-def procesa_iteracion_piso(connection, id_proceso_optimizacion, piso, iteracion, factor_construccion_altura):
+def procesa_iteracion_piso(connection, id_proceso_optimizacion, piso, factor_construccion_altura):
+    iteracion = get_siguiente_iteracion(connection, id_proceso_optimizacion, piso)
     crea_iteracion_piso(connection, id_proceso_optimizacion, piso, iteracion, factor_construccion_altura)
     procesa_lineas(connection, id_proceso_optimizacion, piso, iteracion)
     procesa_predios(connection, id_proceso_optimizacion, piso, iteracion)
     cierra_iteracion_piso(connection, id_proceso_optimizacion, piso, iteracion)
+    return get_num_predios_avaluo_cercano(connection, id_proceso_optimizacion, piso, iteracion)
+
+_SQL_GET_SIGUIENTE_ITERACION = '''
+select coalesce(max(iteracion), 0) + 1 as siguiente_iteracion
+  from av30_opt_cca.proceso_piso_iteracion
+ where id_proceso = %(id_proceso_optimizacion)s
+   and piso = %(piso)s
+'''
+
+def get_siguiente_iteracion(connection, id_proceso_optimizacion, piso):
+    with connection.cursor() as cursor:
+        cursor.execute(_SQL_GET_SIGUIENTE_ITERACION, {
+            'id_proceso_optimizacion': id_proceso_optimizacion,
+            'piso': piso
+        })
+        return cursor.fetchone()[0]
 
 _SQL_INSERT_ITERACION_PISO = '''
 insert into av30_opt_cca.proceso_piso_iteracion (
@@ -59,3 +76,12 @@ select count(*)
    and a.avaluo_muestra > 0
    and a.avaluo / a.avaluo_muestra between 0.42 and 0.78
 '''
+
+def get_num_predios_avaluo_cercano(connection, id_proceso_optimizacion, piso, iteracion):
+    with connection.cursor() as cursor:
+        cursor.execute(_SQL_SELECT_COUNT_PREDIOS_OK, {
+            'id_proceso_optimizacion': id_proceso_optimizacion,
+            'piso': piso,
+            'iteracion': iteracion
+        })
+        return cursor.fetchone()[0]

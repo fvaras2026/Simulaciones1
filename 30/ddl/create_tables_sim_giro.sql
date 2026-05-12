@@ -115,6 +115,7 @@ create table av30_simulacion.cuota_semestral (
     foreign key fk_csem_pred(id_proceso, rol) references av30_simulacion.predio(id_proceso, rol)
 );
 
+-- por que este indice? revisar si es necesario o si se puede eliminar
 alter table av30_simulacion.cuota_semestral add index idx_cuo_tot(id_proceso, total);
 
 create table av30_simulacion.carta(
