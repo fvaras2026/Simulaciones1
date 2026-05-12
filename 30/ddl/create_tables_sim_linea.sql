@@ -36,7 +36,8 @@ create table av30_simulacion.linea (
     -- se toma desde condicion_construccion (...)
     factor_condicion decimal(5,2),
 
-    primary key (id_proceso, rol, tipo, num_linea)
+    primary key (id_proceso, rol, tipo, num_linea),
+    foreign key fk_line_pred(id_proceso, rol) references av30_simulacion.predio(id_proceso, rol)
 );
 
 alter table av30_simulacion.linea

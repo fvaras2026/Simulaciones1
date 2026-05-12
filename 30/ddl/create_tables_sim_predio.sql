@@ -43,7 +43,8 @@ create table av30_simulacion.uso_coeficientes (
     guia_comercial                  varchar(30),
     otros                           varchar(30),
 
-    primary key (id_proceso)
+    primary key (id_proceso),
+    foreign key fk_ucoe_proc(id_proceso) references av30_proceso.proceso(id)
 );
 
 create table av30_simulacion.predio (
@@ -53,7 +54,8 @@ create table av30_simulacion.predio (
     cod_comuna varchar(5) not null,  -- comuna actual
     cod_ubicacion varchar(5) check (cod_ubicacion is null or cod_ubicacion in ('E','R','U')) comment 'R (rural), U (urbana), E (extension urbana)',
     es_futuro decimal(1,0) not null,
-    primary key (id_proceso, rol)
+    primary key (id_proceso, rol),
+    foreign key fk_sprc_proc(id_proceso) references av30_proceso.proceso(id)
 );
 
 /*
@@ -150,7 +152,8 @@ create table av30_simulacion.predio_exencion_factores (
     factor_exencion decimal(10,6),
     fraccion_dfl2 decimal(5,4),
     factor_dfl2_500 decimal(10,8),
-    avaluo_exento decimal(20,0)
+    avaluo_exento decimal(20,0),
+    foreign key fk_pefs_pred(id_proceso, rol) references av30_simulacion.predio(id_proceso, rol)
 );
 
 alter table av30_simulacion.predio_exencion_factores add index idx_pef(id_proceso, rol);
@@ -165,7 +168,8 @@ create table av30_simulacion.predio_exencion_factor (
     fraccion_dfl2 decimal(5,4),
     factor_dfl2_500 decimal(10,8),
     avaluo_exento decimal(20,0),
-    primary key (id_proceso, rol)
+    primary key (id_proceso, rol),
+    foreign key fk_pefa_pred(id_proceso, rol) references av30_simulacion.predio(id_proceso, rol)
 );
 
 create table av30_simulacion.predio_exencion_lineas (
@@ -179,14 +183,16 @@ create table av30_simulacion.predio_exencion_lineas (
     factor_exencion decimal(10,6),
     avaluo_exento decimal(20,0) as (
         factor_exencion * avaluo),
-    primary key (id_proceso, rol, tipo, num_linea)
+    primary key (id_proceso, rol, tipo, num_linea),
+    foreign key fk_pels_pred(id_proceso, rol) references av30_simulacion.predio(id_proceso, rol)
 );
 
 create table av30_simulacion.predio_exencion_linea (
     id_proceso mediumint not null,
     rol varchar(15) not null,        -- rol cnp
     avaluo_exento decimal(20,0) not null,
-    primary key (id_proceso, rol)
+    primary key (id_proceso, rol),
+    foreign key fk_peli_pred(id_proceso, rol) references av30_simulacion.predio(id_proceso, rol)
 );
 
 create table av30_simulacion.predio_exencion_comuna (
@@ -204,7 +210,8 @@ create table av30_simulacion.predio_exencion_factor_dfl2_500 (
     id_proceso mediumint not null,
     rol varchar(15) not null,        -- rol cnp
     factor decimal(10,8) not null,
-    primary key (id_proceso, rol)
+    primary key (id_proceso, rol),
+    foreign key fk_dfl5_pred(id_proceso, rol) references av30_simulacion.predio(id_proceso, rol)
 );
 
 create table av30_simulacion.predio_exencion_destino (
@@ -213,7 +220,8 @@ create table av30_simulacion.predio_exencion_destino (
     avaluo decimal(20,0) not null,
     cod_destino varchar(5) not null,
     avaluo_exento decimal(20,0) not null,
-    primary key (id_proceso, rol, cod_destino)
+    primary key (id_proceso, rol, cod_destino),
+    foreign key fk_pede_pred(id_proceso, rol) references av30_simulacion.predio(id_proceso, rol)
 );
 
 create table av30_simulacion.predio_exencion_partes (
@@ -221,7 +229,8 @@ create table av30_simulacion.predio_exencion_partes (
     rol varchar(15) not null,        -- rol cnp
     avaluo decimal(20,0) not null,
     avaluo_exento decimal(20,0) not null,
-    primary key (id_proceso, rol)
+    primary key (id_proceso, rol),
+    foreign key fk_pehi_pred(id_proceso, rol) references av30_simulacion.predio(id_proceso, rol)
 );
 
 create table av30_simulacion.predio_exencion_plena (
@@ -229,7 +238,8 @@ create table av30_simulacion.predio_exencion_plena (
     rol varchar(15) not null,        -- rol cnp
     avaluo decimal(20,0) not null,
     avaluo_exento decimal(20,0) not null,
-    primary key (id_proceso, rol)
+    primary key (id_proceso, rol),
+    foreign key fk_pepl_pred(id_proceso, rol) references av30_simulacion.predio(id_proceso, rol)
 );
 
 create table av30_simulacion.predio_avaluo_exento (
@@ -254,7 +264,8 @@ create table av30_simulacion.predio_avaluo_exento (
              else ''
         end),
 
-    primary key (id_proceso, rol)
+    primary key (id_proceso, rol),
+    foreign key fk_pave_pred(id_proceso, rol) references av30_simulacion.predio(id_proceso, rol)
 );
 
 create table av30_simulacion.exenciones_y_tasas (

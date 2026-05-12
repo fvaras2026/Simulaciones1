@@ -33,7 +33,8 @@ create table av30_simulacion.cuota_base (
     cuota_comparacion decimal(20,0),
     cuota_base_calc decimal(20,0) not null,    
     cuota_base decimal(20,0) as (case when es_futuro = 0 then cuota_base_calc else 0 end),
-    primary key (id_proceso, rol)
+    primary key (id_proceso, rol),
+    foreign key fk_cbas_pred(id_proceso, rol) references av30_simulacion.predio(id_proceso, rol)
 );
 
 create table av30_simulacion.cuota_sag (
@@ -45,7 +46,8 @@ create table av30_simulacion.cuota_sag (
     cuota_semestral decimal(20,0) as (
         cuota_trimestral * 2
     ),
-    primary key (id_proceso, rol)
+    primary key (id_proceso, rol),
+    foreign key fk_csag_pred(id_proceso, rol) references av30_simulacion.predio(id_proceso, rol)
 );
 
 create table av30_simulacion.cuota_semestral (
@@ -109,7 +111,8 @@ create table av30_simulacion.cuota_semestral (
     alza_gradual_aplica decimal(1,0) as (
         case when concepto = '2' then 1 else 0 end),
 
-    primary key (id_proceso, rol, cuota)
+    primary key (id_proceso, rol, cuota),
+    foreign key fk_csem_pred(id_proceso, rol) references av30_simulacion.predio(id_proceso, rol)
 );
 
 alter table av30_simulacion.cuota_semestral add index idx_cuo_tot(id_proceso, total);
