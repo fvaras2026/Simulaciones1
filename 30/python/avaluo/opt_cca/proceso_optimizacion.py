@@ -6,8 +6,9 @@ def procesa_optimizacion(simulacion, id_conjunto_predios, descripcion, num_itera
     with bd_connection.get_connection() as connection:
         id_proceso_optimizacion = crea_proceso_optimizacion(connection, simulacion, id_conjunto_predios, descripcion, num_iteraciones)
 
-        # por ahora optimizo piso 10
-        procesa_optimizacion_piso(id_proceso_optimizacion, piso=4)
+        pisos = get_pisos_optimizacion(connection, id_conjunto_predios)
+        for piso in pisos:
+            procesa_optimizacion_piso(id_proceso_optimizacion, piso)
 
         cierra_proceso_optimizacion(connection, id_proceso_optimizacion)
 
@@ -54,3 +55,23 @@ def cierra_proceso_optimizacion(connection, id_proceso_optimizacion):
             'id_proceso_optimizacion': id_proceso_optimizacion
         })
         connection.commit()
+
+_SQL_GET_PISOS = '''
+select distinct
+       p._piso_maximo_calculado 
+  from av30_simulacion.cp_conjunto_predios ccp
+  join av30_simulacion.cp_predio cp
+        on cp.id_conjunto_predios = ccp.id
+  join av30_catastro.predio p
+        on p.id_catastro = ccp.id_catastro 
+       and p.rol = cp.rol
+ where ccp.id = %(id_conjunto_predios)s
+ order by 1
+'''
+
+def get_pisos_optimizacion(connection, id_conjunto_predios):
+    with connection.cursor() as cursor:
+        cursor.execute(_SQL_GET_PISOS, {
+            'id_conjunto_predios': id_conjunto_predios
+        })
+        return [row[0] for row in cursor.fetchall()]

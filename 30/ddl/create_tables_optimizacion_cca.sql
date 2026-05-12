@@ -39,16 +39,38 @@ create table av30_opt_cca.proceso_piso (
         on delete cascade
 );
 
+
 create table av30_opt_cca.predio (
     id_proceso int not null,
     piso int not null,
     rol varchar(15) not null,
+    tipo varchar(5) not null,
+    rol_padre varchar(15),
+    tiene_bien_comun decimal(1),
+    avaluo_sim_terreno decimal(20,0),
+    avaluo_sim_lineas_terreno decimal(20,0),
+    avaluo_sim_partes_terreno decimal(20,0),
+    avaluo_sim_global decimal(20,0),
+    factor_sim_avaluo_global decimal(9,6),
     avaluo_muestra decimal(20,0),
     primary key (id_proceso, piso, rol),
     foreign key fk_pred(id_proceso) 
         references av30_opt_cca.proceso(id)
         on delete cascade
 );
+
+create table av30_opt_cca.bien_comun (
+    id_proceso int not null,
+    piso int not null,
+    rol_predio varchar(15) not null,
+    rol_bien_comun varchar(15) not null,
+    num_bien_comun int,
+    factor_prorrateo decimal(8,6) not null,
+    primary key (id_proceso, piso, rol_predio, rol_bien_comun)
+);
+
+alter table av30_catastro.bien_comun add index idx_biecmn_predio(rol_predio);
+alter table av30_catastro.bien_comun add index idx_biecmn_biecmn(rol_bien_comun);
 
 create table av30_opt_cca.proceso_piso_iteracion (
     id_proceso int not null,

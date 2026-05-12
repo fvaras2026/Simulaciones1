@@ -31,7 +31,7 @@ select i.id_proceso,
        lc.factor_depreciacion,
        lc.factor_guia_comercial,
        lc.factor_otros,
-       i.factor_construccion_altura,
+       i.factor_construccion_altura, -- TODO: ver si hay que agregar alguna condicion aca
        lc.valor_unitario
   from av30_opt_cca.proceso_piso_iteracion i
   join av30_opt_cca.proceso o

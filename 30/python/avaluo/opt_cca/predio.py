@@ -72,8 +72,9 @@ select i.id_proceso,
         on p.id_proceso = i.id_proceso
        and p.piso = i.piso
        and p.tiene_bien_comun = 1
-  join av30_catastro.bien_comun bc
-        on bc.id_catastro = s.id_catastro
+  join av30_opt_cca.bien_comun bc
+        on bc.id_proceso = i.id_proceso
+       and bc.piso = i.piso
        and bc.rol_predio = p.rol 
   join av30_opt_cca.predio_avaluo_lineas a
         on a.id_proceso = p.id_proceso
@@ -163,16 +164,16 @@ select o.id id_proceso_opt_cca,
        i.piso,
        i.iteracion,
        p.rol,
-       coalesce(a.avaluo_lineas_terreno, 0),
+       coalesce(p.avaluo_sim_lineas_terreno, 0),
        coalesce(avl.avaluo_construccion, 0),
-       a.avaluo_partes_terreno,
+       p.avaluo_sim_partes_terreno,
        avp.avaluo_construccion,
        avb.avaluo,
-       a.avaluo_global,
-       a.factor_avaluo_global,
-       coalesce(a.avaluo_lineas_terreno, 0)
+       p.avaluo_sim_global,
+       p.factor_sim_avaluo_global,
+       coalesce(p.avaluo_sim_lineas_terreno, 0)
        + coalesce(avl.avaluo_construccion, 0)
-       + round(coalesce(a.avaluo_global, 0) * coalesce(a.factor_avaluo_global, 1))
+       + round(coalesce(p.avaluo_sim_global, 0) * coalesce(p.factor_sim_avaluo_global, 1))
        + coalesce(avb.avaluo, 0)
        + coalesce(avp.avaluo, 0),
        p.avaluo_muestra
@@ -184,9 +185,6 @@ select o.id id_proceso_opt_cca,
   join av30_opt_cca.predio p
         on p.id_proceso = i.id_proceso
        and p.piso = i.piso
-  join av30_simulacion.predio_avaluo a
-        on a.id_proceso = o.id_simulacion 
-       and a.rol = p.rol
   left join av30_opt_cca.predio_avaluo_lineas avl
         on avl.id_proceso = o.id
        and avl.iteracion = i.iteracion
