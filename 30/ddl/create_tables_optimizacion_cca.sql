@@ -39,7 +39,6 @@ create table av30_opt_cca.proceso_piso (
         on delete cascade
 );
 
-
 create table av30_opt_cca.predio (
     id_proceso int not null,
     piso int not null,
@@ -47,11 +46,11 @@ create table av30_opt_cca.predio (
     tipo varchar(5) not null,
     rol_padre varchar(15),
     tiene_bien_comun decimal(1),
-    avaluo_sim_terreno decimal(20,0),
-    avaluo_sim_lineas_terreno decimal(20,0),
-    avaluo_sim_partes_terreno decimal(20,0),
-    avaluo_sim_global decimal(20,0),
-    factor_sim_avaluo_global decimal(9,6),
+    avaluo_terreno decimal(20,0),
+    avaluo_lineas_terreno decimal(20,0),
+    avaluo_partes_terreno decimal(20,0),
+    avaluo_global decimal(20,0),
+    factor_avaluo_global decimal(9,6),
     avaluo_muestra decimal(20,0),
     primary key (id_proceso, piso, rol),
     foreign key fk_pred(id_proceso) 
@@ -69,8 +68,49 @@ create table av30_opt_cca.bien_comun (
     primary key (id_proceso, piso, rol_predio, rol_bien_comun)
 );
 
-alter table av30_catastro.bien_comun add index idx_biecmn_predio(rol_predio);
-alter table av30_catastro.bien_comun add index idx_biecmn_biecmn(rol_bien_comun);
+alter table av30_opt_cca.bien_comun add index idx_biecmn_predio(rol_predio);
+alter table av30_opt_cca.bien_comun add index idx_biecmn_biecmn(rol_bien_comun);
+
+create table av30_opt_cca.linea_c (
+    id_proceso int not null,
+    piso int not null,
+    rol varchar(15) not null,
+    num_linea decimal(4,0) not null,
+    superficie decimal(11,2) not null,
+    cod_clase varchar(5),
+    calidad decimal(2,0),
+    primary key (id_proceso, piso, rol, num_linea)
+);
+
+create table av30_opt_cca.linea_f (
+    id_proceso int not null,
+    piso int not null,
+    rol varchar(15) not null,
+    num_linea decimal(4,0) not null,
+    cod_clase varchar(5),
+    calidad decimal(2,0),
+    -- factores construccion
+    factor_grupo_comunal decimal(5,2),
+    factor_condicion decimal(5,2),
+    factor_corrector_comercial decimal(6,2),
+    factor_depreciacion decimal(6,3),
+    factor_guia_comercial decimal(6,2),
+    factor_otros decimal(6,2),
+    factor_construccion_altura decimal(6,2),
+    valor_unitario decimal(20,4) not null,
+    primary key (id_proceso, piso, rol, num_linea)
+);
+
+create table av30_opt_cca.linea_a (
+    id_proceso int not null,
+    piso int not null,
+    rol varchar(15) not null,
+    num_linea decimal(4,0) not null,
+    valor_unitario decimal(20,4) not null,
+    factor_actualizacion decimal(7,6),
+    avaluo decimal(20,0) not null,
+    primary key (id_proceso, piso, rol, num_linea)
+);
 
 create table av30_opt_cca.proceso_piso_iteracion (
     id_proceso int not null,
@@ -88,6 +128,7 @@ create table av30_opt_cca.proceso_piso_iteracion (
         on delete cascade
 );
 
+/*
 create table av30_opt_cca.linea_construccion (
     id_proceso int not null,
     piso int not null,
@@ -108,6 +149,7 @@ create table av30_opt_cca.linea_construccion (
         references av30_opt_cca.proceso(id)
         on delete cascade
 );
+*/
 
 create table av30_opt_cca.linea_avaluo (
     id_proceso int not null,
@@ -116,10 +158,28 @@ create table av30_opt_cca.linea_avaluo (
     rol varchar(15) not null,
     num_linea decimal(4,0) not null,
     superficie decimal(11,2) not null,
+    -- factores
+    factor_grupo_comunal decimal(5,2),
+    factor_condicion decimal(5,2),
+    factor_corrector_comercial decimal(6,2),
+    factor_depreciacion decimal(6,3),
+    factor_guia_comercial decimal(6,2),
+    factor_otros decimal(6,2),
+    factor_construccion_altura decimal(6,2),
     -- avaluo
     valor_unitario decimal(10,0) not null,
     factor_actualizacion decimal(7,6),
-    avaluo decimal(20,0) not null,
+    avaluo decimal(20,0) as (
+       round(valor_unitario
+           * superficie 
+           * coalesce(factor_grupo_comunal, 1)
+           * coalesce(factor_condicion, 1)
+           * coalesce(factor_construccion_altura, 1)
+           * coalesce(factor_corrector_comercial, 1)
+           * coalesce(factor_depreciacion, 1)
+           * coalesce(factor_guia_comercial, 1)
+           * coalesce(factor_otros, 1)
+       )),
     primary key (id_proceso, iteracion, rol, num_linea),
     foreign key fk_lina_pocc(id_proceso) 
         references av30_opt_cca.proceso(id)

@@ -6,9 +6,10 @@ def procesa_optimizacion(simulacion, id_conjunto_predios, descripcion, num_itera
     with bd_connection.get_connection() as connection:
         id_proceso_optimizacion = crea_proceso_optimizacion(connection, simulacion, id_conjunto_predios, descripcion, num_iteraciones)
 
-        pisos = get_pisos_optimizacion(connection, id_conjunto_predios)
-        for piso in pisos:
-            procesa_optimizacion_piso(id_proceso_optimizacion, piso)
+        # pisos = get_pisos_optimizacion(connection, id_conjunto_predios)
+        # for piso in pisos:
+            # procesa_optimizacion_piso(id_proceso_optimizacion, piso)
+        procesa_optimizacion_piso(id_proceso_optimizacion, piso=5)
 
         cierra_proceso_optimizacion(connection, id_proceso_optimizacion)
 

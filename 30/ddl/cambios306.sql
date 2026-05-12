@@ -538,3 +538,38 @@ select p.rol,
   into outfile 'E:/Reavaluo_SNE_2023/REAV_2026/varios/dif_piso_maximo_07052026.csv' 
 fields terminated by ';' 
  lines terminated by '\n';
+
+-- 12/05/2026
+
+-- se repone linea_avaluo para proceso 885 (simulacion 68) con nuevo calculo de avaluo que incluye factores de construccion altura y comercial, para validar impacto de estos factores en el avaluo de las lineas de construccion
+    insert into av30_simulacion.linea_avaluo(
+           id_proceso,
+           rol,
+           tipo,
+           num_linea,
+           superficie,
+           valor_unitario,
+           avaluo)
+    select lc.id_proceso,
+           l.rol,
+           l.tipo,
+           l.num_linea,
+           l.superficie,
+           lc.valor_unitario,
+           round(lc.valor_unitario
+               * l.superficie 
+               * coalesce(lc.factor_grupo_comunal, 1)
+               * coalesce(lc.factor_condicion, 1)
+               * coalesce(lc.factor_construccion_altura, 1)
+               * coalesce(lc.factor_corrector_comercial, 1)
+               * coalesce(lc.factor_depreciacion, 1)
+               * coalesce(lc.factor_guia_comercial, 1)
+               * coalesce(lc.factor_otros, 1)
+           ) avaluo
+  from av30_simulacion.linea_construccion lc
+  join av30_catastro.linea l
+        on l.id_catastro = 28
+       and l.rol = lc.rol 
+       and l.tipo = 'CO'
+       and l.num_linea = lc.num_linea
+ where lc.id_proceso = 885;

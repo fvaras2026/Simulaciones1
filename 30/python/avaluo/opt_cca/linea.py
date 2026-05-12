@@ -1,16 +1,13 @@
 from .print_duracion import print_duracion
 
-def procesa_lineas(connection, id_proceso_optimizacion, piso, iteracion):
-    registra_factores_lineas(connection, id_proceso_optimizacion, piso, iteracion)
-    calcula_avaluo_lineas(connection, id_proceso_optimizacion, piso, iteracion)
-
 _RECALCULA_LINEA_CONSTRUCCION = '''
-insert into av30_opt_cca.linea_construccion (
+insert into av30_opt_cca.linea_avaluo (
        id_proceso,
        piso,
        iteracion,
        rol,
        num_linea,
+       superficie,
        factor_grupo_comunal,
        factor_condicion,
        factor_corrector_comercial,
@@ -18,37 +15,49 @@ insert into av30_opt_cca.linea_construccion (
        factor_guia_comercial,
        factor_otros,
        factor_construccion_altura,
-       valor_unitario
+       valor_unitario,
+       factor_actualizacion
 )
 select i.id_proceso,
        i.piso,
        i.iteracion,
-       p.rol,
-       lc.num_linea,
-       lc.factor_grupo_comunal,
-       lc.factor_condicion,
-       lc.factor_corrector_comercial,
-       lc.factor_depreciacion,
-       lc.factor_guia_comercial,
-       lc.factor_otros,
-       i.factor_construccion_altura, -- TODO: ver si hay que agregar alguna condicion aca
-       lc.valor_unitario
+       l.rol,
+       l.num_linea,
+       c.superficie,
+       l.factor_grupo_comunal,
+       l.factor_condicion,
+       l.factor_corrector_comercial,
+       l.factor_depreciacion,
+       l.factor_guia_comercial,
+       l.factor_otros,
+       case when c.cod_clase in ('A', 'B', 'C', 'E', 'F', 'G', 'K', 'L') 
+             and c.calidad between 1 and 5
+            then i.factor_construccion_altura
+            else l.factor_construccion_altura 
+       end,
+       a.valor_unitario,
+       a.factor_actualizacion
   from av30_opt_cca.proceso_piso_iteracion i
-  join av30_opt_cca.proceso o
-        on o.id = i.id_proceso
-  join av30_opt_cca.predio p
-        on p.id_proceso = i.id_proceso
-       and p.piso = i.piso
-  join av30_simulacion.linea_construccion lc
-        on lc.id_proceso = o.id_simulacion
-       and lc.rol = p.rol 
+  join av30_opt_cca.linea_c c
+        on c.id_proceso = i.id_proceso
+       and c.piso = i.piso
+  join av30_opt_cca.linea_f l
+        on l.id_proceso = i.id_proceso
+       and l.piso = i.piso
+       and l.rol = c.rol
+       and l.num_linea = c.num_linea
+  join av30_opt_cca.linea_a a
+        on a.id_proceso = i.id_proceso
+       and a.piso = i.piso
+       and a.rol = c.rol
+       and a.num_linea = c.num_linea
  where i.id_proceso = %(id_proceso_optimizacion)s
    and i.piso = %(piso)s
    and i.iteracion = %(iteracion)s 
 '''
 
 @print_duracion
-def registra_factores_lineas(connection, id_proceso_optimizacion, piso, iteracion):
+def procesa_lineas(connection, id_proceso_optimizacion, piso, iteracion):
     # recalcula linea_construccion
     with connection.cursor() as cursor:
         cursor.execute(_RECALCULA_LINEA_CONSTRUCCION, {
@@ -58,7 +67,8 @@ def registra_factores_lineas(connection, id_proceso_optimizacion, piso, iteracio
         })
         connection.commit()
 
-_RECALCULA_AVALUO_LINEAS = '''
+'''
+_RECALCULA_AVALUO_LINEAS = 
 insert into av30_opt_cca.linea_avaluo (
        id_proceso,
        piso,
@@ -88,18 +98,15 @@ select l.id_proceso,
            * coalesce(l.factor_guia_comercial, 1)
            * coalesce(l.factor_otros, 1)
        )
-  from av30_opt_cca.linea_construccion l
-  join av30_opt_cca.proceso o
-        on o.id = l.id_proceso
+  from av30_opt_cca.linea_construccion lc
   join av30_simulacion.linea_avaluo a
         on a.id_proceso = o.id_simulacion
        and a.rol = l.rol
        and a.tipo = 'CO'
        and a.num_linea = l.num_linea 
- where l.id_proceso = %(id_proceso_optimizacion)s
-   and l.piso = %(piso)s
-   and l.iteracion = %(iteracion)s 
-'''
+ where lc.id_proceso = %(id_proceso_optimizacion)s
+   and lc.piso = %(piso)s
+   and lc.iteracion = %(iteracion)s 
 
 @print_duracion
 def calcula_avaluo_lineas(connection, id_proceso_optimizacion, piso, iteracion):
@@ -110,3 +117,4 @@ def calcula_avaluo_lineas(connection, id_proceso_optimizacion, piso, iteracion):
             'iteracion': iteracion,
         })
         connection.commit()
+'''

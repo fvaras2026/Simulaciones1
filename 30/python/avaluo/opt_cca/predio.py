@@ -19,7 +19,7 @@ select i.id_proceso,
        i.piso,
        i.iteracion,
        p.rol,
-       p.avaluo_sim_terreno,
+       p.avaluo_terreno,
        coalesce(sum(la.avaluo), 0) as avaluo_construccion
   from av30_opt_cca.proceso_piso_iteracion i
   join av30_opt_cca.proceso o
@@ -164,16 +164,16 @@ select o.id id_proceso_opt_cca,
        i.piso,
        i.iteracion,
        p.rol,
-       coalesce(p.avaluo_sim_lineas_terreno, 0),
+       coalesce(p.avaluo_lineas_terreno, 0),
        coalesce(avl.avaluo_construccion, 0),
-       p.avaluo_sim_partes_terreno,
+       p.avaluo_partes_terreno,
        avp.avaluo_construccion,
        avb.avaluo,
-       p.avaluo_sim_global,
-       p.factor_sim_avaluo_global,
-       coalesce(p.avaluo_sim_lineas_terreno, 0)
+       p.avaluo_global,
+       p.factor_avaluo_global,
+       coalesce(p.avaluo_lineas_terreno, 0)
        + coalesce(avl.avaluo_construccion, 0)
-       + round(coalesce(p.avaluo_sim_global, 0) * coalesce(p.factor_sim_avaluo_global, 1))
+       + round(coalesce(p.avaluo_global, 0) * coalesce(p.factor_avaluo_global, 1))
        + coalesce(avb.avaluo, 0)
        + coalesce(avp.avaluo, 0),
        p.avaluo_muestra

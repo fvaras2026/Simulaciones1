@@ -1,13 +1,16 @@
 from .linea import procesa_lineas
 from .predio import procesa_predios
+from bd import bd_connection
 
 def procesa_iteracion_piso(connection, id_proceso_optimizacion, piso, factor_construccion_altura):
-    iteracion = get_siguiente_iteracion(connection, id_proceso_optimizacion, piso)
-    crea_iteracion_piso(connection, id_proceso_optimizacion, piso, iteracion, factor_construccion_altura)
-    procesa_lineas(connection, id_proceso_optimizacion, piso, iteracion)
-    procesa_predios(connection, id_proceso_optimizacion, piso, iteracion)
-    cierra_iteracion_piso(connection, id_proceso_optimizacion, piso, iteracion)
-    return get_num_predios_avaluo_cercano(connection, id_proceso_optimizacion, piso, iteracion)
+# def procesa_iteracion_piso(id_proceso_optimizacion, piso, factor_construccion_altura):
+    # with bd_connection.get_connection() as connection:
+        iteracion = get_siguiente_iteracion(connection, id_proceso_optimizacion, piso)
+        crea_iteracion_piso(connection, id_proceso_optimizacion, piso, iteracion, factor_construccion_altura)
+        procesa_lineas(connection, id_proceso_optimizacion, piso, iteracion)
+        procesa_predios(connection, id_proceso_optimizacion, piso, iteracion)
+        cierra_iteracion_piso(connection, id_proceso_optimizacion, piso, iteracion)
+        return get_num_predios_avaluo_cercano(connection, id_proceso_optimizacion, piso, iteracion)
 
 _SQL_GET_SIGUIENTE_ITERACION = '''
 select coalesce(max(iteracion), 0) + 1 as siguiente_iteracion
