@@ -61,12 +61,14 @@ begin
            id_catastro,
            rol_predio,
            rol_bien_comun,
+           num_bien_comun,
            factor_prorrateo
            )
     select distinct
            p.id_catastro,
            p.rol,
            bc.rol_bc,
+           cast(bc.pos as unsigned),
            bc.factor_prorrateo
       from av30_catastro.predio p
       join av30_stage.bien_comun bc
