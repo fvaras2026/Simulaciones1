@@ -122,7 +122,7 @@ begin
            and p.rol = l.rol
       left join av30_stage.linea l0
             on l0.rol = l.rol
-           and l0.cod_comuna = p_cod_comuna 
+           and l0.comuna = p_cod_comuna 
            and l0.lp_tipo_linea = l.lp_tipo_linea
            and l0.lp_numero = l.lp_numero
            -- TODO: revisar la siguiente linea, ver lo que ocurrio en BC!
