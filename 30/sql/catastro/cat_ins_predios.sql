@@ -172,7 +172,7 @@ begin
 
     call avaluo30.cierra_tarea(p_id_catastro, p_cod_comuna_cnp, 'cat_ins_predios, insert 1');
 
-    -- insert de predios hijos
+    -- insert de predios hijos (despues de haber creado los padres, para asegurar que existan las referencias)
 
     call avaluo30.inicia_tarea(p_id_catastro, p_cod_comuna_cnp, 'cat_ins_predios, insert 2');
 

@@ -4,7 +4,7 @@ drop procedure if exists avaluo30.cat_procesa;
 
 delimiter //
 
--- ej uso: call avaluo30.cat_insert('19', date'2025-04-22', 20251, 20251, 'catastro no agricola 22-abr-2025', null, '01101'); 
+-- ej uso: call avaluo30.cat_insert('17', date'2026-04-22', 20261, 20261, 200000, 'catastro no agricola 22-abr-2026'); 
 --         call avaluo30.cat_delete(3);
 
 create 
@@ -41,17 +41,17 @@ begin
 
     set l_id_catastro = last_insert_id();
 
-    call avaluo30.cat_procesa(l_id_catastro, p_moneda_original_giro, p_moneda_simulacion, p_exencion_plenos_derechos);
+    call avaluo30.cat_ins_contribuciones_base(l_id_catastro, p_moneda_original_giro, p_moneda_simulacion);
+    call avaluo30.cat_calcula_cuota_sag_base(l_id_catastro, p_exencion_plenos_derechos);
+
+    call avaluo30.cat_procesa(l_id_catastro);
 end;
 //
 
 create 
 -- definer = jnavarro 
 procedure avaluo30.cat_procesa(
-    p_id_catastro int,
-    p_moneda_original_giro decimal(5,0),
-    p_moneda_simulacion decimal(5,0),
-    p_exencion_plenos_derechos decimal(20,0) -- TODO: aclarar si se entrega en moneda EAC o moneda simulacion (actual)
+    p_id_catastro int
 ) modifies sql data
 begin
     declare l_id_catastro int;
@@ -67,8 +67,6 @@ begin
 
     start transaction;
     call avaluo30.cat_ins_predios_pais(l_id_catastro);
-    call avaluo30.cat_ins_contribuciones_base(l_id_catastro, p_moneda_original_giro, p_moneda_simulacion);
-    call avaluo30.cat_calcula_cuota_sag_base(l_id_catastro, p_exencion_plenos_derechos);
     commit;
 
     open l_cur_comuna;
