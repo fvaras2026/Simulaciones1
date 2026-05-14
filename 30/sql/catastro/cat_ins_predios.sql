@@ -1,6 +1,9 @@
 delimiter ;
 drop procedure if exists avaluo30.cat_ins_predios;
+drop procedure if exists avaluo30.cat_ins_predios_hijos;
 drop procedure if exists avaluo30.cat_ins_predios_pais;
+drop procedure if exists avaluo30.cat_ins_predios_principales;
+drop procedure if exists avaluo30.cat_set_avaluo_exento;
 
 delimiter //
 create 
@@ -36,7 +39,13 @@ begin
             leave read_loop;
         end if;
 
-        call avaluo30.cat_ins_predios(p_id_catastro, l_cod_comuna);
+        call avaluo30.cat_ins_predios_principales(p_id_catastro, l_cod_comuna);
+        commit;
+        call avaluo30.cat_ins_predios_hijos(p_id_catastro, l_cod_comuna);
+        commit;
+        -- no parece tener sentido, avaluo_exento no se usa (se usa avaluo_exento_dw)
+        -- call avaluo30.cat_set_avaluo_exento(p_id_catastro, l_cod_comuna);
+        -- commit;
         call avaluo30.cat_ins_predios_exencion(p_id_catastro, l_cod_comuna);
         commit;
     end loop;
@@ -50,23 +59,21 @@ end;
 
 create 
 -- definer = jnavarro 
-procedure avaluo30.cat_ins_predios(
+procedure avaluo30.cat_ins_predios_principales(
     p_id_catastro int,
     p_cod_comuna_cnp varchar(5)
 )
 modifies sql data
 proc_label:
 begin
-    if avaluo30.tarea_cerrada(p_id_catastro, p_cod_comuna_cnp, 'cat_ins_predios') then
+    if avaluo30.tarea_cerrada(p_id_catastro, p_cod_comuna_cnp, 'cat_ins_predios_principales') then
         leave proc_label;
     end if;
 
-    call avaluo30.inicia_reinicia_tarea(p_id_catastro, p_cod_comuna_cnp, 'cat_ins_predios');
+    call avaluo30.inicia_reinicia_tarea(p_id_catastro, p_cod_comuna_cnp, 'cat_ins_predios_principales');
 
     -- insert de predios, omitiendo hijos (que se insertan posteriormente)
     
-    call avaluo30.inicia_tarea(p_id_catastro, p_cod_comuna_cnp, 'cat_ins_predios, insert 1');
-
     insert into av30_catastro.predio(
            id_catastro,
            rol,
@@ -170,11 +177,26 @@ begin
        and p.rol_padre is null
        and p0.rol is null;
 
-    call avaluo30.cierra_tarea(p_id_catastro, p_cod_comuna_cnp, 'cat_ins_predios, insert 1');
+    call avaluo30.cierra_tarea(p_id_catastro, p_cod_comuna_cnp, 'cat_ins_predios_principales');
+end;
+//
+
+create 
+-- definer = jnavarro 
+procedure avaluo30.cat_ins_predios_hijos(
+    p_id_catastro int,
+    p_cod_comuna_cnp varchar(5)
+)
+modifies sql data
+proc_label:
+begin
+    if avaluo30.tarea_cerrada(p_id_catastro, p_cod_comuna_cnp, 'cat_ins_predios_hijos') then
+        leave proc_label;
+    end if;
+
+    call avaluo30.inicia_reinicia_tarea(p_id_catastro, p_cod_comuna_cnp, 'cat_ins_predios_hijos');
 
     -- insert de predios hijos (despues de haber creado los padres, para asegurar que existan las referencias)
-
-    call avaluo30.inicia_tarea(p_id_catastro, p_cod_comuna_cnp, 'cat_ins_predios, insert 2');
 
     insert into av30_catastro.predio(
            id_catastro,
@@ -277,9 +299,24 @@ begin
        and p.rol_padre is not null
        and p0.rol is null;
 
-    call avaluo30.cierra_tarea(p_id_catastro, p_cod_comuna_cnp, 'cat_ins_predios, insert 2');
+    call avaluo30.cierra_tarea(p_id_catastro, p_cod_comuna_cnp, 'cat_ins_predios_hijos');
+end;
+//
 
-    call avaluo30.inicia_tarea(p_id_catastro, p_cod_comuna_cnp, 'cat_ins_predios, update av30_catastro.predio.avaluo_exento');
+create 
+-- definer = jnavarro 
+procedure avaluo30.cat_set_avaluo_exento(
+    p_id_catastro int,
+    p_cod_comuna_cnp varchar(5)
+)
+modifies sql data
+proc_label:
+begin
+    if avaluo30.tarea_cerrada(p_id_catastro, p_cod_comuna_cnp, 'cat_set_avaluo_exento') then
+        leave proc_label;
+    end if;
+
+    call avaluo30.inicia_reinicia_tarea(p_id_catastro, p_cod_comuna_cnp, 'cat_set_avaluo_exento');
 
     -- TODO: ojo, el catastro esta en la moneda del EAC base, no la del EAC
     --       (la simulacion esta en moneda EAC), asi que hay que hacer join
@@ -296,9 +333,7 @@ begin
        set p.avaluo_exento = p.avaluo_exento_dw / coalesce(ipc.factor_actualizacion, 1)
      where s.id = p_id_catastro;
 
-    call avaluo30.cierra_tarea(p_id_catastro, p_cod_comuna_cnp, 'cat_ins_predios, update av30_catastro.predio.avaluo_exento');
-
-    call avaluo30.cierra_tarea(p_id_catastro, p_cod_comuna_cnp, 'cat_ins_predios');
+    call avaluo30.cierra_tarea(p_id_catastro, p_cod_comuna_cnp, 'cat_set_avaluo_exento');
 end;
 //
 
